@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict';
+import {studio3DRequest,studio3DControl,studio3DBinding,studioMonitorFeed,studioKeyAction,studioCommandState} from '../frontend/studio-3d-client.js';
+
+const engine={clientId:'host-tab',bridge:{id:'instance'},game:{status:'running',state:{control:{id:'host-tab',until:2000}}}},status={producer:{id:'host-tab',instanceId:'instance',generation:4,until:2000}};
+assert.equal(studio3DControl(status,engine,1000),true);
+assert.equal(studio3DControl(status,{...engine,clientId:'second-tab'},1000),false);
+assert.equal(studio3DControl(status,{...engine,bridge:{id:'other-instance'}},1000),false);
+assert.equal(studio3DControl(status,engine,2001),false);
+assert.equal(studio3DControl(status,{...engine,game:{...engine.game,state:{control:{id:'other-tab',until:2000}}}},1000),false);
+assert.deepEqual(studio3DBinding(status,engine,'command',{type:'camera.prepare',payload:{camera:'wide'}},'request-one'),{action:'command',clientId:'host-tab',instanceId:'instance',generation:4,requestId:'request-one',type:'camera.prepare',payload:{camera:'wide'}});
+const origin='https://studio.example';
+assert.equal(studioMonitorFeed({kind:'video',url:'https://other.example/live'},origin),null);
+assert.equal(studioMonitorFeed({kind:'video',url:'javascript:alert(1)'},origin),null);
+assert.equal(studioMonitorFeed({kind:'video',url:'https://user:password@studio.example/feed'},origin),null);
+assert.equal(studioMonitorFeed({kind:'none'},origin),null);
+assert.deepEqual(studioMonitorFeed({kind:'still',url:'/studio-3d/monitor/programme.jpg'},origin),{kind:'still',url:origin+'/studio-3d/monitor/programme.jpg'});
+for(const tagName of ['INPUT','TEXTAREA','SELECT','BUTTON','A'])assert.equal(studioKeyAction({key:'n',target:{tagName}},{canControl:true}),null);
+assert.equal(studioKeyAction({key:'t',target:{tagName:'MAIN'}},{canControl:true}),'take');
+assert.equal(studioKeyAction({code:'Space',target:{tagName:'MAIN'}},{canControl:true}),'pause');
+for(const flags of [{canControl:false},{canControl:true,busy:true},{canControl:true,modal:true}])assert.equal(studioKeyAction({key:'n',target:{tagName:'MAIN'}},flags),null);
+assert.equal(studioCommandState({status:'accepted'}),'Geaccepteerd · nog bezig');
+let writes=0;
+const fetcher=async(url,options)=>{assert.equal(url,'/api/studio-3d?game=show-one');assert.equal(options.credentials,'same-origin');assert.equal(options.cache,'no-store');if(options.method==='POST'){writes++;assert.equal(options.headers['X-Milo-Studio-3D'],'1');assert.equal(JSON.parse(options.body).requestId,'stable');}return Response.json({gameId:'show-one'});};
+await studio3DRequest('show-one',{fetcher});assert.equal(writes,0,'Opening the workspace is read-only.');
+await studio3DRequest('show-one',{fetcher,body:{action:'command',requestId:'stable'}});assert.equal(writes,1);
+await assert.rejects(studio3DRequest('show-one',{fetcher:async()=>Response.json({error:'Andere regisseur heeft controle'},{status:409})}),/Andere regisseur/);
+console.log('Studio 3D client: producer binding, readonly load, safe monitors, command IDs and keyboard isolation passed.');

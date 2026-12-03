@@ -1,0 +1,18 @@
+✔ native overlay has a separate checksum manifest and preserves original four-part identity (11.503532ms)
+✔ project verifier rejects missing ZIP parts, path substitution and modified native source (5.568784ms)
+✔ native security audit covers every original game write entry and disables competing standalone bridge (2.351399ms)
+✔ native reveal is separate from state restoration and only follows a fresh canonical commit (0.910348ms)
+✔ native projection strips reserved draws, producer identities and call guests (1.774441ms)
+✔ foreign, expired, malformed and stale-binding snapshots fail closed (0.410626ms)
+✔ sidecar origin and native request cannot publish, draw or prove OBS output (0.501293ms)
+✔ private token files reject broad mode and symlinks (5.858424ms)
+✔ real loopback HTTP relay authenticates both hops and recovers durable ordering after restart (56.300423ms)
+✔ relay fails safely on revoked grant and never reflects credentials (6.875609ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 162.23468

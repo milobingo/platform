@@ -1,0 +1,10 @@
+
+Running 2 tests using 1 worker
+
+(node:2276954) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1/2] tests/browser/studio-3d-app.spec.mjs:57:31 › production App 2D–3D dossier 1920px: same show, readonly and no automatic source claim
+[2/2] tests/browser/studio-3d-app.spec.mjs:57:31 › production App 2D–3D dossier 390px: same show, readonly and no automatic source claim
+  2 passed (8.6s)

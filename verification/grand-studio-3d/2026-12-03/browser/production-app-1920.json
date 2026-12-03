@@ -1,0 +1,194 @@
+{
+  "browserVersion": "156.0.8078.4",
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "origin": "http://127.0.0.1:4175",
+  "gameId": "ea64d43b-6cd1-458f-9b78-fb0eda948f4e",
+  "otherGameId": "2fdefe9c-7f14-42a7-a28c-e59a2c48c8c4",
+  "realNextEntry": true,
+  "realAppRouter": true,
+  "realStudioEngine": true,
+  "realSharedStyles": true,
+  "realBingoHandler": true,
+  "isolatedSQLite": true,
+  "actual2DRenderer": true,
+  "syntheticStudioStatus": true,
+  "actualUnreal": false,
+  "actualOBS": false,
+  "requests": [
+    {
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games",
+      "method": "GET"
+    },
+    {
+      "path": "/api/characters",
+      "method": "GET"
+    },
+    {
+      "path": "/api/openai/status",
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/ea64d43b-6cd1-458f-9b78-fb0eda948f4e",
+      "method": "GET"
+    },
+    {
+      "path": "/api/livekit/settings",
+      "method": "GET"
+    },
+    {
+      "path": "/api/livekit/settings",
+      "method": "GET"
+    },
+    {
+      "path": "/api/studio-3d?game=ea64d43b-6cd1-458f-9b78-fb0eda948f4e",
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games",
+      "method": "GET"
+    },
+    {
+      "path": "/api/characters",
+      "method": "GET"
+    },
+    {
+      "path": "/api/openai/status",
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/ea64d43b-6cd1-458f-9b78-fb0eda948f4e",
+      "method": "GET"
+    },
+    {
+      "path": "/api/livekit/settings",
+      "method": "GET"
+    },
+    {
+      "path": "/api/studio-3d?game=ea64d43b-6cd1-458f-9b78-fb0eda948f4e",
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games",
+      "method": "GET"
+    },
+    {
+      "path": "/api/characters",
+      "method": "GET"
+    },
+    {
+      "path": "/api/openai/status",
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/ea64d43b-6cd1-458f-9b78-fb0eda948f4e",
+      "method": "GET"
+    },
+    {
+      "path": "/api/livekit/settings",
+      "method": "GET"
+    },
+    {
+      "path": "/api/studio-3d?game=ea64d43b-6cd1-458f-9b78-fb0eda948f4e",
+      "method": "GET"
+    },
+    {
+      "path": "/api/live-calls?role=host&clientId=f51cd479-c948-4c5c-812f-0bc877e35cf5&gameId=ea64d43b-6cd1-458f-9b78-fb0eda948f4e",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/ea64d43b-6cd1-458f-9b78-fb0eda948f4e/chat",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/ea64d43b-6cd1-458f-9b78-fb0eda948f4e/chat/stream?after=0",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/ea64d43b-6cd1-458f-9b78-fb0eda948f4e/chat/stream?after=0",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/ea64d43b-6cd1-458f-9b78-fb0eda948f4e/chat/stream?after=0",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/ea64d43b-6cd1-458f-9b78-fb0eda948f4e/chat/stream?after=0",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/ea64d43b-6cd1-458f-9b78-fb0eda948f4e/chat/stream?after=0",
+      "method": "GET"
+    },
+    {
+      "path": "/api/livekit/settings",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/ea64d43b-6cd1-458f-9b78-fb0eda948f4e/chat/stream?after=0",
+      "method": "GET"
+    }
+  ],
+  "writes": [],
+  "unexpected": [],
+  "external": [],
+  "errors": [],
+  "screenshots": [
+    "verification/grand-studio-3d/2026-12-03/browser/production-app-1920.png"
+  ],
+  "buttonStyle": {
+    "borderRadius": 11,
+    "display": "flex",
+    "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+    "height": 42
+  },
+  "stylesheets": [
+    "/_next/static/css/f6b03973fc17c21e.css",
+    "/_next/static/css/139795a3141e3b7b.css",
+    "/_next/static/css/459e65ab0b7a0681.css",
+    "/_next/static/css/b7f38afcd057d8a9.css",
+    "/_next/static/css/d21f2a75a72896af.css",
+    "/_next/static/css/3b5a95e32bfae2b6.css",
+    "/_next/static/css/7f413f84bc60a01f.css",
+    "/_next/static/css/4dd5655e574fe46d.css",
+    "/_next/static/css/149bb2d9ef3c2299.css"
+  ],
+  "monitors": [
+    {
+      "width": 728.5,
+      "height": 409.78125,
+      "ratio": 1.7777777777777777
+    },
+    {
+      "width": 728.5,
+      "height": 409.78125,
+      "ratio": 1.7777777777777777
+    }
+  ]
+}

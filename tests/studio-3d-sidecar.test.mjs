@@ -1,0 +1,71 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { mkdtemp, readFile, writeFile, chmod, symlink, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { nativePacket, nativeRequest, readPrivateFile, startSidecar, validateConfig } from '../scripts/studio-3d/sidecar.mjs';
+
+const gameId = 'c0a32145-e27b-4b1f-ad7e-c9f01aedec63', engineId = '15dc2e79-b8a0-4d47-870f-a2dfb6fe10ca', nativeInstance = 'bd6bf639-530c-4da5-8e88-345e73397868';
+const base = { origin: 'https://milo-staging.dgwebservices.nl', environment: 'https://milo-staging.dgwebservices.nl', gameId, engineId, generation: 4, grantTokenFile: '/private/grant', localTokenFile: '/private/native', port: 0 };
+function packet(config = base) { const serverTime = Date.now(); return { version: 1, gameId, environment: config.environment, generation: 4, serverTime, snapshot: { schemaVersion: 1, gameId, environment: config.environment, generation: 4, version: { game: 12, studio: 8 }, roundIndex: 1, goalIndex: 0, epoch: 'isolated-rehearsal', drawn: [11, 45], lastNumber: 45, phase: 'round', hold: 'pause', scene: 'pause', programme: { source: '2d', camera: 'Wide' }, preview: { camera: 'Machine' }, audio: { owner: 'existing-output', speaking: false, mouth: 0 } }, commands: [], grant: { role: 'engine', expiresAt: serverTime + 60000 } }; }
+function request(sequence = 1) { return { action: 'poll', engineId, sequence, nativeInstance }; }
+
+test('native projection strips reserved draws, producer identities and call guests', () => {
+  const value = packet(); value.snapshot.pending = { number: 69 }; value.snapshot.liveCall = { childName: 'PRIVATE' }; value.snapshot.producer = { session: 'PRIVATE' }; value.secret = 'PRIVATE';
+  value.commands = [{ id: crypto.randomUUID(), sequence: 1, type: 'source.take', payload: { source: '3d' } }];
+  const result = nativePacket(value, base);
+  assert.deepEqual(result.snapshot.drawn, [11, 45]); assert.equal(result.snapshot.lastNumber, 45); assert.equal(result.commands.length, 0);
+  assert.doesNotMatch(JSON.stringify(result), /PRIVATE|pending|"number":69/);
+});
+test('foreign, expired, malformed and stale-binding snapshots fail closed', () => {
+  for (const change of [p => { p.gameId = crypto.randomUUID(); }, p => { p.environment = 'https://other.invalid'; }, p => { p.generation--; }, p => { p.grant.expiresAt = p.serverTime; }, p => { p.grant.role = 'compositor'; }, p => { p.snapshot.drawn.push(11); }, p => { p.snapshot.lastNumber = 69; }, p => { p.snapshot.drawn = [76]; }]) { const p = packet(); change(p); assert.throws(() => nativePacket(p, base)); }
+});
+test('sidecar origin and native request cannot publish, draw or prove OBS output', () => {
+  for (const origin of ['http://milo-staging.dgwebservices.nl', 'https://user:pass@example.com', 'https://example.com/path', 'https://example.com?token=hidden']) assert.throws(() => validateConfig({ ...base, origin }));
+  for (const action of ['draw', 'publish', 'producer-claim']) assert.throws(() => nativeRequest({ ...request(), action }, base));
+  assert.throws(() => nativeRequest({ ...request(), engineId: crypto.randomUUID() }, base));
+  assert.throws(() => nativeRequest({ ...request(), action: 'ack', commandId: crypto.randomUUID(), status: 'applied', proof: { videoActive: true } }, base));
+});
+test('private token files reject broad mode and symlinks', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'milo-sidecar-permissions-')); try { const file = join(dir, 'secret'); await writeFile(file, 'PRIVATE', { mode: 0o600 }); assert.equal(await readPrivateFile(file), 'PRIVATE'); await chmod(file, 0o644); await assert.rejects(readPrivateFile(file)); await chmod(file, 0o600); const link = join(dir, 'link'); await symlink(file, link); await assert.rejects(readPrivateFile(link)); } finally { await rm(dir, { recursive: true, force: true }); }
+});
+test('real loopback HTTP relay authenticates both hops and recovers durable ordering after restart', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'milo-sidecar-integration-')); const seen = []; const grant = 'isolated-rehearsal-grant-' + crypto.randomUUID();
+  let config, sidecar, time = Date.now();
+  const upstream = createServer(async (req, res) => {
+    assert.equal(req.url, '/api/studio-3d/engine'); assert.equal(req.headers.authorization, 'Bearer ' + grant); assert.equal(req.headers.cookie, undefined);
+    let body = ''; for await (const chunk of req) body += chunk; const parsed = JSON.parse(body); seen.push(parsed);
+    res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(packet(config)));
+  });
+  await new Promise(ok => upstream.listen(0, '127.0.0.1', ok));
+  try {
+    const origin = 'http://127.0.0.1:' + upstream.address().port;
+    config = { ...base, origin, environment: origin, allowLocalHttp: true, grantTokenFile: join(dir, 'grant'), localTokenFile: join(dir, 'local'), sequenceFile: join(dir, 'sequence.json') };
+    await writeFile(config.grantTokenFile, grant, { mode: 0o600 }); sidecar = await startSidecar(config, { now: () => time }); const local = (await readFile(config.localTokenFile, 'utf8')).trim();
+    const send = (body, headers = {}) => fetch('http://127.0.0.1:' + sidecar.port + '/bridge', { method: 'POST', headers: { Authorization: 'Bearer ' + local, 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) });
+    assert.equal((await send(request(), { Authorization: 'Bearer wrong' })).status, 401);
+    assert.equal((await send(request(), { Origin: 'https://malicious.invalid' })).status, 401);
+    assert.equal((await send(request(), { Cookie: 'owner=hidden' })).status, 401);
+    assert.equal((await send(request(998))).status, 200); assert.equal((await send(request(999))).status, 200);
+    assert.deepEqual(seen.map(r => r.sequence), [1, 2]); assert.equal(seen[0].nativeInstance, undefined);
+    assert.equal((await send({ ...request(), nativeInstance: crypto.randomUUID() })).status, 409);
+    time += 10001;
+    const replacement = crypto.randomUUID();
+    assert.equal((await send({ ...request(1), nativeInstance: replacement })).status, 200);
+    assert.equal((await send(request(1000))).status, 409);
+    await sidecar.close(); sidecar = await startSidecar(config); const nextLocal = (await readFile(config.localTokenFile, 'utf8')).trim(); assert.notEqual(nextLocal, local);
+    const response = await fetch('http://127.0.0.1:' + sidecar.port + '/bridge', { method: 'POST', headers: { Authorization: 'Bearer ' + nextLocal, 'Content-Type': 'application/json' }, body: JSON.stringify({ ...request(1), nativeInstance: crypto.randomUUID() }) }); assert.equal(response.status, 200);
+    assert.deepEqual(seen.map(r => r.sequence), [1, 2, 3, 4]); const journal = JSON.parse(await readFile(config.sequenceFile)); assert.equal(journal.sequence, 4); assert.equal(journal.engineId, engineId);
+    assert.doesNotMatch(JSON.stringify(journal), new RegExp(grant));
+  } finally { if (sidecar) await sidecar.close(); upstream.closeAllConnections(); await new Promise(ok => upstream.close(ok)); await rm(dir, { recursive: true, force: true }); }
+});
+test('relay fails safely on revoked grant and never reflects credentials', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'milo-sidecar-expired-')); let sidecar;
+  try {
+    const config = { ...base, grantTokenFile: join(dir, 'grant'), localTokenFile: join(dir, 'local') }; const grant = 'isolated-rehearsal-grant-' + crypto.randomUUID();
+    sidecar = await startSidecar(config, { grantToken: grant, fetchImpl: async () => new Response(grant, { status: 401 }) });
+    const local = (await readFile(config.localTokenFile, 'utf8')).trim(); const response = await fetch('http://127.0.0.1:' + sidecar.port + '/bridge', { method: 'POST', headers: { Authorization: 'Bearer ' + local, 'Content-Type': 'application/json' }, body: JSON.stringify(request()) });
+    assert.equal(response.status, 401); assert.doesNotMatch(await response.text(), new RegExp(grant));
+  } finally { if (sidecar) await sidecar.close(); await rm(dir, { recursive: true, force: true }); }
+});

@@ -271,7 +271,7 @@ export class StudioEngine{
  async load(){this.loading=true;this.emit();const r=await Promise.allSettled([bingoApi('/games'),jsonFetch('/api/characters'),apiJSON('status'),jsonFetch('/api/auth/session')]);
   this.localPreviewAvailable=r[3].status==='fulfilled'&&r[3].value.localAvailable===true;
   if(this.demo&&this.localPreviewAvailable){this.game=rehearsal(this.production);this.hostId=this.game.plan.leadId||(this.production==='vlampie'?'vlampie':'milo');this.speakerId=this.hostId;this.syncGame();}
-  if(r[0].status==='fulfilled'){this.error='';this.gamesLoadError='';this.games=r[0].value.games;const found=this.games.filter(g=>(g.brandId||'vlampie')===this.production).sort((a,b)=>(a.status==='running'?-1:0)-(b.status==='running'?-1:0))[0];if(found){try{await this.selectGame(found.id);}catch(e){this.gamesLoadError=this.error=e.message;}}}
+  if(r[0].status==='fulfilled'){this.error='';this.gamesLoadError='';this.games=r[0].value.games;const linkedId=String(location.hash||'').match(/^#\/(?:live|live3d)\/([a-f0-9-]{36})$/)?.[1],found=this.games.find(g=>g.id===linkedId)||this.games.filter(g=>(g.brandId||'vlampie')===this.production).sort((a,b)=>(a.status==='running'?-1:0)-(b.status==='running'?-1:0))[0];if(found){try{await this.selectGame(found.id);}catch(e){this.gamesLoadError=this.error=e.message;}}}
   else this.gamesLoadError=this.error=r[0].reason.message;
   if(r[1].status==='fulfilled'){this.characters=r[1].value.characters;this.characterRevision=r[1].value.revision;this.settingsReady=true;}else this.settingsError=r[1].reason.message;
   if(r[2].status==='fulfilled'){this.apiStatus=r[2].value;if(this.apiStatus.configured)this.voiceMode='ai';}this.loading=false;this.emit();

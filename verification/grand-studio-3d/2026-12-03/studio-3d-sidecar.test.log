@@ -1,0 +1,14 @@
+✔ native projection strips reserved draws, producer identities and call guests (1.80969ms)
+✔ foreign, expired, malformed and stale-binding snapshots fail closed (0.387186ms)
+✔ sidecar origin and native request cannot publish, draw or prove OBS output (0.525386ms)
+✔ private token files reject broad mode and symlinks (5.239667ms)
+✔ real loopback HTTP relay authenticates both hops and recovers durable ordering after restart (57.257598ms)
+✔ relay fails safely on revoked grant and never reflects credentials (8.262132ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 77.733712

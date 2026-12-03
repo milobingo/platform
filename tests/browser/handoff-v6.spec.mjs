@@ -138,7 +138,8 @@ for(const width of [390,1366]){
   const proof=await simulatedTransport(page,testInfo),visited=[],nested=[],modules=[];
   await page.goto('/#/overview');
   const main=page.locator('main#mf-main');await expect(main).toBeVisible();
-  await expect(page.locator('nav[aria-label="Hoofdnavigatie"]>a')).toHaveCount(13);
+  await expect(page.locator('nav[aria-label="Hoofdnavigatie"]>a')).toHaveCount(14);
+  await expect(page.locator('nav[aria-label="Hoofdnavigatie"]>a').filter({hasText:'3D-regie'})).toHaveCount(1);
   for(const id of routes){
    await openRoute(page,id);visited.push(id);
    if(id==='live'){

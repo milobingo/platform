@@ -24,6 +24,7 @@ import {optionalSpeechCue,NUMBER_NINE_AUDIENCE} from '../public/bingo-speech.js'
 import {activeOrders,orderShow,assertOrderStartReady,assertOrderBookIntegrity} from './bingo-order-model.js';
 import {duplicateShowDraft,freshProduction,freshOrdering,showCreateBinding} from './show-duplicate.js';
 import {isProgrammeTestFixture} from './programme-test-fixture.js';
+import {takeOverShowControl} from './control-takeover.js';
 const headers={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'};
 const json=(data,status=200)=>Response.json(data,{status,headers});
 const hostGame=game=>{const copy=structuredClone(game);copy.plan=repairLegacyPlanBrand(copy.plan,copy);copy.production=productionSettings(copy.production,copy);copy.capacity=gameCapacity(game);copy.preparationRevision=game.preparationRevision||0;copy.broadcastRevision=broadcastSettings(game).revision;copy.serverTime=Date.now();delete copy.state.deck;delete copy.chat;return copy;};
@@ -204,6 +205,12 @@ export async function handleBingo(request,env={}){
    }
    if(row.data.state.callId&&['activate','reserve','commit','raffle','finish'].includes(action))throw new BingoError('Rond eerst het belmoment af.',409,'call_active');
    if(row.data.state.callId&&action==='pause'&&body.paused!==true)throw new BingoError('Rond eerst het belmoment af voordat je de show hervat.',409,'call_active');
+   if(action==='control-takeover'&&request.method==='POST'){
+    requireHost();
+    const binding=await operationDigest(JSON.stringify(['control-takeover',body.regieId,body.confirm,body.expectedControlId,body.expectedControlUntil,body.expectedEpoch]));
+    const result=await store.mutate(id,{...options,binding},(g,_family,at)=>takeOverShowControl(g,body,at));
+    return json({game:hostGame(result.game),takenOver:result.result?.takenOver===true});
+   }
    if(action==='heartbeat'&&request.method==='POST'){const result=await store.mutate(id,options,(g,_family,now)=>control(g,now));return json({ok:true});}
    if(action==='start'&&request.method==='POST'){const presentation=await new PresentationStore(env.DB).read(user);const result=await store.mutate(id,options,(g,_family,now)=>{if(g.status==='running')throw new BingoError('Deze show is al bezig. Kies Hervat regie om de bestaande spelstand te openen.',409,'show_running');control(g,now);assertCallCueProgress(g);assertDrawAvailable(g);if(g.state.callId)throw new BingoError('Rond eerst het belmoment af voordat je de showhost wisselt.',409,'call_active');if(g.status==='finished')throw new BingoError('Dit spel is afgelopen. Maak een nieuwe show.');if(g.status==='draft'){preparationCheck(g);normalizeBingoPlan(g.plan);if(g.brandId==='milo'&&g.production?.calls?.enabled&&g.plan.blocks.filter(b=>b.type==='random-call').length!==2)throw new BingoError('Voeg precies twee geplande willekeurige belmomenten toe voordat je de belshow start.',409,'call_rundown');assertBookAccountsReady(g);finalizeGameRules(g,now);normalizeShowTime(g.date,{timeZone:g.timeZone});assertOrderStartReady(g);assertStartCapacity(g);if(!g.books.some(b=>b.accountId&&b.admitted&&!b.revokedAt))throw new BingoError('Koppel minstens één boekje voordat de show begint.');g.presentationSnapshot=presentationValue(()=>freezePresentation(g,presentation,now));g.status='running';g.startedAt=now;productionEvent(g,'show-started',{},now);g.state.phase='interlude';g.state.paused=false;}});return json({game:hostGame(result.game)});}
    if(action==='activate'&&request.method==='POST'){const result=await store.mutate(id,options,(g,_family,now)=>{control(g,now);if(g.plan.blocks[body.blockIndex]?.type==='round')assertCallCueProgress(g);if(g.state.callId)throw new BingoError('Rond eerst het belmoment af.',409);if(g.status!=='running')throw new BingoError('Start eerst dit spel.');activateBlock(g,body.blockIndex,body.goalIndex||0,now);});return json({game:hostGame(result.game)});}

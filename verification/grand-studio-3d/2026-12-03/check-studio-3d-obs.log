@@ -1,0 +1,17 @@
+✔ OBS config permits only exact HTTPS environment, loopback RPC and a shared single audio input (1.140787ms)
+✔ simulated 2D–3D–2D verifies real RPC scene/frame/audio signals and duplicate target does not repeat transition (1.815708ms)
+✔ missing video, extra global microphone, muted mix and unmuted Unreal fail before switching (0.667061ms)
+✔ video loss during transition restores the previous programme and returns failure (0.52172ms)
+✔ wrong show, old producer and expired command never reach OBS (0.326771ms)
+✔ OBS capability must authenticate the same show before any scene change (2.965897ms)
+✔ wrong capture window, shifted anchors, rotation and an on-canvas 2D overlay fail without taking programme (0.642097ms)
+✔ actual loopback WebSocket uses OBS v5 challenge auth and request correlation (18.542162ms)
+✔ OBS preparation creates one shared browser input, never changes programme or starts streaming (0.885352ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 31.541637

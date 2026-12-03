@@ -1,0 +1,146 @@
+#!/usr/bin/env node
+/** A narrow native-engine relay. It neither owns programme audio nor writes game state. */
+import { createServer } from 'node:http';
+import { randomBytes, timingSafeEqual } from 'node:crypto';
+import { lstat, open, readFile, unlink, rename } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+const execFileAsync = promisify(execFile);
+
+const MAX_REQUEST = 64 * 1024;
+const MAX_RESPONSE = 256 * 1024;
+const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
+const ACTIONS = new Set(['poll', 'heartbeat', 'ack']);
+const COMMANDS = new Set(['camera.prepare', 'camera.take', 'camera.move', 'camera.reset', 'light.preset', 'light.intensity', 'light.pulse', 'light.mode', 'actor.action', 'actor.look', 'actor.expression', 'actor.caption', 'actor.stop', 'decor.visibility', 'guest.door', 'scene.cue', 'effect.play']);
+const problem = (message, status = 400) => Object.assign(new Error(message), { status });
+
+export async function readPrivateFile(path) {
+  const entry = await lstat(path);
+  if (!entry.isFile() || (process.platform !== 'win32' && ((entry.mode & 0o077) || (process.getuid && entry.uid !== process.getuid())))) throw problem('Private configuration must be an owned regular file with mode 0600.', 500);
+  if (process.platform === 'win32') {
+    // Fail closed on broad Windows ACLs; the path is passed through the environment, never interpolated into PowerShell.
+    const script = '$ErrorActionPreference="Stop"; $acl=Get-Acl -LiteralPath $env:MILO_PRIVATE_FILE; $me=[System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value; foreach($r in $acl.Access){ if($r.AccessControlType -eq "Allow"){ $sid=$r.IdentityReference.Translate([System.Security.Principal.SecurityIdentifier]).Value; if($sid -ne $me -and $sid -ne "S-1-5-18" -and $sid -ne "S-1-5-32-544"){ exit 2 } } }; exit 0';
+    await execFileAsync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], { env: { ...process.env, MILO_PRIVATE_FILE: resolve(path) }, timeout: 5000 }).catch(() => { throw problem('Private configuration has a broad Windows ACL.', 500); });
+  }
+  if (entry.size > MAX_REQUEST) throw problem('Private configuration is too large.', 500);
+  return (await readFile(path, 'utf8')).trim();
+}
+
+export function validateConfig(value) {
+  if (!value || typeof value !== 'object') throw problem('A sidecar configuration is required.');
+  const origin = new URL(value.origin);
+  const local = ['127.0.0.1', '[::1]'].includes(origin.hostname);
+  if (origin.username || origin.password || origin.search || origin.hash || origin.pathname !== '/' || !(origin.protocol === 'https:' || origin.protocol === 'http:' && local && value.allowLocalHttp === true)) throw problem('Use an HTTPS platform origin, or explicitly enabled loopback HTTP for isolated tests.');
+  if (!UUID.test(value.gameId || '') || !UUID.test(value.engineId || '') || value.environment !== origin.origin || !Number.isSafeInteger(value.generation) || value.generation < 1) throw problem('The grant must be bound to one show, engine, environment and producer generation.');
+  const port = value.port ?? 17858;
+  if (!Number.isInteger(port) || port < 0 || port > 65535) throw problem('Invalid loopback port.');
+  for (const key of ['grantTokenFile', 'localTokenFile']) if (typeof value[key] !== 'string' || !value[key]) throw problem('Private token file paths are required.');
+  return { origin: origin.origin, gameId: value.gameId, engineId: value.engineId, environment: value.environment, generation: value.generation, port, grantTokenFile: resolve(value.grantTokenFile), localTokenFile: resolve(value.localTokenFile), sequenceFile: resolve(value.sequenceFile || value.grantTokenFile + '.sequence.json') };
+}
+
+function equalSecret(actual, expected) {
+  const left = Buffer.from(actual || ''), right = Buffer.from(expected);
+  return left.length === right.length && timingSafeEqual(left, right);
+}
+
+async function jsonBody(request) {
+  if (!/^application\/json(?:;|$)/i.test(request.headers['content-type'] || '')) throw problem('Use application/json.', 415);
+  const chunks = []; let size = 0;
+  for await (const chunk of request) { size += chunk.length; if (size > MAX_REQUEST) throw problem('Request too large.', 413); chunks.push(chunk); }
+  try { return JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { throw problem('Invalid JSON.'); }
+}
+
+function validVersion(value) { return value && Number.isSafeInteger(value.game) && value.game >= 0 && Number.isSafeInteger(value.studio) && value.studio >= 0; }
+function selected(value, keys) { return Object.fromEntries(keys.filter(key => Object.hasOwn(value, key)).map(key => [key, value[key]])); }
+
+export function nativeRequest(value, config) {
+  if (!value || typeof value !== 'object' || !ACTIONS.has(value.action) || value.engineId !== config.engineId || !Number.isSafeInteger(value.sequence) || value.sequence < 1) throw problem('Invalid native request.');
+  const allowed = value.action === 'heartbeat' ? ['build', 'capabilities', 'appliedVersion'] : value.action === 'ack' ? ['commandId', 'status', 'error', 'appliedVersion', 'observed'] : [];
+  if (value.action === 'ack' && (!UUID.test(value.commandId || '') || !['accepted', 'applied', 'failed'].includes(value.status) || value.proof)) throw problem('Invalid native acknowledgement.');
+  if (value.appliedVersion !== undefined && !validVersion(value.appliedVersion)) throw problem('Invalid applied version.');
+  if (value.observed !== undefined && (!value.observed || Object.keys(value.observed).some(key => key !== 'camera') || typeof value.observed.camera !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,79}$/.test(value.observed.camera))) throw problem('Invalid native camera observation.');
+  if (value.error !== undefined && (typeof value.error !== 'string' || value.error.length > 300)) throw problem('Invalid native error.');
+  if (value.build !== undefined && (typeof value.build !== 'string' || value.build.length > 120)) throw problem('Invalid native build.');
+  return { action: value.action, engineId: config.engineId, sequence: value.sequence, ...selected(value, allowed) };
+}
+
+/** Explicit presentation projection; no producer sessions, call guests, claims or reserved numbers. */
+export function nativePacket(value, config) {
+  if (!value || value.version !== 1 || value.gameId !== config.gameId || value.environment !== config.environment || value.generation !== config.generation || !Number.isFinite(value.serverTime) || value.grant?.role !== 'engine' || value.grant.expiresAt <= value.serverTime) throw problem('The platform returned an invalid or expired engine binding.', 502);
+  const input = value.snapshot;
+  if (!input || input.schemaVersion !== 1 || input.gameId !== config.gameId || input.environment !== config.environment || input.generation !== config.generation || !validVersion(input.version) || !Array.isArray(input.drawn) || input.drawn.length > 75 || new Set(input.drawn).size !== input.drawn.length || input.drawn.some(n => !Number.isInteger(n) || n < 1 || n > 75) || input.lastNumber !== null && (!Number.isInteger(input.lastNumber) || !input.drawn.includes(input.lastNumber))) throw problem('The platform returned an invalid official-state snapshot.', 502);
+  const snapshot = selected(input, ['schemaVersion', 'gameId', 'environment', 'generation', 'version', 'roundIndex', 'goalIndex', 'epoch', 'drawn', 'lastNumber', 'commitId', 'phase', 'hold', 'scene', 'pattern', 'replayEffects']);
+  snapshot.programme = selected(input.programme || {}, ['source', 'camera']);
+  snapshot.preview = selected(input.preview || {}, ['camera']);
+  if (input.result) snapshot.result = { ...selected(input.result, ['id', 'type', 'roundIndex', 'goalIndex', 'minigame', 'acknowledged', 'acknowledgedAt', 'presenting']), pattern: selected(input.result.pattern || {}, ['id', 'title']), prize: selected(input.result.prize || {}, ['title']), winner: selected(input.result.winner || {}, ['name', 'ticket']), entrants: (input.result.entrants || []).map(entry => selected(entry, ['name', 'ticket'])) };
+  if (input.pattern) snapshot.pattern = selected(input.pattern, ['id', 'title', 'cells', 'freeCenter', 'variant']);
+  if (input.studio) snapshot.studio = { light: selected(input.studio.light || {}, ['mode', 'preset', 'intensity', 'overrideCueId']), actors: Object.fromEntries(Object.entries(input.studio.actors || {}).map(([id, state]) => [id, selected(state, ['look', 'expression', 'caption'])])), decor: Object.fromEntries(Object.entries(input.studio.decor || {}).filter(([, visible]) => typeof visible === 'boolean')), door: input.studio.door };
+  if (input.currentCue) snapshot.currentCue = { ...selected(input.currentCue, ['id', 'type']), ...(input.currentCue.studio3d ? { studio3d: selected(input.currentCue.studio3d, ['camera', 'light', 'action', 'expression', 'effect', 'transition', 'transitionMs']) } : {}) };
+  snapshot.audio = { owner: 'existing-output', speaking: input.audio?.speaking === true, mouth: Math.max(0, Math.min(1, Number(input.audio?.mouth) || 0)) };
+  const commands = (value.commands || []).filter(command => COMMANDS.has(command.type)).map(command => {
+    if (!UUID.test(command.id || '') || command.gameId !== config.gameId || command.generation !== config.generation || !Number.isSafeInteger(command.sequence) || !validVersion(command.version) || !Number.isFinite(command.expiresAt) || command.expiresAt <= value.serverTime || !command.payload || typeof command.payload !== 'object' || Array.isArray(command.payload)) throw problem('The platform returned an invalid native command.', 502);
+    return selected(command, ['id', 'sequence', 'type', 'payload', 'gameId', 'generation', 'version', 'createdAt', 'expiresAt']);
+  });
+  if (commands.length > 64) throw problem('Too many queued native commands.', 502);
+  return { version: 1, gameId: config.gameId, environment: config.environment, generation: config.generation, serverTime: value.serverTime, snapshot, commands, grant: selected(value.grant, ['role', 'expiresAt']) };
+}
+
+async function limitedJson(response) {
+  let size = 0; const chunks = [];
+  for await (const chunk of response.body) { size += chunk.length; if (size > MAX_RESPONSE) { throw problem('Platform response too large.', 502); } chunks.push(Buffer.from(chunk)); }
+  try { return JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { throw problem('Invalid platform response.', 502); }
+}
+
+export async function startSidecar(rawConfig, { fetchImpl = fetch, grantToken: suppliedToken, localToken: suppliedLocalToken, now = Date.now } = {}) {
+  const config = validateConfig(rawConfig);
+  const grantToken = suppliedToken || await readPrivateFile(config.grantTokenFile);
+  if (!/^[\x21-\x7e]{24,4096}$/.test(grantToken)) throw problem('Invalid private engine grant.', 500);
+  const localToken = suppliedLocalToken || randomBytes(32).toString('hex');
+  // Refuse to overwrite another sidecar's credentials; a stale file needs an explicit operator cleanup.
+  const tokenFile = await open(config.localTokenFile, 'wx', 0o600);
+  await tokenFile.writeFile(localToken + '\n'); await tokenFile.close();
+  let remoteSequence = 0, pending = false, closed = false, nativeInstance = null, nativeLastSeen = 0;
+  try { const saved = JSON.parse(await readPrivateFile(config.sequenceFile)); if (saved.engineId !== config.engineId || saved.gameId !== config.gameId || saved.generation !== config.generation || !Number.isSafeInteger(saved.sequence) || saved.sequence < 0) throw problem('The sequence journal belongs to another pairing.', 500); remoteSequence = saved.sequence; }
+  catch (error) { if (error.code !== 'ENOENT') { await unlink(config.localTokenFile).catch(() => {}); throw error; } }
+  const server = createServer(async (request, response) => {
+    const reply = (status, data) => { response.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' }); response.end(JSON.stringify(data)); };
+    try {
+      if (request.method !== 'POST' || request.url !== '/bridge') throw problem('Not found.', 404);
+      if (request.headers.origin || request.headers.cookie || !equalSecret(request.headers.authorization, 'Bearer ' + localToken)) throw problem('Native authorization required.', 401);
+      const input = await jsonBody(request);
+      if (!UUID.test(input.nativeInstance || '')) throw problem('A native process identity is required.');
+      if (nativeInstance && nativeInstance !== input.nativeInstance && now() - nativeLastSeen < 10000) throw problem('Another native process currently owns this sidecar. Wait for its ten-second connection lease after stopping it.', 409);
+      const body = nativeRequest(input, config);
+      if (pending) throw problem('A native request is still in flight.', 409);
+      nativeInstance = input.nativeInstance; nativeLastSeen = now();
+      pending = true;
+      try {
+        // Persist before sending: neither a dropped response nor a process restart can reuse a sequence.
+        body.sequence = ++remoteSequence;
+        const temporaryJournal = config.sequenceFile + '.tmp-' + process.pid;
+        const journal = await open(temporaryJournal, 'wx', 0o600);
+        try { await journal.writeFile(JSON.stringify({ engineId: config.engineId, gameId: config.gameId, generation: config.generation, sequence: remoteSequence })); await journal.sync(); } finally { await journal.close(); }
+        await rename(temporaryJournal, config.sequenceFile);
+        const upstream = await fetchImpl(config.origin + '/api/studio-3d/engine', { method: 'POST', redirect: 'error', headers: { Authorization: 'Bearer ' + grantToken, 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(6000) });
+        if (!upstream.ok) { await upstream.body?.cancel?.().catch(() => {}); throw problem(upstream.status === 401 || upstream.status === 403 ? 'Engine grant expired or revoked. Pair this show again.' : 'The platform did not confirm the native request.', upstream.status >= 400 && upstream.status <= 599 ? upstream.status : 502); }
+        reply(200, nativePacket(await limitedJson(upstream), config));
+      } finally { pending = false; }
+    } catch (error) { reply(error.status || 502, { error: error.status ? error.message : 'The platform connection is unavailable. The official show state is unchanged.' }); }
+  });
+  server.requestTimeout = 8000; server.headersTimeout = 5000;
+  try { await new Promise((ok, reject) => { server.once('error', reject); server.listen(config.port, '127.0.0.1', ok); }); }
+  catch (error) { await unlink(config.localTokenFile).catch(() => {}); throw error; }
+  return { config, server, port: server.address().port, close: async () => { if (closed) return; closed = true; server.closeAllConnections(); await new Promise(ok => server.close(ok)); await unlink(config.localTokenFile).catch(() => {}); } };
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  try {
+    if (process.argv.length !== 3) throw problem('Usage: node scripts/studio-3d/sidecar.mjs /private/sidecar.json');
+    const config = JSON.parse(await readPrivateFile(resolve(process.argv[2])));
+    const sidecar = await startSidecar(config);
+    process.stdout.write(`Milo native sidecar listening on 127.0.0.1:${sidecar.port}; programme audio remains with the existing output.\n`);
+    for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => { void sidecar.close().then(() => process.exit(0)); });
+  } catch (error) { process.stderr.write((error.status ? error.message : 'Sidecar startup failed. Check the private configuration and file permissions.') + '\n'); process.exitCode = 1; }
+}

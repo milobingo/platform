@@ -25,7 +25,7 @@ export async function cancelGameOutput(env,owner,gameId){
  return {pending:true};
 }
 // Access hashes never belong in producer or output responses.
-export function publicOutputState(state){if(!state)return null;const {obsAccess:unused,officialAudioStarted:unusedAudioHistory,...visible}=state;if(visible.output){const {obsAccessId:marker,...output}=visible.output;visible.output=output;}return visible;}
+export function publicOutputState(state){if(!state)return null;const {obsAccess:unused,officialAudioStarted:unusedAudioHistory,studio3d:privateStudio,...visible}=state;if(visible.output){const {obsAccessId:marker,...output}=visible.output;visible.output=output;}return visible;}
 function assertScopedOutput(state,access,now=Date.now()){
  if(!access)return;const saved=state?.obsAccess;
  if(!saved||saved.id!==access.id||saved.hash!==access.hash||saved.gameId!==access.gameId||saved.expiresAt<=now)throw Object.assign(new Error('De OBS-link is ingetrokken of verlopen.'),{status:401});

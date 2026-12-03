@@ -1,0 +1,21 @@
+
+Running 9 tests using 2 workers
+
+(node:2289687) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:2289688) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1/9] tests/browser/handoff-v6.spec.mjs:112:1 › Milo preparation opens the actual pre-show settings and saving availability keeps the show unstarted; simulated transport
+[2/9] tests/browser/handoff-v6.spec.mjs:134:2 › handoff v6 actual browser 390px: routes, nested tabs and controls; simulated transport
+[3/9] tests/browser/handoff-v6.spec.mjs:134:2 › handoff v6 actual browser 1366px: routes, nested tabs and controls; simulated transport
+[4/9] tests/browser/handoff-v6.spec.mjs:187:1 › handoff v6 short-screen workspace and family modals; simulated transport
+[5/9] tests/browser/handoff-v6.spec.mjs:208:1 › handoff v6 family orders, retained broadcast and whisper dialog; simulated transport
+[6/9] tests/browser/handoff-v6.spec.mjs:233:1 › handoff v6 Vlampie retains all seven console modules and its manual draw controls; simulated transport
+[7/9] tests/browser/handoff-v6.spec.mjs:241:1 › handoff v6 actual tour transport, new magic reveal and order detail; simulated transport
+[8/9] tests/browser/regie-settings.spec.mjs:160:2 › saved-show mail recovery and encrypted Resend CRUD 390px; isolated native API
+[9/9] tests/browser/regie-settings.spec.mjs:160:2 › saved-show mail recovery and encrypted Resend CRUD 1366px; isolated native API
+  9 passed (48.2s)

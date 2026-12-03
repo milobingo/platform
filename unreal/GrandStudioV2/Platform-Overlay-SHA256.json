@@ -1,0 +1,67 @@
+{
+  "schema": "milo-grand-studio-platform-overlay-v1",
+  "engineRequired": "5.8",
+  "nativeCompiled": false,
+  "files": [
+    {
+      "path": "Source/MiloCinematicStudio/MiloCinematicStudio.Build.cs",
+      "sha256": "38f9af945d65423064ca6fd9c9b0f4d3f92bf03f1b7a846b7e1c40e3c0271fe4",
+      "sizeBytes": 399
+    },
+    {
+      "path": "Source/MiloCinematicStudio/MiloGrandStudioDirector.cpp",
+      "sha256": "7ca78d8d4b68e04cbeb8e3dd2299778aef865821f0167371aeeb9f0b584b87c2",
+      "sizeBytes": 28951
+    },
+    {
+      "path": "Source/MiloCinematicStudio/MiloGrandStudioDirector.h",
+      "sha256": "06212476105ed9a81e06f43efad98566b52d95fe400c87c1ad212cc2e437d3e7",
+      "sizeBytes": 8689
+    },
+    {
+      "path": "Source/MiloCinematicStudio/MiloPlatformStudioSubsystem.cpp",
+      "sha256": "7084499c69e7c263bf2fd8fe1ca0d5b40b62f000a01b3d3a42535f853789f2be",
+      "sizeBytes": 38235
+    },
+    {
+      "path": "Source/MiloCinematicStudio/MiloPlatformStudioSubsystem.h",
+      "sha256": "254fadd10c9aa63ce014f7abf3d7075d553a5014a6eec18991ebc84af7a442aa",
+      "sizeBytes": 2910
+    },
+    {
+      "path": "Source/MiloCinematicStudio/MiloShowDirector.cpp",
+      "sha256": "e07f1554557c2dba1a6619998749d9056ff15d5712f6701e7e6f21a4f10e30a9",
+      "sizeBytes": 47601
+    },
+    {
+      "path": "Source/MiloCinematicStudio/MiloShowDirector.h",
+      "sha256": "77a5f4aceee5081626bc05219ebdb33c593c6d6e0cf6f15f9d829d3e7a17aa7e",
+      "sizeBytes": 14082
+    },
+    {
+      "path": "Source/MiloCinematicStudio/MiloShowGameMode.cpp",
+      "sha256": "e2cf5ffe2c9bb3bb03af1677213e6ee5f35c31c416e560cd6afd438542a6e2f4",
+      "sizeBytes": 9074
+    },
+    {
+      "path": "Source/MiloCinematicStudio/MiloStudioLightRig.cpp",
+      "sha256": "523ebebfe14ef5dc4020568080d246111a6f106297471bfb523220c5d0e3cb83",
+      "sizeBytes": 29266
+    },
+    {
+      "path": "Source/MiloCinematicStudio/MiloStudioLightRig.h",
+      "sha256": "afc7676758baaaaeaab1a020542740ac23272fd2b43457ea9d1ff6eadde5c59f",
+      "sizeBytes": 7667
+    },
+    {
+      "path": "Build-PlatformStudio.ps1",
+      "sha256": "1d0a28a9dec964921b72a69951d10b1cec485f3ff4d4859f619755e1caf6b02c",
+      "sizeBytes": 1735
+    },
+    {
+      "path": "Start-PlatformStudio.ps1",
+      "sha256": "1cfce2ebcde2b9063f02340758f9a26f633024f556d4f694ac46d228f564871b",
+      "sizeBytes": 1968
+    }
+  ]
+}

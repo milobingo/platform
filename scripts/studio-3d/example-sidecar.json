@@ -1,0 +1,11 @@
+{
+  "origin": "https://milo-staging.dgwebservices.nl",
+  "environment": "https://milo-staging.dgwebservices.nl",
+  "gameId": "00000000-0000-4000-8000-000000000001",
+  "engineId": "00000000-0000-4000-8000-000000000002",
+  "generation": 1,
+  "port": 17858,
+  "grantTokenFile": "/private/milo-studio/engine-grant.txt",
+  "localTokenFile": "/private/milo-studio/native-token.txt",
+  "sequenceFile": "/private/milo-studio/engine-sequence.json"
+}

@@ -1,0 +1,182 @@
+{
+  "browserVersion": "156.0.8078.4",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "origin": "http://127.0.0.1:4175",
+  "gameId": "3fe06d29-bb22-4351-862b-cd70150f97ed",
+  "otherGameId": "3f1e2a68-2086-43a3-bc11-ce9f1f43880c",
+  "realNextEntry": true,
+  "realAppRouter": true,
+  "realStudioEngine": true,
+  "realSharedStyles": true,
+  "realBingoHandler": true,
+  "isolatedSQLite": true,
+  "actual2DRenderer": true,
+  "syntheticStudioStatus": true,
+  "actualUnreal": false,
+  "actualOBS": false,
+  "requests": [
+    {
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games",
+      "method": "GET"
+    },
+    {
+      "path": "/api/characters",
+      "method": "GET"
+    },
+    {
+      "path": "/api/openai/status",
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/3fe06d29-bb22-4351-862b-cd70150f97ed",
+      "method": "GET"
+    },
+    {
+      "path": "/api/livekit/settings",
+      "method": "GET"
+    },
+    {
+      "path": "/api/livekit/settings",
+      "method": "GET"
+    },
+    {
+      "path": "/api/studio-3d?game=3fe06d29-bb22-4351-862b-cd70150f97ed",
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games",
+      "method": "GET"
+    },
+    {
+      "path": "/api/characters",
+      "method": "GET"
+    },
+    {
+      "path": "/api/openai/status",
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/3fe06d29-bb22-4351-862b-cd70150f97ed",
+      "method": "GET"
+    },
+    {
+      "path": "/api/livekit/settings",
+      "method": "GET"
+    },
+    {
+      "path": "/api/studio-3d?game=3fe06d29-bb22-4351-862b-cd70150f97ed",
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games",
+      "method": "GET"
+    },
+    {
+      "path": "/api/characters",
+      "method": "GET"
+    },
+    {
+      "path": "/api/openai/status",
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/3fe06d29-bb22-4351-862b-cd70150f97ed",
+      "method": "GET"
+    },
+    {
+      "path": "/api/livekit/settings",
+      "method": "GET"
+    },
+    {
+      "path": "/api/studio-3d?game=3fe06d29-bb22-4351-862b-cd70150f97ed",
+      "method": "GET"
+    },
+    {
+      "path": "/api/live-calls?role=host&clientId=8ab870b7-6505-43ca-8d32-b9c67d75c978&gameId=3fe06d29-bb22-4351-862b-cd70150f97ed",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/3fe06d29-bb22-4351-862b-cd70150f97ed/chat",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/3fe06d29-bb22-4351-862b-cd70150f97ed/chat/stream?after=0",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/3fe06d29-bb22-4351-862b-cd70150f97ed/chat/stream?after=0",
+      "method": "GET"
+    },
+    {
+      "path": "/api/livekit/settings",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/3fe06d29-bb22-4351-862b-cd70150f97ed/chat/stream?after=0",
+      "method": "GET"
+    }
+  ],
+  "writes": [],
+  "unexpected": [],
+  "external": [],
+  "errors": [],
+  "screenshots": [
+    "verification/grand-studio-3d/2026-12-03/browser/production-app-390.png"
+  ],
+  "buttonStyle": {
+    "borderRadius": 11,
+    "display": "flex",
+    "fontFamily": "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+    "height": 44
+  },
+  "stylesheets": [
+    "/_next/static/css/f6b03973fc17c21e.css",
+    "/_next/static/css/139795a3141e3b7b.css",
+    "/_next/static/css/459e65ab0b7a0681.css",
+    "/_next/static/css/b7f38afcd057d8a9.css",
+    "/_next/static/css/d21f2a75a72896af.css",
+    "/_next/static/css/3b5a95e32bfae2b6.css",
+    "/_next/static/css/7f413f84bc60a01f.css",
+    "/_next/static/css/4dd5655e574fe46d.css",
+    "/_next/static/css/149bb2d9ef3c2299.css"
+  ],
+  "monitors": [
+    {
+      "width": 356,
+      "height": 200.25,
+      "ratio": 1.7777777777777777
+    },
+    {
+      "width": 356,
+      "height": 200.25,
+      "ratio": 1.7777777777777777
+    }
+  ]
+}

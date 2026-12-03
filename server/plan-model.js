@@ -61,6 +61,17 @@ function text(v,max,label){if(typeof v!=='string'||v.length>max)throw new Error(
 function number(v,min,max,label){if(!Number.isFinite(v)||v<min||v>max)throw new Error(`Kies een geldige waarde voor ${label}.`);return Math.round(v*100)/100;}
 function list(v,max,label){if(!Array.isArray(v)||v.length>max)throw new Error(`${label} bevat te veel onderdelen.`);return v;}
 function unique(rows,label){const seen=new Set();for(const row of rows){if(!row||!id(row.id)||seen.has(row.id))throw new Error(`${label} bevat een ongeldig of dubbel onderdeel.`);seen.add(row.id);}}
+export function normalizeStudio3DCue(value){
+ if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(key=>!['camera','light','action','expression','effect','transition','transitionMs'].includes(key)))throw new Error('De 3D-showcue bevat onbekende instellingen.');
+ const result={};
+ for(const key of ['camera','light','action','expression','effect'])if(value[key]!==undefined&&value[key]!==''){
+  if(typeof value[key]!=='string'||!/^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$/.test(value[key]))throw new Error('Kies een geldige studiofunctie uit de beschikbare Unreal-catalogus.');
+  result[key]=value[key];
+ }
+ if(value.transition!==undefined){if(!['cut','blend'].includes(value.transition))throw new Error('Kies cut of overvloeiing.');result.transition=value.transition;}
+ if(value.transitionMs!==undefined)result.transitionMs=number(value.transitionMs,0,5000,'de 3D-overgangstijd');
+ return result;
+}
 export function normalizePlan(input){
  if(!input||input.version!==1)throw new Error('De showvoorbereiding heeft een onbekend formaat.');
  const patterns=list(input.patterns,80,'Patronen').map(p=>{
@@ -75,6 +86,7 @@ export function normalizePlan(input){
  const blocks=list(input.blocks,100,'De tijdlijn').map(b=>{
   if(!b||!Object.hasOwn(BLOCK_TYPES,b.type))throw new Error('De tijdlijn bevat een onbekend showblok.');
   const out={id:b.id,type:b.type,title:text(b.title,60,'Bloktitel')};
+  if(b.studio3d!==undefined){if(input.leadId==='vlampie'||input.studioId&&input.studioId!=='sterrenplein')throw new Error('De 3D-regiewerkruimte hoort bij Milo & Friends.');out.studio3d=normalizeStudio3DCue(b.studio3d);}
   if(b.operatorNotes!==undefined)out.operatorNotes=text(b.operatorNotes,10000,'Regienotities');
   if(b.speakerId!==undefined){if(!ALL_CHARACTER_IDS.includes(b.speakerId))throw new Error('Kies een bestaand sprekend personage.');out.speakerId=b.speakerId;}
   if(b.camera!==undefined){if(!CAMERA_IDS.includes(b.camera))throw new Error('Kies een beschikbare camera.');out.camera=b.camera;}

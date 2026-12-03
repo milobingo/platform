@@ -74,7 +74,7 @@ try{
  assert(h.document.querySelector('.mf-broadcast-shell'));
  assert(h.document.querySelector('.mf-simple-preparation'));assert.equal(h.document.querySelectorAll('.mf-preparation-steps>button').length,3);assert.equal(h.document.querySelectorAll('.mf-standard-rounds>section').length,4);assert.equal(h.document.querySelectorAll('.mf-standard-rounds>section>ol>li').length,10);assert.equal(h.document.querySelector('.bs-show-hero'),null,'Milo opens its preparation route');
  assert.equal(h.document.querySelectorAll('.mf-sidebar .mf-nav-label').length,4);
- assert.equal(h.document.querySelectorAll('.mf-sidebar nav>a').length,13);
+ assert.equal(h.document.querySelectorAll('.mf-sidebar nav>a').length,14);assert(h.document.querySelector('.mf-sidebar nav>a[href="#/live3d"]'),'Milo exposes its additional 3D workspace');
  await h.navigate('studio');
  assert(h.document.querySelector('.bs-camera-monitor .mf-stage-frame'));
  assert(h.document.querySelectorAll('.bs-shot-grid>button').length>=9);
@@ -86,6 +86,6 @@ try{
  assert(!findSelect('Duur van de beweging').disabled);
  assert.deepEqual(h.errors,[]);
  const legacy=harness(({url})=>{if(url==='/api/auth/session')return Response.json({localAvailable:true});if(url==='/api/bingo/games')return Response.json({games:[]});if(url==='/api/characters')return Response.json({characters:Object.values(CHARACTERS),revision:0});if(url==='/api/openai/status')return Response.json({configured:false});return Response.json({});},'/','vlampie');
- try{legacy.run(app);await wait(600);assert(legacy.document.querySelector('.bs-show-hero .mf-stage-frame'),'Vlampie keeps its separate overview monitor');assert.equal(legacy.document.querySelectorAll('.bs-preflight>button').length,4,'Vlampie keeps its legacy preparation shortcuts');assert.equal(legacy.document.querySelector('.mf-simple-preparation'),null);assert(legacy.body().includes('VLAMPIES EIGEN STUDIO'));assert.deepEqual(legacy.errors,[]);}finally{legacy.close();}
- console.log('✓ Broadcast shell: overview, thirteen reachable routes including mail, four clear navigation groups, new studio monitor and actual cut/smooth camera controls');
+ try{legacy.run(app);await wait(600);assert(legacy.document.querySelector('.bs-show-hero .mf-stage-frame'),'Vlampie keeps its separate overview monitor');assert.equal(legacy.document.querySelectorAll('.bs-preflight>button').length,4,'Vlampie keeps its legacy preparation shortcuts');assert.equal(legacy.document.querySelector('.mf-simple-preparation'),null);assert(legacy.body().includes('VLAMPIES EIGEN STUDIO'));assert.equal(legacy.document.querySelectorAll('.mf-sidebar nav>a').length,13,'Vlampie keeps its existing navigation');assert.equal(legacy.document.querySelector('.mf-sidebar nav>a[href^="#/live3d"]'),null,'The Milo-only 3D workspace cannot enter Vlampie navigation');assert.deepEqual(legacy.errors,[]);}finally{legacy.close();}
+ console.log('✓ Broadcast shell: overview, fourteen Milo routes including separate 2D/3D workspaces, thirteen unchanged Vlampie routes, four clear navigation groups, new studio monitor and actual cut/smooth camera controls');
 }finally{h.close();}

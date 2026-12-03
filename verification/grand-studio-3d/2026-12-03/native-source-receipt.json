@@ -1,0 +1,12 @@
+{
+  "schema": "milo-platform-source-overlay-v1",
+  "originalManifestSha256": "e2affb9d4bc7ed51355082e645c811eeee2ad06e9843d34579be404f9fc0bfea",
+  "overlayManifestSha256": "d3592e817eefc48c78ea8ae2439342a182b79a0a6a22426f43a6cadce8231b66",
+  "original": {
+    "files": 283,
+    "bytes": 373360966
+  },
+  "engineRequired": "5.8",
+  "compiled": false,
+  "runtimeTested": false
+}

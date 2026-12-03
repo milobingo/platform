@@ -1,0 +1,1715 @@
+{
+  "schema": "milo-grand-studio-full-v20-sha256-v1",
+  "project": "MiloCinematicStudio",
+  "version": "2.0",
+  "part_count": 4,
+  "archive_names": [
+    "Milo-Grand-Studio-v2.0-VOLLEDIG-Deel-01-van-04.zip",
+    "Milo-Grand-Studio-v2.0-VOLLEDIG-Deel-02-van-04.zip",
+    "Milo-Grand-Studio-v2.0-VOLLEDIG-Deel-03-van-04.zip",
+    "Milo-Grand-Studio-v2.0-VOLLEDIG-Deel-04-van-04.zip"
+  ],
+  "file_count": 283,
+  "combined_size_bytes": 373360966,
+  "max_archive_size_bytes": 99614720,
+  "files": [
+    {
+      "path": "01-Bouw-GrandStudio.bat",
+      "sha256": "d355b9f8edfba6da44692c70f9d2cc80831819308c83315042a7d4eb036f3536",
+      "size_bytes": 416,
+      "part": 1
+    },
+    {
+      "path": "02-Start-GrandStudio.bat",
+      "sha256": "765fef3f205b69dc508abd4ddb6b7c9452231cdd22e68f2cc47b3cc6fd87e715",
+      "size_bytes": 321,
+      "part": 1
+    },
+    {
+      "path": "Config/DefaultEngine.ini",
+      "sha256": "88ec3492941918c0c4a3f3e625f8d432cc65cf168b21760345471d9d0ce434a9",
+      "size_bytes": 1228,
+      "part": 4
+    },
+    {
+      "path": "Config/DefaultGame.ini",
+      "sha256": "6d5e3a4652234dcb9c4954ec5515376b9785f92b11641bbd896877fde7924e13",
+      "size_bytes": 360,
+      "part": 4
+    },
+    {
+      "path": "Config/DefaultInput.ini",
+      "sha256": "004bd0a0535fba346e59c02b1fa9ce63366a0404f9ab5701ea4eab639d875cbb",
+      "size_bytes": 129,
+      "part": 4
+    },
+    {
+      "path": "Config/DefaultScalability.ini",
+      "sha256": "837d0ae3a866917dfd0f666dd79da328cb22b8023b185a094a0f30f3688b9f39",
+      "size_bytes": 200,
+      "part": 4
+    },
+    {
+      "path": "Config/ShowCueSheet.json",
+      "sha256": "4396819b041f0853a715224da851b5a8107fc7b079c70d15291e67840260319f",
+      "size_bytes": 1045,
+      "part": 4
+    },
+    {
+      "path": "Content/Python/milo_full_seed.py",
+      "sha256": "48907e3edfcd4058b851f1209d9bd9fae1718f5cb4f921c4ef654482d5aa994f",
+      "size_bytes": 19810,
+      "part": 4
+    },
+    {
+      "path": "Content/Python/milo_seed_helpers.py",
+      "sha256": "20924cc0be4937e733b021f9486e36d82f1179225f6a934305c25f8f3a9376a7",
+      "size_bytes": 48879,
+      "part": 4
+    },
+    {
+      "path": "Content/Python/milo_v17_apply.py",
+      "sha256": "334cbbf02623949db374197eadaf096f16245beac38db77ac5d1b18d3474ec98",
+      "size_bytes": 60467,
+      "part": 4
+    },
+    {
+      "path": "Content/Python/milo_v18_apply.py",
+      "sha256": "d161bca6a1f8d70f012cc711b413fe4e785a1c9cf5bf0c23c707fb5380a92da7",
+      "size_bytes": 32844,
+      "part": 4
+    },
+    {
+      "path": "Content/Python/milo_v19_apply.py",
+      "sha256": "0d55c2b426ec98ede513520f22448f41c202474cc7fa9703c5119af3d9f82582",
+      "size_bytes": 25743,
+      "part": 4
+    },
+    {
+      "path": "Content/Python/milo_v20_apply.py",
+      "sha256": "86d842a54d921b047881c0a6585d1b7465d8a9b43d9b2bb452a2f247b08a2c22",
+      "size_bytes": 36072,
+      "part": 4
+    },
+    {
+      "path": "Docs/GrandStudioDirector-Contract-QA.json",
+      "sha256": "d3e1c6e5f149281a8d4988552766f915681d83c3b3701c793513e7866ca05066",
+      "size_bytes": 2060,
+      "part": 1
+    },
+    {
+      "path": "Docs/GrandStudioDirector-Handleiding.md",
+      "sha256": "fddbe3258218c22b43890b468de865573982b568899f7e0f0a2d983da0359cfb",
+      "size_bytes": 5509,
+      "part": 4
+    },
+    {
+      "path": "Docs/Offline-QA/FullInstaller-Contract-QA.json",
+      "sha256": "4b15d6e67c2cd847c7adebad8ed6c4b519d50c25601d0581c63f927f14cf6006",
+      "size_bytes": 695,
+      "part": 4
+    },
+    {
+      "path": "Docs/Offline-QA/Lighting-Contract-QA.json",
+      "sha256": "2bf9bc3c95fe229a0894bf7ec3c2dd40a639806dd99fe924b5f7d389b7d9311e",
+      "size_bytes": 3461,
+      "part": 4
+    },
+    {
+      "path": "Docs/Offline-QA/V17-Layout-Contract-QA.json",
+      "sha256": "1025325b56a5f4bb1ddae26136f997a1047acdec9330915d76609f3ea57bd337",
+      "size_bytes": 5595,
+      "part": 4
+    },
+    {
+      "path": "Docs/Offline-QA/Window-Contract-QA.json",
+      "sha256": "36baf1b7ea600d98d6b5268fb971d3785196900e357aaf7aece9cd2f78ebc663",
+      "size_bytes": 3452,
+      "part": 4
+    },
+    {
+      "path": "Docs/Standalone/FullSeed-Contract-QA.json",
+      "sha256": "409880ae89a08817c8984742e1dc922a3cc505933443a5a217d1cf90ecde0876",
+      "size_bytes": 5410,
+      "part": 4
+    },
+    {
+      "path": "Docs/Standalone/Milo-Character-FBX-Source-QA.json",
+      "sha256": "6180bc949708bad9e7755cf6a6dbba791226f8b3f14773db057bafb43014fdb4",
+      "size_bytes": 728,
+      "part": 4
+    },
+    {
+      "path": "Docs/V20/Grand-Studio-V20-QA.json",
+      "sha256": "549a295b7c86d6498c6da4f51b2d724b8d14f3a5e9761e46eda79aec097dca6e",
+      "size_bytes": 103385,
+      "part": 4
+    },
+    {
+      "path": "Docs/V20/GrandStudio-Contract-QA.json",
+      "sha256": "9389483bc277e17cd356ccf2039d8c7ee6ad6231ed2220c5ad093f2462e84609",
+      "size_bytes": 4355,
+      "part": 4
+    },
+    {
+      "path": "Docs/V20/MovingHead-AllFrames-QA.json",
+      "sha256": "345ce39c6494849aca994d144216c6cead9311874c1814a63e1cb514b2287b80",
+      "size_bytes": 279,
+      "part": 4
+    },
+    {
+      "path": "Docs/V20/Oplevering-Grand-Studio.md",
+      "sha256": "d1c3976a903b49a0b7e171bef1af671e3fa513cb6357732215b7d3e6af85cf82",
+      "size_bytes": 3619,
+      "part": 4
+    },
+    {
+      "path": "LEESMIJ-Milo-Grand-Studio-v2.0-VOLLEDIG.txt",
+      "sha256": "fcda5bb4bd22971667d6657d5d6b682f551f2c3d4996ba797d406d7c6ee0edc4",
+      "size_bytes": 4769,
+      "part": 1
+    },
+    {
+      "path": "MiloCinematicStudio.uproject",
+      "sha256": "2bf4c35b8d7e15f9d6e243b7796bd0be03997e4f2650cae973ed54343cd251d7",
+      "size_bytes": 810,
+      "part": 1
+    },
+    {
+      "path": "Preview/Milo-v2.0-Grand-Studio-Gastenentree-Open.png",
+      "sha256": "9d4403797d1eeb16f3a624f5399a9aa6a96a9c55c07405148b7a9cefed681025",
+      "size_bytes": 1338109,
+      "part": 3
+    },
+    {
+      "path": "Preview/Milo-v2.0-Grand-Studio-Movinghead-Detail.jpg",
+      "sha256": "672ffcc58731ee8ff058ab2f8d000267f51f8c6813ac214bb2f6688a916023d2",
+      "size_bytes": 204458,
+      "part": 4
+    },
+    {
+      "path": "Preview/Milo-v2.0-Grand-Studio-Plafond.png",
+      "sha256": "a285d527454cddbbbfb672da82871be4859424dbe0aa8ff5703841a2ae646be3",
+      "size_bytes": 1439468,
+      "part": 3
+    },
+    {
+      "path": "Preview/Milo-v2.0-Grand-Studio-VIP-Details.png",
+      "sha256": "857857575ebedf74c6da5abf07424ff06b3cab4edf29f0499f9425d9f108b2b6",
+      "size_bytes": 1108076,
+      "part": 3
+    },
+    {
+      "path": "Preview/Milo-v2.0-Grand-Studio-Vooraanzicht.png",
+      "sha256": "8fad7570e16b19cee5d252ce3728efba60eb4670b9e82036cfa751a2b56110a9",
+      "size_bytes": 1971106,
+      "part": 2
+    },
+    {
+      "path": "Source-Compatibility-QA.json",
+      "sha256": "c72b0db49f43777e5083178ba9384bce3ecc5cc815cee1c8e1572a85adfb4fbb",
+      "size_bytes": 8142,
+      "part": 4
+    },
+    {
+      "path": "Source/MiloCinematicStudio.Target.cs",
+      "sha256": "ab7fbb7cf041a53e744474ecfc0644e6d2a3bcc0cf2ad6629b66363d6d1f3a18",
+      "size_bytes": 403,
+      "part": 4
+    },
+    {
+      "path": "Source/MiloCinematicStudio/MiloCinematicStudio.Build.cs",
+      "sha256": "1e542f437a8b1925982265e9e00b3346c8f52e8769e6e83ab82ee442ad2bdfce",
+      "size_bytes": 366,
+      "part": 4
+    },
+    {
+      "path": "Source/MiloCinematicStudio/MiloCinematicStudio.cpp",
+      "sha256": "b7030afe1408a15fdb062f4d0f220a711e30967018cfa5da8f37257d68b7caa0",
+      "size_bytes": 134,
+      "part": 4
+    },
+    {
+      "path": "Source/MiloCinematicStudio/MiloGrandStudioDirector.cpp",
+      "sha256": "d5533f96e1cfb3543566d001698b1e3ac89905be7488672cd50658cfb94cda69",
+      "size_bytes": 28171,
+      "part": 4
+    },
+    {
+      "path": "Source/MiloCinematicStudio/MiloGrandStudioDirector.h",
+      "sha256": "f5b33b6e442a77726318656dcf885fd3ca63f3db5527cf513a8eb47b73b11b9e",
+      "size_bytes": 8479,
+      "part": 4
+    },
+    {
+      "path": "Source/MiloCinematicStudio/MiloShowDirector.cpp",
+      "sha256": "7fd89615f566e9ba8d1841a29554546a7531f77ce392be920c672d2c52d59ab3",
+      "size_bytes": 44156,
+      "part": 4
+    },
+    {
+      "path": "Source/MiloCinematicStudio/MiloShowDirector.h",
+      "sha256": "d52439ce1573a6876f66a897293800038b0ba5bd89a9bb0e476d537490b17831",
+      "size_bytes": 13616,
+      "part": 4
+    },
+    {
+      "path": "Source/MiloCinematicStudio/MiloShowGameMode.cpp",
+      "sha256": "6c562fc1441293da4ef519b9238b902145c43d46cd5aeec478f8c68f781d1e98",
+      "size_bytes": 8356,
+      "part": 4
+    },
+    {
+      "path": "Source/MiloCinematicStudio/MiloShowGameMode.h",
+      "sha256": "7366955fcc7ed660224a431a874b1d3ef230ff81a038949ec634f92347514636",
+      "size_bytes": 1720,
+      "part": 4
+    },
+    {
+      "path": "Source/MiloCinematicStudio/MiloStudioLightRig.cpp",
+      "sha256": "83d52f64da34d510ddf3662e255fcef49545330a066973ad6414767c296b696e",
+      "size_bytes": 28971,
+      "part": 4
+    },
+    {
+      "path": "Source/MiloCinematicStudio/MiloStudioLightRig.h",
+      "sha256": "afc7676758baaaaeaab1a020542740ac23272fd2b43457ea9d1ff6eadde5c59f",
+      "size_bytes": 7667,
+      "part": 4
+    },
+    {
+      "path": "Source/MiloCinematicStudioEditor.Target.cs",
+      "sha256": "7b82373c61ca7ec861980250ba003b04936ea1fa089e0291d59ee581cf41306f",
+      "size_bytes": 417,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/Character/AdvancedBodyRigQA.json",
+      "sha256": "7c90d84b6b8b44aeb3c58e5d8a511d2fb0a9a1d95f74e990126c95e2aa99b1b1",
+      "size_bytes": 9348,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/Character/AnatomyJoinQA.json",
+      "sha256": "e474e74ca5915f90c131e985e2d649dc36b639d39f390353ad05aa2dacb19303",
+      "size_bytes": 1006,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/Character/AnimationFBXReimportQA-v05.json",
+      "sha256": "faf4e395e88f1516605bfac91d2ee6e4278fe02c428e2b3dff16cd859b27ef85",
+      "size_bytes": 29458,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/Character/AnimationFBXReimportQA-v06.json",
+      "sha256": "a3f2d247bedcf54e21a4599577934e61a080e9dfbf9e23d4ffc8122788911f2c",
+      "size_bytes": 30706,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/Character/AnimationFBXReimportQA.json",
+      "sha256": "ea2de39897ae92a5589d64b251b98114d14b292350c849c2ec6871e919b5833a",
+      "size_bytes": 25259,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/Character/AnimationPlaybackQA.json",
+      "sha256": "cda7e708cd03c82d535f542296f1960837c705e8652c4ee83e723eeee097f9df",
+      "size_bytes": 3949,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/Character/AnimationQA-v05.json",
+      "sha256": "c6e2fe3e5b154be9b727a3d734ee2b198a19dc93c508a7228fda263e2e5ca181",
+      "size_bytes": 11750,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/Character/AnimationQA-v06.json",
+      "sha256": "1aa001cc7feb4d0f372bbe1940271689a3211130b863a006478f8f233bc53244",
+      "size_bytes": 11836,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/Character/AnimationQA.json",
+      "sha256": "8f08ca2d4ae6713b4fcbab6e6c31f7b2d42fac4c780719c88a34020b0818f1bc",
+      "size_bytes": 4626,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/Character/Animations/Milo_AnnounceNumber.fbx",
+      "sha256": "72dd9668293bafa9985e59f4852645b134635a364acfede8b4001b6373e48bef",
+      "size_bytes": 2284140,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/Character/Animations/Milo_Bow.fbx",
+      "sha256": "f2c2e63c77de1f4a720889ae71d038f9c3e4b7c8a30c411a10ea96fdc152eede",
+      "size_bytes": 836572,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/Character/Animations/Milo_Cheer.fbx",
+      "sha256": "d9ec5e10d9192400aba33c10bd8ac5b25fcfe5b3528130bd9dec5ebb570b3cf8",
+      "size_bytes": 928796,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/Character/Animations/Milo_Clap.fbx",
+      "sha256": "ece9d88059a2ab2c35f9f2d254753fd663efee042db618a367a9216eefb49674",
+      "size_bytes": 939052,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/Character/Animations/Milo_ClapCelebration.fbx",
+      "sha256": "03b985812650666edc35fe19449ce0fa9e11995df7167651079aed9203378799",
+      "size_bytes": 2221548,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/Character/Animations/Milo_Conduct.fbx",
+      "sha256": "c179c9f08b90e499ecaaa35785e926f78921d6670e0600a359e38a27ac4d9f5e",
+      "size_bytes": 2288556,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/Character/Animations/Milo_Crouch.fbx",
+      "sha256": "c5976c432b7ebcd0b7a3558eed5a0207762fcbfe422ee29f2bbd78b5a8942296",
+      "size_bytes": 894412,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/Character/Animations/Milo_Dance.fbx",
+      "sha256": "ff763d7063fc0a5c1599ae909b3cefc0988432b6b84c9ded6397b5dfc344b8b0",
+      "size_bytes": 1032780,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/Character/Animations/Milo_DeepBow.fbx",
+      "sha256": "f1780f96a951b246f6d09c5c0616f3dd805e9b9b55a46ca27a092bf4505a56a7",
+      "size_bytes": 2109356,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/Character/Animations/Milo_FacialBlink.fbx",
+      "sha256": "3367aa24dd4c37f2b40cdfea9eaf4a19c58edc87cc5f6e775734d938bb7a82dc",
+      "size_bytes": 1930444,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/Character/Animations/Milo_FacialGaze.fbx",
+      "sha256": "bd6dbb1d89b5bbaa44166fa71c999e5d32e08b7d64393a9c1117b6b0d421832b",
+      "size_bytes": 2059468,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/Character/Animations/Milo_GetUp.fbx",
+      "sha256": "85a5d3c5fb9e0cb5d8c87800315fbba95728aed762a71a62ef18670ab850cd01",
+      "size_bytes": 2147052,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/Character/Animations/Milo_Heart.fbx",
+      "sha256": "edf2680f3da79aa01f4625613053f0f1658c1fe7dab1c5020ba0c15c834b8ace",
+      "size_bytes": 2156140,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/Character/Animations/Milo_Hello.fbx",
+      "sha256": "1ece9b79c808b0d10d6ab24491af98de912ff7d749d6f226c10c90cf0d6362e2",
+      "size_bytes": 2121612,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/Character/Animations/Milo_Idle.fbx",
+      "sha256": "4194b0b5a5f3ad31b7b24e39b7117bd21c685e0ae4dff148c0c79b5d0a887068",
+      "size_bytes": 934412,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/Character/Animations/Milo_Jump.fbx",
+      "sha256": "b775cf412adf0522cec6fda1154329fa89f63220c410e67791a88981b539c4ba",
+      "size_bytes": 883244,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/Character/Animations/Milo_Laugh.fbx",
+      "sha256": "d7537745120d85e1b556a9420c01ee8bdef77a3f870d49491d810a7a5aaf045d",
+      "size_bytes": 2149740,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/Character/Animations/Milo_Listen.fbx",
+      "sha256": "c25c3b5b86323f835bdcc248f560d5f149a445a046f49940f18c8c3a5a8d1c3f",
+      "size_bytes": 936300,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/Character/Animations/Milo_LookAround.fbx",
+      "sha256": "cd508c5f88e9b33d8464a95cb66b244b2c79a04b082066f71b52e189651860ba",
+      "size_bytes": 2287740,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/Character/Animations/Milo_Magic.fbx",
+      "sha256": "0c50efbbea0ad675888def80d95ac3b89c4e50931a9ef5bf7e9b30b4e9b5f685",
+      "size_bytes": 1027020,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/Character/Animations/Milo_MagicReveal.fbx",
+      "sha256": "4a19c5646f3f369a1082f4e77d4fe01524a9777eb663089e86b27a7bb20dced5",
+      "size_bytes": 2242732,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/Character/Animations/Milo_NodYes.fbx",
+      "sha256": "61b6cf0fc472cf161b79794b52e2f253b0be1d374608e63c5cd8a3ac443cb95c",
+      "size_bytes": 2052476,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/Character/Animations/Milo_Point.fbx",
+      "sha256": "4130e52ce79a6baa3caedcaf0637930ba8ebbe55c77e15d63607ab80737581cd",
+      "size_bytes": 862348,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/Character/Animations/Milo_PointLeft.fbx",
+      "sha256": "154e7616966285e9e05aec632c4315e6bdcde42ca57f55ddad14f863f446e2a9",
+      "size_bytes": 2069996,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/Character/Animations/Milo_PointRight.fbx",
+      "sha256": "cbfdc8ace6b57a5a2ef57835493325ab8f7742ea6fe38a4acba03193042a3f53",
+      "size_bytes": 2070556,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/Character/Animations/Milo_Run.fbx",
+      "sha256": "35251546d616c1d9ad335240d63719870f4060d68dde7c7ab9ca65f2d957ea68",
+      "size_bytes": 635756,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/Character/Animations/Milo_ShakeNo.fbx",
+      "sha256": "52d93b48cb263a10c714cdab7f55a62dc7260f1ae14d298807924297e51711bd",
+      "size_bytes": 2076668,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/Character/Animations/Milo_Shrug.fbx",
+      "sha256": "251477bb84fd1bc29ba28f140cf0ccc0a0c2b3e53e12b944c7601c099cd8aa79",
+      "size_bytes": 2099644,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/Character/Animations/Milo_SideStepLeft.fbx",
+      "sha256": "a302e85e62e8c9fff37eb8a7c5b74c4e8e42bd5275f3ee89334cb5c58eca2b04",
+      "size_bytes": 2015900,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/Character/Animations/Milo_SideStepRight.fbx",
+      "sha256": "24c68a974572278eac762bcb8cb07d4b304233b9ad320ccc34756f054cd1f9fa",
+      "size_bytes": 2015836,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/Character/Animations/Milo_Sit.fbx",
+      "sha256": "e723c2e791a9170311b02f356e59adcaf7cadf9872e3dc56f9ca2164fc18f437",
+      "size_bytes": 963756,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/Character/Animations/Milo_Sneak.fbx",
+      "sha256": "0d4624f18c14943aa85fad72f06ccbf23c87c98e5e211a0e0c505ca03eceb23e",
+      "size_bytes": 1936524,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/Character/Animations/Milo_SpeakVisemes.fbx",
+      "sha256": "923aec159ce1a794e39b3fb68fe21cf3bb8f74e52dbe0052ce0c6e50214b20ef",
+      "size_bytes": 2298748,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/Character/Animations/Milo_Stretch.fbx",
+      "sha256": "843482b077090776bfff79cd22ef0a893799c45698a5905d5e531c234ee3dc87",
+      "size_bytes": 2143980,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/Character/Animations/Milo_Surprised.fbx",
+      "sha256": "a650fac66ba97e0a58e2c20a109859f60f42654fced656d37f0244bec9c8ffbd",
+      "size_bytes": 2080124,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/Character/Animations/Milo_TakeSeat.fbx",
+      "sha256": "d73193dff2ff85f335159942a1b5a0aec2f5955e79f3b8a36e7f2d99d8c7b1c6",
+      "size_bytes": 2147292,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/Character/Animations/Milo_Talk.fbx",
+      "sha256": "0c504c518307f3958368592d97f767f295f9e9019809ca6ff06db80853fe4f02",
+      "size_bytes": 1077100,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/Character/Animations/Milo_Think.fbx",
+      "sha256": "50ed81e2e2284ecd7f561d45ea2a16bfd1673d2a5b3781ac86fc46f3672eeba4",
+      "size_bytes": 2131532,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/Character/Animations/Milo_ThumbsUp.fbx",
+      "sha256": "7fd91d5621d9e3e0cddbf54a435fa444770d9c0c2e7fc62495b3bec0cd167603",
+      "size_bytes": 2076060,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/Character/Animations/Milo_TurnFull.fbx",
+      "sha256": "2cb80c766d52a04065a6ba8d3ad12c8dfa028d167cfa2dc48810140317e98463",
+      "size_bytes": 2240220,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/Character/Animations/Milo_TurnLeft.fbx",
+      "sha256": "0e5b46a6979ac2884afda3ed33fcb43f170326713e275a9bccaeac75b1e3845b",
+      "size_bytes": 824556,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/Character/Animations/Milo_TurnRight.fbx",
+      "sha256": "f8aa06245da3cadd066e89e405f5d7231cef1a8eb3d604286c5998b2bd2fc332",
+      "size_bytes": 825132,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/Character/Animations/Milo_Walk.fbx",
+      "sha256": "85699d28423db43beebd3dadc607abae6ab33036fe8f3fa7c9e3b8cac971b8a1",
+      "size_bytes": 674348,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/Character/Animations/Milo_WalkBack.fbx",
+      "sha256": "9f5d9f27593c3f56a02b8b648ccc43945709b9dbccf3188acc14119f87020efa",
+      "size_bytes": 1893292,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/Character/Animations/Milo_Wave.fbx",
+      "sha256": "7b6c433768d4ea2390e6b398880651ce307dee2a1e0891e3dce9e2e75419e6ab",
+      "size_bytes": 912556,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/Character/Animations/Milo_Welcome.fbx",
+      "sha256": "4612b38f9bb57159520d98b069196eeb46bb15fa0b2090bdd2aa7203986ea507",
+      "size_bytes": 2141644,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/Character/FacePresets.json",
+      "sha256": "96ce487ea0474deece960919eb155c600f5859b445db1ae77e01439638380234",
+      "size_bytes": 1031,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/Character/FBX_Reimport_QA-V03.json",
+      "sha256": "bae7fc9c1cc8ebe241db53ad11b9a47706326ce75d44efa57b261c9d8d1d1e0e",
+      "size_bytes": 2516,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/Character/FullBodyRigQA.json",
+      "sha256": "2675bf736d1ff5cdfdfe00f62ff90632eb9b128483537ebfe370554cf9980a84",
+      "size_bytes": 5734,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/Character/materials.json",
+      "sha256": "cc80781d4ffcb9d1f8d65acf0a196d4c5b2167e15fe1dc061151ae70d4a54c7a",
+      "size_bytes": 668,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/Character/Milo.fbx",
+      "sha256": "f1d464cf67b89ade14badd5d773d8fc69ece9706222d9f29fb54ec3c890666e5",
+      "size_bytes": 1246604,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/Character/MotionLibrary.json",
+      "sha256": "970f17cf4af23f1a6a0270857db9220a2561d4b321d920bbe020568358d5b328",
+      "size_bytes": 17022,
+      "part": 2
+    },
+    {
+      "path": "SourceAssets/Character/PerformanceProfiles.json",
+      "sha256": "964ac70d2be89640d9f67da9198c1a4a2544252ca95009585cc11061138c762e",
+      "size_bytes": 1490,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/Character/RigQA-V03.json",
+      "sha256": "f4e0ff12ab427f45025f2b953aee031d15e8bb6505f5cbad0df0dd66c4a5ff07",
+      "size_bytes": 678,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/Character/Textures/T_MiloMeshy_BaseColor.png",
+      "sha256": "d9f330be04f18ee63f8a23163777c8b4e691e594c3c97d7bf1e2abbe230ed102",
+      "size_bytes": 20650853,
+      "part": 1
+    },
+    {
+      "path": "SourceAssets/Character/Textures/T_MiloMeshy_Metallic.png",
+      "sha256": "a576a252a0151ba0a9e94f399350a3bff910e2c6740012a5da8ba77b159fb69e",
+      "size_bytes": 2175749,
+      "part": 2
+    },
+    {
+      "path": "SourceAssets/Character/Textures/T_MiloMeshy_Normal.png",
+      "sha256": "5b4ad6456858187bcb479ab8543783a07b18685b35fa2a36cefe263ceacf9cc9",
+      "size_bytes": 23044975,
+      "part": 1
+    },
+    {
+      "path": "SourceAssets/Character/Textures/T_MiloMeshy_Normal_OpenGL.png",
+      "sha256": "d50693081195149764e5e129170fadf18fde5c7492f6909b21aee279072f71df",
+      "size_bytes": 23046999,
+      "part": 1
+    },
+    {
+      "path": "SourceAssets/Character/Textures/T_MiloMeshy_ORM.png",
+      "sha256": "a5bd802a84a0986c857bf2642a3c17e406794034574ffc21521502741972c9eb",
+      "size_bytes": 9202973,
+      "part": 1
+    },
+    {
+      "path": "SourceAssets/Character/Textures/T_MiloMeshy_Roughness.png",
+      "sha256": "9795e61d625003a69767346f58bdf25f72df5813e71a65730bb36a8c3872d21b",
+      "size_bytes": 3135688,
+      "part": 2
+    },
+    {
+      "path": "SourceAssets/Seed/seed-layout.json",
+      "sha256": "006ea265ccad5d48d0df5ca0033b8505a66926c5ae6b1d0d7e786f5c6930a081",
+      "size_bytes": 6846,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/Studio/Anchors.fbx",
+      "sha256": "0f60874b147dd07971d2dc77b55dbf582dc9e1d0b24bfde2e705739adba595b7",
+      "size_bytes": 14716,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/Studio/MiloHat.fbx",
+      "sha256": "04e9ef5b38aedcd395f042e1dd4ba970da79b84fed7ef61f016d9a23bc846409",
+      "size_bytes": 1129036,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/Studio/MiloHatMeshy.fbx",
+      "sha256": "a35ff0b16d5afcbca466a33da34adeb224a4d6157a3a7bf731c599874803aece",
+      "size_bytes": 1621964,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/Studio/MiloWand.fbx",
+      "sha256": "1fca368c37f11bae608227853b12ba98c2bf420b97627e77deba003df0929e0f",
+      "size_bytes": 1332156,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/Studio/Textures/V07/T_V07_00d934f075_Roughness.png",
+      "sha256": "f37817c5add5dc372599804919bb780fe313c28c46d545e99f02eb7fb44b6a78",
+      "size_bytes": 2518132,
+      "part": 2
+    },
+    {
+      "path": "SourceAssets/Studio/Textures/V07/T_V07_374729d122_Metallic.png",
+      "sha256": "9ab9867c6d5de6a13f46cb01e0a495cac45d7178a19130040a3c68de56b524b0",
+      "size_bytes": 1773556,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/Studio/Textures/V07/T_V07_38a2490a54_Metallic.png",
+      "sha256": "fe89b88dbaeb6cd47245b973d4a8a2332c32f2fc1f28f40434db56a12c1d69c2",
+      "size_bytes": 516899,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/Studio/Textures/V07/T_V07_5dce80e86f_Normal.png",
+      "sha256": "76eb554c4c19e3ef3015a169b301c22cbc91c52fb17f69f62c31d06ed547211d",
+      "size_bytes": 3429331,
+      "part": 2
+    },
+    {
+      "path": "SourceAssets/Studio/Textures/V07/T_V07_6325e3acd9_BaseColor.jpg",
+      "sha256": "039718f485e8c4f38081cd75a7ec66617c2c97d1a07e7978cd0d75ae10b4fc6c",
+      "size_bytes": 3678140,
+      "part": 2
+    },
+    {
+      "path": "SourceAssets/Studio/Textures/V07/T_V07_6bea813473_Roughness.png",
+      "sha256": "d0dbf61d2425d35e7de22942923420588643aeab53b014c7be09c2a907b902df",
+      "size_bytes": 1406640,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/Studio/Textures/V07/T_V07_95b8e417e6_BaseColor.jpg",
+      "sha256": "9e90385d62ac292211c2d20caab59e89ddbf8bd40fa24e622213f8f08e8e78d9",
+      "size_bytes": 2491242,
+      "part": 2
+    },
+    {
+      "path": "SourceAssets/Studio/Textures/V07/T_V07_af50a0f910_Normal.png",
+      "sha256": "c27decb54372f382d63ae2d1d52ac5f01444c8e2d41c9b06c75fee166a99671e",
+      "size_bytes": 4949433,
+      "part": 2
+    },
+    {
+      "path": "SourceAssets/StudioV17/Anchors.fbx",
+      "sha256": "0f60874b147dd07971d2dc77b55dbf582dc9e1d0b24bfde2e705739adba595b7",
+      "size_bytes": 14716,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV17/FBX-roundtrip-QA.json",
+      "sha256": "6a2ec1bfc32d5c9b1081ba7df7fd4e8ff9f3589dceb558468b7071fc584b4450",
+      "size_bytes": 13856,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV17/layout.json",
+      "sha256": "381f878bba41cca0aede7693b09482444f9d5e87fe449b6c8ba324a4e52390be",
+      "size_bytes": 173155,
+      "part": 1
+    },
+    {
+      "path": "SourceAssets/StudioV17/SM_V17_Arch_ARCH_01_Gebogen_studiowanden.fbx",
+      "sha256": "2441291950bb3d36d09f28e4d9552b1fc222a61ff8f943df866723137ce7161d",
+      "size_bytes": 3731084,
+      "part": 2
+    },
+    {
+      "path": "SourceAssets/StudioV17/SM_V17_Arch_ARCH_02_Recessed_scenic_windows.fbx",
+      "sha256": "a2bc2e1bca6f84e6ff3aa21b4ab9b039c91a5cdb1795450896383bb0e763456e",
+      "size_bytes": 3714076,
+      "part": 2
+    },
+    {
+      "path": "SourceAssets/StudioV17/SM_V17_Arch_ARCH_03_Centrale_gouden_sterrenboo.fbx",
+      "sha256": "dc0a40e980218488645640f2ac5a1acf2e4f8e52b4d88269ce6b8ff5df38b194",
+      "size_bytes": 527228,
+      "part": 2
+    },
+    {
+      "path": "SourceAssets/StudioV17/SM_V17_Arch_ARCH_04_Gastentunnel_draagconstruc.fbx",
+      "sha256": "4562e753eee3e44d4531be40f19d8e39fa43968b43a82b9fddb12019e2aa5b68",
+      "size_bytes": 326284,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV17/SM_V17_Arch_ARCH_05_Gastentunnel_licht_en_orna.fbx",
+      "sha256": "a38122c065c8d316ed8cffd2f6e2883e4ec3e478f9488ed517b033af36af1581",
+      "size_bytes": 1803980,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/StudioV17/SM_V17_Arch_ARCH_06_Gastentunnel_beweegbare_st.fbx",
+      "sha256": "2ab6338c38c3a394a4771bfaeaa639fd59c73b345eb871497194937e349145f4",
+      "size_bytes": 856556,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/StudioV17/SM_V17_Arch_ARCH_08_Sterrenpoort_crown_body.fbx",
+      "sha256": "989c14f49c5f44ba39612b1a8c4c35cfdb101aa7a0f145edf0d3684f6bdd5620",
+      "size_bytes": 489980,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV17/SM_V17_Arch_ARCH_09_Sterrenpoort_lights_and_st.fbx",
+      "sha256": "4b81ed0879d4a04ec0d40024454d26fa3610a2a5b11eaf4ec5d6db34b430ef23",
+      "size_bytes": 216988,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV17/SM_V17_Arch_ARCH_Jewel_Brass_rosettes_and_fan_.fbx",
+      "sha256": "bbfbdc1e5bfa116fab9d9aaa072166390a0e06a05edd9ea3934906560ac1fcdf",
+      "size_bytes": 679388,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV17/SM_V17_Arch_ARCH_Luxury_Crown_cornice_beadwork.fbx",
+      "sha256": "23e2eabc985fb0b9bae07c7ba03d36deae53611fbc5ddef0958303f4ba446c43",
+      "size_bytes": 394812,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV17/SM_V17_Arch_ARCH_Luxury_Jewelry_grade_arch_mou.fbx",
+      "sha256": "26da27c08987f42813f7d98530049c3c5e13820a6f38a265496c4e04a6c9c16f",
+      "size_bytes": 289836,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV17/SM_V17_Arch_Decor_Uploaded_Art_Deco_pilaster_f.fbx",
+      "sha256": "c56487a3631abd70ff3dcb92b6b361ebdd348c68a7becddafa5b65276f2d30e5",
+      "size_bytes": 6011804,
+      "part": 2
+    },
+    {
+      "path": "SourceAssets/StudioV17/SM_V17_Arch_Decor_Uploaded_royal_purple_wainsc.fbx",
+      "sha256": "4514233119354f42ba381386c96c05a23081b60d9c22d10ea650ae9da1a2cdce",
+      "size_bytes": 6372812,
+      "part": 2
+    },
+    {
+      "path": "SourceAssets/StudioV17/SM_V17_Arch_WALL_03c_Luxury_star_banners.fbx",
+      "sha256": "31cfd5635c74c6c74e048f860e9288a586930eb9a1e711bd45303e152a760a3d",
+      "size_bytes": 1131292,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/StudioV17/SM_V17_Audience_AUD_01_VIP_Banks.fbx",
+      "sha256": "5b461170cc2591e798817dfc51fd96b8b403be82ab3ff146cf87e41fd9f420eb",
+      "size_bytes": 4133884,
+      "part": 2
+    },
+    {
+      "path": "SourceAssets/StudioV17/SM_V17_Audience_AUD_02_Raked_Decks.fbx",
+      "sha256": "e69deaacee92a3eb2a50f040a143674c49a84d691f711cc565a8e7c48592436a",
+      "size_bytes": 2376844,
+      "part": 2
+    },
+    {
+      "path": "SourceAssets/StudioV17/SM_V17_Audience_AUD_03_Stairs_and_Aisles.fbx",
+      "sha256": "ea1655fc79fd1b883f79cb3822d74bfc1812bda5d8f738a97d3bffe555a70e22",
+      "size_bytes": 3966220,
+      "part": 2
+    },
+    {
+      "path": "SourceAssets/StudioV17/SM_V17_Audience_AUD_04_Linked_Theater_Seats.fbx",
+      "sha256": "a8182cb8b529ef3faed0306181d30d0f23604b271c6159cc255bfffba7c2b0e6",
+      "size_bytes": 23529996,
+      "part": 1
+    },
+    {
+      "path": "SourceAssets/StudioV17/SM_V17_Audience_AUD_05_Gold_Rails_and_Bollards.fbx",
+      "sha256": "13f83c444dfb661a5579a0001f078df238ae718cb251d85029dbbd350ccd71ec",
+      "size_bytes": 1347420,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/StudioV17/SM_V17_Ceiling_CEIL_01_Dome_and_starry_sky.fbx",
+      "sha256": "3a7eb6efa290e05aa028dc4c6e70b54ad16f4258238057bb523f2b755b625651",
+      "size_bytes": 831900,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/StudioV17/SM_V17_Ceiling_CEIL_02_Gold_soffits_and_light_cha.fbx",
+      "sha256": "d94a0bd2d8502411ec2d4ae678c0e7d40737219a0b6a86bebbd600915f78e20b",
+      "size_bytes": 1694284,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/StudioV17/SM_V17_Ceiling_CEIL_03_Orbital_rings_and_spokes.fbx",
+      "sha256": "c5c349d47ef35200234b6e1b8e5d05a1ae9c50d65873a0a43de1c8460cc1f5da",
+      "size_bytes": 964028,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/StudioV17/SM_V17_Ceiling_CEIL_04_Linked_downlights.fbx",
+      "sha256": "f18d1fc75db86f7fe11f97051992905266ab9d6c79790ef8de49b8a442f6781d",
+      "size_bytes": 2058268,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/StudioV17/SM_V17_Ceiling_CEIL_05_Suspended_celestial_decor.fbx",
+      "sha256": "3a773c953b4f626c5453837d07ba2cb072918bcec8385924d33ca5db6328a43c",
+      "size_bytes": 91548,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV17/SM_V17_Ceiling_CEIL_06_Planets.fbx",
+      "sha256": "2b2a1f2dd0fe4fc35f0bf89d2ada4719cbf26e2a02312d4a42ffc39a664ae9d7",
+      "size_bytes": 838828,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/StudioV17/SM_V17_Ceiling_CEILING_FIXTURE_STANDINS.fbx",
+      "sha256": "dbb5bb15e61aec81dee2b6f030cdc26cf84f43523062139e39eed54d7802bd84",
+      "size_bytes": 660764,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV17/SM_V17_Decor_MOD_DecorIntegration_Decor_Illuminated_star_lamp_insets.fbx",
+      "sha256": "a0a959d0ad3be770dbfbc7faa082ac2a39bfbb9ebe570ca4c71ce9fc79833ede",
+      "size_bytes": 23484,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV17/SM_V17_Decor_MOD_DecorIntegration_Decor_Uploaded_star_accent_lamps.fbx",
+      "sha256": "f6da880d5c3cf79d9b8b2c20ff1858b27f39efa355e26543a81ea6de2cf38622",
+      "size_bytes": 2433340,
+      "part": 2
+    },
+    {
+      "path": "SourceAssets/StudioV17/SM_V17_Decor_MOD_DecorIntegration_FIXTURES_Meshy_moving_heads_linked.fbx",
+      "sha256": "24b510306ab6cf855ab53779bbc5802d0cc2ae0d0e272d90f05a9cb06dc1731b",
+      "size_bytes": 5845292,
+      "part": 2
+    },
+    {
+      "path": "SourceAssets/StudioV17/SM_V17_Decor_MOD_DecorIntegration_PLANTS_Meshy_PBR_linked_copies.fbx",
+      "sha256": "83c006a337e1ccbfea688c0a78299a90d928c6321c2d9194d2232641c187136b",
+      "size_bytes": 8706492,
+      "part": 2
+    },
+    {
+      "path": "SourceAssets/StudioV17/SM_V17_DeskLogo_LOGO_Original_Meshy_dimensional_PB.fbx",
+      "sha256": "bc271be5424ba3a527048eab85c87ad976e1e0c3963353d2e2fe52d56df0ba29",
+      "size_bytes": 1538236,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/StudioV17/SM_V17_MachineFrame.fbx",
+      "sha256": "61d96e36c497f894fb0f589351be99890201cba8ce7995bbd017c064227828e0",
+      "size_bytes": 3113340,
+      "part": 2
+    },
+    {
+      "path": "SourceAssets/StudioV17/SM_V17_MiloBalls.fbx",
+      "sha256": "4b9c1877a5c031fdba45b422e0d624de1b71a2f70cf2231c93b1ee9c36eb4616",
+      "size_bytes": 8438524,
+      "part": 2
+    },
+    {
+      "path": "SourceAssets/StudioV17/SM_V17_MiloBoard.fbx",
+      "sha256": "3e026aee0207eef7d99da7beb41609a855706bdc1b52eff70e60a9ba1ac0be01",
+      "size_bytes": 18876,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV17/SM_V17_MiloCage.fbx",
+      "sha256": "7eb44b18e261e48cd88a4452421dd2c073da0df5a6321a2e295a0ae8251a6a8d",
+      "size_bytes": 426380,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV17/SM_V17_MiloDesk.fbx",
+      "sha256": "ff1a40930c8cb245c4c8fbb3acac3844496dd16c2a76c6e95b0b154c4cbd3bbf",
+      "size_bytes": 1159996,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/StudioV17/SM_V17_MiloDeskBoard.fbx",
+      "sha256": "a9bd39acc99495325b7eabf7c6d4daffb093872f5980363f98d51e4c1d1b7505",
+      "size_bytes": 84812,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV17/SM_V17_Stage_Stage_01_StudioFloor.fbx",
+      "sha256": "bb498dfcdd50160dfa3f094a966974e422bad50a6e5be7d7349b763b3d73e6b3",
+      "size_bytes": 26524,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV17/SM_V17_Stage_Stage_02_PodiumStructure.fbx",
+      "sha256": "79708cca8d4c313c67e542068fa848bcc844d884c078a337fe9021fa2f750ae1",
+      "size_bytes": 704956,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV17/SM_V17_Stage_Stage_03_ConcentricInlay.fbx",
+      "sha256": "1b6a5b19f52e6c567a9d1f3596c8ae1a7d22c609ccb0e700626c0f4fd9649c31",
+      "size_bytes": 549740,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV17/SM_V17_Stage_Stage_04_FrontSteps.fbx",
+      "sha256": "185995a5f2ab34b0d4e0ff843909c0e2858eb8a714863e388b7a8a1762c1df17",
+      "size_bytes": 605356,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV17/SM_V17_Stage_Stage_05_MachinePlinth.fbx",
+      "sha256": "ac84a07e7c25930dd304cda6039fccc99977fa21b2eb691d622b45aa168c0cb8",
+      "size_bytes": 342204,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV17/SM_V17_Stage_Stage_06_LED.fbx",
+      "sha256": "c28a3099f3452fc2b3fdc6c8cb33d5c43a5b2e874d6a66f43fb6773ca1375dce",
+      "size_bytes": 455100,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV17/SM_V17_Stage_Stage_Luxury_Flush_Engraving.fbx",
+      "sha256": "9db17f2d5b46759360ff2402f054d7e8431012efb5773e9c9e3cd2dd6497431a",
+      "size_bytes": 59004,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_09d108cf_Metallic.png",
+      "sha256": "bbda2bc18022f3021cf868b2af6fb2b3b80fac5bc3ddea3daf504cf9fc190a96",
+      "size_bytes": 403502,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_0a6a9211_Normal.png",
+      "sha256": "b8f7294b588b6eca6df1f18afc93eccfe48431cd664367f6b818cdfa20492d22",
+      "size_bytes": 328323,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_14f88221_Metallic.png",
+      "sha256": "c25f534390418ee1528c6026a77d294247970637353efce1dd71116dd5b4a489",
+      "size_bytes": 128659,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_195068e9_BaseColor.png",
+      "sha256": "1d8f47bb2191c7b8ab44b5645bfdad82585801f0f80affb0c226ee4fcbc356c6",
+      "size_bytes": 1620964,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_1af5b32c_Metallic.png",
+      "sha256": "140ae60b3acabbbe86aea1015ff0357ba817eeb4d43bac0f62e72f92118e777e",
+      "size_bytes": 229784,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_21e451cf_Normal.png",
+      "sha256": "7caeacde0ad703a35f37c74b9448a8c91f15d04b1433f8578f0abac281e246f5",
+      "size_bytes": 1573401,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_23f9d00a_Metallic.png",
+      "sha256": "e12046132f60e2f51aac35aa540f295d0ecb3c4431d426de517f3291874b2700",
+      "size_bytes": 322253,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_30710e89_Normal.png",
+      "sha256": "cea0a85a43981785109a55c213cb706fb9829fa6b0c4cfc0e647afaa9f616f40",
+      "size_bytes": 594285,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_31077502_Roughness.png",
+      "sha256": "a5790897e5a0d2da0ac3acfc53d59dbae52e1da4eb6a93ac920cd19e90f4f3a3",
+      "size_bytes": 259276,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_376ef6a9_BaseColor.png",
+      "sha256": "0c6cc724b80e82a14ec6893da3c6b5ef84e4f1285e74642825fc2eca9063f283",
+      "size_bytes": 1550384,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_37af4364_Metallic.png",
+      "sha256": "501c08a663d8b388512b5eb27105b8e66a424015ab17db012de3083d59c15e48",
+      "size_bytes": 443222,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_3d08f863_Metallic.png",
+      "sha256": "d1ab3b6386c9e52665472bbae629abd613d67265abbc783d6aa1615ac75491d3",
+      "size_bytes": 243675,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_3dd63b7d_Roughness.png",
+      "sha256": "4e02aa86bdeacf30fca1f2a7ff0bd5a487f3cad4ec7c7dfb24c257f8868a98b0",
+      "size_bytes": 219144,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_3ee7d2ae_BaseColor.png",
+      "sha256": "935341d5dbf599c4b9f14b118163ae7b90c94026ec53027dbeece78ce0a1cce4",
+      "size_bytes": 5196743,
+      "part": 2
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_517ad523_Normal.png",
+      "sha256": "4d455291f145c643616be83a2bcced5de24400c3a2da5c3ba16fe569f3250797",
+      "size_bytes": 588617,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_551cb3d8_Normal.png",
+      "sha256": "5f7c9c3eff3c411cefc0248e6dcc7e130d2b20d62709ad9005eec5ab992e9a32",
+      "size_bytes": 494088,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_570ec763_Roughness.png",
+      "sha256": "9237cb604667cecac308896f26758845d33a4b70126f8981643b0779a1c93d75",
+      "size_bytes": 338004,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_5c129537_Metallic.png",
+      "sha256": "e04abac6b87e6371703a2a730f473b9027e466137e44bcfd2b60988bcdd32015",
+      "size_bytes": 58927,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_65b496da_BaseColor.png",
+      "sha256": "64a0989c867de1055aacefd09f74f7e08dd5a1a4c38f26cb1751b3603094475d",
+      "size_bytes": 1877999,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_673bc8dd_BaseColor.png",
+      "sha256": "5cc38c6e31038f59e92b98f3f8983fda2182136348a487355c35b05879a53b65",
+      "size_bytes": 1645535,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_68d8796b_Normal.png",
+      "sha256": "b52ba0e85960602e5cc3fcdbd42d3cf49a484751b62426ec74db4cf1bca46d4a",
+      "size_bytes": 1397499,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_6cc24142_BaseColor.png",
+      "sha256": "9e2476a7e4e818c42bab3c64c2e1d6ac82d31243f336b4e833e51e94f47970ca",
+      "size_bytes": 1525371,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_70495131_Normal.png",
+      "sha256": "1c69960ac27dcb70bb9638c89a37585fc172a74ea2385f1762b2c78b230eed57",
+      "size_bytes": 2111854,
+      "part": 2
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_71887f20_BaseColor.png",
+      "sha256": "e8e083d7fabb1a93de35c9924c96cd368e842fb8c662b76770f83bfb85d67907",
+      "size_bytes": 1206864,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_7881ef5d_Normal.png",
+      "sha256": "9ce8446d8935bbc6b2af8d6fd93e6fda1d89d5b5c59cdf11a8fb57ca1f8cbfbb",
+      "size_bytes": 1375196,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_7b573cb3_Normal.png",
+      "sha256": "56acd2a9fc407f5ce9ec3d7401cc272a28c97b38a3cb14e5a07e708dbfa9e19b",
+      "size_bytes": 382284,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_7ede0147_Roughness.png",
+      "sha256": "a750d9f69442e688176e07fc1337c7c8d19ff3e57c80da4b8f24e12c13a2cd99",
+      "size_bytes": 291960,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_8d0e4a05_Metallic.png",
+      "sha256": "8ef5bbfd03292abb69379aad71d1f42a3a4b20362e323b06e708ee809762107d",
+      "size_bytes": 297006,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_8e232ecd_Roughness.png",
+      "sha256": "24d57fa640a62d24a5c7ffa64f0273eafe83159a32470c766f04dc7dd77b41be",
+      "size_bytes": 403597,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_9231b23c_Roughness.png",
+      "sha256": "abf3a4254265ed00e3d7d82f4528a5738b081a4f14bfa53f98567a3109bdfa5b",
+      "size_bytes": 263024,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_95bf2c0c_Metallic.png",
+      "sha256": "41fff595e9b3d67670da92c95b4fb0d1f63b730cbcb319ce74f3d3e3843ed368",
+      "size_bytes": 276295,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_99ae26a2_Roughness.png",
+      "sha256": "16b294d15cd6b0b320bfb90d3a8b81ae20ac44706485b38fcb945aa4e59ac335",
+      "size_bytes": 1249005,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_a0ca2825_BaseColor.png",
+      "sha256": "f7cf169cbcfdfb4a0fac156c8c82daddbde8e4ca1cea384b5d91f126c80eae36",
+      "size_bytes": 1263360,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_a7e3a0e4_Roughness.png",
+      "sha256": "0e263cca9a0119105bb024976de2966b3a2ecacea3f0f0312de82eacab312759",
+      "size_bytes": 370293,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_af61a1ee_Roughness.png",
+      "sha256": "9a1acfd3747fb3784badf0129a2496a5d4118bb07cd65b5d7899ea973a7717bc",
+      "size_bytes": 290643,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_Approx_Celestial_Nebula.png",
+      "sha256": "6313fdbbee75ec414673e4bd4b91d1c101fa623f4c36136749e2a4042de686b7",
+      "size_bytes": 551157,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_Approx_MILO_Marble_Amethyst_3039608b.png",
+      "sha256": "dec9221921810853bb1ac69fd5a0cdafefbf74f5a1d4efe7f560f7f29d315784",
+      "size_bytes": 834615,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_Approx_MILO_Marble_RoyalViolet_1f23bd10.png",
+      "sha256": "68fcdfad04f0bf4bff489eb7f2704ca61e2b7879260c7ca9c3fb239563c572fd",
+      "size_bytes": 836368,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_Approx_MILO_Marble_SmokyPlum_72a37a59.png",
+      "sha256": "71fcef226e2dd791d1b216f45ab000095eed893bf29a3fff374160b8d0fa8f5f",
+      "size_bytes": 780426,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_Approx_MILO_Marble_Teal_ecfeec82.png",
+      "sha256": "3705d9a9590dce75557774dbef2abfe6af90af55b9a3c98e566bacd3a36043b6",
+      "size_bytes": 808980,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_b01c5d92_Metallic.png",
+      "sha256": "dfb9968569d4303b1c4c8d1ccdbc84886c9e271d37beafae9090d1be307e99b3",
+      "size_bytes": 225203,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_bb772dea_Roughness.png",
+      "sha256": "84d59a08464c83edd11a6025df6cda36e516340b11df285983d9ec5ebe8494ca",
+      "size_bytes": 362819,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_c12f859b_BaseColor.png",
+      "sha256": "b53c4a3db1154aa96176c6a0edb23c3ad15e6f9cfca4d4cc1b0aaea82f9337b6",
+      "size_bytes": 1554502,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_c24a36d4_Roughness.png",
+      "sha256": "0ba3879e6436aaddb07753235a83c80e2146a4aa90eb1a5e87d0eb7647f7e70b",
+      "size_bytes": 402728,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_c317ca0e_Roughness.png",
+      "sha256": "629195e2ef7a0225f556b0358455c01e3d3d287bda826862f89041c03e796853",
+      "size_bytes": 383887,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_c3d9b2f1_Normal.png",
+      "sha256": "cc681accf3582dfd8f5f8f563d0f1d7c43f6185853935b8d6a424ca6c4a3f5d5",
+      "size_bytes": 787551,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_c43809c8_Normal.png",
+      "sha256": "b44b4ebcf7490d4b947bfc2c0ef2f81334b714a315ca50310f88e9e8a3061262",
+      "size_bytes": 1294065,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_cf5eb630_BaseColor.png",
+      "sha256": "28161c5f219282cc92e37296ec57722de64c1c7ef793d56fe495b3894e1f897a",
+      "size_bytes": 971018,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_cfd94ee4_Roughness.png",
+      "sha256": "628ef967e90121dd797993cb8773a6dccedc00a3bb03ccf5c2e494499179edd0",
+      "size_bytes": 361902,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_d9e671a1_Metallic.png",
+      "sha256": "d12d04b2350c0bef7ce2e4e0855b8292fa77650f00b0da875018e268dbf0bb7c",
+      "size_bytes": 294797,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_e4afe4c3_BaseColor.png",
+      "sha256": "0a05301b8895835d9181e5e6a48ed9ff87388225a0a140a09614b7dc65e7d2f8",
+      "size_bytes": 1023271,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_e8a9be8b_Normal.png",
+      "sha256": "1b9a46aea41fc2ab70b94a62e978acbd03fe79d1b0e5a3b85ed2d470bf44641c",
+      "size_bytes": 4095136,
+      "part": 2
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_eeabab71_BaseColor.png",
+      "sha256": "2d0ab4f6ffc78a0c08e27952692e08473d97b1fe341031d456f0b18716f8cd6b",
+      "size_bytes": 1124212,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_f0b5134f_Metallic.png",
+      "sha256": "1593ed83131c24a8e31b1523752bfbd64f8ed502a45f42ce1f158eb490aa78ba",
+      "size_bytes": 1124096,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_f2a5c6fe_BaseColor.png",
+      "sha256": "fa93837c7c12cab22a6de18b2d0fa33a3315eda742fa20e9ac90400ff3b3440b",
+      "size_bytes": 2266312,
+      "part": 2
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_fd2cfda7_Normal.png",
+      "sha256": "ac57f60277245c32618f616265b896fed6ef7708cd9c627fed8e05f2b62871c8",
+      "size_bytes": 1345432,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_fdae4627_BaseColor.png",
+      "sha256": "8e7f4fe392cfc6116a64e11bf7823bd8ec31f7f238c1fe886e54118b831512e0",
+      "size_bytes": 1437484,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/StudioV17/Textures/T_V17_fea722cf_Metallic.png",
+      "sha256": "928cd707451556e2e91cb93215f3a694641ee3550edff9a5f7216381ea1cc772",
+      "size_bytes": 285176,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV18/lightshows-layout.json",
+      "sha256": "27c926138a12c5847d15559b605603232655fbb75b1470f2d75a9703e0527f12",
+      "size_bytes": 28098,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV19/FBX-roundtrip-QA.json",
+      "sha256": "45fc50adac605badf2682da5c129c422d6ee150c810adb32b488941ea5501f4a",
+      "size_bytes": 926,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV19/SM_V19_GuestUpperScenicWindow.fbx",
+      "sha256": "ad2b1593f77908e92076b3bedc2cf311888684e709969fc0366f4e0b502bea03",
+      "size_bytes": 294428,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV19/upper-guest-layout.json",
+      "sha256": "f185fff5c53d635bcfe27d9138bef145a7fc34df5a120f8e5d00df8e440459c4",
+      "size_bytes": 4905,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV20/FBX-roundtrip-QA.json",
+      "sha256": "b4658380795a765e9833465b09f298646a293f79ee5bd91b88b01f0827a1bc05",
+      "size_bytes": 30484,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV20/grand-studio-layout.json",
+      "sha256": "d48ddda6614d32aa7aa9fb53bfc6813a47c0b8a520fe5e3e608e83adcc3f357f",
+      "size_bytes": 197424,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV20/SM_V20_AudienceDetails.fbx",
+      "sha256": "39aa7dc977817c5937a6c5d04c2fd1e0a072f03315bf6a6f4bab7466b13c638b",
+      "size_bytes": 135660,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV20/SM_V20_Ceiling_Jewel_Pendants.fbx",
+      "sha256": "46548ca90fb9a95f4b2409066b832a0b4e4f692f564c2ca844f255a7b80eb0be",
+      "size_bytes": 208380,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV20/SM_V20_GuestAccessSteps.fbx",
+      "sha256": "2c37d5beb1d3b4b737703c6a2b5036aa342218bfdbca8942224f82818d35d47c",
+      "size_bytes": 72652,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV20/SM_V20_GuestDoor.fbx",
+      "sha256": "7f0bc17757ac5d02a8972237075967f65a8134d69f0a2f209b7e2b1248970558",
+      "size_bytes": 868652,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/StudioV20/SM_V20_MovingHeadBase.fbx",
+      "sha256": "b4781804618a3a62bb397954a18ed3612b1100663071e4847fbd27910e12ea94",
+      "size_bytes": 87756,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV20/SM_V20_MovingHeadOptic.fbx",
+      "sha256": "aa5dc9813cf2d339f26716c968190daabf3130d4a51b2d025e1a62fd259b549e",
+      "size_bytes": 109484,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV20/SM_V20_Planet_01_Turquoise.fbx",
+      "sha256": "d04cfce3d482a68583313db605ebfd6866e0cd62e6ccf1da658485c170647b74",
+      "size_bytes": 178252,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV20/SM_V20_Planet_02_Small_Purple.fbx",
+      "sha256": "4aa652470e94487dd174bed880f0194f6bbd7d216db585437ea8a9c40b655a99",
+      "size_bytes": 143772,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV20/SM_V20_Planet_03_Ringed_Gold.fbx",
+      "sha256": "839b56120d1dec926b3f38a14b1530635d473035bb0c89dc848036e8f4faa1d5",
+      "size_bytes": 154268,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV20/SM_V20_Planet_04_Small_Gold.fbx",
+      "sha256": "27588d4a82302280eb1e14ef3277e7c89bc4319eeaab66d9ed62816cd86fb87c",
+      "size_bytes": 143676,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV20/SM_V20_Planet_Suspension_Details.fbx",
+      "sha256": "54ea97ee184f8631d16b1a8a5ba7f1091884934c2203270f0ccbfa5b78e3b185",
+      "size_bytes": 277564,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV20/SM_V20_PlanterHardware.fbx",
+      "sha256": "7066a223607cb6d1c0fc49a936a10e498460104b37c6604ff4832a437bb2a6b2",
+      "size_bytes": 431212,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV20/SM_V20_PlantFoliage.fbx",
+      "sha256": "02a3fbf01b17b6b72e9bcaf82c22f0dd125a4112e45d97cccb6e3f6d8322fac4",
+      "size_bytes": 6775100,
+      "part": 2
+    },
+    {
+      "path": "SourceAssets/StudioV20/SM_V20_StageInlay.fbx",
+      "sha256": "67730ad35fd344991508d6dff04217ee6728eeb2e1c6032ba8b23cdd64f9b8df",
+      "size_bytes": 20892,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/StudioV20/SM_V20_Wall_Pilaster_Closures.fbx",
+      "sha256": "417f919fccb3ab6b81b34d1d1fd5e04a14352f31bf7b8ddab4d2c677047a5ca4",
+      "size_bytes": 38716,
+      "part": 2
+    },
+    {
+      "path": "SourceAssets/Textures/PBR-Materials.json",
+      "sha256": "8794fcb64f806baaf6b7f5e17738eb65c0fd6aed3fe0fe16e46db3ffa07f9c68",
+      "size_bytes": 4159,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/Textures/T_FurCream_BaseColor.png",
+      "sha256": "a42daa1297a85cd45321725a988f3bf8c78da243b47c6c6a05546f2d34264b36",
+      "size_bytes": 1044019,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/Textures/T_FurCream_Normal.png",
+      "sha256": "79dd3651eb0c3833e535483fc6c455f960e5137a1d1cb51dd982a37d1808a0aa",
+      "size_bytes": 1064989,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/Textures/T_FurCream_Roughness.png",
+      "sha256": "76b90bbbfe0935e542d00da14859055e61944c605a883b3abe0e21919b0c6b95",
+      "size_bytes": 189103,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/Textures/T_FurDark_BaseColor.png",
+      "sha256": "fcee395489c175d64d3e84e2cdf5c3fa06ad047840bc3b0486969d7534ae0dc0",
+      "size_bytes": 544843,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/Textures/T_FurDark_Normal.png",
+      "sha256": "5a558c5c759497f96e18a36fcc832fae9ce7dd9bbe5a71e6248e916daa18b061",
+      "size_bytes": 1077410,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/Textures/T_FurDark_Roughness.png",
+      "sha256": "6449ea2fbd861630430ce88d0c6c2b2cb87626c1652cfa4d6c0e3baa3f3f6cc1",
+      "size_bytes": 191338,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/Textures/T_FurGray_BaseColor.png",
+      "sha256": "7ac0b6bbbe14eda98f43f0862d8cd168a5f518eba17d5b30fc9b0ac80bcffed8",
+      "size_bytes": 725360,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/Textures/T_FurGray_Normal.png",
+      "sha256": "72240c8d647f5f1816a789d592637fd7fb401dcfa55bc3a5aedad5ce07ee3483",
+      "size_bytes": 1061985,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/Textures/T_FurGray_Roughness.png",
+      "sha256": "1a0ccabf94a36c3eaaf719d4f1b02a3874fafa27c9807df8527ca85b6ea8481e",
+      "size_bytes": 188841,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/Textures/T_Gold_BaseColor.png",
+      "sha256": "6f19a36876b7e7e3cfb4396e97f57753108931b0532e915df82e303544473256",
+      "size_bytes": 338694,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/Textures/T_Gold_Normal.png",
+      "sha256": "4ddedc491b94dd01b459ceb46cfa84c252710abd39dd1ea55a998b9d85f965ec",
+      "size_bytes": 68494,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/Textures/T_Gold_Roughness.png",
+      "sha256": "a36ebc9bc45810c9b5b8491dbfd8b965db599db954ad06127c1a27dc543c69ba",
+      "size_bytes": 156111,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/Textures/T_Ivory_BaseColor.png",
+      "sha256": "c31310bc79e08a94780ad6bf575642fa68daa90da9b7ae68c64e2dfd5c1b259b",
+      "size_bytes": 645529,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/Textures/T_Ivory_Normal.png",
+      "sha256": "f1e37069d38960a9d7bb5f58c044b013e0af4741dc78717b3acc337a14557f57",
+      "size_bytes": 1163095,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/Textures/T_Ivory_Roughness.png",
+      "sha256": "13aa6c79a6c6743ae52294dfce916148a2ec6d4151fb772581fdd5a8351c570f",
+      "size_bytes": 266405,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/Textures/T_Lacquer_BaseColor.png",
+      "sha256": "ba3b9198ee30b08151ca0fc10ef6d0e1bc14e07c12e1a40b1fadc94897ce4190",
+      "size_bytes": 113302,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/Textures/T_Lacquer_Normal.png",
+      "sha256": "2fefaf8fb365355ee82f3270021c2b66ef9b8ab5194d0e27bdfe754b1d9301a5",
+      "size_bytes": 102889,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/Textures/T_Lacquer_Roughness.png",
+      "sha256": "9327e482467c98f008c510b98d9408516e1ee8ae8c532fc7264b8d297a5a6ce9",
+      "size_bytes": 133736,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/Textures/T_VelvetBlue_BaseColor.png",
+      "sha256": "18ee07d9ec10a4a21d2f43a04e05315eacd57465b0227cbbb0238c574c03abde",
+      "size_bytes": 611229,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/Textures/T_VelvetBlue_Normal.png",
+      "sha256": "5274b8691b0286e3852708fdbb6f2e7a972eaf87d420ac4374dcae44c5102ac4",
+      "size_bytes": 1833421,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/Textures/T_VelvetBlue_Roughness.png",
+      "sha256": "3c0ddff83f2f5970526ee2bf14e6270f8f41d0ac6d84b17b07811b1544754a1d",
+      "size_bytes": 249874,
+      "part": 4
+    },
+    {
+      "path": "SourceAssets/Textures/T_VelvetPurple_BaseColor.png",
+      "sha256": "0562ab1d2a61403e75f1749da95db95cb8acf48310c6eee2918514a7469a3ed1",
+      "size_bytes": 705307,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/Textures/T_VelvetPurple_Normal.png",
+      "sha256": "cc4ee5ab16c9465a6cd72b697edfd656bd5181ceab2fba60660578cc9f776b06",
+      "size_bytes": 1834959,
+      "part": 3
+    },
+    {
+      "path": "SourceAssets/Textures/T_VelvetPurple_Roughness.png",
+      "sha256": "748e9834e08c786f98fbf506ec2881247681103cbb1bed0b03fbddcd98c5eb26",
+      "size_bytes": 252303,
+      "part": 4
+    },
+    {
+      "path": "Tools/Build-GrandStudio-Full.ps1",
+      "sha256": "4d8c46c56fda38696f89e66e2e9312311f9e4a4179a614ed5010b7855b3cfe28",
+      "size_bytes": 27519,
+      "part": 1
+    },
+    {
+      "path": "Tools/make_full_package.py",
+      "sha256": "088c17224688a8bf846edec46eda9cc8be971bf7744210c4f24099c84142a986",
+      "size_bytes": 16799,
+      "part": 3
+    },
+    {
+      "path": "Tools/Rig/MouthMaterials.json",
+      "sha256": "bb8ab28c3b9075248e2e309a03ae2def0c7e78081df0e8b0b9014eca51a1cf8f",
+      "size_bytes": 701,
+      "part": 4
+    },
+    {
+      "path": "Tools/Start-MiloGrandStudio.ps1",
+      "sha256": "c6f28e97a440aa0e2c33891d84fee546873994b0e59529b766bd25994eb8bb77",
+      "size_bytes": 7716,
+      "part": 1
+    },
+    {
+      "path": "Tools/Validate-FullSeed.py",
+      "sha256": "b79b95a6cbfa9933ba85092573a973377aa4fdba22aec5198a2a85cf011f8581",
+      "size_bytes": 3250,
+      "part": 4
+    }
+  ]
+}

@@ -22,6 +22,7 @@ import {withProviderSettingsLock} from './node-provider-settings.js';
 import {assertProviderSettingsLease} from './secrets.js';
 import {handleObsRequest,handleObsAccess} from './node-obs-access.js';
 import {handleProgramBroadcast,handleProgramHls} from './program-broadcast.js';
+import {handleStudio3D,handleStudio3DEngine} from './studio-3d.js';
 
 const json=(message,status=503,code='unavailable')=>Response.json({error:{code,message}},{status});
 const authPaths=new Set(['/api/auth/session','/api/player/request-code','/api/player/verify-code','/api/player/logout']);
@@ -77,6 +78,9 @@ export async function dispatchNodeRequest(request,{env,authClientFactory,provide
   // Cast receivers cannot carry the family's login cookie. Every playlist and
   // segment is authorized separately by a scoped, expiring HMAC capability.
   if(path.startsWith('/api/broadcast/hls/'))return handleProgramHls(cleanRequest,env);
+  // A scoped, expiring machine grant cannot sign into the platform. This
+  // endpoint validates that grant itself and never accepts a browser session.
+  if(path==='/api/studio-3d/engine')return handleStudio3DEngine(cleanRequest,env);
   if(path.startsWith('/api/obs/')&&path!=='/api/obs/access')return handleObsRequest(cleanRequest,env,{providerFetch});
   context=await createAuthContext(cleanRequest,env,{clientFactory:authClientFactory});
   const finish=response=>applyAuthCookies(response,context);
@@ -119,6 +123,7 @@ export async function dispatchNodeRequest(request,{env,authClientFactory,provide
   else if(path.startsWith('/api/mail/'))response=await handleMail(cleanRequest,verifiedEnv,providerFetch);
   else if(path.startsWith('/api/player/'))response=await handlePlayerAuth(cleanRequest,verifiedEnv);
   else if(path==='/api/output')response=await handleOutput(cleanRequest,verifiedEnv);
+  else if(path==='/api/studio-3d')response=await handleStudio3D(cleanRequest,verifiedEnv);
   else if(path.startsWith('/api/broadcast/'))response=cleanRequest.method==='POST'&&path.endsWith('/control')?await providerOperation((locked,guardedFetch)=>handleProgramBroadcast(cleanRequest,locked,guardedFetch)):await handleProgramBroadcast(cleanRequest,verifiedEnv,providerFetch);
   else if(path.startsWith('/api/live-calls'))response=cleanRequest.method==='POST'&&(['/api/live-calls/token','/api/live-calls/realtime'].includes(path)||path==='/api/live-calls'&&providerAction==='prepare')?await providerOperation((locked,guardedFetch)=>handleLiveCalls(cleanRequest,locked,guardedFetch)):await handleLiveCalls(cleanRequest,verifiedEnv,providerFetch);
   else if(path.startsWith('/api/livekit/'))response=cleanRequest.method==='POST'?await providerOperation((locked,guardedFetch)=>handleLiveKit(cleanRequest,locked,guardedFetch)):await handleLiveKit(cleanRequest,verifiedEnv,providerFetch);

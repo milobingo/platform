@@ -1,0 +1,12 @@
+✔ explicit takeover pauses and preserves all independent game/call/result holds, replay is idempotent (42.06282ms)
+✔ stale tab, changed payload, missing confirmation, wrong owner and player cannot take control (11.72863ms)
+✔ 3D per-cue configuration roundtrips without changing the existing 2D shot and rejects scripts or game commands (1.907425ms)
+✔ OBS output responses never contain machine grant hashes or private 3D configuration (0.207516ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 60.930142

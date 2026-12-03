@@ -1,0 +1,69 @@
+{
+  "browserVersion": "156.0.8078.4",
+  "viewport": {
+    "width": 1024,
+    "height": 900
+  },
+  "writes": [
+    {
+      "type": "camera.prepare",
+      "payload": {
+        "camera": "machine"
+      },
+      "action": "command",
+      "clientId": "regie-tab",
+      "instanceId": "instance-tab",
+      "generation": 3,
+      "requestId": "bf8d7aa6-9fff-40e6-966c-4e57a221d7dd"
+    },
+    {
+      "source": "3d",
+      "camera": "machine",
+      "transition": "blend",
+      "durationMs": 1200,
+      "action": "source-take",
+      "clientId": "regie-tab",
+      "instanceId": "instance-tab",
+      "generation": 3,
+      "requestId": "a7834b60-b595-43b4-9673-bf9d3df82f78"
+    },
+    {
+      "type": "light.preset",
+      "payload": {
+        "preset": "warm"
+      },
+      "action": "command",
+      "clientId": "regie-tab",
+      "instanceId": "instance-tab",
+      "generation": 3,
+      "requestId": "dc876447-ac61-4519-ba95-aeaddea6f950"
+    },
+    {
+      "type": "actor.action",
+      "payload": {
+        "actor": "milo",
+        "action": "wave"
+      },
+      "action": "command",
+      "clientId": "regie-tab",
+      "instanceId": "instance-tab",
+      "generation": 3,
+      "requestId": "4c476973-064d-4a75-ac71-b0bcc37ef0dd"
+    },
+    {
+      "source": "2d",
+      "transition": "cut",
+      "durationMs": 0,
+      "action": "source-take",
+      "clientId": "regie-tab",
+      "instanceId": "instance-tab",
+      "generation": 3,
+      "requestId": "cd278f64-774e-40bb-af65-5e421eba9586"
+    }
+  ],
+  "errors": [],
+  "external": [],
+  "syntheticStage": true,
+  "actualUnreal": false,
+  "actualOBS": false
+}

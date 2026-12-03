@@ -1,0 +1,12 @@
+✔ native overlay has a separate checksum manifest and preserves original four-part identity (19.162749ms)
+✔ project verifier rejects missing ZIP parts, path substitution and modified native source (7.192285ms)
+✔ native security audit covers every original game write entry and disables competing standalone bridge (1.187159ms)
+✔ native reveal is separate from state restoration and only follows a fresh canonical commit (2.35987ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 34.558195

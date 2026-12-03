@@ -40,9 +40,9 @@ export function PreparationStart({s,operator,run,onStarted}){
  </Panel>;
 }
 
-export default function ShowPreparation({s,operator,run,onEdit,onNew,onOpenOutput,onStarted}){
- const [step,setStep]=useState(s.game.status==='running'?2:0),id=s.game.id;
- useEffect(()=>setStep(s.game.status==='running'?2:0),[id]);
+export default function ShowPreparation({s,operator,run,onEdit,onNew,onOpenOutput,onStarted,initialStep}){
+ const [step,setStep]=useState(initialStep??(s.game.status==='running'?2:0)),id=s.game.id;
+ useEffect(()=>setStep(initialStep??(s.game.status==='running'?2:0)),[id,initialStep]);
  const assertSelected=gameId=>{if(operator.game.id!==gameId)throw Error('De gekozen show is gewijzigd. Open het juiste uitzendvenster.');};
  const prepare=async(gameId=id)=>{assertSelected(gameId);await operator.flushPreparation();assertSelected(gameId);if(operator.game.status==='running'&&!operator.runner.active)await operator.resumeRegie();assertSelected(gameId);await operator.bridge.connect();operator.emit();};
  const testSound=async(gameId=id)=>{assertSelected(gameId);await operator.bridge.testSound();assertSelected(gameId);operator.outputRouting=operator.bridge.routing;operator.emit();};

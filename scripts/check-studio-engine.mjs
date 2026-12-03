@@ -577,3 +577,17 @@ test('failed hosted capability or show lookup stays empty and exposes the real l
   await flush();assert.equal(e.localPreviewAvailable,false);assert.equal(e.loading,false);assert.equal(e.getSnapshot().gamesLoadError,'De opgeslagen shows zijn tijdelijk niet bereikbaar.');assert.deepEqual(e.game.books,[]);assert.equal(e.game.title,'Nieuwe show');await assert.rejects(e.openRehearsal(),/Maak of open/);
  }finally{e.dispose();}
 });
+
+test('direct 2D and 3D dossier links restore the exact authorised show without claiming control, pausing another show or changing its output',async()=>{
+ const previousFetch=globalThis.fetch,previousHash=location.hash,previousProduction=storage.get('mf-production');
+ const first=makeGame({brandId:'milo',title:'Other stored show',date:'2027-01-02T18:00:00Z'},'test',location.origin),linked=makeGame({brandId:'milo',title:'Linked dossier',date:'2027-01-03T18:00:00Z'},'test',location.origin);first.status='running';linked.status='running';linked.state.paused=true;linked.state.drawn=[9,27];linked.state.lastCommit={number:27,at:1};const before=structuredClone([first,linked]);
+ try{
+  storage.set('mf-production','milo');
+  for(const workspace of ['live','live3d']){
+   const requests=[];location.hash='#/'+workspace+'/'+linked.id;
+   globalThis.fetch=async(url,options={})=>{requests.push({url,method:options.method||'GET'});if(url==='/api/bingo/games')return Response.json({games:[hostCopy(first),hostCopy(linked)]});if(url==='/api/bingo/games/'+linked.id)return Response.json({game:hostCopy(linked)});return previousFetch(url,options);};
+   const e=new StudioEngine();try{for(let i=0;i<100&&e.loading;i++)await flush();assert.equal(e.loading,false);assert.equal(e.game.id,linked.id);assert.equal(e.runner.active,false);assert.deepEqual(e.game.state.drawn,[9,27]);assert.equal(e.game.state.paused,true);assert.equal(e.bridge.enabled,false);assert.equal(requests.some(request=>request.method!=='GET'),false);assert.equal(requests.some(request=>request.url==='/api/bingo/games/'+first.id),false);}finally{e.dispose();}
+  }
+  assert.deepEqual([first,linked],before);
+ }finally{globalThis.fetch=previousFetch;if(previousHash===undefined)delete location.hash;else location.hash=previousHash;if(previousProduction===undefined)storage.delete('mf-production');else storage.set('mf-production',previousProduction);}
+});

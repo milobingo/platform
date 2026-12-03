@@ -1,0 +1,35 @@
+{
+  "source": "Connected Google Drive Milo Grand Studio V2 + Webregie V1",
+  "archives": [
+    {
+      "file": "Milo-Grand-Studio-v2.0-VOLLEDIG-Deel-02-van-04.zip",
+      "size": 99598273,
+      "sha256": "ee48cc9d4fda340b16d004b32d4f5f1fa482b70e596f4227c17cf77b075a44e3",
+      "zipCrcVerified": true
+    },
+    {
+      "file": "Milo-Grand-Studio-Webregie-V1.0.zip",
+      "size": 1050788,
+      "sha256": "6d5aa7db73689c4408886f369c94825770c620a3b041fc5e0e6fcb02b5be9252",
+      "zipCrcVerified": true
+    },
+    {
+      "file": "Milo-Grand-Studio-v2.0-VOLLEDIG-Deel-03-van-04.zip",
+      "size": 99573169,
+      "sha256": "22b35990fb7e789636d019bdaebc8f19e0a2513789c3b52a37c3981bfd9acfb3",
+      "zipCrcVerified": true
+    },
+    {
+      "file": "Milo-Grand-Studio-v2.0-VOLLEDIG-Deel-01-van-04.zip",
+      "size": 98573247,
+      "sha256": "c468f4a99da3075d75cd8d1c0ae5f6fabbcea9f9888a77ee340aa97ecda65d3d",
+      "zipCrcVerified": true
+    },
+    {
+      "file": "Milo-Grand-Studio-v2.0-VOLLEDIG-Deel-04-van-04.zip",
+      "size": 25138868,
+      "sha256": "614e513756cf74828aa2fae651e0ae0e81bdc9b1ffde5a79bbde3ef5fb5ef8b3",
+      "zipCrcVerified": true
+    }
+  ]
+}
