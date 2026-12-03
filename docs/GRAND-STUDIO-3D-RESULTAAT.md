@@ -14,6 +14,51 @@ De release-identiteit en openbare stagingcontrole worden vastgelegd in
 `verification/grand-studio-3d/2026-12-03/deployment.json`. De hieronder genoemde
 gesimuleerde studio- en OBS-gebeurtenissen zijn geen fysieke beeldbewijzen.
 
+## Stagingoplevering
+
+Platformcommit **`498ab1411bf582980fe8128f9dc557734a3c1da4`** staat op
+[staging](https://milo-staging.dgwebservices.nl/#/live3d), release
+**`47035686929-1`**, configuratie `staging-2026-11-11-v2`.
+De branch is `codex/grand-studio-3d`; de platformwijzigingen staan ook op `main`.
+Een afsluitende commit met alleen documentatie/testbewijs kan later op die
+branches staan; de hierboven genoemde commit is de werkelijk geteste en
+uitgerolde platformbron.
+
+[CI op deze exacte commit](https://github.com/milobingo/platform/actions/runs/47034058733)
+is geslaagd: **146 contracttestgroepen en 83 browserproeven**, plus lint,
+typecontrole, productiebuild en de bestaande deploymentbeveiligingschecks.
+[De stagingdeploy](https://github.com/milobingo/platform/actions/runs/47035686929)
+en de openbare releasecontrole zijn geslaagd.
+
+Om `2026-12-03T04:34:08.986Z` slaagden acht aanvullende HTTP-controles:
+release/configuratie, loginplicht op de 3D-API, afwijzing van vervalste
+rolheaders, verplichte enginemachtiging, afwijzing van een vreemde origin,
+exacte referentieafbeelding en bereikbare app-/uitzendingpagina. Dit zijn
+API-/assetcontroles; de aangemelde bediening is lokaal met fixtures getest.
+Het is geen volledige stagingrepetitie met Unreal.
+
+De read-only controles voor en na uitrol bevestigden dezelfde elf staging-
+en één productieshow, zonder recente actieve uitzending of gesprek.
+Productie bleef op `d7d14958afe1b000d6da4f4310c0aab02c88da36`, release
+`45229874387-1`. De gebruikte controles wijzigden geen spelrecords.
+Zie `ci.json`, `ci-checks.log`, `staging-deploy.json`, `staging-smoke.json`
+en `activity.json` in de bewijsmap.
+
+Gerichte reproduceerbare commando's, vanuit de repositoryroot:
+
+```sh
+node --test tests/studio-3d-server.mjs
+node --test tests/check-studio-3d-obs.mjs
+node --test tests/studio-3d-sidecar.test.mjs tests/studio-3d-native-source.test.mjs
+node scripts/studio-3d/prepare-project.mjs --verify-target .local/grand-studio-integrated-final
+node verification/grand-studio-3d/2026-12-03/staging-smoke.mjs
+```
+
+De laatste HTTP-proef controleert bewust deze specifieke release en de toen
+ongewijzigde productie-identiteit. Een latere release vereist het bijwerken
+van die verwachte identiteiten. De `.local/`-bronkopie is machinegebonden;
+op een nieuwe machine maak je die eerst volgens de native bouwhandleiding.
+
 ## Inventarisatie
 
 | Onderdeel | Vastgesteld |

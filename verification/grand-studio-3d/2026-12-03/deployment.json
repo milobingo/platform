@@ -1,0 +1,70 @@
+{
+  "platformRelease": "498ab1411bf582980fe8128f9dc557734a3c1da4",
+  "baseCommit": "ce862db6e5b2607f600585cb35021d67fc6330c8",
+  "branch": "codex/grand-studio-3d",
+  "localChecks": {
+    "groups": 146,
+    "passed": 146
+  },
+  "directedChecks": {
+    "server": 32,
+    "obsProtocolSimulator": 18,
+    "nativeSourceAndHttpSidecar": 12,
+    "workspaceBrowsers": 4,
+    "fullAppBrowsers": 2,
+    "regressionBrowsers": 9
+  },
+  "native": {
+    "engineRequired": "5.8",
+    "compiled": false,
+    "runtimeTested": false,
+    "overlayManifestSha256": "98ff0507fe6157789b21f63ccb2d4a66652f1389aaf00d7e2886836f6caf552a"
+  },
+  "physicalOBS": false,
+  "chromecast": false,
+  "airplay": false,
+  "hlsWithActualUnreal": false,
+  "productionDeployed": false,
+  "ciRun": "https://github.com/milobingo/platform/actions/runs/47034058733",
+  "stagingDeploy": {
+    "conclusion": "success",
+    "url": "https://github.com/milobingo/platform/actions/runs/47035686929",
+    "health": {
+      "status": "ok",
+      "revision": "498ab1411bf582980fe8128f9dc557734a3c1da4",
+      "releaseId": "47035686929-1",
+      "configVersion": "staging-2026-11-11-v2",
+      "checks": [
+        "http"
+      ]
+    },
+    "publicSmokePassed": 8,
+    "checkedAt": "2026-12-03T04:34:08.986Z"
+  },
+  "baselineFullCi": {
+    "revision": "1f8dd923ba984430a7d9b80576b556660aa66a19",
+    "url": "https://github.com/milobingo/platform/actions/runs/47032050669",
+    "conclusion": "success"
+  },
+  "ciConclusion": "success",
+  "fullBrowserChecks": {
+    "passed": 83,
+    "failed": 0,
+    "durationMinutes": 4.6
+  },
+  "ci": {
+    "url": "https://github.com/milobingo/platform/actions/runs/47034058733",
+    "conclusion": "success",
+    "headSha": "498ab1411bf582980fe8128f9dc557734a3c1da4",
+    "contractGroups": 146,
+    "browserTestsPassed": 83
+  },
+  "runtimeBoundaries": {
+    "nativeBuild": "open: no UE5.8/GPU runtime",
+    "physicalOBS": "open: no OBS/Unreal broadcast machine",
+    "fullStagingRehearsal": "open: requires real UE5.8 and OBS",
+    "chromecast": "open: no hardware",
+    "airplay": "open: no hardware",
+    "hls2d3d2dRegression": "open: no actual Unreal source"
+  }
+}

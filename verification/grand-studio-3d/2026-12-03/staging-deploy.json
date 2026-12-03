@@ -1,0 +1,193 @@
+{
+  "conclusion": "success",
+  "headSha": "498ab1411bf582980fe8128f9dc557734a3c1da4",
+  "jobs": [
+    {
+      "completedAt": "2026-12-03T04:30:18Z",
+      "conclusion": "success",
+      "databaseId": 144011194469,
+      "name": "release-gate",
+      "startedAt": "2026-12-03T04:30:01Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completedAt": "2026-12-03T04:30:02Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "startedAt": "2026-12-03T04:30:01Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-03T04:30:11Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "number": 2,
+          "startedAt": "2026-12-03T04:30:02Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-03T04:30:15Z",
+          "conclusion": "success",
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "number": 3,
+          "startedAt": "2026-12-03T04:30:11Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-03T04:30:17Z",
+          "conclusion": "success",
+          "name": "Require successful main CI on the exact release",
+          "number": 4,
+          "startedAt": "2026-12-03T04:30:15Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-03T04:30:17Z",
+          "conclusion": "success",
+          "name": "Validate protected configuration identifier",
+          "number": 5,
+          "startedAt": "2026-12-03T04:30:17Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-03T04:30:17Z",
+          "conclusion": "success",
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "number": 9,
+          "startedAt": "2026-12-03T04:30:17Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-03T04:30:17Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "number": 10,
+          "startedAt": "2026-12-03T04:30:17Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-03T04:30:17Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 11,
+          "startedAt": "2026-12-03T04:30:17Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/milobingo/platform/actions/runs/47035686929/job/144011194469"
+    },
+    {
+      "completedAt": "2026-12-03T04:33:09Z",
+      "conclusion": "success",
+      "databaseId": 144011338133,
+      "name": "deploy",
+      "startedAt": "2026-12-03T04:30:22Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completedAt": "2026-12-03T04:30:23Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "startedAt": "2026-12-03T04:30:23Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-03T04:30:23Z",
+          "conclusion": "success",
+          "name": "Verify the fixed runner and installed broker",
+          "number": 2,
+          "startedAt": "2026-12-03T04:30:23Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-03T04:33:07Z",
+          "conclusion": "success",
+          "name": "Build and activate using protected VPS settings",
+          "number": 3,
+          "startedAt": "2026-12-03T04:30:23Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-03T04:33:07Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 4,
+          "startedAt": "2026-12-03T04:33:07Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/milobingo/platform/actions/runs/47035686929/job/144011338133"
+    },
+    {
+      "completedAt": "2026-12-03T04:33:35Z",
+      "conclusion": "success",
+      "databaseId": 144012542407,
+      "name": "verify-public",
+      "startedAt": "2026-12-03T04:33:13Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completedAt": "2026-12-03T04:33:14Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "startedAt": "2026-12-03T04:33:14Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-03T04:33:24Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "number": 2,
+          "startedAt": "2026-12-03T04:33:14Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-03T04:33:29Z",
+          "conclusion": "success",
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "number": 3,
+          "startedAt": "2026-12-03T04:33:24Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-03T04:33:33Z",
+          "conclusion": "success",
+          "name": "Check exact public release and access boundaries",
+          "number": 4,
+          "startedAt": "2026-12-03T04:33:29Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-03T04:33:33Z",
+          "conclusion": "success",
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "number": 7,
+          "startedAt": "2026-12-03T04:33:33Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-03T04:33:33Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "number": 8,
+          "startedAt": "2026-12-03T04:33:33Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-03T04:33:33Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 9,
+          "startedAt": "2026-12-03T04:33:33Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/milobingo/platform/actions/runs/47035686929/job/144012542407"
+    }
+  ],
+  "status": "completed",
+  "url": "https://github.com/milobingo/platform/actions/runs/47035686929"
+}

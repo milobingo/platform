@@ -1,0 +1,93 @@
+{
+  "checkedAt": "2026-12-03T04:34:08.986Z",
+  "origin": "https://milo-staging.dgwebservices.nl",
+  "revision": "498ab1411bf582980fe8128f9dc557734a3c1da4",
+  "health": {
+    "status": "ok",
+    "revision": "498ab1411bf582980fe8128f9dc557734a3c1da4",
+    "releaseId": "47035686929-1",
+    "configVersion": "staging-2026-11-11-v2",
+    "checks": [
+      "http"
+    ]
+  },
+  "tests": [
+    {
+      "name": "exact staging release",
+      "path": "/api/health",
+      "status": 200,
+      "contentType": "application/json",
+      "errorCode": null,
+      "passed": true
+    },
+    {
+      "name": "authenticated 3D workspace API",
+      "path": "/api/studio-3d?game=00000000-0000-0000-0000-000000000001",
+      "status": 401,
+      "contentType": "application/json",
+      "errorCode": "sign_in",
+      "passed": true
+    },
+    {
+      "name": "forged role headers grant no access",
+      "path": "/api/studio-3d?game=00000000-0000-0000-0000-000000000001",
+      "status": 401,
+      "contentType": "application/json",
+      "errorCode": "sign_in",
+      "passed": true
+    },
+    {
+      "name": "limited engine route requires grant",
+      "path": "/api/studio-3d/engine",
+      "status": 401,
+      "contentType": "application/json",
+      "errorCode": "grant_required",
+      "passed": true
+    },
+    {
+      "name": "foreign origin rejected before engine access",
+      "path": "/api/studio-3d/engine",
+      "status": 403,
+      "contentType": "application/json",
+      "errorCode": "origin",
+      "passed": true
+    },
+    {
+      "name": "labelled Blender reference deployed",
+      "path": "/assets/grand-studio/v2-blender-reference.png",
+      "status": 200,
+      "contentType": "image/png",
+      "errorCode": null,
+      "passed": true
+    },
+    {
+      "name": "application entry available",
+      "path": "/",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "errorCode": null,
+      "passed": true
+    },
+    {
+      "name": "existing output entry available",
+      "path": "/uitzending",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "errorCode": null,
+      "passed": true
+    }
+  ],
+  "productionHealth": {
+    "status": "ok",
+    "revision": "d7d14958afe1b000d6da4f4310c0aab02c88da36",
+    "releaseId": "45229874387-1",
+    "configVersion": "production-2026-11-15-v1",
+    "checks": [
+      "http"
+    ]
+  },
+  "databaseWrites": 0,
+  "actualUnreal": false,
+  "actualOBS": false,
+  "hardwareCastTest": false
+}
