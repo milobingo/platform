@@ -121,7 +121,7 @@ test('wrong show, stale ACK version and wrong engine cannot mutate studio',async
 });
 
 test('paused/call/window/result/minigame and cancelled snapshots restore neutral mouth without leaking pending ball',()=>{
- const base={id:crypto.randomUUID(),revision:2,state:{roundIndex:0,goalIndex:0,drawn:[15],lastCommit:{token:'official',number:15,index:1,at:10},pending:{number:70},epoch:'official-epoch',phase:'running'},plan:{blocks:[],patterns:[]}},output={producer:{generation:1},routing:true,output:{audioReady:true,until:Date.now()+10000,generation:1,voiceAck:{id:'voice',status:'playing'}},voice:{id:'voice'},snapshot:{mouth:0.8}},show=initialStudioShow();
+ const base={id:crypto.randomUUID(),revision:2,state:{roundIndex:0,goalIndex:0,drawn:[15],lastCommit:{token:'official',number:15,index:1,at:10},pending:{number:70},epoch:'official-epoch',phase:'running'},plan:{blocks:[],patterns:[]}},output={producer:{generation:1,gameId:base.id},routing:true,output:{audioReady:true,until:Date.now()+10000,generation:1,voiceAck:{id:'voice',status:'playing'}},voice:{id:'voice'},snapshot:{gameId:base.id,mouth:0.8}},show=initialStudioShow();
  assert.equal(studio3dProjection(base,output,show,origin).audio.mouth,0.8);
  for(const patch of [{paused:true},{callId:'private-call'},{window:{status:'open'}},{resultId:'private-result'},{phase:'minigame'}]){const value=studio3dProjection({...base,state:{...base.state,...patch}},output,show,origin);assert.equal(value.audio.mouth,0);assert.equal(value.lastNumber,15);assert.deepEqual(value.drawn,[15]);const leaves=v=>v&&typeof v==='object'?Object.values(v).flatMap(leaves):[v];assert(!leaves(value).some(v=>v===70||v==='70'),'The reserved number must never appear as a presentation value.');}
  const cancelled=studio3dProjection({...base,cancelledAt:100},output,show,origin);assert.equal(cancelled.scene,'end');assert.equal(cancelled.audio.mouth,0);
@@ -232,4 +232,13 @@ test('automatic light allows a manual preset until the next official cue, includ
  const h=await fixture(t),token=await h.connect(),queued=await h.host({action:'command',type:'light.preset',payload:{preset:'warm'}}),packet=await h.engine(token);await h.engine(token,{action:'ack',commandId:queued.result.commandId,status:'applied',appliedVersion:packet.snapshot.version});
  const before=(await h.host()).snapshot;assert.equal(before.studio.light.mode,'auto');assert.equal(before.studio.light.preset,'warm');assert.equal(before.currentCue,null);
  await h.store.mutate(h.game.id,{},game=>{game.state.blockIndex=0;});const next=(await h.host()).snapshot;assert.notEqual(next.currentCue,null);assert.equal(next.studio.light.preset,null);assert.equal(next.studio.light.mode,'auto');
+});
+
+test('native mouth follows the same-show active output voice meter and becomes neutral on stale or foreign audio',()=>{
+ const game={id:crypto.randomUUID(),revision:1,state:{roundIndex:0,goalIndex:0,drawn:[],epoch:'round',phase:'running'},plan:{blocks:[],patterns:[]}},show=initialStudioShow();
+ const output={producer:{gameId:game.id,generation:1},snapshot:{gameId:game.id,mouth:.9},routing:true,voice:{id:'official-voice'},output:{generation:1,until:Date.now()+10000,audioReady:true,voiceAck:{id:'official-voice',status:'playing'},meters:{voice:.42}}};
+ assert.equal(studio3dProjection(game,output,show,origin).audio.mouth,.42);
+ for(const patch of [{until:0},{generation:2},{audioReady:false},{voiceAck:{id:'other',status:'playing'}},{voiceAck:{id:'official-voice',status:'stopped'}}])assert.equal(studio3dProjection(game,{...output,output:{...output.output,...patch}},show,origin).audio.mouth,0);
+ assert.equal(studio3dProjection(game,{...output,producer:{gameId:crypto.randomUUID(),generation:1}},show,origin).audio.mouth,0);
+ assert.equal(studio3dProjection(game,{...output,snapshot:{gameId:crypto.randomUUID(),mouth:1}},show,origin).audio.mouth,0);
 });

@@ -65,7 +65,7 @@ staat onder `verification/grand-studio-3d/2026-12-03/browser/` en vermeldt
 de gebruikte browser en grenzen van de fixtures.
 
 Lokaal zijn alle **146 testgroepen** geslaagd. De gerichte serverbrug heeft
-26 geslaagde scenario's, de native/sidecarcontrole 10 en de OBS-adapter 9.
+27 geslaagde scenario's, de native/sidecarcontrole 10 en de OBS-adapter 9.
 De vier componentbrowserproeven en twee volledige App-proeven zijn geslaagd.
 De volledige eerste browserrun had 77 geslaagde proeven; twee verouderde
 navigatieaantallen zijn aangepast aan de nieuwe Milo-werkruimte, en lokale
