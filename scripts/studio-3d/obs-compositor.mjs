@@ -1,6 +1,7 @@
 import {createHash,randomUUID} from 'node:crypto';
-import {writeFile,rename} from 'node:fs/promises';
-import {resolve} from 'node:path';
+import {open,rename,unlink,lstat,realpath} from 'node:fs/promises';
+import {resolve,dirname,basename} from 'node:path';
+import {hostname} from 'node:os';
 import {pathToFileURL} from 'node:url';
 import WebSocket from 'ws';
 import {readPrivateFile} from './sidecar.mjs';
@@ -80,12 +81,13 @@ export async function verifyObsLink(config,link,fetcher=fetch){
  return true;
 }
 
-export async function applySourceTake(obs,config,command,{now=Date.now,delay=sleep,verifyLink=verifyObsLink}={}){
+export async function applySourceTake(obs,config,command,{now=Date.now,delay=sleep,verifyLink=verifyObsLink,expectedPreviousScene}={}){
  if(command.type!=='source.take'||command.gameId!==config.gameId||command.generation!==config.generation||command.expiresAt<=now()||!['2d','3d'].includes(command.payload?.source)||!['cut','blend'].includes(command.payload.transition)||!Number.isInteger(command.payload.durationMs)||command.payload.durationMs<0||command.payload.durationMs>5000)fail('The source command is expired or belongs to another show.');
  const {source,transition,durationMs}=command.payload,target=config.scenes[source];
  const browserSettings=(await obs.request('GetInputSettings',{inputName:config.audioInput})).inputSettings;
  await verifyLink(config,browserSettings?.url);
  const old=(await obs.request('GetCurrentProgramScene')).currentProgramSceneName;
+ if(expectedPreviousScene!==undefined&&old!==expectedPreviousScene)fail('OBS programme changed after the accepted reservation. Check OBS and issue a new TAKE.');
  if(!Object.values(config.scenes).some(scene=>scene.scene===old))fail('The current OBS programme is outside the configured Milo scenes.');
  if(old===target.scene)return verifyObsScene(obs,config,source);
  if((await obs.request('GetStudioModeEnabled')).studioModeEnabled!==true)fail('Enable OBS Studio Mode so preparation cannot replace the programme.');
@@ -113,46 +115,105 @@ export async function applySourceTake(obs,config,command,{now=Date.now,delay=sle
  }
 }
 
-async function saveJournal(path,value){
- const temporary=path+'.'+randomUUID()+'.tmp';await writeFile(temporary,JSON.stringify(value)+'\n',{flag:'wx',mode:0o600});await rename(temporary,path);
+/** One owned private journal means one running compositor. A dead PID is an
+ * explicit operator recovery case, never permission to steal a stale lock. */
+export async function acquireCompositorLock(journalPath){
+ const journalFile=resolve(await realpath(dirname(resolve(journalPath))),basename(journalPath)),lockFile=journalFile+'.lock',nonce=randomUUID();let file;
+ try{file=await open(lockFile,'wx',0o600);}
+ catch(error){
+  if(error.code!=='EEXIST')throw error;
+  let saved;try{saved=JSON.parse(await readPrivateFile(lockFile));}catch{throw Object.assign(Error('The compositor lock cannot be verified. Inspect the private lock explicitly; it was not removed.'),{code:'COMPOSITOR_LOCK_UNCERTAIN'});}
+  if(saved.hostname!==hostname()||!Number.isSafeInteger(saved.pid)||saved.pid<1)throw Object.assign(Error('The compositor lock belongs to an unknown host or PID. Inspect it explicitly; it was not removed.'),{code:'COMPOSITOR_LOCK_UNCERTAIN'});
+  try{process.kill(saved.pid,0);}catch(cause){if(cause.code==='ESRCH')throw Object.assign(Error('A stale compositor lock remains for PID '+saved.pid+'. Verify that process is stopped and remove only this private .lock file explicitly before restarting.'),{code:'COMPOSITOR_LOCK_STALE'});throw Object.assign(Error('The compositor PID cannot be checked. The lock was preserved.'),{code:'COMPOSITOR_LOCK_UNCERTAIN'});}
+  throw Object.assign(Error('Another compositor process already owns this journal (PID '+saved.pid+'). Stop it before starting another.'),{code:'COMPOSITOR_LOCKED'});
+ }
+ try{await file.writeFile(JSON.stringify({version:1,pid:process.pid,hostname:hostname(),nonce,startedAt:Date.now()})+'\n');await file.sync();}catch(error){await file.close();await unlink(lockFile).catch(()=>{});throw error;}
+ const entry=await file.stat();await file.close();let released=false;
+ return {journalFile,lockFile,async release(){if(released)return;released=true;let current;try{current=await lstat(lockFile);}catch(error){if(error.code==='ENOENT')return;throw error;}if(current.dev!==entry.dev||current.ino!==entry.ino)fail('The compositor lock changed; it was preserved.');const saved=JSON.parse(await readPrivateFile(lockFile));if(saved.nonce!==nonce)fail('The compositor lock changed; it was preserved.');await unlink(lockFile);}};
 }
-export async function runCompositor(raw,{signal,fetcher=fetch,connect=connectObs}={}){
- const config=validateObsConfig(raw),token=await readPrivateFile(resolve(config.grantTokenFile)),password=await readPrivateFile(resolve(config.obsPasswordFile));
- const link=await readPrivateFile(resolve(config.obsLinkFile));await verifyObsLink(config,link,fetcher);
- let journal;
- try{journal=JSON.parse(await readPrivateFile(resolve(config.journalFile)));}
- catch(error){if(error.code!=='ENOENT')throw error;journal={gameId:config.gameId,engineId:config.engineId,generation:config.generation,sequence:0};await saveJournal(resolve(config.journalFile),journal);}
- if(journal.gameId!==config.gameId||journal.engineId!==config.engineId||journal.generation!==config.generation||!Number.isSafeInteger(journal.sequence))fail('The compositor journal belongs to another pairing. Use a new private journal for the new grant.');
- const obs=await connect(config.obsUrl,password);let stopped=false;
- const send=async fields=>{
-  for(let attempt=0;attempt<3;attempt++){
-   try{
-    journal.sequence++;await saveJournal(resolve(config.journalFile),journal);
-    const response=await fetcher(config.origin+'/api/studio-3d/engine',{method:'POST',redirect:'error',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({engineId:config.engineId,sequence:journal.sequence,build:'milo-obs-compositor-v1',...fields}),signal:AbortSignal.timeout(6000)});
-    if(!response.ok)throw Object.assign(Error('The platform did not confirm the compositor grant or command.'),{fatal:response.status<500});
-    const packet=await response.json();if(packet.gameId!==config.gameId||packet.environment!==config.origin||packet.generation!==config.generation||packet.grant?.role!=='compositor')throw Object.assign(Error('The platform returned another studio session.'),{fatal:true});
-    return packet;
-   }catch(error){if(error.fatal||attempt===2||signal?.aborted)throw error;await sleep(250*(attempt+1));}
-  }
- };
+
+async function saveJournal(path,value){
+ const temporary=path+'.'+randomUUID()+'.tmp';let file;
+ try{file=await open(temporary,'wx',0o600);await file.writeFile(JSON.stringify(value)+'\n');await file.sync();await file.close();file=null;await rename(temporary,path);
+  // fsync the rename on POSIX. Windows does not permit directory fsync; the
+  // private directory ACL and flushed replacement file remain mandatory.
+  if(process.platform!=='win32'){const directory=await open(dirname(path),'r');try{await directory.sync();}finally{await directory.close();}}
+ }finally{await file?.close().catch(()=>{});await unlink(temporary).catch(error=>{if(error.code!=='ENOENT')throw error;});}
+}
+const commandBinding=command=>createHash('sha256').update(JSON.stringify(command)).digest('hex');
+function validateSourceCommand(command,config){
+ if(!command||!uuid(command.id)||command.type!=='source.take'||command.gameId!==config.gameId||command.generation!==config.generation||!Number.isSafeInteger(command.sequence)||command.sequence<1||!Number.isFinite(command.expiresAt)||!['2d','3d'].includes(command.payload?.source)||!['cut','blend'].includes(command.payload.transition)||!Number.isInteger(command.payload.durationMs)||command.payload.durationMs<0||command.payload.durationMs>5000)fail('The source command does not belong to this compositor session.');
+ return command;
+}
+function validateJournal(journal,config){
+ if(journal.gameId!==config.gameId||journal.engineId!==config.engineId||journal.generation!==config.generation||!Number.isSafeInteger(journal.sequence)||journal.sequence<0||journal.commands!==undefined&&!Array.isArray(journal.commands))fail('The compositor journal belongs to another pairing. Use a new private journal for the new grant.');
+ if(journal.version!==2&&journal.sequence>0)fail('The old compositor journal has no durable command outcomes. Stop OBS automation, inspect the real programme, and pair again with a new private journal.');
+ journal.version=2;journal.commands??=[];
+ if(journal.commands.length>32)fail('The compositor journal contains too many unreviewed commands.');
+ const seen=new Set();for(const entry of journal.commands){validateSourceCommand(entry.command,config);if(seen.has(entry.command.id)||!uuid(entry.claimId)||entry.binding!==commandBinding(entry.command)||!['accepting','accepted','applying','applied','failed'].includes(entry.phase)||typeof entry.acknowledged!=='boolean')fail('The compositor command journal is invalid. Inspect it before restarting.');seen.add(entry.command.id);}
+ return journal;
+}
+
+export async function runCompositor(raw,{signal,fetcher=fetch,connect=connectObs,now=Date.now,delay=sleep}={}){
+ const config=validateObsConfig(raw),lock=await acquireCompositorLock(resolve(config.journalFile));config.journalFile=lock.journalFile;let obs;
  try{
-  while(!stopped&&!signal?.aborted){
-   const currentScene=(await obs.request('GetCurrentProgramScene')).currentProgramSceneName;
-   const observed=Object.entries(config.scenes).find(([,scene])=>scene.scene===currentScene);
-   let outputProof;
+  const token=await readPrivateFile(resolve(config.grantTokenFile)),password=await readPrivateFile(resolve(config.obsPasswordFile)),link=await readPrivateFile(resolve(config.obsLinkFile));await verifyObsLink(config,link,fetcher);
+  let journal;try{journal=validateJournal(JSON.parse(await readPrivateFile(config.journalFile)),config);}catch(error){if(error.code!=='ENOENT')throw error;journal={version:2,gameId:config.gameId,engineId:config.engineId,generation:config.generation,sequence:0,commands:[]};await saveJournal(config.journalFile,journal);}
+  obs=await connect(config.obsUrl,password);
+  const send=async fields=>{
+   for(let attempt=0;attempt<3;attempt++){
+    try{
+     journal.sequence++;await saveJournal(config.journalFile,journal);
+     const response=await fetcher(config.origin+'/api/studio-3d/engine',{method:'POST',redirect:'error',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({engineId:config.engineId,sequence:journal.sequence,build:'milo-obs-compositor-v2',...fields}),signal:AbortSignal.timeout(6000)});
+     if(!response.ok)throw Object.assign(Error('The platform did not confirm the compositor grant or command.'),{fatal:response.status<500});
+     const packet=await response.json();if(packet.gameId!==config.gameId||packet.environment!==config.origin||packet.generation!==config.generation||packet.grant?.role!=='compositor')throw Object.assign(Error('The platform returned another studio session.'),{fatal:true});
+     if(fields.action==='ack'&&(packet.ack?.commandId!==fields.commandId||packet.ack.status!==fields.status||packet.ack.claimId!==fields.claimId))throw Object.assign(Error('The platform did not return the exact persisted compositor reservation.'),{fatal:true});
+     return packet;
+    }catch(error){if(error.fatal||attempt===2||signal?.aborted)throw error;await delay(250*(attempt+1));}
+   }
+  };
+  const complete=async(entry,proof)=>{
+   const fields={action:'ack',commandId:entry.command.id,claimId:entry.claimId,status:entry.phase,...(proof?{proof,outputProof:proof}:{error:entry.error})};
+   await send(fields);entry.acknowledged=true;await saveJournal(config.journalFile,journal);
+  };
+  const recover=async entry=>{
+   // An accepting/applying journal is evidence that execution may have begun.
+   // Recovery therefore only observes; it never replays TAKE or rolls back.
+   const target=config.scenes[entry.command.payload.source],current=(await obs.request('GetCurrentProgramScene')).currentProgramSceneName;
+   let proof;
+   if(entry.phase!=='failed'&&current===target.scene&&(await obs.request('GetCurrentSceneTransitionCursor')).transitionCursor>=.999){
+    try{const settings=(await obs.request('GetInputSettings',{inputName:config.audioInput})).inputSettings;if(settings?.url!==link)fail('The OBS link changed.');await verifyObsLink(config,link,fetcher);proof=await verifyObsScene(obs,config,entry.command.payload.source);}catch{proof=null;}
+   }
+   entry.phase=proof?'applied':'failed';entry.proof=proof||null;entry.error=proof?null:'Herstelcontrole bevestigt de aangevraagde OBS-bron niet. Er is niets opnieuw geschakeld; controleer OBS en kies een nieuwe TAKE.';entry.recoveredAt=now();await saveJournal(config.journalFile,journal);
+   if(entry.command.expiresAt<=now())throw Object.assign(Error('An unfinished OBS reservation expired. Readback was saved without replaying or rolling back; inspect OBS before issuing a new TAKE.'),{code:'COMPOSITOR_RECOVERY_REQUIRED'});
+   await complete(entry,proof);
+  };
+  const execute=async command=>{
+   validateSourceCommand(command,config);let entry=journal.commands.find(value=>value.command.id===command.id);
+   if(entry){if(entry.binding!==commandBinding(command))fail('An existing command ID was reused with another payload.');if(!entry.acknowledged)await recover(entry);return;}
+   if(command.expiresAt<=now())return;
+   journal.commands=journal.commands.filter(value=>!value.acknowledged||value.command.expiresAt>now());
+   while(journal.commands.length>=32){const index=journal.commands.findIndex(value=>value.acknowledged);if(index<0)break;journal.commands.splice(index,1);}
+   if(journal.commands.length>=32)fail('The compositor journal needs operator review before another TAKE.');
+   entry={command,claimId:randomUUID(),binding:commandBinding(command),phase:'accepting',acknowledged:false};journal.commands.push(entry);await saveJournal(config.journalFile,journal);
+   // A copied engine ID cannot win a second reservation: the server binds the
+   // first accepted claimId. Nothing in OBS is changed before its exact ACK.
+   await send({action:'ack',commandId:command.id,claimId:entry.claimId,status:'accepted'});entry.phase='accepted';await saveJournal(config.journalFile,journal);
+   if(signal?.aborted)return;
+   entry.previousScene=(await obs.request('GetCurrentProgramScene')).currentProgramSceneName;entry.phase='applying';await saveJournal(config.journalFile,journal);
+   let proof;try{proof=await applySourceTake(obs,config,command,{now,delay,expectedPreviousScene:entry.previousScene,verifyLink:(settings,value)=>{if(value!==link)fail('OBS browser settings changed.');return verifyObsLink(settings,value,fetcher);}});entry.phase='applied';entry.proof=proof;entry.error=null;}
+   catch{entry.phase='failed';entry.proof=null;entry.error='OBS bevestigde beeld en de enkele uitzendmix niet. Controleer Studio Mode, geluid en het werkelijk zichtbare programmabeeld voordat je verdergaat.';}
+   await saveJournal(config.journalFile,journal);await complete(entry,proof);
+  };
+  while(!signal?.aborted){
+   const currentScene=(await obs.request('GetCurrentProgramScene')).currentProgramSceneName,observed=Object.entries(config.scenes).find(([,scene])=>scene.scene===currentScene);let outputProof;
    if(observed){try{outputProof=await verifyObsScene(obs,config,observed[0]);}catch{outputProof={kind:'obs-websocket',source:observed[0],scene:currentScene,videoActive:false,audioOwner:'invalid'};}}
    const packet=await send({action:'poll',...(outputProof?{outputProof}:{})});
-   for(const command of packet.commands||[]){
-    let proof;
-    try{proof=await applySourceTake(obs,config,command,{verifyLink:(settings,value)=>{if(value!==link)fail('OBS browser settings changed.');return verifyObsLink(settings,value,fetcher);}});}
-    catch{await send({action:'ack',commandId:command.id,status:'failed',error:'OBS bevestigde beeld en de enkele uitzendmix niet. Controleer Studio Mode, bron en geluid; het vorige programma blijft gekozen.'});continue;}
-    // ACK and the continuously observed actual programme are separate. If the
-    // network loses the ACK, polling/readback can reconcile without a new TAKE.
-    await send({action:'ack',commandId:command.id,status:'applied',proof,outputProof:proof});
-   }
-   await sleep(500);
+   for(const entry of journal.commands.filter(value=>!value.acknowledged))await recover(entry);
+   for(const command of packet.commands||[]){if(signal?.aborted)break;await execute(command);}
+   if(!signal?.aborted)await delay(500);
   }
- }finally{stopped=true;obs.close();}
+ }finally{try{obs?.close();}finally{await lock.release();}}
 }
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){

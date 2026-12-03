@@ -13,6 +13,9 @@ class APlayerController;
 class AMiloStudioLightRig;
 class UStaticMeshComponent;
 
+UENUM(BlueprintType)
+enum class EMiloGuestRouteOutcome : uint8 { Idle, Running, Completed, Failed, Blocked, Cancelled };
+
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnMiloGrandDoorState, bool, bOpen);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnMiloGrandGuestRoute, bool, bCompleted);
 
@@ -88,6 +91,12 @@ public:
     bool bDoorBlocked = false;
     UPROPERTY(BlueprintReadOnly, Category="Milo|Grand|Guest")
     bool bGuestMoving = false;
+    UPROPERTY(BlueprintReadOnly, Category="Milo|Grand|Guest")
+    EMiloGuestRouteOutcome GuestRouteOutcome = EMiloGuestRouteOutcome::Idle;
+    UPROPERTY(BlueprintReadOnly, Category="Milo|Grand|Guest")
+    int32 GuestRouteSerial = 0;
+    UPROPERTY(BlueprintReadOnly, Category="Milo|Grand|Guest")
+    FString GuestRouteReason;
     UPROPERTY(BlueprintReadOnly, Category="Milo|Grand|Camera")
     FName ActiveGrandCamera = NAME_None;
     UPROPERTY(BlueprintAssignable, Category="Milo|Grand|Door")
@@ -128,6 +137,7 @@ protected:
 private:
     friend class UMiloPlatformStudioSubsystem;
     bool RestorePlatformDoor(bool bOpen);
+    void StopPlatformVisualMotion();
     struct FDoor
     {
         TWeakObjectPtr<AStaticMeshActor> Actor;

@@ -52,3 +52,59 @@ test('native reveal is separate from state restoration and only follows a fresh 
   assert.doesNotMatch(reveal, /(?:->|\.)?(?:DrawNumber|OnNumberDrawn|ApplyCue)\s*\(/);
   assert.doesNotMatch(reveal, /CurrentNumber\s*=|DrawnNumbers\.(?:Add|Pop|Reset)|RandRange/);
 });
+
+test('native review guards light overrides, explicit route results and selective facial restoration', async () => {
+  const bridge = await readFile(join(overlayRoot, 'Source/MiloCinematicStudio/MiloPlatformStudioSubsystem.cpp'), 'utf8');
+  const grand = await readFile(join(overlayRoot, 'Source/MiloCinematicStudio/MiloGrandStudioDirector.cpp'), 'utf8');
+  assert.match(bridge, /if \(bModeChanged\) Rig->SetAuto\(bAuto\)/);
+  assert.match(bridge, /if \(EffectivePreset\.IsNone\(\) && bAuto\) EffectivePreset = SceneLight\(NewScene\)/);
+  assert.match(bridge, /MiloPlatformPolicy::NeedsLightApplication\(bRecovery,bModeChanged,bIntentChanged\)/);
+  assert.match(bridge, /ApplyMiloLook\(Look\.IsEmpty\(\) \? TEXT\("audience"\) : Look\)/);
+  assert.match(bridge, /SetMiloMorphWeight\(AppliedExpression,0\.f\)/);
+  assert.doesNotMatch(bridge, /->ResetMiloMorphs\(|->ClearMorphTargets\(/);
+  assert.match(bridge, /GuestRouteSucceeded\(Grand->bGuestMoving,Grand->GuestRouteOutcome == EMiloGuestRouteOutcome::Completed\)/);
+  assert.match(grand, /GuestRouteOutcome = EMiloGuestRouteOutcome::Completed;[\s\S]*?OnGuestRouteFinished\.Broadcast\(true\)/);
+  assert.match(grand, /GuestRouteOutcome = EMiloGuestRouteOutcome::Blocked/);
+  assert.match(grand, /GuestRouteOutcome = EMiloGuestRouteOutcome::Failed/);
+  assert.match(bridge, /MiloPlatformPolicy::MotionDeadline\(Now,RequestStarted,Expires,ServerTime/);
+  assert.match(bridge, /CancelVisualMotions\(Failed \? Reason/);
+  assert.match(bridge, /Motion\.CueId != SnapshotCueId/);
+  assert.match(bridge, /The server superseded the previous pending native command/);
+  assert.match(bridge, /if \(Type == TEXT\("actor.stop"\)\) CancelVisualMotions\(/);
+  assert.match(bridge, /if \(\(Hold == TEXT\("pause"\) \|\| NewScene == TEXT\("end"\)\) && \(bRecovery \|\| NewScene != Scene\)\) CancelVisualMotions/);
+});
+
+test('pure native policy compiles and executes independently of the unavailable UE runtime', async (t) => {
+  const { execFile } = await import('node:child_process');
+  const { promisify } = await import('node:util');
+  const run = promisify(execFile);
+  try { await run('c++', ['--version']); } catch { t.skip('No C++ compiler: pure policy execution remains open on this runner. UE actor compilation is separately open.'); return; }
+  const root = await mkdtemp(join(tmpdir(), 'milo-native-policy-'));
+  try {
+    const source = `#include "MiloPlatformPolicies.h"
+#include <cassert>
+int main() {
+  using namespace MiloPlatformPolicy;
+  // Repeated snapshots cannot replay auto mode or overwrite a temporary preset; a real change can.
+  assert(!NeedsLightApplication(false,false,false));
+  assert(NeedsLightApplication(true,false,false));
+  assert(NeedsLightApplication(false,true,false));
+  assert(NeedsLightApplication(false,false,true));
+  // A stopped/blocked/missing/aborted route is not successful, even though bMoving is false.
+  assert(!GuestRouteSucceeded(false,false));
+  assert(!GuestRouteSucceeded(true,true));
+  assert(GuestRouteSucceeded(false,true));
+  // Native camera/guest deadlines cannot outlive a short server grant; transport delay consumes the budget.
+  assert(MotionDeadline(100,100,150000,100000,40)==140);
+  assert(MotionDeadline(100,100,120000,100000,40)==119.75);
+  assert(MotionDeadline(106,100,105000,100000,40)<106);
+  assert(MotionTimedOut(119.75,119.75));
+  assert(!MotionTimedOut(119,119.75));
+}
+`;
+    const input = join(root, 'policy.cpp'), executable = join(root, 'policy');
+    await writeFile(input, source);
+    await run('c++', ['-std=c++17', '-Wall', '-Wextra', '-Werror', '-I', join(overlayRoot, 'Source/MiloCinematicStudio'), input, '-o', executable]);
+    await run(executable);
+  } finally { await rm(root, { recursive: true, force: true }); }
+});

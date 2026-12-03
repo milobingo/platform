@@ -10,23 +10,28 @@
     },
     {
       "path": "Source/MiloCinematicStudio/MiloGrandStudioDirector.cpp",
-      "sha256": "7ca78d8d4b68e04cbeb8e3dd2299778aef865821f0167371aeeb9f0b584b87c2",
-      "sizeBytes": 28951
+      "sha256": "04b2579f82d81399172bb87a58d5bd341c859207b958efe06a02773142686db9",
+      "sizeBytes": 30674
     },
     {
       "path": "Source/MiloCinematicStudio/MiloGrandStudioDirector.h",
-      "sha256": "06212476105ed9a81e06f43efad98566b52d95fe400c87c1ad212cc2e437d3e7",
-      "sizeBytes": 8689
+      "sha256": "7effe0712f36f7c9a1e727f523d22d1cdcab5e29b6500a7a741ca10bc619eef5",
+      "sizeBytes": 9173
+    },
+    {
+      "path": "Source/MiloCinematicStudio/MiloPlatformPolicies.h",
+      "sha256": "0099f1d25459fe084fb01f5b738916e1b7c6275a3d2ae1a026bdd81fc3934e84",
+      "sizeBytes": 1233
     },
     {
       "path": "Source/MiloCinematicStudio/MiloPlatformStudioSubsystem.cpp",
-      "sha256": "7084499c69e7c263bf2fd8fe1ca0d5b40b62f000a01b3d3a42535f853789f2be",
-      "sizeBytes": 38235
+      "sha256": "cc8580ad752d8799f4c19b6312aa07462206331424e939059ea6704ba1ff84cd",
+      "sizeBytes": 45567
     },
     {
       "path": "Source/MiloCinematicStudio/MiloPlatformStudioSubsystem.h",
-      "sha256": "254fadd10c9aa63ce014f7abf3d7075d553a5014a6eec18991ebc84af7a442aa",
-      "sizeBytes": 2910
+      "sha256": "8984dc0db9464089c5f6f80cd35d9a6029a31404f7afaaf0a56e66966ae8d576",
+      "sizeBytes": 3304
     },
     {
       "path": "Source/MiloCinematicStudio/MiloShowDirector.cpp",

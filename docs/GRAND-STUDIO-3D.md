@@ -158,6 +158,25 @@ bewijzen de OBS-scène, niet vanzelf een geslaagde WHIP-/tv-decodering.
 Een stilstaand of zwart capturebeeld kan nog steeds een geldig frame zijn:
 controleer op de echte uitzendcomputer beweging, cijfers en testgeluid.
 
+Er draait één compositorproces per privéjournal. De exclusieve `.lock` bevat
+alleen procesidentiteit; een tweede proces start niet. Verwijder een oude lock
+pas na controle dat het vermelde proces echt is gestopt. Voor iedere TAKE
+bewaart het proces eerst een unieke reservering en wacht het op de bijbehorende
+serverbevestiging. Een tweede proces met gekopieerde machineconfiguratie kan
+die reservering niet overnemen. Na een crash wordt het echte OBS-programma
+uitgelezen; een oude TAKE of rollback wordt niet blind opnieuw uitgevoerd.
+Een gebruikt oud compositorjournal zonder commandohistorie wordt geweigerd:
+controleer eerst OBS en maak daarna een nieuwe koppeling met een nieuw
+privéjournal. Bewaar het oude journal voor diagnose.
+
+Automatische studio-opdrachten horen bij één draaiboekcue. Na cuewissel of
+herverbinden vervallen onafgehandelde oude cues; het snapshot herstelt alleen
+de toestand. Lange camera- en gastbewegingen hebben maximaal 50 seconden voor
+een native bevestiging; overige opdrachten 20 seconden. De native beweging
+stopt bij verlopen opdracht of een expliciete stop. **Acteur in rust** krijgt
+voorrang op oudere studio-opdrachten. De bestaande showpauze en noodstop
+houden spelstand en onafhankelijke bingo-/belblokkades in stand.
+
 ## LiveKit, tv en audio
 
 Dezelfde operatorroute blijft beschikbaar in 3D:

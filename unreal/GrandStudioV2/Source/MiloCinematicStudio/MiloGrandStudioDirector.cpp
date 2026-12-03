@@ -378,9 +378,13 @@ bool AMiloGrandStudioDirector::CollectRoute(TArray<FVector>& OutPath) const
 
 bool AMiloGrandStudioDirector::MoveGuestActor(AActor* A, bool bEntering, float Speed)
 {
-    if (!CanOperate() || bGuestMoving || !IsGuestEligible(A)) return false;
+    if (bGuestMoving) return false;
+    ++GuestRouteSerial;
+    GuestRouteOutcome = EMiloGuestRouteOutcome::Failed;
+    GuestRouteReason = TEXT("Guest missing, ineligible or studio paused.");
+    if (!CanOperate() || !IsGuestEligible(A)) return false;
     TArray<FVector> Path;
-    if (!CollectRoute(Path)) return false;
+    if (!CollectRoute(Path)) { GuestRouteReason = TEXT("The authored guest route is incomplete."); return false; }
     if (!bEntering)
         for (int32 I = 0, J = Path.Num() - 1; I < J; ++I, --J) Path.Swap(I, J);
     const FVector Start = A->GetActorLocation();
@@ -389,10 +393,16 @@ bool AMiloGrandStudioDirector::MoveGuestActor(AActor* A, bool bEntering, float S
     // above the floor. No snap to a distant start, nor arbitrary teleport.
     if (FVector::Dist2D(Start, Path[0]) > 350.0 || FMath::Abs(Height) > 220.0f)
     {
+        GuestRouteReason = TEXT("The guest is not at the authored route start.");
         UE_LOG(LogTemp, Warning, TEXT("Milo Grand: place registered guest at the route start first"));
         return false;
     }
-    if (!SetGuestActor(A) || !OpenGuestDoor()) return false;
+    if (!SetGuestActor(A) || !OpenGuestDoor())
+    {
+        GuestRouteOutcome = bDoorBlocked ? EMiloGuestRouteOutcome::Blocked : EMiloGuestRouteOutcome::Failed;
+        GuestRouteReason = bDoorBlocked ? TEXT("The guest door is blocked.") : TEXT("The guest door or actor is unavailable.");
+        return false;
+    }
     for (FVector& Point : Path) Point.Z += Height;
     ActiveGuestPath = MoveTemp(Path);
     GuestSpeed = FMath::Clamp(SafeFloat(Speed, 110.0f), 45.0f, 180.0f);
@@ -400,6 +410,8 @@ bool AMiloGrandStudioDirector::MoveGuestActor(AActor* A, bool bEntering, float S
     GuestPoint = 0;
     GuestLightRefresh = 0.0f;
     bGuestMoving = true;
+    GuestRouteOutcome = EMiloGuestRouteOutcome::Running;
+    GuestRouteReason.Empty();
     return true;
 }
 
@@ -410,6 +422,8 @@ void AMiloGrandStudioDirector::StopGuestMovement()
         bGuestMoving = false;
         ActiveGuestPath.Reset();
         GuestCurrentSpeed = 0.0f;
+        GuestRouteOutcome = EMiloGuestRouteOutcome::Cancelled;
+        GuestRouteReason = TEXT("Guest movement was stopped before the route finished.");
         OnGuestRouteFinished.Broadcast(false);
     }
 }
@@ -421,6 +435,8 @@ void AMiloGrandStudioDirector::TickGuest(float Dt)
     if (!IsGuestEligible(A) || !ActiveGuestPath.IsValidIndex(GuestPoint))
     {
         StopGuestMovement();
+        GuestRouteOutcome = EMiloGuestRouteOutcome::Failed;
+        GuestRouteReason = TEXT("The registered guest or route disappeared during movement.");
         return;
     }
     GuestLightRefresh -= Dt;
@@ -444,6 +460,8 @@ void AMiloGrandStudioDirector::TickGuest(float Dt)
             // close it after everyone is out of the hinge arc.
             CloseGuestDoor();
             SwitchBackToWide();
+            GuestRouteOutcome = EMiloGuestRouteOutcome::Completed;
+            GuestRouteReason.Empty();
             OnGuestRouteFinished.Broadcast(true);
         }
         return;
@@ -469,6 +487,8 @@ void AMiloGrandStudioDirector::TickGuest(float Dt)
     {
         UE_LOG(LogTemp, Warning, TEXT("Milo Grand: guest route blocked; stopping with door safely open"));
         StopGuestMovement();
+        GuestRouteOutcome = EMiloGuestRouteOutcome::Blocked;
+        GuestRouteReason = TEXT("The guest route was blocked by a collision.");
         return;
     }
     // No forced animation or character fabrication: the registered guest
@@ -723,4 +743,20 @@ bool AMiloGrandStudioDirector::RestorePlatformDoor(bool bOpen)
     SetDoorCollision(!bOpen);
     // Snapshot restore only: no OnGuestDoorSettled, guest entrance, light pulse or camera move.
     return true;
+}
+
+
+void AMiloGrandStudioDirector::StopPlatformVisualMotion()
+{
+    check(IsInGameThread());
+    StopGuestMovement();
+    // Freeze in place. Never force a blocked door through a guest or silently move a failed camera later.
+    bDoorMoving = false;
+    DoorGoal = DoorOpenFraction;
+    bDoorOpen = FMath::IsNearlyEqual(DoorOpenFraction,1.f);
+    SetDoorCollision(!bDoorOpen);
+    bCameraMoving = false;
+    ActiveGrandCamera = NAME_None;
+    CameraStartDelay = 0.f;
+    CameraResetDelay = 0.f;
 }

@@ -1,17 +1,26 @@
-✔ OBS config permits only exact HTTPS environment, loopback RPC and a shared single audio input (1.116032ms)
-✔ simulated 2D–3D–2D verifies real RPC scene/frame/audio signals and duplicate target does not repeat transition (2.442926ms)
-✔ missing video, extra global microphone, muted mix and unmuted Unreal fail before switching (0.718242ms)
-✔ video loss during transition restores the previous programme and returns failure (0.495214ms)
-✔ wrong show, old producer and expired command never reach OBS (0.290723ms)
-✔ OBS capability must authenticate the same show before any scene change (2.996191ms)
-✔ wrong capture window, shifted anchors, rotation and an on-canvas 2D overlay fail without taking programme (0.704663ms)
-✔ actual loopback WebSocket uses OBS v5 challenge auth and request correlation (17.343315ms)
-✔ OBS preparation creates one shared browser input, never changes programme or starts streaming (0.746512ms)
-ℹ tests 9
+✔ OBS config permits only exact HTTPS environment, loopback RPC and a shared single audio input (1.349938ms)
+✔ simulated 2D–3D–2D verifies real RPC scene/frame/audio signals and duplicate target does not repeat transition (2.691493ms)
+✔ missing video, extra global microphone, muted mix and unmuted Unreal fail before switching (0.684166ms)
+✔ video loss during transition restores the previous programme and returns failure (1.933996ms)
+✔ wrong show, old producer and expired command never reach OBS (0.328273ms)
+✔ OBS capability must authenticate the same show before any scene change (3.55703ms)
+✔ wrong capture window, shifted anchors, rotation and an on-canvas 2D overlay fail without taking programme (0.907216ms)
+✔ actual loopback WebSocket uses OBS v5 challenge auth and request correlation (21.363001ms)
+✔ OBS preparation creates one shared browser input, never changes programme or starts streaming (1.079283ms)
+✔ compositor reserves on the server and journals applying before any OBS mutation; repeated queue does not repeat TAKE (25.503359ms)
+✔ compositor never mutates OBS when accepted reservation is rejectAccepted (11.381654ms)
+✔ compositor never mutates OBS when accepted reservation is missingReceipt (14.828631ms)
+✔ compositor never mutates OBS when accepted reservation is wrongReceipt (10.441564ms)
+✔ lost final ACK persists applied outcome and restart confirms real OBS without replaying TAKE or rollback (34.454991ms)
+✔ restart after accepted intent observes the old OBS scene and fails safely without performing or rolling back TAKE (29.797087ms)
+✔ recovery of an applied-but-unconfirmed TAKE never rolls back a later manual OBS selection or claims the absent target (27.824789ms)
+✔ a second actual compositor process cannot acquire the same journal; a dead PID needs explicit stale-lock cleanup (82.007351ms)
+✔ a used legacy journal cannot silently replay work whose previous outcome was never recorded (4.921869ms)
+ℹ tests 18
 ℹ suites 0
-ℹ pass 9
+ℹ pass 18
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 32.139499
+ℹ duration_ms 372.411623

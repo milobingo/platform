@@ -20,8 +20,8 @@ async function fixture(t){
  const host=async(body,status=200,options={})=>{const response=await handleStudio3D(new Request(origin+'/api/studio-3d?game='+game.id,{method:body?'POST':'GET',headers:{Origin:origin,'X-Milo-Studio-3D':'1',...options.headers},...(body?{body:JSON.stringify({...ids,requestId:crypto.randomUUID(),...body})}:{})}),options.env||env),text=await response.text();assert.equal(response.status,status,text);assert.match(response.headers.get('cache-control'),/no-store/);return JSON.parse(text);};
  const load=async()=>{const row=await env.DB.prepare('SELECT * FROM studio_outputs WHERE owner_id = ?').bind(user).first();return {...row,state:JSON.parse(row.document)};};
  const write=async operation=>{const row=await load();await operation(row.state);await env.DB.prepare('UPDATE studio_outputs SET revision = ?, document = ? WHERE owner_id = ?').bind(row.revision+1,JSON.stringify(row.state),user).run();};
- const seq={},engineIds={engine:crypto.randomUUID(),compositor:crypto.randomUUID()};
- const engine=async(token,body={},status=200,role='engine',options={})=>{seq[role]=(seq[role]||0)+1;const response=await handleStudio3DEngine(new Request((options.origin||origin)+'/api/studio-3d/engine',{method:'POST',headers:{Authorization:'Bearer '+token,...options.headers},body:JSON.stringify({action:'poll',engineId:engineIds[role],sequence:seq[role],...body})}),env),text=await response.text();assert.equal(response.status,status,text);return JSON.parse(text);};
+ const seq={},claims={},engineIds={engine:crypto.randomUUID(),compositor:crypto.randomUUID()};
+ const engine=async(token,body={},status=200,role='engine',options={})=>{seq[role]=(seq[role]||0)+1;const response=await handleStudio3DEngine(new Request((options.origin||origin)+'/api/studio-3d/engine',{method:'POST',headers:{Authorization:'Bearer '+token,...options.headers},body:JSON.stringify({action:'poll',engineId:engineIds[role],sequence:seq[role],...(role==='compositor'&&body.action==='ack'?{claimId:claims[body.commandId]??=crypto.randomUUID()}:{}),...body})}),env),text=await response.text();assert.equal(response.status,status,text);return JSON.parse(text);};
  const pair=async role=>(await host({action:'pair',role})).token;
  const connect=async()=>{await host({action:'configure',enabled:true});const token=await pair('engine');await engine(token,{action:'heartbeat',build:'Unreal-5.8-test-adapter',capabilities});return token;};
  const connectCompositor=async()=>{const token=await pair('compositor');await engine(token,{action:'heartbeat',build:'OBS-fixture'},200,'compositor');return token;};
@@ -93,16 +93,16 @@ test('source TAKE waits for native then actual compositor proof; failure keeps p
  const output=(await h.engine(compositor,{},200,'compositor')).commands[0];assert.equal(output.type,'source.take');
  await h.engine(token,{action:'ack',commandId:output.id,status:'applied',appliedVersion:packet.snapshot.version},409);
  await h.engine(compositor,{action:'ack',commandId:output.id,status:'applied'},409,'compositor');
- await h.engine(compositor,{action:'ack',commandId:output.id,status:'applied',proof:{kind:'obs-websocket',source:'3d',scene:'Grand Studio',videoActive:true,audioOwner:'existing-output'}},200,'compositor');
+ await h.engine(compositor,{action:'ack',commandId:output.id,status:'accepted'},200,'compositor');await h.engine(compositor,{action:'ack',commandId:output.id,status:'applied',proof:{kind:'obs-websocket',source:'3d',scene:'Grand Studio',videoActive:true,audioOwner:'existing-output'}},200,'compositor');
  const live=await h.host();assert.equal(live.programme.source,'3d');assert.equal(live.programme.transition.nativeStatus,'applied');assert.equal(live.programme.transition.outputStatus,'applied');
  await h.host({action:'configure',enabled:false},409);
- const back=await h.host({action:'source-take',source:'2d',transition:'cut',durationMs:0});assert.equal(back.state.programme.source,'3d');const backCommand=(await h.engine(compositor,{},200,'compositor')).commands[0];await h.engine(compositor,{action:'ack',commandId:backCommand.id,status:'failed',error:'OBS simulated disconnection'},200,'compositor');assert.equal((await h.host()).programme.source,'3d');
+ const back=await h.host({action:'source-take',source:'2d',transition:'cut',durationMs:0});assert.equal(back.state.programme.source,'3d');const backCommand=(await h.engine(compositor,{},200,'compositor')).commands[0];await h.engine(compositor,{action:'ack',commandId:backCommand.id,status:'accepted'},200,'compositor');await h.engine(compositor,{action:'ack',commandId:backCommand.id,status:'failed',error:'OBS simulated disconnection'},200,'compositor');assert.equal((await h.host()).programme.source,'3d');
 });
 
 test('2D–3D–2D keeps game rows, all hold causes and audio owner intact',async t=>{
  const h=await fixture(t),token=await h.connect(),compositor=await h.connectCompositor();await h.store.mutate(h.game.id,{},game=>{game.state.paused=true;game.state.drawHold={id:'CALL_HOLD'};game.state.window={id:'window',status:'open'};game.state.resultId='result';});const before=(await h.store.game(h.game.id)).document;
- await h.host({action:'source-take',source:'3d',camera:'desk',transition:'cut',durationMs:0});const nativePacket=await h.engine(token);await h.engine(token,{action:'ack',commandId:nativePacket.commands[0].id,status:'applied',appliedVersion:nativePacket.snapshot.version});const output=(await h.engine(compositor,{},200,'compositor')).commands[0];await h.engine(compositor,{action:'ack',commandId:output.id,status:'applied',proof:{kind:'obs-websocket',source:'3d',scene:'3D',videoActive:true,audioOwner:'existing-output'}},200,'compositor');
- await h.host({action:'source-take',source:'2d',transition:'cut',durationMs:0});const back=(await h.engine(compositor,{},200,'compositor')).commands[0];await h.engine(compositor,{action:'ack',commandId:back.id,status:'applied',proof:{kind:'obs-websocket',source:'2d',scene:'2D',videoActive:true,audioOwner:'existing-output'}},200,'compositor');
+ await h.host({action:'source-take',source:'3d',camera:'desk',transition:'cut',durationMs:0});const nativePacket=await h.engine(token);await h.engine(token,{action:'ack',commandId:nativePacket.commands[0].id,status:'applied',appliedVersion:nativePacket.snapshot.version});const output=(await h.engine(compositor,{},200,'compositor')).commands[0];await h.engine(compositor,{action:'ack',commandId:output.id,status:'accepted'},200,'compositor');await h.engine(compositor,{action:'ack',commandId:output.id,status:'applied',proof:{kind:'obs-websocket',source:'3d',scene:'3D',videoActive:true,audioOwner:'existing-output'}},200,'compositor');
+ await h.host({action:'source-take',source:'2d',transition:'cut',durationMs:0});const back=(await h.engine(compositor,{},200,'compositor')).commands[0];await h.engine(compositor,{action:'ack',commandId:back.id,status:'accepted'},200,'compositor');await h.engine(compositor,{action:'ack',commandId:back.id,status:'applied',proof:{kind:'obs-websocket',source:'2d',scene:'2D',videoActive:true,audioOwner:'existing-output'}},200,'compositor');
  const done=await h.host();assert.equal(done.programme.source,'2d');assert.equal(done.snapshot.hold,'call');assert.equal(done.snapshot.audio.mouth,0);assert.equal(done.snapshot.audio.owner,'existing-output');assert.equal((await h.store.game(h.game.id)).document,before);
 });
 
@@ -241,4 +241,52 @@ test('native mouth follows the same-show active output voice meter and becomes n
  for(const patch of [{until:0},{generation:2},{audioReady:false},{voiceAck:{id:'other',status:'playing'}},{voiceAck:{id:'official-voice',status:'stopped'}}])assert.equal(studio3dProjection(game,{...output,output:{...output.output,...patch}},show,origin).audio.mouth,0);
  assert.equal(studio3dProjection(game,{...output,producer:{gameId:crypto.randomUUID(),generation:1}},show,origin).audio.mouth,0);
  assert.equal(studio3dProjection(game,{...output,snapshot:{gameId:crypto.randomUUID(),mouth:1}},show,origin).audio.mouth,0);
+});
+
+test('long Grand routes have time for native completion while short actions and expired ACKs stay bounded',async t=>{
+ const h=await fixture(t),token=await h.connect();
+ for(const [type,payload,lifetime] of [['camera.move',{move:'orbit'},50000],['actor.action',{actor:'milo',action:'wave'},50000],['camera.prepare',{camera:'wide'},20000]]){
+  const queued=await h.host({action:'command',type,payload}),packet=await h.engine(token),entry=packet.commands.find(value=>value.id===queued.result.commandId);assert(entry);assert.equal(entry.expiresAt-entry.createdAt,lifetime);
+  await h.engine(token,{action:'ack',commandId:entry.id,status:'accepted'});
+  if(type==='camera.prepare')await h.write(state=>state.studio3d.shows[h.game.id].commands.find(value=>value.id===entry.id).expiresAt=Date.now()-1);
+  const response=await h.engine(token,{action:'ack',commandId:entry.id,status:'applied',appliedVersion:packet.snapshot.version},type==='camera.prepare'?409:200);
+  if(type==='camera.prepare')assert.equal(response.error.code,'command_expired');
+ }
+});
+
+test('explicit actor stop preempts an accepted motion and pending source transition without changing game or confirmed programme',async t=>{
+ const h=await fixture(t),token=await h.connect();await h.connectCompositor();const before=(await h.store.game(h.game.id)).document;
+ const taken=await h.host({action:'source-take',source:'3d',camera:'wide',transition:'blend',durationMs:500}),packet=await h.engine(token),camera=packet.commands[0];await h.engine(token,{action:'ack',commandId:camera.id,status:'accepted'});
+ const old=await h.host({action:'command',type:'actor.action',payload:{actor:'milo',action:'wave'}});assert.deepEqual((await h.engine(token)).commands,[]);
+ const stopped=await h.host({action:'command',type:'actor.stop',payload:{actor:'milo'}}),next=await h.engine(token);assert.equal(next.commands.length,1);assert.equal(next.commands[0].id,stopped.result.commandId);assert.equal(next.commands[0].type,'actor.stop');
+ const status=await h.host();assert.equal(status.programme.source,'2d');assert.equal(status.programme.transition.id,taken.result.transitionId);assert.equal(status.programme.transition.status,'failed');assert.equal(status.commands.find(entry=>entry.id===old.result.commandId).status,'failed');assert(status.commands.filter(entry=>entry.id!==stopped.result.commandId).every(entry=>entry.status==='failed'));
+ await h.engine(token,{action:'ack',commandId:camera.id,status:'applied',appliedVersion:packet.snapshot.version},409);
+ await h.engine(token,{action:'ack',commandId:stopped.result.commandId,status:'applied',appliedVersion:next.snapshot.version});assert.equal((await h.store.game(h.game.id)).document,before);assert.equal((await h.host()).programme.source,'2d');
+});
+
+test('changed cues and reconnect snapshots discard old automatic actions instead of replaying them',async t=>{
+ const h=await fixture(t),token=await h.connect();
+ await h.store.mutate(h.game.id,{},game=>{game.state.blockIndex=0;game.plan.blocks[0].studio3d={action:'wave'};});
+ const queued=await h.engine(token),first=queued.commands[0];assert.equal(first.type,'actor.action');assert.equal(first.cueId,queued.snapshot.currentCue.id);await h.engine(token,{action:'ack',commandId:first.id,status:'accepted'});
+ await h.store.mutate(h.game.id,{},game=>{game.state.blockIndex=1;});assert.deepEqual((await h.engine(token)).commands,[]);assert.equal((await h.host()).commands.find(entry=>entry.id===first.id).status,'failed');
+ await h.write(state=>state.studio3d.shows[h.game.id].engine.lastSeen=Date.now()-11000);
+ await h.store.mutate(h.game.id,{},game=>{game.state.blockIndex=0;});const recovered=await h.engine(token);assert.deepEqual(recovered.commands,[]);assert.equal(recovered.snapshot.currentCue.studio3d.action,'wave');assert.equal(recovered.snapshot.replayEffects,false);assert.equal((await h.host()).commands.length,1);
+ // The next real entry queues once; loss after delivery also cannot replay it.
+ await h.store.mutate(h.game.id,{},game=>{game.state.blockIndex=1;});await h.engine(token);await h.store.mutate(h.game.id,{},game=>{game.state.blockIndex=0;});const second=(await h.engine(token)).commands[0];assert(second);assert.notEqual(second.id,first.id);
+ await h.write(state=>state.studio3d.shows[h.game.id].engine.lastSeen=Date.now()-11000);assert.deepEqual((await h.engine(token)).commands,[]);assert.equal((await h.host()).commands.find(entry=>entry.id===second.id).status,'failed');assert.equal((await h.host()).commands.length,2);
+});
+
+test('3D cannot be disabled while an OBS source transition is in flight',async t=>{
+ const h=await fixture(t),token=await h.connect();await h.connectCompositor();await h.host({action:'source-take',source:'3d',camera:'wide',transition:'cut',durationMs:0});
+ const response=await h.host({action:'configure',enabled:false},409);assert.equal(response.error.code,'transition_busy');assert.equal((await h.host()).enabled,true);assert.equal((await h.host()).programme.source,'2d');
+ const packet=await h.engine(token);await h.engine(token,{action:'ack',commandId:packet.commands[0].id,status:'failed',error:'Fictieve native fout'});await h.host({action:'configure',enabled:false});assert.equal((await h.host()).enabled,false);
+});
+
+test('one compositor claim owns a TAKE even when another process copied its machine identity',async t=>{
+ const h=await fixture(t);await h.connect();const compositor=await h.connectCompositor();await h.host({action:'source-take',source:'2d',transition:'cut',durationMs:0});
+ const command=(await h.engine(compositor,{},200,'compositor')).commands[0],claimId=crypto.randomUUID(),other=crypto.randomUUID(),body={action:'ack',commandId:command.id,status:'accepted',claimId};
+ const receipt=await h.engine(compositor,body,200,'compositor');assert.deepEqual(receipt.ack,{commandId:command.id,status:'accepted',claimId});assert.deepEqual((await h.engine(compositor,body,200,'compositor')).ack,receipt.ack,'same durable claim can retry an uncertain accepted ACK');
+ const rival=await h.engine(compositor,{...body,claimId:other},409,'compositor');assert.equal(rival.error.code,'command_claimed');assert.deepEqual((await h.engine(compositor,{},200,'compositor')).commands,[]);
+ const proof={kind:'obs-websocket',source:'2d',scene:'2D',videoActive:true,audioOwner:'existing-output'};await h.engine(compositor,{...body,status:'applied',claimId:other,proof},409,'compositor');
+ const applied=await h.engine(compositor,{...body,status:'applied',proof},200,'compositor');assert.deepEqual(applied.ack,{commandId:command.id,status:'applied',claimId});assert.equal((await h.host()).programme.transition.status,'confirmed');
 });

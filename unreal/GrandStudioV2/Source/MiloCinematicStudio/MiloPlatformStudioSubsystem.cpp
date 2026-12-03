@@ -1,4 +1,5 @@
 #include "MiloPlatformStudioSubsystem.h"
+#include "MiloPlatformPolicies.h"
 #include "MiloShowDirector.h"
 #include "MiloStudioLightRig.h"
 #include "MiloGrandStudioDirector.h"
@@ -158,7 +159,7 @@ TSharedRef<FJsonObject> UMiloPlatformStudioSubsystem::Capabilities() const
     if (G && G->GuestDoorActors.ContainsByPredicate([](const TObjectPtr<AStaticMeshActor>& A){return IsValid(A.Get());})) Decor.Add(TEXT("guest-door"));
     Result->SetArrayField(TEXT("actors"), Entries(Actors)); Result->SetArrayField(TEXT("actions"), Entries(Actions));
     // Mouth shapes are driven exclusively by the existing programme-audio projection.
-    TArray<FName> Expressions; for (FName Name : D->GetAvailableMiloMorphTargets()) if (!Name.ToString().Contains(TEXT("Viseme")) && !Name.ToString().Contains(TEXT("Jaw"))) Expressions.Add(Name);
+    TArray<FName> Expressions; for (FName Name : D->GetAvailableMiloMorphTargets()) if (!Name.ToString().Contains(TEXT("Viseme")) && !Name.ToString().Contains(TEXT("Jaw")) && !Name.ToString().Contains(TEXT("Gaze"))) Expressions.Add(Name);
     Result->SetArrayField(TEXT("expressions"), Entries(Expressions)); Result->SetArrayField(TEXT("decor"), Entries(Decor));
     if (G && G->bDoorBlocked) { auto Updated = Result->GetArrayField(TEXT("decor")); for (const auto& Entry : Updated) if (Entry->AsObject()->GetStringField(TEXT("id")) == TEXT("guest-door")) Entry->AsObject()->SetStringField(TEXT("label"),TEXT("Gastendeur · geblokkeerd")); Result->SetArrayField(TEXT("decor"),Updated); } Result->SetArrayField(TEXT("scenes"), Entries(SceneCues));
     for (const TCHAR* Key : {TEXT("preview"), TEXT("programme")}) { const auto Feed = MakeShared<FJsonObject>(); Feed->SetStringField(TEXT("kind"), TEXT("none")); Result->SetObjectField(Key, Feed); }
@@ -182,6 +183,7 @@ TSharedRef<FJsonObject> UMiloPlatformStudioSubsystem::Capabilities() const
 
 void UMiloPlatformStudioSubsystem::SendNext()
 {
+    RequestStarted = FPlatformTime::Seconds();
     const auto Body = MakeShared<FJsonObject>();
     Body->SetStringField(TEXT("nativeInstance"), NativeInstance);
     Body->SetStringField(TEXT("engineId"), EngineId); Body->SetNumberField(TEXT("sequence"), ++Sequence);
@@ -260,7 +262,15 @@ bool UMiloPlatformStudioSubsystem::ApplyPacket(const TSharedPtr<FJsonObject>& Pa
     if ((*LastField)->Type != EJson::Null && (!(*LastField)->TryGetNumber(Last) || Last != FMath::FloorToDouble(Last) || !Numbers.Contains(int32(Last)))) return false;
     FString NewScene, Hold, Phase; S->TryGetStringField(TEXT("scene"), NewScene); S->TryGetStringField(TEXT("hold"), Hold); S->TryGetStringField(TEXT("phase"), Phase);
     const bool bRecovery = !bSnapshotSeen || bDisconnected;
+    FString SnapshotCueId;
+    const TSharedPtr<FJsonObject>* ActiveCue = nullptr;
+    if (S->TryGetObjectField(TEXT("currentCue"),ActiveCue)) (*ActiveCue)->TryGetStringField(TEXT("id"),SnapshotCueId);
+    bool bObsoleteMotion = bSnapshotSeen && Epoch != NewEpoch;
+    for (const auto& Motion : Motions) if (!Motion.CueId.IsEmpty() && Motion.CueId != SnapshotCueId) bObsoleteMotion = true;
+    for (const auto& Deferred : DeferredCommands) { FString Cue; if (Deferred.Value->TryGetStringField(TEXT("cueId"),Cue) && !Cue.IsEmpty() && Cue != SnapshotCueId) bObsoleteMotion = true; }
+    if (bObsoleteMotion) CancelVisualMotions(TEXT("The authoritative round or automatic cue changed before movement finished."),true);
     if (!Director->ApplyPlatformProjection(int32(Round) + 1, Numbers, int32(Last), Hold == TEXT("pause") || Phase == TEXT("lobby"), NewScene == TEXT("end"))) return false;
+    if ((Hold == TEXT("pause") || NewScene == TEXT("end")) && (bRecovery || NewScene != Scene)) CancelVisualMotions(TEXT("Presentation paused or stopped by the official show state."),false);
     // Restore only durable programme camera. A stale/queued command is never used as a restore event.
     const TSharedPtr<FJsonObject>* Programme = nullptr; FString Camera;
     if (bRecovery && S->TryGetObjectField(TEXT("programme"), Programme) && (*Programme)->TryGetStringField(TEXT("camera"), Camera))
@@ -288,17 +298,30 @@ bool UMiloPlatformStudioSubsystem::ApplyPacket(const TSharedPtr<FJsonObject>& Pa
         const TSharedPtr<FJsonObject>* Light = nullptr;
         if (Rig.IsValid() && (*Settings)->TryGetObjectField(TEXT("light"), Light))
         {
-            FString Mode, Preset; double Level = 1;
-            if ((*Light)->TryGetStringField(TEXT("mode"),Mode)) Rig->SetAuto(Mode == TEXT("auto"));
+            FString Mode, Preset, CueId; double Level = 1;
+            const TSharedPtr<FJsonObject>* CurrentCue = nullptr;
+            if (S->TryGetObjectField(TEXT("currentCue"),CurrentCue)) (*CurrentCue)->TryGetStringField(TEXT("id"),CueId);
+            (*Light)->TryGetStringField(TEXT("mode"),Mode);
+            const bool bAuto = Mode == TEXT("auto");
+            const bool bModeChanged = Rig->bAutoCues != bAuto;
+            if (bModeChanged) Rig->SetAuto(bAuto); // Re-applying SetAuto(true) would replay the standalone Welcome light cue.
             if ((*Light)->TryGetNumberField(TEXT("intensity"),Level) && FMath::IsFinite(Level)) Rig->MasterLevel = float(FMath::Clamp(Level,0.,1.));
-            if ((*Light)->TryGetStringField(TEXT("preset"),Preset)) { const FName Key = AuthoredName(LightCues,Preset); if (!Key.IsNone()) Rig->SetCue(Key); }
+            (*Light)->TryGetStringField(TEXT("preset"),Preset);
+            FName EffectivePreset = AuthoredName(LightCues,Preset);
+            if (EffectivePreset.IsNone() && bAuto) EffectivePreset = SceneLight(NewScene);
+            const bool bIntentChanged = EffectivePreset != AppliedLightPreset || CueId != AppliedLightCue || (bAuto && NewScene != AppliedLightScene);
+            if (!EffectivePreset.IsNone() && MiloPlatformPolicy::NeedsLightApplication(bRecovery,bModeChanged,bIntentChanged)) Rig->SetCue(EffectivePreset);
+            AppliedLightPreset = EffectivePreset; AppliedLightScene = NewScene; AppliedLightCue = CueId;
         }
         const TSharedPtr<FJsonObject>* Actors = nullptr; const TSharedPtr<FJsonObject>* Milo = nullptr;
         if ((*Settings)->TryGetObjectField(TEXT("actors"),Actors) && (*Actors)->TryGetObjectField(TEXT("milo"),Milo))
         {
-            FString Text, Expression;
+            FString Text, Expression, Look;
             if ((*Milo)->TryGetStringField(TEXT("caption"),Text)) Director->SetCaption(Text.Left(500));
-            if ((*Milo)->TryGetStringField(TEXT("expression"),Expression)) { const FName Morph = AuthoredName(Director->GetAvailableMiloMorphTargets(),Expression); if (!Morph.IsNone() && !Expression.Contains(TEXT("Viseme")) && !Expression.Contains(TEXT("Jaw"))) Director->SetMiloMorphWeight(Morph,1.f); }
+            (*Milo)->TryGetStringField(TEXT("expression"),Expression);
+            ApplyMiloExpression(Expression); // Empty actor state after stop clears only the previous expression.
+            (*Milo)->TryGetStringField(TEXT("look"),Look);
+            if (!ApplyMiloLook(Look.IsEmpty() ? TEXT("audience") : Look)) ApplyMiloLook(TEXT("audience"));
         }
         const TSharedPtr<FJsonObject>* Decor = nullptr;
         if ((*Settings)->TryGetObjectField(TEXT("decor"),Decor))
@@ -319,7 +342,7 @@ bool UMiloPlatformStudioSubsystem::ApplyPacket(const TSharedPtr<FJsonObject>& Pa
         Director->PlatformReveal(int32(Last));
     // Baseline also advances on initial load/reconnect/hold: missed one-shot reveal effects are not replayed.
     LastSeenCommit = CanonicalCommit;
-    Scene = NewScene; Epoch = NewEpoch; GameVersion = NewGame; StudioVersion = NewStudio; LastGoodPacket = FPlatformTime::Seconds(); bSnapshotSeen = true; bDisconnected = false;
+    Scene = NewScene; Epoch = NewEpoch; CurrentCueId = SnapshotCueId; GameVersion = NewGame; StudioVersion = NewStudio; LastGoodPacket = FPlatformTime::Seconds(); bSnapshotSeen = true; bDisconnected = false;
     const TArray<TSharedPtr<FJsonValue>>* Commands = nullptr;
     if (Packet->TryGetArrayField(TEXT("commands"), Commands)) { if (Commands->Num() > 64) return false; for (const auto& C : *Commands) if (C.IsValid() && C->Type == EJson::Object) ApplyCommand(C->AsObject(), ServerTime); }
     return true;
@@ -327,7 +350,7 @@ bool UMiloPlatformStudioSubsystem::ApplyPacket(const TSharedPtr<FJsonObject>& Pa
 
 void UMiloPlatformStudioSubsystem::ApplyScene(const FString& NewScene, bool bRecovery)
 {
-    if (Rig.IsValid() && Rig->bAutoCues) Rig->SetCue(SceneLight(NewScene));
+    // Lighting is restored from the effective platform setting once per change, including cue overrides.
     if (!bRecovery && NewScene == TEXT("spin")) Director->PlatformSpin();
     // No ApplyCue: its standalone script resets rounds and has independent winner/voice semantics.
     if (NewScene == TEXT("pause") || NewScene == TEXT("call") || NewScene == TEXT("end")) Director->NeutralMiloMouth();
@@ -336,17 +359,19 @@ void UMiloPlatformStudioSubsystem::DisconnectPresentation()
 {
     if (bDisconnected) return; bDisconnected = true;
     if (Director.IsValid()) Director->PlatformDisconnect();
-    if (Grand.IsValid()) Grand->StopGuestMovement();
+    CancelVisualMotions(TEXT("Studio connection lost before the native movement was confirmed."),false);
     // Retain camera, official board and round. Reconnection applies a snapshot, never old reveals/audio.
 }
 
 void UMiloPlatformStudioSubsystem::ApplyCommand(const TSharedPtr<FJsonObject>& C, double ServerTime, bool bAccepted)
 {
-    FString Id, Type, Show; double Gen = 0, Expires = 0, CmdGame = 0, CmdStudio = 0, CommandSequence = 0;
+    FString Id, Type, Show, CommandCueId; double Gen = 0, Expires = 0, CmdGame = 0, CmdStudio = 0, CommandSequence = 0;
     const TSharedPtr<FJsonObject>* P = nullptr; const TSharedPtr<FJsonObject>* V = nullptr;
     if (!C->TryGetStringField(TEXT("id"), Id) || !IsUuid(Id) || !C->TryGetStringField(TEXT("type"), Type) || !C->TryGetStringField(TEXT("gameId"), Show) || Show != GameId ||
         !C->TryGetNumberField(TEXT("generation"), Gen) || Gen != Generation || !C->TryGetNumberField(TEXT("sequence"), CommandSequence) || CommandSequence < 1 || CommandSequence != FMath::FloorToDouble(CommandSequence) || !C->TryGetNumberField(TEXT("expiresAt"), Expires) || Expires <= ServerTime ||
         !C->TryGetObjectField(TEXT("version"), V) || !ReadVersion(*V, CmdGame, CmdStudio) || CmdGame > GameVersion || CmdStudio > StudioVersion || !C->TryGetObjectField(TEXT("payload"), P)) return;
+    C->TryGetStringField(TEXT("cueId"),CommandCueId);
+    if (!CommandCueId.IsEmpty() && CommandCueId != CurrentCueId) return;
     if (!bAccepted) if (const auto* Cached = Receipts.Find(Id)) { QueueAck(*Cached); return; }
     if (!bAccepted && CommandSequence <= LastCommandSequence) return;
     if (!bAccepted && Receipts.Num() >= 512) { UE_LOG(LogMiloPlatform, Warning, TEXT("Native command receipt journal full; start a fresh explicit studio pairing.")); return; }
@@ -354,10 +379,16 @@ void UMiloPlatformStudioSubsystem::ApplyCommand(const TSharedPtr<FJsonObject>& C
     // Persist BEFORE any momentary action: a lost ACK/process crash must not execute it twice.
     if (!bAccepted)
     {
+        if (Type == TEXT("actor.stop")) CancelVisualMotions(TEXT("Superseded by an explicit operator stop."),true);
+        else if (!Motions.IsEmpty() || !DeferredCommands.IsEmpty()) CancelVisualMotions(TEXT("The server superseded the previous pending native command."),true);
         LastCommandSequence = CommandSequence;
         if (QueueAck({Id, TEXT("accepted"), TEXT(""), GameVersion, StudioVersion})) DeferredCommands.Add(Id,C);
         return;
     }
+    const double Now = FPlatformTime::Seconds();
+    const double AvailableUntil = MiloPlatformPolicy::MotionDeadline(Now,RequestStarted,Expires,ServerTime,50.0);
+    if (MiloPlatformPolicy::MotionTimedOut(Now,AvailableUntil)) { QueueAck({Id,TEXT("failed"),TEXT("The command expired before native execution; no action was started."),GameVersion,StudioVersion}); return; }
+    auto Deadline = [&](double Limit){ return MiloPlatformPolicy::MotionDeadline(Now,RequestStarted,Expires,ServerTime,Limit); };
     auto Name = [&Payload](const TCHAR* Key, const TArray<FName>& Allowed){FString S; return Payload->TryGetStringField(Key,S) ? AuthoredName(Allowed,S) : NAME_None;};
     if (Type == TEXT("camera.prepare")) { const FName Key = Name(TEXT("camera"), CameraNames(D->Cameras)); bOk = !Key.IsNone(); if (bOk) PreparedCamera = Key.ToString(); }
     else if (Type == TEXT("camera.take"))
@@ -366,19 +397,19 @@ void UMiloPlatformStudioSubsystem::ApplyCommand(const TSharedPtr<FJsonObject>& C
         if (!Key.IsNone() && Payload->TryGetStringField(TEXT("transition"), Transition) && (Transition == TEXT("cut") || Transition == TEXT("blend")) && Payload->TryGetNumberField(TEXT("durationMs"), Duration) && Duration >= 0 && Duration <= 5000)
         {
             bOk = D->SwitchCamera(Key, Transition == TEXT("cut") ? 0.f : float(Duration / 1000)); bMoving = bOk; Target = Key.ToString();
-            if (bMoving) Motions.Add({Id, Type, Target, FPlatformTime::Seconds(), FPlatformTime::Seconds() + (Transition == TEXT("cut") ? 0 : Duration / 1000), FPlatformTime::Seconds() + Duration / 1000 + 3});
+            if (bMoving) Motions.Add({Id, Type, Target, FPlatformTime::Seconds(), FPlatformTime::Seconds() + (Transition == TEXT("cut") ? 0 : Duration / 1000), Deadline(Duration / 1000 + 3), 0, CommandCueId});
         }
     }
-    else if (Type == TEXT("camera.move") && G) { const FName Key = Name(TEXT("move"), CameraNames(G->CameraActors)); bOk = !Key.IsNone() && G->PlayCameraMove(Key); bMoving = bOk; if (bMoving) Motions.Add({Id, Type, Key.ToString(), FPlatformTime::Seconds(), FPlatformTime::Seconds() + .1, FPlatformTime::Seconds() + 32}); }
+    else if (Type == TEXT("camera.move") && G) { const FName Key = Name(TEXT("move"), CameraNames(G->CameraActors)); bOk = !Key.IsNone() && G->PlayCameraMove(Key); bMoving = bOk; if (bMoving) Motions.Add({Id, Type, Key.ToString(), FPlatformTime::Seconds(), FPlatformTime::Seconds() + .1, Deadline(32), 0, CommandCueId}); }
     else if (Type == TEXT("camera.reset")) bOk = D->SwitchCamera(AuthoredName(CameraNames(D->Cameras), TEXT("Wide")), 0.f);
     else if (Type == TEXT("light.preset") && L) { const FName Key = Name(TEXT("preset"), LightCues); if (!Key.IsNone() && L->BoundSpotCount > 0) { L->SetCue(Key); bOk = L->ActiveCue == Key; } }
     else if (Type == TEXT("light.intensity") && L) { double Level = -1; if (Payload->TryGetNumberField(TEXT("value"), Level) && FMath::IsFinite(Level) && Level >= 0 && Level <= 1 && L->BoundSpotCount > 0) { L->MasterLevel = float(Level); bOk = true; } }
     else if (Type == TEXT("light.pulse") && L && L->BoundSpotCount > 0) { L->Pulse(); bOk = true; }
-    else if (Type == TEXT("light.mode") && L) { FString Mode; if (Payload->TryGetStringField(TEXT("mode"),Mode) && (Mode == TEXT("auto") || Mode == TEXT("manual"))) { L->SetAuto(Mode == TEXT("auto")); if (L->bAutoCues) L->SetCue(SceneLight(Scene)); bOk = true; } }
+    else if (Type == TEXT("light.mode") && L) { FString Mode; if (Payload->TryGetStringField(TEXT("mode"),Mode) && (Mode == TEXT("auto") || Mode == TEXT("manual"))) { if (L->bAutoCues != (Mode == TEXT("auto"))) L->SetAuto(Mode == TEXT("auto")); if (L->bAutoCues) L->SetCue(SceneLight(Scene)); bOk = true; } }
     else if (Type == TEXT("effect.play") && L && L->BoundSpotCount > 0) { FString Effect; if (Payload->TryGetStringField(TEXT("effect"), Effect) && Effect == TEXT("light-pulse")) { L->Pulse(); bOk = true; } }
     else if (Type == TEXT("guest.door") && G)
     {
-        FString State; if (Payload->TryGetStringField(TEXT("state"),State) && (State == TEXT("open") || State == TEXT("closed"))) { bOk = State == TEXT("open") ? G->OpenGuestDoor() : G->CloseGuestDoor(); bMoving = bOk && G->bDoorMoving; Target = State; if (bMoving) Motions.Add({Id, Type, Target, FPlatformTime::Seconds(), FPlatformTime::Seconds(), FPlatformTime::Seconds() + 12}); }
+        FString State; if (Payload->TryGetStringField(TEXT("state"),State) && (State == TEXT("open") || State == TEXT("closed"))) { bOk = State == TEXT("open") ? G->OpenGuestDoor() : G->CloseGuestDoor(); bMoving = bOk && G->bDoorMoving; Target = State; if (bMoving) Motions.Add({Id, Type, Target, FPlatformTime::Seconds(), FPlatformTime::Seconds(), Deadline(12), 0, CommandCueId}); }
         if (G->bDoorBlocked) Error = TEXT("The guest door is blocked; clear its safe swing area.");
     }
     else if (Type == TEXT("decor.visibility"))
@@ -386,22 +417,22 @@ void UMiloPlatformStudioSubsystem::ApplyCommand(const TSharedPtr<FJsonObject>& C
         FString Item; bool Visible = false; if (Payload->TryGetStringField(TEXT("target"),Item) && Payload->TryGetBoolField(TEXT("visible"),Visible))
         { if (Item == TEXT("desk") && D->DeskActor) { D->SetDeskVisible(Visible); bOk = D->bDeskVisible == Visible; } else if (Item == TEXT("hat") && D->HatActor) { D->HatActor->SetActorHiddenInGame(!Visible); bOk = true; } else if (Item == TEXT("wand") && D->WandActor) { D->WandActor->SetActorHiddenInGame(!Visible); bOk = true; } }
     }
-    else if (Type == TEXT("scene.cue")) { FString Cue; if (Payload->TryGetStringField(TEXT("cue"),Cue) && !AuthoredName(SceneCues,Cue).IsNone()) { ApplyScene(Cue,false); bOk = true; } }
+    else if (Type == TEXT("scene.cue")) { FString Cue; if (Payload->TryGetStringField(TEXT("cue"),Cue) && !AuthoredName(SceneCues,Cue).IsNone()) { ApplyScene(Cue,false); if (L && L->BoundSpotCount > 0) { L->SetCue(SceneLight(Cue)); bOk = true; } } }
     else if (Type.StartsWith(TEXT("actor.")))
     {
         FString Actor; Payload->TryGetStringField(TEXT("actor"),Actor);
         if (Actor == TEXT("milo") && D->MiloActor)
         {
             if (Type == TEXT("actor.action")) { const FName Key = Name(TEXT("action"),D->GetAvailableMiloActions()); bOk = !Key.IsNone() && D->PlayMiloActionAuto(Key); }
-            else if (Type == TEXT("actor.stop")) { D->StopMiloMovement(false); D->NeutralMiloMouth(); bOk = D->PlayMiloAction(TEXT("Idle"),true); }
+            else if (Type == TEXT("actor.stop")) { D->StopMiloMovement(false); ApplyMiloExpression(TEXT("")); ApplyMiloLook(TEXT("audience")); D->NeutralMiloMouth(); bOk = D->Mode == EMiloShowMode::Paused || D->Mode == EMiloShowMode::Stopped || D->PlayMiloAction(TEXT("Idle"),true); }
             else if (Type == TEXT("actor.caption")) { FString Text; if (Payload->TryGetStringField(TEXT("text"),Text) && Text.Len() <= 500) { D->SetCaption(Text); bOk = D->Caption == Text; } }
-            else if (Type == TEXT("actor.expression")) { const FName Key = Name(TEXT("expression"),D->GetAvailableMiloMorphTargets()); bOk = !Key.IsNone() && !Key.ToString().Contains(TEXT("Viseme")) && !Key.ToString().Contains(TEXT("Jaw")) && D->SetMiloMorphWeight(Key,1.f); }
-            else if (Type == TEXT("actor.look")) { FString Look; if (Payload->TryGetStringField(TEXT("target"),Look)) { if (Look == TEXT("camera") || Look == TEXT("audience")) bOk = D->SetMiloGaze(0,0); else if (Look == TEXT("machine")) bOk = D->SetMiloGaze(-.6f,0); else if (Look == TEXT("desk")) bOk = D->SetMiloGaze(0,-.5f); else if (Look == TEXT("guest") && G && G->GuestActor) bOk = D->SetMiloGaze(.6f,0); } }
+            else if (Type == TEXT("actor.expression")) { FString Expression; bOk = Payload->TryGetStringField(TEXT("expression"),Expression) && ApplyMiloExpression(Expression); }
+            else if (Type == TEXT("actor.look")) { FString Look; bOk = Payload->TryGetStringField(TEXT("target"),Look) && ApplyMiloLook(Look); }
         }
         else if (Actor == TEXT("guest") && G && IsValid(G->GuestActor.Get()))
         {
             if (Type == TEXT("actor.stop")) { G->StopGuestMovement(); bOk = !G->bGuestMoving; }
-            else if (Type == TEXT("actor.action")) { FString Action; if (Payload->TryGetStringField(TEXT("action"),Action)) { bOk = Action == TEXT("GuestEntrance") ? G->PlayGuestEntrance() : Action == TEXT("GuestExit") ? G->PlayGuestExit() : false; bMoving = bOk && G->bGuestMoving; if (bMoving) Motions.Add({Id, Type, Action, FPlatformTime::Seconds(), FPlatformTime::Seconds(), FPlatformTime::Seconds() + 40}); } }
+            else if (Type == TEXT("actor.action")) { FString Action; if (Payload->TryGetStringField(TEXT("action"),Action)) { bOk = Action == TEXT("GuestEntrance") ? G->PlayGuestEntrance() : Action == TEXT("GuestExit") ? G->PlayGuestExit() : false; bMoving = bOk && G->bGuestMoving; if (bMoving) Motions.Add({Id, Type, Action, FPlatformTime::Seconds(), FPlatformTime::Seconds(), Deadline(40), G->GuestRouteSerial, CommandCueId}); } }
         }
     }
     // source.take is deliberately absent. A native ACK never proves OBS/WHIP output.
@@ -414,13 +445,99 @@ void UMiloPlatformStudioSubsystem::CheckMotions()
     for (int32 I = Motions.Num() - 1; I >= 0; --I)
     {
         const auto M = Motions[I]; bool Done = false, Failed = false;
-        if (M.Type == TEXT("camera.take")) { const auto* Cam = Director->Cameras.Find(FName(*M.Target)); const auto PC = UGameplayStatics::GetPlayerController(this,0); Done = Now >= M.CompleteAfter && Cam && PC && PC->GetViewTarget() == Cam->Get(); }
-        else if (M.Type == TEXT("camera.move")) Done = Grand.IsValid() && Now >= M.CompleteAfter && !Grand->IsCameraMoveActive() && Grand->ActiveGrandCamera.ToString() == M.Target;
+        FString Reason = TEXT("Native transition did not finish safely; inspect the studio before retrying.");
+        if (M.Type == TEXT("camera.take")) { const auto* Cam = Director->Cameras.Find(FName(*M.Target)); const auto PC = UGameplayStatics::GetPlayerController(this,0); Failed = !Cam || !PC; Done = Now >= M.CompleteAfter && Cam && PC && PC->GetViewTarget() == Cam->Get(); }
+        else if (M.Type == TEXT("camera.move")) { const auto PC = UGameplayStatics::GetPlayerController(this,0); const auto* Camera = Director->Cameras.Find(FName(*M.Target)); Failed = !Grand.IsValid() || !PC || !Camera; Done = !Failed && Now >= M.CompleteAfter && !Grand->IsCameraMoveActive() && Grand->ActiveGrandCamera.ToString() == M.Target && PC->GetViewTarget() == Camera->Get(); }
         else if (M.Type == TEXT("guest.door")) { Failed = !Grand.IsValid() || Grand->bDoorBlocked; Done = Grand.IsValid() && !Grand->bDoorMoving && Grand->bDoorOpen == (M.Target == TEXT("open")); }
-        else if (M.Type == TEXT("actor.action")) Done = Grand.IsValid() && !Grand->bGuestMoving;
-        if (Done || Failed || Now > M.Deadline) { QueueAck({M.Id, Done && !Failed ? TEXT("applied") : TEXT("failed"), Done && !Failed ? TEXT("") : TEXT("Native transition did not finish safely; inspect the studio before retrying."), GameVersion, StudioVersion}); Motions.RemoveAt(I); }
+        else if (M.Type == TEXT("actor.action"))
+        {
+            Failed = !Grand.IsValid() || !IsValid(Grand->GuestActor.Get()) || Grand->GuestRouteSerial != M.GuestRouteSerial;
+            if (Grand.IsValid())
+            {
+                const bool bRouteComplete = MiloPlatformPolicy::GuestRouteSucceeded(Grand->bGuestMoving,Grand->GuestRouteOutcome == EMiloGuestRouteOutcome::Completed);
+                const auto PC = UGameplayStatics::GetPlayerController(this,0);
+                const auto* Camera = Director->Cameras.Find(Director->ActiveCamera);
+                Done = !Failed && bRouteComplete && !Grand->bDoorMoving && PC && Camera && PC->GetViewTarget() == Camera->Get();
+                Failed = Failed || (!Grand->bGuestMoving && !bRouteComplete) || Grand->bDoorBlocked;
+                if (!Grand->GuestRouteReason.IsEmpty()) Reason = Grand->GuestRouteReason;
+            }
+        }
+        if (Failed || MiloPlatformPolicy::MotionTimedOut(Now,M.Deadline))
+        {
+            // Cancel BEFORE emitting failed: neither the camera, door nor guest may complete afterwards.
+            CancelVisualMotions(Failed ? Reason : TEXT("The native command deadline expired; movement was stopped in place."),false);
+            return;
+        }
+        if (Done) { QueueAck({M.Id,TEXT("applied"),TEXT(""),GameVersion,StudioVersion}); Motions.RemoveAt(I); }
     }
 }
+
+bool UMiloPlatformStudioSubsystem::ApplyMiloExpression(const FString& Expression)
+{
+    if (!Director.IsValid()) return false;
+    const FName Next = Expression.IsEmpty() ? NAME_None : AuthoredName(Director->GetAvailableMiloMorphTargets(),Expression);
+    if (!Expression.IsEmpty() && (Next.IsNone() || Expression.Contains(TEXT("Viseme")) || Expression.Contains(TEXT("Jaw")) || Expression.Contains(TEXT("Gaze")))) return false;
+    if (Next == AppliedExpression) return true;
+    // Reset only the previous expression. ClearMorphTargets would erase the live audio visemes/jaw.
+    if (!AppliedExpression.IsNone()) Director->SetMiloMorphWeight(AppliedExpression,0.f);
+    AppliedExpression = NAME_None;
+    if (Next.IsNone()) return true;
+    if (!Director->SetMiloMorphWeight(Next,1.f)) return false;
+    AppliedExpression = Next;
+    return true;
+}
+
+bool UMiloPlatformStudioSubsystem::ApplyMiloLook(const FString& Look)
+{
+    if (!Director.IsValid()) return false;
+    bool Applied = false;
+    if (Look == TEXT("camera") || Look == TEXT("audience")) Applied = Director->SetMiloGaze(0,0);
+    else if (Look == TEXT("machine")) Applied = Director->SetMiloGaze(-.6f,0);
+    else if (Look == TEXT("desk")) Applied = Director->SetMiloGaze(0,-.5f);
+    else if (Look == TEXT("guest") && Grand.IsValid() && IsValid(Grand->GuestActor.Get())) Applied = Director->SetMiloGaze(.6f,0);
+    if (Applied) AppliedLook = Look;
+    return Applied;
+}
+
+void UMiloPlatformStudioSubsystem::CancelVisualMotions(const FString& Reason, bool bServerAlreadySettled)
+{
+    TArray<FString> Cancelled;
+    for (const auto& Motion : Motions) Cancelled.AddUnique(Motion.Id);
+    TMap<FString,TSharedPtr<FJsonObject>> PendingStops;
+    for (const auto& Command : DeferredCommands)
+    {
+        FString Type; Command.Value->TryGetStringField(TEXT("type"),Type);
+        if (!bServerAlreadySettled && Type == TEXT("actor.stop")) PendingStops.Add(Command.Key,Command.Value);
+        else Cancelled.AddUnique(Command.Key);
+    }
+    if (bServerAlreadySettled) for (const auto& Ack : PendingAcks) Cancelled.AddUnique(Ack.Id);
+    const bool bActorMoving = (Director.IsValid() && Director->bMiloMoving) || (Grand.IsValid() && (Grand->bGuestMoving || Grand->bDoorMoving || Grand->IsCameraMoveActive()));
+    if (Cancelled.IsEmpty() && !bActorMoving) return;
+    Motions.Reset(); DeferredCommands = MoveTemp(PendingStops);
+    // Cancel an outstanding view blend as well as actor-owned movement; no delayed visual mutation after failure.
+    if (Director.IsValid())
+    {
+        Director->StopMiloMovement(false);
+        const auto PC = UGameplayStatics::GetPlayerController(this,0);
+        if (PC && PC->GetViewTarget())
+        {
+            AActor* ActualView = PC->GetViewTarget();
+            PC->SetViewTargetWithBlend(ActualView,0.f);
+            for (const auto& Camera : Director->Cameras) if (Camera.Value.Get() == ActualView) { Director->SwitchCamera(Camera.Key,0.f); break; }
+        }
+    }
+    if (Grand.IsValid()) Grand->StopPlatformVisualMotion();
+    for (const FString& Id : Cancelled)
+    {
+        const FAck Failed = {Id,TEXT("failed"),Reason.Left(200),GameVersion,StudioVersion};
+        Receipts.Add(Id,Failed);
+        PendingAcks.RemoveAll([&Id](const FAck& A){return A.Id == Id;});
+        // Explicit stop already settles old commands on the server. Do not retry obsolete ACKs ahead of that stop.
+        if (!bServerAlreadySettled) PendingAcks.Add(Failed);
+    }
+    if (!Cancelled.IsEmpty() && !SaveJournal()) { bReady = false; bDisconnected = true; if (Director.IsValid()) Director->PlatformDisconnect(); }
+}
+
 bool UMiloPlatformStudioSubsystem::QueueAck(const FAck& Ack)
 {
     if (!Receipts.Contains(Ack.Id)) ReceiptOrder.Add(Ack.Id);

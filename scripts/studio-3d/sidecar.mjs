@@ -81,7 +81,7 @@ export function nativePacket(value, config) {
   snapshot.audio = { owner: 'existing-output', speaking: input.audio?.speaking === true, mouth: Math.max(0, Math.min(1, Number(input.audio?.mouth) || 0)) };
   const commands = (value.commands || []).filter(command => COMMANDS.has(command.type)).map(command => {
     if (!UUID.test(command.id || '') || command.gameId !== config.gameId || command.generation !== config.generation || !Number.isSafeInteger(command.sequence) || !validVersion(command.version) || !Number.isFinite(command.expiresAt) || command.expiresAt <= value.serverTime || !command.payload || typeof command.payload !== 'object' || Array.isArray(command.payload)) throw problem('The platform returned an invalid native command.', 502);
-    return selected(command, ['id', 'sequence', 'type', 'payload', 'gameId', 'generation', 'version', 'createdAt', 'expiresAt']);
+    return selected(command, ['id', 'sequence', 'type', 'payload', 'gameId', 'generation', 'version', 'createdAt', 'expiresAt', 'cueId']);
   });
   if (commands.length > 64) throw problem('Too many queued native commands.', 502);
   return { version: 1, gameId: config.gameId, environment: config.environment, generation: config.generation, serverTime: value.serverTime, snapshot, commands, grant: selected(value.grant, ['role', 'expiresAt']) };

@@ -29,7 +29,7 @@ gesimuleerde studio- en OBS-gebeurtenissen zijn geen fysieke beeldbewijzen.
 | Audio-eigenaar | Bestaande OutputBridge/outputlease; Unreal start met `-NoSound` |
 | Native basis | Origineel vierdelig V2.0-pakket: 283 bestanden, 373.360.966 bytes, alle SHA-256-controles geslaagd |
 | Basismanifest | `e2affb9d4bc7ed51355082e645c811eeee2ad06e9843d34579be404f9fc0bfea` |
-| Bronoverlaymanifest | `d3592e817eefc48c78ea8ae2439342a182b79a0a6a22426f43a6cadce8231b66`; 12 bron-/bouwbestanden |
+| Bronoverlaymanifest | `aba63d436d968412446f89e15ac90dbe859994801755699ce2fdae53d9dfe426`; 13 bron-/bouwbestanden |
 | Geteste Unreal-build | Geen. Vereist UE **5.8**, echt pad te controleren via `Engine/Build/Build.version` |
 
 De oorspronkelijke V1-webregie is gelezen als referentie voor de
@@ -65,7 +65,11 @@ staat onder `verification/grand-studio-3d/2026-12-03/browser/` en vermeldt
 de gebruikte browser en grenzen van de fixtures.
 
 Lokaal zijn alle **146 testgroepen** geslaagd. De gerichte serverbrug heeft
-27 geslaagde scenario's, de native/sidecarcontrole 10 en de OBS-adapter 9.
+32 geslaagde scenario's, de native/sidecarcontrole 12 en de OBS-adapter 18.
+De native beleidsfuncties zijn afzonderlijk met een gewone C++-compiler
+gebouwd en uitgevoerd; dit is geen UE5.8-actorbuild. De OBS-proeven gebruiken
+een protocolsimulator en echte lokale WebSocket-/procesgrenzen, zonder
+een fysieke OBS-installatie.
 De vier componentbrowserproeven en twee volledige App-proeven zijn geslaagd.
 De volledige eerste browserrun had 77 geslaagde proeven; twee verouderde
 navigatieaantallen zijn aangepast aan de nieuwe Milo-werkruimte, en lokale
