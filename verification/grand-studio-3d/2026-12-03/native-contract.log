@@ -1,15 +1,15 @@
-✔ native overlay has a separate checksum manifest and preserves original four-part identity (14.549998ms)
-✔ project verifier rejects missing ZIP parts, path substitution and modified native source (5.909404ms)
-✔ native security audit covers every original game write entry and disables competing standalone bridge (2.190299ms)
-✔ native reveal is separate from state restoration and only follows a fresh canonical commit (0.971004ms)
-✔ native review guards light overrides, explicit route results and selective facial restoration (0.916047ms)
-✔ pure native policy compiles and executes independently of the unavailable UE runtime (64.444145ms)
-✔ native projection strips reserved draws, producer identities and call guests (1.861385ms)
-✔ foreign, expired, malformed and stale-binding snapshots fail closed (0.416396ms)
-✔ sidecar origin and native request cannot publish, draw or prove OBS output (0.537133ms)
-✔ private token files reject broad mode and symlinks (6.0436ms)
-✔ real loopback HTTP relay authenticates both hops and recovers durable ordering after restart (60.364703ms)
-✔ relay fails safely on revoked grant and never reflects credentials (7.837682ms)
+✔ native overlay has a separate checksum manifest and preserves original four-part identity (12.167439ms)
+✔ project verifier rejects missing ZIP parts, path substitution and modified native source (6.125202ms)
+✔ native security audit covers every original game write entry and disables competing standalone bridge (2.315462ms)
+✔ native reveal is separate from state restoration and only follows a fresh canonical commit (1.009707ms)
+✔ native review guards light overrides, explicit route results and selective facial restoration (1.024718ms)
+✔ pure native policy compiles and executes independently of the unavailable UE runtime (63.168858ms)
+✔ native projection strips reserved draws, producer identities and call guests (1.900989ms)
+✔ foreign, expired, malformed and stale-binding snapshots fail closed (0.415053ms)
+✔ sidecar origin and native request cannot publish, draw or prove OBS output (0.495065ms)
+✔ private token files reject broad mode and symlinks (7.29538ms)
+✔ real loopback HTTP relay authenticates both hops and recovers durable ordering after restart (63.177762ms)
+✔ relay fails safely on revoked grant and never reflects credentials (9.06653ms)
 ℹ tests 12
 ℹ suites 0
 ℹ pass 12
@@ -17,4 +17,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 171.300061
+ℹ duration_ms 169.463176

@@ -29,7 +29,7 @@ gesimuleerde studio- en OBS-gebeurtenissen zijn geen fysieke beeldbewijzen.
 | Audio-eigenaar | Bestaande OutputBridge/outputlease; Unreal start met `-NoSound` |
 | Native basis | Origineel vierdelig V2.0-pakket: 283 bestanden, 373.360.966 bytes, alle SHA-256-controles geslaagd |
 | Basismanifest | `e2affb9d4bc7ed51355082e645c811eeee2ad06e9843d34579be404f9fc0bfea` |
-| Bronoverlaymanifest | `aba63d436d968412446f89e15ac90dbe859994801755699ce2fdae53d9dfe426`; 13 bron-/bouwbestanden |
+| Bronoverlaymanifest | `98ff0507fe6157789b21f63ccb2d4a66652f1389aaf00d7e2886836f6caf552a`; 13 bron-/bouwbestanden |
 | Geteste Unreal-build | Geen. Vereist UE **5.8**, echt pad te controleren via `Engine/Build/Build.version` |
 
 De oorspronkelijke V1-webregie is gelezen als referentie voor de

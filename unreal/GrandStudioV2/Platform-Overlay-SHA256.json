@@ -25,8 +25,8 @@
     },
     {
       "path": "Source/MiloCinematicStudio/MiloPlatformStudioSubsystem.cpp",
-      "sha256": "cc8580ad752d8799f4c19b6312aa07462206331424e939059ea6704ba1ff84cd",
-      "sizeBytes": 45567
+      "sha256": "e36a4d2a6943ccb653014e89ba58c306614f7bd2119640952855a970d75fa37d",
+      "sizeBytes": 46056
     },
     {
       "path": "Source/MiloCinematicStudio/MiloPlatformStudioSubsystem.h",
