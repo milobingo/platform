@@ -94,9 +94,17 @@ export async function applySourceTake(obs,config,command,{now=Date.now,delay=sle
   await obs.request('SetCurrentPreviewScene',{sceneName:target.scene});
   await verifyObsScene(obs,config,source,{requireShowing:false});
   if(command.expiresAt<=now()+durationMs+1000)fail('The source command has insufficient time left for a safe transition.');
-  switched=true;await obs.request('TriggerStudioModeTransition',{transitionName:transition==='cut'?'Cut':'Fade',transitionDuration:transition==='cut'?0:durationMs});
-  const until=Math.min(command.expiresAt,now()+durationMs+3000);
-  while(now()<until){if((await obs.request('GetCurrentProgramScene')).currentProgramSceneName===target.scene)return await verifyObsScene(obs,config,source);await delay(80);}
+  // OBS5 TriggerStudioModeTransition has no request fields: select the real
+  // transition and its duration first. Resolve by kind so renamed/localised
+  // transitions work too, rather than assuming English names such as Fade.
+  const blend=transition==='blend'&&durationMs>=50,effectiveDuration=blend?durationMs:0,kind=blend?'fade_transition':'cut_transition';
+  const available=(await obs.request('GetSceneTransitionList')).transitions||[],chosen=available.find(entry=>entry.transitionKind===kind);
+  if(!chosen?.transitionName)fail('OBS has no matching prepared cut/fade transition.');
+  await obs.request('SetCurrentSceneTransition',{transitionName:chosen.transitionName});
+  if(blend)await obs.request('SetCurrentSceneTransitionDuration',{transitionDuration:effectiveDuration});
+  const started=now();switched=true;await obs.request('TriggerStudioModeTransition');
+  const until=Math.min(command.expiresAt,now()+effectiveDuration+3000);
+  while(now()<until){const current=(await obs.request('GetCurrentProgramScene')).currentProgramSceneName,cursor=(await obs.request('GetCurrentSceneTransitionCursor')).transitionCursor;if(current===target.scene&&cursor>=.999&&now()-started>=effectiveDuration)return await verifyObsScene(obs,config,source);await delay(80);}
   fail('OBS did not confirm the requested programme scene.');
  }catch(error){
   // Never claim a successful rollback without reading the actual scene back.

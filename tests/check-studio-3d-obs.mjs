@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import {connectObs,validateObsConfig,applySourceTake,verifyObsLink} from '../scripts/studio-3d/obs-compositor.mjs';
 import {prepareObs} from '../scripts/studio-3d/prepare-obs.mjs';
 const config={origin:'https://milo-staging.dgwebservices.nl',obsUrl:'ws://127.0.0.1:4455',gameId:crypto.randomUUID(),engineId:crypto.randomUUID(),generation:1,grantTokenFile:'/private/grant',obsPasswordFile:'/private/password',obsLinkFile:'/private/link',journalFile:'/private/journal',audioInput:'Milo browser',unrealWindow:'Milo Grand:UnrealWindow:Milo.exe',scenes:{'2d':{scene:'Milo 2D',videoInput:'Milo browser'},'3d':{scene:'Milo 3D',videoInput:'Milo Unreal'}}};
-const apply=(obs,cfg,cmd)=>applySourceTake(obs,cfg,cmd,{verifyLink:async()=>true});
+const apply=(obs,cfg,cmd)=>{let clock=Date.now();return applySourceTake(obs,cfg,cmd,{verifyLink:async()=>true,now:()=>clock,delay:async ms=>{clock+=ms;}});};
 const command=(source='3d')=>({type:'source.take',gameId:config.gameId,generation:1,expiresAt:Date.now()+15000,payload:{source,transition:'blend',durationMs:1400}});
 // OBS RPC simulator. These tests are explicitly not a physical OBS rehearsal.
 function fixture(){
@@ -23,6 +23,9 @@ function fixture(){
   if(type==='GetSourceActive')return {videoActive:true,videoShowing:true};
   if(type==='GetSourceScreenshot'){if(state.failAfterTake&&state.program==='Milo 3D')throw Error('Capture lost');return {imageData:state.badFrame?'': 'data:image/png;base64,'+Buffer.alloc(500,1).toString('base64')};}
   if(type==='GetStudioModeEnabled')return {studioModeEnabled:true};
+  if(type==='GetSceneTransitionList')return {transitions:[{transitionKind:'cut_transition',transitionName:'Direct wisselen'},{transitionKind:'fade_transition',transitionName:'Overvloeien'}]};
+  if(type==='SetCurrentSceneTransition'||type==='SetCurrentSceneTransitionDuration')return {};
+  if(type==='GetCurrentSceneTransitionCursor')return {transitionCursor:1};
   if(type==='SetCurrentPreviewScene'){state.preview=data.sceneName;return {};}
   if(type==='TriggerStudioModeTransition'){state.program=state.preview;state.transitions++;return {};}
   if(type==='SetCurrentProgramScene'){state.program=data.sceneName;return {};}
@@ -39,6 +42,7 @@ test('simulated 2D–3D–2D verifies real RPC scene/frame/audio signals and dup
  assert.equal(h.state.program,'Milo 3D');await apply(h.obs,config,command());assert.equal(h.state.transitions,1);
  await apply(h.obs,config,command('2d'));assert.equal(h.state.program,'Milo 2D');assert.equal(h.state.transitions,2);
  assert(h.state.calls.some(call=>call.type==='GetSourceScreenshot'));assert(!h.state.calls.some(call=>/CreateInput|SetInputMute|StartStream/.test(call.type)));
+ assert(h.state.calls.some(call=>call.type==='SetCurrentSceneTransition'&&call.data.transitionName==='Overvloeien'));assert(h.state.calls.some(call=>call.type==='SetCurrentSceneTransitionDuration'&&call.data.transitionDuration===1400));assert(h.state.calls.filter(call=>call.type==='TriggerStudioModeTransition').every(call=>Object.keys(call.data).length===0));
 });
 test('missing video, extra global microphone, muted mix and unmuted Unreal fail before switching',async()=>{
  for(const change of [h=>h.state.badFrame=true,h=>{h.state.global={mic1:'backstage'};h.state.muted.backstage=false;},h=>h.state.muted['Milo browser']=true,h=>h.state.muted['Milo Unreal']=false]){

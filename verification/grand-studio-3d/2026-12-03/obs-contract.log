@@ -1,12 +1,12 @@
-✔ OBS config permits only exact HTTPS environment, loopback RPC and a shared single audio input (1.287037ms)
-✔ simulated 2D–3D–2D verifies real RPC scene/frame/audio signals and duplicate target does not repeat transition (1.978142ms)
-✔ missing video, extra global microphone, muted mix and unmuted Unreal fail before switching (0.734845ms)
-✔ video loss during transition restores the previous programme and returns failure (0.619245ms)
-✔ wrong show, old producer and expired command never reach OBS (0.436062ms)
-✔ OBS capability must authenticate the same show before any scene change (3.442355ms)
-✔ wrong capture window, shifted anchors, rotation and an on-canvas 2D overlay fail without taking programme (0.683724ms)
-✔ actual loopback WebSocket uses OBS v5 challenge auth and request correlation (20.627209ms)
-✔ OBS preparation creates one shared browser input, never changes programme or starts streaming (1.157489ms)
+✔ OBS config permits only exact HTTPS environment, loopback RPC and a shared single audio input (1.116032ms)
+✔ simulated 2D–3D–2D verifies real RPC scene/frame/audio signals and duplicate target does not repeat transition (2.442926ms)
+✔ missing video, extra global microphone, muted mix and unmuted Unreal fail before switching (0.718242ms)
+✔ video loss during transition restores the previous programme and returns failure (0.495214ms)
+✔ wrong show, old producer and expired command never reach OBS (0.290723ms)
+✔ OBS capability must authenticate the same show before any scene change (2.996191ms)
+✔ wrong capture window, shifted anchors, rotation and an on-canvas 2D overlay fail without taking programme (0.704663ms)
+✔ actual loopback WebSocket uses OBS v5 challenge auth and request correlation (17.343315ms)
+✔ OBS preparation creates one shared browser input, never changes programme or starts streaming (0.746512ms)
 ℹ tests 9
 ℹ suites 0
 ℹ pass 9
@@ -14,4 +14,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 35.702661
+ℹ duration_ms 32.139499
