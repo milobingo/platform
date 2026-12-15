@@ -8,10 +8,11 @@ import {lookup} from 'node:dns/promises';
 import {setTimeout as delay} from 'node:timers/promises';
 import {parseLivePlaylist,summarize} from '../load/media-profile.mjs';
 import {HARNESS_BROWSER_SIGNAL_OPTIONS} from '../load/browser-runtime.mjs';
+import {privateFixtureBinding,PRIVATE_FIXTURE_ACCOUNTS} from './private-fixture-targets.mjs';
 
 export const PRIVATE_RECEIVE_ORIGIN='https://milo-staging.dgwebservices.nl';
 export const PRIVATE_RECEIVE_GAME='e3a59cb6-f6f5-4a92-aad8-24561316915c';
-const FORMAT='vlampie-v5-private-receive-v1',UUID=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/,ROOM='programme-'+PRIVATE_RECEIVE_GAME;
+const FORMAT='vlampie-v5-private-receive-v1',UUID=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const MAX_FILE=32*1024*1024,MAX_CONFIG=32768,MAX_SAMPLE=300;
 const fail=code=>{throw Object.assign(Error(code),{safeCode:code});};
 const only=(v,keys)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).every(k=>keys.includes(k));
@@ -19,11 +20,11 @@ const jsonPart=raw=>{try{return JSON.parse(Buffer.from(raw,'base64url').toString
 const cleanURL=raw=>{let url;try{url=new URL(raw);}catch{fail('probe_url_scope');}if(url.username||url.password||url.hash)fail('probe_url_scope');return url;};
 
 export function validatePrivateReceiveConfig(raw,{now=Date.now()}={}){
- const keys=['format','origin','ready','testOnly','realParticipants','gameId','generation','broadcastGeneration','viewerAccountId','expiresAt','seconds','workDirectory','viewer','hls','referenceSegmentSeconds','clock'];
- if(!only(raw,keys)||raw.format!==FORMAT||raw.origin!==PRIVATE_RECEIVE_ORIGIN||raw.ready!==true||raw.testOnly!==true||raw.realParticipants!==0||raw.gameId!==PRIVATE_RECEIVE_GAME||!Number.isSafeInteger(raw.generation)||raw.generation<1||!/^[a-f0-9]{32}$/.test(raw.broadcastGeneration||'')||!UUID.test(raw.viewerAccountId||'')||!Number.isInteger(raw.seconds)||raw.seconds<20||raw.seconds>90||!Number.isSafeInteger(raw.expiresAt)||raw.expiresAt<=now+(raw.seconds+10)*1000||raw.expiresAt>now+300000)fail('probe_config_scope');
+ const keys=['format','origin','ready','testOnly','realParticipants','gameId','fixtureMarker','generation','broadcastGeneration','viewerAccountId','expiresAt','seconds','workDirectory','viewer','hls','referenceSegmentSeconds','clock'];
+ if(!only(raw,keys)||raw.format!==FORMAT||raw.origin!==PRIVATE_RECEIVE_ORIGIN||raw.ready!==true||raw.testOnly!==true||raw.realParticipants!==0||!privateFixtureBinding(raw.gameId,raw.fixtureMarker)||!Number.isSafeInteger(raw.generation)||raw.generation<1||!/^[a-f0-9]{32}$/.test(raw.broadcastGeneration||'')||!PRIVATE_FIXTURE_ACCOUNTS.slice(1).some(account=>account.id===raw.viewerAccountId)||!Number.isInteger(raw.seconds)||raw.seconds<20||raw.seconds>90||!Number.isSafeInteger(raw.expiresAt)||raw.expiresAt<=now+(raw.seconds+10)*1000||raw.expiresAt>now+300000)fail('probe_config_scope');
  if(typeof raw.workDirectory!=='string'||!raw.workDirectory.startsWith('/')||resolve(raw.workDirectory)!==raw.workDirectory||raw.workDirectory.includes('\0'))fail('probe_work_directory');
  if(!only(raw.viewer,['url','token','publisherIdentity'])||!only(raw.hls,['url']))fail('probe_read_only_credentials');
- const websocket=cleanURL(raw.viewer.url);if(websocket.origin!==PRIVATE_RECEIVE_ORIGIN.replace('https:','wss:')||websocket.pathname!=='/'||websocket.search||raw.viewer.publisherIdentity!==ROOM)fail('probe_viewer_scope');
+ const ROOM='programme-'+raw.gameId,websocket=cleanURL(raw.viewer.url);if(websocket.origin!==PRIVATE_RECEIVE_ORIGIN.replace('https:','wss:')||websocket.pathname!=='/'||websocket.search||raw.viewer.publisherIdentity!==ROOM)fail('probe_viewer_scope');
  if(typeof raw.viewer.token!=='string'||raw.viewer.token.length>6000||!/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{43}$/.test(raw.viewer.token))fail('probe_viewer_scope');
  const [headerPart,payloadPart]=raw.viewer.token.split('.'),header=jsonPart(headerPart),claims=jsonPart(payloadPart),video=claims.video;
  const grants=['room','roomJoin','canSubscribe','canPublish','canPublishData','canPublishSources','canUpdateOwnMetadata'];

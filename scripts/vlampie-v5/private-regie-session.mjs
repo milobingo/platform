@@ -1,18 +1,19 @@
 import {mkdir,writeFile,stat,lstat,realpath,readFile,unlink} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {readPrivateFile} from '../studio-3d/sidecar.mjs';
+import {readPrivateFile} from '../studio-3d/private-file.mjs';
 import {privateBrowserCdpEndpoint} from './private-browser-endpoint.mjs';
+import {privateFixtureTarget} from './private-fixture-targets.mjs';
 
-const origin='https://milo-staging.dgwebservices.nl',gameId='e3a59cb6-f6f5-4a92-aad8-24561316915c';
+const origin='https://milo-staging.dgwebservices.nl';
 export function privateRegieSessionConfig(config){
- if(config?.version!==1||config.origin!==origin||config.gameId!==gameId||!Number.isInteger(config.seconds)||config.seconds<60||config.seconds>7200)throw Error('Use the separate staging rehearsal only.');
+ if(config?.version!==1||config.origin!==origin||!privateFixtureTarget(config.gameId)||!Number.isInteger(config.seconds)||config.seconds<60||config.seconds>7200)throw Error('Use the separate staging rehearsal only.');
  for(const key of ['storageStateFile','workDirectory'])if(typeof config[key]!=='string'||!config[key].startsWith('/')||resolve(config[key])!==config[key])throw Error('Use canonical private paths.');
  return config;
 }
 /** Real deployed UI, with the fictitious owner session kept on the dev VPS. */
 export async function privateRegieSession(config,{signal}={}){
- privateRegieSessionConfig(config);
+ privateRegieSessionConfig(config);const gameId=config.gameId;
  const storageState=JSON.parse(await readPrivateFile(config.storageStateFile));
  if(!Array.isArray(storageState.cookies)||!storageState.cookies.length||storageState.cookies.some(cookie=>cookie.domain!=='milo-staging.dgwebservices.nl'||!cookie.secure||!cookie.httpOnly)||storageState.origins?.length)throw Error('Use only the fictitious staging login.');
  await mkdir(config.workDirectory,{mode:0o700});if((await stat(config.workDirectory)).mode&0o077)throw Error('Private directory required.');

@@ -2,10 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createSqliteDatabase} from '../server/node-storage.js';
 import {BingoStore} from '../server/bingo-store.js';
+import {PRIVATE_FIXTURE_ACCOUNTS} from '../scripts/vlampie-v5/private-fixture-targets.mjs';
 import {handlePlayerAuth} from '../server/player-auth.js';
 import {makeV5BroadcastFixture,prepareV5BroadcastFamilies} from '../scripts/vlampie-v5/staging-fixture.mjs';
 const origin='https://milo-staging.dgwebservices.nl',gameId='e3a59cb6-f6f5-4a92-aad8-24561316915c',owner='23258f80-b4b4-490b-84a3-81cf5ae0416e';
-async function fixture(t){const DB=createSqliteDatabase(':memory:');t.after(()=>DB.close());const manifest={version:1,origin,gameId,marker:crypto.randomUUID(),mode:'private-broadcast',status:'ready',accounts:['regie','gezin-a','gezin-b'].map((name,index)=>({id:index?crypto.randomUUID():owner,email:'vlampie-v5-'+name+'-e3a59cb6@example.invalid',role:index?'player':'regie'}))};const made=makeV5BroadcastFixture(manifest),store=new BingoStore(DB);await store.create(made.game);for(const entry of made.families)await DB.prepare('INSERT INTO bingo_families (account_id,revision,document) VALUES (?,1,?)').bind(entry.accountId,JSON.stringify(entry.family)).run();return {DB,store,manifest,made};}
+async function fixture(t){const DB=createSqliteDatabase(':memory:');t.after(()=>DB.close());const manifest={version:1,origin,gameId,marker:crypto.randomUUID(),mode:'private-broadcast',status:'ready',accounts:PRIVATE_FIXTURE_ACCOUNTS.map(({id,email,role})=>({id,email,role}))};const made=makeV5BroadcastFixture(manifest),store=new BingoStore(DB);await store.create(made.game);for(const entry of made.families)await DB.prepare('INSERT INTO bingo_families (account_id,revision,document) VALUES (?,1,?)').bind(entry.accountId,JSON.stringify(entry.family)).run();return {DB,store,manifest,made};}
 test('fixture preparation makes the real player session ready while preserving child profiles, cards, consent and all show bytes without mail',async t=>{
  const h=await fixture(t),gameBefore=(await h.store.game(gameId)).document,familiesBefore=await Promise.all(h.manifest.accounts.slice(1).map(a=>h.store.family(a.id,a.email)));assert.equal((await prepareV5BroadcastFamilies(h.DB,h.manifest)).changed,2);
  for(const [index,account]of h.manifest.accounts.slice(1).entries()){
