@@ -1,6 +1,6 @@
 # Besloten V5-belproef met echte browsers en synthetische technische audio
 
-Deze proef gebruikt uitsluitend stagingfixture `e3a59cb6-f6f5-4a92-aad8-24561316915c`, de fictieve eigenaar en de twee daarbij aangemaakte gezinnen. De eigenlijke gebruikersroutes blijven in gebruik: toestemming in de gezinsapp, echte microfoon- en LiveKit-preflight, dezelfde regie, privéruimte, bewuste live-overgang en gecontroleerde terugkeer. De toonbestanden vertegenwoordigen volwassen technische testclients. Er worden geen echte deelnemers gebeld, AI-sessies gestart of mails/pushberichten verstuurd.
+De tools accepteren uitsluitend de twee vaste stagingfixtures in `scripts/vlampie-v5/private-fixture-targets.mjs`: de eerste proef `e3a59cb6-f6f5-4a92-aad8-24561316915c` en de afzonderlijke herkansing `c71bcd73-bc2b-4e05-b98a-34fc8b844a40`. Iedere show moet bij zijn eigen vastgelegde marker horen. Beide gebruiken dezelfde fictieve eigenaar en twee vastgelegde account-/profiel-ID's. De eigenlijke gebruikersroutes blijven in gebruik: toestemming in de gezinsapp, echte microfoon- en LiveKit-preflight, dezelfde regie, privéruimte, bewuste live-overgang en gecontroleerde terugkeer. De toonbestanden vertegenwoordigen volwassen technische testclients. Er worden geen echte deelnemers gebeld, AI-sessies gestart of mails/pushberichten verstuurd.
 
 De opdracht is gereed als reproduceerbaar gereedschap. Alleen daadwerkelijk opgeslagen stagingmetingen mogen als uitgevoerde mediaproef worden gerapporteerd. De lokale tests van validators, de numerieke analyser en gesimuleerde DOM-tracks zijn geen staging-, WSS-, OBS- of hardwarebewijs.
 
@@ -14,13 +14,13 @@ Voor live zijn de bestaande vaste Vlampie-belteksten en effecten in de gewone au
 
 ## Privéconfiguratie en browsers
 
-Maak een eigen configuratiebestand met modus `0600`. Alle bestanden blijven eigendom van de uitvoerende gebruiker. Gebruik een nieuwe eigen werkmap met modus `0700`. Neem de marker, generatie, profiel- en account-ID's over uit uitsluitend het bestaande rootjournal en de eigen fixture. De oude V5-fixture en alle gewone shows worden geweigerd.
+Maak een eigen configuratiebestand met modus `0600`. Alle bestanden blijven eigendom van de uitvoerende gebruiker. Gebruik een nieuwe eigen werkmap met modus `0700`. Neem de marker, generatie, profiel- en account-ID's over uit uitsluitend het bestaande rootjournal en de eigen fixture. De oorspronkelijke 2D-fixture `a85974aa-534f-4598-9509-1de85e7e272f` en alle gewone shows worden geweigerd. De herkansing wijzigt of verwijdert geen eerdere uitslag, callhistorie of kaarten. Geef per gezin opnieuw normale toestemming voor de nieuwe show en herhaal de technische controle in de nieuwe browsercontext; kopieer geen eerdere showtoestemming.
 
 ```json
 {
   "version": 1,
   "origin": "https://milo-staging.dgwebservices.nl",
-  "gameId": "e3a59cb6-f6f5-4a92-aad8-24561316915c",
+  "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
   "ownerId": "23258f80-b4b4-490b-84a3-81cf5ae0416e",
   "fixtureMarker": "<marker uit eigen rootjournal>",
   "generation": 1,
@@ -35,7 +35,7 @@ Maak een eigen configuratiebestand met modus `0600`. Alle bestanden blijven eige
 }
 ```
 
-Stel de actuele echte generatie in en kies `expiresAt` hoogstens één uur vooruit en binnen de bestaande machtigingen. Alleen de afzonderlijke regiebrowser en lokale Auth-cookie-export van deze exacte nieuwe fixture kunnen voor de koude Unreal-herstarts maximaal twee uur blijven bestaan. Dit wijzigt geen Auth-JWT, serververval, producerlease of enginegrant. Normale serververificatie en SSR-refresh blijven bepalend; de oude fixture behoudt dertig minuten. De voorbeeldwaarden met haakjes, generatie `1` en verloop `0` geven geen toegang. Maak gezinsstatussen uitsluitend via de bestaande `auth-browsers`-helper. Houd eigenaarssessies en gezinscookies op de ontwikkel-VPS. Kopieer deze nooit naar de GPU-machine.
+Stel de actuele echte generatie in en kies `expiresAt` hoogstens één uur vooruit en binnen de bestaande machtigingen. Alleen de afzonderlijke regiebrowser en lokale Auth-cookie-export van de exacte private fixtures kunnen voor de koude Unreal-herstarts maximaal twee uur blijven bestaan. Dit wijzigt geen Auth-JWT, serververval, producerlease of enginegrant. Normale serververificatie en SSR-refresh blijven bepalend; de oorspronkelijke 2D-fixture behoudt dertig minuten. De voorbeeldwaarden met haakjes, generatie `1` en verloop `0` geven geen toegang. Maak gezinsstatussen uitsluitend via de bestaande `auth-browsers`-helper. Houd eigenaarssessies en gezinscookies op de ontwikkel-VPS. Kopieer deze nooit naar de GPU-machine.
 
 Bouw en controleer vanuit de lockfileomgeving:
 
@@ -136,3 +136,7 @@ De echte retour van A is wel geslaagd: na gesloten gespreksbronnen ontving het g
 Twee meettoolproblemen zijn eveneens opgelost: Playwright moet de esbuild-module als `Buffer` ontvangen, en een bestaande incognito pagina wordt via haar normale `fetch` gebruikt omdat de CDP-defaultcontext geen betrouwbare gezinscookiejar biedt. Dit verandert geen appauthenticatie, mediarechten, spelregels of serverstatus. De opname en retour bewijzen geen fysieke OBS, tv, voorbereide spraak of succesvol privé-/livegesprek.
 
 Na het volledig afronden van A kwam bij een nieuw uitzenddocument een tweede appfout aan het licht: de opgeslagen afgeronde oproep verwees nog naar het vorige outputclient-ID. De belstatus-GET antwoordde daarop met 403, waarna de OBS-client de volledige machtiging introk en het uitzendbeeld verloor. Een nieuwe, normaal bevoegde uitvoer krijgt nu uitsluitend voor volledig afgesloten historie `call:null`. Hiervoor moeten `completed`, gesloten resources, vrijgegeven callhold en afwezigheid van spelblokkades vaststaan. Schrijfhandelingen, een actieve of ongesloten oproep en bestaande holds blijven beschermd door de oorspronkelijke outputbinding. `node --test tests/check-obs-access.mjs` controleert de echte capability-handler samen met `obsFetch`: deze historische leesactie houdt de link geldig en wijzigt geen spel, call of output; een echte intrekking blijft de uitvoer meteen blokkeren. De wijziging vereist nog uitrol en een echte stagingherhaling voordat herstel van het uitzendvenster als geslaagd mag worden gemeld.
+
+De afzonderlijke R2-show is op 15 december met generatie 2 alleen op bestaande audiovoorbereiding gecontroleerd. De gewone regie-POST naar `show-audio` blijft terecht onder de private providerblokkade vallen. De normale read-only OBS-GET in het bestaande, beperkt gemachtigde uitzenddocument antwoordde met 200 en toonde 105 vaste fragmenten, waarvan geen gereed. Alle tien `LIVE_CALL_LINES` bestaan als Vlampie-items met hun huidige cliphash, maar hebben `ready:false` en geen opgeslagen duur. Er zijn geen aangepaste beltekstbindings. Het exacte rapport staat in `verification/vlampie-v5-vervolg/2026-12-15/calls/r2-fixed-call-speech-readiness.json`.
+
+Deze controle heeft geen fragment aangevraagd of gegenereerd, geen cache geschreven en geen toestemming of oproep gewijzigd. Begroeting, winnaarstekst, keuze, aftellen, bedanken en fallbackspraak blijven open voor een echte voorbereide liveproef. De bestaande bankbestanden krijgen geen andere tekstidentiteit om die controle te passeren. Een volgende technische proef kan wel de echte privéverbinding, gescheiden audiotracks, verbindingsverlies en normale bevestigde terugkeer testen; die resultaten moeten afzonderlijk worden vastgelegd.
