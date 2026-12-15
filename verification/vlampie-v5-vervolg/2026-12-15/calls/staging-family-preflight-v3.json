@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "environment": "staging",
+  "release": "49586743859-1",
+  "appCommit": "7b8d0ee",
+  "gameId": "e3a59cb6-f6f5-4a92-aad8-24561316915c",
+  "generation": 1,
+  "fixtureMarker": "0f2f2fa8-ca4c-4ab4-9603-7d35d907f201",
+  "at": 1797353811891,
+  "action": "normal-family-ui-preflight",
+  "families": 2,
+  "results": {
+    "fictitiousFamilies": 2,
+    "actualMicrophonePreflight": true,
+    "actualLiveKitPreflight": true,
+    "syntheticAdultTones": true
+  },
+  "callsCreated": 0,
+  "actualCallAudioTested": false,
+  "ordinaryProgramme": false,
+  "physicalOBS": false,
+  "physicalCast": false,
+  "realParticipants": 0,
+  "mailSent": false,
+  "openAIUsed": false,
+  "previousContext": {
+    "v2": "superseded; closed before this fresh preflight",
+    "cause": "foreground keeper exited cleanly; exact external signal source not recorded"
+  },
+  "credentialsIncluded": false
+}

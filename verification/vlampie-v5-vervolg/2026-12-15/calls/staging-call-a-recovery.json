@@ -1,0 +1,239 @@
+{
+  "version": 1,
+  "environment": "staging",
+  "release": "49586743859-1",
+  "appCommit": "7b8d0ee",
+  "gameId": "e3a59cb6-f6f5-4a92-aad8-24561316915c",
+  "generation": 1,
+  "fixtureMarker": "0f2f2fa8-ca4c-4ab4-9603-7d35d907f201",
+  "callId": "3060d040-f93a-4f45-b77e-575d6baf82b3",
+  "family": "Proefkind A",
+  "fictitiousAdultTechnicalClient": true,
+  "realParticipants": 0,
+  "physicalMicrophone": false,
+  "normalRoutesOnly": true,
+  "callInvitedAt": 1797354330653,
+  "normalAnswerAt": 1797354351167,
+  "initialEpoch": "47a79ad2-ea19-4b13-9a26-8477ebaba376",
+  "drawnCount": 24,
+  "baseline": {
+    "programme": {
+      "passed": true,
+      "durationMs": 4960,
+      "measurements": 17,
+      "playable": true,
+      "videoProgress": true,
+      "amplitudes": {
+        "997": 0,
+        "1433": 0,
+        "1877": 0
+      },
+      "peakRms": 0,
+      "criteria": {
+        "present": [],
+        "absent": [
+          997,
+          1433,
+          1877
+        ],
+        "requireVideo": true,
+        "requireEnergy": false,
+        "presentAmplitude": 0.003,
+        "absentAmplitude": 0.0015,
+        "minimumRms": 0.002
+      },
+      "method": "actual-received-tracks-windowed-DFT",
+      "simulatedEvents": false
+    },
+    "a": {
+      "passed": true,
+      "durationMs": 4939,
+      "measurements": 17,
+      "playable": true,
+      "videoProgress": true,
+      "amplitudes": {
+        "997": 0,
+        "1433": 0,
+        "1877": 0
+      },
+      "peakRms": 0,
+      "criteria": {
+        "present": [],
+        "absent": [],
+        "requireVideo": true,
+        "requireEnergy": false,
+        "presentAmplitude": 0.003,
+        "absentAmplitude": 0.0015,
+        "minimumRms": 0.002
+      },
+      "method": "actual-received-tracks-windowed-DFT",
+      "simulatedEvents": false
+    },
+    "b": {
+      "passed": true,
+      "durationMs": 4936,
+      "measurements": 17,
+      "playable": true,
+      "videoProgress": true,
+      "amplitudes": {
+        "997": 0,
+        "1433": 0,
+        "1877": 0
+      },
+      "peakRms": 0,
+      "criteria": {
+        "present": [],
+        "absent": [],
+        "requireVideo": true,
+        "requireEnergy": false,
+        "presentAmplitude": 0.003,
+        "absentAmplitude": 0.0015,
+        "minimumRms": 0.002
+      },
+      "method": "actual-received-tracks-windowed-DFT",
+      "simulatedEvents": false
+    }
+  },
+  "private": {
+    "status": "failed",
+    "clientError": "Illegal invocation",
+    "stage": "after actual player media heartbeat; before successful private measurement",
+    "serverFallback": "returning, resourcesClosed=true, draw hold retained",
+    "rootCause": "LiveKitMedia invoked stored native window timer with the media object as receiver",
+    "privateIsolationProven": false
+  },
+  "live": {
+    "status": "open",
+    "reason": "not attempted after private connection failed"
+  },
+  "preparedSpeech": {
+    "status": "open",
+    "reason": "no fixed call speech was generated or forged"
+  },
+  "familyB": {
+    "status": "open",
+    "reason": "same application fault must be fixed and deployed before retry"
+  },
+  "return": {
+    "family": {
+      "passed": true,
+      "durationMs": 4964,
+      "measurements": 17,
+      "playable": true,
+      "videoProgress": true,
+      "amplitudes": {
+        "997": 0.0002477045976832323,
+        "1433": 9.619694068238019e-05,
+        "1877": 6.411717699978604e-05
+      },
+      "peakRms": 0.10063763397059482,
+      "criteria": {
+        "present": [],
+        "absent": [
+          997,
+          1433,
+          1877
+        ],
+        "requireVideo": true,
+        "requireEnergy": true,
+        "presentAmplitude": 0.003,
+        "absentAmplitude": 0.0015,
+        "minimumRms": 0.002
+      },
+      "method": "actual-received-tracks-windowed-DFT",
+      "simulatedEvents": false
+    },
+    "programme": {
+      "passed": true,
+      "durationMs": 4774,
+      "measurements": 17,
+      "playable": true,
+      "videoProgress": true,
+      "amplitudes": {
+        "997": 0.0006572011045196763,
+        "1433": 0.0002589548241432771,
+        "1877": 0.00017241770935490496
+      },
+      "peakRms": 0.09752711561058161,
+      "criteria": {
+        "present": [],
+        "absent": [
+          997,
+          1433,
+          1877
+        ],
+        "requireVideo": true,
+        "requireEnergy": true,
+        "presentAmplitude": 0.003,
+        "absentAmplitude": 0.0015,
+        "minimumRms": 0.002
+      },
+      "method": "actual-received-tracks-windowed-DFT",
+      "simulatedEvents": false
+    },
+    "neutralProgrammeTest": {
+      "id": "e29498ad-bb73-4710-aaea-07a72800dbed",
+      "status": "played",
+      "at": 1797354382518
+    },
+    "normalShowConfirmedBySyntheticFamily": true
+  },
+  "regieReturnConfirmedAt": 1797354385098,
+  "completed": {
+    "at": 1797354386304,
+    "type": "release-hold",
+    "report": {
+      "callId": "3060d040-f93a-4f45-b77e-575d6baf82b3",
+      "completed": true,
+      "explicitResumeOnly": true,
+      "drawnUnchanged": true,
+      "manualPausePreserved": true
+    }
+  },
+  "receiver": {
+    "purpose": "call-a",
+    "startedAt": 1797354299813,
+    "finishedAt": 1797354385071,
+    "samples": 408,
+    "lastPlayer": {
+      "phase": "live",
+      "roomConnected": true,
+      "audioPlaying": true,
+      "decodedFrames": 1925,
+      "lastDecodedFrameAt": 1797354384798
+    },
+    "network": {
+      "blocked": 0,
+      "writes": 0,
+      "cookies": 0
+    },
+    "cleanup": {
+      "receiverDisconnected": true,
+      "cookiesAbsent": true,
+      "ownBrowserClosed": true
+    },
+    "recording": {
+      "startedAt": 1797354301414,
+      "finishedAt": 1797354385018,
+      "failed": false,
+      "path": "/home/codex/repos/milobingo/.local/v5-calls-private-20261215/receiver-a2/received-programme-1797354299813.webm",
+      "bytes": 8245454,
+      "sha256": "287a5bb06fa938a3bb6d3dc78af80d024ea1f500fe88d782395d640df18e0552",
+      "format": "video/webm;codecs=vp8,opus",
+      "source": "Decoded received named programme tracks; separately encoded recording",
+      "physicalDevice": false
+    }
+  },
+  "localRegression": {
+    "actualChromiumTimers": true,
+    "mediaSDK": "local stub; no remote media server",
+    "command": "node --test tests/livekit-native-timers.test.mjs",
+    "passed": 1,
+    "oldNativeReceiverControl": "TypeError: Illegal invocation",
+    "existingPrivacyChecks": 14
+  },
+  "physicalOBS": false,
+  "physicalCast": false,
+  "openAIUsed": false,
+  "credentialsIncluded": false
+}

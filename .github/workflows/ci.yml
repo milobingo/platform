@@ -84,5 +84,5 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
       - name: Browser acceptance
         run: |
-          node --test tests/vlampie-v5-browser-attach.test.mjs
+          node --test tests/vlampie-v5-browser-attach.test.mjs tests/livekit-native-timers.test.mjs
           pnpm test:browser
