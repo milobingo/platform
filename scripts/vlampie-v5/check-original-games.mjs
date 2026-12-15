@@ -7,7 +7,7 @@ import {createRequire} from 'node:module';
 import {createHash,X509Certificate} from 'node:crypto';
 import {hostname,networkInterfaces} from 'node:os';
 import {dirname} from 'node:path';
-import {PRESERVATION_BROADCAST_MANIFESTS,validatePreservationManifests,preservationFixtureRowMatches} from './original-games-contract.mjs';
+import {PRESERVATION_BROADCAST_MANIFESTS,validatePreservationManifests,preservationFixtureRowMatches,preservedFixtureSourcesMatch} from './original-games-contract.mjs';
 
 const root='/var/lib/milobingo-v5-rehearsal',snapshotRoot='/var/lib/milobingo-media/production-setup';
 const targets={production:{site:'milobingo-production',project:'msupvdycmtbycaonqgan',origin:'https://milo.dgwebservices.nl',originalRows:1},staging:{site:'milobingo-staging',project:'lfsdgxcpdyghidzkzzvn',origin:'https://milo-staging.dgwebservices.nl',originalRows:11}};
@@ -46,7 +46,7 @@ async function inspect(environment,target,manifest){
    let exactFixture=environment==='production'?newRows.length===0:false;
    if(environment==='staging'){
     const expected=manifest.filter(value=>value.status==='ready');
-    exactFixture=newRows.length===expected.length&&newRows.every(row=>preservationFixtureRowMatches(row,expected));
+    exactFixture=newRows.length===expected.length&&newRows.every(row=>preservationFixtureRowMatches(row,expected))&&preservedFixtureSourcesMatch(newRows,expected);
    }
    const originalCurrent=baseline.map(row=>({id:row.id,sha256:currentMap.get(row.id)||null}));
    return {originalRows:baseline.length,unchangedOriginalRows:unchanged.length,missingOrChangedOriginalRows:baseline.length-unchanged.length,currentRows:rows.length,newRows:newRows.length,newRowsMatchExpectedFixture:exactFixture,originalBaselineMatchesSavedSnapshot:originalSnapshotMatches,baselineSha256:hash(JSON.stringify(baseline)),currentOriginalRowsSha256:hash(JSON.stringify(originalCurrent)),tls:{ssl:true,version:ssl.version},passed:unchanged.length===baseline.length&&originalSnapshotMatches&&exactFixture};

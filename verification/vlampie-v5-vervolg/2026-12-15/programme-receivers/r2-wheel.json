@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "scope": "independent-receive-only-programme-recording",
+  "testOnly": true,
+  "realParticipants": 0,
+  "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+  "generation": 2,
+  "purpose": "result-wheel",
+  "operatorProvidedBinding": {
+    "resultId": "a68e8c0c-9215-422f-872a-12bd2ec48c71",
+    "presentationId": "332c61f0-54e9-47ce-ac94-2d24f2bc07a9",
+    "nativeEndReportedAt": 1797361951671,
+    "reportedBy": "native fine observer via geometry; native proof remains separate"
+  },
+  "ready": {
+    "version": 1,
+    "purpose": "result-programme-receive",
+    "gameCode": "wheel",
+    "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+    "generation": 2,
+    "at": 1797361880436,
+    "decodedFrames": 4,
+    "lastDecodedFrameAt": 1797361880418,
+    "audioPlaying": true,
+    "roomConnected": true,
+    "recording": true,
+    "recordingStartedAt": 1797361880428,
+    "expiresAt": 1797361989131
+  },
+  "recording": {
+    "startedAt": 1797361880428,
+    "finishedAt": 1797361989202,
+    "failed": false,
+    "path": "/home/codex/repos/milobingo/.local/v5-calls-r2-private-20261215/result-wheel-1797361878003/received-programme-1797361879134.webm",
+    "bytes": 11996239,
+    "sha256": "358b80d771cb2f75f68e3592e56f0ceda2fd4de420b38c5691a27c561503feb5",
+    "format": "video/webm;codecs=vp8,opus",
+    "source": "Decoded received named programme tracks; separately encoded recording",
+    "physicalDevice": false
+  },
+  "recordingWallSeconds": 108.774,
+  "encodedDurationDecoded": false,
+  "lastPlayer": {
+    "phase": "live",
+    "roomConnected": true,
+    "audioPlaying": true,
+    "decodedFrames": 2451,
+    "lastDecodedFrameAt": 1797361988961
+  },
+  "observedDecodeWindow": {
+    "seconds": 108.543,
+    "frames": 2447,
+    "fps": 22.544060879098605,
+    "profile30fpsVerified": false
+  },
+  "receivedEndFrame": {
+    "at": 1797361958364,
+    "decodedFrames": 1751,
+    "lastDecodedFrameAt": 1797361958362,
+    "audioPlaying": true,
+    "roomConnected": true,
+    "width": 1280,
+    "height": 720,
+    "mediaTime": 78.081836,
+    "recordingState": "recording",
+    "path": "/home/codex/repos/milobingo/.local/v5-calls-r2-private-20261215/result-wheel-1797361878003/received-wheel-1797361958364.png",
+    "programmeOnly": true,
+    "officialWinnerVisualReview": false,
+    "repositoryImage": "verification/vlampie-v5-vervolg/2026-12-15/programme-receivers/r2-wheel-final.png",
+    "imageSha256": "ed7c6320c2f4cdd0ccf88dc511a5c1dcf494aa78163f9e4607679ac9f1233f40",
+    "observedText": "Rad van Vlampie | Proefkind B",
+    "observedSourceMarker": "V22 \u00b7 3D",
+    "observedLastNumber": 74,
+    "visuallyReviewed": true,
+    "exactNativeFinalFrameTimingVerified": true,
+    "postNativeEndMilliseconds": 6693
+  },
+  "endImages": 35,
+  "audio": {
+    "source": "existing-independent-receiver-analyser",
+    "sampleCount": 248,
+    "positiveSamples": [],
+    "positivePcmVerified": false,
+    "peakRms": 0,
+    "normalTestSoundPlayedAck": null,
+    "speechVerified": false,
+    "physicalListeningVerified": false
+  },
+  "network": {
+    "blocked": 0,
+    "writes": 0,
+    "cookies": 0
+  },
+  "cleanup": {
+    "receiverDisconnected": true,
+    "cookiesAbsent": true,
+    "ownBrowserClosed": true
+  },
+  "independentViewer": true,
+  "compositorAckSent": false,
+  "publisher": false,
+  "producerClaims": 0,
+  "callActions": 0,
+  "officialWinnerValidated": false,
+  "nativeEndFrameValidated": false,
+  "pauseValidated": false,
+  "physicalOBS": false,
+  "physicalCast": false,
+  "physicalAirPlay": false,
+  "credentialsPrinted": false
+}
