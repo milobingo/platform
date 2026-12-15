@@ -99,7 +99,7 @@ export class DuindorpProjection {
   snapshot.previewMove=validateNativeMove(s.preview?.move??null,{preview:true});
   snapshot.cameraMove=validateNativeMove(s.cameraMove??null);
   this.last={version:{...s.version},epoch:s.epoch,roundIndex:s.roundIndex,goalIndex:s.goalIndex,drawn:[...s.drawn]};this.lastAt=now;
-  return {version:1,profile:PROFILE,brandId:'vlampie',...b,sessionId:this.sessionId,sequence:++this.sequence,issuedAt:now,expiresAt:Math.min(now+10000,packet.grant.expiresAt),recovery,replayAudio:false,programmeSource:s.programme.source,...(privateBroadcast?{privateBroadcast:selected(privateBroadcast,['version','id','gameId','engineId','generation','mode','expiresAt'])}:{}),snapshot,reveal,commands};
+  return {version:1,profile:PROFILE,brandId:'vlampie',...b,sessionId:this.sessionId,sequence:++this.sequence,issuedAt:now,expiresAt:Math.min(now+10000,packet.grant.expiresAt),recovery,replayAudio:false,programmeSource:s.programme.source,...(privateBroadcast?{privateBroadcast:{...selected(privateBroadcast,['version','id','gameId','engineId','generation','mode','expiresAt']),expiresAt:Math.min(privateBroadcast.expiresAt,now+10000,packet.grant.expiresAt)}}:{}),snapshot,reveal,commands};
  }
 }
 export function nativeCapabilities(receipt,{minigames=[],rehearsalMinigames=[]}={}){
