@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "action": "preview",
+  "environment": "staging",
+  "verifiedHost": "dg-nxttrack-01",
+  "eligible": false,
+  "count": 3,
+  "referenceCount": 0,
+  "unknownCount": 45,
+  "unknownReasons": {
+    "complete_rows_not_provable": 42,
+    "non_base_relation_requires_review": 3
+  },
+  "unknownSchemas": {
+    "auth": 27,
+    "extensions": 2,
+    "milo_deploy": 1,
+    "realtime": 3,
+    "storage": 10,
+    "vault": 2
+  },
+  "previewPath": "/var/lib/milobingo-v5-orphan-cleanup/orphan-20261215.preview.json",
+  "previewSha256": "5dee76fd2705db21c04bc8e976b56c0ab5fec6d6c03dd9d6612acc3ca0943791",
+  "bundleSha256": "6b1658e5aafe743e3fbd3e62675ff12761f421e1999b4c47c6f3e3544ccc1355",
+  "previewRootOwned": true,
+  "previewMode": "0600",
+  "authDeletes": 0,
+  "databaseWrites": 0,
+  "credentialsPrinted": false,
+  "realUserDataReturned": false,
+  "applyExecuted": false
+}

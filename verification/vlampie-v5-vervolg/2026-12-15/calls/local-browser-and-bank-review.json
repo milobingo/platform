@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "recordedAt": "2026-12-15T15:41:43.506Z",
+  "applicationCommit": "9ad3a476c40837fe4b9cdb9dae9f0b6cffbc9753",
+  "toolSourceUncommitted": true,
+  "sourceFiles": [
+    {
+      "path": "scripts/vlampie-v5/private-browser-endpoint.mjs",
+      "sha256": "1bf7dd9a4231ed57331da6bff661c620bd2a1a2824c512a1e21342f43fb6ce9a"
+    },
+    {
+      "path": "scripts/vlampie-v5/private-call-browser.mjs",
+      "sha256": "ea85efd7cc060eb1061920d8b1eb1fb4b60f670613829a53e75e13588df21af9"
+    },
+    {
+      "path": "scripts/vlampie-v5/private-call-probe.mjs",
+      "sha256": "a8ee34977f6e98f7fc14143b7ae61b52f421a33a48ec93cfeba57c6aadda0370"
+    },
+    {
+      "path": "scripts/vlampie-v5/private-call-probe-cli.mjs",
+      "sha256": "3737d33f0e052d396691066eeb6cad70c7a6ebfe76523ea0bc31b1ec49ced08d"
+    },
+    {
+      "path": "scripts/vlampie-v5/private-regie-session.mjs",
+      "sha256": "9bde113df2948c3c19a1a983e997d817886bcd2631dce2335e2efa8b28550d84"
+    },
+    {
+      "path": "scripts/vlampie-v5/private-programme.mjs",
+      "sha256": "2377a51614b69f0b3a4bb346729b38c85f195e72bb1652f44a31ab6df6519986"
+    }
+  ],
+  "environment": "local development VPS; real Chromium for CDP and decoder; numerical/DOM fixtures for analyser contracts",
+  "commands": [
+    {
+      "command": "node --test tests/vlampie-v5-browser-attach.test.mjs tests/vlampie-v5-call-probe.mjs tests/vlampie-v5-programme-capture.test.mjs",
+      "passed": 16,
+      "failed": 0
+    },
+    {
+      "command": "eslint scoped private browser/session/programme/call tools and tests",
+      "passed": true
+    },
+    {
+      "command": "build-private-programme.mjs and esbuild private regie/call CLIs",
+      "passed": true
+    }
+  ],
+  "browserManagement": {
+    "realChromium": true,
+    "secondPlaywrightConnectionContexts": 0,
+    "secondCdpConnectionContexts": 1,
+    "secondCdpConnectionPages": 1,
+    "closingObserverPreservedOriginalOwnerAndPage": true,
+    "endpointsPrinted": false
+  },
+  "bankReview": {
+    "method": "SHA-256 and real local Chromium AudioContext.decodeAudioData",
+    "assets": [
+      {
+        "path": "public/assets/vlampie-v5/bank/audio/muziek.mp3",
+        "sha256": "f967067665e18a65bdde4df1cd7156aa3d82314b3d5f975b3e5dbe4624939996",
+        "bytes": 145196,
+        "duration": 12,
+        "sampleRate": 44100,
+        "channels": 2,
+        "rms": 0.06571168586527681,
+        "peak": 0.3018449544906616
+      },
+      {
+        "path": "public/assets/vlampie-v5/bank/audio/pauze.mp3",
+        "sha256": "06f855587d49a04550d1394256d1addcffb90c603837af3da81bf314a3293bcc",
+        "bytes": 145196,
+        "duration": 12,
+        "sampleRate": 44100,
+        "channels": 2,
+        "rms": 0.06351144009382219,
+        "peak": 0.3486272990703583
+      }
+    ],
+    "programmePlaybackTested": false,
+    "returnUseBlockedByExistingPauseAndCallMediaHold": true,
+    "returnAudioRoute": "normal existing bridge.testSound() after resourcesClosed; actual output ACK plus separate receiver/family RMS required"
+  },
+  "actualStagingCall": false,
+  "actualStagingWssPreflight": false,
+  "actualStagingPrivateLiveReturn": false,
+  "physicalOBS": false,
+  "physicalCast": false,
+  "noProviderRequests": true,
+  "noOwnerCookiesOnGpu": true,
+  "remaining": [
+    "Real staging normal UI preflight and private/live/return measurements await authorised active regie and programme receiver.",
+    "Fixed LIVE_CALL_LINES cache is not currently proven available; missing prepared speech stays open.",
+    "Physical OBS/Cast/AirPlay and whole-show rehearsals require separate actual evidence."
+  ]
+}

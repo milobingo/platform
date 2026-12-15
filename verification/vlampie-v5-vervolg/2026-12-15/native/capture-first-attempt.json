@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "podId": "4gfnut4nr5l0xr",
+  "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+  "nativePid": 124754,
+  "renderMode": "Vulkan offscreen",
+  "nominalProfile": "1280x720 30fps",
+  "diagnosticScreenshotFlag": false,
+  "localAudio": false,
+  "captureRegistered": true,
+  "captureId": "01a27a47-38de-7f8c-9ccc-89cdd40c8116",
+  "nativeProjectionReceiptsObserved": true,
+  "actualCapturedFramesObserved": 0,
+  "programmeConfirmed": false,
+  "officialServerResult": false,
+  "result": "failed",
+  "reason": "The private capture sink produced no frame.json or raw slots while the actual native actor applied the isolated Plingo and other-game projections. This does not prove a rendered programme feed.",
+  "nextControlledExperiment": "Restart the same verified module with process-only r.DefaultBackBufferPixelFormat=0, ForceRes and Windowed. Inspect actual frame metadata before any programme claim."
+}

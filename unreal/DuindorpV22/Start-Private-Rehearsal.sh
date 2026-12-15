@@ -44,7 +44,10 @@ exec env -i HOME=/home/ubuntu PATH=/usr/bin:/bin XDG_RUNTIME_DIR="$v5_runtime/xd
  /workspace/Vlampie/apps/UE_5.9.0-preview-2/Engine/Binaries/Linux/UnrealEditor \
  "$v5_bundle/DuindorpLive.uproject" -game -VlampiePlatformV5 "${v5_extra[@]}" \
  "-VlampiePlatformDirectory=$v5_runtime/ipc" "-VlampiePlatformCaptureDirectory=$v5_runtime/capture" \
- -RenderOffScreen -vulkan -UseGlobalVulkanLoader -DDC=NoStores -DDC-ForceMemoryCache \
+ -RenderOffScreen -ForceRes -Windowed \
+ '-ini:Engine:[SystemSettings]:r.DefaultBackBufferPixelFormat=0' \
+ '-ini:Engine:[/Script/Engine.RendererSettings]:r.DefaultBackBufferPixelFormat=0' \
+ -vulkan -UseGlobalVulkanLoader -DDC=NoStores -DDC-ForceMemoryCache \
  -nosound -NoSplash -Unattended -NoMessaging -NoZenAutoLaunch -notraceserver -traceautostart=0 \
  -ResX=1280 -ResY=720 '-ExecCmds=t.MaxFPS 30' -stdout -FullStdOutLogOutput \
  "-abslog=$v5_runtime/native-vulkan.log"

@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "environment": "staging",
+  "projectRef": "lfsdgxcpdyghidzkzzvn",
+  "date": "2026-12-15",
+  "tool": "supabase_list_projects",
+  "connectedAccountsInspected": 9,
+  "matchingProjectCount": 0,
+  "executeSqlCalls": 0,
+  "privilegedInventoryProved": false,
+  "previewChanged": false,
+  "applyExecuted": false,
+  "authDeletes": 0,
+  "databaseWrites": 0,
+  "decision": "retain_exact_three_orphans_pending_complete_privileged_inventory_and_review",
+  "credentialsIncluded": false,
+  "realUserRowsIncluded": false
+}

@@ -2,6 +2,7 @@ import {mkdir,writeFile,stat,lstat,realpath,readFile,unlink} from 'node:fs/promi
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {readPrivateFile} from '../studio-3d/sidecar.mjs';
+import {privateBrowserCdpEndpoint} from './private-browser-endpoint.mjs';
 
 const origin='https://milo-staging.dgwebservices.nl',gameId='e3a59cb6-f6f5-4a92-aad8-24561316915c';
 /** Real deployed UI, with the fictitious owner session kept on the dev VPS. */
@@ -11,7 +12,7 @@ export async function privateRegieSession(config,{signal}={}){
  const storageState=JSON.parse(await readPrivateFile(config.storageStateFile));
  if(!Array.isArray(storageState.cookies)||!storageState.cookies.length||storageState.cookies.some(cookie=>cookie.domain!=='milo-staging.dgwebservices.nl'||!cookie.secure||!cookie.httpOnly)||storageState.origins?.length)throw Error('Use only the fictitious staging login.');
  await mkdir(config.workDirectory,{mode:0o700});if((await stat(config.workDirectory)).mode&0o077)throw Error('Private directory required.');
- const args=['--autoplay-policy=no-user-gesture-required','--disable-dev-shm-usage'];
+ const args=['--autoplay-policy=no-user-gesture-required','--disable-dev-shm-usage','--remote-debugging-address=127.0.0.1','--remote-debugging-port=0'];
  if(config.syntheticAudioFile!==undefined){
   const file=config.syntheticAudioFile;if(typeof file!=='string'||!file.startsWith('/')||resolve(file)!==file||await realpath(file)!==file)throw Error('Use an owned synthetic microphone WAV.');
   const st=await lstat(file);if(!st.isFile()||st.uid!==process.getuid()||(st.mode&0o077)||st.size<44||st.size>2000000)throw Error('Use a private synthetic microphone WAV.');
@@ -23,7 +24,8 @@ export async function privateRegieSession(config,{signal}={}){
   browser=await chromium.connect(server.wsEndpoint());const context=await browser.newContext({storageState,viewport:{width:1920,height:1080}}),page=await context.newPage();
   await context.addInitScript(()=>localStorage.setItem('mf-production','vlampie'));
   await page.goto(origin+'/#/vlampie-v5/'+gameId,{waitUntil:'domcontentloaded'});await page.locator('.v5-workspace[data-vlampie-v5-show="'+gameId+'"]').waitFor({timeout:30000});
-  await writeFile(resolve(config.workDirectory,'browser.json'),JSON.stringify({version:1,gameId,origin,wsEndpoint:server.wsEndpoint(),startedAt:Date.now(),expiresAt:Date.now()+config.seconds*1000})+'\n',{mode:0o600,flag:'wx'});
+  const cdpEndpoint=await privateBrowserCdpEndpoint(server);
+  await writeFile(resolve(config.workDirectory,'browser.json'),JSON.stringify({version:1,gameId,origin,wsEndpoint:server.wsEndpoint(),cdpEndpoint,startedAt:Date.now(),expiresAt:Date.now()+config.seconds*1000})+'\n',{mode:0o600,flag:'wx'});
   process.stdout.write(JSON.stringify({ready:true,gameId,deployedUI:true,syntheticMicrophone:!!config.syntheticAudioFile,automaticTakeover:false,credentialsPrinted:false})+'\n');
   const end=Date.now()+config.seconds*1000;
   while(!signal?.aborted&&Date.now()<end){if(!browser.isConnected()||page.isClosed())throw Error('The real regie browser disconnected.');await new Promise(r=>setTimeout(r,500));}

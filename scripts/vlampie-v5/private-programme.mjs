@@ -5,6 +5,7 @@ import {randomUUID} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
 import {readPrivateFile} from '../studio-3d/sidecar.mjs';
 import {receivedProgrammeProof} from './private-programme-contract.mjs';
+import {privateBrowserCdpEndpoint} from './private-browser-endpoint.mjs';
 
 const origin='https://milo-staging.dgwebservices.nl',uuid=value=>/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value||'');
 const fail=()=>{throw Error('De besloten uitzendconfiguratie of ontvangstcontrole is ongeldig.');};
@@ -47,9 +48,10 @@ export async function runPrivateProgramme(raw,{signal}={}){
   if(journal.gameId!==config.gameId||journal.generation!==config.generation||journal.engineId!==config.engineId)fail();
   const initial=await send({action:'poll'});currentEpoch=initial.snapshot?.epoch;if(!uuid(currentEpoch))fail();
   const {chromium}=await import('playwright-core').catch(()=>import('@playwright/test'));
-  browserServer=await chromium.launchServer({host:'127.0.0.1',headless:true,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required','--disable-dev-shm-usage']});
+  browserServer=await chromium.launchServer({host:'127.0.0.1',headless:true,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required','--disable-dev-shm-usage','--remote-debugging-address=127.0.0.1','--remote-debugging-port=0']});
   browser=await chromium.connect(browserServer.wsEndpoint());
-  await privateSave(browserPath,{version:1,gameId:config.gameId,generation:config.generation,wsEndpoint:browserServer.wsEndpoint(),expiresAt:config.expiresAt});
+  const cdpEndpoint=await privateBrowserCdpEndpoint(browserServer);
+  await privateSave(browserPath,{version:1,gameId:config.gameId,generation:config.generation,wsEndpoint:browserServer.wsEndpoint(),cdpEndpoint,expiresAt:config.expiresAt});
   const context=await browser.newContext({viewport:{width:1280,height:720}});publisher=await context.newPage();receiver=await context.newPage();
   const publisherBundle=await readFile(config.publisherBundleFile),receiverBundle=await readFile(config.receiverBundleFile);
   await publisher.route(origin+'/__vlampie_private_capture__/latest',async route=>{try{const frame=await readNativeFrame(config.nativeDirectory,{binding:{gameId:config.gameId,engineId:config.nativeEngineId,generation:config.generation,epoch:currentEpoch,nativeBuildSha256:config.nativeBuildSha256}});if(!frame)return await route.fulfill({status:204});await route.fulfill({status:200,contentType:'application/octet-stream',headers:{'Cache-Control':'no-store','X-Frame-Sequence':String(frame.metadata.sequence),'X-Frame-At':String(frame.metadata.capturedAt),'X-Frame-Format':frame.metadata.pixelFormat,'X-Frame-Capture':frame.metadata.captureId,'X-Frame-Epoch':frame.metadata.epoch,'X-Frame-Game-Version':String(frame.metadata.appliedVersion.game),'X-Frame-Studio-Version':String(frame.metadata.appliedVersion.studio)},body:frame.bytes});}catch{await route.fulfill({status:204});}});

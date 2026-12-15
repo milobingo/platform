@@ -73,6 +73,12 @@ met het specifieke GPU-slot meegenomen. `captureId` is een nieuwe UUID per nativ
 Een bronwissel verandert deze identiteit niet. `sequence` en `droppedFrames` maken
 werkelijke meting mogelijk. Deze directory is geen publieke HTTP-feed.
 
+De launcher zet uitsluitend voor dit proces `r.DefaultBackBufferPixelFormat=0`,
+`ForceRes` en `Windowed`. De eerste echte Vulkan-proef had wel actor-ACK's, maar
+geen bruikbare raw capture. Met deze expliciete 8bit- en resolutieconfiguratie
+leverde dezelfde gecontroleerde module werkelijk BGRA8 op 1280×720. Er zijn geen
+globale driver-, engine- of projectinstellingen voor andere processen aangepast.
+
 3D-programmaprojecties vereisen bovendien `-VlampiePrivateBroadcastV5` én het
 serverenvelope `privateBroadcast`: versie, beperkte grant-ID, show-ID, engine-ID,
 producer-generatie, modus `private-rehearsal` en verloop. De gewone V5-proef houdt
@@ -106,3 +112,109 @@ altijd meshes zichtbaar zijn, zou de bestaande V22-tijdlijn onterecht afkeuren.
 De bestaande 2D-uitvoer, spelregels, showstanden en privé-audiogrenzen blijven bij
 de platformserver. Een bronwissel of camerabeweging start geen nieuwe ronde en
 geen tweede audio-outputclient.
+
+## Uitgevoerd native bewijs
+
+De [buildreceipt](../../verification/vlampie-v5-vervolg/2026-12-15/native/build-receipt.json)
+registreert de echte UE 5.9 Preview 2-build van 26 bronbestanden en module
+`a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0`.
+De [originele 490 bestanden en oude module](../../verification/vlampie-v5-vervolg/2026-12-15/native/originals-preservation-proof.json)
+zijn zonder hashverschillen gecontroleerd. De nieuwe bron en binary zijn apart
+bewaard in `Codex-V5-Rehearsal-20261215/vervolg-a6dc5105`; sleutels en grants
+staan daar niet in.
+
+De echte actor slaagde op NullRHI voor drie Grand-bewegingen en acht
+geometriegevallen. Dezelfde actorproeven slaagden vervolgens met de definitieve
+module in Vulkan: [Plingo minimum en maximum op volledige tijdlijn](../../verification/vlampie-v5-vervolg/2026-12-15/native/gpu-isolated-plingo-protocol-proof.json)
+en [zes andere spellen met verborgen voorbereiding, pauze, duplicaten en eindherstel](../../verification/vlampie-v5-vervolg/2026-12-15/native/gpu-isolated-six-games-protocol-proof.json).
+Na een echte procesherstart toonde de [herstelproef](../../verification/vlampie-v5-vervolg/2026-12-15/native/restart-recovery-proof.json)
+uitsluitend de correcte laatste frame, hetzelfde bord en een nieuwe capture-ID.
+Het [bekeken GPU-beeld](../../verification/vlampie-v5-vervolg/2026-12-15/native/isolated-recovery-view.jpg)
+is een geïsoleerd fictief resultaat, geen officiële staginguitslag of ontvangen
+uitzending.
+
+De eerste capturepoging leverde geen frames. De procesgebonden 8bit- en
+resolutieconfiguratie leverde daarna echte, correct gebonden BGRA8-frames. Een
+[kort aflopend meetvenster](../../verification/vlampie-v5-vervolg/2026-12-15/native/capture-isolated-short-window.json)
+bewees nog geen stabiele 30 fps. Die kwalificatie vereist een langer venster
+met doorlopend geldige stagingmachtiging. Officiële serveruitslagen,
+programmabevestiging, WHIP, HLS en fysieke OBS/tv-proeven blijven afzonderlijk.
+
+## Echte stagingruntime aansluiten
+
+De lege runtime voor deze vervolgproef is
+`/tmp/vlampie-v5-staging-broadcast-20261215`; native PID 125818 werd met de
+versiebeheerde launcher gestart. `ipc/` en `capture/` bevatten geen fictieve
+binding. Start hem pas opnieuw nadat het eigen vorige proces aantoonbaar uit
+staat; de launcher weigert een bestaande runtime. De private bronkopie staat in
+`/tmp/vlampie-v5-vervolg-20261215/project` en de gecontroleerde geometriebron in
+`/tmp/vlampie-v5-vervolg-20261215/source`.
+
+Gebruik Node 24.18.0 uit
+`/tmp/vlampie-v5-tools-20261215/node-v24.18.0-linux-x64/bin/node`, als `ubuntu`
+(UID 1000). Hetzelfde account bezit de runtime en alle private bestanden. In
+`tools/runtime-code-manifest.json` staan de negen werkelijk overgezette
+runtimebestanden en hun hashes. Aanmelden/overnemen gebeurt alleen via de gewone
+bevoegde stagingregie. De GPU-machine ontvangt uitsluitend de beperkte
+enginegrant en de voor deze proef toegelaten media-grants, geen eigenaarcookie
+of providersleutel.
+
+Maak `private/` met mode 0700. De echte koppelrespons bepaalt `engineId`,
+`generation` en verloop; gebruik geen verzonnen waarden. Alle configuratie- en
+tokenbestanden zijn normale, eigen bestanden met mode 0600.
+
+| Configuratie | Velden |
+| --- | --- |
+| `sidecar.json` | `origin` en `environment`: `https://milo-staging.dgwebservices.nl`; `gameId`: `e3a59cb6-f6f5-4a92-aad8-24561316915c`; `engineId`, `generation` uit de echte koppeling; `port`: 17858; `grantTokenFile`: private enginegrantbestand; `localTokenFile`: nog niet bestaand private lokaal-tokenbestand; `sequenceFile`: eigen private volgordebestand |
+| `adapter.json` | Dezelfde `environment`, `gameId`, `engineId`, `generation`; `sidecarUrl`: `http://127.0.0.1:17858/bridge`; hetzelfde `localTokenFile`; eigen `journalFile`; `nativeDirectory`: runtime-`ipc/`; `pollMs`: 250; `nativeTimeoutMs`: 8000; `allowPrivatePreparation`: true; `allowPrivateBroadcast`: true; `resultArtifactDirectory`: runtime-`ipc/results`; `resultSourceDirectory`: bovenstaande gecontroleerde bronmap |
+| `geometry.json` | `version`: 1; `profile`: `duindorp-v22`; `nativeDirectory`: runtime-`ipc/`; `sourceDirectory`: bovenstaande gecontroleerde bronmap |
+| `receipt.json` | `version`: 1; `origin`, `gameId`, `engineId`, `generation` van dezelfde koppeling; actuele officiële `epoch`; `nativeBuildSha256`: volledige a6dc-modulehash uit de buildreceipt; `expiresAt`: werkelijk beperkt verloop als UTC-ms; `nativeDirectory`: runtime-`ipc/` |
+
+Start eerst de sidecar (`tools/scripts/studio-3d/sidecar.mjs sidecar.json`), die
+zelf het lokale token maakt, daarna de geometrieworker
+(`tools/scripts/vlampie-v5/geometry-worker.mjs geometry.json`). Wacht vóór de
+adapter op `V13 ONLINE` en start dan
+`tools/scripts/vlampie-v5/adapter.mjs adapter.json`. Gebruik volledige private
+configuratiepaden. De loopbackpoort moet vrij zijn; stop geen andere dienst om
+haar vrij te maken.
+
+De read-only sampler gebruikt
+`tools/scripts/vlampie-v5/private-native-receipt.mjs sample receipt.json`.
+Een envelope behoudt de oorspronkelijke ontvangsttijd. Het importeren op
+staging mag die tijd niet vernieuwen. De sampler geeft alleen een gebonden,
+vrijgegeven resultaat op 3D door en start geen sessie, show of uitspraak. Nieuwe
+epochs vereisen de overeenkomstige actuele receiptconfiguratie. WHIP-ontvangst,
+programma-TAKE en kijkerbeeld blijven afzonderlijke controles.
+
+Een tweede read-only meting wacht op uitsluitend deze echte stagingbinding,
+laat 30 seconden opwarmen en meet vervolgens 120 seconden capturemetadata. Zij
+schrijft `capture-actual-qualification.json`; voor die meting wordt geen
+fictieve payload geplaatst. Houd de 30fps-kwalificatie open tot dit verslag en
+de werkelijke mediaontvangst beschikbaar zijn.
+
+`Import-Private-Staging-Grants.mjs` verwerkt het afzonderlijke tijdelijke
+RSA-3072/OAEP-SHA256 + AES-256-GCM-transport. Het envelope heeft uitsluitend
+`version`, `alg`, `keyId`, `aad`, `wrappedKey`, `iv`, `tag` en `ciphertext`.
+De AAD is exact
+`vlampie-v5-staging-private-broadcast:v1:e3a59cb6-f6f5-4a92-aad8-24561316915c`;
+de SPKI-SHA256 van deze tijdelijke sleutel is
+`1cca41d1765683f44a4d78a042e4a0703bd3bb8d2bc4f740e407de35c0f3c738`.
+Gebruik 32 willekeurige AES-bytes, een IV van 12 bytes en tag van 16 bytes;
+alle vier binaire envelopevelden zijn standaard-base64. De plaintext bevat
+dezelfde beperkte origin/show/engine/generatie/modulebinding, `createdAt`,
+`expiresAt`, `purpose:vlampie-v5-staging-private-broadcast`, `version:1` en
+uitsluitend `sessions.engine.token`, `sessions.publisher`, `sessions.output`,
+`sessions.viewer` en `sessions.compositor`. De vier mediawaarden zijn de
+oorspronkelijke beperkte API-responses. Er is geen eigenaarcookie of
+providersleutel toegestaan.
+
+Voer als UID 1000 uit:
+`node Import-Private-Staging-Grants.mjs /private/envelope.json /private/key.pem`.
+`--validate-only` controleert dezelfde authenticiteit, binding, actualiteit en
+rolbeperking zonder bestanden of sessies te maken. De normale import schrijft
+alleen de vijf beperkte sessiebestanden plus lokale configuratie in de
+stagingruntime-`private/` en weigert bestaande doelen. Hij toont geen
+inloggegevens en start geen proces. De privésleutel blijft in de private
+overlaymap en wordt na intrekken van de proefmachtigingen verwijderd. Een
+nieuwe sleutel vereist een nieuwe expliciete key-ID; hergebruik deze tijdelijke
+sleutel niet voor een volgende productie-inrichting.
