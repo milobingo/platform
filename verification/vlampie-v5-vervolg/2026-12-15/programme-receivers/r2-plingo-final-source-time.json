@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "source": "offline-CRC-decode-existing-actual-received-PNG",
+  "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+  "generation": 2,
+  "gameCode": "plingo",
+  "resultId": "5deb4330-c822-4c46-9cfd-53b4e73843d2",
+  "presentationId": "dfd326ef-c539-4ff8-9962-5542d8bc46d5",
+  "repositoryImage": "verification/vlampie-v5-vervolg/2026-12-15/programme-receivers/r2-plingo-final.png",
+  "imageSha256": "3ba6a66b132a0ec7d2c8c0de9cbb9421fb2913734c322efb3372dfa58dbafb1b",
+  "sourceMarkerRgb": [
+    0,
+    142,
+    126
+  ],
+  "sourceMarker3d": true,
+  "timecodeCrcValidated": true,
+  "nativeCapturedAt": 1797359899558,
+  "reportedNativeEndAt": 1797359898061,
+  "millisecondsAfterReportedNativeEnd": 1497,
+  "clocks": "3D publisher encodes native capture UTC directly; do not infer this from DEV wall time",
+  "nativeResultValidationSeparate": true,
+  "officialWinnerValidated": false,
+  "approvalGranted": false,
+  "newMediaGrants": 0,
+  "gameMutations": 0,
+  "replayEvents": 0,
+  "networkRequests": 0,
+  "physicalOBS": false,
+  "fineNativeEndObservedAt": 1797359898119,
+  "millisecondsAfterFineObserver": 1439,
+  "nativeFineEndProof": "verification/vlampie-v5-vervolg/2026-12-15/native/r2-plingo-fine-first-end.json"
+}

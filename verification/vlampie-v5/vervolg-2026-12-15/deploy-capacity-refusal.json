@@ -1,0 +1,405 @@
+{
+  "version": 1,
+  "environment": "staging",
+  "workflowRun": "49633851146",
+  "attempts": 2,
+  "builtSuccessfully": true,
+  "activationSucceeded": false,
+  "previousReleaseUnchanged": true,
+  "capacityFloorBytes": 4294967296,
+  "minimumObservedAvailableBytes": 4484673536,
+  "localReferenceStandaloneBytes": 301350329,
+  "localReferenceNode": "24.22.1",
+  "inodesMinimum": 6577814,
+  "inference": "The measured available bytes fell below the protected free-space floor plus the reference artifact size before activation. The broker intentionally returns a generic refusal; no detailed exception was exposed.",
+  "fix": "Remove only the ephemeral source webpack compiler cache after successful CI packaging. Preserve runtime cache, releases, helper and floor.",
+  "hostMutationByObserver": false,
+  "databaseWrites": 0,
+  "rawSamples": [
+    {
+      "at": 1797365190044,
+      "availableBytes": 6102962176,
+      "freeInodes": 6614054
+    },
+    {
+      "at": 1797365193044,
+      "availableBytes": 5870170112,
+      "freeInodes": 6612378
+    },
+    {
+      "at": 1797365196045,
+      "availableBytes": 5857353728,
+      "freeInodes": 6611471
+    },
+    {
+      "at": 1797365199045,
+      "availableBytes": 5771296768,
+      "freeInodes": 6608722
+    },
+    {
+      "at": 1797365202045,
+      "availableBytes": 5617446912,
+      "freeInodes": 6602866
+    },
+    {
+      "at": 1797365205045,
+      "availableBytes": 5309399040,
+      "freeInodes": 6595487
+    },
+    {
+      "at": 1797365208046,
+      "availableBytes": 4976611328,
+      "freeInodes": 6582063
+    },
+    {
+      "at": 1797365211046,
+      "availableBytes": 4973502464,
+      "freeInodes": 6581070
+    },
+    {
+      "at": 1797365214046,
+      "availableBytes": 4972064768,
+      "freeInodes": 6581052
+    },
+    {
+      "at": 1797365217046,
+      "availableBytes": 4972060672,
+      "freeInodes": 6581052
+    },
+    {
+      "at": 1797365220047,
+      "availableBytes": 4972060672,
+      "freeInodes": 6581052
+    },
+    {
+      "at": 1797365223047,
+      "availableBytes": 4972060672,
+      "freeInodes": 6581052
+    },
+    {
+      "at": 1797365226047,
+      "availableBytes": 4972056576,
+      "freeInodes": 6581052
+    },
+    {
+      "at": 1797365229047,
+      "availableBytes": 4972060672,
+      "freeInodes": 6581052
+    },
+    {
+      "at": 1797365232047,
+      "availableBytes": 4972048384,
+      "freeInodes": 6581049
+    },
+    {
+      "at": 1797365235048,
+      "availableBytes": 4911763456,
+      "freeInodes": 6580932
+    },
+    {
+      "at": 1797365238048,
+      "availableBytes": 4639350784,
+      "freeInodes": 6580950
+    },
+    {
+      "at": 1797365241048,
+      "availableBytes": 4639342592,
+      "freeInodes": 6580950
+    },
+    {
+      "at": 1797365244048,
+      "availableBytes": 4639342592,
+      "freeInodes": 6580950
+    },
+    {
+      "at": 1797365247049,
+      "availableBytes": 4639342592,
+      "freeInodes": 6580950
+    },
+    {
+      "at": 1797365250049,
+      "availableBytes": 4639338496,
+      "freeInodes": 6580950
+    },
+    {
+      "at": 1797365253049,
+      "availableBytes": 4639334400,
+      "freeInodes": 6580950
+    },
+    {
+      "at": 1797365256049,
+      "availableBytes": 4639334400,
+      "freeInodes": 6580950
+    },
+    {
+      "at": 1797365259050,
+      "availableBytes": 4639338496,
+      "freeInodes": 6580950
+    },
+    {
+      "at": 1797365262050,
+      "availableBytes": 4553838592,
+      "freeInodes": 6580847
+    },
+    {
+      "at": 1797365265050,
+      "availableBytes": 4485394432,
+      "freeInodes": 6580847
+    },
+    {
+      "at": 1797365268051,
+      "availableBytes": 4485349376,
+      "freeInodes": 6580835
+    },
+    {
+      "at": 1797365271051,
+      "availableBytes": 4485390336,
+      "freeInodes": 6580847
+    },
+    {
+      "at": 1797365274051,
+      "availableBytes": 4485066752,
+      "freeInodes": 6580843
+    },
+    {
+      "at": 1797365277051,
+      "availableBytes": 4485058560,
+      "freeInodes": 6580843
+    },
+    {
+      "at": 1797365280052,
+      "availableBytes": 4485042176,
+      "freeInodes": 6580839
+    },
+    {
+      "at": 1797365283052,
+      "availableBytes": 4484689920,
+      "freeInodes": 6580769
+    },
+    {
+      "at": 1797365286052,
+      "availableBytes": 4484681728,
+      "freeInodes": 6580769
+    },
+    {
+      "at": 1797365289052,
+      "availableBytes": 4484685824,
+      "freeInodes": 6580769
+    },
+    {
+      "at": 1797365292053,
+      "availableBytes": 4484685824,
+      "freeInodes": 6580769
+    },
+    {
+      "at": 1797365295053,
+      "availableBytes": 4484685824,
+      "freeInodes": 6580769
+    },
+    {
+      "at": 1797365298053,
+      "availableBytes": 4484685824,
+      "freeInodes": 6580769
+    },
+    {
+      "at": 1797365301053,
+      "availableBytes": 4484685824,
+      "freeInodes": 6580769
+    },
+    {
+      "at": 1797365304056,
+      "availableBytes": 4484677632,
+      "freeInodes": 6580769
+    },
+    {
+      "at": 1797365307056,
+      "availableBytes": 4484673536,
+      "freeInodes": 6580769
+    },
+    {
+      "at": 1797365310056,
+      "availableBytes": 4484677632,
+      "freeInodes": 6580769
+    },
+    {
+      "at": 1797365313056,
+      "availableBytes": 4484677632,
+      "freeInodes": 6580769
+    },
+    {
+      "at": 1797365316057,
+      "availableBytes": 4960337920,
+      "freeInodes": 6577814
+    },
+    {
+      "at": 1797365319057,
+      "availableBytes": 7180312576,
+      "freeInodes": 6616821
+    },
+    {
+      "at": 1797365322057,
+      "availableBytes": 7180308480,
+      "freeInodes": 6616824
+    },
+    {
+      "at": 1797365325057,
+      "availableBytes": 7180369920,
+      "freeInodes": 6616851
+    },
+    {
+      "at": 1797365328058,
+      "availableBytes": 7180369920,
+      "freeInodes": 6616851
+    },
+    {
+      "at": 1797365331058,
+      "availableBytes": 7180369920,
+      "freeInodes": 6616851
+    },
+    {
+      "at": 1797365334058,
+      "availableBytes": 7180349440,
+      "freeInodes": 6616847
+    },
+    {
+      "at": 1797365337059,
+      "availableBytes": 7180345344,
+      "freeInodes": 6616847
+    },
+    {
+      "at": 1797365340059,
+      "availableBytes": 7180365824,
+      "freeInodes": 6616851
+    },
+    {
+      "at": 1797365343059,
+      "availableBytes": 7180365824,
+      "freeInodes": 6616851
+    },
+    {
+      "at": 1797365346059,
+      "availableBytes": 7180365824,
+      "freeInodes": 6616851
+    },
+    {
+      "at": 1797365349060,
+      "availableBytes": 7180365824,
+      "freeInodes": 6616851
+    },
+    {
+      "at": 1797365352060,
+      "availableBytes": 7180361728,
+      "freeInodes": 6616851
+    },
+    {
+      "at": 1797365355060,
+      "availableBytes": 7180357632,
+      "freeInodes": 6616851
+    },
+    {
+      "at": 1797365358060,
+      "availableBytes": 7180353536,
+      "freeInodes": 6616851
+    },
+    {
+      "at": 1797365361061,
+      "availableBytes": 7180353536,
+      "freeInodes": 6616851
+    },
+    {
+      "at": 1797365364061,
+      "availableBytes": 7180353536,
+      "freeInodes": 6616851
+    },
+    {
+      "at": 1797365367061,
+      "availableBytes": 7180349440,
+      "freeInodes": 6616851
+    },
+    {
+      "at": 1797365370061,
+      "availableBytes": 7180353536,
+      "freeInodes": 6616851
+    },
+    {
+      "at": 1797365373062,
+      "availableBytes": 7180353536,
+      "freeInodes": 6616851
+    },
+    {
+      "at": 1797365376062,
+      "availableBytes": 7180349440,
+      "freeInodes": 6616851
+    },
+    {
+      "at": 1797365379062,
+      "availableBytes": 7180345344,
+      "freeInodes": 6616851
+    },
+    {
+      "at": 1797365382062,
+      "availableBytes": 7180341248,
+      "freeInodes": 6616851
+    },
+    {
+      "at": 1797365385063,
+      "availableBytes": 7180341248,
+      "freeInodes": 6616851
+    },
+    {
+      "at": 1797365388063,
+      "availableBytes": 7180341248,
+      "freeInodes": 6616851
+    },
+    {
+      "at": 1797365391063,
+      "availableBytes": 7180341248,
+      "freeInodes": 6616851
+    },
+    {
+      "at": 1797365394064,
+      "availableBytes": 7180341248,
+      "freeInodes": 6616851
+    },
+    {
+      "at": 1797365397064,
+      "availableBytes": 7180337152,
+      "freeInodes": 6616851
+    },
+    {
+      "at": 1797365400064,
+      "availableBytes": 7180341248,
+      "freeInodes": 6616851
+    },
+    {
+      "at": 1797365403064,
+      "availableBytes": 7180341248,
+      "freeInodes": 6616851
+    },
+    {
+      "at": 1797365406065,
+      "availableBytes": 7180337152,
+      "freeInodes": 6616851
+    },
+    {
+      "at": 1797365409065,
+      "availableBytes": 7180337152,
+      "freeInodes": 6616851
+    },
+    {
+      "at": 1797365412065,
+      "availableBytes": 7180337152,
+      "freeInodes": 6616851
+    },
+    {
+      "at": 1797365415066,
+      "availableBytes": 7180337152,
+      "freeInodes": 6616851
+    },
+    {
+      "at": 1797365418066,
+      "availableBytes": 7180251136,
+      "freeInodes": 6616831
+    }
+  ]
+}

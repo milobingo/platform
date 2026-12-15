@@ -1,0 +1,223 @@
+{
+  "version": 1,
+  "scope": "independent-receive-only-programme-recording",
+  "testOnly": true,
+  "realParticipants": 0,
+  "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+  "generation": 2,
+  "purpose": "result-pusher",
+  "operatorProvidedBinding": {
+    "resultId": "38e3a43d-9cae-4e2d-9245-e9fb6ba0bae3",
+    "presentationId": "9806a449-9a87-49a0-b976-32fc473e84b6",
+    "nativeEndReportedAt": 1797363110305,
+    "nativeGpuCaptureReportedAt": 1797363110243,
+    "reportedBy": "native fine observer via native/geometry; native validation remains separate"
+  },
+  "ready": {
+    "version": 1,
+    "purpose": "result-programme-receive",
+    "gameCode": "pusher",
+    "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+    "generation": 2,
+    "at": 1797363003869,
+    "decodedFrames": 5,
+    "lastDecodedFrameAt": 1797363003853,
+    "audioPlaying": true,
+    "roomConnected": true,
+    "recording": true,
+    "recordingStartedAt": 1797363003860,
+    "expiresAt": 1797363112378
+  },
+  "recording": {
+    "startedAt": 1797363003860,
+    "finishedAt": 1797363112454,
+    "failed": false,
+    "path": "/home/codex/repos/milobingo/.local/v5-calls-r2-private-20261215/result-pusher-1797363001450/received-programme-1797363002382.webm",
+    "bytes": 12451497,
+    "sha256": "dde290b6a17b8be5791d98ec9e983de20c5cee93a2d96cce7d3b34ed64a1693e",
+    "format": "video/webm;codecs=vp8,opus",
+    "source": "Decoded received named programme tracks; separately encoded recording",
+    "physicalDevice": false
+  },
+  "recordingWallSeconds": 108.594,
+  "encodedDurationDecoded": true,
+  "lastPlayer": {
+    "phase": "live",
+    "roomConnected": true,
+    "audioPlaying": true,
+    "decodedFrames": 2460,
+    "lastDecodedFrameAt": 1797363112183
+  },
+  "observedDecodeWindow": {
+    "seconds": 108.33,
+    "frames": 2455,
+    "fps": 22.66223576110034,
+    "profile30fpsVerified": false
+  },
+  "receivedEndFrame": {
+    "at": 1797363110525,
+    "decodedFrames": 2414,
+    "lastDecodedFrameAt": 1797363110466,
+    "audioPlaying": true,
+    "roomConnected": true,
+    "width": 1280,
+    "height": 720,
+    "mediaTime": 106.841407,
+    "recordingState": "recording",
+    "path": "/home/codex/repos/milobingo/.local/v5-calls-r2-private-20261215/result-pusher-1797363001450/received-pusher-1797363110525.png",
+    "programmeOnly": true,
+    "officialWinnerVisualReview": false,
+    "repositoryImage": "verification/vlampie-v5-vervolg/2026-12-15/programme-receivers/r2-pusher-near-final.png",
+    "imageSha256": "45bc75b999235c7d958427ebfb6d7c6bd00b9e18b0b005bf50d57f61ae7976a7",
+    "observedText": "Muntschuiver | Proefkind B",
+    "observedSourceMarker": "V22 \u00b7 3D",
+    "observedLastNumber": 69,
+    "visuallyReviewed": true,
+    "exactNativeFinalFrameTimingVerified": false,
+    "wallMillisecondsAfterNativeEnd": 220,
+    "timingLimit": "Original wall-time alone was insufficient. A separate offline decode of the actual recording now preserves a later final image with CRC native capture timestamp1935ms after the first native end capture; see receivedRecordedEndFrame.",
+    "sourceTimecodeDecoded": 1797363110278,
+    "sourceMillisecondsAfterFirstNativeEndCapture": 35
+  },
+  "endImages": 22,
+  "audio": {
+    "source": "existing-independent-receiver-analyser",
+    "sampleCount": 427,
+    "positiveSamples": [
+      {
+        "capturedAt": 1797363040718,
+        "sampleAt": 1797363040716,
+        "trackId": "7a8516eb-fdb4-4cdc-bbef-b1cd3e266330",
+        "readyState": "live",
+        "muted": false,
+        "elementPlaying": true,
+        "kind": "programme",
+        "rms": 0.07924213262408318,
+        "tones": {
+          "997": 7.190342014506317e-06,
+          "1433": 5.638865039737336e-06,
+          "1877": 2.6309743737156264e-06
+        }
+      },
+      {
+        "capturedAt": 1797363040927,
+        "sampleAt": 1797363040926,
+        "trackId": "7a8516eb-fdb4-4cdc-bbef-b1cd3e266330",
+        "readyState": "live",
+        "muted": false,
+        "elementPlaying": true,
+        "kind": "programme",
+        "rms": 0.09180499509780225,
+        "tones": {
+          "997": 8.037594260563512e-06,
+          "1433": 9.498479914644963e-06,
+          "1877": 4.253705011716929e-06
+        }
+      },
+      {
+        "capturedAt": 1797363041133,
+        "sampleAt": 1797363041132,
+        "trackId": "7a8516eb-fdb4-4cdc-bbef-b1cd3e266330",
+        "readyState": "live",
+        "muted": false,
+        "elementPlaying": true,
+        "kind": "programme",
+        "rms": 0.09179878681282011,
+        "tones": {
+          "997": 5.101302112417459e-05,
+          "1433": 1.1861685548578125e-05,
+          "1877": 4.923423886191473e-06
+        }
+      },
+      {
+        "capturedAt": 1797363041340,
+        "sampleAt": 1797363041338,
+        "trackId": "7a8516eb-fdb4-4cdc-bbef-b1cd3e266330",
+        "readyState": "live",
+        "muted": false,
+        "elementPlaying": true,
+        "kind": "programme",
+        "rms": 0.05549348965660611,
+        "tones": {
+          "997": 0.0007934773592926863,
+          "1433": 0.00036064301862944755,
+          "1877": 0.000217141488007304
+        }
+      }
+    ],
+    "positivePcmVerified": true,
+    "peakRms": 0.09180499509780225,
+    "normalTestSoundPlayedAck": {
+      "id": "10cd2efa-5665-4839-8f7b-de55d6e76446",
+      "at": 1797363041282,
+      "reportedBy": "ordinary UI test-sound handler via geometry operator"
+    },
+    "speechVerified": false,
+    "physicalListeningVerified": false
+  },
+  "network": {
+    "blocked": 0,
+    "writes": 0,
+    "cookies": 0
+  },
+  "cleanup": {
+    "receiverDisconnected": true,
+    "cookiesAbsent": true,
+    "ownBrowserClosed": true
+  },
+  "independentViewer": true,
+  "compositorAckSent": false,
+  "publisher": false,
+  "producerClaims": 0,
+  "callActions": 0,
+  "officialWinnerValidated": false,
+  "nativeEndFrameValidated": false,
+  "pauseValidated": false,
+  "physicalOBS": false,
+  "physicalCast": false,
+  "physicalAirPlay": false,
+  "credentialsPrinted": false,
+  "decodedRecordingDurationSeconds": 108.542,
+  "receivedRecordedEndFrame": {
+    "version": 1,
+    "source": "offline-decode-existing-actual-received-recording",
+    "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+    "generation": 2,
+    "recordingSha256": "dde290b6a17b8be5791d98ec9e983de20c5cee93a2d96cce7d3b34ed64a1693e",
+    "recordingBytes": 12451497,
+    "nearScreenshotNativeCapturedAt": 1797363110278,
+    "lastRecordedNativeCapturedAt": 1797363112178,
+    "lastDecoded": {
+      "duration": 108.542,
+      "currentTime": 108.542,
+      "width": 1280,
+      "height": 720,
+      "readyState": 4,
+      "ended": true,
+      "decodedFrames": 4
+    },
+    "nativeFineFirstEndAt": 1797363110305,
+    "nativeFineFirstEndCaptureAt": 1797363110243,
+    "lastImage": "/home/codex/repos/milobingo/.local/v5-calls-r2-private-20261215/result-pusher-1797363001450/pusher-recorded-last-decoded.png",
+    "lastImageSha256": "1fb8ae2ec234a76495602785b2ecb14813c2eee9f22e457e6195b1405b9d16be",
+    "newMediaGrants": 0,
+    "gameMutations": 0,
+    "replayEvents": 0,
+    "offlinePlayback": true,
+    "networkRequests": 0,
+    "physicalDevice": false,
+    "repositoryImage": "verification/vlampie-v5-vervolg/2026-12-15/programme-receivers/r2-pusher-recorded-final.png",
+    "visuallyReviewed": true,
+    "observedText": "Muntschuiver | Proefkind B",
+    "observedLastNumber": 69,
+    "observedSourceMarker": "V22 \u00b7 3D",
+    "timecodeCrcValidated": true,
+    "timecodeIsNativeCaptureUtcFor3d": true,
+    "samePodClockComparison": true,
+    "millisecondsAfterFirstNativeEndCapture": 1935,
+    "nativeResultValidationSeparate": true,
+    "physicalOBS": false,
+    "nativeResultValidated": false,
+    "officialWinnerValidated": false
+  }
+}

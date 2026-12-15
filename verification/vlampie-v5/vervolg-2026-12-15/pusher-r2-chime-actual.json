@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+  "generation": 2,
+  "gameCode": "pusher",
+  "resultId": "38e3a43d-9cae-4e2d-9245-e9fb6ba0bae3",
+  "ordinaryUi": true,
+  "retries": 0,
+  "releasedAt": 1797363007749,
+  "scheduledAt": 1797363037749,
+  "intentAt": 1797363037748,
+  "acknowledgedAt": 1797363043267,
+  "testRequestId": "10cd2efa-5665-4839-8f7b-de55d6e76446",
+  "testAck": {
+    "id": "10cd2efa-5665-4839-8f7b-de55d6e76446",
+    "status": "played",
+    "at": 1797363041282,
+    "error": ""
+  },
+  "obsHardwareTested": false,
+  "physicalListeningClaim": false,
+  "independentPcmEvidence": "verification/vlampie-v5-vervolg/2026-12-15/programme-receivers/r2-pusher.json",
+  "credentialsPrinted": false,
+  "approval": false
+}

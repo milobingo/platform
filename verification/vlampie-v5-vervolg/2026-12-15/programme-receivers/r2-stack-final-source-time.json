@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "source": "offline-CRC-decode-existing-actual-received-PNG",
+  "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+  "generation": 2,
+  "gameCode": "stack",
+  "resultId": "d5b2a58b-8206-48af-8517-7acd60f8639f",
+  "presentationId": "d7d2b394-36dc-428b-8067-b17a15c1ce83",
+  "repositoryImage": "verification/vlampie-v5-vervolg/2026-12-15/programme-receivers/r2-stack-final.png",
+  "imageSha256": "4a4ae2b2c95777b08b031bc4a2584aeae883be30132633bd8828bdc967c1e7d4",
+  "sourceMarkerRgb": [
+    0,
+    140,
+    114
+  ],
+  "sourceMarker3d": true,
+  "timecodeCrcValidated": true,
+  "nativeCapturedAt": 1797361311992,
+  "reportedNativeEndAt": 1797361311062,
+  "millisecondsAfterReportedNativeEnd": 930,
+  "clocks": "3D publisher encodes native capture UTC directly; do not infer this from DEV wall time",
+  "nativeResultValidationSeparate": true,
+  "officialWinnerValidated": false,
+  "approvalGranted": false,
+  "newMediaGrants": 0,
+  "gameMutations": 0,
+  "replayEvents": 0,
+  "networkRequests": 0,
+  "physicalOBS": false
+}

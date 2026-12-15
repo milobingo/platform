@@ -32,4 +32,18 @@ for (const dependency of ['pg', 'ws']) {
 await mkdir(`${root}/.milo`, {recursive:true});
 await build({entryPoints:['scripts/deploy/runtime-audit.mjs'],outfile:`${root}/.milo/runtime-audit.mjs`,bundle:true,platform:'node',format:'esm',target:'node24',packages:'external',logLevel:'warning'});
 await writeFile(`${root}/.milo/schema-tables.json`,JSON.stringify([...(await loadManifest()).tables.keys()].sort())+'\n');
+// The protected VPS build is ephemeral: its compiler cache is never reused.
+// Release it after packaging so the sealer can keep its 4 GiB free-space floor.
+// The independent standalone runtime cache and local developer cache stay intact.
+if (process.env.CI === 'true') {
+  const compilerCache = resolve('.next/cache/webpack');
+  try {
+    for (const path of [resolve('.next'), resolve('.next/cache'), compilerCache]) {
+      if (await realpath(path) !== path) throw new Error('De tijdelijke compilercache staat buiten de bouwmap.');
+    }
+    await rm(compilerCache, {recursive:true, force:true});
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+  }
+}
 console.log('Native standalone-release compleet: server, pg/ws, public, static, SQLite-migraties en read-only runtimecontrole.');

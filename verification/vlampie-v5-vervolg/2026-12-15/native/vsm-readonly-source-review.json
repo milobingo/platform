@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "capturedAt": 1797362798320,
+  "mode": "read-only-source-and-own-log-review",
+  "engineBuild": {
+    "MajorVersion": 5,
+    "MinorVersion": 9,
+    "PatchVersion": 0,
+    "Changelist": 60738873,
+    "CompatibleChangelist": 0,
+    "IsLicenseeVersion": 0,
+    "IsPromotedBuild": 1,
+    "BranchName": "++UE5+Release-5.9"
+  },
+  "files": [
+    {
+      "path": "Engine/Shaders/Private/VirtualShadowMaps/VirtualShadowMapBuildPerPageDrawCommands.usf",
+      "sha256": "c32c74a2786f2632edf80387792f66631265415bdc6af44b407092cac4ffe432"
+    },
+    {
+      "path": "Engine/Source/Runtime/Renderer/Private/VirtualShadowMaps/VirtualShadowMapArray.cpp",
+      "sha256": "f05995872128dae9e934ff8e09b5a146e03957663146d4901e9c3ca2ff7c8963"
+    },
+    {
+      "path": "Engine/Source/Runtime/Renderer/Private/VirtualShadowMaps/VirtualShadowMapCacheManager.cpp",
+      "sha256": "a73b9953a051ebbf65afa581c86cf8d4fb4130f617e9dbb111be13e8b8f95c41"
+    },
+    {
+      "path": "Engine/Source/Runtime/Renderer/Private/InstanceCulling/InstanceCullingLoadBalancer.h",
+      "sha256": "26d2cfca7d6c114c6b4e0b18f1a1235bc00e60830e932dcffdec138dfff7b88b"
+    }
+  ],
+  "sourceModified": false,
+  "runtimeSettingsChanged": false,
+  "gpuPassTimesMeasured": false,
+  "warningFixed": false
+}

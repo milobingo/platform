@@ -1,0 +1,153 @@
+{
+  "version": 1,
+  "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+  "generation": 2,
+  "exportedAt": 1797362543336,
+  "executed": true,
+  "serverCanonical": true,
+  "realParticipants": 0,
+  "physicalOBS": false,
+  "physicalCast": false,
+  "physicalAirPlay": false,
+  "entry": {
+    "index": 4,
+    "gameCode": "case",
+    "epoch": "5ce0d30a-6b0f-4307-b28e-9607512f642c",
+    "resultId": "33ec4942-bd6a-40e0-9414-4435b18eec18",
+    "presentationId": "7e8f9f8c-6e52-4b7f-b3d9-7e350ebec854",
+    "window": {
+      "id": "7a387cb6-932c-49ee-9fc0-c9f0e2959507",
+      "startedAt": 1797362333669,
+      "endsAt": 1797362363669
+    },
+    "closedAt": 1797362364319,
+    "claimsCompletedAt": 1797362364363,
+    "nativePreparedAt": 1797362376104,
+    "source3DAt": 1797362388675,
+    "releasedAt": 1797362407489,
+    "unpausedAt": 1797362408528,
+    "officialResultHash": "ca98ef33e7bce1fb65ebf220938658c1609621eb2055797375b5f0857c3ac54c",
+    "roundCardsHash": "bc32c8680929edfb13a30c41a3da03c04dab98fb4b903ce13df2cb1341a046e9",
+    "publicWinner": {
+      "name": "Proefkind B",
+      "ticket": "0003",
+      "bookId": "87cc5e8e-f8b8-45bf-85ff-9503e0488662"
+    },
+    "nativeAnimatedFrame": {
+      "capturedAt": 1797362448645,
+      "frame": 989,
+      "visibleMeshes": 243
+    },
+    "nativeFinal": {
+      "capturedAt": 1797362499724,
+      "receiptSha256": "d42098b026a5942b052258ad97f6430f8efc95a04cd5a240155a07ae3d5a6332",
+      "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+      "sessionId": "eb600c69-d5a0-4b8e-8d1c-ed1ae56bc16d",
+      "sequence": 4850,
+      "frame": 2459,
+      "frameCount": 2460,
+      "geometrySha256": "b0e3dd689c0c81f178aa373731d80ff7ed851da8cb05e68be02b712fcffc60b8",
+      "preparationHash": "7f8990a61ca35c48e35a53b385e10fd4427e32b98e806de6e54b623ceafa200a",
+      "visibleMeshes": 0
+    },
+    "nativeFinalAt": 1797362501441,
+    "returned2DAt": 1797362532342
+  },
+  "pauseProbe": {
+    "version": 1,
+    "gameCode": "case",
+    "resultId": "33ec4942-bd6a-40e0-9414-4435b18eec18",
+    "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+    "generation": 2,
+    "route": "existing authenticated owner API; no UI claim",
+    "releaseObservedAt": 1797362408685,
+    "plannedAt": 1797362423685,
+    "status": "completed",
+    "steps": [
+      {
+        "action": "pause",
+        "requestId": "a6cadb76-ee37-4a8c-aebd-663457b0f43d",
+        "intentAt": 1797362423686,
+        "status": "confirmed",
+        "state": {
+          "paused": true,
+          "goalWon": true,
+          "drawn": [
+            6,
+            28,
+            39,
+            53,
+            63,
+            8,
+            24,
+            42,
+            58,
+            73,
+            4,
+            20,
+            54,
+            70,
+            5,
+            21,
+            41,
+            48,
+            72,
+            15,
+            25,
+            36,
+            49,
+            69
+          ],
+          "epoch": "5ce0d30a-6b0f-4307-b28e-9607512f642c",
+          "verifiedSource": "3d",
+          "producerGeneration": 2,
+          "confirmedAt": 1797362424709
+        },
+        "finishedAt": 1797362424711
+      },
+      {
+        "action": "resume",
+        "requestId": "aef366b9-49ed-407f-909f-899e0abd6d36",
+        "intentAt": 1797362427712,
+        "status": "confirmed",
+        "state": {
+          "paused": false,
+          "goalWon": true,
+          "drawn": [
+            6,
+            28,
+            39,
+            53,
+            63,
+            8,
+            24,
+            42,
+            58,
+            73,
+            4,
+            20,
+            54,
+            70,
+            5,
+            21,
+            41,
+            48,
+            72,
+            15,
+            25,
+            36,
+            49,
+            69
+          ],
+          "epoch": "5ce0d30a-6b0f-4307-b28e-9607512f642c",
+          "verifiedSource": "3d",
+          "producerGeneration": 2,
+          "confirmedAt": 1797362429207
+        },
+        "finishedAt": 1797362429208
+      }
+    ]
+  },
+  "approval": false,
+  "approvalReason": "Separate native duplicate/restart, received-video winner review and complete acceptance gates remain required."
+}

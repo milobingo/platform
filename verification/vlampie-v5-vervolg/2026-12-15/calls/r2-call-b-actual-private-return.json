@@ -1,0 +1,280 @@
+{
+  "version": 1,
+  "environment": "staging",
+  "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+  "generation": 2,
+  "fixtureMarker": "3b70dfde-5f99-4001-a3eb-9bc5b91137d6",
+  "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+  "fictitiousTechnicalFamiliesOnly": true,
+  "realParticipants": 0,
+  "physicalOBS": false,
+  "physicalCast": false,
+  "noOpenAI": true,
+  "credentialsPrinted": false,
+  "approvalGranted": false,
+  "family": "Proefkind B",
+  "callId": "6f5c913b-2d6c-4769-b7b3-7d9a33c77bf7",
+  "stages": {
+    "preparedAt": 1797364658040,
+    "privateMeasuredAt": 1797364676068,
+    "returnMeasuredAt": 1797364692566,
+    "completedAt": 1797364694588
+  },
+  "normalActions": [
+    {
+      "at": 1797364658040,
+      "type": "prepare-b"
+    },
+    {
+      "at": 1797364658828,
+      "type": "ring"
+    },
+    {
+      "at": 1797364668745,
+      "type": "answer"
+    },
+    {
+      "at": 1797364676068,
+      "type": "private"
+    },
+    {
+      "at": 1797364686460,
+      "type": "finish"
+    },
+    {
+      "at": 1797364692566,
+      "type": "return"
+    },
+    {
+      "at": 1797364693308,
+      "type": "confirm-return"
+    },
+    {
+      "at": 1797364694588,
+      "type": "release-hold"
+    }
+  ],
+  "reports": {
+    "prepare-b": {
+      "callId": "6f5c913b-2d6c-4769-b7b3-7d9a33c77bf7",
+      "index": 1,
+      "holdConfirmed": true
+    },
+    "ring": {
+      "callId": "6f5c913b-2d6c-4769-b7b3-7d9a33c77bf7",
+      "phase": "ringing"
+    },
+    "answer": {
+      "callId": "6f5c913b-2d6c-4769-b7b3-7d9a33c77bf7",
+      "realMicrophone": true,
+      "programmeStopped": true
+    },
+    "private": {
+      "host": {
+        "passed": true,
+        "durationMs": 4971,
+        "measurements": 17,
+        "playable": true,
+        "videoProgress": false,
+        "amplitudes": {
+          "997": 1.8783405546985015e-06,
+          "1433": 7.02244234206335e-06,
+          "1877": 0.06137263510119151
+        },
+        "peakRms": 0.03681909911895264,
+        "criteria": {
+          "present": [
+            1877
+          ],
+          "absent": [
+            1433
+          ],
+          "requireVideo": false,
+          "requireEnergy": false,
+          "presentAmplitude": 0.003,
+          "absentAmplitude": 0.0015,
+          "minimumRms": 0.002
+        },
+        "method": "actual-received-tracks-windowed-DFT",
+        "simulatedEvents": false
+      },
+      "family": {
+        "passed": true,
+        "durationMs": 4966,
+        "measurements": 17,
+        "playable": true,
+        "videoProgress": true,
+        "amplitudes": {
+          "997": 0.170566322068178,
+          "1433": 8.247318888946849e-05,
+          "1877": 2.5505710301298116e-05
+        },
+        "peakRms": 0.11855940785583607,
+        "criteria": {
+          "present": [
+            997
+          ],
+          "absent": [
+            1877,
+            1433
+          ],
+          "requireVideo": false,
+          "requireEnergy": false,
+          "presentAmplitude": 0.003,
+          "absentAmplitude": 0.0015,
+          "minimumRms": 0.002
+        },
+        "method": "actual-received-tracks-windowed-DFT",
+        "simulatedEvents": false
+      },
+      "programme": {
+        "passed": true,
+        "durationMs": 4959,
+        "measurements": 17,
+        "playable": true,
+        "videoProgress": true,
+        "amplitudes": {
+          "997": 0,
+          "1433": 0,
+          "1877": 0
+        },
+        "peakRms": 0,
+        "criteria": {
+          "present": [],
+          "absent": [
+            997,
+            1433,
+            1877
+          ],
+          "requireVideo": true,
+          "requireEnergy": false,
+          "presentAmplitude": 0.003,
+          "absentAmplitude": 0.0015,
+          "minimumRms": 0.002
+        },
+        "method": "actual-received-tracks-windowed-DFT",
+        "simulatedEvents": false
+      }
+    },
+    "finish": {
+      "callId": "6f5c913b-2d6c-4769-b7b3-7d9a33c77bf7",
+      "safeClosure": true,
+      "preparedOutroTested": false
+    },
+    "return": {
+      "family": {
+        "passed": true,
+        "durationMs": 4933,
+        "measurements": 17,
+        "playable": true,
+        "videoProgress": true,
+        "amplitudes": {
+          "997": 5.206595460102315e-05,
+          "1433": 2.3333808894519612e-05,
+          "1877": 1.678187809480938e-05
+        },
+        "peakRms": 0.10022876249834382,
+        "criteria": {
+          "present": [],
+          "absent": [
+            997,
+            1433,
+            1877
+          ],
+          "requireVideo": true,
+          "requireEnergy": true,
+          "presentAmplitude": 0.003,
+          "absentAmplitude": 0.0015,
+          "minimumRms": 0.002
+        },
+        "method": "actual-received-tracks-windowed-DFT",
+        "simulatedEvents": false
+      },
+      "programme": {
+        "passed": true,
+        "durationMs": 4949,
+        "measurements": 17,
+        "playable": true,
+        "videoProgress": true,
+        "amplitudes": {
+          "997": 2.367269018956872e-05,
+          "1433": 2.0585894098268254e-06,
+          "1877": 1.223704134327883e-06
+        },
+        "peakRms": 0.09704471527089235,
+        "criteria": {
+          "present": [],
+          "absent": [
+            997,
+            1433,
+            1877
+          ],
+          "requireVideo": true,
+          "requireEnergy": true,
+          "presentAmplitude": 0.003,
+          "absentAmplitude": 0.0015,
+          "minimumRms": 0.002
+        },
+        "method": "actual-received-tracks-windowed-DFT",
+        "simulatedEvents": false
+      },
+      "neutralProgrammeTest": {
+        "id": "6f7f4ba0-11ed-48d6-9e07-d9a45e155e9d",
+        "status": "played",
+        "at": 1797364689798
+      },
+      "normalShowConfirmedBySyntheticFamily": true
+    },
+    "confirm-return": {
+      "callId": "6f5c913b-2d6c-4769-b7b3-7d9a33c77bf7",
+      "phase": "returned",
+      "holdPreserved": true
+    },
+    "release-hold": {
+      "callId": "6f5c913b-2d6c-4769-b7b3-7d9a33c77bf7",
+      "completed": true,
+      "explicitResumeOnly": true,
+      "drawnUnchanged": true,
+      "manualPausePreserved": true
+    }
+  },
+  "privateBidirectionalAndProgrammeIsolationPassed": true,
+  "returnMediaAndExplicitConfirmationsPassed": true,
+  "drawingHoldKeptUntilExplicitRelease": true,
+  "manualPauseAnd24NumbersPreserved": true,
+  "completed": true,
+  "liveAttempted": false,
+  "liveAudio": "open-not-tested",
+  "preparedCallSpeech": "open-missing-all-ten-fixed-lines",
+  "magicChoice": "open-not-tested",
+  "preparedOutro": "open-not-tested",
+  "receivedProgrammeRecordings": [
+    {
+      "startedAt": 1797364628803,
+      "finishedAt": 1797364729422,
+      "failed": false,
+      "bytes": 7929271,
+      "sha256": "938d6f0fbac6a3f3e8e7cf86fb44d8fa6ceb28d151279c1ccba7fa61d96b9723",
+      "format": "video/webm;codecs=vp8,opus",
+      "source": "Decoded received named programme tracks; separately encoded recording",
+      "physicalDevice": false
+    }
+  ],
+  "cleanup": {
+    "allOwnFamilyAndReceiverProcessesExitedAt": 1797364729559,
+    "remainingFamilyBrowserMetadata": 0,
+    "remainingReceiverBrowserMetadata": 0,
+    "rootRegieAndPublisherUntouched": true
+  },
+  "networkLossProbe": {
+    "status": "open",
+    "startedAt": 1797364676164,
+    "restoredAt": 1797364685448,
+    "attempted": "Chromium CDP Network.emulateNetworkConditionsByRule with empty URL pattern and 100% P2P packetLoss, owned fictional B only",
+    "actualSamples": 30,
+    "actualWebRtcDisconnectObserved": false,
+    "reason": "Both directions continued receiving the expected tone and media stayed connected; accepting the CDP command does not prove a network outage. Rule removed in finally; ordinary private finish and measured return completed.",
+    "holdPreserved": true,
+    "autoLive": false
+  }
+}

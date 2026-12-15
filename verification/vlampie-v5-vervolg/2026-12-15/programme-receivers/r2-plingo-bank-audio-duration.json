@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "source": "local original bank bytes decoded by Chromium OfflineAudioContext",
+  "asset": "public/assets/vlampie-v5/bank/audio/spel-plingo.mp3",
+  "bytes": 181052,
+  "sha256": "79f0ee6c1b8f851b419f9f6c7e13ea57eb11ee46c062c5cc154818050c8fd0db",
+  "decoded": {
+    "duration": 15,
+    "sampleRate": 48000,
+    "channels": 2,
+    "length": 720000
+  },
+  "catalogDurationSeconds": 15.05,
+  "nativeFullTimelineSeconds": 82,
+  "continuous60SecondClip": false,
+  "playback": false,
+  "networkRequests": 0,
+  "providerRequests": 0,
+  "gameMutations": 0,
+  "hardwarePlaybackVerified": false
+}

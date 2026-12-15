@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "observedAt": "2026-12-15T18:28:11.924Z",
+  "results": [
+    {
+      "origin": "https://milo-staging.dgwebservices.nl",
+      "status": "ok",
+      "revision": "3f7f023eee1fdaa0ca93bb0d7f6d84cca6318555",
+      "releaseId": "49610344881-1",
+      "configVersion": "staging-vlampie-v5-broadcast-r2-2026-12-15",
+      "checks": [
+        "http"
+      ]
+    },
+    {
+      "origin": "https://milo.dgwebservices.nl",
+      "status": "ok",
+      "revision": "d7d14958afe1b000d6da4f4310c0aab02c88da36",
+      "releaseId": "45229874387-1",
+      "configVersion": "production-2026-11-15-v1",
+      "checks": [
+        "http"
+      ]
+    }
+  ],
+  "productionChanged": false,
+  "databaseReadinessClaimed": false
+}

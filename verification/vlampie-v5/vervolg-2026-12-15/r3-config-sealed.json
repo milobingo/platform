@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "executedAt": "2026-12-15T20:13:34.741275+00:00",
+  "install": {
+    "verified": true,
+    "installed": true,
+    "site": "milobingo-staging",
+    "configId": "staging-vlampie-v5-broadcast-r3-2026-12-15",
+    "gameId": "02704d1c-297c-473c-8765-0315e8a56f3d",
+    "previousBundleUnchanged": true,
+    "allPreviousBundlesUnchanged": true,
+    "brokerCodeUnchanged": true,
+    "providerSettingsUnchanged": true,
+    "serviceRestarted": false,
+    "productionChanged": false,
+    "credentialsPrinted": false
+  },
+  "verify": {
+    "verified": true,
+    "installed": false,
+    "site": "milobingo-staging",
+    "configId": "staging-vlampie-v5-broadcast-r3-2026-12-15",
+    "gameId": "02704d1c-297c-473c-8765-0315e8a56f3d",
+    "previousBundleUnchanged": true,
+    "allPreviousBundlesUnchanged": true,
+    "brokerCodeUnchanged": true,
+    "providerSettingsUnchanged": true,
+    "serviceRestarted": false,
+    "productionChanged": false,
+    "credentialsPrinted": false
+  },
+  "stagingServiceActivated": false,
+  "productionChanged": false
+}

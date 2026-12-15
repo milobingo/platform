@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+  "generation": 2,
+  "gameCode": "case",
+  "resultId": "33ec4942-bd6a-40e0-9414-4435b18eec18",
+  "ordinaryUi": true,
+  "retries": 0,
+  "releasedAt": 1797362408685,
+  "scheduledAt": 1797362438685,
+  "intentAt": 1797362438694,
+  "acknowledgedAt": 1797362442632,
+  "testRequestId": "0d8b11f0-011e-4f31-b274-2e245c39c860",
+  "testAck": {
+    "id": "0d8b11f0-011e-4f31-b274-2e245c39c860",
+    "status": "played",
+    "at": 1797362441760,
+    "error": ""
+  },
+  "obsHardwareTested": false,
+  "physicalListeningClaim": false,
+  "independentPcmEvidence": "verification/vlampie-v5-vervolg/2026-12-15/programme-receivers/r2-case.json",
+  "credentialsPrinted": false,
+  "approval": false
+}

@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "environment": "staging",
+  "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+  "generation": 2,
+  "reason": "After both real private calls and verified returns completed, deployment49633851146 failed; the authorized new-publisher attempt was not started without confirmed healthM.",
+  "normalHelper": "/opt/milobingo-v5-r2-tools-20261215-9b8d4dc6/fixture-r2.mjs close-broadcast",
+  "normalCloseConfirmedAt": "2026-12-15T20:03:12Z",
+  "normalCloseReceipt": {
+    "closed": true,
+    "programme": "2d",
+    "engineCleared": true
+  },
+  "normalCloseScope": [
+    "broadcast stop",
+    "compositor grant revoke",
+    "OBS access revoke",
+    "engine grant revoke"
+  ],
+  "ownPublisherCleanup": {
+    "observedAt": 1797365001266,
+    "pid": 133076,
+    "exited": true,
+    "SIGTERMNeeded": false,
+    "browserMetadataExists": false,
+    "publisherLockExists": false
+  },
+  "ownFamilyAndReceiverCleanupAt": 1797364729559,
+  "ownFamilyProcessesRemaining": 0,
+  "ownReceiverProcessesRemaining": 0,
+  "freshPublisherHistoricalCallRegression": {
+    "status": "open",
+    "reason": "No new publisher without a successfully deployed app and a sufficient bounded R2 runtime margin.",
+    "newPublisherStarted": false
+  },
+  "regieAndNativeCleanupOwnedByRoot": true,
+  "grantsExtended": false,
+  "credentialsPrinted": false,
+  "physicalOBS": false,
+  "approvalGranted": false
+}

@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "scope": "existing-r2-plingo-original-start-readonly",
+  "capturedAt": 1797359816126,
+  "sourceModifiedAt": 1797359815992,
+  "projectionIssuedAt": 1797359815428,
+  "acceptedAt": 1797359816018,
+  "originalCue": {
+    "id": "dfd326ef-c539-4ff8-9962-5542d8bc46d5",
+    "resultId": "5deb4330-c822-4c46-9cfd-53b4e73843d2",
+    "mode": "start"
+  },
+  "nativeReceipt": {
+    "status": "applied",
+    "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+    "engineId": "54fc1acc-f81b-4fbc-93ae-fb29d1f37f30",
+    "generation": 2,
+    "sessionId": "eb600c69-d5a0-4b8e-8d1c-ed1ae56bc16d",
+    "sequence": 2134,
+    "appliedVersion": {
+      "game": 354,
+      "studio": 12
+    },
+    "captureId": "01a27ae9-1a9b-7303-b657-d0f5dff3e409",
+    "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+    "resultState": {
+      "loaded": true,
+      "visible": true,
+      "released": true,
+      "frame": 1,
+      "frameCount": 2460,
+      "gameCode": "plingo",
+      "presentationId": "dfd326ef-c539-4ff8-9962-5542d8bc46d5",
+      "resultId": "5deb4330-c822-4c46-9cfd-53b4e73843d2",
+      "geometrySha256": "d6079a93171106ad602fedaa5c839354e1f60ecc288a6c368a4dcc0621b0c82b",
+      "preparationHash": "457df6879584a213f018e4eab40f6d5676a11288ace1f0cbc90625e09e5046b7",
+      "localAudio": false,
+      "visibleMeshes": 0,
+      "objectCount": 343
+    },
+    "localAudio": false,
+    "programmeConfirmed": false,
+    "audioOwner": "existing-output"
+  },
+  "receiptFileSha256": "bf971b65768247333516e9a7695ec1ff4271debf06c3f70bfd5c2007aaf5bec7",
+  "sourceEventSha256": "44d06232515ffae1781b060fd949ac1ed136a5faaedbbfad31ee0ffe3cc7feb3",
+  "sourceObserverLine": 67,
+  "sourceJsonlSha256": "33986b1e69172063ed5f6e7ed7281da613eb75d45d94280d5139840c5089d5c1",
+  "api": false,
+  "replay": false,
+  "programmeReceived": false,
+  "approvalGranted": false
+}

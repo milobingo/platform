@@ -1,0 +1,50 @@
+# VSM-waarschuwing in de besloten V5-proef
+
+De ontvangen Case-uitzending bevatte op 15 december 2026 om 19:21:36.085 UTC een gele `Non-Nanite Marking Job Queue overflow`-melding. Het latere eindbeeld was schoon. Dit is een open renderprobleem; de hieronder beschreven kandidaat is nog niet toegepast of gerepeteerd. De oorspronkelijke 490 bestanden, gedeelde engine en actieve R2-runtime blijven ongewijzigd.
+
+De gecontroleerde engine is Unreal 5.9 Preview 2, changelist 60738873, onder `/workspace/Vlampie/apps/UE_5.9.0-preview-2`. De eigen native module blijft `a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0`.
+
+## Wat de aanwezige enginebron bewijst
+
+- `Engine/Shaders/Private/VirtualShadowMaps/VirtualShadowMapBuildPerPageDrawCommands.usf:89` definieert een grote marking-job vanaf een paginagebied groter dan acht. De gedeelde queue heeft `NUM_THREADS_PER_GROUP * 2` plekken. `InstanceCulling/InstanceCullingLoadBalancer.h:22` gebruikt 64 threads: 128 queueplekken. Dit is een shaderconstante, geen gevonden runtimebudget-CVar.
+- Bij een volle queue voert de shader de paginamarkering direct per thread uit in plaats van het werk over de groep te verdelen (`.usf:342`). De bron waarschuwt daarom voor extra werk. De getoonde melding bewijst op zichzelf geen verloren beeld of gemeten GPU-frametijd.
+- `VirtualShadowMapCacheManager.cpp:755` verwerkt terugmeldingen van de GPU. Per type schrijft de engine slechts de eerste waarschuwing naar het log, maar iedere volgende overflow vernieuwt de laatste tijd. De schermmelding blijft ongeveer tien seconden na de meest recente overflow zichtbaar (`:940`). Eén logregel betekent dus niet één overflow.
+- De startlog van de eigen Wheel/Case-native bevestigt `r.Shadow.Virtual.Enable=1`, `r.ShadowQuality=5`, `r.Shadow.Virtual.MaxPhysicalPages=4096` en `r.Shadow.Virtual.MarkCoarsePagesLocal=1`. Andere hieronder genoemde waarden zijn brondefaults; zij zijn niet afzonderlijk uit de draaiende console opgevraagd.
+- `VirtualShadowMapArray.cpp:457` biedt `r.Shadow.Virtual.NonNanite.IncludeInCoarsePages` (brondefault 1). De bijbehorende helptekst noemt de extra kosten van niet-Nanite-geometrie in grote coarse pages. `NonNanite.MaxCulledInstanceAllocationSize` en `MaxPhysicalPages` beheren andere buffers. Ze vergroten deze markingqueue niet.
+- De decoder maakt beweegbare `UProceduralMeshComponent`-objecten. `V13Regie.cpp:253` laat niet-emissieve objecten schaduw werpen. Welke concrete actor de meeste schaduwpagina's raakt is nog niet gemeten; de studiokaart bevat daarnaast haar eigen authored licht- en meshinstellingen.
+
+## Beperkte kandidaat voor een afzonderlijke A/B-proef
+
+Maak na het veilig afsluiten van de huidige proeven een aparte private runtime met dezelfde geverifieerde bron, module, geometrie, camera, lichtcue en 720p30-capture. Bewaar de oorspronkelijke launchconfig. Vergelijk eerst de ongewijzigde baseline met uitsluitend de procesgebonden override `r.Shadow.Virtual.NonNanite.IncludeInCoarsePages=0`. Laat de schermwaarschuwingen en logs aan. Schakel geen gedeelde enginebestanden, globale configuratie of originele projectbestanden om.
+
+Deze kandidaat verlaagt coarse-pagewerk; hij garandeert niet dat de markingqueue niet meer volloopt. Hij kan schaduwen in volumetrische mist veranderen. Controleer daarom naast waarschuwingen de oorspronkelijke studiohoeken, fog, vloer-/deurschaduwen, tekst en spelpodium. De eerste A/B-proef bewaart lokale GPU/JPEG-diagnosebeelden, zonder programmaverbinding. Werkelijk ontvangen programmaframes vereisen daarna een afzonderlijk bevoegde uitzendproef.
+
+Meet per variant de volledige afzonderlijke Case60-export van 82 seconden (60 seconden spel plus de oorspronkelijke aanloop/afbouw) en tien seconden na de eerste werkelijke eindframewaarneming. Bewaar unieke voltooide raw-captureframes, drops, lokale diagnosebeelden, eigen CPU/RSS/VRAM en herkenbare beeldverschillen. De loop houdt daadwerkelijk waargenomen voltooide frames en het oplopende enqueuevolgnummer uit elkaar. Browser fetch/decode, werkelijk gedecodeerde programmafps en programme-freezes horen bij de latere uitzendproef. Vraag waar beschikbaar afzonderlijke GPU-passtijden; totale GPU-belasting op deze gedeelde Pod is geen toerekening aan dit proces. Herhaal de baseline na de kandidaat. Alleen afwezigheid van de melding is geen prestatiebewijs.
+
+Als die kandidaat onvoldoende helpt, verzamel in een nieuwe geïsoleerde diagnostische proef de grootste niet-Nanite-pagina-overlap per actor (`r.Shadow.Virtual.NonNanite.NumPageAreaDiagSlots`, brondefault 0). Gebruik dat om gericht onnodige schaduwworp of de omvang van één decorobject te corrigeren in een nieuwe bronkopie. Dat vereist een nieuwe buildidentiteit en visuele repetitie. Zonder die meting is een willekeurige schaduw- of queuewijziging niet onderbouwd.
+
+De reeds gemeten native/JPEG-doorvoer lag rond dertig frames per seconde terwijl het ontvangen programma rond tweeëntwintig à drieëntwintig lag. Er is nog geen directe GPU-passtijdmeting die de VSM-waarschuwing aan dat verschil koppelt. De programma-30fps-gate en VSM-regressie blijven afzonderlijk open. `r.Shadow.Virtual.AllowScreenOverflowMessages=0` is bewust geen oplossing: de enginebron zegt expliciet dat overflows dan blijven bestaan.
+
+## Voorbereide operatorstappen, nog niet uitgevoerd
+
+`tests/prepare-vsm-ab.py --fixture-index /private/vsm-case60/fixture-index.json --output /private/nieuwe-map` maakt uitsluitend launchers, de meetoperator en een hashmanifest. De index moet exact de afgeleide geïsoleerde Case60-fixture zijn (`31c6b626…`), met fictief show-ID `872ae65a-5e20-42f2-9ece-3dbe63e1101a`, presentatie `9a7616cd-0983-4f85-9105-639d1b986747`, 2460 eind-exclusieve frames en geometriehash `ab98957d…`. De oorspronkelijke 112-secondenfixture (`dcfc4c5c…`) blijft intact. De drie launchers gebruiken nieuwe afzonderlijke `/tmp/vlampie-v5-vsm-ab-{baseline1,no-coarse,baseline2}-20261215`-mappen. Geen daarvan is een gepaarde R1-, R2- of R3-show. Alle oorspronkelijke launcherguards blijven staan. De kandidaat voegt precies één procesgebonden INI-CVar toe; de beide baselines doen dat niet.
+
+Na een afzonderlijk startbesluit: sluit eerst de echte uitzending normaal af en beëindig uitsluitend de eigen bevestigde nativeprocessen. Maak daarna een private, bytegecontroleerde snapshot van de eigen DDC in `/tmp/vlampie-v5-vsm-ab-tools-20261215/ddc-seed`. `seed-vsm-cache.py` kopieert diezelfde snapshot voor iedere nieuwe offlinefase; het weigert andere runtimepaden, symlinks, verkeerde eigendom en een reeds aanwezige cache. De toolmap, alle directories en reguliere bestanden blijven respectievelijk 0700 en 0600. De echte R2-/R3-journals en resultaten blijven intact.
+
+Elke fase schrijft vóór de engine start `vsm-cache-proof.json`: een gesorteerd SHA-256-/groottemanifest van de bronbestanden en de gecontroleerde gelijke hash van bron vóór, bron ná en kopie. Vergelijk ook deze bronhash tussen A1, B en A2; bij een verschil is de A/B-proef niet vergelijkbaar. Eigendom en 0700 alleen bewijzen geen onveranderde cache.
+
+Na toestemming: installeer de voorbereide map privé onder `/tmp/vlampie-v5-vsm-ab-tools-20261215`, als UID1000. Laat `prepare-isolated-vsm-geometry.mjs` met de bestaande Node24 de vaste Case60-geometrie afzonderlijk regenereren. Het script controleert de behouden R2-workerbestanden en oorspronkelijke V22-bron op hun hashes, schrijft uitsluitend `offline-case60`, en eist exact de genoemde geometrie- en manifesthash. Het start geen renderer of sessie.
+
+Voer de fases uitsluitend na elkaar als UID1000 uit. Voorvalidatie zonder starten:
+
+```bash
+python3 -B /tmp/vlampie-v5-vsm-ab-tools-20261215/run-isolated-vsm-phase.py --phase baseline1
+```
+
+Een expliciete start gebruikt hetzelfde commando met `--execute-isolated`. Herhaal achtereenvolgens met `--phase no-coarse` en `--phase baseline2`; de operator vereist het geslaagde vorige fasebewijs en dezelfde DDC-bronhash. Een lopende eigen fase normaal stoppen kan met dezelfde vaste `--phase` en `--stop-isolated`. De stop controleert UID, eigen operatorbronhash en exacte argv en stuurt uitsluitend SIGTERM; de operator sluit zijn eigen fixturewriter en renderer in `finally` af. Er is geen SIGKILL of automatische herhaling na een onzekere fout.
+
+De operator weigert een andere actieve eigen V5-renderer en controleert minimaal 8 GiB beschikbaar RAM en 4 GiB vrije VRAM. Hij controleert module-/bronidentiteit, een nieuwe runtime en alle voorbereide toolhashes, kopieert alleen het afgeleide artifact en start de begrensde fictieve protocolproef. Alleen de lege fictieve startsnapshot wordt maximaal 600 seconden tijdens opstart herhaald; spelcommando's en onthullingen worden niet na een onzeker antwoord herhaald. De fixture verandert uitsluitend de eigen lokale bestands-IPC, zonder server-API, grant, WHIP of audio. De uitkomst blijft expliciet `officialServerResult:false`.
+
+De meetloop is voorbereid en lokaal met twaalf pure negatieve/schema-/cadanstests gecontroleerd; er is nog geen A/B-runtime gestart. `vsm-phase-proof.json` bewaart de volledige Case- en overall-cadans apart, bron-/cache-/resultaathashes, eerste einde, tien seconden waarschuwingvenster, eigen resources en lokale JPEG-verwijzingen. Schermwaarschuwingen blijven zichtbaar. De engine logt slechts de eerste overflow per type, dus het aantal logregels geldt niet als incidententeller. Visuele A1/B/A2-beoordeling en eventuele passtijden blijven werkelijke uitvoerstappen; `candidateVerified` blijft false.
+
+De bestaande, aan de echte show gebonden native samplers blijven ongewijzigd en mogen deze offlinebinding niet accepteren. Geen voorbereiding of lokale fixture-uitkomst geldt als een R3-uitzendbevestiging. De gemeten bestaande renderer gebruikte circa 4,50 GiB RAM (piek 4,94 GiB) en 2639 MiB eigen VRAM. Reken met ongeveer vier minuten warme start plus anderhalve minuut Case-proef per fase, samen circa 17–18 minuten; de harde volledige grens is minder dan vijftig minuten inclusief drie maximaal tien minuten koude starts. Deze schatting is geen uitgevoerd A/B-resultaat.

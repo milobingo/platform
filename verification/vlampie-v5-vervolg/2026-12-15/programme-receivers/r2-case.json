@@ -1,0 +1,188 @@
+{
+  "version": 1,
+  "scope": "independent-receive-only-programme-recording",
+  "testOnly": true,
+  "realParticipants": 0,
+  "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+  "generation": 2,
+  "purpose": "result-case",
+  "operatorProvidedBinding": {
+    "resultId": "33ec4942-bd6a-40e0-9414-4435b18eec18",
+    "presentationId": "7e8f9f8c-6e52-4b7f-b3d9-7e350ebec854",
+    "nativeEndReportedAt": 1797362497681,
+    "reportedBy": "native fine observer and proof2f1c013; native validation remains separate",
+    "nativeGpuCaptureReportedAt": 1797362497617,
+    "nativeCoarseEndReportedAt": 1797362499724
+  },
+  "ready": {
+    "version": 1,
+    "purpose": "result-programme-receive",
+    "gameCode": "case",
+    "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+    "generation": 2,
+    "at": 1797362404519,
+    "decodedFrames": 3,
+    "lastDecodedFrameAt": 1797362404502,
+    "audioPlaying": true,
+    "roomConnected": true,
+    "recording": true,
+    "recordingStartedAt": 1797362404504,
+    "expiresAt": 1797362513192
+  },
+  "recording": {
+    "startedAt": 1797362404504,
+    "finishedAt": 1797362513364,
+    "failed": false,
+    "path": "/home/codex/repos/milobingo/.local/v5-calls-r2-private-20261215/result-case-1797362402226/received-programme-1797362403195.webm",
+    "bytes": 12277162,
+    "sha256": "97c11cebdccb52a5f30d189dbf276e7c5740fdc3e37a231550e606e00d896c67",
+    "format": "video/webm;codecs=vp8,opus",
+    "source": "Decoded received named programme tracks; separately encoded recording",
+    "physicalDevice": false
+  },
+  "recordingWallSeconds": 108.86,
+  "encodedDurationDecoded": false,
+  "lastPlayer": {
+    "phase": "live",
+    "roomConnected": true,
+    "audioPlaying": true,
+    "decodedFrames": 2423,
+    "lastDecodedFrameAt": 1797362513123
+  },
+  "observedDecodeWindow": {
+    "seconds": 108.621,
+    "frames": 2420,
+    "fps": 22.279301424218154,
+    "profile30fpsVerified": false
+  },
+  "receivedEndFrame": {
+    "at": 1797362507363,
+    "decodedFrames": 2296,
+    "lastDecodedFrameAt": 1797362507323,
+    "audioPlaying": true,
+    "roomConnected": true,
+    "width": 1280,
+    "height": 720,
+    "mediaTime": 102.94879,
+    "recordingState": "recording",
+    "path": "/home/codex/repos/milobingo/.local/v5-calls-r2-private-20261215/result-case-1797362402226/received-case-1797362507363.png",
+    "programmeOnly": true,
+    "officialWinnerVisualReview": false,
+    "repositoryImage": "verification/vlampie-v5-vervolg/2026-12-15/programme-receivers/r2-case-final.png",
+    "imageSha256": "b85d20afb22eeb66a0754bc4faba47874cdec9680dd7767f2dc8f6f90a4c344a",
+    "observedText": "Gouden Koffer | Proefkind B",
+    "observedSourceMarker": "V22 \u00b7 3D",
+    "observedLastNumber": 69,
+    "visuallyReviewed": true,
+    "exactNativeFinalFrameTimingVerified": true,
+    "postNativeEndMilliseconds": 9682
+  },
+  "endImages": 32,
+  "audio": {
+    "source": "existing-independent-receiver-analyser",
+    "sampleCount": 398,
+    "positiveSamples": [
+      {
+        "capturedAt": 1797362441122,
+        "sampleAt": 1797362441121,
+        "trackId": "64c96a08-4246-4819-b8c9-34394a6c06a5",
+        "readyState": "live",
+        "muted": false,
+        "elementPlaying": true,
+        "kind": "programme",
+        "rms": 0.10005795130429405,
+        "tones": {
+          "997": 5.908719036195977e-06,
+          "1433": 1.565424152139868e-06,
+          "1877": 4.859678788639352e-07
+        }
+      },
+      {
+        "capturedAt": 1797362441329,
+        "sampleAt": 1797362441328,
+        "trackId": "64c96a08-4246-4819-b8c9-34394a6c06a5",
+        "readyState": "live",
+        "muted": false,
+        "elementPlaying": true,
+        "kind": "programme",
+        "rms": 0.0994952437218632,
+        "tones": {
+          "997": 5.675091578157943e-06,
+          "1433": 1.374188546090459e-06,
+          "1877": 1.376443607317099e-07
+        }
+      },
+      {
+        "capturedAt": 1797362441535,
+        "sampleAt": 1797362441534,
+        "trackId": "64c96a08-4246-4819-b8c9-34394a6c06a5",
+        "readyState": "live",
+        "muted": false,
+        "elementPlaying": true,
+        "kind": "programme",
+        "rms": 0.09957820098414259,
+        "tones": {
+          "997": 2.7833232439823214e-05,
+          "1433": 8.768348715682285e-07,
+          "1877": 4.571340849955462e-07
+        }
+      },
+      {
+        "capturedAt": 1797362441742,
+        "sampleAt": 1797362441740,
+        "trackId": "64c96a08-4246-4819-b8c9-34394a6c06a5",
+        "readyState": "live",
+        "muted": false,
+        "elementPlaying": true,
+        "kind": "programme",
+        "rms": 0.010044410114558857,
+        "tones": {
+          "997": 1.6831412324645983e-05,
+          "1433": 6.491573136252207e-06,
+          "1877": 4.559853089987077e-06
+        }
+      }
+    ],
+    "positivePcmVerified": true,
+    "peakRms": 0.10005795130429405,
+    "normalTestSoundPlayedAck": {
+      "id": "0d8b11f0-011e-4f31-b274-2e245c39c860",
+      "at": 1797362441760,
+      "reportedBy": "ordinary UI test-sound handler via geometry operator"
+    },
+    "speechVerified": false,
+    "physicalListeningVerified": false
+  },
+  "network": {
+    "blocked": 0,
+    "writes": 0,
+    "cookies": 0
+  },
+  "cleanup": {
+    "receiverDisconnected": true,
+    "cookiesAbsent": true,
+    "ownBrowserClosed": true
+  },
+  "independentViewer": true,
+  "compositorAckSent": false,
+  "publisher": false,
+  "producerClaims": 0,
+  "callActions": 0,
+  "officialWinnerValidated": false,
+  "nativeEndFrameValidated": false,
+  "pauseValidated": false,
+  "physicalOBS": false,
+  "physicalCast": false,
+  "physicalAirPlay": false,
+  "credentialsPrinted": false,
+  "presentationIssue": {
+    "code": "native-vsm-screen-warning",
+    "observedAt": 1797362496085,
+    "repositoryImage": "verification/vlampie-v5-vervolg/2026-12-15/programme-receivers/r2-case-vsm-warning.png",
+    "imageSha256": "b70de727f181931da997c8d4d39aa190ad3f04ad03cf3202ef6b7610a7733f8e",
+    "text": "[VSM] Non-Nanite Marking Job Queue overflow. Performance may be affected.",
+    "visibleInProgramme": true,
+    "finalImageWarningVisible": false,
+    "resolved": false
+  }
+}

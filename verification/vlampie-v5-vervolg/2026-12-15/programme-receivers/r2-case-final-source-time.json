@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "source": "offline-CRC-decode-existing-actual-received-PNG",
+  "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+  "generation": 2,
+  "gameCode": "case",
+  "resultId": "33ec4942-bd6a-40e0-9414-4435b18eec18",
+  "presentationId": "7e8f9f8c-6e52-4b7f-b3d9-7e350ebec854",
+  "repositoryImage": "verification/vlampie-v5-vervolg/2026-12-15/programme-receivers/r2-case-final.png",
+  "imageSha256": "b85d20afb22eeb66a0754bc4faba47874cdec9680dd7767f2dc8f6f90a4c344a",
+  "sourceMarkerRgb": [
+    0,
+    133,
+    112
+  ],
+  "sourceMarker3d": true,
+  "timecodeCrcValidated": true,
+  "nativeCapturedAt": 1797362507119,
+  "reportedNativeEndAt": 1797362497617,
+  "millisecondsAfterReportedNativeEnd": 9502,
+  "clocks": "3D publisher encodes native capture UTC directly; do not infer this from DEV wall time",
+  "nativeResultValidationSeparate": true,
+  "officialWinnerValidated": false,
+  "approvalGranted": false,
+  "newMediaGrants": 0,
+  "gameMutations": 0,
+  "replayEvents": 0,
+  "networkRequests": 0,
+  "physicalOBS": false
+}
