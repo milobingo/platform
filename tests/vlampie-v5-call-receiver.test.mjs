@@ -7,6 +7,7 @@ test('receiver limits process and credentials to the exact private staging show 
  assert.equal(privateCallReceiverConfig(fixture(),{now}).viewerExpiresAt,now+120000);
  for(const patch of [{origin:'https://milo.dgwebservices.nl'},{gameId:'a85974aa-534f-4598-9509-1de85e7e272f'},{ready:false},{realParticipants:1},{generation:0},{expiresAt:now+110001},{metricsFile:'/tmp/other.json'},{storageStateFile:'/tmp/login.json'}])assert.throws(()=>privateCallReceiverConfig({...fixture(),...patch},{now}));
  assert.throws(()=>privateCallReceiverConfig(fixture({exp:now/1000+600}),{now}));assert.throws(()=>privateCallReceiverConfig(fixture({exp:now/1000+100}),{now}));assert.throws(()=>privateCallReceiverConfig(fixture({metadata:'private context'}),{now}));
+ assert.equal(privateCallReceiverConfig({...fixture(),purpose:'result-race'},{now}).purpose,'result-race');for(const purpose of ['../production','winner-chosen','result-other'])assert.throws(()=>privateCallReceiverConfig({...fixture(),purpose},{now}));
 });
 test('a publisher, data sender, other room, or unapproved track cannot be used as a receiver credential',()=>{
  const base=fixture(),claims=JSON.parse(Buffer.from(base.viewer.token.split('.')[1],'base64url'));
