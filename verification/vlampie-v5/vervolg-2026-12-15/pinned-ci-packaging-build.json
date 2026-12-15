@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "executedAt": "2026-12-15T20:15:44.528480+00:00",
+  "sourceCommit": "e18d31a111e7a2c996ab1920c2a3cbcf35226c99",
+  "node": "24.18.0",
+  "command": "CI=true NEXT_TELEMETRY_DISABLED=1 PATH=<pinned Node24.18.0>:$PATH pnpm build",
+  "exitCode": 0,
+  "webpackCacheExistsAfter": false,
+  "remainingSourceCacheEntries": [
+    ".rscinfo",
+    ".tsbuildinfo",
+    ".previewinfo",
+    "swc"
+  ],
+  "standaloneServerPresent": true,
+  "runtimeAuditPresent": true,
+  "pgWsDependencyChecksPassed": true,
+  "packageScriptSha256": "73155b500d92e85a080816909cf27d58d2f45f1d119c5ee24bebb139f951a896",
+  "hostOrDatabaseWrites": 0,
+  "productionChanged": false
+}

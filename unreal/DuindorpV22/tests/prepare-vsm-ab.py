@@ -14,6 +14,7 @@ BUNDLE = '/tmp/vlampie-v5-vervolg-20261215/project'
 LOADER = '/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu'
 TOOLS = '/tmp/vlampie-v5-vsm-ab-tools-20261215'
 CVAR = '-ini:Engine:[SystemSettings]:r.Shadow.Virtual.NonNanite.IncludeInCoarsePages=0'
+QUERY = 'r.Shadow.Virtual.NonNanite.IncludeInCoarsePages'
 
 
 def make_launchers(source, fixture_bytes):
@@ -34,6 +35,9 @@ def make_launchers(source, fixture_bytes):
         content = content.replace('v5_extra=()\n', 'python3 "$(dirname -- "$0")/seed-vsm-cache.py" "$v5_runtime" "$(dirname -- "$0")/ddc-seed"\nv5_extra=()\n', 1)
         if candidate:
             content = content.replace(marker, " '" + CVAR + "' \\\n" + marker, 1)
+        # A bare console-variable name reads its actual resolved value. The
+        # identical diagnostic query does not add another A/B setting.
+        content = content.replace("'-ExecCmds=t.MaxFPS 30'", "'-ExecCmds=t.MaxFPS 30," + QUERY + "'", 1)
         phases.append({'label': label, 'runtime': runtime, 'candidate': candidate, 'source': content})
     return phases
 
@@ -68,7 +72,7 @@ def main():
     target.write_bytes(pathlib.Path(args.fixture_index).read_bytes())
     target.chmod(0o600)
     files.append({'path': target.name, 'sha256': INDEX})
-    plan = {'version': 1, 'mode': 'offline-case-vsm-ab', 'gameId': FAKE_GAME, 'environment': 'staging', 'nativeBuildSha256': BUILD, 'originalLauncherSha256': LAUNCHER, 'fixtureIndexSha256': INDEX, 'geometrySeconds': 82, 'postEndWarningWindowMs': 10000, 'podToolsPath': TOOLS, 'phases': phases, 'files': files, 'sessionStarted': False, 'api': False, 'whip': False, 'localAudio': False, 'officialServerResult': False, 'programmeReceived': False, 'candidateVerified': False}
+    plan = {'version': 1, 'mode': 'offline-case-vsm-ab', 'gameId': FAKE_GAME, 'environment': 'staging', 'nativeBuildSha256': BUILD, 'originalLauncherSha256': LAUNCHER, 'fixtureIndexSha256': INDEX, 'geometrySeconds': 82, 'postEndWarningWindowMs': 10000, 'readOnlyConsoleQuery': QUERY, 'podToolsPath': TOOLS, 'phases': phases, 'files': files, 'sessionStarted': False, 'api': False, 'whip': False, 'localAudio': False, 'officialServerResult': False, 'programmeReceived': False, 'candidateVerified': False}
     target = output / 'plan.json'
     target.write_text(json.dumps(plan, indent=2) + '\n')
     target.chmod(0o600)

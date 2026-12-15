@@ -360,12 +360,17 @@ def execute(phase):
                 cache_proof.get('sourceAfterSha256') == seed_hash, 'Per-phase cache copy differs from the original seed')
         log_lines = (runtime / 'native-vulkan.log').read_text(errors='replace').splitlines()
         warnings = [line[:500] for line in log_lines if 'Non-Nanite Marking Job Queue overflow' in line]
+        query = re.compile(r'r\.Shadow\.Virtual\.NonNanite\.IncludeInCoarsePages\s*=\s*"?([01])"?')
+        query_events = [line[:500] for line in log_lines if query.search(line)]
+        expected_cvar = '0' if phase == 'no-coarse' else '1'
+        require(any(query.search(line).group(1) == expected_cvar for line in query_events), 'Actual process CVar value was not confirmed by the identical read-only query')
         proof = {'version': 1, 'mode': 'isolated-vsm-phase', 'phase': phase, 'nativeBuildSha256': BUILD,
                  'fixtureIndexSha256': INDEX, 'gameId': GAME, 'presentationId': PRESENTATION,
                  'geometrySha256': GEOMETRY, 'fullGeometrySeconds': 82, 'postEndWarningWindowMs': 10000,
                  'caseFirstObservedAt': first_case, 'caseFirstEndAt': first_end,
                  'cacheTreeSha256': seed_hash, 'cacheCopySha256': cache_proof['copySha256'],
                  'resourcePreflight': preflight,
+                 'actualProcessCvarQueryEvents': query_events, 'expectedProcessCvarValue': int(expected_cvar),
                  'capture': capture_summary(case_samples), 'allCapture': capture_summary(samples),
                  'resultTransitions': transitions, 'resources': resources, 'images': images,
                  'warningLog': 'native-vulkan.log', 'firstPerTypeWarningLogEvents': warnings,
