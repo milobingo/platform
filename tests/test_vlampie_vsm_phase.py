@@ -1,6 +1,7 @@
 """Synthetic pure vectors only: no editor, GPU, process, API or filesystem fixture."""
 import copy
 import importlib.util
+import json
 import pathlib
 import unittest
 
@@ -143,6 +144,69 @@ class OfflinePhasePureTests(unittest.TestCase):
                 with self.assertRaises(ValueError) as failure:
                     self.validate(self.frame(**patch))
                 self.assertNotIsInstance(failure.exception, MODULE.FrameNotReady)
+
+    def test_completed_image_snapshot_failure_is_released_once_and_does_not_mask_receipts(self):
+        for error in [FileNotFoundError('raw slot moved'), json.JSONDecodeError('metadata changed', '{', 1)]:
+            job, images, races, receipt_checks = {'future': None}, [], [], []
+
+            class FailedImage:
+                calls = 0
+
+                def done(self):
+                    return True
+
+                def result(self):
+                    self.calls += 1
+                    self_test.assertIsNone(job['future'])
+                    raise error
+
+            self_test = self
+            future = FailedImage()
+            job['future'] = future
+            # This is the actual collector used before the observer's receipt
+            # read. A failed completed image must not abort that read or be
+            # revisited on the next poll.
+            for _ in range(2):
+                MODULE.collect_image_future(job, images, races, self.NOW)
+                receipt_checks.append('native receipt/end window reached')
+            self.assertEqual(future.calls, 1)
+            self.assertEqual(len(receipt_checks), 2)
+            self.assertEqual(images, [])
+            self.assertEqual(races, [{'observedAt': self.NOW, 'kind': type(error).__name__,
+                                     'imageCounted': False, 'programmeReceived': False}])
+
+    def test_image_future_pending_success_and_changed_snapshot_are_distinct(self):
+        from concurrent.futures import Future
+        job, images, races = {'future': Future()}, [], []
+        future = job['future']
+        MODULE.collect_image_future(job, images, races, self.NOW)
+        self.assertIs(job['future'], future)
+        self.assertEqual((images, races), ([], []))
+        item = {'path': 'frame-1.jpg', 'sequence': 1}
+        future.set_result(item)
+        MODULE.collect_image_future(job, images, races, self.NOW)
+        self.assertIsNone(job['future'])
+        self.assertEqual(images, [item])
+        self.assertEqual(races, [])
+        changed = Future()
+        changed.set_result(None)
+        job['future'] = changed
+        MODULE.collect_image_future(job, images, races, self.NOW)
+        self.assertIsNone(job['future'])
+        self.assertEqual(images, [item])
+        self.assertEqual(races[0]['kind'], 'SnapshotChanged')
+
+    def test_unexpected_image_failures_remain_fatal_with_job_already_released(self):
+        from concurrent.futures import Future
+        for error in [PermissionError('not owned'), ValueError('raw size differs'),
+                      RuntimeError('image decode failed')]:
+            future = Future()
+            future.set_exception(error)
+            job, images, races = {'future': future}, [], []
+            with self.subTest(error=type(error).__name__), self.assertRaises(type(error)):
+                MODULE.collect_image_future(job, images, races, self.NOW)
+            self.assertIsNone(job['future'])
+            self.assertEqual((images, races), ([], []))
 
 
 if __name__ == '__main__':
