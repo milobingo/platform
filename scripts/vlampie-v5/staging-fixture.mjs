@@ -25,6 +25,22 @@ export function v5FixtureExportSeconds(manifest){
 export function assertV5FixtureControlAge(manifest,control,now=Date.now()){
  if(control?.gameId!==manifest.gameId||!Number.isSafeInteger(control.createdAt)||control.createdAt>now||now-control.createdAt>v5FixtureExportSeconds(manifest)*1000)fail();
 }
+/** Prepare only the two pre-existing synthetic family documents. The normal
+ * onboarding route dispatches welcome mail, so the no-mail rehearsal factory
+ * records this local fixture metadata without invoking that route. Consent,
+ * microphone readiness and every call action still require the real UI. */
+export async function prepareV5BroadcastFamilies(DB,manifest){
+ if(v5FixtureExportSeconds(manifest)!==7200||manifest.status!=='ready')fail();
+ const store=new BingoStore(DB),row=await store.game(manifest.gameId),game=row?.data;
+ if(!isVlampieV5Fixture(game)||game.ownerId!==manifest.accounts[0].id||game.technicalFixture?.marker!==manifest.marker||game.technicalFixture.broadcastTag!==VLAMPIE_V5_BROADCAST_FIXTURE_TAG||game.books?.length!==4||game.orders?.length||game.state.callId||game.state.drawHold)fail();
+ const entries=[];
+ for(const [index,account]of manifest.accounts.slice(1).entries()){
+  if(!game.rehearsalAccounts.includes(account.id))fail();const saved=await DB.prepare('SELECT document FROM bingo_families WHERE account_id = ?').bind(account.id).first();if(!saved)fail();const family=JSON.parse(saved.document),books=game.books.filter(book=>book.accountId===account.id),name='Proefkind '+(index?'B':'A'),ownerName='Technische proefouder '+(index?'B':'A');
+  const verify=value=>{const profile=value.profiles?.[0];if(value.email!==account.email||value.profiles?.length!==1||profile?.name!==name||books.length!==2||books.some(book=>book.profileId!==profile.id||book.name!==name)||Object.keys(value.welcomeMailEvents||{}).length||value.ownerName&&value.ownerName!==ownerName||value.onboardingComplete!==undefined&&value.onboardingComplete!==false&&value.onboardingComplete!==true)fail();};verify(family);entries.push({account,ownerName,verify,complete:family.onboardingComplete===true&&family.ownerName===ownerName});
+ }
+ let changed=0;for(const entry of entries){if(entry.complete)continue;await store.editFamily(entry.account.id,entry.account.email,family=>{entry.verify(family);family.onboardingComplete=true;family.ownerName=entry.ownerName;});changed++;}
+ return {prepared:2,changed,gameChanged:false,booksChanged:false,consentChanged:false,mailEventsCreated:0,externalRequests:0};
+}
 export function validateV5FixtureTarget(env){
  const project='lfsdgxcpdyghidzkzzvn';
  if(process.getuid?.()!==0||hostname()!=='dg-nxttrack-01'||!Object.values(networkInterfaces()).flat().some(x=>x?.address==='128.140.93.95')||env.NODE_ENV!=='production'||env.APP_URL!==origin||env.MAIL_ENVIRONMENT!=='staging'||env.MILO_LOCAL_AUTH!=='false'||env.SUPABASE_URL!==`https://${project}.supabase.co`||env.SUPABASE_STORAGE_BUCKET!=='milo-staging')fail();
@@ -332,7 +348,7 @@ export async function openV5BroadcastFixtureTools({withControl=true}={}){
 function privateToolName(name){if(!/^[a-z][a-z0-9-]{0,60}$/.test(name))fail();return name;}
 export async function main(argv=process.argv.slice(2),{privateBroadcast=false,provisionLockHeld=false}={}){
  if(privateBroadcast){root='/var/lib/milobingo-v5-private-broadcast';manifestPath=root+'/fixture.json';}
- if(argv.length!==1||!['prepare','create','inspect','session','session-maintain','close-session','rehearse','maintain','bind-legacy-auth',...(privateBroadcast?['seed-plingo','seed-next','session-broadcast','session-broadcast-maintain','close-broadcast','auth-browsers','adopt-broadcast']:[])].includes(argv[0]))fail();
+ if(argv.length!==1||!['prepare','create','inspect','session','session-maintain','close-session','rehearse','maintain','bind-legacy-auth',...(privateBroadcast?['seed-plingo','seed-next','session-broadcast','session-broadcast-maintain','close-broadcast','auth-browsers','adopt-broadcast','prepare-families']:[])].includes(argv[0]))fail();
  const env=await runtime();await mkdir(root,{mode:0o700,recursive:true});
  for(let at=root;;at=dirname(at)){const info=await lstat(at);if(!info.isDirectory()||info.uid!==0||(info.mode&0o022)||await realpath(at)!==at)fail();if(at==='/')break;}
  if((await lstat(root)).mode&0o077)fail();
@@ -356,6 +372,7 @@ export async function main(argv=process.argv.slice(2),{privateBroadcast=false,pr
   if(['prepare','create'].includes(argv[0])){manifest=await provisionV5Fixture(env,{DB,manifest,save:value=>privateWrite(manifestPath,value),createGame:argv[0]==='create'});await privateWrite(manifestPath,manifest);}
   if(manifest.status==='prepared'){console.log(JSON.stringify({version:1,status:'prepared',gameId:manifest.gameId,ownerId:manifest.accounts[0].id,fictitiousAccounts:manifest.accounts.length,privateManifest:manifestPath,databaseShowsCreated:0,credentialsPrinted:false}));return;}
   const row=await new BingoStore(DB).game(manifest.gameId);if(!isVlampieV5Fixture(row?.data)||row.data.technicalFixture.marker!==manifest.marker)fail();
+  if(argv[0]==='prepare-families'){const result=await prepareV5BroadcastFamilies(DB,manifest);console.log(JSON.stringify({version:1,action:'prepare-families',gameId:manifest.gameId,...result,credentialsPrinted:false}));return;}
   if(argv[0]==='auth-browsers'||argv[0]==='adopt-broadcast'){
    const probes=[];for(let accountIndex=0;accountIndex<3;accountIndex++)probes.push(await authenticatedProbe(env,manifest,{}, {accountIndex}));
    if(argv[0]==='auth-browsers'){console.log(JSON.stringify({version:1,action:'auth-browsers',gameId:manifest.gameId,fictitiousAccounts:3,privateRoot:root,leasesChanged:false,credentialsPrinted:false}));return;}
