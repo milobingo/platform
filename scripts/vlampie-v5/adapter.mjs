@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 /** Duindorp V22 is a read-only renderer. Never call Studio22.prepare(ball) here. */
-import {randomUUID} from 'node:crypto';
+import {randomUUID,createHash} from 'node:crypto';
 import {readFile,mkdir,open,rename,lstat,realpath} from 'node:fs/promises';
 import {resolve,dirname} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {readPrivateFile} from '../studio-3d/sidecar.mjs';
 import {NATIVE_CAMERAS,NATIVE_EXPRESSIONS,NATIVE_ACTIONS,NATIVE_LIGHTS,NATIVE_SCENES,NATIVE_EFFECTS,NATIVE_DECOR,NATIVE_MOVES,NATIVE_TYPES,validateNativeControl,validateNativeFraming,validateNativeMove,nativeRigSnapshot} from './native-controls.mjs';
-import {canonicalPrivateResult,resultFingerprint,verifiedResultSource,resultSourceCapabilities,loadResultArtifact,validateResultReceipt} from './result-artifacts.mjs';
+import {canonicalPrivateResult,resultFingerprint,verifiedResultSource,resultSourceCapabilities,loadResultArtifact,validateResultReceipt,privateResultPath} from './result-artifacts.mjs';
 import {verifyGeometrySource} from './geometry-worker.mjs';
+import {duplicateProbeEnabled,duplicateDigest,validateDuplicateResultRequest,duplicateResultReceiptUnchanged} from './duplicate-result-probe.mjs';
 
 export const PROFILE='duindorp-v22';
 const UUID=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
@@ -34,7 +35,8 @@ export function validateAdapterConfig(raw){
  if(sidecar.protocol!=='http:'||sidecar.hostname!=='127.0.0.1'||sidecar.pathname!=='/bridge'||sidecar.search||sidecar.hash||sidecar.username||sidecar.password)fail('Use the existing authenticated sidecar on 127.0.0.1/bridge.');
  if(!raw.localTokenFile||!raw.journalFile||!raw.nativeDirectory)fail('Private token, journal and native directory paths are required.');
  if(raw.resultArtifactDirectory&&resolve(raw.resultArtifactDirectory)!==resolve(raw.nativeDirectory,'results'))fail('Keep native result artifacts in the private IPC results directory.');
- return {...bound,allowPrivatePreparation:raw.allowPrivatePreparation===true,allowPrivateBroadcast:raw.allowPrivateBroadcast===true,resultArtifactDirectory:raw.resultArtifactDirectory?resolve(raw.resultArtifactDirectory):null,resultSourceDirectory:raw.resultSourceDirectory?resolve(raw.resultSourceDirectory):null,sidecarUrl:sidecar.href,localTokenFile:resolve(raw.localTokenFile),journalFile:resolve(raw.journalFile),nativeDirectory:resolve(raw.nativeDirectory),pollMs:Math.max(100,Math.min(1000,Number(raw.pollMs)||250)),nativeTimeoutMs:Math.max(500,Math.min(10000,Number(raw.nativeTimeoutMs)||8000))};
+ if(raw.allowDuplicateResultProbe!==undefined&&raw.allowDuplicateResultProbe!==false||raw.duplicateResultRequestFile!==undefined){if(!duplicateProbeEnabled({...raw,...bound})||raw.duplicateResultRequestFile!==resolve(raw.nativeDirectory,'duplicate-result-request-v5.json'))fail('Duplicate result probes require the explicit isolated private fixture and exact owned request path.');}
+ return {...bound,allowPrivatePreparation:raw.allowPrivatePreparation===true,allowPrivateBroadcast:raw.allowPrivateBroadcast===true,allowDuplicateResultProbe:raw.allowDuplicateResultProbe===true,duplicateResultRequestFile:raw.allowDuplicateResultProbe===true?raw.duplicateResultRequestFile:null,resultArtifactDirectory:raw.resultArtifactDirectory?resolve(raw.resultArtifactDirectory):null,resultSourceDirectory:raw.resultSourceDirectory?resolve(raw.resultSourceDirectory):null,sidecarUrl:sidecar.href,localTokenFile:resolve(raw.localTokenFile),journalFile:resolve(raw.journalFile),nativeDirectory:resolve(raw.nativeDirectory),pollMs:Math.max(100,Math.min(1000,Number(raw.pollMs)||250)),nativeTimeoutMs:Math.max(500,Math.min(10000,Number(raw.nativeTimeoutMs)||8000))};
 }
 async function atomicJson(path,value){
  await mkdir(dirname(path),{recursive:true,mode:0o700});
@@ -163,6 +165,33 @@ export async function createAdapter(raw,{fetchImpl=fetch,nativeApply,nativePrepa
   return atomicJson(config.journalFile,projection.journal);
  };
  const waitForNative=async error=>{waitingNative=true;nativeFailures++;nextNativeAttemptAt=now()+Math.min(4000,500*2**Math.min(3,nativeFailures-1));projection.lastAt=0;projection.journal.runtime={...(projection.journal.runtime||{}),waitingNative:true,recoveryRequired:true,nextAttemptAt:nextNativeAttemptAt};await persist();status={...status,applied:false,waitingNative:true,recoveryRequired:true,retryAfterMs:nextNativeAttemptAt-now(),error:error.message};return {presentation:null,receipt:null,status:{...status}};};
+ const duplicatePreparation=async(id,entry)=>{
+  const saved=JSON.parse(await readPrivateFile(resolve(config.nativeDirectory,'private-result-v5.json'))),privateResult=canonicalPrivateResult(saved.privateResult,config,projection.last),artifact=await loadResultArtifact(config.resultArtifactDirectory,privateResult);
+  if(privateResult.id!==id||resultFingerprint(privateResult)!==entry.fingerprint)fail('The duplicate probe preparation differs from the original canonical result.');
+  const manifest=await readFile(await privateResultPath(config.resultArtifactDirectory,id+'/manifest.json'));
+  return {privateResult,artifact,manifestSha256:createHash('sha256').update(manifest).digest('hex')};
+ };
+ let lastDuplicateRequestSha=null;
+ const applyDuplicateProbe=async(p,receipt)=>{
+  if(!duplicateProbeEnabled(config))return;
+  let request,entry,requestSha256,attempted=false;
+  try{
+   let raw;try{raw=await readPrivateFile(config.duplicateResultRequestFile);}catch(error){if(error.code==='ENOENT')return;throw error;}
+   requestSha256=createHash('sha256').update(raw).digest('hex');if(requestSha256===lastDuplicateRequestSha)return;lastDuplicateRequestSha=requestSha256;request=JSON.parse(raw);entry=projection.journal.results?.[request.presentationId];
+   if(!entry)throw Object.assign(Error('Missing preparation.'),{safeCode:'duplicate_original_play'});
+   // A previous durable intent is never retried, even when its native ACK was lost.
+   if(entry.duplicateProbeIntentId===request.id)return;
+   const prepared=await duplicatePreparation(request.presentationId,entry),original=validateDuplicateResultRequest(request,{config,presentation:p,entry,receipt,...prepared,now:now()});
+   const at=now(),duplicate={...p,sequence:++projection.sequence,issuedAt:at,expiresAt:Math.min(at+10000,lastGrantExpiresAt),resultPresentation:structuredClone(original.cue)};
+   entry.duplicateProbeIntentId=request.id;entry.duplicateProbe={id:request.id,status:'intent',at,requestSha256,sessionId:duplicate.sessionId,captureId:receipt.captureId,sequence:duplicate.sequence,originalCueSha256:original.cueSha256,preparedBodySha256:original.preparedBodySha256,before:structuredClone(receipt.resultState)};await persist();attempted=true;
+   const after=validateNativeReceipt(await apply(duplicate),duplicate);if(!duplicateResultReceiptUnchanged(receipt,after))throw Object.assign(Error('The native result changed during duplicate proof.'),{safeCode:'duplicate_end_frame_changed'});
+   entry.duplicateProbe={...entry.duplicateProbe,status:'applied',completedAt:now(),after:structuredClone(after.resultState),receiptSha256:duplicateDigest(after),sequence:after.sequence,mode:duplicate.resultPresentation.mode,originalCueReused:true,newCommandIds:0,replayAudio:false,programmeConfirmed:false};lastNativeReceipt=after;await persist();
+  }catch(error){
+   const code=/^duplicate_[a-z_]+$/.test(error.safeCode||'')?error.safeCode:'duplicate_probe_refused';
+   if(attempted){entry.duplicateProbe={...entry.duplicateProbe,status:error.retryableNative?'uncertain':'failed',completedAt:now(),code};await persist();}
+   status={...status,duplicateProbe:{id:UUID.test(request?.id||'')?request.id:null,status:attempted?entry.duplicateProbe.status:'refused',code,automaticRetry:false}};
+  }
+ };
  const prepareResult=async resultId=>{
   const packet=await upstream('presentation',{resultId}),raw=packet.privatePresentation;
   if(!raw||raw.mode!=='native')return {id:raw?.id||null,resultId,status:'fallback-2d',mode:'announcement',reason:raw?.fallbackReason||'native_game_unavailable'};
@@ -217,12 +246,13 @@ export async function createAdapter(raw,{fetchImpl=fetch,nativeApply,nativePrepa
    const p=projection.translate(packet);lastGrantExpiresAt=packet.grant.expiresAt;
    if(waitingNative){p.recovery=true;p.reveal=null;for(const c of p.commands)c.recovered=true;}
    const r=p.snapshot.result,prepared=r&&Object.entries(projection.journal.results||{}).find(([,x])=>x.resultId===r.id&&x.status==='loaded'&&x.epoch===p.snapshot.epoch);
-   if(prepared&&r.presenting){const [id,entry]=prepared;const winner=r.entrants.find(e=>e.name===r.winner.name&&e.ticket===r.winner.ticket);if(!winner)fail('The officially released winner is absent from the result.');p.resultPresentation={id,resultId:r.id,mode:p.recovery||entry.forceRestore||entry.runtimeSession!==projection.sessionId?'restore':entry.released?'continue':'start'};entry.released=true;}
+   if(prepared&&r.presenting){const [id,entry]=prepared;const winner=r.entrants.find(e=>e.name===r.winner.name&&e.ticket===r.winner.ticket);if(!winner)fail('The officially released winner is absent from the result.');p.resultPresentation={id,resultId:r.id,mode:p.recovery||entry.forceRestore||entry.runtimeSession!==projection.sessionId?'restore':entry.released?'continue':'start'};if(duplicateProbeEnabled(config)&&p.resultPresentation.mode==='start'&&!entry.originalPlay){const prepared=await duplicatePreparation(id,entry);entry.originalPlay={cue:structuredClone(p.resultPresentation),cueSha256:duplicateDigest(p.resultPresentation),preparedBodySha256:duplicateDigest({privateResult:prepared.privateResult,artifact:prepared.artifact}),manifestSha256:prepared.manifestSha256,artifactSha256:prepared.artifact.sha256,frameCount:prepared.artifact.frameCount,sessionId:p.sessionId,captureId:lastNativeReceipt?.captureId||null,createdAt:now(),acceptedAt:null};}entry.released=true;}
    status={received:true,applied:false,programme:'2d-not-verified',lastNumber:p.snapshot.lastNumber,error:null};
    // Journal before native delivery. A restart restores state; it never replays uncertain effects.
    for(const c of p.commands){const old=projection.journal.commands[c.id];if(old?.status==='applied')continue;projection.journal.commands[c.id]={content:JSON.stringify(selected((packet.commands||[]).find(x=>x.id===c.id),['type','payload','gameId','generation','version','sequence'])),status:'pending'};await upstream('ack',{commandId:c.id,status:'accepted'});}
    await persist();
    const receipt=validateNativeReceipt(await apply(p),p),captureChanged=UUID.test(receipt.captureId||'')&&lastNativeReceipt?.captureId!==receipt.captureId;lastNativeReceipt=receipt;
+   if(prepared&&p.resultPresentation?.mode==='start'&&prepared[1].originalPlay&&!prepared[1].originalPlay.acceptedAt){const original=prepared[1].originalPlay;if(original.sessionId===p.sessionId&&original.captureId===receipt.captureId){original.acceptedAt=now();original.receiptSha256=duplicateDigest(receipt);await persist();}}
    const loaded=Object.entries(projection.journal.results||{}).filter(([,entry])=>entry.status==='loaded'&&entry.epoch===p.snapshot.epoch),candidate=prepared&&r.presenting?prepared:loaded.length===1?loaded[0]:null;
    if(!candidate&&loaded.length>1&&(captureChanged||receipt.resultState?.loaded===false))fail('Multiple preparations require an explicit operator recovery; no result was selected automatically.');
    if(candidate){
@@ -244,6 +274,7 @@ export async function createAdapter(raw,{fetchImpl=fetch,nativeApply,nativePrepa
     if(pending){const request=JSON.parse(await readPrivateFile(resolve(config.nativeDirectory,'artifact-preparation-request.json'))),privateResult=canonicalPrivateResult(request.canonical,config,projection.last);if(privateResult.id!==pending[0]||resultFingerprint(privateResult)!==pending[1].fingerprint)fail('The queued V22 geometry request changed content.');await applyPreparedResult(privateResult,pending[1]);}
     else if(packet.presentationRequest&&!projection.journal.results?.[packet.presentationRequest.id])await prepareResult(packet.presentationRequest.resultId);
    }
+   await applyDuplicateProbe(p,receipt);
    return {presentation:p,receipt,status:{...status}};
   }catch(error){
    if(error.retryableNative&&lastGrantExpiresAt>now())return await waitForNative(error);

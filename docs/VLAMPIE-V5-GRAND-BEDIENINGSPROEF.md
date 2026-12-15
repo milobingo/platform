@@ -107,6 +107,29 @@ Herstellen vereist eerst afzonderlijke review van journal en serverstand.
 Een tweede gelijktijdige CLI blokkeert op een eigen lock. Het loskoppelen van
 de CDP-observer sluit de bestaande eigenaarspagina niet.
 
+De eerste native command-ACK kan de servermetadata `nativeCamera:null` invullen
+met de reeds toegepaste `wide`-camera. Dat geldt alleen als ongewijzigd wanneer
+twee directe receipts dezelfde engine/module, cameranaam, fov en x/z bevestigen,
+met uitsluitend de bestaande wide-idledrift van y binnen −38 tot +38. Het is
+geen algemene toestemming voor onbekende camera's of gewijzigde poses. De
+gewone programme-, bord- en bewegingsklokcontroles blijven vereist. Er wordt
+geen identieke fysieke transform geclaimd: die bestaande idlebeweging loopt door.
+
+Een reeds toegepaste voorbereiding met onzekere lokale afronding kan na
+afzonderlijke beoordeling uitsluitend worden gereconcilieerd met de originele
+intentie-ID:
+
+```sh
+node scripts/vlampie-v5/private-grand-probe.mjs /private/grand.json review-prepare ORIGINAL_INTENT_UUID
+```
+
+Deze actie leest opnieuw de werkelijke serverstand en een verse native receipt.
+Zij vereist exact één nieuwe toegepaste prepare-opdracht en het behouden
+voorafgaande bewijs; andere camera-/bronopdrachten blokkeren review. Zij bewaart
+de originele intentie in het audit-event en werkt alleen het private journal
+bij. Er volgt geen UI-klik of herhaalde opdracht. Ontbrekende of verlopen native
+ontvangst blijft geblokkeerd, ook wanneer de eerdere serveropdracht `applied` is.
+
 Combineer dit bewijs later met de bestaande echte GPU-capture, onafhankelijke
 WebRTC/HLS-decodering en bewuste 2D–3D–2D-bronwissel. Er is geen fysieke OBS-,
 Chromecast- of AirPlayclaim. De externe decoderproef krijgt voorrang zodra haar
