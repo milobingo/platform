@@ -254,6 +254,17 @@ herstel. Een gemiste proef wordt als mislukt vastgelegd, zonder winst,
 showstatus of autorisatie aan te passen. De bijbehorende gerichte guards zijn
 te controleren met `python3 -B -m unittest discover -s unreal/DuindorpV22/tests -p test_restart_private_native.py`.
 
+De eerste echte UE-only herstart is
+[uitgevoerd op het officiële Plingo-eindresultaat](../../verification/vlampie-v5-vervolg/2026-12-15/native/plingo-actual-native-restart.json).
+Na 394,956 seconden verscheen dezelfde eindstill op frame 2459 van 2460,
+met een nieuwe native capture-ID en dezelfde adapter-sessie, resultaat- en
+geometriehash, ronde, 24 nummers en laatste nummer 66. Native audio bleef uit;
+de herstelde cue was `restore`, zonder nieuwe trekking of startanimatie.
+De oude rawslots zijn privé bewaard. Het proces gebruikte aantoonbaar de
+beschrijfbare private cache (op dat moment 1.848 bestanden, circa 214 MiB).
+Deze eerste start vulde de cache en toont nog geen gemeten versnelling door
+cachehits bij een volgende start. Programmaontvangst blijft afzonderlijk.
+
 Een tweede read-only meting wacht op uitsluitend deze echte stagingbinding,
 laat 30 seconden opwarmen en meet vervolgens 120 seconden capturemetadata. Zij
 schrijft `capture-actual-qualification.json`; voor die meting wordt geen

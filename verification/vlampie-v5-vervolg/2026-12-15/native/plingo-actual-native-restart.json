@@ -1,0 +1,478 @@
+{
+  "version": 1,
+  "status": "passed",
+  "startedAt": 1797354472772,
+  "launchedAt": 1797354475489,
+  "readyAt": 1797354870445,
+  "oldPid": 125818,
+  "newPid": 130938,
+  "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+  "adapterRestarted": false,
+  "oldCapturePreserved": true,
+  "localAudio": false,
+  "gameStateWritten": false,
+  "programmeReceived": false,
+  "coldStartupMs": 394956,
+  "before": {
+    "receipt": {
+      "version": 1,
+      "profile": "duindorp-v22",
+      "gameId": "e3a59cb6-f6f5-4a92-aad8-24561316915c",
+      "environment": "https://milo-staging.dgwebservices.nl",
+      "engineId": "d07c08f7-d037-4308-83ca-f0c984cfface",
+      "sessionId": "98e55608-0534-44aa-b63f-f5f5fd6dbf1a",
+      "generation": 1,
+      "sequence": 528,
+      "status": "applied",
+      "appliedVersion": {
+        "game": 1919,
+        "studio": 17
+      },
+      "drawn": [
+        15,
+        21,
+        42,
+        58,
+        67,
+        13,
+        19,
+        33,
+        48,
+        65,
+        9,
+        25,
+        50,
+        70,
+        3,
+        22,
+        43,
+        54,
+        61,
+        4,
+        20,
+        36,
+        56,
+        66
+      ],
+      "lastNumber": 66,
+      "audioOwner": "existing-output",
+      "captureId": "01a27a57-ffa3-76f3-a142-950696a35fe7",
+      "programmeSource": "2d",
+      "localAudio": false,
+      "programmeConfirmed": false,
+      "commands": [],
+      "controlProtocolVersion": 3,
+      "resultProtocolVersion": 1,
+      "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+      "supportedMoves": [
+        {
+          "id": "grand-opening",
+          "durationMs": 30000
+        },
+        {
+          "id": "grand-intro",
+          "durationMs": 45000
+        },
+        {
+          "id": "grand-finale",
+          "durationMs": 20000
+        }
+      ],
+      "supportedResultGames": [
+        "plingo",
+        "race",
+        "stack",
+        "wheel",
+        "case",
+        "pusher",
+        "midnight"
+      ],
+      "cameraMove": {
+        "id": "b86f2fda-9900-495f-8130-ecf5845cd006",
+        "move": "grand-finale",
+        "status": "cancelled",
+        "positionMs": 3466,
+        "durationMs": 20000,
+        "previewMove": "",
+        "previewMoveId": ""
+      },
+      "resultState": {
+        "loaded": true,
+        "visible": true,
+        "released": true,
+        "frame": 2459,
+        "frameCount": 2460,
+        "gameCode": "plingo",
+        "presentationId": "8ae66b39-f544-412f-9e3c-dc18f87e928e",
+        "resultId": "c55d9038-a09e-4eba-9701-2be6ec9af065",
+        "geometrySha256": "36c5aadae42642bae1c8809b23487b98d0995325a31a2a2e2d2ad9045da422a8",
+        "preparationHash": "de119e01b02219dd2e2b1a740e05a2b4336d0c5583e3ad5bbbf15e99b501d8e0",
+        "localAudio": false,
+        "visibleMeshes": 0,
+        "objectCount": 343
+      },
+      "supportedFunctions": [
+        "camera.prepare",
+        "camera.framing",
+        "camera.take",
+        "camera.reset",
+        "camera.move.prepare",
+        "camera.move.take",
+        "camera.move.pause",
+        "camera.move.resume",
+        "camera.move.cancel",
+        "light.preset",
+        "light.intensity",
+        "light.pulse",
+        "light.mode",
+        "actor.action",
+        "actor.expression",
+        "actor.look",
+        "actor.caption",
+        "actor.stop",
+        "decor.visibility",
+        "effect.play",
+        "scene.cue"
+      ],
+      "cameraState": {
+        "camera": "game",
+        "fov": 57,
+        "position": {
+          "x": -1210,
+          "y": 0,
+          "z": 350
+        }
+      }
+    },
+    "projection": {
+      "gameId": "e3a59cb6-f6f5-4a92-aad8-24561316915c",
+      "environment": "https://milo-staging.dgwebservices.nl",
+      "engineId": "d07c08f7-d037-4308-83ca-f0c984cfface",
+      "generation": 1,
+      "sessionId": "98e55608-0534-44aa-b63f-f5f5fd6dbf1a",
+      "sequence": 528,
+      "issuedAt": 1797354471583,
+      "expiresAt": 1797354481583,
+      "programmeSource": "2d",
+      "recovery": false,
+      "replayAudio": false,
+      "resultPresentation": {
+        "id": "8ae66b39-f544-412f-9e3c-dc18f87e928e",
+        "resultId": "c55d9038-a09e-4eba-9701-2be6ec9af065",
+        "mode": "continue"
+      },
+      "reveal": null,
+      "commands": []
+    },
+    "snapshot": {
+      "epoch": "47a79ad2-ea19-4b13-9a26-8477ebaba376",
+      "roundIndex": 0,
+      "goalIndex": 0,
+      "version": {
+        "game": 1919,
+        "studio": 17
+      },
+      "phase": "running",
+      "hold": "pause",
+      "drawn": [
+        15,
+        21,
+        42,
+        58,
+        67,
+        13,
+        19,
+        33,
+        48,
+        65,
+        9,
+        25,
+        50,
+        70,
+        3,
+        22,
+        43,
+        54,
+        61,
+        4,
+        20,
+        36,
+        56,
+        66
+      ],
+      "lastNumber": 66,
+      "audio": {
+        "owner": "existing-output",
+        "speaking": false,
+        "mouth": 0
+      }
+    },
+    "nativeCapture": {
+      "version": 1,
+      "captureId": "01a27a57-ffa3-76f3-a142-950696a35fe7",
+      "sequence": 79543,
+      "slot": 1,
+      "file": "frame-1.bgra",
+      "width": 1280,
+      "height": 720,
+      "fps": 30,
+      "capturedAt": 1797354472715,
+      "writtenAt": 1797354472751,
+      "monotonicSeconds": 2467575.54277888,
+      "droppedFrames": 45,
+      "pixelFormat": "BGRA8",
+      "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+      "audio": false,
+      "gameId": "e3a59cb6-f6f5-4a92-aad8-24561316915c",
+      "engineId": "d07c08f7-d037-4308-83ca-f0c984cfface",
+      "environment": "https://milo-staging.dgwebservices.nl",
+      "generation": 1,
+      "epoch": "47a79ad2-ea19-4b13-9a26-8477ebaba376",
+      "expiresAt": 1797354481583,
+      "appliedVersion": {
+        "game": 1919,
+        "studio": 17
+      }
+    }
+  },
+  "after": {
+    "receipt": {
+      "version": 1,
+      "profile": "duindorp-v22",
+      "gameId": "e3a59cb6-f6f5-4a92-aad8-24561316915c",
+      "environment": "https://milo-staging.dgwebservices.nl",
+      "engineId": "d07c08f7-d037-4308-83ca-f0c984cfface",
+      "sessionId": "98e55608-0534-44aa-b63f-f5f5fd6dbf1a",
+      "generation": 1,
+      "sequence": 563,
+      "status": "applied",
+      "appliedVersion": {
+        "game": 2351,
+        "studio": 17
+      },
+      "drawn": [
+        15,
+        21,
+        42,
+        58,
+        67,
+        13,
+        19,
+        33,
+        48,
+        65,
+        9,
+        25,
+        50,
+        70,
+        3,
+        22,
+        43,
+        54,
+        61,
+        4,
+        20,
+        36,
+        56,
+        66
+      ],
+      "lastNumber": 66,
+      "audioOwner": "existing-output",
+      "captureId": "01a27ab2-ca51-7cb6-864e-c7182e5a2109",
+      "programmeSource": "2d",
+      "localAudio": false,
+      "programmeConfirmed": false,
+      "commands": [],
+      "controlProtocolVersion": 3,
+      "resultProtocolVersion": 1,
+      "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+      "supportedMoves": [
+        {
+          "id": "grand-opening",
+          "durationMs": 30000
+        },
+        {
+          "id": "grand-intro",
+          "durationMs": 45000
+        },
+        {
+          "id": "grand-finale",
+          "durationMs": 20000
+        }
+      ],
+      "supportedResultGames": [
+        "plingo",
+        "race",
+        "stack",
+        "wheel",
+        "case",
+        "pusher",
+        "midnight"
+      ],
+      "cameraMove": {
+        "id": "b86f2fda-9900-495f-8130-ecf5845cd006",
+        "move": "grand-finale",
+        "status": "cancelled",
+        "positionMs": 3466,
+        "durationMs": 20000,
+        "previewMove": "",
+        "previewMoveId": ""
+      },
+      "resultState": {
+        "loaded": true,
+        "visible": true,
+        "released": true,
+        "frame": 2459,
+        "frameCount": 2460,
+        "gameCode": "plingo",
+        "presentationId": "8ae66b39-f544-412f-9e3c-dc18f87e928e",
+        "resultId": "c55d9038-a09e-4eba-9701-2be6ec9af065",
+        "geometrySha256": "36c5aadae42642bae1c8809b23487b98d0995325a31a2a2e2d2ad9045da422a8",
+        "preparationHash": "de119e01b02219dd2e2b1a740e05a2b4336d0c5583e3ad5bbbf15e99b501d8e0",
+        "localAudio": false,
+        "visibleMeshes": 0,
+        "objectCount": 343
+      },
+      "supportedFunctions": [
+        "camera.prepare",
+        "camera.framing",
+        "camera.take",
+        "camera.reset",
+        "camera.move.prepare",
+        "camera.move.take",
+        "camera.move.pause",
+        "camera.move.resume",
+        "camera.move.cancel",
+        "light.preset",
+        "light.intensity",
+        "light.pulse",
+        "light.mode",
+        "actor.action",
+        "actor.expression",
+        "actor.look",
+        "actor.caption",
+        "actor.stop",
+        "decor.visibility",
+        "effect.play",
+        "scene.cue"
+      ],
+      "cameraState": {
+        "camera": "game",
+        "fov": 57,
+        "position": {
+          "x": -1210,
+          "y": 0,
+          "z": 350
+        }
+      }
+    },
+    "projection": {
+      "gameId": "e3a59cb6-f6f5-4a92-aad8-24561316915c",
+      "environment": "https://milo-staging.dgwebservices.nl",
+      "engineId": "d07c08f7-d037-4308-83ca-f0c984cfface",
+      "generation": 1,
+      "sessionId": "98e55608-0534-44aa-b63f-f5f5fd6dbf1a",
+      "sequence": 563,
+      "issuedAt": 1797354870196,
+      "expiresAt": 1797354880196,
+      "programmeSource": "2d",
+      "recovery": true,
+      "replayAudio": false,
+      "resultPresentation": {
+        "id": "8ae66b39-f544-412f-9e3c-dc18f87e928e",
+        "resultId": "c55d9038-a09e-4eba-9701-2be6ec9af065",
+        "mode": "restore"
+      },
+      "reveal": null,
+      "commands": []
+    },
+    "snapshot": {
+      "epoch": "47a79ad2-ea19-4b13-9a26-8477ebaba376",
+      "roundIndex": 0,
+      "goalIndex": 0,
+      "version": {
+        "game": 2351,
+        "studio": 17
+      },
+      "phase": "running",
+      "hold": "pause",
+      "drawn": [
+        15,
+        21,
+        42,
+        58,
+        67,
+        13,
+        19,
+        33,
+        48,
+        65,
+        9,
+        25,
+        50,
+        70,
+        3,
+        22,
+        43,
+        54,
+        61,
+        4,
+        20,
+        36,
+        56,
+        66
+      ],
+      "lastNumber": 66,
+      "audio": {
+        "owner": "existing-output",
+        "speaking": false,
+        "mouth": 0
+      }
+    },
+    "nativeCapture": {
+      "version": 1,
+      "captureId": "01a27ab2-ca51-7cb6-864e-c7182e5a2109",
+      "sequence": 11,
+      "slot": 2,
+      "file": "frame-2.bgra",
+      "width": 1280,
+      "height": 720,
+      "fps": 30,
+      "capturedAt": 1797354870388,
+      "writtenAt": 1797354870432,
+      "monotonicSeconds": 2467973.215757098,
+      "droppedFrames": 1,
+      "pixelFormat": "BGRA8",
+      "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+      "audio": false,
+      "gameId": "e3a59cb6-f6f5-4a92-aad8-24561316915c",
+      "engineId": "d07c08f7-d037-4308-83ca-f0c984cfface",
+      "environment": "https://milo-staging.dgwebservices.nl",
+      "generation": 1,
+      "epoch": "47a79ad2-ea19-4b13-9a26-8477ebaba376",
+      "expiresAt": 1797354880196,
+      "appliedVersion": {
+        "game": 2351,
+        "studio": 17
+      }
+    }
+  },
+  "cacheLines": [
+    "[2026.12.15-17.09.07:188][  0]LogDerivedDataCache: Display: ../../../Engine/DerivedDataCache/Compressed.ddp: Opened pak cache for reading. (1653 MiB)",
+    "[2026.12.15-17.09.07:201][  0]LogDerivedDataCache: /tmp/vlampie-v5-staging-broadcast-20261215/ddc: Speed tests took 0.01 seconds.",
+    "[2026.12.15-17.09.07:201][  0]LogDerivedDataCache: Display: /tmp/vlampie-v5-staging-broadcast-20261215/ddc: Performance: Latency=0.10ms. RandomReadSpeed=1254.70MBs, RandomWriteSpeed=295.60MBs. Assigned SpeedClass 'Local'",
+    "[2026.12.15-17.09.07:201][  0]LogDerivedDataCache: VlampieLocal: Using data cache path /tmp/vlampie-v5-staging-broadcast-20261215/ddc: Writable"
+  ],
+  "privateCacheFiles": 1848,
+  "privateCacheBytes": 224626162,
+  "checks": {
+    "sameAdapterProcess": true,
+    "sameAdapterSession": true,
+    "newNativeCaptureId": true,
+    "sameOfficialEndStill": true,
+    "sameDrawnNumbers": true,
+    "noLocalAudio": true,
+    "noStartCue": true
+  },
+  "measuredClock": "UTC epoch milliseconds"
+}
