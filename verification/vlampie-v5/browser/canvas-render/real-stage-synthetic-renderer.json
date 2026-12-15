@@ -1,0 +1,38 @@
+{
+  "scope": "local component regression; synthetic renderer, no Unreal or audio rehearsal",
+  "start": {
+    "syntheticRenderer": true,
+    "actualCanvas": true,
+    "actualUnreal": false,
+    "actualAudio": false,
+    "renders": 4,
+    "receipts": 4,
+    "mixes": 1
+  },
+  "background": {
+    "syntheticRenderer": true,
+    "actualCanvas": true,
+    "actualUnreal": false,
+    "actualAudio": false,
+    "renders": 5,
+    "receipts": 5,
+    "mixes": 1
+  },
+  "resumed": {
+    "before": 5,
+    "after": 6,
+    "receipts": 6
+  },
+  "end": {
+    "syntheticRenderer": true,
+    "actualCanvas": true,
+    "actualUnreal": false,
+    "actualAudio": false,
+    "renders": 37,
+    "receipts": 37,
+    "mixes": 1,
+    "trackEnded": true
+  },
+  "errors": [],
+  "external": []
+}

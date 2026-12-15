@@ -6,7 +6,7 @@ import {runNativeFramePrefetch} from './private-native-prefetch.mjs';
 // The native frame endpoint is fulfilled by the local private test runner.
 let capture,canvas,context,stream,pc,sessionUrl,timer,nativeAbort,stopped=true,source='2d',nativeFrame=null;
 const seenCaptures=new Set();let captureId=null;
-const runs=privatePublisherRun();let starting=false;
+const runs=privatePublisherRun();let starting=false,sourceIntent;
 let currentEpoch=null,nativeMetadata=null,sourceRequirement=null;
 const state={frames:0,nativeFrames:0,nativeFetches:0,nativeEmpty:0,nativeFetchMs:0,nativeDecodeMs:0,lastNativeSequence:0,lastNativeAt:0,lastDrawAt:0,source:'2d',error:null};
 const wait=async(test,ms=12000)=>{const end=Date.now()+ms;while(Date.now()<end){if(test())return;await new Promise(r=>setTimeout(r,50));}throw Error('De begrensde uitzendcontrole is niet bevestigd.');};
@@ -76,6 +76,7 @@ export async function start({whipUrl,bearerToken,expectedGameId,expectedGenerati
  if(!runs.current(run)){for(const track of capture?.stream?.getTracks?.()||[])track.stop();capture=null;throw Error('De publisherstart is geannuleerd.');}
  if(capture?.gameId!==expectedGameId||capture?.generation!==expectedGeneration){for(const track of capture?.stream?.getTracks?.()||[])track.stop();throw Error('De opnameverbinding hoort bij een andere show of regiegeneratie.');}
  if(!capture?.stream?.getAudioTracks().length)throw Error('De bestaande programmamix ontbreekt.');
+ if(!['backgroundVideo','foregroundVideo','release'].every(key=>typeof capture[key]==='function'))throw Error('Deze uitzendversie ondersteunt de gecontroleerde 2D–3D-renderwissel nog niet.');
  canvas=document.createElement('canvas');canvas.width=1280;canvas.height=720;canvas.dataset.vlampiePrivateProgramme='true';canvas.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;z-index:1000';document.body.append(canvas);context=canvas.getContext('2d');
  stream=new MediaStream([...canvas.captureStream(0).getVideoTracks(),...capture.stream.getAudioTracks()]);
  pc=new RTCPeerConnection({bundlePolicy:'max-bundle'});
@@ -96,21 +97,26 @@ export async function start({whipUrl,bearerToken,expectedGameId,expectedGenerati
 export function updateEpoch(epoch){if(!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(epoch||''))throw Error('De actuele spelperiode ontbreekt.');currentEpoch=epoch;}
 export async function setSource(next,requirement){
  if(!['2d','3d'].includes(next)||stopped)throw Error('Onbekende of gestopte bron.');
+ const intent=sourceIntent=Symbol(),activeCapture=capture;
  if(next==='3d'){
   const expected=requirement||{epoch:currentEpoch,version:nativeMetadata?.appliedVersion,notBefore:Date.now()-1000};
   if(expected.epoch!==currentEpoch)throw Error('Het studioshot hoort bij een andere spelperiode.');
   await wait(()=>!stopped&&!!nativeFrame&&nativeFrameMeetsRequirement(nativeMetadata,expected),Math.max(1,Math.min(5000,(expected.expiresAt||Date.now()+5000)-Date.now())));
   sourceRequirement=expected;
  }
- source=next;render();return {source,at:state.lastDrawAt};
+ if(next==='2d'){
+  try{await activeCapture.foregroundVideo?.();}catch(error){if(!stopped&&capture===activeCapture&&source==='3d')activeCapture.backgroundVideo?.();throw error;}
+ }
+ if(stopped||sourceIntent!==intent||capture!==activeCapture)throw Error('De bronkeuze is intussen gewijzigd.');
+ source=next;render();if(next==='3d')activeCapture.backgroundVideo?.();return {source,at:state.lastDrawAt};
 }
 export async function sample(){const tracks=[];for(const row of (await pc?.getStats())?.values()||[])if(row.type==='outbound-rtp')tracks.push({kind:row.kind,bytesSent:row.bytesSent,framesEncoded:row.framesEncoded,framesPerSecond:row.framesPerSecond,frameWidth:row.frameWidth,frameHeight:row.frameHeight});return {...state,connectionState:pc?.connectionState,tracks};}
 export async function stop(){
- runs.invalidate();stopped=true;nativeAbort?.abort();nativeAbort=null;clearInterval(timer);
+ runs.invalidate();sourceIntent=Symbol();stopped=true;nativeAbort?.abort();nativeAbort=null;clearInterval(timer);
  // Capture resources before asynchronous DELETE: a new start must never be
  // closed by the previous stop's delayed network completion.
  const previous={pc,sessionUrl,stream,capture,canvas,nativeFrame};pc=null;sessionUrl=null;stream=null;capture=null;canvas=null;nativeFrame=null;context=null;
- previous.pc?.close();for(const track of previous.stream?.getTracks()||[])track.stop();for(const track of previous.capture?.stream?.getTracks()||[])track.stop();previous.canvas?.remove();previous.nativeFrame?.close?.();
+ previous.pc?.close();for(const track of previous.stream?.getTracks()||[])track.stop();if(previous.capture?.release)previous.capture.release();else for(const track of previous.capture?.stream?.getTracks()||[])track.stop();previous.canvas?.remove();previous.nativeFrame?.close?.();
  if(previous.sessionUrl)await fetch(previous.sessionUrl,{method:'DELETE',redirect:'error',signal:AbortSignal.timeout(5000)}).catch(()=>{});
 }
 window.vlampiePrivatePublisher={start,setSource,updateEpoch,sample,stop};

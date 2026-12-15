@@ -4,6 +4,7 @@ import {mkdtemp,writeFile,rm,symlink} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {privateProgrammeBinding,bindPrivateProgrammeCapture} from '../frontend/vlampie-v5-programme-capture.js';
+import {registerProgrammeCanvas,programmeCanvasMayRender,programmeCanvasRendered,programmeCanvasLease} from '../frontend/vlampie-v5-canvas-render.js';
 import {privateProgrammeConfig,readNativeFrame} from '../scripts/vlampie-v5/private-programme.mjs';
 import {nativeFrameMeetsRequirement,receivedProgrammeProof,privatePublisherRun} from '../scripts/vlampie-v5/private-programme-contract.mjs';
 const id='10000000-0000-4000-8000-000000000001',now=Date.now();
@@ -22,6 +23,28 @@ test('withdrawal or producer takeover stops only capture tracks, without constru
 test('a permission change during asynchronous audio preparation cannot leak a capture',async()=>{
  const e=engine(),target=new EventTarget();let stops=0;e.liveCalls={output:{ensureAudio:async()=>{e.bridge.latest.producer.generation++;},composeProgramStream:()=>({getTracks:()=>[{stop(){stops++;}}]})}};
  const cleanup=bindPrivateProgrammeCapture(e,{querySelector:()=>({})},{target,now:()=>now});try{await assert.rejects(new Promise((resolve,reject)=>target.dispatchEvent(new CustomEvent('milo-private-programme-capture',{detail:{resolve,reject}}))));assert.equal(stops,1);}finally{cleanup();}
+});
+test('only the captured canvas is throttled and a real fresh render is required before 2D fallback',async()=>{
+ const canvas={},another={},unregister=registerProgrammeCanvas(canvas),otherCleanup=registerProgrammeCanvas(another),lease=programmeCanvasLease(canvas);
+ try{
+  programmeCanvasRendered(canvas,100);lease.background();assert.equal(programmeCanvasMayRender(canvas,101),false);assert.equal(programmeCanvasMayRender(canvas,1099),false);assert.equal(programmeCanvasMayRender(canvas,1100),true);assert.equal(programmeCanvasMayRender(another,101),true);
+  programmeCanvasRendered(canvas,1100);assert.equal(programmeCanvasMayRender(canvas,1101),false);
+  let ready=false;const foreground=lease.foreground().then(()=>{ready=true;});assert.equal(programmeCanvasMayRender(canvas,1101),true);await Promise.resolve();assert.equal(ready,false,'the old canvas frame cannot confirm a new 2D take');programmeCanvasRendered(canvas,1102);await foreground;assert.equal(ready,true);
+  lease.background();lease.release();assert.equal(programmeCanvasMayRender(canvas,1103),true);assert.throws(()=>lease.background());
+ }finally{unregister();otherCleanup();}
+});
+test('another consumer cannot falsely confirm foreground and disposal rejects an unfinished frame wait',async()=>{
+ const canvas={},unregister=registerProgrammeCanvas(canvas),one=programmeCanvasLease(canvas),two=programmeCanvasLease(canvas);one.background();two.background();
+ const pending=one.foreground();programmeCanvasRendered(canvas,1000);await assert.rejects(pending,/intussen gewijzigd/);two.release();const closed=one.foreground();unregister();await assert.rejects(closed,/gesloten/);one.release();
+});
+test('capture permission withdrawal releases the render throttle without touching another canvas or creating audio',async()=>{
+ const e=engine(),target=new EventTarget(),canvas={},unregister=registerProgrammeCanvas(canvas);let tick,mixes=0,stops=0;
+ e.liveCalls={output:{ensureAudio:async()=>{},composeProgramStream:()=>{mixes++;return {getTracks:()=>[{stop(){stops++;}}]};}}};
+ const cleanup=bindPrivateProgrammeCapture(e,{querySelector:()=>canvas},{target,now:()=>now,setTimer:fn=>{tick=fn;return 1;},clearTimer:()=>{}});
+ try{
+  const capture=await new Promise((resolve,reject)=>target.dispatchEvent(new CustomEvent('milo-private-programme-capture',{detail:{resolve,reject}})));programmeCanvasRendered(canvas,100);capture.backgroundVideo();assert.equal(programmeCanvasMayRender(canvas,101),false);
+  e.bridge.latest.output.id='another-window';tick();assert.equal(programmeCanvasMayRender(canvas,101),true);assert.equal(stops,1);assert.equal(mixes,1);assert.throws(()=>capture.backgroundVideo(),/machtiging/);
+ }finally{cleanup();unregister();}
 });
 test('private publisher refuses production, other rooms, insecure media and expired permission',()=>{
  const input={version:1,origin:'https://milo-staging.dgwebservices.nl',gameId:id,engineId:'10000000-0000-4000-8000-000000000002',generation:2,nativeEngineId:'10000000-0000-4000-8000-000000000003',nativeBuildSha256:'a'.repeat(64),expiresAt:now+10000,outputUrl:'https://milo-staging.dgwebservices.nl/uitzending?show='+id+'#obs=limited-output-link',whip:{url:'https://milo-staging.dgwebservices.nl/whip/private-key',bearerToken:'test-only'},viewer:{url:'wss://milo-staging.dgwebservices.nl',token:'test-only',publisherIdentity:'programme-'+id},nativeDirectory:'/tmp/private/native',workDirectory:'/tmp/private/run',grantTokenFile:'/tmp/private/token',publisherBundleFile:'/tmp/private/publisher.js',receiverBundleFile:'/tmp/private/receiver.js'};

@@ -1,0 +1,10 @@
+import React from 'react';
+import {createRoot} from 'react-dom/client';
+import {Stage} from '../../../frontend/components.jsx';
+import {bindPrivateProgrammeCapture} from '../../../frontend/vlampie-v5-programme-capture.js';
+const show='10000000-0000-4000-8000-000000000001',expires=Date.now()+600000;
+window.__canvasProof={syntheticRenderer:true,actualCanvas:true,actualUnreal:false,actualAudio:false,renders:0,receipts:0,mixes:0};
+const engine={isOutput:true,bridge:{active:true,audioReady:true,context:{state:'running'},targetGameId:show,id:'test-output',latest:{producer:{gameId:show,generation:2,until:expires},output:{id:'test-output',generation:2,until:expires,seq:4},snapshot:{vlampieV5:{privateBroadcast:{version:1,gameId:show,expiresAt:expires}}},routing:true,publishedAt:Date.now()}},liveCalls:{output:{ensureAudio:async()=>{},composeProgramStream:canvas=>{window.__canvasProof.mixes++;return canvas.captureStream(0);}}}};
+createRoot(document.getElementById('root')).render(<Stage state={{production:'vlampie',paused:false,show:{}}} onReady={()=>{window.__cleanupCanvasCapture=bindPrivateProgrammeCapture(engine,document.getElementById('root'));window.__canvasReady=true;}} onFrameRendered={()=>{window.__canvasProof.receipts++;}}/>);
+window.__captureCanvas=async()=>{window.__canvasCapture=await new Promise((resolve,reject)=>dispatchEvent(new CustomEvent('milo-private-programme-capture',{detail:{resolve,reject}})));};
+window.__withdrawCanvas=()=>{engine.bridge.latest.output.id='different-output';};
