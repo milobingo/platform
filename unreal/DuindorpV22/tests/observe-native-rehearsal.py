@@ -9,9 +9,8 @@ import re
 import signal
 import stat
 import time
+from private_native_targets import native_target
 
-RUNTIME = pathlib.Path('/tmp/vlampie-v5-staging-broadcast-20261215')
-GAME = 'e3a59cb6-f6f5-4a92-aad8-24561316915c'
 ORIGIN = 'https://milo-staging.dgwebservices.nl'
 BUILD = 'a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0'
 UUID = re.compile(r'^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$')
@@ -51,8 +50,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--runtime', required=True)
     args = parser.parse_args()
-    if pathlib.Path(args.runtime) != RUNTIME:
-        raise ValueError('Only the protected staging rehearsal is observable')
+    RUNTIME = pathlib.Path(args.runtime)
+    target = native_target(RUNTIME)
+    GAME = target['gameId']
     owned_directory(RUNTIME)
     owned_directory(RUNTIME / 'ipc')
     owned_directory(RUNTIME / 'capture')

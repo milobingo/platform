@@ -262,8 +262,13 @@ geometriehash, ronde, 24 nummers en laatste nummer 66. Native audio bleef uit;
 de herstelde cue was `restore`, zonder nieuwe trekking of startanimatie.
 De oude rawslots zijn privé bewaard. Het proces gebruikte aantoonbaar de
 beschrijfbare private cache (op dat moment 1.848 bestanden, circa 214 MiB).
-Deze eerste start vulde de cache en toont nog geen gemeten versnelling door
-cachehits bij een volgende start. Programmaontvangst blijft afzonderlijk.
+Deze eerste start vulde de cache. De daaropvolgende
+[warme UE-only herstart](../../verification/vlampie-v5-vervolg/2026-12-15/native/plingo-actual-native-warm-restart.json)
+duurde 237,991 seconden, 39,74% korter. Hij behield opnieuw dezelfde eindstand,
+adapter-sessie en uitslag zonder herhaalde animatie of audio. De warme log
+bevat nul ontbrekende shadermaps en nul opnieuw gebouwde static meshes,
+tegenover zeven en 72 bij de koude start. Een exact intern DDC-hitpercentage
+wordt op dit logniveau niet vastgelegd. Programmaontvangst blijft afzonderlijk.
 
 Een tweede read-only meting wacht op uitsluitend deze echte stagingbinding,
 laat 30 seconden opwarmen en meet vervolgens 120 seconden capturemetadata. Zij
@@ -336,8 +341,7 @@ netwerkverbinding en schrijft geen native IPC of officiële spelstatus.
 `Import-Private-Staging-Grants.mjs` verwerkt het afzonderlijke tijdelijke
 RSA-3072/OAEP-SHA256 + AES-256-GCM-transport. Het envelope heeft uitsluitend
 `version`, `alg`, `keyId`, `aad`, `wrappedKey`, `iv`, `tag` en `ciphertext`.
-De AAD is exact
-`vlampie-v5-staging-private-broadcast:v1:e3a59cb6-f6f5-4a92-aad8-24561316915c`;
+De AAD is exact `vlampie-v5-staging-private-broadcast:v1:<gameId>`;
 de SPKI-SHA256 van deze tijdelijke sleutel is
 `1cca41d1765683f44a4d78a042e4a0703bd3bb8d2bc4f740e407de35c0f3c738`.
 Gebruik 32 willekeurige AES-bytes, een IV van 12 bytes en tag van 16 bytes;
@@ -359,3 +363,31 @@ inloggegevens en start geen proces. De privésleutel blijft in de private
 overlaymap en wordt na intrekken van de proefmachtigingen verwijderd. Een
 nieuwe sleutel vereist een nieuwe expliciete key-ID; hergebruik deze tijdelijke
 sleutel niet voor een volgende productie-inrichting.
+
+De native operators zijn beperkt tot de twee vaste records uit
+`scripts/vlampie-v5/private-fixture-targets.mjs`: de oorspronkelijke proef
+`e3a59cb6-f6f5-4a92-aad8-24561316915c` en de nieuwe onafhankelijke proef
+`c71bcd73-bc2b-4e05-b98a-34fc8b844a40`. Hun runtimes zijn respectievelijk
+`/tmp/vlampie-v5-staging-broadcast-20261215` en diezelfde naam met `-r2`.
+De nieuwe proef hergebruikt geen oude kaarten, uitslagen, native binding,
+adapterjournal of machtiging. De oorspronkelijke runtime en alle bewijzen
+blijven behouden. De JSON- en Python-companion binden iedere show aan zijn
+eigen runtime en hostmap; onbekende en gekruiste bindings worden geweigerd.
+Deze allowlist verleent zelf geen toegang: beide routes vereisen nieuwe,
+beperkte en geldige servermachtigingen. De modulehash blijft `a6dc5105…`.
+
+Bouw de afzonderlijke native operators reproduceerbaar met
+`node unreal/DuindorpV22/Build-Private-Native-Tools.mjs /private/output`.
+De vier Node-CLI's worden inclusief de beperkte catalogus gebundeld. Kopieer
+de Python-companion en `private-native-targets.json` naast de Pythonhelpers,
+en behoud de relatieve `runtime-deps/dependency-manifest.json` voor de
+launcher. `native-tools-build.json` legt alle gegenereerde hashes vast.
+Deze build start geen proces of sessie en gebruikt geen netwerk. Nieuwe
+runtimeprocessen worden pas gestart na ontvangst van hun eigen beperkte
+showmachtigingen. De expliciete optie `--prepared-runtime` aanvaardt de
+vooraf klaargezette eigen private mappen, tools en cache, maar vereist lege
+IPC/capturemappen en verse beperkte sessiemetadata voor exact die show en
+module. Deze optie kan niet samen met `--reuse-runtime` worden gebruikt;
+herstel van een bestaande binding blijft een afzonderlijke gecontroleerde
+route. Alleen de eerder opgebouwde eigen private DDC mag naar
+de nieuwe private cache worden gekopieerd; globale caches blijven intact.

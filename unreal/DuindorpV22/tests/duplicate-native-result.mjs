@@ -3,13 +3,13 @@
 import {open,lstat,realpath,rename} from 'node:fs/promises';
 import {constants} from 'node:fs';
 import {createHash,randomUUID} from 'node:crypto';
-import {resolve,join} from 'node:path';
+import {resolve,join,dirname} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {genericReceiptConfig,sampleGenericNativeReceipt} from './sample-native-receipt.mjs';
+import {genericReceiptConfig,sampleGenericNativeReceipt} from './native-receipt-library.mjs';
 import {canonicalPrivateResult,resultFingerprint,loadResultArtifact} from '../../../scripts/vlampie-v5/result-artifacts.mjs';
 import {validateDuplicateResultRequest,duplicateResultReceiptUnchanged} from '../../../scripts/vlampie-v5/duplicate-result-probe.mjs';
+import {privateNativeRuntime} from '../../../scripts/vlampie-v5/private-native-targets.mjs';
 
-const RUNTIME='/tmp/vlampie-v5-staging-broadcast-20261215';
 const UUID=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const digest=value=>hash(JSON.stringify(value));
@@ -35,10 +35,11 @@ export function proveDuplicateNativeResult(request,rawBytes,entry,receipt){
  return {version:1,id:request.id,presentationId:request.presentationId,resultId:request.resultId,gameId:request.gameId,engineId:request.engineId,generation:request.generation,epoch:request.epoch,sessionId:request.sessionId,captureId:request.captureId,preparationHash:request.preparationHash,originalCueSha256:request.originalCueSha256,requestSha256:hash(rawBytes),nativeBuildSha256:receipt.nativeBuildSha256,frame:receipt.resultState.frame,frameCount:receipt.resultState.frameCount,originalMode:proof.mode,originalCueReused:true,newCommandIds:0,replayAudio:false,localAudio:false,programmeConfirmed:false,status:'passed',completedAt:proof.completedAt,observedAt:Date.now()};
 }
 async function contextFor(configFile){
- if(configFile!==join(RUNTIME,'private/generic-receipt.json'))fail('duplicate_operator_scope');
+ const target=privateNativeRuntime(dirname(dirname(configFile))),RUNTIME=target?.runtime;
+ if(!target||configFile!==join(RUNTIME,'private/generic-receipt.json'))fail('duplicate_operator_scope');
  await privateDirectory(RUNTIME);await privateDirectory(join(RUNTIME,'private'));
  const generic=genericReceiptConfig((await readOwned(configFile)).value),config=(await readOwned(join(RUNTIME,'private/adapter.json'))).value;
- if(generic.nativeDirectory!==join(RUNTIME,'ipc')||config.nativeDirectory!==generic.nativeDirectory||config.journalFile!==join(RUNTIME,'private/adapter-journal.json')||config.resultArtifactDirectory!==join(generic.nativeDirectory,'results')||config.duplicateResultRequestFile!==join(generic.nativeDirectory,'duplicate-result-request-v5.json')||!['gameId','engineId','generation'].every(key=>config[key]===generic[key])||config.environment!==generic.origin)fail('duplicate_operator_configuration');
+ if(generic.gameId!==target.gameId||generic.nativeDirectory!==join(RUNTIME,'ipc')||config.nativeDirectory!==generic.nativeDirectory||config.journalFile!==join(RUNTIME,'private/adapter-journal.json')||config.resultArtifactDirectory!==join(generic.nativeDirectory,'results')||config.duplicateResultRequestFile!==join(generic.nativeDirectory,'duplicate-result-request-v5.json')||!['gameId','engineId','generation'].every(key=>config[key]===generic[key])||config.environment!==generic.origin)fail('duplicate_operator_configuration');
  let presentation=(await readOwned(join(generic.nativeDirectory,'platform-v5.json'))).value;
  const journal=(await readOwned(config.journalFile)).value,saved=(await readOwned(join(generic.nativeDirectory,'private-result-v5.json'))).value;
  const privateResult=canonicalPrivateResult(saved.privateResult,config,presentation.snapshot),artifact=await loadResultArtifact(config.resultArtifactDirectory,privateResult),manifest=await readOwned(join(config.resultArtifactDirectory,privateResult.id,'manifest.json'),262144),entry=journal.results?.[privateResult.id];

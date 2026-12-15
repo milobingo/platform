@@ -6,14 +6,16 @@ import {createHash,randomUUID} from 'node:crypto';
 import {resolve,join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {NATIVE_TYPES} from './native-controls.mjs';
+import {privateNativeTarget} from './private-native-targets.mjs';
 
-const ORIGIN='https://milo-staging.dgwebservices.nl',GAME='e3a59cb6-f6f5-4a92-aad8-24561316915c',DESTINATION='/var/lib/milobingo-v5-private-broadcast';
+const ORIGIN='https://milo-staging.dgwebservices.nl';
 const UUID=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/,HASH=/^[a-f0-9]{64}$/,GAMES=['plingo','race','stack','wheel','case','pusher','midnight'];
 const fail=code=>{throw Object.assign(Error(code),{safeCode:code});};
 const only=(value,keys)=>value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).every(key=>keys.includes(key));
 const hash=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
 export function nativeReceiptConfig(raw,{now=Date.now()}={}){
- if(!only(raw,['version','origin','gameId','engineId','generation','epoch','nativeBuildSha256','expiresAt','nativeDirectory'])||raw.version!==1||raw.origin!==ORIGIN||raw.gameId!==GAME||!UUID.test(raw.engineId||'')||!UUID.test(raw.epoch||'')||!Number.isSafeInteger(raw.generation)||raw.generation<1||!HASH.test(raw.nativeBuildSha256||'')||!Number.isSafeInteger(raw.expiresAt)||raw.expiresAt<=now||raw.expiresAt>now+7200000||typeof raw.nativeDirectory!=='string'||!raw.nativeDirectory.startsWith('/')||resolve(raw.nativeDirectory)!==raw.nativeDirectory)fail('receipt_configuration');
+ const target=privateNativeTarget(raw?.gameId);
+ if(!target||!only(raw,['version','origin','gameId','engineId','generation','epoch','nativeBuildSha256','expiresAt','nativeDirectory'])||raw.version!==1||raw.origin!==ORIGIN||raw.nativeBuildSha256!==target.nativeBuildSha256||!UUID.test(raw.engineId||'')||!UUID.test(raw.epoch||'')||!Number.isSafeInteger(raw.generation)||raw.generation<1||!HASH.test(raw.nativeBuildSha256||'')||!Number.isSafeInteger(raw.expiresAt)||raw.expiresAt<=now||raw.expiresAt>now+7200000||typeof raw.nativeDirectory!=='string'||!raw.nativeDirectory.startsWith('/')||resolve(raw.nativeDirectory)!==raw.nativeDirectory)fail('receipt_configuration');
  return raw;
 }
 async function privateDirectory(path){const info=await lstat(path);if(!info.isDirectory()||info.isSymbolicLink()||info.uid!==process.getuid()||(info.mode&0o777)!==0o700||await realpath(path)!==path)fail('receipt_directory');}
@@ -45,8 +47,8 @@ export async function sampleNativeReceipt(raw,{now=Date.now}={}){
  return validateNativeReceiptEnvelope({version:1,capturedAt:at,sourceModifiedAt:read.modifiedAt,projectionIssuedAt:p.issuedAt,epoch:config.epoch,receiptSha256:hash(r),receipt:r},config,{now:at});
 }
 /** Execute on staging after a private tool/SSH transfer; no upstream request is made. */
-export async function importNativeReceiptEnvelope(envelope,raw,{now=Date.now(),directory=DESTINATION}={}){
- validateNativeReceiptEnvelope(envelope,raw,{now});await privateDirectory(directory);
+export async function importNativeReceiptEnvelope(envelope,raw,{now=Date.now(),directory=null}={}){
+ validateNativeReceiptEnvelope(envelope,raw,{now});directory??=privateNativeTarget(raw.gameId).root;await privateDirectory(directory);
  const path=join(directory,'result-native-receipt-'+envelope.receipt.resultState.gameCode+'.json'),temp=path+'.'+randomUUID()+'.tmp';
  try{await writeFile(temp,JSON.stringify(envelope)+'\n',{mode:0o600,flag:'wx'});const fd=await open(temp,'r');try{await fd.sync();}finally{await fd.close();}await rename(temp,path);}finally{await unlink(temp).catch(()=>{});}
  return {imported:true,gameId:raw.gameId,gameCode:envelope.receipt.resultState.gameCode,frame:envelope.receipt.resultState.frame,capturedAt:envelope.capturedAt,receiptSha256:envelope.receiptSha256,credentialsPrinted:false,gameStateChanged:false};

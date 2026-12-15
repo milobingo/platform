@@ -3,12 +3,12 @@
 import {readFile,lstat,realpath,mkdir,writeFile} from 'node:fs/promises';
 import {dirname,join,resolve} from 'node:path';
 import {createPrivateKey,createPublicKey,createHash,privateDecrypt,createDecipheriv,constants} from 'node:crypto';
+import {privateNativeRuntime} from '../../scripts/vlampie-v5/private-native-targets.mjs';
 
-const GAME='e3a59cb6-f6f5-4a92-aad8-24561316915c',ORIGIN='https://milo-staging.dgwebservices.nl';
+const ORIGIN='https://milo-staging.dgwebservices.nl';
 const BUILD='a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0';
 const KEY='1cca41d1765683f44a4d78a042e4a0703bd3bb8d2bc4f740e407de35c0f3c738';
-const RUNTIME='/tmp/vlampie-v5-staging-broadcast-20261215',PURPOSE='vlampie-v5-staging-private-broadcast';
-const AAD=PURPOSE+':v1:'+GAME,UUID=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
+const PURPOSE='vlampie-v5-staging-private-broadcast',UUID=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const fail=()=>{throw Error('Private scoped staging-grant import refused. No credentials were printed.');};
 function exact(value,keys){if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).length!==keys.length||Object.keys(value).some(k=>!keys.includes(k)))fail();}
 function bytes(value,length,max=262144){if(typeof value!=='string'||value.length>max||!/^[A-Za-z0-9+/]+={0,2}$/.test(value))fail();const b=Buffer.from(value,'base64');if(b.toString('base64')!==value||length&&b.length!==length)fail();return b;}
@@ -18,7 +18,7 @@ function rejectOwnerOrProviderFields(value){if(value&&typeof value==='object')fo
 try{
  const validateOnly=process.argv[4]==='--validate-only';
  if(process.getuid()!==1000||process.argv.length!==4&&!(process.argv.length===5&&validateOnly))fail();
- const envelopePath=resolve(process.argv[2]),keyPath=resolve(process.argv[3]);await privateDir(RUNTIME);
+ const envelopePath=resolve(process.argv[2]),keyPath=resolve(process.argv[3]),target=privateNativeRuntime(dirname(dirname(envelopePath)));if(!target||dirname(envelopePath)!==join(target.runtime,'private'))fail();const RUNTIME=target.runtime,GAME=target.gameId,AAD=PURPOSE+':v1:'+GAME;await privateDir(RUNTIME);
  const e=JSON.parse((await privateRead(envelopePath,524288)).toString());
  exact(e,['version','alg','keyId','aad','wrappedKey','iv','tag','ciphertext']);
  if(e.version!==1||e.alg!=='RSA-OAEP-256+A256GCM'||e.keyId!==KEY||e.aad!==AAD)fail();
@@ -38,7 +38,7 @@ try{
  const meta={version:1,origin:ORIGIN,gameId:GAME,engineId:p.engineId,generation:p.generation,expiresAt:p.expiresAt,nativeBuildSha256:BUILD};
  files['session-metadata.json']=JSON.stringify(meta)+'\n';
  files['sidecar.json']=JSON.stringify({origin:ORIGIN,environment:ORIGIN,gameId:GAME,engineId:p.engineId,generation:p.generation,port:17858,grantTokenFile:join(privateRoot,'engine-grant.txt'),localTokenFile:join(privateRoot,'native-local-token.txt'),sequenceFile:join(privateRoot,'engine-sequence.json')})+'\n';
- files['adapter.json']=JSON.stringify({environment:ORIGIN,gameId:GAME,engineId:p.engineId,generation:p.generation,sidecarUrl:'http://127.0.0.1:17858/bridge',localTokenFile:join(privateRoot,'native-local-token.txt'),journalFile:join(privateRoot,'adapter-journal.json'),nativeDirectory:join(RUNTIME,'ipc'),pollMs:250,nativeTimeoutMs:8000,allowPrivatePreparation:true,allowPrivateBroadcast:true,resultArtifactDirectory:join(RUNTIME,'ipc/results'),resultSourceDirectory:'/tmp/vlampie-v5-vervolg-20261215/source'})+'\n';
+ files['adapter.json']=JSON.stringify({environment:ORIGIN,gameId:GAME,engineId:p.engineId,generation:p.generation,sidecarUrl:'http://127.0.0.1:17858/bridge',localTokenFile:join(privateRoot,'native-local-token.txt'),journalFile:join(privateRoot,'adapter-journal.json'),nativeDirectory:join(RUNTIME,'ipc'),pollMs:250,nativeTimeoutMs:8000,allowPrivatePreparation:true,allowPrivateBroadcast:true,allowDuplicateResultProbe:true,duplicateResultRequestFile:join(RUNTIME,'ipc/duplicate-result-request-v5.json'),resultArtifactDirectory:join(RUNTIME,'ipc/results'),resultSourceDirectory:'/tmp/vlampie-v5-vervolg-20261215/source'})+'\n';
  files['geometry.json']=JSON.stringify({version:1,profile:'duindorp-v22',nativeDirectory:join(RUNTIME,'ipc'),sourceDirectory:'/tmp/vlampie-v5-vervolg-20261215/source'})+'\n';
  if(validateOnly)process.stdout.write(JSON.stringify({...meta,validatedOnly:true,credentialsPrinted:false,sessionStarted:false})+'\n');
  else{

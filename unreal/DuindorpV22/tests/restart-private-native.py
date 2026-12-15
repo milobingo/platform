@@ -10,11 +10,10 @@ import signal
 import stat
 import subprocess
 import time
+from private_native_targets import native_target, native_game
 
-RUNTIME = pathlib.Path('/tmp/vlampie-v5-staging-broadcast-20261215')
 BUNDLE = pathlib.Path('/tmp/vlampie-v5-vervolg-20261215/project')
 LOADER = '/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu'
-GAME = 'e3a59cb6-f6f5-4a92-aad8-24561316915c'
 BUILD = 'a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0'
 
 
@@ -40,7 +39,7 @@ def read(path):
         os.close(fd)
 
 
-def state():
+def state(RUNTIME):
     p = read(RUNTIME / 'ipc/platform-v5.json')
     r = read(RUNTIME / 'ipc/response-v5.json')
     c = read(RUNTIME / 'capture/frame.json')
@@ -52,7 +51,7 @@ def state():
 def guard(value, expected, now):
     p, r, c = value['projection'], value['receipt'], value['capture']
     s, result = p['snapshot'], r['resultState']
-    if p['gameId'] != GAME or p['environment'] != 'https://milo-staging.dgwebservices.nl' or not all(p[k] == r[k] == c[k] == expected[k] for k in ['gameId', 'engineId', 'generation']) or r['nativeBuildSha256'] != BUILD or c['nativeBuildSha256'] != BUILD or p['sessionId'] != r['sessionId'] or p['sequence'] != r['sequence'] or s['version'] != r['appliedVersion'] or c['appliedVersion'] != r['appliedVersion'] or c['epoch'] != s['epoch'] or c['captureId'] != r['captureId']:
+    if native_game(p['gameId']) is None or p['environment'] != 'https://milo-staging.dgwebservices.nl' or not all(p[k] == r[k] == c[k] == expected[k] for k in ['gameId', 'engineId', 'generation']) or r['nativeBuildSha256'] != BUILD or c['nativeBuildSha256'] != BUILD or p['sessionId'] != r['sessionId'] or p['sequence'] != r['sequence'] or s['version'] != r['appliedVersion'] or c['appliedVersion'] != r['appliedVersion'] or c['epoch'] != s['epoch'] or c['captureId'] != r['captureId']:
         raise ValueError('Private restart binding differs')
     if p['programmeSource'] != '2d' or r['programmeSource'] != '2d' or s['hold'] != 'pause' or p.get('reveal') is not None or p['replayAudio'] is not False or r['status'] != 'applied' or r['localAudio'] is not False or r['programmeConfirmed'] is not False or r['audioOwner'] != 'existing-output' or r['commands'] or s['audio']['speaking'] is not False or s['audio']['mouth'] != 0 or s['drawn'] != r['drawn'] or s['lastNumber'] != r['lastNumber']:
         raise ValueError('Private restart requires a silent confirmed 2D manual pause')
@@ -83,14 +82,16 @@ def main():
     parser.add_argument('--runtime', required=True)
     parser.add_argument('--expected-pid', type=int, required=True)
     args = parser.parse_args()
-    if pathlib.Path(args.runtime) != RUNTIME or os.getuid() != 1000 or args.expected_pid <= 1:
+    RUNTIME = pathlib.Path(args.runtime)
+    target = native_target(RUNTIME)
+    if os.getuid() != 1000 or args.expected_pid <= 1:
         raise ValueError('Only the protected staging native process can restart')
     for path in [RUNTIME, RUNTIME / 'ipc', RUNTIME / 'capture', RUNTIME / 'private']:
         owned(path, directory=True)
     expected = read(RUNTIME / 'private/session-metadata.json')
-    if expected['gameId'] != GAME or expected['nativeBuildSha256'] != BUILD or expected['expiresAt'] - int(time.time() * 1000) < 660000:
+    if expected['gameId'] != target['gameId'] or expected['nativeBuildSha256'] != BUILD or expected['expiresAt'] - int(time.time() * 1000) < 660000:
         raise ValueError('Insufficient private grant lifetime for a bounded restart')
-    before = guard(state(), expected, int(time.time() * 1000))
+    before = guard(state(RUNTIME), expected, int(time.time() * 1000))
     process = pathlib.Path('/proc', str(args.expected_pid))
     argv = [part.decode() for part in (process / 'cmdline').read_bytes().split(b'\0') if part]
     if process.stat().st_uid != 1000 or not argv[0].endswith('/UnrealEditor') or '-VlampiePlatformDirectory=' + str(RUNTIME / 'ipc') not in argv or '-VlampiePrivateBroadcastV5' not in argv or '-nosound' not in argv:
@@ -129,7 +130,7 @@ def main():
     deadline = time.monotonic() + 600
     while child.poll() is None and time.monotonic() < deadline:
         try:
-            after = guard(state(), expected, int(time.time() * 1000))
+            after = guard(state(RUNTIME), expected, int(time.time() * 1000))
             if restored(before, after):
                 result = {'version': 1, 'status': 'passed', 'startedAt': started, 'launchedAt': launched, 'readyAt': int(time.time() * 1000), 'oldPid': args.expected_pid, 'newPid': child.pid, 'nativeBuildSha256': BUILD, 'adapterRestarted': False, 'oldCapturePreserved': True, 'localAudio': False, 'gameStateWritten': False, 'programmeReceived': False, 'after': after}
                 write_new(proof / 'result.json', result)

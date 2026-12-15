@@ -1,29 +1,42 @@
 #!/usr/bin/env bash
 set -euo pipefail
 # Deliberately separate from the immutable 773d diagnostic launcher.
-if (( $# < 3 || $# > 6 )); then exit 2; fi
+if (( $# < 3 || $# > 7 )); then exit 2; fi
 v5_bundle="$1"
 v5_runtime="$2"
 v5_loader="$3"
 shift 3
 v5_broadcast=false
 v5_reuse=false
+v5_prepared=false
 v5_file_cache=false
 for v5_option in "$@"; do
  case "$v5_option" in
   --private-broadcast) [[ "$v5_broadcast" == false ]]; v5_broadcast=true ;;
   --reuse-runtime) [[ "$v5_reuse" == false ]]; v5_reuse=true ;;
+  --prepared-runtime) [[ "$v5_prepared" == false ]]; v5_prepared=true ;;
   --private-file-cache) [[ "$v5_file_cache" == false ]]; v5_file_cache=true ;;
   *) exit 2 ;;
  esac
 done
 [[ "$v5_runtime" =~ ^/tmp/vlampie-[a-zA-Z0-9._-]+$ ]]
-if [[ "$v5_reuse" == true ]]; then
+[[ "$v5_reuse" == false || "$v5_prepared" == false ]]
+if [[ "$v5_reuse" == true || "$v5_prepared" == true ]]; then
  [[ "$v5_broadcast" == true && -d "$v5_runtime" && ! -L "$v5_runtime" ]]
 else
  [[ ! -e "$v5_runtime" && ! -L "$v5_runtime" ]]
 fi
 [[ "$(id -u)" = 1000 ]]
+v5_helper_dir="$(dirname -- "$0")"
+if [[ -f "$v5_helper_dir/tests/private_native_targets.py" ]]; then v5_helper_dir="$v5_helper_dir/tests"; fi
+if [[ "$v5_broadcast" == true ]]; then
+ python3 - "$v5_runtime" "$v5_helper_dir" <<'PY'
+import sys
+sys.path.insert(0,sys.argv[2])
+from private_native_targets import native_target
+native_target(sys.argv[1])
+PY
+fi
 python3 - "$v5_bundle" "$v5_loader" "$(dirname -- "$0")/runtime-deps/dependency-manifest.json" <<'PY'
 import json,sys,pathlib,hashlib,re
 bundle=pathlib.Path(sys.argv[1]).resolve(strict=True)
@@ -51,20 +64,28 @@ for name,item in expected.items():
  elif p.is_symlink() or hashlib.sha256(p.read_bytes()).hexdigest()!=item['sha256']:raise SystemExit('Loader hash mismatch')
 PY
 umask 077
-if [[ "$v5_reuse" == true ]]; then
- python3 - "$v5_runtime" <<'PY'
-import json,os,pathlib,re,sys
+if [[ "$v5_reuse" == true || "$v5_prepared" == true ]]; then
+ python3 - "$v5_runtime" "$v5_helper_dir" "$v5_prepared" <<'PY'
+import json,os,pathlib,re,sys,time
+sys.path.insert(0,sys.argv[2])
+from private_native_targets import native_target,BUILD
 runtime=pathlib.Path(sys.argv[1])
-for path in [runtime,*[runtime/name for name in ['ipc','capture','xdg']]]:
+target=native_target(runtime)
+for path in [runtime,*[runtime/name for name in ['ipc','capture','xdg']+(['private'] if sys.argv[3]=='true' else [])]]:
  info=path.lstat()
  if path.is_symlink() or not path.is_dir() or info.st_uid!=1000 or info.st_mode&0o777!=0o700 or path.resolve()!=path:
   raise SystemExit('Existing private runtime ownership differs')
-path=runtime/'ipc/binding-v5.json';info=path.lstat()
+path=runtime/('private/session-metadata.json' if sys.argv[3]=='true' else 'ipc/binding-v5.json');info=path.lstat()
 if path.is_symlink() or not path.is_file() or info.st_uid!=1000 or info.st_mode&0o777!=0o600 or info.st_nlink!=1:
  raise SystemExit('Existing rehearsal binding is not private')
-b=json.loads(path.read_text())
-if b.get('version')!=1 or b.get('profile')!='duindorp-v22' or b.get('gameId')!='e3a59cb6-f6f5-4a92-aad8-24561316915c' or b.get('environment')!='https://milo-staging.dgwebservices.nl' or not re.fullmatch(r'[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}',b.get('engineId','')) or type(b.get('generation')) is not int or b['generation']<1:
+b=json.loads(path.read_text());prepared=sys.argv[3]=='true'
+if b.get('version')!=1 or (not prepared and b.get('profile')!='duindorp-v22') or b.get('gameId')!=target['gameId'] or b.get('origin' if prepared else 'environment')!=target['origin'] or not re.fullmatch(r'[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}',b.get('engineId','')) or type(b.get('generation')) is not int or b['generation']<1:
  raise SystemExit('Only the same real private staging fixture can be restored')
+if prepared:
+ if b.get('nativeBuildSha256')!=BUILD:
+  raise SystemExit('Prepared native module differs')
+ if type(b.get('expiresAt')) is not int or b['expiresAt']<int(time.time()*1000)+10000 or any((runtime/'ipc').iterdir()) or any((runtime/'capture').iterdir()):
+  raise SystemExit('Prepared runtime must be empty and have fresh limited grants')
 expected=('-VlampiePlatformDirectory='+str(runtime/'ipc')).encode()
 for process in pathlib.Path('/proc').iterdir():
  if not process.name.isdigit():continue

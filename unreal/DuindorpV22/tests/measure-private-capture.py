@@ -6,8 +6,8 @@ import os
 import pathlib
 import statistics
 import time
+from private_native_targets import native_target
 
-GAME = 'e3a59cb6-f6f5-4a92-aad8-24561316915c'
 ORIGIN = 'https://milo-staging.dgwebservices.nl'
 BUILD = 'a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0'
 
@@ -30,6 +30,8 @@ def main():
     parser.add_argument('--output', required=True, help='New JSON filename within the private runtime')
     args = parser.parse_args()
     root = pathlib.Path(args.runtime)
+    target = native_target(root)
+    GAME = target['gameId']
     owned(root, directory=True)
     if not 30 <= args.seconds <= 600 or not 0 <= args.warmup <= 60 or pathlib.Path(args.output).name != args.output or not args.output.endswith('.json'):
         raise ValueError('Bounded capture measurement required')

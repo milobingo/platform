@@ -15,11 +15,10 @@ import statistics
 import time
 import uuid
 from PIL import Image, features
+from private_native_targets import native_target
 
-GAME = 'e3a59cb6-f6f5-4a92-aad8-24561316915c'
 ORIGIN = 'https://milo-staging.dgwebservices.nl'
 BUILD = 'a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0'
-RUNTIME = pathlib.Path('/tmp/vlampie-v5-staging-broadcast-20261215')
 
 
 def owned(path, directory=False):
@@ -62,7 +61,9 @@ def main():
     parser.add_argument('--fps', type=int, default=30)
     args = parser.parse_args()
     root = pathlib.Path(args.runtime)
-    if root != RUNTIME or args.quality not in [65, 75, 85] or not 1 <= args.fps <= 30:
+    target = native_target(root)
+    GAME = target['gameId']
+    if args.quality not in [65, 75, 85] or not 1 <= args.fps <= 30:
         raise ValueError('Only the bounded protected staging transport is allowed')
     owned(root, directory=True)
     source = root / 'capture'
