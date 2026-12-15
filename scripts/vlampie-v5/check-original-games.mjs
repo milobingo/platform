@@ -1,4 +1,5 @@
-// Run as root on the confirmed host, or pipe this source into its Node stdin.
+// Bundle this entry with esbuild, then run as root on the confirmed host.
+// The only imported helper is pure; no fixture/provider CLI is evaluated.
 // Every database connection and transaction is read-only. No files are written.
 import {open,realpath,lstat} from 'node:fs/promises';
 import {constants} from 'node:fs';
@@ -6,6 +7,7 @@ import {createRequire} from 'node:module';
 import {createHash,X509Certificate} from 'node:crypto';
 import {hostname,networkInterfaces} from 'node:os';
 import {dirname} from 'node:path';
+import {PRESERVATION_BROADCAST_MANIFESTS,validatePreservationManifests,preservationFixtureRowMatches} from './original-games-contract.mjs';
 
 const root='/var/lib/milobingo-v5-rehearsal',snapshotRoot='/var/lib/milobingo-media/production-setup';
 const targets={production:{site:'milobingo-production',project:'msupvdycmtbycaonqgan',origin:'https://milo.dgwebservices.nl',originalRows:1},staging:{site:'milobingo-staging',project:'lfsdgxcpdyghidzkzzvn',origin:'https://milo-staging.dgwebservices.nl',originalRows:11}};
@@ -44,11 +46,7 @@ async function inspect(environment,target,manifest){
    let exactFixture=environment==='production'?newRows.length===0:false;
    if(environment==='staging'){
     const expected=manifest.filter(value=>value.status==='ready');
-    exactFixture=newRows.length===expected.length&&newRows.every(row=>{
-     const m=expected.find(value=>value.gameId===row.id);if(!m)return false;
-     const game=JSON.parse(row.document),marker=game.technicalFixture,profile=game.vlampieV5;
-     return row.owner_id===m.accounts[0].id&&game.id===m.gameId&&game.ownerId===row.owner_id&&game.brandId==='vlampie'&&game.testOnly===true&&marker?.tag==='vlampie-v5-rehearsal-v1'&&marker.hidden===true&&marker.gameId===game.id&&marker.ownerId===game.ownerId&&marker.marker===m.marker&&(m.mode==='private-broadcast'?marker.broadcastTag==='vlampie-v5-private-broadcast-v1':!marker.broadcastTag)&&profile?.version===1&&profile.profile==='duindorp-v22'&&profile.rehearsal===true&&profile.gameId===game.id&&profile.ownerId===game.ownerId&&Array.isArray(game.rehearsalAccounts)&&game.rehearsalAccounts.length===2&&new Set(game.rehearsalAccounts).size===2&&m.accounts.slice(1).every(account=>game.rehearsalAccounts.includes(account.id));
-    });
+    exactFixture=newRows.length===expected.length&&newRows.every(row=>preservationFixtureRowMatches(row,expected));
    }
    const originalCurrent=baseline.map(row=>({id:row.id,sha256:currentMap.get(row.id)||null}));
    return {originalRows:baseline.length,unchangedOriginalRows:unchanged.length,missingOrChangedOriginalRows:baseline.length-unchanged.length,currentRows:rows.length,newRows:newRows.length,newRowsMatchExpectedFixture:exactFixture,originalBaselineMatchesSavedSnapshot:originalSnapshotMatches,baselineSha256:hash(JSON.stringify(baseline)),currentOriginalRowsSha256:hash(JSON.stringify(originalCurrent)),tls:{ssl:true,version:ssl.version},passed:unchanged.length===baseline.length&&originalSnapshotMatches&&exactFixture};
@@ -58,7 +56,8 @@ async function inspect(environment,target,manifest){
 try{
  requireValue(process.getuid?.()===0&&hostname()==='dg-nxttrack-01'&&Object.values(networkInterfaces()).flat().some(address=>address?.address==='128.140.93.95'));
  const manifest=JSON.parse(await privateRead(root+'/fixture.json'));requireValue(manifest.version===1&&manifest.origin===targets.staging.origin&&uuid(manifest.gameId)&&uuid(manifest.marker)&&Array.isArray(manifest.accounts)&&manifest.accounts.length===3&&manifest.accounts.every(account=>uuid(account.id))&&manifest.accounts[0].role==='regie'&&manifest.accounts.slice(1).every(account=>account.role==='player'));
- const manifests=[manifest];try{const broadcast=JSON.parse(await privateRead('/var/lib/milobingo-v5-private-broadcast/fixture.json'));requireValue(broadcast.version===1&&broadcast.origin===targets.staging.origin&&broadcast.mode==='private-broadcast'&&['prepared','ready'].includes(broadcast.status)&&uuid(broadcast.gameId)&&uuid(broadcast.marker)&&broadcast.gameId!==manifest.gameId&&Array.isArray(broadcast.accounts)&&broadcast.accounts.length===3&&broadcast.accounts.every(account=>uuid(account.id))&&broadcast.accounts[0].role==='regie'&&broadcast.accounts.slice(1).every(account=>account.role==='player'));manifests.push(broadcast);}catch(error){if(error.code!=='ENOENT')throw error;}
+ const broadcasts=[];for(const target of PRESERVATION_BROADCAST_MANIFESTS){try{broadcasts.push({gameId:target.gameId,manifest:JSON.parse(await privateRead(target.path))});}catch(error){if(error.code!=='ENOENT')throw error;}}
+ const manifests=validatePreservationManifests(manifest,broadcasts);
  const environments={};for(const [environment,target] of Object.entries(targets))environments[environment]=await inspect(environment,target,manifests);
  const passed=Object.values(environments).every(result=>result.passed);console.log(JSON.stringify({version:1,host:hostname(),checkedAt:new Date().toISOString(),databaseSource:'fresh-read-only-repeatable-read',environments,passed,databaseWrites:0,filesystemWrites:0,rawDocumentsReturned:false,credentialsPrinted:false}));if(!passed)process.exitCode=2;
 }catch{console.error(JSON.stringify({status:'preservation-check-unavailable',databaseWrites:0,filesystemWrites:0,rawDocumentsReturned:false,credentialsPrinted:false}));process.exitCode=1;}

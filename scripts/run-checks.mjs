@@ -22,6 +22,7 @@ checks.unshift('tests/vlampie-v5-program-media.mjs','tests/vlampie-v5-prizes.mjs
 checks.unshift('tests/check-vlampie-v5-panel-view.mjs','tests/check-vlampie-v5-community.mjs','tests/check-vlampie-v5-rundown-media-runtime.mjs','tests/check-vlampie-v5-announcement.mjs','tests/check-vlampie-v5-rundown-media.mjs','tests/check-vlampie-v5-operations.mjs','tests/check-vlampie-v5-media-hold-client.mjs','tests/check-vlampie-v5-bank.mjs');
 checks.unshift('tests/vlampie-v5-grand-moves.mjs');
 checks.unshift('tests/vlampie-v5-result-driver.mjs','tests/vlampie-v5-reused-fixture.test.mjs');
+checks.unshift('tests/vlampie-v5-original-games.test.mjs');
 checks.unshift('tests/vlampie-v5-preflight.mjs');
 checks.unshift('tests/vlampie-v5-programme-calls.mjs');
 checks.unshift('tests/vlampie-v5-call-probe.mjs','tests/vlampie-v5-call-receiver.test.mjs','tests/vlampie-v5-fixture-lifetime.test.mjs','tests/vlampie-v5-private-grand-probe.test.mjs','tests/vlampie-v5-native-generic-receipt.test.mjs');
