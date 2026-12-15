@@ -5,7 +5,31 @@ This never uses a game API, cookies, participants, a provider or programme lease
 It REFUSES to replace any other show's binding. Its receipt explicitly says
 `officialServerResult: false`. A separate staging-API rehearsal is still needed.
 """
-import argparse, copy, hashlib, json, os, pathlib, time, uuid, zlib
+import argparse, copy, hashlib, json, os, pathlib, struct, time, uuid, zlib
+
+def final_visible_meshes(raw):
+    """Follow the original sparse geometry visibility stream, including its exit."""
+    magic, fps, frame_count, objects = struct.unpack_from('<4i', raw)
+    assert magic == 13009 and fps == 30
+    offset = 16
+    for _ in range(objects):
+        vertices, indices = struct.unpack_from('<2i', raw, offset)
+        offset += 8 + 32 + vertices * 24 + indices * 4
+    visible = [False] * objects
+    for _ in range(frame_count):
+        offset += 24
+        while True:
+            item, = struct.unpack_from('<i', raw, offset)
+            offset += 4
+            if item == -1:
+                break
+            shown, = struct.unpack_from('<i', raw, offset)
+            offset += 4
+            visible[item] = bool(shown)
+            if shown:
+                offset += 40
+    assert offset == len(raw)
+    return sum(visible)
 
 def atomic(path, value):
     temp = path.with_suffix(path.suffix + '.probe-tmp')
@@ -21,6 +45,7 @@ def main():
     parser.add_argument('--fixture-index', required=True)
     parser.add_argument('--games', default='plingo')
     parser.add_argument('--full-duration', action='store_true')
+    parser.add_argument('--render-mode', choices=['unknown', 'nullrhi', 'gpu'], default='unknown')
     args = parser.parse_args()
     root = pathlib.Path(args.runtime).resolve(strict=True)
     if not str(root).startswith('/tmp/vlampie-') or root.stat().st_mode & 0o077:
@@ -40,6 +65,12 @@ def main():
     session = str(uuid.uuid4())
     sequence = 0
     revision = 1
+    # Re-running this isolated probe must respect the real actor's monotonic
+    # studio revision, even though the new transport session starts at one.
+    if (ipc / 'response-v5.json').exists():
+        previous_receipt = json.loads((ipc / 'response-v5.json').read_text())
+        if previous_receipt.get('gameId') == binding['gameId']:
+            revision = max(revision, previous_receipt.get('appliedVersion', {}).get('studio', 0) + 1)
     snapshot = {'version': {'game': 1, 'studio': 1}, 'roundIndex': 0, 'round': 1, 'goalIndex': 0, 'goal': 1,
                 'epoch': first['epoch'], 'drawn': [29], 'lastNumber': 29, 'commitId': str(uuid.uuid4()),
                 'scene': 'standby', 'hold': None, 'camera': 'wide', 'preview': 'wide', 'previewMove': None, 'cameraMove': None,
@@ -172,14 +203,20 @@ def main():
             result_cue['mode'] = 'restore'
             ended = packet()
         assert ended['resultState']['frame'] == case['geometry']['frameCount'] - 1
-        assert ended['resultState']['visible'] is True and ended['resultState']['visibleMeshes'] > 0
+        # V22 deliberately lowers its podium before the final frame. Zero meshes
+        # at that point is correct; the official winner remains in the HUD.
+        expected_final_visible = final_visible_meshes(raw)
+        assert ended['resultState']['visible'] is True
+        assert ended['resultState']['visibleMeshes'] == expected_final_visible
         observations.append({'gameCode': case['gameCode'], 'scenario': case['scenario'], 'hidden': True, 'paused': True,
                              'duplicateNoReplay': True, 'wrongSeedRejected': True, 'wrongWinnerRejected': True, 'wrongHashRejected': True,
                              'lastFrame': ended['resultState']['frame'], 'frameCount': case['geometry']['frameCount'],
-                             'winnerId': p['winnerId'], 'fullDuration': args.full_duration, 'nativeResultState': ended['resultState']})
+                             'winnerId': p['winnerId'], 'fullDuration': args.full_duration,
+                             'expectedFinalVisibleMeshes': expected_final_visible, 'nativeResultState': ended['resultState']})
         print(json.dumps(observations[-1]), flush=True)
     proof = {'version': 1, 'profile': 'duindorp-v22', 'isolatedFixture': True, 'simulatedEngine': False,
-             'officialServerResult': False, 'programmeConfirmed': False, 'localAudio': False, 'nativeBuildSha256': build,
+             'officialServerResult': False, 'programmeConfirmed': False, 'localAudio': False, 'renderMode': args.render_mode,
+             'gpuFramesVerified': False, 'nativeBuildSha256': build,
              'sourceFingerprint': index['sourceFingerprint'], 'exporterSha256': index['exporterSha256'],
              'observations': observations}
     atomic(root / 'isolated-native-protocol-proof.json', proof)

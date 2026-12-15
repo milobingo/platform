@@ -1,0 +1,76 @@
+{
+  "external": [],
+  "errors": [],
+  "unexpected": [],
+  "syntheticLiveKitSDK": true,
+  "actualBrowserVideoDecode": true,
+  "actualLiveKit": false,
+  "actualUnreal": false,
+  "actualOBS": false,
+  "actualAudio": false,
+  "local": {
+    "requests": [
+      {
+        "gameId": "e3a59cb6-f6f5-4a92-aad8-24561316915c",
+        "action": "token",
+        "aborted": false
+      }
+    ],
+    "rooms": [
+      {
+        "index": 1,
+        "options": {
+          "adaptiveStream": false,
+          "dynacast": false
+        },
+        "connections": [
+          {
+            "url": "wss://synthetic.invalid/rtc",
+            "token": "SYNTHETIC-NOT-A-JWT",
+            "options": {
+              "autoSubscribe": false
+            }
+          }
+        ],
+        "disconnects": 0
+      }
+    ],
+    "subscriptions": [
+      {
+        "room": 1,
+        "identity": "programme-e3a59cb6-f6f5-4a92-aad8-24561316915c",
+        "kind": "video",
+        "name": "programme-video",
+        "value": true
+      },
+      {
+        "room": 1,
+        "identity": "programme-e3a59cb6-f6f5-4a92-aad8-24561316915c",
+        "kind": "video",
+        "name": "programme-video",
+        "value": false
+      }
+    ],
+    "tracks": [
+      {
+        "id": 1,
+        "kind": "audio",
+        "name": "programme-video",
+        "identity": "programme-e3a59cb6-f6f5-4a92-aad8-24561316915c",
+        "attached": 0,
+        "detached": 0,
+        "videoElements": 0
+      }
+    ],
+    "sdkLoads": 1,
+    "permissionRequests": 0,
+    "audioContexts": 0,
+    "framesPainted": 0,
+    "errors": []
+  },
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "browser": "156.0.8078.4"
+}

@@ -96,6 +96,12 @@ uitsluitend private file-IPC. Hij weigert een andere showbinding. Zijn bewijs
 vermeldt `officialServerResult:false`: een echte staging-API-repetitie blijft
 nodig. `--full-duration` meet de complete echte tijdlijn. Zonder die optie
 controleert hij het verborgen begin, pauze, duplicaten en de herstelde eindstill.
+Geef `--render-mode nullrhi` of `--render-mode gpu` mee om de gebruikte runtime
+expliciet te registreren. Een GPU-runtime alleen bewijst nog geen ontvangen
+uitzendbeeld. De exacte laatste V22-frame laat het podium bewust terugzakken;
+de verwachte meshzichtbaarheid komt uit de originele sparse geometry-stream,
+terwijl de officiële winnaar in het HUD blijft. Een eis dat er op de eindframe
+altijd meshes zichtbaar zijn, zou de bestaande V22-tijdlijn onterecht afkeuren.
 
 De bestaande 2D-uitvoer, spelregels, showstanden en privé-audiogrenzen blijven bij
 de platformserver. Een bronwissel of camerabeweging start geen nieuwe ronde en

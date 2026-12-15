@@ -1,0 +1,161 @@
+{
+  "external": [],
+  "errors": [],
+  "unexpected": [],
+  "syntheticLiveKitSDK": true,
+  "actualBrowserVideoDecode": false,
+  "actualLiveKit": false,
+  "actualUnreal": false,
+  "actualOBS": false,
+  "actualAudio": false,
+  "syntheticServerResponses": true,
+  "actualWorkspace": true,
+  "requests": [
+    {
+      "type": "camera.prepare",
+      "payload": {
+        "camera": "machine"
+      },
+      "action": "command",
+      "clientId": "0f1cd50e-20be-4ba3-bad5-bc87f2f99db3",
+      "instanceId": "df482734-d89a-489a-88c2-4765681d5290",
+      "generation": 1,
+      "requestId": "e536c25d-9d10-4536-8141-23027e0fde1c"
+    },
+    {
+      "source": "3d",
+      "transition": "cut",
+      "durationMs": 0,
+      "camera": "wide",
+      "action": "source-take",
+      "clientId": "0f1cd50e-20be-4ba3-bad5-bc87f2f99db3",
+      "instanceId": "df482734-d89a-489a-88c2-4765681d5290",
+      "generation": 1,
+      "requestId": "aa34b17c-92d7-4e7e-842a-20c0dcbc6066"
+    },
+    {
+      "source": "2d",
+      "transition": "cut",
+      "durationMs": 0,
+      "action": "source-take",
+      "clientId": "0f1cd50e-20be-4ba3-bad5-bc87f2f99db3",
+      "instanceId": "df482734-d89a-489a-88c2-4765681d5290",
+      "generation": 1,
+      "requestId": "b1ddb50c-dc2c-40bc-80b3-7ee11b618ad4"
+    }
+  ],
+  "layout": {
+    "overflow": 0,
+    "offenders": [
+      {
+        "tag": "BUTTON",
+        "className": "",
+        "text": "Spelers",
+        "right": 423.515625,
+        "width": 62.6875,
+        "scrollWidth": 63
+      },
+      {
+        "tag": "BUTTON",
+        "className": "",
+        "text": "Bestellingen",
+        "right": 513.90625,
+        "width": 87.390625,
+        "scrollWidth": 87
+      },
+      {
+        "tag": "BUTTON",
+        "className": "",
+        "text": "Prijzen",
+        "right": 575.59375,
+        "width": 58.6875,
+        "scrollWidth": 59
+      },
+      {
+        "tag": "BUTTON",
+        "className": "",
+        "text": "Spellen",
+        "right": 640.625,
+        "width": 62.03125,
+        "scrollWidth": 62
+      },
+      {
+        "tag": "BUTTON",
+        "className": "",
+        "text": "Publiek",
+        "right": 704.984375,
+        "width": 61.359375,
+        "scrollWidth": 61
+      },
+      {
+        "tag": "BUTTON",
+        "className": "",
+        "text": "Media",
+        "right": 762.671875,
+        "width": 54.6875,
+        "scrollWidth": 55
+      },
+      {
+        "tag": "BUTTON",
+        "className": "",
+        "text": "Schermen",
+        "right": 842.375,
+        "width": 76.703125,
+        "scrollWidth": 77
+      },
+      {
+        "tag": "BUTTON",
+        "className": "",
+        "text": "Show",
+        "right": 897.40625,
+        "width": 52.03125,
+        "scrollWidth": 52
+      },
+      {
+        "tag": "BUTTON",
+        "className": "",
+        "text": "Techniek",
+        "right": 969.78125,
+        "width": 69.375,
+        "scrollWidth": 69
+      },
+      {
+        "tag": "A",
+        "className": "",
+        "text": "2D-regie",
+        "right": 1063.8125,
+        "width": 91.03125,
+        "scrollWidth": 89
+      },
+      {
+        "tag": "svg",
+        "className": "",
+        "text": "",
+        "right": 998.78125,
+        "width": 14,
+        "scrollWidth": 14
+      },
+      {
+        "tag": "path",
+        "className": "",
+        "text": "",
+        "right": 991.78125,
+        "width": 4.08331298828125,
+        "scrollWidth": 0
+      },
+      {
+        "tag": "path",
+        "className": "",
+        "text": "",
+        "right": 995.8645629882812,
+        "width": 8.1666259765625,
+        "scrollWidth": 0
+      }
+    ]
+  },
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "browser": "156.0.8078.4"
+}

@@ -36,7 +36,14 @@ function render(){
 }
 export async function start({whipUrl,bearerToken,expectedGameId,expectedGeneration}){
  if(!stopped)throw Error('De bestaande publisher is al actief.');
- capture=await new Promise((resolve,reject)=>{const timeout=setTimeout(()=>reject(Error('Het bestaande uitzendvenster heeft de opnameverbinding niet bevestigd.')),5000);window.dispatchEvent(new CustomEvent('milo-private-programme-capture',{detail:{resolve:value=>{clearTimeout(timeout);resolve(value);},reject:error=>{clearTimeout(timeout);reject(error);}}}));});
+ capture=null;const readyUntil=Date.now()+30000;let captureError;
+ // The operator enables the existing output route after its audio activation.
+ // Retry only acquisition; no second WHIP publisher or audio owner is created.
+ while(!capture&&Date.now()<readyUntil){
+  try{capture=await new Promise((resolve,reject)=>{let expired=false;const timeout=setTimeout(()=>{expired=true;reject(Error('Het bestaande uitzendvenster heeft de opnameverbinding niet bevestigd.'));},1000);window.dispatchEvent(new CustomEvent('milo-private-programme-capture',{detail:{resolve:value=>{clearTimeout(timeout);if(expired){for(const track of value?.stream?.getTracks?.()||[])track.stop();return;}resolve(value);},reject:error=>{clearTimeout(timeout);reject(error);}}}));});}
+  catch(error){captureError=error;await new Promise(resolve=>setTimeout(resolve,300));}
+ }
+ if(!capture)throw captureError||Error('Activeer de bestaande programmamix in de regie.');
  if(capture?.gameId!==expectedGameId||capture?.generation!==expectedGeneration){for(const track of capture?.stream?.getTracks?.()||[])track.stop();throw Error('De opnameverbinding hoort bij een andere show of regiegeneratie.');}
  if(!capture?.stream?.getAudioTracks().length)throw Error('De bestaande programmamix ontbreekt.');
  canvas=document.createElement('canvas');canvas.width=1280;canvas.height=720;canvas.dataset.vlampiePrivateProgramme='true';canvas.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;z-index:1000';document.body.append(canvas);context=canvas.getContext('2d');

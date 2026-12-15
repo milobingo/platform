@@ -83,7 +83,7 @@ private:
         }
         if(Now+.001<LastCapture)return;LastCapture=FMath::Max(LastCapture+1./30.,Now);
         const auto Desc=Texture->GetDesc();if(Desc.Extent.X!=1280||Desc.Extent.Y!=720||(Desc.Format!=PF_B8G8R8A8&&Desc.Format!=PF_R8G8B8A8)){++Dropped;return;}
-        for(auto& Slot:Slots)if(!Slot.Pending){if(!Slot.Readback)Slot.Readback=MakeUnique<FRHIGPUTextureReadback>(TEXT("VlampiePrivateFrame"));Slot.At=Now;Slot.UnixAt=UnixNow;Slot.Binding=Binding;Slot.Sequence=++Sequence;Slot.Format=Desc.Format;Slot.Readback->EnqueueCopy(Cmd,Texture.GetReference());Slot.Pending=true;return;}
+        for(auto& Slot:Slots)if(!Slot.Pending){if(!Slot.Readback)Slot.Readback=MakeUnique<FRHIGPUTextureReadback>(TEXT("VlampiePrivateFrame"));Slot.At=Now;Slot.UnixAt=UnixNow;Slot.Binding=Binding;Slot.Sequence=++Sequence;Slot.Format=Desc.Format;Cmd.Transition(FRHITransitionInfo(Texture.GetReference(),ERHIAccess::Unknown,ERHIAccess::CopySrc));Slot.Readback->EnqueueCopy(Cmd,Texture.GetReference());Cmd.Transition(FRHITransitionInfo(Texture.GetReference(),ERHIAccess::CopySrc,ERHIAccess::Present));Slot.Pending=true;return;}
         ++Dropped;
     }
 };

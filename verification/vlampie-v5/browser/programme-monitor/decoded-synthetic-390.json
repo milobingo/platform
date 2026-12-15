@@ -1,0 +1,161 @@
+{
+  "external": [],
+  "errors": [],
+  "unexpected": [],
+  "syntheticLiveKitSDK": true,
+  "actualBrowserVideoDecode": true,
+  "actualLiveKit": false,
+  "actualUnreal": false,
+  "actualOBS": false,
+  "actualAudio": false,
+  "local": {
+    "requests": [
+      {
+        "gameId": "e3a59cb6-f6f5-4a92-aad8-24561316915c",
+        "action": "token",
+        "aborted": false
+      }
+    ],
+    "rooms": [
+      {
+        "index": 1,
+        "options": {
+          "adaptiveStream": false,
+          "dynacast": false
+        },
+        "connections": [
+          {
+            "url": "wss://synthetic.invalid/rtc",
+            "token": "SYNTHETIC-NOT-A-JWT",
+            "options": {
+              "autoSubscribe": false
+            }
+          }
+        ],
+        "disconnects": 0
+      }
+    ],
+    "subscriptions": [
+      {
+        "room": 1,
+        "identity": "backstage-e3a59cb6-f6f5-4a92-aad8-24561316915c",
+        "kind": "audio",
+        "name": "programme-video",
+        "value": false
+      },
+      {
+        "room": 1,
+        "identity": "backstage-e3a59cb6-f6f5-4a92-aad8-24561316915c",
+        "kind": "audio",
+        "name": "programme-video",
+        "value": false
+      },
+      {
+        "room": 1,
+        "identity": "programme-e3a59cb6-f6f5-4a92-aad8-24561316915c",
+        "kind": "audio",
+        "name": "programme-audio",
+        "value": false
+      },
+      {
+        "room": 1,
+        "identity": "programme-e3a59cb6-f6f5-4a92-aad8-24561316915c",
+        "kind": "audio",
+        "name": "programme-audio",
+        "value": false
+      },
+      {
+        "room": 1,
+        "identity": "programme-10000000-0000-4000-8000-000000000001",
+        "kind": "video",
+        "name": "programme-video",
+        "value": false
+      },
+      {
+        "room": 1,
+        "identity": "programme-10000000-0000-4000-8000-000000000001",
+        "kind": "video",
+        "name": "programme-video",
+        "value": false
+      },
+      {
+        "room": 1,
+        "identity": "programme-e3a59cb6-f6f5-4a92-aad8-24561316915c",
+        "kind": "video",
+        "name": "private-camera",
+        "value": false
+      },
+      {
+        "room": 1,
+        "identity": "programme-e3a59cb6-f6f5-4a92-aad8-24561316915c",
+        "kind": "video",
+        "name": "private-camera",
+        "value": false
+      },
+      {
+        "room": 1,
+        "identity": "programme-e3a59cb6-f6f5-4a92-aad8-24561316915c",
+        "kind": "video",
+        "name": "programme-video",
+        "value": true
+      }
+    ],
+    "tracks": [
+      {
+        "id": 1,
+        "kind": "audio",
+        "name": "programme-video",
+        "identity": "backstage-e3a59cb6-f6f5-4a92-aad8-24561316915c",
+        "attached": 0,
+        "detached": 0,
+        "videoElements": 0
+      },
+      {
+        "id": 2,
+        "kind": "audio",
+        "name": "programme-audio",
+        "identity": "programme-e3a59cb6-f6f5-4a92-aad8-24561316915c",
+        "attached": 0,
+        "detached": 0,
+        "videoElements": 0
+      },
+      {
+        "id": 3,
+        "kind": "video",
+        "name": "programme-video",
+        "identity": "programme-10000000-0000-4000-8000-000000000001",
+        "attached": 0,
+        "detached": 0,
+        "videoElements": 0
+      },
+      {
+        "id": 4,
+        "kind": "video",
+        "name": "private-camera",
+        "identity": "programme-e3a59cb6-f6f5-4a92-aad8-24561316915c",
+        "attached": 0,
+        "detached": 0,
+        "videoElements": 0
+      },
+      {
+        "id": 5,
+        "kind": "video",
+        "name": "programme-video",
+        "identity": "programme-e3a59cb6-f6f5-4a92-aad8-24561316915c",
+        "attached": 1,
+        "detached": 0,
+        "videoElements": 1
+      }
+    ],
+    "sdkLoads": 1,
+    "permissionRequests": 0,
+    "audioContexts": 0,
+    "framesPainted": 4,
+    "errors": []
+  },
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "browser": "156.0.8078.4"
+}

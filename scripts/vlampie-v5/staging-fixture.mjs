@@ -266,7 +266,7 @@ export async function closeV5FixtureSession(api,control,{now=Date.now,onConfirme
 }
 // Every returned credential is show-scoped and written only through the
 // caller's root-only atomic journal. No owner session or provider key leaves it.
-export async function establishV5BroadcastTransports(api,viewerApi,control,{saveCompositor,saveOutput,savePublisher,saveViewer}={}){
+export async function establishV5BroadcastTransports(api,viewerApi,control,{saveCompositor,saveOutput,savePublisher,saveViewer,renewBeforeSetup=true}={}){
  assertV5FixtureControl(control);const {gameId,regieId,instanceId,generation}=control,view=await api('/api/vlampie-v5?game='+gameId+'&regieId='+regieId);
  if(view.broadcastRehearsal?.gameId!==gameId||view.capabilities?.privateBroadcast!==true||view.studio?.programme?.source!=='2d')fail();
  const body={clientId:regieId,instanceId,generation},pair=await api('/api/studio-3d?game='+gameId,{...body,action:'pair',role:'compositor'},'X-Milo-Studio-3D'),grant=pair.state?.grants?.compositor;
@@ -277,7 +277,7 @@ export async function establishV5BroadcastTransports(api,viewerApi,control,{save
  await saveOutput({origin,gameId,accessId:output.currentAccessId,token:output.token,expiresAt:output.expiresAt,url:origin+'/uitzending#obs='+output.token});
  // Renew the exact current authority before the potentially slower provider
  // setup. renewOnly cannot claim expired control or replace another producer.
- await api('/api/bingo/games/'+gameId+'/heartbeat',{renewOnly:true});await api('/api/output',{action:'producer-claim',...body,gameId,expectedGeneration:generation,renewOnly:true},'X-Vlampie-Output');
+ if(renewBeforeSetup){await api('/api/bingo/games/'+gameId+'/heartbeat',{renewOnly:true});await api('/api/output',{action:'producer-claim',...body,gameId,expectedGeneration:generation,renewOnly:true},'X-Vlampie-Output');}
  const publisher=await api('/api/broadcast/'+gameId+'/control',{action:'prepare',requestId:crypto.randomUUID(),...body},'X-Milo-Broadcast');
  if(!publisher.whip?.url||publisher.encoder?.width!==1280||publisher.encoder?.height!==720||publisher.encoder?.fps!==30||publisher.status?.distributionEnabled!==true)fail();
  await savePublisher({origin,gameId,generation,scope:'private-broadcast-rehearsal',expiresAt:view.broadcastRehearsal.expiresAt,whip:publisher.whip,encoder:publisher.encoder});
@@ -291,9 +291,39 @@ export async function establishV5BroadcastTransports(api,viewerApi,control,{save
  };
  await refreshViewer();return {refreshViewer,compositorGrantId:grant.id,outputAccessId:output.currentAccessId};
 }
+// Adopt a real browser's still-live producer. This does not claim, renew,
+// publish or take over either lease. The browser remains the snapshot/audio
+// owner and must keep its normal heartbeats running throughout the probe.
+export async function adoptV5BroadcastSession(probe,{gameId,now=Date.now,saveControl,saveEngine}={}){
+ const {api}=probe,game=(await api('/api/bingo/games/'+gameId)).game,current=await api('/api/output'),producer=current.state?.producer;
+ if(!isVlampieV5Fixture(game)||game.technicalFixture?.broadcastTag!==VLAMPIE_V5_BROADCAST_FIXTURE_TAG)fail();
+ const control={gameId,regieId:producer?.id,instanceId:producer?.instanceId,generation:producer?.generation,createdAt:now()};
+ assertV5FixtureLeases(game,producer,control,now(),{allowActive:true});
+ const body={clientId:control.regieId,instanceId:control.instanceId,generation:control.generation};
+ const before=await api('/api/studio-3d?game='+gameId);if(before.programme?.source!=='2d')fail();
+ await api('/api/studio-3d?game='+gameId,{...body,action:'configure',enabled:true},'X-Milo-Studio-3D');
+ const pair=await api('/api/studio-3d?game='+gameId,{...body,action:'pair',role:'engine'},'X-Milo-Studio-3D'),grant=pair.state?.grants?.engine;
+ if(!pair.token||pair.role!=='engine'||grant?.generation!==control.generation||!grant.id)fail();
+ control.engineGrantId=grant.id;
+ await saveEngine({origin,gameId,engineId:crypto.randomUUID(),generation:control.generation,grantId:grant.id,grant:pair.token});await saveControl(control);
+ return control;
+}
+// Reusable only by root tools on the verified staging host. It intentionally
+// returns credentials in process memory, never through a public HTTP route.
+export async function openV5BroadcastFixtureTools({withControl=true}={}){
+ root='/var/lib/milobingo-v5-private-broadcast';manifestPath=root+'/fixture.json';const env=await runtime();
+ for(let at=root;;at=dirname(at)){const info=await lstat(at);if(!info.isDirectory()||info.uid!==0||(info.mode&0o022)||await realpath(at)!==at)fail();if(at==='/')break;}
+ if((await lstat(root)).mode&0o077)fail();
+ const manifest=JSON.parse(await privateRead(manifestPath));if(manifest.version!==1||manifest.origin!==origin||manifest.mode!=='private-broadcast'||manifest.status!=='ready'||manifest.accounts?.length!==3)fail();
+ const control=withControl?JSON.parse(await privateRead(root+'/control-session.json')):{};if(withControl&&control.gameId!==manifest.gameId)fail();
+ const probes=[];for(let accountIndex=0;accountIndex<3;accountIndex++)probes.push(await authenticatedProbe(env,manifest,control,{accountIndex}));
+ const game=probes[0].initial;if(!isVlampieV5Fixture(game)||game.ownerId!==manifest.accounts[0].id||game.technicalFixture?.marker!==manifest.marker||game.technicalFixture.broadcastTag!==VLAMPIE_V5_BROADCAST_FIXTURE_TAG)fail();
+ return {manifest,control,probes,read:async name=>JSON.parse(await privateRead(root+'/'+privateToolName(name)+'.json')),write:async(name,value)=>privateWrite(root+'/'+privateToolName(name)+'.json',value),root};
+}
+function privateToolName(name){if(!/^[a-z][a-z0-9-]{0,60}$/.test(name))fail();return name;}
 export async function main(argv=process.argv.slice(2),{privateBroadcast=false,provisionLockHeld=false}={}){
  if(privateBroadcast){root='/var/lib/milobingo-v5-private-broadcast';manifestPath=root+'/fixture.json';}
- if(argv.length!==1||!['prepare','create','inspect','session','session-maintain','close-session','rehearse','maintain','bind-legacy-auth',...(privateBroadcast?['seed-plingo','seed-next','session-broadcast','session-broadcast-maintain','close-broadcast']:[])].includes(argv[0]))fail();
+ if(argv.length!==1||!['prepare','create','inspect','session','session-maintain','close-session','rehearse','maintain','bind-legacy-auth',...(privateBroadcast?['seed-plingo','seed-next','session-broadcast','session-broadcast-maintain','close-broadcast','auth-browsers','adopt-broadcast']:[])].includes(argv[0]))fail();
  const env=await runtime();await mkdir(root,{mode:0o700,recursive:true});
  for(let at=root;;at=dirname(at)){const info=await lstat(at);if(!info.isDirectory()||info.uid!==0||(info.mode&0o022)||await realpath(at)!==at)fail();if(at==='/')break;}
  if((await lstat(root)).mode&0o077)fail();
@@ -317,6 +347,14 @@ export async function main(argv=process.argv.slice(2),{privateBroadcast=false,pr
   if(['prepare','create'].includes(argv[0])){manifest=await provisionV5Fixture(env,{DB,manifest,save:value=>privateWrite(manifestPath,value),createGame:argv[0]==='create'});await privateWrite(manifestPath,manifest);}
   if(manifest.status==='prepared'){console.log(JSON.stringify({version:1,status:'prepared',gameId:manifest.gameId,ownerId:manifest.accounts[0].id,fictitiousAccounts:manifest.accounts.length,privateManifest:manifestPath,databaseShowsCreated:0,credentialsPrinted:false}));return;}
   const row=await new BingoStore(DB).game(manifest.gameId);if(!isVlampieV5Fixture(row?.data)||row.data.technicalFixture.marker!==manifest.marker)fail();
+  if(argv[0]==='auth-browsers'||argv[0]==='adopt-broadcast'){
+   const probes=[];for(let accountIndex=0;accountIndex<3;accountIndex++)probes.push(await authenticatedProbe(env,manifest,{}, {accountIndex}));
+   if(argv[0]==='auth-browsers'){console.log(JSON.stringify({version:1,action:'auth-browsers',gameId:manifest.gameId,fictitiousAccounts:3,privateRoot:root,leasesChanged:false,credentialsPrinted:false}));return;}
+   const control=await adoptV5BroadcastSession(probes[0],{gameId:manifest.gameId,saveControl:value=>privateWrite(root+'/control-session.json',value),saveEngine:value=>privateWrite(root+'/engine-session.json',value)});
+   const transports=await establishV5BroadcastTransports(probes[0].api,probes[1].api,control,{renewBeforeSetup:false,saveCompositor:value=>privateWrite(root+'/compositor-session.json',value),saveOutput:value=>privateWrite(root+'/output-session.json',value),savePublisher:value=>privateWrite(root+'/publisher-session.json',value),saveViewer:value=>privateWrite(root+'/viewer-session.json',value)});
+   await privateWrite(root+'/control-session.json',{...control,compositorGrantId:transports.compositorGrantId,outputAccessId:transports.outputAccessId});
+   console.log(JSON.stringify({version:1,action:'adopt-broadcast',gameId:manifest.gameId,generation:control.generation,privateRoot:root,producerClaimed:false,gameControlChanged:false,ownerSessionExported:false,providerKeysExported:false,credentialsPrinted:false}));return;
+  }
   if(argv[0]==='seed-plingo'||argv[0]==='seed-next'){
    if(row.data.technicalFixture.tag!==VLAMPIE_V5_FIXTURE_TAG||row.data.technicalFixture.broadcastTag!==VLAMPIE_V5_BROADCAST_FIXTURE_TAG)fail();
    const outputGuard=async game=>{const output=await DB.prepare('SELECT revision,document FROM studio_outputs WHERE owner_id = ?').bind(game.ownerId).first(),show=output&&JSON.parse(output.document).studio3d?.shows?.[game.id];if(show?.programme?.source&&show.programme.source!=='2d'||show?.programme?.transition&&!['confirmed','failed'].includes(show.programme.transition.status))fail();if(argv[0]==='seed-next'&&!show)fail();return output?{ownerId:game.ownerId,revision:output.revision}:null;};

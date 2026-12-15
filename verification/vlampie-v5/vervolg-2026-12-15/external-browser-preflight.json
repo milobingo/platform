@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "scope": "Local API availability only; no media connection or playback.",
+  "mediaStarted": false,
+  "browser": "156.0.8078.4",
+  "capabilities": {
+    "mediaRecorder": true,
+    "vp8Opus": true,
+    "videoFrameCallback": true,
+    "videoCaptureStream": true
+  }
+}

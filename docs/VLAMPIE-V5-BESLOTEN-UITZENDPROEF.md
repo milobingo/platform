@@ -1,12 +1,88 @@
-# V5: besloten bewegend programmabeeld
+# V5: afzonderlijke besloten uitzend- en beslisspelproef
 
-Deze route is uitsluitend bedoeld voor de afzonderlijke stagingfixture met `VLAMPIE_V5_BROADCAST_REHEARSAL`. De oorspronkelijke 2D-repetitie en productie krijgen hiermee geen uitzendmachtiging. De configuratie bindt eigenaar, show, fixturemarker en vervaldatum; intrekken en een volgende producer-generatie maken de beperkte studiogrants ongeldig.
+Deze route is uitsluitend voor de expliciet toegelaten stagingfixture. Zij is geen productievrijgave. De oorspronkelijke V5-regieproef blijft op 2D; gewone Milo-shows en Vlampies eigen shows krijgen geen extra rechten.
 
-## Operator
+## Beschermde configuratie en toegang
+
+Naast de bestaande `VLAMPIE_V5_REHEARSAL` staat één aparte, rootbeheerde `VLAMPIE_V5_BROADCAST_REHEARSAL`. Exacte velden:
+
+```json
+{
+  "version": 1,
+  "enabled": true,
+  "environment": "https://milo-staging.dgwebservices.nl",
+  "ownerId": "00000000-0000-4000-8000-000000000001",
+  "gameId": "00000000-0000-4000-8000-000000000002",
+  "profile": "duindorp-v22",
+  "marker": "00000000-0000-4000-8000-000000000003",
+  "expiresAt": 0
+}
+```
+
+Dit voorbeeld is bewust verlopen. De concrete installer stelt een periode van acht uur in. Productie, een gekopieerd origineel show-ID, een verkeerde marker of een verlopen configuratie worden geweigerd. De nieuwe fixture bewaart `technicalFixture.tag="vlampie-v5-rehearsal-v1"`, zodat ook een oudere release haar blijft afschermen, en krijgt daarnaast `technicalFixture.broadcastTag="vlampie-v5-private-broadcast-v1"`. Alleen de combinatie van configuratie, eigenaar, show, marker en beide tags geeft uitzendtoegang.
+
+De bestaande Supabase Auth en SQL-regierol blijven de aanmelding verzorgen. Alleen de aparte, bevestigde fictieve `.invalid`-gezinnen krijgen kijktoegang via hun eigen boekjes. Er zijn geen nieuwe tabellen, betalingen, mails of AI-sessies.
+
+`scripts/vlampie-v5/install-staging-broadcast-config.py` installeert de gecontroleerde brokerwijziging en een nieuw configuratiepakket, met eigen herstelkopie `v5-broadcast-broker-backup-20261215`. Het oude configuratiepakket en de oude herstelkopie blijven behouden. De installer herstart de app niet. Gebruik daarna de bestaande beschermde stagingworkflow op een exact geslaagde CI-release.
+
+## Eén programmamix en afzonderlijke terugmeldingen
+
+De bestaande `/api/studio-3d`-bediening blijft de producer-, instantie-, generatie- en request-ID controleren. Een TAKE naar 3D wacht eerst op echte native toepassing. De bestaande OBS-koppeling kan daarna `kind:"obs-websocket"` terugmelden.
+
+Een besloten softwarecompositor gebruikt uitsluitend voor deze fixture `kind:"private-whip-rehearsal"`. Dit betekent geen fysieke OBS-proef. De beperkte compositormachtiging moet een echt ontvangen LiveKit-videoframe melden, met `source`, `scene`, `videoActive`, `audioOwner:"existing-output"`, `width:1280`, `height:720`, `fps:30`, `frameCounter`, `receivedAt`, `videoTrackId` en `audioTrackId`. De ontvangen tijd moet actueel zijn en na het huidige broncommando liggen. Show, generatie, machine, command-ID en eenmalige claim blijven aan de bestaande ACK gebonden. Een native ACK zonder ontvangbewijs verandert de programmabron niet.
+
+De actieve 3D-bron wordt bij ieder officieel reserveer-, commit-, ronde- of hervatverzoek gecontroleerd via dezelfde uitvoer-CAS. Uitgevallen Unreal, compositor of programmamix geeft `studio_source_lost`. De stand en andere holds blijven behouden. Regie herstelt de bron of schakelt bevestigd terug naar 2D en hervat bewust; er wordt geen bal ingehaald.
+
+De bestaande uitzend-API maakt één WHIP-ingress en één HLS-egress voor de programme-room. Kijkertokens kunnen uitsluitend abonneren en zijn 120 seconden geldig. De afzonderlijke HLS-ontvangerlink is een overdraagbaar bearerrecht, geen bewezen hardwarebinding. Zij bindt account, show, uitzendgeneratie, serverontvanger-ID en maximaal vijf minuten. Iedere playlist en ieder segment controleert opnieuw de configuratie, deelname, blokkade en intrekking. `control` met `action:"revoke-receiver"` trekt één ontvanger direct in. Stoppen of opnieuw starten maakt oude generaties ongeldig. Een lange fysieke castproef vereist vernieuwing van de ontvangerlink; een korte proef bewijst dat niet automatisch.
+
+## Afgeschermde gesprekken
+
+Voor deze fixture hergebruikt de bestaande LiveKit-belketen de beschermde eigen uitzendserver. Een daadwerkelijke `ListRooms`-aanvraag bevestigt de verbinding. De self-hosted uitzondering bestaat alleen als intern serverobject; een opgeslagen JSON-kopie of browserpayload kan haar niet activeren. Gewone LiveKit Cloud-instellingen veranderen niet.
+
+Alleen de toegelaten fictieve kindprofielen, met bestaande deelname, actuele toestemming, aanwezigheid en technische checks, kunnen worden voorbereid. Achter-de-schermen- en live-rooms, expliciet live-akkoord, de uitzendmix, uitschakelen van AI, directe stop, cleanup en bewezen terugkeer gebruiken de bestaande belstatus. Een oproep naar een ander account wordt geweigerd. De besloten outputmachtiging kan nooit backstage betreden, spelstand publiceren of als regie inloggen.
+
+## Vaste technische fixture en privébestanden
+
+De afzonderlijke entry is `scripts/vlampie-v5/staging-broadcast-fixture.mjs`. Bundel deze als Node 24 ESM met de bestaande serverdependency-opzet. Voeg geen extra `main()`-footer toe. De wrapper stelt vóór dynamische import een expliciete library-guard in; de regressietest bundelt en start de werkelijke entry om een tweede gelijktijdige CLI te voorkomen. Voor provisioning gebruikt de helper bovendien een exclusieve `provision.lock`; een achtergebleven lock vraagt bewuste rootcontrole.
+
+De vaste root-only map is `/var/lib/milobingo-v5-private-broadcast/`. `prepare` maakt uitsluitend drie fictieve, rechtstreeks bevestigde Auth-accounts en bewaart de wachtwoorden in `fixture.json`. Controleer daarna de bestaande private rolbootstrap en gebruik `create`. Rootmanifest en alle sessiebestanden zijn 0600; de map is 0700. Toon deze bestanden nooit in terminaluitvoer of logs.
+
+`session-broadcast` en `session-broadcast-maintain` maken via normale, geautoriseerde API-verzoeken:
+
+| Bestand | Beperkt recht |
+| --- | --- |
+| `engine-session.json` | Showgebonden Unreal-grant en machine-ID |
+| `compositor-session.json` | Showgebonden compositor-grant en machine-ID |
+| `output-session.json` | Beperkte outputlink; geen regieaanmelding |
+| `publisher-session.json` | WHIP-gegevens van uitsluitend deze programme-room |
+| `viewer-session.json` | Abonneertoken van één fictief gezin, eventueel een tijdelijke HLS-link |
+| `control-session.json` | Lokale producerbinding en IDs voor gecontroleerde intrekking |
+
+Alleen de beperkte engine-, compositor-, output-, WHIP- en kijkrechten mogen naar de besloten testmachine. De regiecookies, Auth-wachtwoorden en providerkeys blijven op de beschermde host. De keeper duurt maximaal tien minuten, verlengt alleen de nog geldige eigen regie en vernieuwt het korte kijkertoken. Hij neemt nooit verlopen of andere regie over. Een afgesloten tab wordt niet als bewijs van mediastop beschouwd.
+
+## Zeven officiële technische uitslagen
+
+De nieuwe fictieve show heeft zeven eigen vollekaartrondes en zeven rondekaarten per boekje, met de vaste technische volgorde `plingo`, `race`, `stack`, `wheel`, `case`, `pusher`, `midnight`. Dit is een testdossier, geen bewijs van een volledige normale vier-rondenshow.
+
+`seed-plingo` initialiseert alleen het eerste technische uitgangspunt: identieke fictieve rondekaarten en 24 reeds vastgelegde testballen, met pauze. Er is nog geen resultaat of winnaar. Laat daarna per fictief gezin één boekje melden en bevestigen via de gewone `begin`- en `claim`-API met actuele `claimContext`. Wacht op het echte 30-secondenvenster. De gewone serverafhandeling bepaalt de finalisten en kiest de canonieke winnaar. Meerdere werkelijk ingediende boekjes behouden de bestaande winkansen per boekje.
+
+Bereid de uitslag bewust voor. Een gecontroleerde geometriebron mag in deze afzonderlijke proef als `rehearsalMinigames` worden aangeboden. De voorbereiding toont dan `rehearsalOnly:true`; `capabilities.minigames` blijft leeg totdat de geïntegreerde proef voor exact die native build is geslaagd. Winnaar-ID, index, seed en vaste duur gaan uitsluitend naar de private voorbereiding. De normale uitzendprojectie blijft verborgen tot de expliciete `finish-result`-vrijgave.
+
+`seed-next` heeft geen winnaar- of spelargument. Het accepteert alleen de volgende vaste technische ronde, na officieel bevestigde vorige uitslag, pauze, bevestigd 2D-programma en zonder open meldvenster, resultaat, reservering, gesprek of andere onafhankelijke hold. Alle eerdere uitslagen, rondekaarten, events en historie blijven staan. Een achtste seed wordt geweigerd. Herhaal de gewone gezinsmeldingen en serverafhandeling voor iedere volgende ronde.
+
+Voor afsluiten: schakel bevestigd terug naar 2D, pauzeer, rond eventuele gesprekken en retourcontrole af en gebruik `close-broadcast`. Deze actie stopt alleen de eigen programme-room/egress, trekt de exact bewaarde compositor- en outputmachtiging in, verifieert de intrekking en sluit vervolgens de eigen enginegrant. Een vervangen machtiging wordt nooit blind ingetrokken. Ruim alleen de eigen proefprocessen en beperkte sessiebestanden op.
+
+## Betekenis van de controles
+
+Gerichte automatische controles staan in `tests/vlampie-v5-private-broadcast.mjs`, `tests/vlampie-v5-grand-moves.mjs`, `tests/vlampie-v5-calls.mjs`, de bestaande fixture- en studiogroepen en de beschermde broker-/installertests. Provider-, media- en native-ACK-stubs in deze groepen zijn geen bewijs van werkelijke afspeelkwaliteit. De zeven-rondentest gebruikt de echte serverhandlers en een lokale venstertijdverschuiving; de echte stagingvensters moeten afzonderlijk worden afgewacht.
+
+Werkelijke GPU-frames, extern ontvangen WHIP-beeld, hoorbaar geluid, een privé/live/retourgesprek, een HLS-decoder en fysieke OBS, Chromecast/Google TV en AirPlay zijn ieder aparte bewijspunten. Twee volledige besloten operatorrepetities, waaronder één zonder ontwikkelaar, en een aparte productiebeslissing blijven vereist. Noteer alleen proeven die daadwerkelijk met die componenten zijn uitgevoerd.
+
+## Bediening en lokale programmabrug
 
 Open het besloten showdossier → V5 → Studio voor Grand-bewegingen. Voorbereiden verandert alleen Preview; centrale TAKE neemt de voorbereide beweging. Pauze, hervat en stop richten zich op de bevestigde bewegings-ID. Een showblokkade of verbroken studiokoppeling pauzeert de beweging; herstellen hervat haar niet vanzelf.
 
-Onder Techniek staat **Besloten uitzendproef · rechtstreeks & tv**. Deze gebruikt dezelfde voorbereiding, WHIP-ingang en tv-feed als het bestaande platform. Zet eerst de bestaande 2D-bron klaar, activeer het bestaande uitzendvenster en controleer de programmamix. Een 3D-bronwissel blijft wachten op native toepassing én werkelijk ontvangen programmabeeld. Gebruik **Terug naar 2D-regie** om bewust terug te schakelen; spelstand en blokkades blijven behouden.
+Onder Techniek staat **Besloten uitzendproef · rechtstreeks & tv**. Deze gebruikt dezelfde voorbereiding, WHIP-ingang en tv-feed als het bestaande platform. Zet eerst de bestaande 2D-bron klaar, activeer het bestaande uitzendvenster en controleer de programmamix. Een 3D-bronwissel blijft wachten op native toepassing én werkelijk ontvangen programmabeeld. Gebruik **Naar 2D-uitzending** om bewust terug te schakelen; spelstand en blokkades blijven behouden.
 
 ## Technische softwareproef
 
@@ -29,9 +105,3 @@ node /private/v5-programme/run.mjs /private/publisher.json
 De softwarecompositor leest de bestaande geautoriseerde `/uitzending`-canvas en één bestaande LiveCallAudio-programmamix. Achter-de-schermenaudio kan niet aan die exportbus worden toegevoegd. Een externe LiveKit-ontvanger decodeert het gepubliceerde beeld. De compositor bevestigt de nieuwe bron pas als die ontvanger de bronmarkering en een actuele tijdcode daadwerkelijk ziet. Bij onzekere TAKE wordt de opdracht niet opnieuw uitgevoerd. Controleer het private journal en kies een nieuwe bewuste handeling.
 
 Stop met SIGTERM, stop daarna de tv-feed en de eigen uitzending via de bestaande regie, en trek alleen de eigen grants in. Een achtergebleven `publisher.lock` wordt nooit automatisch gestolen: controleer eerst dat de eigen geregistreerde PID niet meer draait. Bewaar een onzeker commandologboek voor diagnose. Verwijder eigen tijdelijke credentials en media na het bewaren van geschoond bewijs.
-
-## Bewijsgrenzen
-
-`private-whip-rehearsal` betekent daadwerkelijk gedecodeerde technische ontvangst, geen fysieke OBS-bevestiging. De softwareproef maakt een maximaal vijf minuten durende WebM-opname uit de ontvangen tracks, meet echte frames, RTC-statistieken, gedecodeerde tijdcode en PCM-audio. Het ingestelde profiel is 720p30, H.264 circa 1186 kbit/s plus Opus 64 kbit/s; de bestaande HLS-route vraagt segmenten van één seconde; het werkelijk gemeten tempo en eventuele haperingen horen in het proefrapport.
-
-Positieve audio-energie tijdens een gepland testgeluid is apart nodig voor een geslaagde audioproef. Een aanwezige maar stille audiotrack is daarvoor onvoldoende. Chromecast, AirPlay, een werkelijke OBS-uitzendcomputer en de twee volledige operatorrepetities vereisen hun eigen bewijs; softwareontvangst vervangt die controles niet.

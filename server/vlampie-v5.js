@@ -59,7 +59,7 @@ export async function assertVlampieV5ExternalRequest(request,env={}){
  // Calls use the existing consent/child/output guards. Only the separate,
  // expiring private broadcast fixture can reach these; realtime/AI, provider
  // settings and all other external side effects remain closed.
- if(scoped?.mode==='private-broadcast'&&['/api/live-calls','/api/live-calls/token'].includes(path)&&body?.action!=='realtime'){
+ if(scoped?.mode==='private-broadcast'&&['/api/live-calls','/api/live-calls/token','/api/livekit/preflight'].includes(path)&&body?.action!=='realtime'){
   const row=await env.DB?.prepare('SELECT document FROM bingo_games WHERE id = ?').bind(scoped.gameId).first(),game=row&&JSON.parse(row.document);
   if(isVlampieV5BroadcastShow(env,game))return;
  }
