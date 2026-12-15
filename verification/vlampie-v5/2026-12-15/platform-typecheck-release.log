@@ -1,0 +1,2 @@
+[WARN] Unsupported engine: wanted: {"node":"24.18.0"} (current: {"node":"v24.22.1","pnpm":"11.25.0"})
+$ tsc --noEmit

@@ -135,6 +135,7 @@
         }
         // All validation precedes any actor writes. Recovery never replays ball/audio/effect cues.
         Recovery=Recovery||Boundary||Now-PlatformReceived>2.5;
+        if(NewSession){ClearPlatformResultV5();PlatformPrivateSequence=0;}
         PlatformPacket=P;PlatformSnapshot=*S;PlatformSequence=int64(Seq);PlatformSession=Session;
         PlatformEpoch=Epoch;PlatformRound=int32(Round);PlatformGoal=int32(Goal);PlatformExpires=Expiry/1000.;PlatformReceived=Now;
         PlatformGameVersion=int64(GameRev);PlatformStudioVersion=int64(StudioRev);PlatformScene=Scene;PlatformHold=Hold;
@@ -188,7 +189,7 @@
     void TickPlatformV5(float Dt)
     {
         const double Now=Time13();Global+=Dt;
-        if(Now>=PlatformRead){PlatformRead=Now+.014;auto P=ReadPlatformV5(TEXT("platform-v5.json"));if(P&&!ApplyPlatformProjectionV5(P,Now))PlatformError=true;}
+        if(Now>=PlatformRead){PlatformRead=Now+.014;auto P=ReadPlatformV5(TEXT("platform-v5.json"));if(P&&!ApplyPlatformProjectionV5(P,Now))PlatformError=true;ReadPlatformResultV5(Now);}
         const bool Lost=PlatformExpires<=Now||PlatformError;
         const bool Held=Lost||!PlatformHold.IsEmpty();
         const bool Spin=!Held&&PlatformScene==TEXT("spin");
@@ -219,6 +220,7 @@
             H->Midden=Balls.IsEmpty()?FString():FString::Printf(TEXT("%c  %d"),TEXT("BINGO")[(Balls.Last()-1)/15],Balls.Last());
             H->Onder=Held?TEXT("Gepauzeerd"):Spin?TEXT("De molen draait"):FString();
         }
+        TickPlatformResultV5(Dt,Lost);
         // Actor-state ACK, separate from a rendered frame, OBS proof or any programme-source change.
         if(PlatformAwaitingReceipt&&!Lost&&PlatformBlendSeconds<=0)PlatformReplyV5(true);
     }

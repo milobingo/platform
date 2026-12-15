@@ -1,0 +1,303 @@
+{
+  "realBrowserDecoder": true,
+  "realAudioContext": true,
+  "realMediaHandlers": true,
+  "isolatedSQLite": true,
+  "simulatedProducerAndOutputLease": true,
+  "actualOBS": false,
+  "actualWHIP": false,
+  "actualTV": false,
+  "externalProviderRequests": false,
+  "writes": [
+    {
+      "action": "program-poll",
+      "outputId": "1b99172e-98a2-473d-841d-60dbbf69fe3c",
+      "generation": 1,
+      "requestId": "166ea4d9-6092-4731-8417-cf784c54c468"
+    },
+    {
+      "action": "queue",
+      "clientId": "aa56a115-3109-4cdf-be74-15d9f4f7e408",
+      "instanceId": "5509d2ac-cb7f-4111-b1cf-647f8567eeb4",
+      "generation": 1,
+      "requestId": "8203bb2b-7adc-4687-93e5-b59ed3543f2b",
+      "regieId": "aa56a115-3109-4cdf-be74-15d9f4f7e408",
+      "cueId": "blok-countdown:program",
+      "assetId": "35b53a5235c7bf8063835a3a6f1fa1b346f266fe46918cc2bb25e4290a32763b",
+      "target": "program"
+    },
+    {
+      "action": "prepare",
+      "clientId": "aa56a115-3109-4cdf-be74-15d9f4f7e408",
+      "instanceId": "5509d2ac-cb7f-4111-b1cf-647f8567eeb4",
+      "generation": 1,
+      "requestId": "943f1033-9e07-4281-a4c9-ff7136ac8420",
+      "regieId": "aa56a115-3109-4cdf-be74-15d9f4f7e408",
+      "cueId": "blok-countdown:program"
+    },
+    {
+      "action": "program-poll",
+      "outputId": "1b99172e-98a2-473d-841d-60dbbf69fe3c",
+      "generation": 1,
+      "requestId": "7fd3c942-78c2-45eb-8f8d-704f915adb2e"
+    },
+    {
+      "action": "program-ack",
+      "cueId": "blok-countdown:program",
+      "preparationId": "b7adbd0e-1a96-4291-985c-37a47818dc4d",
+      "observed": {
+        "state": "ready",
+        "decoded": true,
+        "duration": 2
+      },
+      "outputId": "1b99172e-98a2-473d-841d-60dbbf69fe3c",
+      "generation": 1,
+      "requestId": "546c12e0-aac6-4032-935c-7063a6421fc4"
+    },
+    {
+      "action": "program-poll",
+      "outputId": "1b99172e-98a2-473d-841d-60dbbf69fe3c",
+      "generation": 1,
+      "requestId": "7dab71d5-854e-46d8-a025-50307308a4c1"
+    },
+    {
+      "action": "program-poll",
+      "outputId": "1b99172e-98a2-473d-841d-60dbbf69fe3c",
+      "generation": 1,
+      "requestId": "bc1b5c09-5726-40be-b488-134c2512cdbe"
+    },
+    {
+      "action": "program-poll",
+      "outputId": "1b99172e-98a2-473d-841d-60dbbf69fe3c",
+      "generation": 1,
+      "requestId": "36664de6-8143-45e1-b589-1077d5ab72cd"
+    },
+    {
+      "action": "program-poll",
+      "outputId": "1b99172e-98a2-473d-841d-60dbbf69fe3c",
+      "generation": 1,
+      "requestId": "f4d1dbb9-3aa5-46fc-b8ff-da0584c215fb"
+    },
+    {
+      "action": "program-poll",
+      "outputId": "1b99172e-98a2-473d-841d-60dbbf69fe3c",
+      "generation": 1,
+      "requestId": "0773448c-0793-4381-9836-b8918847975a"
+    },
+    {
+      "action": "program-poll",
+      "outputId": "1b99172e-98a2-473d-841d-60dbbf69fe3c",
+      "generation": 1,
+      "requestId": "9b9d362a-d7c5-490c-af71-8e87b12bcf48"
+    },
+    {
+      "action": "program-poll",
+      "outputId": "1b99172e-98a2-473d-841d-60dbbf69fe3c",
+      "generation": 1,
+      "requestId": "b4343de6-9933-4cb7-9ecf-9a059a6d8919"
+    },
+    {
+      "action": "program-poll",
+      "outputId": "1b99172e-98a2-473d-841d-60dbbf69fe3c",
+      "generation": 1,
+      "requestId": "aeca0830-b9fa-421c-add2-baf3047dae87"
+    },
+    {
+      "action": "program-poll",
+      "outputId": "1b99172e-98a2-473d-841d-60dbbf69fe3c",
+      "generation": 1,
+      "requestId": "8fd2dc9a-3e89-4724-919e-dd470a2252c7"
+    },
+    {
+      "action": "program-poll",
+      "outputId": "1b99172e-98a2-473d-841d-60dbbf69fe3c",
+      "generation": 1,
+      "requestId": "57aea313-5ab0-438f-851d-bb55ebd1bf05"
+    },
+    {
+      "action": "program-poll",
+      "outputId": "1b99172e-98a2-473d-841d-60dbbf69fe3c",
+      "generation": 1,
+      "requestId": "faf22051-d80c-478b-93dc-51397bcc0215"
+    },
+    {
+      "action": "take",
+      "clientId": "aa56a115-3109-4cdf-be74-15d9f4f7e408",
+      "instanceId": "5509d2ac-cb7f-4111-b1cf-647f8567eeb4",
+      "generation": 1,
+      "requestId": "d3722632-f242-4a0d-90e6-fdeceaa4e6c1",
+      "regieId": "aa56a115-3109-4cdf-be74-15d9f4f7e408",
+      "cueId": "blok-countdown:program",
+      "preparationId": "b7adbd0e-1a96-4291-985c-37a47818dc4d"
+    },
+    {
+      "action": "program-poll",
+      "outputId": "1b99172e-98a2-473d-841d-60dbbf69fe3c",
+      "generation": 1,
+      "requestId": "6b6cf76e-7c96-47c8-aca8-d0c609826f12"
+    },
+    {
+      "action": "program-ack",
+      "cueId": "blok-countdown:program",
+      "playbackId": "0a56de2e-c87d-4058-8206-ef8a4125b847",
+      "observed": {
+        "state": "playing",
+        "currentTime": 0,
+        "duration": 2
+      },
+      "outputId": "1b99172e-98a2-473d-841d-60dbbf69fe3c",
+      "generation": 1,
+      "requestId": "7e9c5462-439e-49c8-9bf0-9833ac9d6a08"
+    },
+    {
+      "action": "program-poll",
+      "outputId": "1b99172e-98a2-473d-841d-60dbbf69fe3c",
+      "generation": 1,
+      "requestId": "dc6c9f76-2222-4b3a-b556-825ff3f708c0"
+    },
+    {
+      "action": "program-poll",
+      "outputId": "1b99172e-98a2-473d-841d-60dbbf69fe3c",
+      "generation": 1,
+      "requestId": "e380973c-2a67-488e-9da3-dd63b421d2cf"
+    },
+    {
+      "action": "program-poll",
+      "outputId": "1b99172e-98a2-473d-841d-60dbbf69fe3c",
+      "generation": 1,
+      "requestId": "30e4fde1-3d2f-49b7-b550-7892b58df39e"
+    },
+    {
+      "action": "program-poll",
+      "outputId": "1b99172e-98a2-473d-841d-60dbbf69fe3c",
+      "generation": 1,
+      "requestId": "7a1d2ca2-1201-46c9-898c-a8e028697012"
+    },
+    {
+      "action": "program-poll",
+      "outputId": "1b99172e-98a2-473d-841d-60dbbf69fe3c",
+      "generation": 1,
+      "requestId": "3513c686-234b-434d-8b14-056d9e26f2c2"
+    },
+    {
+      "action": "program-poll",
+      "outputId": "1b99172e-98a2-473d-841d-60dbbf69fe3c",
+      "generation": 1,
+      "requestId": "bf2870c2-d62e-4967-8a7a-c5ee5dc063b3"
+    },
+    {
+      "action": "program-poll",
+      "outputId": "1b99172e-98a2-473d-841d-60dbbf69fe3c",
+      "generation": 1,
+      "requestId": "e8ffb9c5-684b-4df4-b992-72554ffc39ef"
+    },
+    {
+      "action": "program-poll",
+      "outputId": "1b99172e-98a2-473d-841d-60dbbf69fe3c",
+      "generation": 1,
+      "requestId": "e035b57f-19ad-463c-aa55-46eb52cae4c8"
+    },
+    {
+      "action": "program-poll",
+      "outputId": "1b99172e-98a2-473d-841d-60dbbf69fe3c",
+      "generation": 1,
+      "requestId": "1e756a77-f8da-430d-b02b-c3f30b76bd0d"
+    },
+    {
+      "action": "program-poll",
+      "outputId": "1b99172e-98a2-473d-841d-60dbbf69fe3c",
+      "generation": 1,
+      "requestId": "28def87f-e23e-467c-89c5-71ead37fcad7"
+    },
+    {
+      "action": "program-ack",
+      "cueId": "blok-countdown:program",
+      "playbackId": "0a56de2e-c87d-4058-8206-ef8a4125b847",
+      "observed": {
+        "state": "ended",
+        "currentTime": 2,
+        "duration": 2
+      },
+      "outputId": "1b99172e-98a2-473d-841d-60dbbf69fe3c",
+      "generation": 1,
+      "requestId": "51e9767c-8ce7-4167-870c-a463443b95d4"
+    },
+    {
+      "action": "program-poll",
+      "outputId": "1b99172e-98a2-473d-841d-60dbbf69fe3c",
+      "generation": 1,
+      "requestId": "cf0e03e5-cf1b-46c0-a216-7d4788a2bea0"
+    },
+    {
+      "action": "program-poll",
+      "outputId": "1b99172e-98a2-473d-841d-60dbbf69fe3c",
+      "generation": 1,
+      "requestId": "32fff5f3-7508-48e7-9c26-91ce7cb32c99"
+    },
+    {
+      "action": "program-poll",
+      "outputId": "1b99172e-98a2-473d-841d-60dbbf69fe3c",
+      "generation": 1,
+      "requestId": "9dc5a6d1-2c5e-4794-9e71-a45a605b42d7"
+    },
+    {
+      "action": "program-poll",
+      "outputId": "1b99172e-98a2-473d-841d-60dbbf69fe3c",
+      "generation": 1,
+      "requestId": "9c96ec0b-7eee-4d65-958a-50feb2dd524f"
+    },
+    {
+      "action": "program-poll",
+      "outputId": "1b99172e-98a2-473d-841d-60dbbf69fe3c",
+      "generation": 1,
+      "requestId": "e830a696-c6bd-4b13-936b-8601e5b81bfe"
+    },
+    {
+      "action": "program-poll",
+      "outputId": "1b99172e-98a2-473d-841d-60dbbf69fe3c",
+      "generation": 1,
+      "requestId": "234ab4bd-488d-4b83-ab76-abe01d1caff7"
+    },
+    {
+      "action": "program-poll",
+      "outputId": "1b99172e-98a2-473d-841d-60dbbf69fe3c",
+      "generation": 1,
+      "requestId": "9de2b596-c40a-48db-91bf-3ec25db0b114"
+    },
+    {
+      "action": "program-poll",
+      "outputId": "1b99172e-98a2-473d-841d-60dbbf69fe3c",
+      "generation": 1,
+      "requestId": "3050dc59-b69c-4a45-bb88-b70502571449"
+    }
+  ],
+  "errors": [],
+  "external": [],
+  "audio": {
+    "peak": 0.21363656222820282,
+    "contexts": 1,
+    "bytes": 41821,
+    "mime": "audio/webm;codecs=opus"
+  },
+  "outputDebug": {
+    "context": "running",
+    "binding": {
+      "gameId": "026a1fd4-edc0-45da-8050-c9823cab8eb5",
+      "outputId": "1b99172e-98a2-473d-841d-60dbbf69fe3c",
+      "generation": 1
+    },
+    "notice": [],
+    "localOutputId": "1b99172e-98a2-473d-841d-60dbbf69fe3c",
+    "producer": {
+      "gameId": "026a1fd4-edc0-45da-8050-c9823cab8eb5",
+      "generation": 1,
+      "until": 1797302211735
+    },
+    "output": {
+      "id": "1b99172e-98a2-473d-841d-60dbbf69fe3c",
+      "generation": 1,
+      "seq": 1,
+      "until": 1797302211735
+    }
+  }
+}

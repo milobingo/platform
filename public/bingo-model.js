@@ -1,3 +1,4 @@
+import {programMediaHoldsDraw} from './vlampie-v5-program-media.js';
 import {brandId,validBrand,brandDefaults,repairLegacyPlanBrand} from './show-brands.js';
 import {playerProduction,productionSettings,productionEvent} from './production-model.js';
 import {defaultPlan,normalizePlan,planIssues,newId} from './plan-model.js';
@@ -151,7 +152,7 @@ export function assertOwnedBook(game,accountId,bookId){
  const book=game.books.find(book=>book.id===bookId&&book.accountId===accountId&&bookCanParticipate(game,book));
  if(!book)throw new BingoError('Dit boekje hoort niet bij jouw account of deze show.',403,'book_forbidden');return book;
 }
-export function assertDrawAvailable(game){if(game.state.drawHold||game.state.callId)throw new BingoError('De trekking is geblokkeerd voor een belmoment. Bevestig eerst de terugkeer en hervat de trekking vanuit de belregie.',409,'call_draw_hold');}
+export function assertDrawAvailable(game){if(programMediaHoldsDraw(game))throw new BingoError('Het programmamoment houdt de trekking stil. Rond de media af voordat je bewust verdergaat.',409,'media_draw_hold');if(game.state.drawHold||game.state.callId)throw new BingoError('De trekking is geblokkeerd voor een belmoment. Bevestig eerst de terugkeer en hervat de trekking vanuit de belregie.',409,'call_draw_hold');}
 export function assertShowNotCancelled(game){if(game.cancellation)throw new BingoError('Deze show is definitief geannuleerd. De spelstand blijft bewaard; maak een nieuwe show om verder te spelen.',409,'show_cancelled');}
 export function assertCancelledGameInvariant(before,after){
  if(!before.cancellation)return;

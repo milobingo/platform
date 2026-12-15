@@ -1,0 +1,11 @@
+✔ all 155 supplied bank entries match real reproducible bytes, exact SHA256, supported media content and truthful categories (48.978497ms)
+✔ bank is an owner/show/origin-bound read-only catalogue; no permission or data is granted by a filename (36.85265ms)
+✔ real MP3, image and WebM bank bytes import through the ordinary protected upload once without queueing or playing; no second storage path (47.648469ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 138.447351

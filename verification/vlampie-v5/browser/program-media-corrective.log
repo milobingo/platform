@@ -1,0 +1,13 @@
+[WARN] Unsupported engine: wanted: {"node":"24.18.0"} (current: {"node":"v24.22.1","pnpm":"11.25.0"})
+$ playwright test tests/browser/vlampie-v5-program-media.spec.mjs
+
+Running 2 tests using 2 workers
+
+(node:523549) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:523551) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  2 tests/browser/vlampie-v5-program-media.spec.mjs:28:1 › output loss never replays a programme cue; explicit pause and a fresh TAKE resume the same show (4.9s)
+  ✓  1 tests/browser/vlampie-v5-program-media.spec.mjs:25:1 › prepared programme WAV requires actual decode then deliberate TAKE, sounds once in the existing mix and records actual audio (7.4s)
+
+  2 passed (10.2s)

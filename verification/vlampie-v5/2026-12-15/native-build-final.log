@@ -18,13 +18,13 @@ Compressing debug files
 ===== End Toolchain Information =====
 Using Unreal Build Accelerator local executor to run 2 action(s)
   CPU 24 physical cores, 48 logical cores
-  Memory 21.65 GB physical, 14.94 GB/62.83 GB committed
+  Memory 21.65 GB physical, 16.26 GB/62.83 GB committed
   UBA Storage capacity 40 GB
 [1/2] Compile V13Regie.cpp [NoUba]
 [2/2] Link libUnrealEditor-DuindorpLive.so [NoUba]
 
-Total time in Unreal Build Accelerator local executor: 360.38 seconds
+Total time in Unreal Build Accelerator local executor: 346.84 seconds
 Output binary: /workspace/Vlampie/apps/UE_5.9.0-preview-2/Engine/Binaries/Linux/UnrealEditor
 
 Result: Succeeded
-Trace written to file /root/.config/Epic/UnrealBuildTool/Trace.uba with size 29.0kb
+Trace written to file /root/.config/Epic/UnrealBuildTool/Trace.uba with size 28.2kb

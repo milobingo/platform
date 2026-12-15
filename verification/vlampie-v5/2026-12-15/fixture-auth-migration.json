@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "environment": "https://milo-staging.dgwebservices.nl",
+  "host": "dg-nxttrack-01",
+  "stagingDeploymentRun": "49445097893",
+  "cause": "The initial 231d849 preparer omitted Auth fixtureId; the later strict role bootstrap correctly refused those records.",
+  "before": {
+    "accountsVerified": 3,
+    "metadataKeys": ["email_verified", "rehearsal", "testOnly"],
+    "fixtureBindingPresent": false,
+    "existingRoles": 0
+  },
+  "operation": {
+    "action": "bind-legacy-auth",
+    "allJournaledIdsEmailsMetadataAndPasswordsVerifiedBeforeAdminUpdates": true,
+    "otherMetadataPreserved": true,
+    "verified": 3,
+    "bound": 3,
+    "roleWrites": 0,
+    "databaseWrites": 0,
+    "credentialsPrinted": false
+  },
+  "afterReadOnlyInspection": {
+    "allThreeIdsEmailsTestOnlyRehearsalAndFixtureBindingsMatch": true,
+    "existingRoles": 0,
+    "roleRestReadStatus": 200,
+    "createOrRehearseExecuted": false
+  },
+  "bundleSha256": "4a29740de0ade10b08aeab5d96d2afcb81bc93a8248610b8c1ae0454a52a299f",
+  "localTests": {
+    "command": "node --test tests/check-vlampie-v5-fixture.mjs",
+    "passed": 11,
+    "failed": 0,
+    "lintPassed": true,
+    "diffCheckPassed": true
+  }
+}

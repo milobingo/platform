@@ -1,20 +1,20 @@
 {
   "writes": [
     {
-      "path": "/api/bingo/games/43ff3a66-88d3-48cb-b9f1-12d7cc3e17ef/delivery",
+      "path": "/api/bingo/games/f0fcf95b-8124-4192-98f6-9558a89bd805/delivery",
       "body": {
         "resultId": "official-result",
         "awardId": "consolation-one",
         "delivered": true,
-        "requestId": "482a8359-d4a8-4982-bffc-dc72aad963fd"
+        "requestId": "64636e16-b1f3-4ed7-a2b3-913e6b7107d1"
       }
     },
     {
-      "path": "/api/bingo/games/43ff3a66-88d3-48cb-b9f1-12d7cc3e17ef/delivery",
+      "path": "/api/bingo/games/f0fcf95b-8124-4192-98f6-9558a89bd805/delivery",
       "body": {
         "resultId": "official-result",
         "delivered": true,
-        "requestId": "7861daec-e8db-4c6a-aae6-c3f874fb69df"
+        "requestId": "f8a606af-bfd1-4f9f-a26b-4bc0442d22e7"
       }
     }
   ],

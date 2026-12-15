@@ -1,0 +1,20 @@
+
+Running 12 tests using 1 worker
+
+(node:37331) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1/12] tests/browser/vlampie-v5.spec.mjs:62:36 › Vlampie V5 1920px: genuine dossier, official board, read-only tabs and 2D return
+[2/12] tests/browser/vlampie-v5.spec.mjs:62:36 › Vlampie V5 1024px: genuine dossier, official board, read-only tabs and 2D return
+[3/12] tests/browser/vlampie-v5.spec.mjs:62:36 › Vlampie V5 390px: genuine dossier, official board, read-only tabs and 2D return
+[4/12] tests/browser/vlampie-v5.spec.mjs:73:1 › default-off V5 route has no programme or game mutation and keeps the current 2D return
+[5/12] tests/browser/vlampie-v5.spec.mjs:76:1 › explicit V5 producer connection and 2D camera preparation never fabricate OBS or change the ball
+[6/12] tests/browser/vlampie-v5.spec.mjs:79:1 › V5 dossier panels, scoped orders and private read screens reuse one official show
+[7/12] tests/browser/vlampie-v5.spec.mjs:90:1 › private V5 WAV upload, durable queue and actual browser playback ACK survive reload without replay
+[8/12] tests/browser/vlampie-v5.spec.mjs:100:1 › a scoped Vlampie concept makes one local work version and reuses review and selective merge without an AI request
+[9/12] tests/browser/vlampie-v5.spec.mjs:107:1 › V5 audience exposes the actual shared call desk while the closed fixture keeps all provider actions disabled
+[10/12] tests/browser/vlampie-v5.spec.mjs:111:1 › mobile delegation uses the current producer and normal pause/resume handlers, then revokes; role screens expose selected public fields
+[11/12] tests/browser/vlampie-v5.spec.mjs:119:1 › prepared presenter reviews a real immutable WAV, invalidates a changed text and hands approved audio to the existing media queue without generation
+[12/12] tests/browser/vlampie-v5.spec.mjs:122:1 › canonical prize proof displays a private QR, scans without delivering, then confirms only the selected consolation and preserves repeated delivery time
+  12 passed (1.1m)

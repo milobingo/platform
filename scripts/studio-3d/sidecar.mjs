@@ -97,7 +97,9 @@ export function nativePacket(value, config, { requestAction = 'poll' } = {}) {
     if (snapshot.profile !== 'duindorp-v22' || !p || p.version !== 1 || p.profile !== 'duindorp-v22' || p.gameId !== config.gameId || !UUID.test(p.id || '') || !UUID.test(p.resultId || '') || p.roundIndex !== snapshot.roundIndex || p.goalIndex !== snapshot.goalIndex || p.epoch !== snapshot.epoch || !['native', 'announcement'].includes(p.mode) || !Number.isSafeInteger(p.seed) || p.seed < 0 || p.seed > 4294967295 || !Array.isArray(p.entrants) || p.entrants.length < 1 || p.entrants.length > 128 || p.entrants.some(e => !UUID.test(e?.id || '') || typeof e.label !== 'string' || e.label.length > 100 || typeof e.ticket !== 'string' || e.ticket.length > 100) || new Set(p.entrants.map(e => e.id)).size !== p.entrants.length || !p.entrants.some(e => e.id === p.winnerId)) throw problem('Invalid private Vlampie presentation binding.', 502);
     privatePresentation = { ...selected(p, ['version', 'id', 'profile', 'gameId', 'resultId', 'roundIndex', 'goalIndex', 'epoch', 'gameCode', 'mode', 'fallbackReason', 'winnerId', 'seed', 'preparedAt']), entrants: p.entrants.map(e => selected(e, ['id', 'label', 'ticket'])) };
   }
-  return { version: 1, gameId: config.gameId, environment: config.environment, generation: config.generation, serverTime: value.serverTime, snapshot, commands, grant: selected(value.grant, ['role', 'expiresAt']), ...(privatePresentation ? { privatePresentation } : {}) };
+  let presentationRequest;
+  if(value.presentationRequest!==undefined){const p=value.presentationRequest;if(snapshot.profile!=='duindorp-v22'||!p||!UUID.test(p.id||'')||!UUID.test(p.resultId||''))throw problem('Invalid V22 preparation request.',502);presentationRequest=selected(p,['id','resultId']);}
+  return { version: 1, gameId: config.gameId, environment: config.environment, generation: config.generation, serverTime: value.serverTime, snapshot, commands, grant: selected(value.grant, ['role', 'expiresAt']), ...(privatePresentation ? { privatePresentation } : {}),...(presentationRequest?{presentationRequest}:{}) };
 }
 
 async function limitedJson(response) {

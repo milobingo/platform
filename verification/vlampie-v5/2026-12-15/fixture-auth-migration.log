@@ -1,0 +1,19 @@
+✔ root fixture creates only fictitious confirmed staging accounts, no mail or broadcast; retry preserves cards and existing show bytes (38.614202ms)
+✔ fixture access requires exact environment gate and operator or explicit fictitious family; disabled or damaged fixture never opens (12.728279ms)
+✔ lost Auth response recovers the journaled fictitious account without creating a duplicate or sending mail (4.568967ms)
+✔ empty transaction receipt cannot mark fixture ready; a retry creates one complete set and rejects damaged account mappings (16.55458ms)
+✔ family feed, cached unchanged response, direct game, chat and lists do not reveal or mutate private fixture to ordinary users (42.534202ms)
+✔ bounded staging keeper renews only the same unexpired paused fixture control and never takes over or publishes (1.635051ms)
+✔ least-privilege fixture bootstrap verifies exact fictional Auth metadata and never widens app role grants (12.402199ms)
+✔ explicit legacy Auth binding verifies all journaled accounts, preserves metadata and is idempotent without role or database writes (3.233621ms)
+✔ legacy migration rejects wrong identity, metadata, fixture binding or the last password before any admin write (2.599685ms)
+✔ legacy binding recovers a lost update response without duplicate accounts, role grants or changing already bound metadata (2.013734ms)
+✔ legacy migration requires the original completed private journal and cannot loosen the ordinary role bootstrap (3.505696ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 458.811257

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "at": "2026-12-15T01:44:25.344944+00:00",
+  "at": "2026-12-15T02:00:56.840465+00:00",
   "podId": "4gfnut4nr5l0xr",
   "engineBuild": {
     "MajorVersion": 5,
@@ -19,8 +19,8 @@
   "runtimeTested": false,
   "nativeBinary": {
     "path": "/tmp/vlampie-v5-rehearsal-20261215/Binaries/Linux/libUnrealEditor-DuindorpLive.so",
-    "bytes": 623936,
-    "sha256": "4f1cd818680a791519e8a39598e0f00b34f388808e3ff6cd644792e5098fe300"
+    "bytes": 651136,
+    "sha256": "c952203278278891f6c307f0e29028dc1b963097795bd57a9f92a031dc13d8a8"
   },
   "source": [
     {
@@ -45,7 +45,7 @@
     },
     {
       "path": "Source/DuindorpLive/V13Regie.cpp",
-      "sha256": "3628380a6ed1c7599bf300410f771b71aab1483a5afdd3f7e24464a7ced8a7f3"
+      "sha256": "9dbd87f76fb064a868bbf729b00f050e0e9ea9fbf99cf96b01dd190047d1faca"
     },
     {
       "path": "Source/DuindorpLive/V13Regie.h",
@@ -96,8 +96,12 @@
       "sha256": "38eb3cc551ac20f09482bdd0e4a2ff40c8dffc33185b9fb83428e253f570453e"
     },
     {
+      "path": "Source/DuindorpLive/VlampiePlatformGamesV5.inl",
+      "sha256": "c49d1fe66334bab40291f798412c374b5b6b4698b747ed51211e733cd3b85e47"
+    },
+    {
       "path": "Source/DuindorpLive/VlampiePlatformV5.inl",
-      "sha256": "7a0ed06704efa87571911d8068d7bfb8f1163c610e5e1d41a9e9f06c03cbf6cc"
+      "sha256": "bf424c45968c9bc8408818ab493096f96b3b6e36348b5d96ed0724e875a4c61a"
     },
     {
       "path": "Source/DuindorpLive.Target.cs",

@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "project": "complete-v22-copy-with-v5-overlay",
+  "engine": "UE5.9.0-preview-2 CL60738873",
+  "gpu": "NVIDIA RTX PRO4000Blackwell24GB",
+  "kernelDriver": "NVRM version: NVIDIA UNIX Open Kernel Module for x86_64  595.112.07  Release Build  (dvs-builder@U22-I3-AL23-31-2)  Tue Oct 20 09:16:38 UTC 2026\nGCC version:  gcc version 13.3.0 (Ubuntu 13.3.0-6ubuntu2~24.04.1) \n",
+  "nvidiaDriverCapabilities": "compute,graphics,utility,compat32,display,video",
+  "runtimeExited": true,
+  "renderedFrames": false,
+  "nativeProjectionApplied": false,
+  "failure": "vkCreateInstance failed VK_ERROR_INCOMPATIBLE_DRIVER (-9) before game/map",
+  "diagnosticLines": [
+    "[2026.12.15-02.28.43:498][  0]LogVulkanRHI: Display: Found VULKAN_SDK=",
+    "[2026.12.15-02.28.43:498][  0]LogVulkanRHI: Display: Registering provided Vulkan validation layers",
+    "[2026.12.15-02.28.43:498][  0]LogVulkanRHI: Display: Updated VK_LAYER_PATH=../../../Engine/Binaries/ThirdParty/Vulkan/Linux",
+    "[2026.12.15-02.28.43:498][  0]LogVulkanRHI: Display: Updated LD_LIBRARY_PATH=/usr/lib/x86_64-linux-gnu:../../../Engine/Binaries/ThirdParty/Vulkan/Linux",
+    "[2026.12.15-02.28.43:518][  0]LogVulkanRHI: Starting Vulkan Profile check for VP_UE_Vulkan_SM6:",
+    "[2026.12.15-02.28.45:474][  0]LogVulkanRHI: Error: vpCreateInstance(&ProfileInstanceCreateInfo, VULKAN_CPU_ALLOCATOR, &TempInstance) failed, VkResult=-9",
+    "Fatal error: [File:./Runtime/VulkanRHI/Private/VulkanUtil.cpp] [Line: 488] ",
+    "[2026.12.15-02.28.45:575][  0]LogCore: Error: appError called: Fatal error: [File:./Runtime/VulkanRHI/Private/VulkanUtil.cpp] [Line: 488] ",
+    "[2026.12.15-02.28.45:705][  0]LogCore: Fatal error: [File:./Runtime/VulkanRHI/Private/VulkanUtil.cpp] [Line: 488] "
+  ],
+  "libraryDependenciesMissing": false,
+  "allRelevantLibrariesVersion": "595.112.07",
+  "nvidiaGraphicsMountsPresent": true,
+  "nvidiaRenderDevicePresent": true,
+  "rootCause": "unconfirmed; graphics capability flags and library mounts are present; no driver/kernel version mismatch observed",
+  "systemOrPodConfigurationChanged": false,
+  "icdNegotiation": [
+    {
+      "requested": 1,
+      "result": -3,
+      "selected": 1
+    },
+    {
+      "requested": 2,
+      "result": -3,
+      "selected": 2
+    },
+    {
+      "requested": 3,
+      "result": -3,
+      "selected": 3
+    },
+    {
+      "requested": 4,
+      "result": -3,
+      "selected": 4
+    },
+    {
+      "requested": 5,
+      "result": -3,
+      "selected": 5
+    },
+    {
+      "requested": 6,
+      "result": -3,
+      "selected": 6
+    },
+    {
+      "requested": 7,
+      "result": -3,
+      "selected": 7
+    }
+  ]
+}

@@ -1,13 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
-import {mkdtemp,writeFile,readFile,rm,chmod} from 'node:fs/promises';
+import {mkdtemp,mkdir,writeFile,readFile,rm,chmod} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createServer} from 'node:http';
 import {DuindorpProjection,createAdapter,fileNativeReceiver,validateNativeReceipt,DUINDORP_CAPABILITIES} from '../scripts/vlampie-v5/adapter.mjs';
 import {FakeDuindorpNative,startFakeNative,fakeHttpApply} from '../scripts/vlampie-v5/fake-native.mjs';
 import {startSidecar,nativePacket} from '../scripts/studio-3d/sidecar.mjs';
+import {V22_RESULT_GAMES,canonicalPrivateResult,resultFingerprint,inspectV22Geometry,loadResultArtifact,resultSourceCapabilities} from '../scripts/vlampie-v5/result-artifacts.mjs';
+import {createHash} from 'node:crypto';
 const B={gameId:'10000000-0000-4000-8000-000000000001',engineId:'10000000-0000-4000-8000-000000000002',generation:3,environment:'https://staging.example.test'};
 function packet(b=B){const now=Date.now();return {version:1,gameId:b.gameId,environment:b.environment,generation:b.generation,serverTime:now,grant:{role:'engine',expiresAt:now+3600000},snapshot:{schemaVersion:1,profile:'duindorp-v22',brandId:'vlampie',gameId:b.gameId,environment:b.environment,generation:b.generation,version:{game:1,studio:1},roundIndex:0,goalIndex:0,epoch:randomUUID(),drawn:[],lastNumber:null,commitId:null,phase:'playing',hold:null,scene:'drawing',programme:{source:'2d',camera:'wide'},preview:{camera:null},audio:{owner:'existing-output',speaking:false,mouth:0},replayEffects:false},commands:[]};}
 function commit(p,n){p.snapshot.drawn.push(n);p.snapshot.lastNumber=n;p.snapshot.commitId=randomUUID();p.snapshot.version.game++;p.serverTime=Date.now();return p;}
@@ -35,13 +37,13 @@ test('pause, reconnect and restart restore without reveal or audio replay',()=>{
  clock+=3000;commit(p,31);assert.equal(map.translate(p).reveal,null);const restarted=new DuindorpProjection(B,{journal:structuredClone(map.journal),now:()=>clock});const q=restarted.translate(p);assert.equal(q.reveal,null);assert.equal(q.recovery,true);assert.equal(q.replayAudio,false);assert.deepEqual(q.snapshot.drawn,[16,31]);
 });
 async function fixture(t){
- const dir=await mkdtemp(join(tmpdir(),'vlampie-v5-adapter-'));let p;const received=[];
- const server=createServer(async(req,res)=>{const a=[];for await(const c of req)a.push(c);const body=JSON.parse(Buffer.concat(a).toString());received.push({body,headers:req.headers});assert.equal(req.url,'/api/studio-3d/engine');assert.equal(req.headers.cookie,undefined);res.writeHead(200,{'Content-Type':'application/json'});p.serverTime=Date.now();res.end(JSON.stringify(p));});
+ const dir=await mkdtemp(join(tmpdir(),'vlampie-v5-adapter-'));let p;const received=[];let privatePresentation=null,sidecarClock=0;
+ const server=createServer(async(req,res)=>{const a=[];for await(const c of req)a.push(c);const body=JSON.parse(Buffer.concat(a).toString());received.push({body,headers:req.headers});assert.equal(req.url,'/api/studio-3d/engine');assert.equal(req.headers.cookie,undefined);res.writeHead(200,{'Content-Type':'application/json'});p.serverTime=Date.now();res.end(JSON.stringify(body.action==='presentation'?{...p,privatePresentation}:p));});
  await new Promise(ok=>server.listen(0,'127.0.0.1',ok));const b={...B,environment:'http://127.0.0.1:'+server.address().port};p=packet(b);
- const localTokenFile=join(dir,'native-token'),sidecar=await startSidecar({origin:b.environment,environment:b.environment,gameId:b.gameId,engineId:b.engineId,generation:b.generation,allowLocalHttp:true,port:0,grantTokenFile:join(dir,'grant'),localTokenFile,sequenceFile:join(dir,'sidecar-seq')},{grantToken:'isolated-fake-grant-token-1234567890',localToken:'isolated-private-loopback-token-123456'});
+ const localTokenFile=join(dir,'native-token'),sidecar=await startSidecar({origin:b.environment,environment:b.environment,gameId:b.gameId,engineId:b.engineId,generation:b.generation,allowLocalHttp:true,port:0,grantTokenFile:join(dir,'grant'),localTokenFile,sequenceFile:join(dir,'sidecar-seq')},{grantToken:'isolated-fake-grant-token-1234567890',localToken:'isolated-private-loopback-token-123456',now:()=>Date.now()+sidecarClock});
  const fake=await startFakeNative(b);const config={...b,sidecarUrl:'http://127.0.0.1:'+sidecar.port+'/bridge',localTokenFile,journalFile:join(dir,'adapter-journal'),nativeDirectory:join(dir,'native')};
  t.after(async()=>{await fake.close();await sidecar.close();server.closeAllConnections();await new Promise(ok=>server.close(ok));await rm(dir,{recursive:true,force:true});});
- return {p,b,dir,received,fake,config,adapter:await createAdapter(config,{nativeApply:fakeHttpApply(fake)})};
+ return {p,b,dir,received,fake,config,expireNativeLease:()=>{sidecarClock+=11000;},setPrivateResult:value=>{privatePresentation=value;},adapter:await createAdapter(config,{nativeApply:fakeHttpApply(fake)})};
 }
 test('real loopback sidecar → adapter → simulated native: 1,15,16,31 exactly once, N31 last',async t=>{
  const f=await fixture(t);await f.adapter.step();let officialAnnouncements=0;
@@ -88,4 +90,72 @@ test('real V22 source guards local transports and keeps native application disti
  assert.ok(cpp.indexOf('if(bPlatformV5){TickPlatformV5(Dt);return;}')<cpp.indexOf('if(V22){Tick22(Dt);return;}'));
  assert.match(cpp,/void Load\(FDict D\)[\s\S]*?if\(bPlatformV5\)return/);assert.match(cpp,/void PlayAudio\(float T\)[\s\S]*?if\(bPlatformV5\)return/);assert.match(player,/bool StartTracks\(float T\)[\s\S]*?if\(bPlatformV5\)return false/);
  assert.match(inl,/PlatformReplyV5\(true\)/);assert.match(inl,/programmeConfirmed[\s\S]*?false/);assert.match(inl,/Board\.Set\(Balls,!Recovery\)/);assert.match(inl,/if\(!Recovery&&Hold\.IsEmpty\(\)/);assert.match(inl,/Source!=TEXT\("2d"\)/);assert.match(board,/bool Set\(const TArray<int32>& Balls,bool bAnimate=true\)/);
+});
+
+function geometryFixture(frames){
+ const parts=[];const i=n=>{const b=Buffer.alloc(4);b.writeInt32LE(n);parts.push(b);},f=n=>{const b=Buffer.alloc(4);b.writeFloatLE(n);parts.push(b);};
+ [13009,30,frames,1,3,3].forEach(i);[1,.5,.1,0,0,0,.4,.3].forEach(f);
+ [0,0,0,0,0,1, 1,0,0,0,0,1, 0,1,0,0,0,1].forEach(f);[0,1,2].forEach(i);
+ for(let frame=0;frame<frames;frame++){[0,0,0,0,0,0].forEach(f);i(0);i(1);[0,0,0,0,0,0,1,1,1,1].forEach(f);i(-1);}return Buffer.concat(parts);
+}
+async function sourceFixture(directory){
+ await mkdir(join(directory,'show'),{recursive:true,mode:0o700});const files=[];
+ for(const name of ['regie.py','media22.py','control22.py','podium.js','machines.js','duels.js']){const raw=Buffer.from('SIMULATED SOURCE FIXTURE ONLY '+name);await writeFile(join(directory,'show',name),raw,{mode:0o600});files.push({path:'show/'+name,sha256:createHash('sha256').update(raw).digest('hex')});}
+ await writeFile(join(directory,'source-v22.json'),JSON.stringify({version:1,profile:'duindorp-v22',sourceVersion:22,geometryOnly:true,localWinnerSelection:false,localAudio:false,files,games:V22_RESULT_GAMES.map(g=>g.id)}),{mode:0o600});
+}
+async function artifactFixture(directory,p){
+ const spec=V22_RESULT_GAMES.find(g=>g.id===p.gameCode),bytes=geometryFixture((spec.seconds+22)*30),meta=inspectV22Geometry(bytes),target=join(directory,p.id);await mkdir(target,{recursive:true,mode:0o700});
+ await writeFile(join(target,'geometry.bin'),bytes,{mode:0o600});await writeFile(join(target,'manifest.json'),JSON.stringify({version:1,profile:'duindorp-v22',sourceVersion:22,preparationHash:resultFingerprint(p),gameCode:p.gameCode,resultId:p.resultId,winnerId:p.winnerId,seed:p.seed,localAudio:false,localWinnerSelection:false,durationSeconds:spec.seconds,totalSeconds:spec.seconds+22,title:'SIMULATED '+p.gameCode,rule:'Official result only',sha256:meta.sha256,objectCount:meta.objectCount}),{mode:0o600});return meta;
+}
+function privateFixture(f,gameCode='plingo',count=2){const entrants=Array.from({length:count},(_,i)=>({id:randomUUID(),label:'Fictief kind '+i,ticket:'TEST-'+i}));return {version:1,id:randomUUID(),profile:'duindorp-v22',gameId:f.b.gameId,resultId:randomUUID(),roundIndex:0,goalIndex:0,epoch:f.p.snapshot.epoch,gameCode,mode:'native',entrants,winnerId:entrants.at(-1).id,seed:123,preparedAt:Date.now()};}
+
+test('seven V22 artifact routes preserve the official winner and enforce every capacity',async t=>{
+ const dir=await mkdtemp(join(tmpdir(),'v22-private-artifacts-'));t.after(()=>rm(dir,{recursive:true,force:true}));
+ for(const game of V22_RESULT_GAMES){const f={b:B,p:packet()},raw=privateFixture(f,game.id,game.max),p=canonicalPrivateResult(raw,B,{roundIndex:0,goalIndex:0,epoch:raw.epoch});
+  await artifactFixture(dir,p);const artifact=await loadResultArtifact(dir,p);assert.equal(artifact.frameCount,(game.seconds+22)*30);assert.equal(raw.winnerId,p.winnerId);
+  for(const count of [1,game.max+1])assert.throws(()=>canonicalPrivateResult(privateFixture(f,game.id,count),B,{roundIndex:0,goalIndex:0,epoch:f.p.snapshot.epoch}),/capacity/);
+  const changed={...p,winnerId:p.entrants[0].id};await assert.rejects(loadResultArtifact(dir,changed),/exact official result/);
+ }
+ const bad=geometryFixture(1);bad.writeFloatLE(NaN,24);assert.throws(()=>inspectV22Geometry(bad),/Nonfinite/);assert.throws(()=>inspectV22Geometry(Buffer.concat([geometryFixture(1),Buffer.from('extra')])),/trailing/);
+});
+test('missing or altered complete V22 source never advertises native games',async t=>{
+ const dir=await mkdtemp(join(tmpdir(),'v22-source-'));t.after(()=>rm(dir,{recursive:true,force:true}));assert.deepEqual(await resultSourceCapabilities(null),[]);await sourceFixture(dir);assert.equal((await resultSourceCapabilities(dir)).length,7);
+ await writeFile(join(dir,'show','media22.py'),'changed',{mode:0o600});await assert.rejects(resultSourceCapabilities(dir),/hash differs/);
+});
+test('private geometry ACK precedes release; public reveal is once and restart restores an end still',async t=>{
+ const f=await fixture(t),source=join(f.dir,'source');await sourceFixture(source);const config={...f.config,allowPrivatePreparation:true,resultSourceDirectory:source,resultArtifactDirectory:join(f.config.nativeDirectory,'results')};
+ const receive=async p=>{await mkdir(f.config.nativeDirectory,{recursive:true,mode:0o700});await writeFile(join(f.config.nativeDirectory,'private-result-v5.json'),JSON.stringify(p),{mode:0o600});return f.fake.native.prepareResult(p);};
+ const options={nativeApply:fakeHttpApply(f.fake),nativePrepareResult:receive};const adapter=await createAdapter(config,options);await adapter.step();
+ const raw=privateFixture(f),p=canonicalPrivateResult(raw,f.b,{roundIndex:0,goalIndex:0,epoch:raw.epoch});f.setPrivateResult(raw);await artifactFixture(config.resultArtifactDirectory,p);
+ const prepared=await adapter.prepareResult(p.resultId);assert.equal(prepared.status,'loaded');assert.equal(prepared.visible,false);assert.equal(prepared.simulated,true);assert.equal(f.fake.native.state.result.visible,false);assert.equal(f.fake.native.state.playedAudio,0);
+ const a=f.received.filter(x=>x.body.action==='presentation-ack').map(x=>x.body.status);assert.deepEqual(a,['accepted','applied']);
+ const winner=p.entrants.at(-1);f.p.snapshot.result={id:p.resultId,roundIndex:0,goalIndex:0,minigame:p.gameCode,acknowledged:true,presenting:true,winner:{name:winner.label,ticket:winner.ticket},entrants:p.entrants.map(e=>({name:e.label,ticket:e.ticket}))};f.p.snapshot.version.game++;
+ let step=await adapter.step();assert.equal(step.presentation.resultPresentation.mode,'start');assert.equal(f.fake.native.state.resultAnimations,1);step=await adapter.step();assert.equal(step.presentation.resultPresentation.mode,'continue');assert.equal(f.fake.native.state.resultAnimations,1);
+ f.expireNativeLease();const restored=await createAdapter(config,options);step=await restored.step();assert.equal(step.presentation.resultPresentation.mode,'restore');await restored.step();assert.equal(f.fake.native.state.resultAnimations,1);assert.equal(f.fake.native.state.playedAudio,0);
+});
+test('pending private geometry keeps heartbeats alive and applies only after the actual artifact arrives',async t=>{
+ const f=await fixture(t),source=join(f.dir,'source');await sourceFixture(source);const config={...f.config,allowPrivatePreparation:true,resultSourceDirectory:source,resultArtifactDirectory:join(f.config.nativeDirectory,'results')};
+ const adapter=await createAdapter(config,{nativeApply:fakeHttpApply(f.fake),nativePrepareResult:p=>f.fake.native.prepareResult(p)});await adapter.step();
+ const raw=privateFixture(f,'midnight',2),p=canonicalPrivateResult(raw,f.b,{roundIndex:0,goalIndex:0,epoch:raw.epoch});f.setPrivateResult(raw);
+ assert.equal((await adapter.prepareResult(p.resultId)).status,'waiting-geometry');await adapter.step();assert.equal(f.received.filter(x=>x.body.action==='presentation-ack').length,1);assert.equal(f.fake.native.state.privateLoaded,undefined);
+ await artifactFixture(config.resultArtifactDirectory,p);await adapter.step();assert.deepEqual(f.received.filter(x=>x.body.action==='presentation-ack').map(x=>x.body.status),['accepted','applied']);assert.equal(f.fake.native.state.result.visible,false);assert.equal(f.fake.native.state.resultAnimations,undefined);
+});
+test('a wrong native geometry receipt cannot become an applied server presentation',async t=>{
+ const f=await fixture(t),source=join(f.dir,'source');await sourceFixture(source);const config={...f.config,allowPrivatePreparation:true,resultSourceDirectory:source,resultArtifactDirectory:join(f.config.nativeDirectory,'results')};
+ const adapter=await createAdapter(config,{nativeApply:fakeHttpApply(f.fake),nativePrepareResult:p=>({...f.fake.native.prepareResult(p),geometrySha256:'0'.repeat(64)})});await adapter.step();
+ const raw=privateFixture(f,'pusher'),p=canonicalPrivateResult(raw,f.b,{roundIndex:0,goalIndex:0,epoch:raw.epoch});f.setPrivateResult(raw);await artifactFixture(config.resultArtifactDirectory,p);
+ assert.equal((await adapter.prepareResult(p.resultId)).status,'fallback-2d');assert.deepEqual(f.received.filter(x=>x.body.action==='presentation-ack').map(x=>x.body.status),['accepted','failed']);assert.equal(f.fake.native.state.result.visible,false);assert.equal(f.fake.native.state.resultAnimations,undefined);
+});
+
+test('prepared V5 presenter mouth follows only approved active program media and the current output meter',async()=>{
+ const {studio3dProjection,initialStudioShow}=await import('../server/studio-3d-model.js'),gameId=randomUUID(),outputId=randomUUID(),now=Date.now(),scene={id:'welcome',type:'host',text:'Fictieve welkomsttekst',speakerId:'vlampie'},assetId='a'.repeat(64),cueId=randomUUID();
+ const draft={sceneId:scene.id,revision:1,text:'Fictief gesproken fragment',voice:'vlampie-v22',speed:1,emotion:'warm',assetId,sourceKey:JSON.stringify([scene.id,scene.text,scene.speakerId,null])};draft.approval={binding:createHash('sha256').update(JSON.stringify([1,draft.sceneId,draft.text,draft.voice,draft.speed,draft.emotion,draft.assetId,draft.sourceKey])).digest('hex')};
+ const g={id:gameId,brandId:'vlampie',studioProfile:'duindorp-v22',status:'running',plan:{blocks:[scene],patterns:[]},state:{blockIndex:0,roundIndex:0,goalIndex:0,epoch:randomUUID(),phase:'running',paused:false,drawn:[]},results:[],v5Presenter:{drafts:[draft]},vlampieV5Media:{version:1,assets:[{id:assetId,kind:'audio'}],programme:{activeCueId:cueId},queue:[{id:cueId,cueId:'voice-test',assetId,target:'program',status:'playing',requestedStatus:'playing',confirmed:true,presenterSceneId:scene.id,presenterDraftRevision:1,presenterBinding:draft.approval.binding,preparation:{id:randomUUID(),status:'ready',outputId,generation:3},outputBinding:{outputId,generation:3},observed:{state:'playing',outputId,generation:3,at:now}}]}};
+ const state={producer:{id:randomUUID(),gameId,generation:3,until:now+7000},snapshot:{gameId,mouth:.99},routing:true,output:{id:outputId,generation:3,until:now+7000,at:now,seq:4,audioReady:true,meters:{voice:.42,music:.9}}},show=initialStudioShow(),project=(game=g,s=state)=>studio3dProjection(game,s,show,B.environment).audio;
+ assert.deepEqual(project(),{owner:'existing-output',speaking:true,mouth:.42});
+ const changes=[x=>x.vlampieV5Media.assets[0].kind='video',x=>x.vlampieV5Media.programme.activeCueId=randomUUID(),x=>x.vlampieV5Media.queue[0].target='preview',x=>x.vlampieV5Media.queue[0].confirmed=false,x=>x.vlampieV5Media.queue[0].status='queued',x=>x.vlampieV5Media.queue[0].requestedStatus='paused',x=>x.vlampieV5Media.queue[0].observed.state='ended',x=>x.vlampieV5Media.queue[0].observed.outputId=randomUUID(),x=>x.vlampieV5Media.queue[0].outputBinding.generation=2,x=>x.vlampieV5Media.queue[0].preparation.status='requested',x=>x.v5Presenter.drafts[0].approval=null,x=>x.v5Presenter.drafts[0].revision++,x=>x.v5Presenter.drafts[0].text='Changed without approval',x=>x.v5Presenter.drafts[0].speed=1.2,x=>x.v5Presenter.drafts[0].emotion='excited',x=>x.plan.blocks[0].text='Changed scene',x=>x.state.paused=true,x=>x.state.window={status:'open'}];
+ for(const change of changes){const bad=structuredClone(g);change(bad);assert.deepEqual(project(bad),{owner:'existing-output',speaking:false,mouth:0});}
+ for(const change of [x=>x.producer.gameId=randomUUID(),x=>x.producer.until=now-1,x=>x.output.until=now-1,x=>x.output.at=now-2000,x=>x.output.audioReady=false,x=>x.output.seq=0,x=>x.output.generation=2,x=>x.routing=false]){const bad=structuredClone(state);change(bad);assert.deepEqual(project(g,bad),{owner:'existing-output',speaking:false,mouth:0});}
+ const music=structuredClone(g);delete music.vlampieV5Media.queue[0].presenterBinding;assert.deepEqual(project(music),{owner:'existing-output',speaking:false,mouth:0});const noMeter=structuredClone(state);delete noMeter.output.meters.voice;assert.equal(project(g,noMeter).mouth,0,'Never copy a regie-mouth fallback into prepared program speech.');
+ const legacy={...g,studioProfile:undefined},legacyState=structuredClone(state);delete legacyState.output.at;legacyState.output.voiceAck={id:'legacy',status:'playing'};legacyState.voice={id:'legacy'};delete legacyState.output.meters.voice;assert.equal(project(legacy,legacyState).mouth,.99,'Existing Milo fallback stays unchanged.');
 });

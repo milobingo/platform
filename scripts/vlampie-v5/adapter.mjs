@@ -5,6 +5,7 @@ import {readFile,mkdir,open,rename,lstat} from 'node:fs/promises';
 import {resolve,dirname} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {readPrivateFile} from '../studio-3d/sidecar.mjs';
+import {canonicalPrivateResult,resultFingerprint,resultSourceCapabilities,loadResultArtifact,validateResultReceipt} from './result-artifacts.mjs';
 
 export const PROFILE='duindorp-v22';
 const UUID=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
@@ -27,7 +28,8 @@ export function validateAdapterConfig(raw){
  const bound=binding(raw),sidecar=new URL(raw.sidecarUrl||'http://127.0.0.1:17858/bridge');
  if(sidecar.protocol!=='http:'||sidecar.hostname!=='127.0.0.1'||sidecar.pathname!=='/bridge'||sidecar.search||sidecar.hash||sidecar.username||sidecar.password)fail('Use the existing authenticated sidecar on 127.0.0.1/bridge.');
  if(!raw.localTokenFile||!raw.journalFile||!raw.nativeDirectory)fail('Private token, journal and native directory paths are required.');
- return {...bound,allowPrivatePreparation:raw.allowPrivatePreparation===true,sidecarUrl:sidecar.href,localTokenFile:resolve(raw.localTokenFile),journalFile:resolve(raw.journalFile),nativeDirectory:resolve(raw.nativeDirectory),pollMs:Math.max(100,Math.min(1000,Number(raw.pollMs)||250)),nativeTimeoutMs:Math.max(500,Math.min(10000,Number(raw.nativeTimeoutMs)||8000))};
+ if(raw.resultArtifactDirectory&&resolve(raw.resultArtifactDirectory)!==resolve(raw.nativeDirectory,'results'))fail('Keep native result artifacts in the private IPC results directory.');
+ return {...bound,allowPrivatePreparation:raw.allowPrivatePreparation===true,resultArtifactDirectory:raw.resultArtifactDirectory?resolve(raw.resultArtifactDirectory):null,resultSourceDirectory:raw.resultSourceDirectory?resolve(raw.resultSourceDirectory):null,sidecarUrl:sidecar.href,localTokenFile:resolve(raw.localTokenFile),journalFile:resolve(raw.journalFile),nativeDirectory:resolve(raw.nativeDirectory),pollMs:Math.max(100,Math.min(1000,Number(raw.pollMs)||250)),nativeTimeoutMs:Math.max(500,Math.min(10000,Number(raw.nativeTimeoutMs)||8000))};
 }
 async function atomicJson(path,value){
  await mkdir(dirname(path),{recursive:true,mode:0o700});
@@ -77,8 +79,13 @@ export class DuindorpProjection {
    return {...selected(c,['id','type','payload','sequence']),recovered:!!seen,previousStatus:seen?.status||null};
   });
   if(commands.length>64)fail('Too many queued native commands.');
-  const snapshot={roundIndex:s.roundIndex,round:s.roundIndex<0?null:s.roundIndex+1,goalIndex:s.goalIndex,goal:s.goalIndex+1,epoch:s.epoch,version:s.version,drawn:[...s.drawn],lastNumber:s.lastNumber,commitId:s.commitId,phase:String(s.phase).slice(0,40),hold:s.hold===null?null:String(s.hold).slice(0,40),scene:String(s.scene).slice(0,40),camera:CAMERAS.includes(s.programme.camera)?s.programme.camera:'wide',preview:CAMERAS.includes(s.preview?.camera)?s.preview.camera:null,pattern:s.pattern?selected(s.pattern,['id','title','cells','variant','freeCenter']):null,audio:{owner:'existing-output',speaking:!s.hold&&s.audio?.speaking===true,mouth:!s.hold&&s.audio?.speaking===true?Math.max(0,Math.min(1,Number(s.audio?.mouth)||0)):0}};
-  this.last={version:{...s.version},epoch:s.epoch,roundIndex:s.roundIndex,drawn:[...s.drawn]};this.lastAt=now;
+  let result=null;
+  const r=s.result;
+  if(r?.acknowledged===true&&UUID.test(r.id||'')&&r.roundIndex===s.roundIndex&&r.goalIndex===s.goalIndex&&typeof r.winner?.name==='string'&&typeof r.winner?.ticket==='string'&&Array.isArray(r.entrants)&&r.entrants.length<=128){
+   result={id:r.id,roundIndex:r.roundIndex,goalIndex:r.goalIndex,minigame:r.minigame,acknowledged:true,presenting:r.presenting===true,winner:selected(r.winner,['name','ticket']),entrants:r.entrants.map(e=>selected(e,['name','ticket']))};
+  }
+  const snapshot={roundIndex:s.roundIndex,round:s.roundIndex<0?null:s.roundIndex+1,goalIndex:s.goalIndex,goal:s.goalIndex+1,epoch:s.epoch,version:s.version,drawn:[...s.drawn],lastNumber:s.lastNumber,commitId:s.commitId,phase:String(s.phase).slice(0,40),hold:s.hold===null?null:String(s.hold).slice(0,40),scene:String(s.scene).slice(0,40),camera:CAMERAS.includes(s.programme.camera)?s.programme.camera:'wide',preview:CAMERAS.includes(s.preview?.camera)?s.preview.camera:null,pattern:s.pattern?selected(s.pattern,['id','title','cells','variant','freeCenter']):null,...(result?{result}:{}),audio:{owner:'existing-output',speaking:!s.hold&&s.audio?.speaking===true,mouth:!s.hold&&s.audio?.speaking===true?Math.max(0,Math.min(1,Number(s.audio?.mouth)||0)):0}};
+  this.last={version:{...s.version},epoch:s.epoch,roundIndex:s.roundIndex,goalIndex:s.goalIndex,drawn:[...s.drawn]};this.lastAt=now;
   return {version:1,profile:PROFILE,brandId:'vlampie',...b,sessionId:this.sessionId,sequence:++this.sequence,issuedAt:now,expiresAt:now+10000,recovery,replayAudio:false,programmeSource:'2d',snapshot,reveal,commands};
  }
 }
@@ -101,11 +108,25 @@ export async function fileNativeReceiver(directory,{timeoutMs=5000,now=Date.now}
   fail('No native application receipt. The engine is not proved active; keep 2D and reconnect.');
  };
 }
-export async function createAdapter(raw,{fetchImpl=fetch,nativeApply,now=Date.now}={}){
+export async function filePrivateResultReceiver(directory,{timeoutMs=5000,now=Date.now}={}){
+ await assertPrivateDirectory(directory);
+ return async packet=>{
+  await atomicJson(resolve(directory,'private-result-v5.json'),packet);
+  const until=now()+timeoutMs;
+  while(now()<until){let r;try{r=JSON.parse(await readFile(resolve(directory,'private-result-response-v5.json'),'utf8'));}catch(e){if(e.code!=='ENOENT'&&!(e instanceof SyntaxError))throw e;}
+   if(r?.sessionId===packet.sessionId&&r.sequence===packet.sequence){if(r.status==='failed')fail('The native V22 renderer rejected the prepared geometry.');return validateResultReceipt(r,packet);}
+   await new Promise(ok=>setTimeout(ok,35));
+  }fail('The native V22 renderer did not confirm a private geometry load.');
+ };
+}
+export async function createAdapter(raw,{fetchImpl=fetch,nativeApply,nativePrepareResult,now=Date.now}={}){
  const config=validateAdapterConfig(raw),token=await readPrivateFile(config.localTokenFile);
  if(!/^[!-~]{24,4096}$/.test(token))fail('Invalid private sidecar token.');
  let saved;try{saved=JSON.parse(await readPrivateFile(config.journalFile));}catch(e){if(e.code!=='ENOENT')throw e;}
  const projection=new DuindorpProjection(config,{journal:saved,now}),apply=nativeApply||await fileNativeReceiver(config.nativeDirectory,{timeoutMs:config.nativeTimeoutMs,now}),nativeInstance=randomUUID();
+ let availableGames=[],capabilityReason='private_result_preparation_disabled';
+ if(config.allowPrivatePreparation){try{availableGames=await resultSourceCapabilities(config.resultSourceDirectory);capabilityReason=availableGames.length?null:'full_v22_geometry_source_missing';}catch{capabilityReason='full_v22_geometry_source_unverified';}}
+ const resultApply=nativePrepareResult||await filePrivateResultReceiver(config.nativeDirectory,{timeoutMs:config.nativeTimeoutMs,now});
  let sequence=0,busy=false,stopped=false,status={received:false,applied:false,programme:'2d-not-verified',error:null};
  const upstream=async(action,extra={})=>{
   const r=await fetchImpl(config.sidecarUrl,{method:'POST',redirect:'error',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action,...extra,engineId:config.engineId,nativeInstance,sequence:++sequence}),signal:AbortSignal.timeout(6000)});
@@ -115,32 +136,78 @@ export async function createAdapter(raw,{fetchImpl=fetch,nativeApply,now=Date.no
  const persist=()=>{
   projection.journal.commits=Object.fromEntries(Object.entries(projection.journal.commits).slice(-300));
   projection.journal.commands=Object.fromEntries(Object.entries(projection.journal.commands).slice(-32));
+  if(projection.journal.results)projection.journal.results=Object.fromEntries(Object.entries(projection.journal.results).slice(-32));
   return atomicJson(config.journalFile,projection.journal);
  };
- return {config,get status(){return {...status};},async prepareResult(resultId){
+ const prepareResult=async resultId=>{
+  const packet=await upstream('presentation',{resultId}),raw=packet.privatePresentation;
+  if(!raw||raw.mode!=='native')return {id:raw?.id||null,resultId,status:'fallback-2d',mode:'announcement',reason:raw?.fallbackReason||'native_game_unavailable'};
+  const p=canonicalPrivateResult(raw,config,projection.last),fingerprint=resultFingerprint(p);
+  projection.journal.results??={};
+  const prior=projection.journal.results[p.id];
+  if(prior&&prior.fingerprint!==fingerprint)fail('A prepared result identity changed content.');
+  if(prior?.status==='failed')return {id:p.id,resultId,status:'fallback-2d',mode:'announcement',reason:'native_v22_geometry_unavailable_or_not_applied'};
+  if(prior?.status==='loaded')return {id:p.id,resultId,status:'loaded',replayed:true};
+  if(!prior||prior.status==='failed')await upstream('presentation-ack',{presentationId:p.id,resultId,status:'accepted'});
+  return applyPreparedResult(p,prior);
+ };
+ const applyPreparedResult=async(p,prior=projection.journal.results?.[p.id])=>{
+  const fingerprint=resultFingerprint(p),resultId=p.resultId;
+  try{
+   if(!availableGames.some(g=>g.id===p.gameCode))fail('The complete verified V22 geometry source is unavailable.');
+   if(!prior){
+    // Private geometry production may take time. Heartbeats continue; no provider or generator is executed here.
+    await atomicJson(resolve(config.nativeDirectory,'artifact-preparation-request.json'),{version:1,profile:PROFILE,canonical:p,preparationHash:fingerprint,geometryOnly:true,localAudio:false,localWinnerSelection:false});
+    projection.journal.results[p.id]={fingerprint,status:'preparing',startedAt:now(),resultId:p.resultId,gameCode:p.gameCode,epoch:p.epoch};await persist();
+   }
+   let artifact;
+   try{artifact=await loadResultArtifact(config.resultArtifactDirectory,p);}catch(error){
+    const entry=projection.journal.results[p.id];if(error.code==='ENOENT'&&now()-(entry?.startedAt||0)<120000)return {id:p.id,resultId,status:'waiting-geometry',visible:false};throw error;
+   }
+   const at=now(),nativePacket={version:1,profile:PROFILE,brandId:'vlampie',...binding(config),sessionId:projection.sessionId,sequence:++projection.sequence,issuedAt:at,expiresAt:at+10000,privateResult:p,artifact};
+   projection.journal.results[p.id]={...projection.journal.results[p.id],fingerprint,status:'pending',resultId:p.resultId,gameCode:p.gameCode,epoch:p.epoch};await persist();
+   const receipt=validateResultReceipt(await resultApply(nativePacket),nativePacket);
+   projection.journal.results[p.id]={...projection.journal.results[p.id],status:'loaded',runtimeSession:projection.sessionId};await persist();
+   await upstream('presentation-ack',{presentationId:p.id,resultId,status:'applied'});
+   return {id:p.id,resultId,status:'loaded',visible:false,simulated:receipt.simulated===true};
+  }catch(error){
+   projection.journal.results[p.id]={fingerprint,status:'failed',resultId:p.resultId,gameCode:p.gameCode,epoch:p.epoch};await persist();
+   await upstream('presentation-ack',{presentationId:p.id,resultId,status:'failed',error:'native_v22_geometry_unavailable_or_not_applied'});
+   return {id:p.id,resultId,status:'fallback-2d',mode:'announcement',reason:'native_v22_geometry_unavailable_or_not_applied'};
+  }
+
+ };
+ return {config,get status(){return {...status,privateResultCapability:capabilityReason};},async prepareResult(resultId){
   if(!config.allowPrivatePreparation)fail('Private result preparation is disabled for the first-ball rehearsal.');
   if(!UUID.test(resultId||'')||busy||stopped)fail('Cannot prepare a result during another native action or after connection loss.');
-  busy=true;try{
-   const packet=await upstream('presentation',{resultId}),p=packet.privatePresentation;
-   if(!p||p.version!==1||p.profile!==PROFILE||p.gameId!==config.gameId||p.resultId!==resultId||!UUID.test(p.id||'')||!Array.isArray(p.entrants)||!p.entrants.some(e=>e.id===p.winnerId)||!projection.last||p.roundIndex!==projection.last.roundIndex||p.epoch!==projection.last.epoch)fail('Private result does not match the currently applied canonical round.');
-   await upstream('presentation-ack',{presentationId:p.id,resultId,status:'accepted'});
-   // This source-only first-ball receiver has no verified native minigame renderer.
-   // Do not leak or play the hidden outcome, and do not claim a metadata-only load as applied.
-   await upstream('presentation-ack',{presentationId:p.id,resultId,status:'failed',error:'native_game_unavailable_use_official_2d_announcement'});
-   return {id:p.id,resultId,status:'fallback-2d',mode:'announcement',reason:p.fallbackReason||'native_game_unavailable'};
-  }finally{busy=false;}
+  busy=true;try{return await prepareResult(resultId);}finally{busy=false;}
  },async step(){
   if(stopped)fail('Presentation is stopped. Reconnect after checking the cause.');if(busy)fail('A native application is already in flight.');busy=true;
   try{
-   const declaredCapabilities=status.applied?DUINDORP_CAPABILITIES:{...DUINDORP_CAPABILITIES,cameras:[],functions:[],actors:[]};
+   const declaredCapabilities=status.applied?{...DUINDORP_CAPABILITIES,minigames:availableGames}:{...DUINDORP_CAPABILITIES,cameras:[],functions:[],actors:[]};
    const packet=await upstream('heartbeat',{build:status.applied?(status.simulated?'Duindorp-V22-SIMULATED-receiver':'Duindorp-V22-platform-native-applied'):'Duindorp-V22-adapter-native-unconfirmed',capabilities:declaredCapabilities,...(status.appliedVersion?{appliedVersion:status.appliedVersion}:{})});
-   const p=projection.translate(packet);status={received:true,applied:false,programme:'2d-not-verified',lastNumber:p.snapshot.lastNumber,error:null};
+   const p=projection.translate(packet);
+   const r=p.snapshot.result,prepared=r&&Object.entries(projection.journal.results||{}).find(([,x])=>x.resultId===r.id&&x.status==='loaded'&&x.epoch===p.snapshot.epoch);
+   if(prepared&&r.presenting){const [id,entry]=prepared;const winner=r.entrants.find(e=>e.name===r.winner.name&&e.ticket===r.winner.ticket);if(!winner)fail('The officially released winner is absent from the result.');p.resultPresentation={id,resultId:r.id,mode:p.recovery?'restore':entry.released?'continue':'start'};entry.released=true;}
+   status={received:true,applied:false,programme:'2d-not-verified',lastNumber:p.snapshot.lastNumber,error:null};
    // Journal before native delivery. A restart restores state; it never replays uncertain effects.
    for(const c of p.commands){const old=projection.journal.commands[c.id];if(old?.status==='applied')continue;projection.journal.commands[c.id]={content:JSON.stringify(selected((packet.commands||[]).find(x=>x.id===c.id),['type','payload','gameId','generation','version','sequence'])),status:'pending'};await upstream('ack',{commandId:c.id,status:'accepted'});}
    await persist();
    const receipt=validateNativeReceipt(await apply(p),p);
+   if(prepared&&prepared[1].runtimeSession!==projection.sessionId){
+    const saved=JSON.parse(await readPrivateFile(resolve(config.nativeDirectory,'private-result-v5.json'))),privateResult=canonicalPrivateResult(saved.privateResult,config,projection.last),artifact=await loadResultArtifact(config.resultArtifactDirectory,privateResult);
+    if(privateResult.id!==prepared[0]||resultFingerprint(privateResult)!==prepared[1].fingerprint)fail('The saved V22 preparation does not match the released canonical result.');
+    const at=now(),restorePacket={version:1,profile:PROFILE,brandId:'vlampie',...binding(config),sessionId:projection.sessionId,sequence:++projection.sequence,issuedAt:at,expiresAt:at+10000,privateResult,artifact};
+    validateResultReceipt(await resultApply(restorePacket),restorePacket);prepared[1].runtimeSession=projection.sessionId;await persist();
+   }
    for(const c of p.commands){const r=receipt.commands.find(x=>x.id===c.id);projection.journal.commands[c.id].status=r.status;await persist();await upstream('ack',{commandId:c.id,status:r.status,appliedVersion:p.snapshot.version,...(r.status==='applied'?{observed:{camera:r.camera}}:{error:'Native camera action was not applied.'})});}
-   status={...status,applied:true,simulated:receipt.simulated===true,appliedVersion:p.snapshot.version};return {presentation:p,receipt,status:{...status}};
+   status={...status,applied:true,simulated:receipt.simulated===true,appliedVersion:p.snapshot.version};
+   if(config.allowPrivatePreparation){
+    const pending=Object.entries(projection.journal.results||{}).find(([,e])=>['preparing','pending'].includes(e.status)&&e.epoch===p.snapshot.epoch);
+    if(pending){const request=JSON.parse(await readPrivateFile(resolve(config.nativeDirectory,'artifact-preparation-request.json'))),privateResult=canonicalPrivateResult(request.canonical,config,projection.last);if(privateResult.id!==pending[0]||resultFingerprint(privateResult)!==pending[1].fingerprint)fail('The queued V22 geometry request changed content.');await applyPreparedResult(privateResult,pending[1]);}
+    else if(packet.presentationRequest&&!projection.journal.results?.[packet.presentationRequest.id])await prepareResult(packet.presentationRequest.resultId);
+   }
+   return {presentation:p,receipt,status:{...status}};
   }catch(error){stopped=true;status={...status,applied:false,error:error.message};throw error;}finally{busy=false;}
  }};
 }

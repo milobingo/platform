@@ -35,23 +35,31 @@
       "method": "GET"
     },
     {
-      "path": "/api/bingo/games/d3e235e8-a7d2-4a31-89d4-7906ebd06d8f",
+      "path": "/api/bingo/games/c8a420a8-1ece-4317-b7bb-4b36ba3bc7a2",
       "method": "GET"
     },
     {
-      "path": "/api/vlampie-v5?game=d3e235e8-a7d2-4a31-89d4-7906ebd06d8f&regieId=094f1cc8-4185-4aeb-af65-78a12698e3c4",
+      "path": "/api/vlampie-v5?game=c8a420a8-1ece-4317-b7bb-4b36ba3bc7a2&regieId=cdb86145-fc80-41eb-817d-b985534baf1d",
       "method": "GET"
     },
     {
-      "path": "/api/vlampie-v5?game=d3e235e8-a7d2-4a31-89d4-7906ebd06d8f&regieId=094f1cc8-4185-4aeb-af65-78a12698e3c4",
+      "path": "/api/vlampie-v5/remote?game=c8a420a8-1ece-4317-b7bb-4b36ba3bc7a2&role=mobile",
       "method": "GET"
     },
     {
-      "path": "/api/live-calls?role=host&clientId=094f1cc8-4185-4aeb-af65-78a12698e3c4&gameId=d3e235e8-a7d2-4a31-89d4-7906ebd06d8f",
+      "path": "/api/vlampie-v5/presenter?game=c8a420a8-1ece-4317-b7bb-4b36ba3bc7a2",
       "method": "GET"
     },
     {
-      "path": "/api/bingo/games/d3e235e8-a7d2-4a31-89d4-7906ebd06d8f/chat",
+      "path": "/api/vlampie-v5?game=c8a420a8-1ece-4317-b7bb-4b36ba3bc7a2&regieId=cdb86145-fc80-41eb-817d-b985534baf1d",
+      "method": "GET"
+    },
+    {
+      "path": "/api/live-calls?role=host&clientId=cdb86145-fc80-41eb-817d-b985534baf1d&gameId=c8a420a8-1ece-4317-b7bb-4b36ba3bc7a2",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/c8a420a8-1ece-4317-b7bb-4b36ba3bc7a2/chat",
       "method": "GET"
     },
     {
@@ -63,7 +71,15 @@
       "method": "GET"
     },
     {
-      "path": "/api/bingo/games/d3e235e8-a7d2-4a31-89d4-7906ebd06d8f/chat/stream?after=0",
+      "path": "/api/vlampie-v5/remote?game=c8a420a8-1ece-4317-b7bb-4b36ba3bc7a2&role=mobile",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/c8a420a8-1ece-4317-b7bb-4b36ba3bc7a2/chat/stream?after=0",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/c8a420a8-1ece-4317-b7bb-4b36ba3bc7a2/chat/stream?after=0",
       "method": "GET"
     }
   ],

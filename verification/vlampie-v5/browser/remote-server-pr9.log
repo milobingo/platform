@@ -1,0 +1,13 @@
+✔ private role projections are explicitly selected, read-only and exclude hidden ball, tokens, card codes and family credentials (49.063725ms)
+✔ one owner-authenticated five-minute grant binds one device, rejects reuse, stale revision, arbitrary action and foreign show (15.541869ms)
+✔ remote draw is a normal reserved and committed Bingo action, commits once, publishes no reservation to mobile and needs primary-producer claim (24.535857ms)
+✔ revocation between reserve and commit preserves official numbers and blocks every remaining remote action (15.534028ms)
+✔ changed game, stale producer generation, disconnected device and expired grant cannot apply queued actions (36.40493ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 146.069135

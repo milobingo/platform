@@ -42,6 +42,7 @@ import './show-duplicate.css';
 import ShowDesign from './ShowDesign.jsx';
 import Studio3DWorkspace from './Studio3DWorkspace.jsx';
 import VlampieV5Workspace from './VlampieV5Workspace.jsx';
+import VlampieV5Prizes from './VlampieV5Prizes.jsx';
 import {vlampieV5Request} from './vlampie-v5-client.js';
 
 const engine=new StudioEngine();
@@ -87,7 +88,7 @@ export default function App(){const s=useSyncExternalStore(engine.subscribe,engi
   rundown:<><PreparationStatus s={s} operator={engine} run={run}/><ScriptEditor s={s} run={run} choose={choose}/><Rounds s={s} run={run} choose={choose}/></>,
   cards:<Books s={s} run={run} choose={choose}/>,people:<PeopleAdministration s={s} engine={engine} run={run} onInvite={()=>choose('link')}/>,
   orders:<><p className="v5-capability-note">Bestellingen en betaalstatus zijn de bestaande administratie. De besloten proef verwerkt geen betalingen, uitgiftemail of terugbetalingen.</p><OrderAdministration key={'v5:'+s.game.id} s={s} engine={engine} scopeGameId={s.game.id}/></>,
-  prizes:<><Prizes s={s} run={run} choose={choose}/><PeopleAdministration key={'v5-prizes:'+s.game.id} initialTab="prizes" s={s} engine={engine} run={run}/><p className="v5-capability-note">Officiële prijsuitgifte en het verslag blijven in de deelnemersadministratie. Een winnaar wordt nooit in deze client gekozen.</p><a href={'/api/bingo/games/'+s.game.id+'/report'} target="_blank" rel="noopener noreferrer">Officieel showverslag openen</a></>,
+  prizes:<>{s.game.technicalFixture?.tag==='vlampie-v5-rehearsal-v1'&&<VlampieV5Prizes gameId={s.game.id} engine={engine}/>} <Prizes s={s} run={run} choose={choose}/><PeopleAdministration key={'v5-prizes:'+s.game.id} initialTab="prizes" s={s} engine={engine} run={run}/><p className="v5-capability-note">Officiële prijsuitgifte en het verslag blijven in de deelnemersadministratie. Een winnaar wordt nooit in deze client gekozen.</p><a href={'/api/bingo/games/'+s.game.id+'/report'} target="_blank" rel="noopener noreferrer">Officieel showverslag openen</a></>,
   media:<ShowElements s={s} engine={engine} run={run}/>,show:<><div className="v5-inline"><a href="#/shows" className="mf-btn secondary">Mijn shows</a><Button icon={Copy} onClick={()=>choose('duplicate',{source:s.game})}>Show dupliceren</Button><Button icon={Plus} onClick={()=>choose('new')}>Nieuwe show</Button></div><Overview s={s} run={run} choose={choose}/></>,
   calls:<section aria-label="Vlampie belbediening"><p className="v5-capability-note" role="status">Het bestaande LiveKit-belcontract blijft van toepassing. Externe oproepen staan voor deze besloten fixture uit. Je ziet dezelfde belbediening en actuele status; uitnodigen, verbinden en live zetten blijven vergrendeld.</p><fieldset disabled inert className="v5-existing-module"><legend className="mf-sr-only">Bestaande belbediening · externe oproepen gesloten</legend><LiveCallDesk s={s} engine={engine} run={run}/></fieldset></section>
  }}/>}

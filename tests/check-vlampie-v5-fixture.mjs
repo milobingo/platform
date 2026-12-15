@@ -7,7 +7,7 @@ import {handleBingo} from '../server/bingo.js';
 import {handleLiveFeed} from '../server/live-feed.js';
 import {handleChat} from '../server/chat.js';
 import {isVlampieV5Fixture,canAccessVlampieV5Fixture,assertVlampieV5FixtureAccess} from '../server/vlampie-v5-fixture.js';
-import {provisionV5Fixture,maintainV5FixtureSession,ensureV5FixtureRoles} from '../scripts/vlampie-v5/staging-fixture.mjs';
+import {provisionV5Fixture,maintainV5FixtureSession,ensureV5FixtureRoles,bindLegacyV5FixtureAuth} from '../scripts/vlampie-v5/staging-fixture.mjs';
 
 const origin='https://milo-staging.dgwebservices.nl';
 async function fixture(t){
@@ -99,4 +99,77 @@ test('least-privilege fixture bootstrap verifies exact fictional Auth metadata a
  damaged=true;await assert.rejects(ensureV5FixtureRoles(env,{DB,manifest,fetcher}));assert.equal((await DB.prepare('SELECT COUNT(*) AS count FROM app_user_roles').first()).count,0);
  damaged=false;assert.deepEqual(await ensureV5FixtureRoles(env,{DB,manifest,fetcher}),{verified:3,created:3});const before=requests;assert.deepEqual(await ensureV5FixtureRoles(env,{DB,manifest,fetcher}),{verified:3,created:0});assert.equal(requests,before);
  const batch=DB.batch;DB.batch=async statements=>{assert.equal(statements.length,7);return batch(statements);};await provisionV5Fixture(env,{DB,manifest,save:async()=>{},fetcher:()=>{throw Error('Auth creation forbidden.');}});assert.equal((await new BingoStore(DB).game(gameId)).data.ownerId,manifest.accounts[0].id);
+});
+
+function legacyAuthFixture(){
+ const gameId=crypto.randomUUID(),manifest={version:1,origin,gameId,marker:crypto.randomUUID(),status:'prepared',accounts:['regie','gezin-a','gezin-b'].map((name,index)=>({id:crypto.randomUUID(),email:'vlampie-v5-'+name+'-'+gameId.slice(0,8)+'@example.invalid',role:index===0?'regie':'player',password:crypto.randomUUID()+crypto.randomUUID()}))};
+ const users=new Map(manifest.accounts.map(account=>[account.id,{id:account.id,email:account.email,user_metadata:{email_verified:true,testOnly:true,rehearsal:'vlampie-v5-rehearsal-v1',retained:{nested:'existing metadata'}}}]));
+ const requests=[],env={SUPABASE_URL:'https://test.invalid',SUPABASE_SECRET_KEY:'test-private',SUPABASE_PUBLISHABLE_KEY:'test-public'},state={failPasswordAt:-1,tokenIdMismatch:false,losePutAt:-1,putCount:0,passwordCount:0};
+ const fetcher=async(url,request)=>{
+  requests.push({url,method:request.method||'GET'});
+  if(url.endsWith('/token?grant_type=password')){
+   const body=JSON.parse(request.body),index=manifest.accounts.findIndex(account=>account.email===body.email),account=manifest.accounts[index];
+   assert.equal(body.password,account.password);assert.equal(request.headers.apikey,env.SUPABASE_PUBLISHABLE_KEY);state.passwordCount++;
+   if(index===state.failPasswordAt)return Response.json({error:'invalid_grant'},{status:400});
+   const user=structuredClone(users.get(account.id));if(state.tokenIdMismatch)user.id=crypto.randomUUID();return Response.json({user,access_token:'test-token-never-logged'});
+  }
+  assert(url.startsWith(env.SUPABASE_URL+'/auth/v1/admin/users/'));
+  const id=url.split('/').at(-1),user=users.get(id);assert(user);assert.equal(request.headers.apikey,env.SUPABASE_SECRET_KEY);
+  if(request.method==='PUT'){
+   assert.equal(state.passwordCount%3,0,'all three journaled credentials are checked before admin writes');
+   const body=JSON.parse(request.body);assert.deepEqual(Object.keys(body),['user_metadata']);user.user_metadata=body.user_metadata;
+   const putIndex=state.putCount++;if(putIndex===state.losePutAt)throw Error('Simulated lost metadata update response.');
+  }else assert(!request.method);
+  return Response.json(structuredClone(user));
+ };
+ return {manifest,users,requests,env,state,fetcher};
+}
+
+test('explicit legacy Auth binding verifies all journaled accounts, preserves metadata and is idempotent without role or database writes',async()=>{
+ const h=legacyAuthFixture(),original=structuredClone(h.manifest);
+ assert.deepEqual(await bindLegacyV5FixtureAuth(h.env,h),{verified:3,bound:3,roleWrites:0,databaseWrites:0});
+ for(const user of h.users.values()){assert.equal(user.user_metadata.fixtureId,h.manifest.gameId);assert.deepEqual(user.user_metadata.retained,{nested:'existing metadata'});assert.equal(user.user_metadata.email_verified,true);}
+ assert.deepEqual(h.manifest,original);assert.equal(h.state.putCount,3);assert.equal(h.state.passwordCount,3);
+ assert.deepEqual(await bindLegacyV5FixtureAuth(h.env,h),{verified:3,bound:0,roleWrites:0,databaseWrites:0});
+ assert.equal(h.state.putCount,3);assert.equal(h.state.passwordCount,6);assert(h.requests.every(request=>request.url.includes('/auth/v1/')));
+});
+
+test('legacy migration rejects wrong identity, metadata, fixture binding or the last password before any admin write',async()=>{
+ for(const damage of ['id','email','testOnly','rehearsal','fixtureId','password','tokenId']){
+  const h=legacyAuthFixture(),user=h.users.get(h.manifest.accounts[2].id);
+  if(damage==='id')user.id=crypto.randomUUID();
+  if(damage==='email')user.email='another@example.invalid';
+  if(damage==='testOnly')user.user_metadata.testOnly=false;
+  if(damage==='rehearsal')user.user_metadata.rehearsal='different';
+  if(damage==='fixtureId')user.user_metadata.fixtureId=crypto.randomUUID();
+  if(damage==='password')h.state.failPasswordAt=2;
+  if(damage==='tokenId')h.state.tokenIdMismatch=true;
+  await assert.rejects(bindLegacyV5FixtureAuth(h.env,h));assert.equal(h.state.putCount,0,damage);
+  assert(h.requests.every(request=>request.url.includes('/auth/v1/')));
+ }
+});
+
+test('legacy binding recovers a lost update response without duplicate accounts, role grants or changing already bound metadata',async()=>{
+ const h=legacyAuthFixture();h.state.losePutAt=0;
+ await assert.rejects(bindLegacyV5FixtureAuth(h.env,h));assert.equal(h.state.putCount,1);
+ const firstMetadata=structuredClone(h.users.get(h.manifest.accounts[0].id).user_metadata);
+ assert.deepEqual(await bindLegacyV5FixtureAuth(h.env,h),{verified:3,bound:2,roleWrites:0,databaseWrites:0});
+ assert.equal(h.state.putCount,3);assert.deepEqual(h.users.get(h.manifest.accounts[0].id).user_metadata,firstMetadata);assert.equal(h.users.size,3);
+ assert(h.requests.every(request=>request.method!=='POST'||request.url.endsWith('/token?grant_type=password')));
+});
+
+test('legacy migration requires the original completed private journal and cannot loosen the ordinary role bootstrap',async t=>{
+ for(const damage of ['origin','status','pending','password','account','marker']){
+  const h=legacyAuthFixture();
+  if(damage==='origin')h.manifest.origin='https://production.example';
+  if(damage==='status')h.manifest.status='pending';
+  if(damage==='pending')h.manifest.pendingAccount={index:2};
+  if(damage==='password')delete h.manifest.accounts[2].password;
+  if(damage==='account')h.manifest.accounts[2].id=h.manifest.accounts[0].id;
+  if(damage==='marker')h.manifest.marker='bad';
+  await assert.rejects(bindLegacyV5FixtureAuth(h.env,h));assert.equal(h.requests.length,0,damage);
+ }
+ const h=legacyAuthFixture(),DB=createSqliteDatabase(':memory:');t.after(()=>DB.close());
+ await assert.rejects(ensureV5FixtureRoles(h.env,{...h,DB}));assert.equal(h.state.putCount,0);assert.equal(h.state.passwordCount,0);
+ assert.equal((await DB.prepare('SELECT COUNT(*) AS count FROM app_user_roles').first()).count,0);
 });

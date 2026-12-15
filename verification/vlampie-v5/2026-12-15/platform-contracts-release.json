@@ -1,0 +1,838 @@
+{
+  "version": 1,
+  "runtime": "v24.22.1",
+  "groups": 166,
+  "passed": 166,
+  "checks": [
+    {
+      "name": "check-vlampie-v5-media-hold-client",
+      "exitCode": 0,
+      "ms": 144
+    },
+    {
+      "name": "check-vlampie-v5-bank",
+      "exitCode": 0,
+      "ms": 332
+    },
+    {
+      "name": "vlampie-v5-program-media",
+      "exitCode": 0,
+      "ms": 1229
+    },
+    {
+      "name": "vlampie-v5-prizes",
+      "exitCode": 0,
+      "ms": 785
+    },
+    {
+      "name": "check-vlampie-v5-remote",
+      "exitCode": 0,
+      "ms": 596
+    },
+    {
+      "name": "check-vlampie-v5-presenter",
+      "exitCode": 0,
+      "ms": 315
+    },
+    {
+      "name": "check-vlampie-v5-presenter-runtime",
+      "exitCode": 0,
+      "ms": 556
+    },
+    {
+      "name": "check-vlampie-v5-program-output",
+      "exitCode": 0,
+      "ms": 349
+    },
+    {
+      "name": "check-vlampie-v5-installer",
+      "exitCode": 0,
+      "ms": 199
+    },
+    {
+      "name": "vlampie-v5-broadcast",
+      "exitCode": 0,
+      "ms": 346
+    },
+    {
+      "name": "check-book-participation",
+      "exitCode": 0,
+      "ms": 456
+    },
+    {
+      "name": "vlampie-v5-calls",
+      "exitCode": 0,
+      "ms": 487
+    },
+    {
+      "name": "vlampie-v5-server",
+      "exitCode": 0,
+      "ms": 1161
+    },
+    {
+      "name": "vlampie-v5-results",
+      "exitCode": 0,
+      "ms": 827
+    },
+    {
+      "name": "vlampie-v5-design",
+      "exitCode": 0,
+      "ms": 581
+    },
+    {
+      "name": "check-vlampie-v5-client",
+      "exitCode": 0,
+      "ms": 859
+    },
+    {
+      "name": "check-vlampie-v5-fixture",
+      "exitCode": 0,
+      "ms": 447
+    },
+    {
+      "name": "check-refund-book-rights",
+      "exitCode": 0,
+      "ms": 188
+    },
+    {
+      "name": "vlampie-v5-adapter.test",
+      "exitCode": 0,
+      "ms": 935
+    },
+    {
+      "name": "check-vlampie-v5-media",
+      "exitCode": 0,
+      "ms": 479
+    },
+    {
+      "name": "studio-3d-server",
+      "exitCode": 0,
+      "ms": 1774
+    },
+    {
+      "name": "check-studio-3d-control",
+      "exitCode": 0,
+      "ms": 327
+    },
+    {
+      "name": "check-studio-3d-client",
+      "exitCode": 0,
+      "ms": 72
+    },
+    {
+      "name": "check-output-producer-takeover",
+      "exitCode": 0,
+      "ms": 40
+    },
+    {
+      "name": "check-studio-3d-obs",
+      "exitCode": 0,
+      "ms": 514
+    },
+    {
+      "name": "studio-3d-sidecar.test",
+      "exitCode": 0,
+      "ms": 233
+    },
+    {
+      "name": "studio-3d-native-source.test",
+      "exitCode": 0,
+      "ms": 252
+    },
+    {
+      "name": "check-production-fixture",
+      "exitCode": 0,
+      "ms": 130
+    },
+    {
+      "name": "check-production-media-smoke",
+      "exitCode": 0,
+      "ms": 80
+    },
+    {
+      "name": "check-media-load",
+      "exitCode": 0,
+      "ms": 799
+    },
+    {
+      "name": "check-program-broadcast",
+      "exitCode": 0,
+      "ms": 668
+    },
+    {
+      "name": "check-staging-programme-fixture",
+      "exitCode": 0,
+      "ms": 468
+    },
+    {
+      "name": "check-program-player",
+      "exitCode": 0,
+      "ms": 798
+    },
+    {
+      "name": "check-program-claim-latency",
+      "exitCode": 0,
+      "ms": 953
+    },
+    {
+      "name": "check-hosted-experience",
+      "exitCode": 0,
+      "ms": 222
+    },
+    {
+      "name": "check-bunq-payment",
+      "exitCode": 0,
+      "ms": 93
+    },
+    {
+      "name": "check-livekit-media",
+      "exitCode": 0,
+      "ms": 145
+    },
+    {
+      "name": "check-design-client",
+      "exitCode": 0,
+      "ms": 379
+    },
+    {
+      "name": "check-official-audio",
+      "exitCode": 0,
+      "ms": 595
+    },
+    {
+      "name": "check-live-call-regie-ui",
+      "exitCode": 0,
+      "ms": 968
+    },
+    {
+      "name": "check-show-design",
+      "exitCode": 0,
+      "ms": 4375
+    },
+    {
+      "name": "check-winner-call-results",
+      "exitCode": 0,
+      "ms": 136
+    },
+    {
+      "name": "check-show-call-cues",
+      "exitCode": 0,
+      "ms": 103
+    },
+    {
+      "name": "check-call-rundown",
+      "exitCode": 0,
+      "ms": 110
+    },
+    {
+      "name": "check-live-call-prepared",
+      "exitCode": 0,
+      "ms": 103
+    },
+    {
+      "name": "check-magic-call-cues",
+      "exitCode": 0,
+      "ms": 1316
+    },
+    {
+      "name": "check-family-demo",
+      "exitCode": 0,
+      "ms": 4255
+    },
+    {
+      "name": "check-family-extras",
+      "exitCode": 0,
+      "ms": 11969
+    },
+    {
+      "name": "check-family-brand",
+      "exitCode": 0,
+      "ms": 62
+    },
+    {
+      "name": "check-player-auth",
+      "exitCode": 0,
+      "ms": 1603
+    },
+    {
+      "name": "check-bingo",
+      "exitCode": 0,
+      "ms": 15237
+    },
+    {
+      "name": "check-live-chat",
+      "exitCode": 0,
+      "ms": 808
+    },
+    {
+      "name": "check-chat-client",
+      "exitCode": 0,
+      "ms": 2656
+    },
+    {
+      "name": "check-milo-print",
+      "exitCode": 0,
+      "ms": 2255
+    },
+    {
+      "name": "check-characters",
+      "exitCode": 0,
+      "ms": 183
+    },
+    {
+      "name": "check-cast-runner",
+      "exitCode": 0,
+      "ms": 74
+    },
+    {
+      "name": "check-milo-motion",
+      "exitCode": 0,
+      "ms": 688
+    },
+    {
+      "name": "check-milo-life",
+      "exitCode": 0,
+      "ms": 83
+    },
+    {
+      "name": "check-milo-minigame-catalog",
+      "exitCode": 0,
+      "ms": 997
+    },
+    {
+      "name": "check-milo-minigame-server",
+      "exitCode": 0,
+      "ms": 368
+    },
+    {
+      "name": "check-milo-game-clock",
+      "exitCode": 0,
+      "ms": 196
+    },
+    {
+      "name": "check-call-draw-hold",
+      "exitCode": 0,
+      "ms": 138
+    },
+    {
+      "name": "check-live-call-audio",
+      "exitCode": 0,
+      "ms": 54
+    },
+    {
+      "name": "check-live-calls",
+      "exitCode": 0,
+      "ms": 438
+    },
+    {
+      "name": "check-player-live-call",
+      "exitCode": 0,
+      "ms": 112
+    },
+    {
+      "name": "check-regie-workspace",
+      "exitCode": 0,
+      "ms": 3525
+    },
+    {
+      "name": "check-regie-panels",
+      "exitCode": 0,
+      "ms": 834
+    },
+    {
+      "name": "check-brand-contract",
+      "exitCode": 0,
+      "ms": 2243
+    },
+    {
+      "name": "check-secrets",
+      "exitCode": 0,
+      "ms": 154
+    },
+    {
+      "name": "check-youtube-player",
+      "exitCode": 0,
+      "ms": 267
+    },
+    {
+      "name": "check-startup-recovery",
+      "exitCode": 0,
+      "ms": 67
+    },
+    {
+      "name": "check-gpt-live",
+      "exitCode": 0,
+      "ms": 286
+    },
+    {
+      "name": "check-show-preparation",
+      "exitCode": 0,
+      "ms": 442
+    },
+    {
+      "name": "check-studio-engine",
+      "exitCode": 0,
+      "ms": 2827
+    },
+    {
+      "name": "check-show-cadence-audio",
+      "exitCode": 0,
+      "ms": 72
+    },
+    {
+      "name": "check-simple-preparation-ui",
+      "exitCode": 0,
+      "ms": 717
+    },
+    {
+      "name": "check-broadcast-preparation",
+      "exitCode": 0,
+      "ms": 4498
+    },
+    {
+      "name": "check-calls",
+      "exitCode": 0,
+      "ms": 480
+    },
+    {
+      "name": "check-force-cancel-calls",
+      "exitCode": 0,
+      "ms": 3476
+    },
+    {
+      "name": "check-force-cancel-output",
+      "exitCode": 0,
+      "ms": 353
+    },
+    {
+      "name": "check-planner-api",
+      "exitCode": 0,
+      "ms": 97
+    },
+    {
+      "name": "check-planner-ui",
+      "exitCode": 0,
+      "ms": 421
+    },
+    {
+      "name": "check-openai",
+      "exitCode": 0,
+      "ms": 148
+    },
+    {
+      "name": "check-production",
+      "exitCode": 0,
+      "ms": 705
+    },
+    {
+      "name": "check-milo-brand-isolation",
+      "exitCode": 0,
+      "ms": 289
+    },
+    {
+      "name": "check-presentation",
+      "exitCode": 0,
+      "ms": 327
+    },
+    {
+      "name": "check-claim-priority",
+      "exitCode": 0,
+      "ms": 369
+    },
+    {
+      "name": "check-family-consolation",
+      "exitCode": 0,
+      "ms": 79
+    },
+    {
+      "name": "check-bingo-orders",
+      "exitCode": 0,
+      "ms": 4319
+    },
+    {
+      "name": "check-order-demo",
+      "exitCode": 0,
+      "ms": 107
+    },
+    {
+      "name": "check-workspace-navigation",
+      "exitCode": 0,
+      "ms": 17546
+    },
+    {
+      "name": "check-character-navigation",
+      "exitCode": 0,
+      "ms": 2906
+    },
+    {
+      "name": "check-administration-ui",
+      "exitCode": 0,
+      "ms": 1583
+    },
+    {
+      "name": "check-broadcast-shell",
+      "exitCode": 0,
+      "ms": 2533
+    },
+    {
+      "name": "check-show-cue-ui",
+      "exitCode": 0,
+      "ms": 2190
+    },
+    {
+      "name": "check-magic-catalog",
+      "exitCode": 0,
+      "ms": 100
+    },
+    {
+      "name": "check-milo-studio-tour",
+      "exitCode": 0,
+      "ms": 88
+    },
+    {
+      "name": "check-milo-leg-render",
+      "exitCode": 0,
+      "ms": 398
+    },
+    {
+      "name": "check-milo-magic-render",
+      "exitCode": 0,
+      "ms": 1846
+    },
+    {
+      "name": "check-milo-puppet-render",
+      "exitCode": 0,
+      "ms": 1344
+    },
+    {
+      "name": "check-milo-effect-continuity",
+      "exitCode": 0,
+      "ms": 2645
+    },
+    {
+      "name": "check-livekit",
+      "exitCode": 0,
+      "ms": 241
+    },
+    {
+      "name": "check-live-call-output",
+      "exitCode": 0,
+      "ms": 74
+    },
+    {
+      "name": "check-live-call-runtime",
+      "exitCode": 0,
+      "ms": 153
+    },
+    {
+      "name": "check-live-call-recovery",
+      "exitCode": 0,
+      "ms": 415
+    },
+    {
+      "name": "check-mail-templates",
+      "exitCode": 0,
+      "ms": 65
+    },
+    {
+      "name": "check-mail-service",
+      "exitCode": 0,
+      "ms": 245
+    },
+    {
+      "name": "check-mail-ui",
+      "exitCode": 0,
+      "ms": 6982
+    },
+    {
+      "name": "check-provider-settings-ui",
+      "exitCode": 0,
+      "ms": 8152
+    },
+    {
+      "name": "check-obs-source-ui",
+      "exitCode": 0,
+      "ms": 1339
+    },
+    {
+      "name": "check-obs-recovery",
+      "exitCode": 0,
+      "ms": 640
+    },
+    {
+      "name": "check-milo-ui",
+      "exitCode": 0,
+      "ms": 4587
+    },
+    {
+      "name": "check-showtime",
+      "exitCode": 0,
+      "ms": 4933
+    },
+    {
+      "name": "check-start-readiness",
+      "exitCode": 0,
+      "ms": 3398
+    },
+    {
+      "name": "check-director-whisper-runtime",
+      "exitCode": 0,
+      "ms": 254
+    },
+    {
+      "name": "check-director-whisper-ui",
+      "exitCode": 0,
+      "ms": 1220
+    },
+    {
+      "name": "check-director-whisper-server",
+      "exitCode": 0,
+      "ms": 265
+    },
+    {
+      "name": "check-live-director-whisper",
+      "exitCode": 0,
+      "ms": 372
+    },
+    {
+      "name": "check-show-duplicate",
+      "exitCode": 0,
+      "ms": 459
+    },
+    {
+      "name": "check-broadcast-settings",
+      "exitCode": 0,
+      "ms": 936
+    },
+    {
+      "name": "check-broadcast-settings-ui",
+      "exitCode": 0,
+      "ms": 1377
+    },
+    {
+      "name": "check-round-editor",
+      "exitCode": 0,
+      "ms": 99
+    },
+    {
+      "name": "check-rundown-moments",
+      "exitCode": 0,
+      "ms": 120
+    },
+    {
+      "name": "check-premiere-plan",
+      "exitCode": 0,
+      "ms": 104
+    },
+    {
+      "name": "check-show-audio",
+      "exitCode": 0,
+      "ms": 2264
+    },
+    {
+      "name": "check-audio-preparation-server",
+      "exitCode": 0,
+      "ms": 850
+    },
+    {
+      "name": "check-prepared-show-audio",
+      "exitCode": 0,
+      "ms": 386
+    },
+    {
+      "name": "check-output-preload",
+      "exitCode": 0,
+      "ms": 680
+    },
+    {
+      "name": "check-standard-show",
+      "exitCode": 0,
+      "ms": 751
+    },
+    {
+      "name": "check-force-cancel",
+      "exitCode": 0,
+      "ms": 538
+    },
+    {
+      "name": "check-long-speech",
+      "exitCode": 0,
+      "ms": 422
+    },
+    {
+      "name": "check-regie-resend-settings",
+      "exitCode": 0,
+      "ms": 826
+    },
+    {
+      "name": "check-node-resend-mail",
+      "exitCode": 0,
+      "ms": 367
+    },
+    {
+      "name": "check-protected-config",
+      "exitCode": 0,
+      "ms": 478
+    },
+    {
+      "name": "check-protected-production",
+      "exitCode": 0,
+      "ms": 1357
+    },
+    {
+      "name": "check-node-storage",
+      "exitCode": 0,
+      "ms": 4928
+    },
+    {
+      "name": "check-node-game-queue",
+      "exitCode": 0,
+      "ms": 1111
+    },
+    {
+      "name": "check-queued-bingo-time",
+      "exitCode": 0,
+      "ms": 372
+    },
+    {
+      "name": "check-node-runtime",
+      "exitCode": 0,
+      "ms": 1804
+    },
+    {
+      "name": "check-regie-provider-settings",
+      "exitCode": 0,
+      "ms": 1164
+    },
+    {
+      "name": "check-obs-access",
+      "exitCode": 0,
+      "ms": 1282
+    },
+    {
+      "name": "check-staging-workspace-preflight",
+      "exitCode": 0,
+      "ms": 258
+    },
+    {
+      "name": "check-node-provider-fetch",
+      "exitCode": 0,
+      "ms": 315
+    },
+    {
+      "name": "check-node-mail-gateway",
+      "exitCode": 0,
+      "ms": 83
+    },
+    {
+      "name": "check-node-postgres-tls",
+      "exitCode": 0,
+      "ms": 86
+    },
+    {
+      "name": "check-deploy-contract",
+      "exitCode": 0,
+      "ms": 74
+    },
+    {
+      "name": "check-production-deploy",
+      "exitCode": 0,
+      "ms": 1413
+    },
+    {
+      "name": "check-deploy-database",
+      "exitCode": 0,
+      "ms": 9247
+    },
+    {
+      "name": "check-restore-relation-grants",
+      "exitCode": 0,
+      "ms": 1018
+    },
+    {
+      "name": "check-provision-runtime",
+      "exitCode": 0,
+      "ms": 1665
+    },
+    {
+      "name": "check-production-runtime",
+      "exitCode": 0,
+      "ms": 1442
+    },
+    {
+      "name": "check-production-bootstrap",
+      "exitCode": 0,
+      "ms": 148
+    },
+    {
+      "name": "check-show-time",
+      "exitCode": 0,
+      "ms": 75
+    },
+    {
+      "name": "check-game-invariants",
+      "exitCode": 0,
+      "ms": 792
+    },
+    {
+      "name": "check-game-capacity",
+      "exitCode": 0,
+      "ms": 11897
+    },
+    {
+      "name": "check-family-claim-context",
+      "exitCode": 0,
+      "ms": 422
+    },
+    {
+      "name": "check-live-feed",
+      "exitCode": 0,
+      "ms": 197
+    },
+    {
+      "name": "check-live-feed-isolation",
+      "exitCode": 0,
+      "ms": 143
+    },
+    {
+      "name": "check-v70-schema-upgrade",
+      "exitCode": 0,
+      "ms": 68
+    },
+    {
+      "name": "check-show-time-audit",
+      "exitCode": 0,
+      "ms": 138
+    },
+    {
+      "name": "check-account-mail",
+      "exitCode": 0,
+      "ms": 452
+    },
+    {
+      "name": "check-staging-restore-relay",
+      "exitCode": 0,
+      "ms": 186
+    },
+    {
+      "name": "check-staging-restore-target",
+      "exitCode": 0,
+      "ms": 65
+    },
+    {
+      "name": "check-family-accessibility",
+      "exitCode": 0,
+      "ms": 580
+    },
+    {
+      "name": "check-v70-restart-safety",
+      "exitCode": 0,
+      "ms": 356
+    },
+    {
+      "name": "check-staging-capacity-v70",
+      "exitCode": 0,
+      "ms": 183683
+    }
+  ]
+}

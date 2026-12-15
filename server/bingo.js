@@ -1,9 +1,11 @@
+import {assertRemoteGameMutation} from './vlampie-v5-remote-model.js';
 import {normalizeUnpricedDraft,maySaveUnpricedDraft} from './draft-plan.js';
 import {ensureWinnerCallCue,assertCallCueProgress,expireDeferredCallCues} from './call-cues.js';
 import {brandId,validBrand,brandProfile,showBrand,switchPlanBrand,repairLegacyPlanBrand} from './show-brands.js';
 import {playerIdentity,birthAge,refreshAges} from './player-identity.js';
 import {productionAction} from './production.js';
 import {productionEvent,productionSettings} from './production-model.js';
+import {setPrizeDelivery} from './prize-delivery.js';
 import {BingoStore} from './bingo-store.js';
 import {cancelGameCallResources} from './live-calls.js';
 import {cancelGameOutput} from './output.js';
@@ -91,6 +93,7 @@ export async function handleBingo(request,env={}){
   if(match){
    const id=match[1],action=match[2]||'',row=await store.game(id);if(!row||isProgrammeTestFixture(row.data))throw new BingoError('Dit spel bestaat niet.',404);assertVlampieV5FixtureAccess(env,row.data,{user,admin});if(admin&&row.owner_id!==user)throw new BingoError('Dit spel hoort bij een andere host.',403);
    const scopedId=`${user}:${request.method}:${path}:${requestId}`,options={requestId:scopedId,authorize:assertShowNotCancelled},ownOptions={requestId:scopedId,accountId:user,email};
+   if(body.remoteCommandId){options.authorize=async g=>{assertShowNotCancelled(g);await assertRemoteGameMutation(g,{env,body,action,requestId,replay:g.ops?.includes(scopedId)});};options.outputGuard=g=>assertRemoteGameMutation(g,{env,body,action,requestId,replay:true});}
    const preparationCheck=game=>{if(body.expectedPreparationRevision!==undefined&&(!Number.isSafeInteger(body.expectedPreparationRevision)||body.expectedPreparationRevision!==(game.preparationRevision||0)))throw new BingoError('Het draaiboek is in een ander venster gewijzigd. Jouw invoer is bewaard. Vergelijk de actuele voorbereiding voordat je opnieuw opslaat.',409,'preparation_conflict');};
    const control=(game,now)=>{assertShowNotCancelled(game);if(game.status==='finished')throw new BingoError('Deze show is afgelopen. Maak een nieuwe show.',409,'show_finished');const client=cleanText(body.regieId,100,'regievenster');if(game.state.control&&game.state.control.id!==client&&game.state.control.until>now)throw new BingoError('Dit spel wordt al vanuit een ander regievenster bestuurd. Sluit dat venster of wacht 15 seconden.',409,'control_busy');game.state.control={id:client,until:now+15000};};
    if(action==='duplicate'&&request.method==='POST'){
@@ -230,10 +233,7 @@ export async function handleBingo(request,env={}){
     assertDrawAvailable(row.data);
     const blocked=new Set((await store.families()).filter(r=>r.data.blocked||r.data.blockedGames?.[id]).map(r=>r.account_id));const result=await store.mutate(id,options,(g,_family,now)=>{control(g,now);assertCallCueProgress(g);assertDrawAvailable(g);if(g.state.callId)throw new BingoError('Rond eerst het belmoment af.',409);if(g.status!=='running'||g.state.window?.status==='open'||g.state.phase==='result')throw new BingoError('Rond de huidige bingocontrole of uitslag eerst af.');const entrants=g.books.filter(b=>b.accountId&&bookCanParticipate(g,b)&&!blocked.has(b.accountId)).map(b=>({bookId:b.id,accountId:b.accountId,profileId:b.profileId,name:b.name,ticket:b.ticket}));if(!entrants.length)throw new BingoError('Er zijn geen deelnemende lotnummers.');const winner=entrants[randomIndex(entrants.length)],pool=enabledMinigameIds(g),r={id:crypto.randomUUID(),type:'lottery',prize:{title:cleanText(body.prize||'Pakjesprijs',90,'prijs'),description:'De extra lotnummerprijs tussen de rondes.',image:''},winner,entrants,minigame:pool[randomIndex(pool.length)],createdAt:now,acknowledged:false,returnPhase:g.state.phase};g.results.push(r);g.state.phase='result';g.state.resultId=r.id;});return json({game:hostGame(result.game)});
    }
-   if(action==='delivery'&&request.method==='POST'){const result=await store.mutate(id,options,(g,_family,now)=>{const r=g.results.find(r=>r.id===body.resultId);if(!r)throw new BingoError('Prijs niet gevonden.');
-    if(body.awardId!==undefined){const awardId=cleanText(body.awardId,100,'troostprijs'),award=(r.consolations||[]).find(a=>a.id===awardId);if(!award)throw new BingoError('Troostprijs niet gevonden.');award.delivered=!!body.delivered;award.deliveredAt=award.delivered?now:null;productionEvent(g,'prize-delivery',{resultId:r.id,awardId:award.id,kind:'consolation',name:award.name,prize:award.prize.title,delivered:award.delivered},now);}
-    else{r.delivered=!!body.delivered;r.deliveredAt=r.delivered?now:null;productionEvent(g,'prize-delivery',{resultId:r.id,name:r.winner.name,prize:r.prize.title,delivered:r.delivered},now);}
-   });return json({game:hostGame(result.game)});}
+   if(action==='delivery'&&request.method==='POST'){const awardId=body.awardId===undefined?null:cleanText(body.awardId,100,'troostprijs'),result=await store.mutate(id,options,(g,_family,now)=>setPrizeDelivery(g,{resultId:body.resultId,awardId,delivered:body.delivered,actor:user},now));return json({game:hostGame(result.game),applied:!result.replayed&&result.result?.applied===true});}
    if(action==='finish'&&request.method==='POST'){const result=await store.mutate(id,options,(g,_family,now)=>{control(g,now);expireDeferredCallCues(g,now);assertCallCueProgress(g);assertDrawAvailable(g);if(g.state.callId)throw new BingoError('Rond eerst het belmoment af.',409);if(g.state.window?.status==='open'||g.state.resultId||g.state.phase==='result'||g.results.some(result=>!result.acknowledged))throw new BingoError('Rond alle meldvensters af en publiceer de bevestigde uitslagen voordat je afsluit.',409,'unpublished_result');g.status='finished';g.finishedAt=now;productionEvent(g,'show-finished',{},now);g.state.phase='complete';g.state.pending=null;});return json({game:hostGame(result.game)});}
   }
   if(path==='/prize-image'&&request.method==='GET'){

@@ -50,9 +50,10 @@ verborgen winnaar niet. De namen zijn goedgekeurde korte schermnamen; tijdelijke
 kaart-ID's onderscheiden ook twee finalisten met dezelfde naam.
 
 De eerste native ontvanger meldt `minigames:[]`. Zonder de complete en geteste
-V22-spelruntime claimt de adapter geen geslaagde native voorbereiding. Een apart,
-standaard uitgeschakeld `allowPrivatePreparation` kan de private voorbereiding
-ophalen en het ontbreken van de native spelrenderer terugmelden. De vaste
+V22-spelruntime claimt de adapter geen geslaagde native voorbereiding. Het aparte,
+standaard uitgeschakelde `allowPrivatePreparation` gebruikt de hieronder beschreven
+private geometriegrens. Ontbrekende echte V22-bron of laadbevestiging levert een
+expliciete terugval op. De vaste
 uitkomst blijft op de server; regie gebruikt de expliciete officiële
 2D-bekendmaking. Een metadatabestand is geen bewijs van een geladen animatie.
 
@@ -110,3 +111,85 @@ De native speler moet met dezelfde privémap worden gestart. Native build,
 volledig V22-decor, stagingbron, OBS/WHIP, fysieke telefoon/tv en langdurige
 repetitie worden afzonderlijk gerapporteerd; een lokale protocolproef vervangt
 geen van die controles.
+
+
+## Native beslisspellen: private geometriegrens
+
+De adapter heeft nu een uitvoerbare, getypeerde voorbereidingsroute voor Plingo,
+Bingoballenrace, Stapelstrijd, Rad van Vlampie, Gouden Koffer, Muntschuiver en
+Poort van Middernacht. De aantallen en tijden volgen de meegeleverde V22-catalogus.
+De officiële server levert de geordende tijdelijke deelnemer-ID's, namen,
+kaartlabels, winnaar-ID en seed. Een andere winnaar of gewijzigde seed past niet
+bij dezelfde voorbereiding. De adapter voert nooit een loting uit.
+
+De echte meegeleverde C++-uitvoering gebruikt `ReadObjects`/`Advance` voor vooraf
+berekende `.bin`-geometrie. De zeven spelmachines zijn geen zeven meegeleverde
+Unreal-actorclasses. De ZIP bevat `control22.py` en de C++-afspeler, maar niet diens
+vereiste `regie.py`/`media22.py`, volledige V22-geometriegeneratoren of Content.
+De op de GPU gevonden V13-generatoren zijn bewust niet als V22 aangemerkt.
+Daarom blijft `minigames:[]` zolang de echte complete V22-bron niet is bevestigd.
+Er is geen fictieve native-toepassing; de regie kan de officiële 2D-bekendmaking
+kiezen. Een manifest alleen levert geen spelbeelden op.
+
+Voor een volledige V22-installatie zet de operator in de private adapterconfig:
+`allowPrivatePreparation:true`, `resultSourceDirectory` en
+`resultArtifactDirectory:<nativeDirectory>/results`. De bronmap bevat een private
+`source-v22.json` met `version:1`, `profile:duindorp-v22`, `sourceVersion:22`,
+`geometryOnly:true`, `localWinnerSelection:false`, `localAudio:false`, de beschikbare
+`games` en `files:[{path,sha256}]`, inclusief `show/regie.py`, `show/media22.py`, `show/control22.py`,
+`show/podium.js`, `show/machines.js` en `show/duels.js`.
+De hashes worden echt gecontroleerd. De adapter start geen generator, provider,
+TTS of externe download; de volledige geometrieproductie moet eerst beschikbaar
+zijn. Zodra de regie bewust voorbereidt, vraagt de engine uitsluitend de private
+uitslag op en schrijft `artifact-preparation-request.json` in de afgeschermde
+IPC-map. De adapter blijft tijdens maximaal 120 seconden wachten gewoon heartbeats sturen.
+De gekoppelde V22-geometrieproductie levert vóór de native laadstap:
+
+- `results/<presentationId>/geometry.bin`: het bestaande 13009/30fps-formaat,
+  maximaal 256 MiB, 4096 objecten en 3400 frames.
+- `results/<presentationId>/manifest.json`: `version`, `profile`, `sourceVersion`,
+  `preparationHash`, `gameCode`, `resultId`, `winnerId`, `seed`,
+  `localAudio:false`, `localWinnerSelection:false`, `durationSeconds`,
+  `totalSeconds:durationSeconds+22`, `title`, `rule`, `sha256` en `objectCount`.
+  `preparationHash` is SHA-256 van de expliciet geselecteerde canonieke private
+  invoer uit `canonicalPrivateResult`, niet van een zelf samengestelde uitslag.
+
+De Node-ontvanger controleert ieder mesh, iedere index, ieder transformgetal en
+ieder frame vóór overdracht. De native game-thread controleert binding, ronde,
+capaciteit, integriteit en hetzelfde binaire formaat opnieuw. Hij maakt de echte
+procedurele meshes aan en past frame nul toe, maar houdt alle meshes verborgen.
+Pas die daadwerkelijke laadstap levert `status:loaded`, `frame:0`, `visible:false`,
+`localAudio:false` en `programmeConfirmed:false`. De server krijgt daarna pas
+`presentation-ack:applied` voor deze private voorbereiding. Dat is geen bewijs van
+zichtbare animatie of OBS-beeld.
+
+Alleen een officiële `snapshot.result` met `acknowledged:true` en `presenting:true`
+kan de voorbereide machine zichtbaar maken. De native brug vergelijkt de
+vrijgegeven naam én kaart met de al vastgelegde winnaar. De adapter journaliseert
+de vrijgave vóór verzending. Verversen, dubbele events of herstart spelen de
+animatie niet opnieuw: herstel gaat rechtstreeks naar het laatste frame. De
+private winnaar komt nooit in een herstel-snapshot, algemene log of publieke
+voorbereidingsstatus. De bestaande audio-eigenaar blijft behouden.
+
+De artefactproeven gebruiken herkenbare fictieve driehoekgeometrie. Daarmee zijn
+alle zeven validatieroutes, grensgevallen, corrupte data, een privé-laad-ACK,
+release en herstel getest; zij bewijzen geen zeven echte V22-spelmachines. Voor
+die beeldproef ontbreken exact de volledige V22-generatoren en content. Ook een
+werkende GPU-driver/renderer en fysieke OBS/tv-proeven blijven afzonderlijk nodig.
+
+
+## Mondbeweging bij goedgekeurde programmamedia
+
+Vaste presentatormedia gebruiken dezelfde bestaande uitzendmix. De V5-projectie
+herkent uitsluitend de canonieke actieve programcue met een werkelijk bevestigde
+`playing`-melding, huidige outputbinding, ingeladen bestand en actuele goedkeuring.
+De server berekent de goedkeuringshash ook bij een studio-enginepoll opnieuw;
+een veranderde tekst, stem, snelheid, expressie, asset of draaiboekscène kan geen
+oude opname als goedgekeurd laten spreken. Een bron met alleen muziek of media
+in de privépreview activeert de mond niet.
+
+De mondstand komt uitsluitend uit `meters.voice` van het huidige geactiveerde
+uitzendvenster. Een verlopen lease, verkeerde generatie, pauze of meer dan
+1,5 seconde oude outputheartbeat maakt de mond neutraal. De projectie bevat
+hiervoor alleen `speaking` en `mouth`; geen goedkeuringshash, tekst of asset-URL.
+De bestaande Milo-keten blijft hetzelfde.

@@ -1,0 +1,23 @@
+
+Running 15 tests using 1 worker
+
+(node:202890) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1/15] tests/browser/vlampie-v5.spec.mjs:66:36 › Vlampie V5 1920px: genuine dossier, official board, read-only tabs and 2D return
+[2/15] tests/browser/vlampie-v5.spec.mjs:66:36 › Vlampie V5 1024px: genuine dossier, official board, read-only tabs and 2D return
+[3/15] tests/browser/vlampie-v5.spec.mjs:66:36 › Vlampie V5 390px: genuine dossier, official board, read-only tabs and 2D return
+[4/15] tests/browser/vlampie-v5.spec.mjs:77:1 › default-off V5 route has no programme or game mutation and keeps the current 2D return
+[5/15] tests/browser/vlampie-v5.spec.mjs:80:1 › explicit V5 producer connection and 2D camera preparation never fabricate OBS or change the ball
+[6/15] tests/browser/vlampie-v5.spec.mjs:83:1 › V5 dossier panels, scoped orders and private read screens reuse one official show
+[7/15] tests/browser/vlampie-v5.spec.mjs:94:1 › private V5 WAV upload, durable queue and actual browser playback ACK survive reload without replay
+[8/15] tests/browser/vlampie-v5.spec.mjs:104:1 › a scoped Vlampie concept makes one local work version and reuses review and selective merge without an AI request
+[9/15] tests/browser/vlampie-v5.spec.mjs:111:1 › V5 audience exposes the actual shared call desk while the closed fixture keeps all provider actions disabled
+[10/15] tests/browser/vlampie-v5.spec.mjs:115:1 › mobile delegation uses the current producer and normal pause/resume handlers, then revokes; role screens expose selected public fields
+[11/15] tests/browser/vlampie-v5.spec.mjs:123:1 › prepared presenter reviews a real immutable WAV, invalidates a changed text and hands approved audio to the existing media queue without generation
+[12/15] tests/browser/vlampie-v5.spec.mjs:126:1 › canonical prize proof displays a private QR, scans without delivering, then confirms only the selected consolation and preserves repeated delivery time
+[13/15] tests/browser/vlampie-v5.spec.mjs:130:31 › autocue 1024px has real font/mirror/scroll controls and pauses on connection loss without a game write
+[14/15] tests/browser/vlampie-v5.spec.mjs:130:31 › autocue 390px has real font/mirror/scroll controls and pauses on connection loss without a game write
+[15/15] tests/browser/vlampie-v5.spec.mjs:133:1 › the actual 155-file V22 bank filters/favorites and imports exact MP3 bytes via the existing private upload without cueing or playback
+  15 passed (1.3m)

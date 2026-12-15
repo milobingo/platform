@@ -1,0 +1,12 @@
+✔ local proposal and exact-version audio approval use one current producer and never touch provider APIs or game rules (56.094652ms)
+✔ any text, voice tempo, scene source or immutable asset change invalidates both approval and a previously queued audio permission (49.28524ms)
+✔ stale reviews, wrong producer and absent gate are refused; read projection excludes participants, pending number and keys (9.474755ms)
+✔ cue handoff is one durable media event, explicit interruption stops its intents without changing official state (14.788518ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 135.431693

@@ -1,4 +1,5 @@
 import {isVlampieV5Show} from './vlampie-v5-policy.js';
+import {vlampieV22Profile} from './vlampie-v5-minigames.js';
 
 export const VLAMPIE_V5_FIXTURE_TAG='vlampie-v5-rehearsal-v1';
 const uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
@@ -13,4 +14,9 @@ export function canAccessVlampieV5Fixture(env,game,{user,admin=false}={}){
 }
 export function assertVlampieV5FixtureAccess(env,game,identity){
  if(isPrivateVlampieV5Record(game)&&!canAccessVlampieV5Fixture(env,game,identity))throw Object.assign(Error('Deze show bestaat niet.'),{status:404,code:'not_found'});
+}
+// New V5 workspaces require both protected records, including after a CAS
+// retry. An allowlisted ordinary show never acquires these capabilities.
+export function assertVlampieV5ProfileAccess(env,game,identity){
+ if(!canAccessVlampieV5Fixture(env,game,identity)||vlampieV22Profile(game)!=='duindorp-v22')throw Object.assign(Error('Deze werkruimte bestaat niet.'),{status:404,code:'not_found'});
 }

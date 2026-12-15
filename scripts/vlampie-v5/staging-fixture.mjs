@@ -25,7 +25,7 @@ export function validateV5FixtureTarget(env){
  postgresTlsOptions(env.DATABASE_URL,{caBase64:env.SUPABASE_DB_CA_BASE64});
 }
 async function privateRead(path){const file=await open(path,constants.O_RDONLY|constants.O_NOFOLLOW);try{const info=await file.stat();if(!info.isFile()||info.uid!==0||info.nlink!==1||(info.mode&0o077)||info.size>200000)fail();return await file.readFile('utf8');}finally{await file.close();}}
-async function privateWrite(path,data){const temporary=path+'.'+crypto.randomUUID()+'.tmp',file=await open(temporary,constants.O_CREAT|constants.O_EXCL|constants.O_WRONLY|constants.O_NOFOLLOW,0o600);try{await file.writeFile(JSON.stringify(data,null,2)+'\n');await file.sync();}finally{await file.close();}await rename(temporary,path);}
+async function privateWrite(path,data){const temporary=path+'.'+crypto.randomUUID()+'.tmp',file=await open(temporary,constants.O_CREAT|constants.O_EXCL|constants.O_WRONLY|constants.O_NOFOLLOW,0o600);try{await file.writeFile(JSON.stringify(data,null,2)+'\n');await file.sync();}finally{await file.close();}await rename(temporary,path);const directory=await open(dirname(path),constants.O_RDONLY|constants.O_DIRECTORY|constants.O_NOFOLLOW);try{await directory.sync();}finally{await directory.close();}}
 async function runtime(){
  if(process.getuid?.()!==0||hostname()!=='dg-nxttrack-01')fail();
  const path=await realpath('/srv/sites/milobingo-staging/current/.runtime.env');
@@ -66,6 +66,42 @@ export async function ensureV5FixtureRoles(env,{DB,manifest,fetcher=fetch}){
  for(const account of manifest.accounts){const row=await DB.prepare('SELECT role FROM app_user_roles WHERE user_id = ?').bind(account.id).first();if(row?.role!==account.role)fail();}
  return {verified:3,created:missing.length};
 }
+// The first reviewed preparer (231d849) journaled these three credentials but
+// did not yet write fixtureId into Auth metadata. Recover that one schema gap
+// explicitly; normal role bootstrap continues to require the strict binding.
+// Validate all three accounts and their journaled passwords before any admin
+// update. This operation never writes a role, family, show or password.
+export async function bindLegacyV5FixtureAuth(env,{manifest,fetcher=fetch}){
+ const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
+ if(manifest.version!==1||manifest.origin!==origin||manifest.status!=='prepared'||manifest.pendingAccount||!uuid.test(manifest.gameId)||!uuid.test(manifest.marker)||!Array.isArray(manifest.accounts)||manifest.accounts.length!==3||new Set(manifest.accounts.map(a=>a.id)).size!==3)fail();
+ const headers={apikey:env.SUPABASE_SECRET_KEY,Authorization:'Bearer '+env.SUPABASE_SECRET_KEY};
+ const verify=(user,account,{bound=false}={})=>{
+  const metadata=user?.user_metadata;
+  if(user?.id!==account.id||user.email!==account.email||!metadata||typeof metadata!=='object'||Array.isArray(metadata)||metadata.testOnly!==true||metadata.rehearsal!==VLAMPIE_V5_FIXTURE_TAG||Object.hasOwn(metadata,'fixtureId')&&metadata.fixtureId!==manifest.gameId||bound&&metadata.fixtureId!==manifest.gameId)fail();
+  return metadata;
+ };
+ const read=async account=>{const response=await fetcher(env.SUPABASE_URL+'/auth/v1/admin/users/'+account.id,{headers,signal:AbortSignal.timeout(20000)});if(!response.ok)fail();const user=await response.json();verify(user,account);return user;};
+ for(const [index,account] of manifest.accounts.entries()){
+  const expectedEmail='vlampie-v5-'+['regie','gezin-a','gezin-b'][index]+'-'+manifest.gameId.slice(0,8)+'@example.invalid';
+  if(!uuid.test(account.id)||account.email!==expectedEmail||account.role!==(index===0?'regie':'player')||typeof account.password!=='string'||account.password.length<32||account.password.length>256)fail();
+ }
+ for(const account of manifest.accounts)await read(account);
+ for(const account of manifest.accounts){
+  const response=await fetcher(env.SUPABASE_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:env.SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:account.email,password:account.password}),signal:AbortSignal.timeout(20000)});
+  if(!response.ok)fail();const data=await response.json();verify(data.user,account);
+ }
+ let bound=0;
+ for(const account of manifest.accounts){
+  // Re-read after credential verification so unrelated metadata is preserved
+  // and a conflicting binding introduced in the meantime fails closed.
+  const user=await read(account),metadata=verify(user,account);
+  if(metadata.fixtureId===manifest.gameId)continue;
+  const response=await fetcher(env.SUPABASE_URL+'/auth/v1/admin/users/'+account.id,{method:'PUT',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({user_metadata:{...metadata,fixtureId:manifest.gameId}}),signal:AbortSignal.timeout(20000)});
+  if(!response.ok)fail();verify(await response.json(),account,{bound:true});bound++;
+ }
+ for(const account of manifest.accounts)verify(await read(account),account,{bound:true});
+ return {verified:3,bound,roleWrites:0,databaseWrites:0};
+}
 export async function provisionV5Fixture(env,{DB,manifest,save,fetcher=fetch,createGame=true}){
  // The only external service here is the existing staging Auth service. Admin
  // creation confirms .invalid test accounts directly and sends no email.
@@ -96,8 +132,9 @@ export async function provisionV5Fixture(env,{DB,manifest,save,fetcher=fetch,cre
  const missingRoles=[];for(const account of manifest.accounts){const prior=await DB.prepare('SELECT role FROM app_user_roles WHERE user_id = ?').bind(account.id).first();if(prior&&prior.role!==account.role)fail();if(!prior)missingRoles.push(account);}
  const {game,families}=makeV5Fixture(manifest);
  for(const entry of families)if(await DB.prepare('SELECT account_id FROM bingo_families WHERE account_id = ?').bind(entry.accountId).first())fail();
- // One existing storage transaction creates roles, families, show and unique
- // codes together. A failed insert cannot leave a half-created fixture.
+ // One existing storage transaction creates families, show and unique codes.
+ // Runtime roles were separately verified through the private service bootstrap;
+ // isolated privileged test databases may include missing roles in this batch.
  game.revision=1;
  const batch=await DB.batch([
   ...missingRoles.map(account=>DB.prepare('INSERT INTO app_user_roles (user_id,role) VALUES (?,?) ON CONFLICT(user_id) DO NOTHING').bind(account.id,account.role)),
@@ -140,12 +177,16 @@ export async function maintainV5FixtureSession(api,{gameId,regieId,instanceId,ge
  return {renewals};
 }
 export async function main(argv=process.argv.slice(2)){
- if(argv.length!==1||!['prepare','create','inspect','session','rehearse','maintain'].includes(argv[0]))fail();
+ if(argv.length!==1||!['prepare','create','inspect','session','rehearse','maintain','bind-legacy-auth'].includes(argv[0]))fail();
  const env=await runtime();await mkdir(root,{mode:0o700,recursive:true});
  for(let at=root;;at=dirname(at)){const info=await lstat(at);if(!info.isDirectory()||info.uid!==0||(info.mode&0o022)||await realpath(at)!==at)fail();if(at==='/')break;}
  if((await lstat(root)).mode&0o077)fail();
  let manifest;try{manifest=JSON.parse(await privateRead(manifestPath));}catch(error){if(error.code!=='ENOENT'||!['prepare','create'].includes(argv[0]))throw error;manifest={version:1,origin,gameId:crypto.randomUUID(),marker:crypto.randomUUID(),accounts:[],status:'pending'};await privateWrite(manifestPath,manifest);}
  if(manifest.version!==1||manifest.origin!==origin||!Array.isArray(manifest.accounts)||manifest.accounts.length>3)fail();
+ if(argv[0]==='bind-legacy-auth'){
+  const result=await bindLegacyV5FixtureAuth(env,{manifest});
+  console.log(JSON.stringify({version:1,action:'bind-legacy-auth',...result,credentialsPrinted:false}));return;
+ }
  const DB=await createPostgresDatabase(env.DATABASE_URL,{caBase64:env.SUPABASE_DB_CA_BASE64});
  try{
   if(argv[0]==='create')await ensureV5FixtureRoles(env,{DB,manifest});

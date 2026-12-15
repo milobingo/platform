@@ -96,7 +96,7 @@ maakt de ontbrekende volledige V22-installatie niet compleet.
 
 ## Uitgevoerde bronbuild op 15 december 2026
 
-De 21 bronbestanden zijn daadwerkelijk gecompileerd en gelinkt met Unreal
+De 22 bronbestanden zijn daadwerkelijk gecompileerd en gelinkt met Unreal
 5.9 Preview 2 CL60738873 en Clang 20.1.8 op de bestaande RunPod GPU-machine.
 [De buildreceipt](../../verification/vlampie-v5/2026-12-15/native-build-receipt.json)
 bevat het commando, de bronhashes en de SHA-256 van de echte native library.
@@ -108,3 +108,27 @@ De oorspronkelijke NFS-schrijfquota blokkeerde een shared-PCH; de geslaagde
 herhaling gebruikte uitsluitend eigen `/tmp`-scratch en `-NoPCH`. Bestaande
 projecten, enginebestanden, bronnen en content zijn niet aangepast.
 Het runtime- en uitzendbewijs wordt afzonderlijk geregistreerd.
+
+
+## Native beslisspelgeometrie
+
+`VlampiePlatformGamesV5.inl` gebruikt de bestaande procedurele mesh-afspeler,
+zonder lokale loting, cueautoriteit of audio. De getypeerde private voorbereiding
+controleert de canonieke uitslag, spelcapaciteit en alle geometrieframes vóór
+actorallocatie. Een echte laad-ACK bevestigt frame nul met verborgen meshes.
+Officiële vrijgave maakt de machine zichtbaar; herstel toont een eindstill.
+
+De volledige bron voor de zeven V22-geometriegeneratoren is niet meegeleverd.
+Er zijn dus geen zeven extra gameactors of complete spelassets in deze overlay.
+Het [private artefactcontract](../../docs/VLAMPIE-V5-STUDIO.md) beschrijft de
+verplichte bronhashes, resultaten en fouten. De adapter start geen generator,
+provider of TTS. Zonder die echte bron blijven de native gamecapabilities leeg.
+De 2D-bekendmaking behoudt alle officiële finalisten en dezelfde winnaar.
+
+De echte één-bal-IPC-proef is uitgevoerd in Unreal met `-NullRHI`, op de
+V15-contentreferentie. [Dit bewijs](../../verification/vlampie-v5/2026-12-15/native-nullrhi-fixture.json)
+registreert de toegepaste bordstand en de eenmalige commit. NullRHI produceert
+geen GPU-frames. [De afzonderlijke Vulkan-proef](../../verification/vlampie-v5/2026-12-15/native-gpu-runtime.json)
+faalde vóór de spelmap op `VK_ERROR_INCOMPATIBLE_DRIVER`; er is geen OBS- of
+televisiebeeld bevestigd. De bestaande pod is behouden en systeemdrivers zijn
+niet veranderd.
