@@ -20,10 +20,19 @@ export function validateLivekit(input,saved={}){
 }
 const ENV_TEST='livekit-cloud-environment-test';
 const NATIVE_LIVEKIT='native-provider-livekit';
+const privateRehearsalConfigurations=new WeakSet();
+// Only an in-process server-created object can opt into a self-hosted call
+// transport. JSON settings, browser payloads and serialized copies cannot.
+export function privateRehearsalLivekitConfiguration(input){
+ let url;try{url=new URL(input?.url);}catch{}
+ if(!url||url.protocol!=='wss:'||url.username||url.password||url.port||url.pathname!=='/'||url.search||url.hash||!url.hostname.includes('.')||/^\d+(?:\.\d+){3}$/.test(url.hostname)||!/^[A-Za-z0-9_-]{8,160}$/.test(input.apiKey||'')||typeof input.apiSecret!=='string'||input.apiSecret.length<32||input.apiSecret.length>500)throw livekitError('De beschermde besloten LiveKit-verbinding is onvolledig.',503);
+ const value={url:url.origin,apiKey:input.apiKey,apiSecret:input.apiSecret,connectionTest:{tested:false,testedAt:null}};privateRehearsalConfigurations.add(value);return value;
+}
 const environmentManaged=env=>!!(env.LIVEKIT_URL||env.LIVEKIT_API_KEY||env.LIVEKIT_API_SECRET);
 export const livekitCredentialFingerprint=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',encoder.encode(JSON.stringify([value.url,value.apiKey,value.apiSecret])))),byte=>byte.toString(16).padStart(2,'0')).join('');
 const credentialFingerprint=livekitCredentialFingerprint;
 export async function livekitSettings(env){
+ if(privateRehearsalConfigurations.has(env.PRIVATE_REHEARSAL_LIVEKIT))return {source:'private-rehearsal-self-hosted',value:env.PRIVATE_REHEARSAL_LIVEKIT};
  if(env.NATIVE_PROVIDER_SETTINGS){
   const saved=await readPrivateSetting(env,NATIVE_LIVEKIT),record=saved.value;
   if(saved.revision!==null&&(!record||typeof record!=='object'||Array.isArray(record)||record.version!==1||!['regie','environment','disabled'].includes(record.mode)))throw livekitError('De opgeslagen LiveKit-instellingen kunnen niet veilig worden gelezen.',503);
@@ -41,7 +50,7 @@ export async function livekitSettings(env){
  }
  const saved=await readPrivateSetting(env,'livekit-cloud');return {...saved,source:'private',value:saved.value||{url:'',apiKey:'',apiSecret:'',connectionTest:null}};
 }
-export function livekitConfigured(value){try{validateLivekit(value||{});return true;}catch{return false;}}
+export function livekitConfigured(value){if(value&&privateRehearsalConfigurations.has(value))return true;try{validateLivekit(value||{});return true;}catch{return false;}}
 export function publicLivekit(saved){const p=saved.value,managed=saved.source==='environment';return {url:p.url||'',apiKey:managed||saved.native?'':p.apiKey||'',apiKeyConfigured:!!p.apiKey,secretConfigured:!!p.apiSecret,configured:livekitConfigured(p),revision:saved.revision,source:saved.source||'private',canManage:saved.native?saved.canManage:!managed,...(saved.native?{environmentConfigured:saved.environmentConfigured,disabled:saved.mode==='disabled'}:{}),connectionTest:p.connectionTest||{tested:false,testedAt:null}};}
 export async function roomService(settings,method,body={},fetcher=fetch,{ignoreMissing=false,now=Date.now()}={}){
  if(!livekitConfigured(settings))throw livekitError('Stel eerst de aparte LiveKit Cloud-koppeling in.',503);

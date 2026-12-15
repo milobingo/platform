@@ -51,7 +51,7 @@ export async function settleApprovedProgramMedia(game,output,now=Date.now()){
 }
 export async function handleVlampieV5ProgramMedia(request,env={}){
  try{
-  const url=new URL(request.url),access=env.OBS_ACCESS,identity=access?{user:access.ownerId,admin:false}:platformIdentity(request,env),config=vlampieV5Configuration(env),gameId=url.searchParams.get('game'),origin=request.headers.get('origin');
+  const url=new URL(request.url),access=env.OBS_ACCESS,identity=access?{user:access.ownerId,admin:false}:platformIdentity(request,env),config=vlampieV5Configuration(env,url.searchParams.get('game')),gameId=url.searchParams.get('game'),origin=request.headers.get('origin');
   if(!identity.user)fail('Log in bij deze show.',401,'sign_in');if(!identity.admin&&!access)fail('Alleen de bestaande uitvoer of regie kan deze mediabrug gebruiken.',403,'owner_only');
   if(!config||identity.user!==config.ownerId||gameId!==config.gameId||url.origin!==config.environment||access&&access.gameId!==gameId)fail('Deze mediaproef is niet beschikbaar.',404,'vlampie_v5_unavailable');
   if(request.method!=='POST')fail('Gebruik de gebonden uitvoerpoll.',405,'method');if(request.headers.get('sec-fetch-site')==='cross-site'||origin!==url.origin||request.headers.get('x-vlampie-v5')!=='1')fail('Open de mediabrug vanuit deze show.',403,'origin');

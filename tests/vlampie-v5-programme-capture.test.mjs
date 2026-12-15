@@ -1,0 +1,36 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp,writeFile,rm,symlink} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {privateProgrammeBinding,bindPrivateProgrammeCapture} from '../frontend/vlampie-v5-programme-capture.js';
+import {privateProgrammeConfig,readNativeFrame} from '../scripts/vlampie-v5/private-programme.mjs';
+const id='10000000-0000-4000-8000-000000000001',now=Date.now();
+function engine(){return {isOutput:true,bridge:{active:true,audioReady:true,context:{state:'running'},targetGameId:id,id:'output',latest:{producer:{gameId:id,generation:2,until:now+10000},output:{id:'output',generation:2,until:now+10000,seq:4},snapshot:{vlampieV5:{privateBroadcast:{version:1,gameId:id,expiresAt:now+10000}}},routing:true,publishedAt:now}}};}
+test('capture requires the actual output audio lease and server-only private broadcast scope',()=>{
+ const e=engine();assert.deepEqual(privateProgrammeBinding(e,now),{gameId:id,generation:2,outputId:'output',expiresAt:now+10000});
+ for(const change of [e=>delete e.bridge.latest.snapshot.vlampieV5.privateBroadcast,e=>e.isOutput=false,e=>e.bridge.latest.output.id='another-window',e=>e.bridge.latest.output.generation=1,e=>e.bridge.latest.producer.gameId='foreign',e=>e.bridge.latest.snapshot.vlampieV5.privateBroadcast.expiresAt=now,e=>e.bridge.latest.publishedAt=now-9000,e=>e.bridge.latest.routing=false]){const value=engine();change(value);assert.equal(privateProgrammeBinding(value,now),null);}
+});
+test('withdrawal or producer takeover stops only capture tracks, without constructing another mix',async()=>{
+ const e=engine(),target=new EventTarget();let tick,stops=0,mixes=0;const tracks=[{stop(){stops++;}},{stop(){stops++;}}],stream={getTracks:()=>tracks};
+ e.liveCalls={output:{ensureAudio:async()=>{},composeProgramStream:canvas=>{assert.equal(canvas,'original-output-canvas');mixes++;return stream;}}};
+ const cleanup=bindPrivateProgrammeCapture(e,{querySelector:()=> 'original-output-canvas'},{target,now:()=>now,setTimer:fn=>{tick=fn;return 1;},clearTimer:()=>{}});
+ const capture=await new Promise((resolve,reject)=>target.dispatchEvent(new CustomEvent('milo-private-programme-capture',{detail:{resolve,reject}})));assert.equal(capture.stream,stream);assert.equal(mixes,1);assert.equal(stops,0);
+ e.bridge.latest.output.generation=3;tick();assert.equal(stops,2);cleanup();assert.equal(stops,2);
+});
+test('a permission change during asynchronous audio preparation cannot leak a capture',async()=>{
+ const e=engine(),target=new EventTarget();let stops=0;e.liveCalls={output:{ensureAudio:async()=>{e.bridge.latest.producer.generation++;},composeProgramStream:()=>({getTracks:()=>[{stop(){stops++;}}]})}};
+ const cleanup=bindPrivateProgrammeCapture(e,{querySelector:()=>({})},{target,now:()=>now});try{await assert.rejects(new Promise((resolve,reject)=>target.dispatchEvent(new CustomEvent('milo-private-programme-capture',{detail:{resolve,reject}}))));assert.equal(stops,1);}finally{cleanup();}
+});
+test('private publisher refuses production, other rooms, insecure media and expired permission',()=>{
+ const input={version:1,origin:'https://milo-staging.dgwebservices.nl',gameId:id,engineId:'10000000-0000-4000-8000-000000000002',generation:2,nativeEngineId:'10000000-0000-4000-8000-000000000003',nativeBuildSha256:'a'.repeat(64),expiresAt:now+10000,outputUrl:'https://milo-staging.dgwebservices.nl/uitzending?show='+id+'#obs=limited-output-link',whip:{url:'https://milo-staging.dgwebservices.nl/whip/private-key',bearerToken:'test-only'},viewer:{url:'wss://milo-staging.dgwebservices.nl',token:'test-only',publisherIdentity:'programme-'+id},nativeDirectory:'/tmp/private/native',workDirectory:'/tmp/private/run',grantTokenFile:'/tmp/private/token',publisherBundleFile:'/tmp/private/publisher.js',receiverBundleFile:'/tmp/private/receiver.js'};
+ assert.equal(privateProgrammeConfig(input,now),input);
+ for(const mutate of [v=>v.origin='https://milo.dgwebservices.nl',v=>v.whip.url='https://other.invalid/whip/private-key',v=>v.viewer.publisherIdentity='call-private',v=>v.outputUrl=v.outputUrl.replace(id,'foreign'),v=>v.expiresAt=now,v=>v.workDirectory='/tmp/private/../other']){const bad=structuredClone(input);mutate(bad);assert.throws(()=>privateProgrammeConfig(bad,now));}
+});
+test('raw GPU feed requires a complete current frame, bounded slot and no symlink',async()=>{
+ const directory=await mkdtemp(join(tmpdir(),'v5-native-frame-'));try{
+  const binding={gameId:id,engineId:'10000000-0000-4000-8000-000000000003',generation:2,epoch:'10000000-0000-4000-8000-000000000004',nativeBuildSha256:'a'.repeat(64)},metadata={...binding,captureId:'10000000-0000-4000-8000-000000000005',environment:'https://milo-staging.dgwebservices.nl',expiresAt:now+10000,appliedVersion:{game:1,studio:1},sequence:1,slot:0,width:1280,height:720,fps:30,pixelFormat:'BGRA8',capturedAt:now};await writeFile(join(directory,'frame.json'),JSON.stringify(metadata));await writeFile(join(directory,'frame-0.bgra'),Buffer.alloc(1280*720*4));assert.equal((await readNativeFrame(directory,{now,binding})).bytes.length,1280*720*4);
+  for(const change of [{slot:3},{width:640},{capturedAt:now-2000},{sequence:0},{generation:3},{gameId:'foreign'},{nativeBuildSha256:'b'.repeat(64)},{epoch:'foreign'}]){await writeFile(join(directory,'frame.json'),JSON.stringify({...metadata,...change}));await assert.rejects(readNativeFrame(directory,{now,binding}));}
+  await writeFile(join(directory,'frame.json'),JSON.stringify(metadata));await rm(join(directory,'frame-0.bgra'));await writeFile(join(directory,'elsewhere'),Buffer.alloc(1280*720*4));await symlink(join(directory,'elsewhere'),join(directory,'frame-0.bgra'));await assert.rejects(readNativeFrame(directory,{now,binding}));
+ }finally{await rm(directory,{recursive:true,force:true});}
+});

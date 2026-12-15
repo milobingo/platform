@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "origin": "https://milo-staging.dgwebservices.nl",
+  "gameId": "10000000-0000-4000-8000-000000000001",
+  "engineId": "10000000-0000-4000-8000-000000000002",
+  "nativeEngineId": "10000000-0000-4000-8000-000000000003",
+  "nativeBuildSha256": "REPLACE_WITH_VERIFIED_NATIVE_MODULE_SHA256",
+  "generation": 1,
+  "expiresAt": 0,
+  "outputUrl": "REPLACE_WITH_PRIVATE_SHOW_OUTPUT_LINK",
+  "whip": {"url": "REPLACE_WITH_PRIVATE_STAGING_WHIP_URL", "bearerToken": "REPLACE_WITH_SHOW_SCOPED_STREAM_KEY"},
+  "viewer": {"url": "wss://milo-staging.dgwebservices.nl", "token": "REPLACE_WITH_SHORT_LIVED_RECEIVE_ONLY_TOKEN", "publisherIdentity": "programme-10000000-0000-4000-8000-000000000001"},
+  "nativeDirectory": "/tmp/vlampie-v5-vervolg-20261215/capture",
+  "workDirectory": "/tmp/vlampie-v5-browser-20261215/run",
+  "grantTokenFile": "/tmp/vlampie-v5-browser-20261215/compositor-token",
+  "publisherBundleFile": "/tmp/vlampie-v5-browser-20261215/publisher.js",
+  "receiverBundleFile": "/tmp/vlampie-v5-browser-20261215/receiver.js"
+}

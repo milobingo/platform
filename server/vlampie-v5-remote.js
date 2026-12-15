@@ -28,7 +28,7 @@ export async function handleVlampieV5Remote(request,env={}){
   if(request.headers.get('sec-fetch-site')==='cross-site'||origin&&origin!==url.origin||write&&(origin!==url.origin||request.headers.get('x-vlampie-v5')!=='1'))throw remoteProblem('Open deze bediening vanuit de showstudio.','origin',403);
   if(!['GET','POST'].includes(request.method))throw remoteProblem('Deze aanvraag is niet beschikbaar.','method',405);
   if(!env.DB?.prepare)throw remoteProblem('De privéopslag is niet beschikbaar.','storage',503);
-  const config=vlampieV5Configuration(env);if(!config||url.origin!==config.environment||url.searchParams.get('game')!==config.gameId)throw remoteProblem('Deze werkruimte bestaat niet.','not_found',404);
+  const config=vlampieV5Configuration(env,url.searchParams.get('game'));if(!config||url.origin!==config.environment||url.searchParams.get('game')!==config.gameId)throw remoteProblem('Deze werkruimte bestaat niet.','not_found',404);
   const store=new BingoStore(env.DB),gameId=url.searchParams.get('game'),found=await store.game(gameId);
   if(!found||found.owner_id!==identity.user)throw remoteProblem('Deze werkruimte bestaat niet.','not_found',404);
   const game=found.data;assertVlampieV5ProfileAccess(env,game,identity);const role=url.searchParams.get('role')||'mobile';

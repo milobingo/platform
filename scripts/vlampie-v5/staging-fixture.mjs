@@ -1,20 +1,20 @@
 import {hostname,networkInterfaces} from 'node:os';
 import {constants} from 'node:fs';
-import {open,mkdir,readFile,realpath,lstat,rename,unlink} from 'node:fs/promises';
+import {open,mkdir,readFile,realpath,lstat,rename,unlink,rmdir} from 'node:fs/promises';
 import {dirname,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {createServerClient} from '@supabase/ssr';
 import {officialBallBinding} from '../../public/official-audio.js';
-import {makeGame,generateBooks,familyDefault} from '../../server/bingo-model.js';
+import {makeGame,generateBooks,familyDefault,activateBlock} from '../../server/bingo-model.js';
 import {publishGameRules} from '../../server/game-rules.js';
 import {BingoStore} from '../../server/bingo-store.js';
 import {createPostgresDatabase} from '../../server/node-storage.js';
 import {postgresTlsOptions} from '../../server/node-postgres-tls.js';
-import {VLAMPIE_V5_FIXTURE_TAG,isVlampieV5Fixture} from '../../server/vlampie-v5-fixture.js';
+import {VLAMPIE_V5_FIXTURE_TAG,VLAMPIE_V5_BROADCAST_FIXTURE_TAG,isVlampieV5Fixture} from '../../server/vlampie-v5-fixture.js';
 
 const origin='https://milo-staging.dgwebservices.nl';
-const root='/var/lib/milobingo-v5-rehearsal';
-const manifestPath=root+'/fixture.json';
+let root='/var/lib/milobingo-v5-rehearsal';
+let manifestPath=root+'/fixture.json';
 const fail=()=>{throw Error('Besloten V5-fixture geweigerd; controleer host, omgeving en privémanifest.');};
 export function validateV5FixtureTarget(env){
  const project='lfsdgxcpdyghidzkzzvn';
@@ -33,9 +33,9 @@ async function runtime(){
  const env={};for(const line of (await privateRead(path)).trimEnd().split('\n')){const m=/^([A-Z][A-Z0-9_]*)="((?:[^"\\]|\\[\\"])*)"$/.exec(line);if(!m||Object.hasOwn(env,m[1]))fail();env[m[1]]=m[2].replace(/\\([\\"])/g,'$1');}
  validateV5FixtureTarget(env);return env;
 }
-export function makeV5Fixture({gameId,marker,accounts},now=Date.now()){
+export function makeV5Fixture({gameId,marker,accounts,roundCount=4},now=Date.now()){
  if(accounts.length!==3||accounts[0].role!=='regie'||accounts.slice(1).some(a=>a.role!=='player'))fail();
- const ownerId=accounts[0].id,game=makeGame({brandId:'vlampie',title:'Besloten V5-regierepetitie',date:new Date(now+86400000).toISOString(),settings:{mode:'manual'}},ownerId,origin,now);
+ const ownerId=accounts[0].id,game=makeGame({brandId:'vlampie',title:'Besloten V5-regierepetitie',roundCount,date:new Date(now+86400000).toISOString(),settings:{mode:'manual'}},ownerId,origin,now);
  game.id=gameId;game.testOnly=true;game.technicalFixture={tag:VLAMPIE_V5_FIXTURE_TAG,hidden:true,gameId,ownerId,marker,createdAt:now};
  game.vlampieV5={version:1,profile:'duindorp-v22',rehearsal:true,gameId,ownerId};
  game.settings.minigames=['plingo','wheel','race','stack','case','pusher','midnight'];
@@ -43,6 +43,45 @@ export function makeV5Fixture({gameId,marker,accounts},now=Date.now()){
  publishGameRules(game,now);generateBooks(game,4,'v5-fixture-'+marker,now);
  const families=accounts.slice(1).map((a,i)=>{const family=familyDefault(a.email),profile={id:crypto.randomUUID(),name:'Proefkind '+(i===0?'A':'B'),age:9};family.profiles.push(profile);for(const book of game.books.slice(i*2,i*2+2)){book.accountId=a.id;book.profileId=profile.id;book.name=profile.name;book.age=profile.age;}return {accountId:a.id,family};});
  if(!isVlampieV5Fixture(game))fail();return {game,families};
+}
+export const V5_RESULT_REHEARSAL_SEQUENCE=Object.freeze(['plingo','race','stack','wheel','case','pusher','midnight']);
+export function makeV5BroadcastFixture(manifest,now=Date.now()){
+ if(manifest.mode!=='private-broadcast')fail();
+ const fixture=makeV5Fixture({...manifest,roundCount:7},now),game=fixture.game;
+ game.title='Besloten V5-uitzend- en Plingo-repetitie';game.technicalFixture.broadcastTag=VLAMPIE_V5_BROADCAST_FIXTURE_TAG;
+ game.production={...(game.production||{}),calls:{...(game.production?.calls||{}),enabled:true}};game.settings.minigames=['plingo'];
+ for(const [index,round] of game.plan.blocks.filter(block=>block.type==='round').entries()){
+  const goal=round.goals.find(goal=>{const p=game.plan.patterns.find(p=>p.id===goal.patternId);return p?.variant==='fixed'&&p.cells?.length===25&&p.freeCenter===true;});if(!goal)fail();
+  round.title='Technische ronde '+(index+1)+' · '+V5_RESULT_REHEARSAL_SEQUENCE[index];round.goals=[goal];round.interval=15;
+ }
+ // This publication has not left the factory or reached a database. Publish
+ // the newly created technical seven-round plan once, before provisioning.
+ delete game.rulesPublication;publishGameRules(game,now);
+ game.technicalFixture.resultRehearsalSequence=[...V5_RESULT_REHEARSAL_SEQUENCE];
+ return fixture;
+}
+// Test data only. This creates a reproducible final full-card tie, not a result:
+// ordinary authenticated begin/claim and the official 30s window must still
+// choose the finalists and winner. No HTTP route can seed cards or a result.
+export function seedV5PlingoFixture(game,now=Date.now()){
+ if(!isVlampieV5Fixture(game)||game.technicalFixture.tag!==VLAMPIE_V5_FIXTURE_TAG||game.technicalFixture.broadcastTag!==VLAMPIE_V5_BROADCAST_FIXTURE_TAG||game.status!=='draft'||game.state.drawn.length||game.results.length||game.orders?.length||game.books.length!==4||game.rehearsalAccounts.length!==2||game.books.some(book=>!game.rehearsalAccounts.includes(book.accountId)))fail();
+ game.status='running';game.startedAt=now;seedResultRound(game,0,now);
+ game.technicalFixture.plingoSeededAt=now;return game;
+}
+function seedResultRound(game,index,now){
+ const rounds=game.plan.blocks.filter(block=>block.type==='round'),round=rounds[index],card=structuredClone(game.books[0].cards[index]);
+ if(!round||rounds.length!==7||JSON.stringify(game.technicalFixture.resultRehearsalSequence)!==JSON.stringify(V5_RESULT_REHEARSAL_SEQUENCE)||!Array.isArray(card)||card.length!==25||game.books.some(book=>book.cards.length!==7))fail();
+ const goalIndex=round.goals.findIndex(goal=>{const p=game.plan.patterns.find(p=>p.id===goal.patternId);return p?.variant==='fixed'&&p.cells?.length===25&&p.freeCenter===true;});if(goalIndex<0)fail();
+ for(const book of game.books)book.cards[index]=structuredClone(card);
+ activateBlock(game,game.plan.blocks.indexOf(round),goalIndex,now);game.settings.minigames=[V5_RESULT_REHEARSAL_SEQUENCE[index]];
+ const drawn=card.filter(value=>Number.isInteger(value)&&value>=1&&value<=75);if(drawn.length!==24||new Set(drawn).size!==24)fail();
+ game.state.drawn=drawn;game.state.deck=[...drawn,...Array.from({length:75},(_,i)=>i+1).filter(n=>!drawn.includes(n))];game.state.lastCommit={token:crypto.randomUUID(),number:drawn.at(-1),index:drawn.length,at:now};game.state.paused=true;
+ game.technicalFixture.resultRehearsalIndex=index;game.technicalFixture.resultRehearsalSeededAt=now;return game;
+}
+export function seedNextV5ResultFixture(game,now=Date.now()){
+ const index=game.technicalFixture?.resultRehearsalIndex;
+ if(!isVlampieV5Fixture(game)||game.technicalFixture.tag!==VLAMPIE_V5_FIXTURE_TAG||game.technicalFixture.broadcastTag!==VLAMPIE_V5_BROADCAST_FIXTURE_TAG||game.status!=='running'||game.state.paused!==true||!Number.isInteger(index)||index<0||index>=6||game.results.length!==index+1||game.results.some((result,i)=>result.acknowledged!==true||result.roundIndex!==i||result.minigame!==V5_RESULT_REHEARSAL_SEQUENCE[i])||game.state.roundIndex!==index||game.state.resultId||game.state.pending||game.state.window?.status==='open'||game.state.callId||game.state.drawHold||game.orders?.length||game.books.length!==4||game.books.some(book=>!game.rehearsalAccounts.includes(book.accountId)))fail();
+ return seedResultRound(game,index+1,now);
 }
 // app_user_roles is SELECT-only for the runtime database account. Provision
 // only the three root-journaled Auth fixtures through the existing service API;
@@ -130,7 +169,7 @@ export async function provisionV5Fixture(env,{DB,manifest,save,fetcher=fetch,cre
  };
  if(existing){await verify(existing);return {...manifest,status:'ready'};}
  const missingRoles=[];for(const account of manifest.accounts){const prior=await DB.prepare('SELECT role FROM app_user_roles WHERE user_id = ?').bind(account.id).first();if(prior&&prior.role!==account.role)fail();if(!prior)missingRoles.push(account);}
- const {game,families}=makeV5Fixture(manifest);
+ const {game,families}=manifest.mode==='private-broadcast'?makeV5BroadcastFixture(manifest):makeV5Fixture(manifest);
  for(const entry of families)if(await DB.prepare('SELECT account_id FROM bingo_families WHERE account_id = ?').bind(entry.accountId).first())fail();
  // One existing storage transaction creates families, show and unique codes.
  // Runtime roles were separately verified through the private service bootstrap;
@@ -146,18 +185,18 @@ export async function provisionV5Fixture(env,{DB,manifest,save,fetcher=fetch,cre
  await verify(await store.game(manifest.gameId));
  return {...manifest,status:'ready'};
 }
-async function authenticatedProbe(env,manifest,control={}){
- const jar=new Map(),account=manifest.accounts[0];
+async function authenticatedProbe(env,manifest,control={},{accountIndex=0}={}){
+ if(![0,1,2].includes(accountIndex))fail();const jar=new Map(),account=manifest.accounts[accountIndex];
  const client=createServerClient(env.SUPABASE_URL,env.SUPABASE_PUBLISHABLE_KEY,{auth:{flowType:'pkce',autoRefreshToken:false,detectSessionInUrl:false,persistSession:true},cookieOptions:{httpOnly:true,secure:true,sameSite:'lax',path:'/'},cookies:{getAll:()=>[...jar].map(([name,value])=>({name,value})),setAll:values=>{for(const value of values)jar.set(value.name,value.value);}}});
  const signed=await client.auth.signInWithPassword({email:account.email,password:account.password});if(signed.error||signed.data.user?.id!==account.id)fail();
- await privateWrite(root+'/browser-state.json',{cookies:[...jar].map(([name,value])=>({name,value,domain:'milo-staging.dgwebservices.nl',path:'/',httpOnly:true,secure:true,sameSite:'Lax',expires:Math.floor(Date.now()/1000)+1800})),origins:[]});
+ await privateWrite(root+(accountIndex?'/browser-state-gezin-'+accountIndex+'.json':'/browser-state.json'),{cookies:[...jar].map(([name,value])=>({name,value,domain:'milo-staging.dgwebservices.nl',path:'/',httpOnly:true,secure:true,sameSite:'Lax',expires:Math.floor(Date.now()/1000)+1800})),origins:[]});
  const cookie=[...jar].map(([name,value])=>name+'='+encodeURIComponent(value)).join('; ');
  const regieId=control.regieId||crypto.randomUUID(),instanceId=control.instanceId||crypto.randomUUID();
  const api=async(path,body,header='X-Vlampie-Bingo')=>{
   if(!path.startsWith('/api/'))fail();const response=await fetch(origin+path,{method:body?'POST':'GET',headers:{Origin:origin,Cookie:cookie,'Content-Type':'application/json',[header]:'1'},...(body?{body:JSON.stringify({regieId,requestId:crypto.randomUUID(),...body})}:{}),signal:AbortSignal.timeout(20000)});
   const data=await response.json();if(!response.ok)throw Object.assign(Error('Stagingproef niet bevestigd.'),{safeStatus:response.status,safeCode:data.error?.code});return data;
  };
- const session=await api('/api/auth/session');if(!session.authenticated||session.role!=='regie')fail();
+ const session=await api('/api/auth/session');if(!session.authenticated||session.role!==(accountIndex?'player':'regie'))fail();
  const path='/api/bingo/games/'+manifest.gameId;
  const initial=(await api(path)).game;
  return {api,path,regieId,instanceId,initial,session};
@@ -168,9 +207,9 @@ function assertV5FixtureControl(control){
 function assertV5FixtureProducer(producer,control,now){
  if(producer?.id!==control.regieId||producer.instanceId!==control.instanceId||producer.generation!==control.generation||producer.gameId!==control.gameId||!Number.isFinite(producer.until)||producer.until<=now)fail();
 }
-function assertV5FixtureLeases(game,producer,control,now){
+function assertV5FixtureLeases(game,producer,control,now,{allowActive=false}={}){
  assertV5FixtureControl(control);
- if(game?.id!==control.gameId||game.status!=='running'||game.state?.paused!==true||game.state.control?.id!==control.regieId||!Number.isFinite(game.state.control.until)||game.state.control.until<=now)fail();
+ if(game?.id!==control.gameId||game.status!=='running'||game.state?.paused!==true&&!allowActive||game.state.control?.id!==control.regieId||!Number.isFinite(game.state.control.until)||game.state.control.until<=now)fail();
  assertV5FixtureProducer(producer,control,now);
 }
 // Reuse the already-authenticated probe, including its exact API closure, for
@@ -195,17 +234,17 @@ export async function establishV5FixtureSession(probe,{gameId,keepAlive=false,no
 }
 // This bounded keeper renews an existing paused rehearsal lease only. It never
 // claims expired control, takes over another producer, publishes or draws.
-export async function maintainV5FixtureSession(api,control,{durationMs=600000,now=Date.now,sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))}={}){
+export async function maintainV5FixtureSession(api,control,{durationMs=600000,now=Date.now,sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms)),allowActive=false,afterRenew=async()=>{}}={}){
  assertV5FixtureControl(control);if(!Number.isSafeInteger(durationMs)||durationMs<1||durationMs>600000)fail();
  const {gameId,regieId,instanceId,generation}=control;
  const started=now();let renewals=0;
  while(now()-started<durationMs){
   const game=(await api('/api/bingo/games/'+gameId)).game,current=await api('/api/output'),producer=current.state?.producer;
-  assertV5FixtureLeases(game,producer,control,now());
+  assertV5FixtureLeases(game,producer,control,now(),{allowActive});
   await api('/api/bingo/games/'+gameId+'/heartbeat',{renewOnly:true});
   if(!(producer.until>now()))fail();
   const result=await api('/api/output',{action:'producer-claim',clientId:regieId,instanceId,gameId,expectedGeneration:generation,renewOnly:true},'X-Vlampie-Output');
-  assertV5FixtureProducer(result.state?.producer,control,now());
+  assertV5FixtureProducer(result.state?.producer,control,now());await afterRenew();
   renewals++;const remaining=durationMs-(now()-started);if(remaining>0)await sleep(Math.min(4000,remaining));
  }
  return {renewals};
@@ -225,13 +264,49 @@ export async function closeV5FixtureSession(api,control,{now=Date.now,onConfirme
  const after=await read();if(after.engine!==null||after.grants?.engine)fail();
  await onConfirmed();return {closed:true,programme:'2d',engineCleared:true};
 }
-export async function main(argv=process.argv.slice(2)){
- if(argv.length!==1||!['prepare','create','inspect','session','session-maintain','close-session','rehearse','maintain','bind-legacy-auth'].includes(argv[0]))fail();
+// Every returned credential is show-scoped and written only through the
+// caller's root-only atomic journal. No owner session or provider key leaves it.
+export async function establishV5BroadcastTransports(api,viewerApi,control,{saveCompositor,saveOutput,savePublisher,saveViewer}={}){
+ assertV5FixtureControl(control);const {gameId,regieId,instanceId,generation}=control,view=await api('/api/vlampie-v5?game='+gameId+'&regieId='+regieId);
+ if(view.broadcastRehearsal?.gameId!==gameId||view.capabilities?.privateBroadcast!==true||view.studio?.programme?.source!=='2d')fail();
+ const body={clientId:regieId,instanceId,generation},pair=await api('/api/studio-3d?game='+gameId,{...body,action:'pair',role:'compositor'},'X-Milo-Studio-3D'),grant=pair.state?.grants?.compositor;
+ if(!pair.token||pair.role!=='compositor'||grant?.generation!==generation||!grant.id)fail();
+ await saveCompositor({origin,gameId,engineId:crypto.randomUUID(),generation,grantId:grant.id,grant:pair.token,expiresAt:grant.expiresAt});
+ const status=await api('/api/obs/access?gameId='+gameId),output=await api('/api/obs/access',{action:'create',gameId,expectedAccessId:status.currentAccessId??null},'X-Milo-OBS-Manage');
+ if(output.gameId!==gameId||!output.token||!(output.expiresAt>Date.now()))fail();
+ await saveOutput({origin,gameId,accessId:output.currentAccessId,token:output.token,expiresAt:output.expiresAt,url:origin+'/uitzending#obs='+output.token});
+ // Renew the exact current authority before the potentially slower provider
+ // setup. renewOnly cannot claim expired control or replace another producer.
+ await api('/api/bingo/games/'+gameId+'/heartbeat',{renewOnly:true});await api('/api/output',{action:'producer-claim',...body,gameId,expectedGeneration:generation,renewOnly:true},'X-Vlampie-Output');
+ const publisher=await api('/api/broadcast/'+gameId+'/control',{action:'prepare',requestId:crypto.randomUUID(),...body},'X-Milo-Broadcast');
+ if(!publisher.whip?.url||publisher.encoder?.width!==1280||publisher.encoder?.height!==720||publisher.encoder?.fps!==30||publisher.status?.distributionEnabled!==true)fail();
+ await savePublisher({origin,gameId,generation,scope:'private-broadcast-rehearsal',expiresAt:view.broadcastRehearsal.expiresAt,whip:publisher.whip,encoder:publisher.encoder});
+ let refreshedAt=0,receiverId=null;
+ const refreshViewer=async()=>{
+  if(Date.now()-refreshedAt<60000)return;const token=await viewerApi('/api/broadcast/'+gameId+'/token',{},'X-Milo-Broadcast');
+  if(!token.token||token.room!=='programme-'+gameId||!(token.expiresAt>Date.now()))fail();
+  const status=await viewerApi('/api/broadcast/'+gameId+'/status');let hls=null;
+  if(status.hls?.available){hls=await viewerApi('/api/broadcast/'+gameId+'/cast',receiverId?{receiverId}:{},'X-Milo-Broadcast');receiverId=hls.receiverId;if(!receiverId)fail();}
+  await saveViewer({origin,gameId,...token,...(hls?{hls}:{})});refreshedAt=Date.now();
+ };
+ await refreshViewer();return {refreshViewer,compositorGrantId:grant.id,outputAccessId:output.currentAccessId};
+}
+export async function main(argv=process.argv.slice(2),{privateBroadcast=false,provisionLockHeld=false}={}){
+ if(privateBroadcast){root='/var/lib/milobingo-v5-private-broadcast';manifestPath=root+'/fixture.json';}
+ if(argv.length!==1||!['prepare','create','inspect','session','session-maintain','close-session','rehearse','maintain','bind-legacy-auth',...(privateBroadcast?['seed-plingo','seed-next','session-broadcast','session-broadcast-maintain','close-broadcast']:[])].includes(argv[0]))fail();
  const env=await runtime();await mkdir(root,{mode:0o700,recursive:true});
  for(let at=root;;at=dirname(at)){const info=await lstat(at);if(!info.isDirectory()||info.uid!==0||(info.mode&0o022)||await realpath(at)!==at)fail();if(at==='/')break;}
  if((await lstat(root)).mode&0o077)fail();
- let manifest;try{manifest=JSON.parse(await privateRead(manifestPath));}catch(error){if(error.code!=='ENOENT'||!['prepare','create'].includes(argv[0]))throw error;manifest={version:1,origin,gameId:crypto.randomUUID(),marker:crypto.randomUUID(),accounts:[],status:'pending'};await privateWrite(manifestPath,manifest);}
+ // A second administrative provisioner cannot race the durable password
+ // journal. A crashed process leaves a visible lock for explicit root review;
+ // it is never treated as permission to create another set of Auth users.
+ if(privateBroadcast&&!provisionLockHeld&&['prepare','create','seed-plingo','seed-next'].includes(argv[0])){
+  const lock=root+'/provision.lock';await mkdir(lock,{mode:0o700});
+  try{return await main(argv,{privateBroadcast:true,provisionLockHeld:true});}finally{await rmdir(lock);}
+ }
+ let manifest;try{manifest=JSON.parse(await privateRead(manifestPath));}catch(error){if(error.code!=='ENOENT'||!['prepare','create'].includes(argv[0]))throw error;manifest={version:1,origin,gameId:crypto.randomUUID(),marker:crypto.randomUUID(),accounts:[],status:'pending',...(privateBroadcast?{mode:'private-broadcast'}:{})};await privateWrite(manifestPath,manifest);}
  if(manifest.version!==1||manifest.origin!==origin||!Array.isArray(manifest.accounts)||manifest.accounts.length>3)fail();
+ if(privateBroadcast&&manifest.mode!=='private-broadcast'||!privateBroadcast&&manifest.mode)fail();
  if(argv[0]==='bind-legacy-auth'){
   const result=await bindLegacyV5FixtureAuth(env,{manifest});
   console.log(JSON.stringify({version:1,action:'bind-legacy-auth',...result,credentialsPrinted:false}));return;
@@ -242,18 +317,33 @@ export async function main(argv=process.argv.slice(2)){
   if(['prepare','create'].includes(argv[0])){manifest=await provisionV5Fixture(env,{DB,manifest,save:value=>privateWrite(manifestPath,value),createGame:argv[0]==='create'});await privateWrite(manifestPath,manifest);}
   if(manifest.status==='prepared'){console.log(JSON.stringify({version:1,status:'prepared',gameId:manifest.gameId,ownerId:manifest.accounts[0].id,fictitiousAccounts:manifest.accounts.length,privateManifest:manifestPath,databaseShowsCreated:0,credentialsPrinted:false}));return;}
   const row=await new BingoStore(DB).game(manifest.gameId);if(!isVlampieV5Fixture(row?.data)||row.data.technicalFixture.marker!==manifest.marker)fail();
-  if(['maintain','close-session'].includes(argv[0])){
+  if(argv[0]==='seed-plingo'||argv[0]==='seed-next'){
+   if(row.data.technicalFixture.tag!==VLAMPIE_V5_FIXTURE_TAG||row.data.technicalFixture.broadcastTag!==VLAMPIE_V5_BROADCAST_FIXTURE_TAG)fail();
+   const outputGuard=async game=>{const output=await DB.prepare('SELECT revision,document FROM studio_outputs WHERE owner_id = ?').bind(game.ownerId).first(),show=output&&JSON.parse(output.document).studio3d?.shows?.[game.id];if(show?.programme?.source&&show.programme.source!=='2d'||show?.programme?.transition&&!['confirmed','failed'].includes(show.programme.transition.status))fail();if(argv[0]==='seed-next'&&!show)fail();return output?{ownerId:game.ownerId,revision:output.revision}:null;};
+   const result=await new BingoStore(DB).mutate(manifest.gameId,{outputGuard,authorize:game=>{if(game.ownerId!==manifest.accounts[0].id||game.technicalFixture?.marker!==manifest.marker||game.technicalFixture?.tag!==VLAMPIE_V5_FIXTURE_TAG||game.technicalFixture.broadcastTag!==VLAMPIE_V5_BROADCAST_FIXTURE_TAG)fail();}},game=>{if(argv[0]==='seed-next'){seedNextV5ResultFixture(game);return {seeded:true,index:game.technicalFixture.resultRehearsalIndex,gameCode:game.settings.minigames[0]};}if(game.technicalFixture.plingoSeededAt){if(game.status!=='running'||game.results.length||game.state.drawn.length!==24)fail();return {seeded:false};}seedV5PlingoFixture(game);return {seeded:true,index:0,gameCode:'plingo'};});
+   console.log(JSON.stringify({version:1,action:argv[0],gameId:manifest.gameId,...result.result,officialResultCreated:false,winnerChosen:false,fictitiousOnly:true,credentialsPrinted:false}));return;
+  }
+  if(['maintain','close-session','close-broadcast'].includes(argv[0])){
    const control=JSON.parse(await privateRead(root+'/control-session.json'));
    if(control.gameId!==manifest.gameId||!Number.isSafeInteger(control.createdAt)||control.createdAt>Date.now()||Date.now()-control.createdAt>1800000)fail();
    const probe=await authenticatedProbe(env,manifest,control);
-   if(argv[0]==='close-session'){
+   if(argv[0]==='close-session'||argv[0]==='close-broadcast'){
+    if(argv[0]==='close-broadcast'){
+     const body={clientId:control.regieId,instanceId:control.instanceId,generation:control.generation},studio=await probe.api('/api/studio-3d?game='+manifest.gameId),output=await probe.api('/api/obs/access?gameId='+manifest.gameId);
+     if(studio.programme?.source!=='2d'||studio.grants?.compositor?.id!==control.compositorGrantId||output.currentAccessId!==control.outputAccessId)fail();
+     await probe.api('/api/broadcast/'+manifest.gameId+'/control',{action:'stop',requestId:crypto.randomUUID(),...body},'X-Milo-Broadcast');
+     await probe.api('/api/studio-3d?game='+manifest.gameId,{action:'revoke',role:'compositor',expectedGrantId:control.compositorGrantId,...body},'X-Milo-Studio-3D');
+     await probe.api('/api/obs/access',{action:'revoke',gameId:manifest.gameId,expectedAccessId:control.outputAccessId},'X-Milo-OBS-Manage');
+     const after=await probe.api('/api/studio-3d?game='+manifest.gameId),revoked=await probe.api('/api/obs/access?gameId='+manifest.gameId);if(after.grants?.compositor||revoked.currentAccessId!==null)fail();
+     for(const name of ['compositor-session','output-session','publisher-session','viewer-session']){const saved=JSON.parse(await privateRead(root+'/'+name+'.json'));if(saved.gameId!==manifest.gameId)fail();await unlink(root+'/'+name+'.json');}
+    }
     const removeGrant=async()=>{const path=root+'/engine-session.json',saved=JSON.parse(await privateRead(path));if(saved.origin!==origin||saved.gameId!==control.gameId||saved.generation!==control.generation||saved.grantId!==control.engineGrantId)fail();await unlink(path);const directory=await open(root,constants.O_RDONLY|constants.O_DIRECTORY|constants.O_NOFOLLOW);try{await directory.sync();}finally{await directory.close();}};
     const result=await closeV5FixtureSession(probe.api,control,{onConfirmed:removeGrant});console.log(JSON.stringify({version:1,action:'close-session',...result,credentialsPrinted:false}));return;
    }
    console.log(JSON.stringify({version:1,action:'maintain',gameId:manifest.gameId,durationSeconds:600,automaticTakeover:false,credentialsPrinted:false}));
    const result=await maintainV5FixtureSession(probe.api,control);console.log(JSON.stringify({version:1,action:'maintain-complete',...result,credentialsPrinted:false}));return;
   }
-  if(['session','session-maintain','rehearse'].includes(argv[0])){
+  if(['session','session-maintain','rehearse','session-broadcast','session-broadcast-maintain'].includes(argv[0])){
    const probe=await authenticatedProbe(env,manifest),{api,path,regieId,instanceId}=probe;
    const v5=await api('/api/vlampie-v5?game='+manifest.gameId+'&regieId='+regieId);if(v5.studio?.programme?.source!=='2d')fail();
    let officialBall=null;
@@ -270,10 +360,16 @@ export async function main(argv=process.argv.slice(2)){
     }catch(error){await api(path+'/pause',{paused:true}).catch(()=>{});throw error;}
    }
    const result=await establishV5FixtureSession(probe,{gameId:manifest.gameId,keepAlive:argv[0]==='session-maintain',saveControl:value=>privateWrite(root+'/control-session.json',value),saveEngine:value=>privateWrite(root+'/engine-session.json',value),onReady:({state})=>console.log(JSON.stringify({version:1,action:argv[0],authenticatedRole:sessionRole(probe.session),gameId:manifest.gameId,officialBall,drawn:state.state.drawn,paused:state.state.paused,programme:'2d',engineGrantPrivateFile:root+'/engine-session.json',browserStatePrivateFile:root+'/browser-state.json',...(argv[0]==='session-maintain'?{durationSeconds:600,automaticTakeover:false}:{}),credentialsPrinted:false}))});
+   if(['session-broadcast','session-broadcast-maintain'].includes(argv[0])){
+    const viewer=await authenticatedProbe(env,manifest,{}, {accountIndex:1}),transports=await establishV5BroadcastTransports(api,viewer.api,result.control,{saveCompositor:value=>privateWrite(root+'/compositor-session.json',value),saveOutput:value=>privateWrite(root+'/output-session.json',value),savePublisher:value=>privateWrite(root+'/publisher-session.json',value),saveViewer:value=>privateWrite(root+'/viewer-session.json',value)});
+    await privateWrite(root+'/control-session.json',{...result.control,compositorGrantId:transports.compositorGrantId,outputAccessId:transports.outputAccessId});
+    console.log(JSON.stringify({version:1,action:'broadcast-transports-ready',gameId:manifest.gameId,programme:'2d',privateRoot:root,ownerSessionExported:false,providerKeysExported:false,credentialsPrinted:false}));
+    if(argv[0]==='session-broadcast-maintain'){const maintained=await maintainV5FixtureSession(api,result.control,{allowActive:true,afterRenew:transports.refreshViewer});console.log(JSON.stringify({version:1,action:'broadcast-maintain-complete',...maintained,credentialsPrinted:false}));}
+   }
    if(result.maintained)console.log(JSON.stringify({version:1,action:'session-maintain-complete',...result.maintained,credentialsPrinted:false}));return;
   }
   console.log(JSON.stringify({version:1,status:manifest.status,gameId:manifest.gameId,ownerId:row.owner_id,brandId:'vlampie',profile:'duindorp-v22',fictitiousAccounts:manifest.accounts.length,privateManifest:manifestPath,url:origin+'/#/vlampie-v5/'+manifest.gameId,externalMessages:0,publicBroadcasts:0,credentialsPrinted:false}));
  }finally{await DB.close();}
 }
 const sessionRole=session=>session.role==='regie'?'regie':null;
-if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url)main().catch(error=>{console.error(JSON.stringify({message:'De besloten V5-fixture is niet bevestigd.',...(Number.isInteger(error.safeStatus)?{status:error.safeStatus}:{}),...(typeof error.safeCode==='string'&&/^[a-z0-9_]{1,60}$/.test(error.safeCode)?{code:error.safeCode}:{}),credentialsPrinted:false}));process.exitCode=1;});
+if(!globalThis[Symbol.for('vlampie.v5.private-broadcast-helper-entry')]&&process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url)main().catch(error=>{console.error(JSON.stringify({message:'De besloten V5-fixture is niet bevestigd.',...(Number.isInteger(error.safeStatus)?{status:error.safeStatus}:{}),...(typeof error.safeCode==='string'&&/^[a-z0-9_]{1,60}$/.test(error.safeCode)?{code:error.safeCode}:{}),credentialsPrinted:false}));process.exitCode=1;});

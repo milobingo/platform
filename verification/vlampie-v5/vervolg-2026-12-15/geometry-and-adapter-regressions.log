@@ -1,0 +1,43 @@
+✔ canonical indices have one explicit boundary; goal change preserves the round register (3.167173ms)
+✔ reservation and unrelated/private values never enter the native projection (0.426922ms)
+✔ stale and foreign snapshots fail closed; altered commit content is rejected (0.836387ms)
+✔ pause, reconnect and restart restore without reveal or audio replay (0.509675ms)
+✔ real loopback sidecar → adapter → simulated native: 1,15,16,31 exactly once, N31 last (135.116393ms)
+✔ camera received and engine applied are separate; renderer never claims an OBS frame (33.377954ms)
+✔ real V22 rig catalog has bounded controls and no invented door or game authority (0.965687ms)
+✔ rig projection restores selected state without private context, action or effect replay (0.576607ms)
+✔ rig actions use authenticated command ACKs and repeated effect commands never execute twice (37.095367ms)
+✔ a queued momentary rig cue is not replayed by a cold or delayed connection (0.858317ms)
+✔ wrong native number stops further presentation; no new platform request on retry (13.385131ms)
+✔ file receiver uses the exact production IPC shape and waits for application evidence (40.457409ms)
+✔ fake receiver binds loopback and rejects browser/cookie or missing authentication (7.207062ms)
+✔ Milo legacy sidecar packet remains unchanged; only the explicit Vlampie profile passes (0.528232ms)
+✔ private winner envelope uses a dedicated request; generic poll, snapshot and recovery stay clean (0.825172ms)
+✔ private preparation is off for the first-ball rehearsal and cannot claim a native minigame (15.221131ms)
+✔ real V22 source guards local transports and keeps native application distinct from OBS proof (1.576651ms)
+✔ seven V22 artifact routes preserve the official winner and enforce every capacity (254.841419ms)
+✔ missing or altered complete V22 source never advertises native games (5.398821ms)
+✔ private geometry ACK precedes release; public reveal is once and restart restores an end still (96.270914ms)
+✔ pending private geometry keeps heartbeats alive and applies only after the actual artifact arrives (69.242067ms)
+✔ a wrong native geometry receipt cannot become an applied server presentation (60.139722ms)
+✔ prepared V5 presenter mouth follows only approved active program media and the current output meter (8.39104ms)
+✔ camera framing stays isolated in preview, is bounded and restores without a TAKE (44.604607ms)
+✔ native-reported protocol and functions bound capabilities across binary/adapter versions (0.348121ms)
+✔ a new adapter paired to a legacy native receipt never advertises framing support (11.7878ms)
+✔ native rig simulation also fails momentary actions closed during every canonical hold (1.760136ms)
+✔ native command deduplication rejects a repeated effect even before the adapter marks recovery (0.309258ms)
+✔ Grand camera commands and snapshots are bounded and their native capabilities need protocol three (0.887278ms)
+✔ private 3D broadcast needs a separate opt-in and exact unexpired show/engine permission (0.644492ms)
+✔ all 14 original files stay byte-identical; only the separate exporter removes the end sample (55.681203ms)
+✔ canonical winner mapping rejects missing/foreign winners, wrong seeds, durations and every capacity (3.846913ms)
+✔ real Plingo export is hidden, exact, bounded, atomic, idempotent and safe after worker restart (2005.220565ms)
+✔ seccomp blocks actual network syscalls while Node denies files, child processes and workers (111.206729ms)
+✔ only explicit full integrated proof approves one game for the exact native build (84.511193ms)
+ℹ tests 35
+ℹ suites 0
+ℹ pass 35
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2360.825316

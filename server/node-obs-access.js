@@ -8,6 +8,7 @@ import {SPEECH_POLICY_VERSION} from '../public/bingo-speech.js';
 import {withProviderSettingsLock} from './node-provider-settings.js';
 import {assertProviderSettingsLease} from './secrets.js';
 import {isPrivateVlampieV5Record} from './vlampie-v5-fixture.js';
+import {isVlampieV5BroadcastShow,vlampieV5Configuration} from './vlampie-v5-policy.js';
 import {handleVlampieV5Media} from './vlampie-v5-media.js';
 
 const LIFETIME=7*24*60*60*1000;
@@ -36,7 +37,9 @@ async function assertOwner(env,owner,gameId){
  if(role?.role!=='regie')throw problem('De OBS-link is niet meer beschikbaar.',401,'obs_invalid');
  const game=await env.DB.prepare('SELECT owner_id,document FROM bingo_games WHERE id = ?').bind(gameId).first();
  if(!game||game.owner_id!==owner)throw problem('De OBS-link is niet meer beschikbaar.',401,'obs_invalid');
- if(isPrivateVlampieV5Record(JSON.parse(game.document)))throw problem('De besloten V5-proef heeft geen openbare OBS-link.',403,'vlampie_v5_private');
+ const data=JSON.parse(game.document);
+ if(isPrivateVlampieV5Record(data)&&!isVlampieV5BroadcastShow(env,data))throw problem('De besloten V5-proef heeft geen openbare OBS-link.',403,'vlampie_v5_private');
+ return data;
 }
 function status(access,requestedGameId=null){return {configured:!!access&&access.expiresAt>Date.now(),gameId:requestedGameId||access?.gameId||null,requestedGameId,activeGameId:access?.gameId||null,currentAccessId:access?.id||null,expiresAt:access?.expiresAt||null,expired:!!access&&access.expiresAt<=Date.now()};}
 
@@ -53,9 +56,9 @@ export async function handleObsAccess(request,env){
   const body=await readBody(request);if(!['create','revoke'].includes(body.action))throw problem('Kies een beschikbare OBS-actie.',400);
   if(!Object.hasOwn(body,'expectedAccessId')||body.expectedAccessId!==null&&!/^[A-Za-z0-9_-]{43}$/.test(body.expectedAccessId))throw problem('Herlaad eerst de actuele OBS-link.',409,'obs_conflict');
   const freshRole=await env.DB.prepare('SELECT role FROM app_user_roles WHERE user_id = ?').bind(identity.user).first();if(freshRole?.role!=='regie')throw problem('Je regietoegang kan niet meer worden bevestigd.');
-  if(body.action==='create'){if(!uuid(body.gameId))throw problem('Kies eerst een opgeslagen show.',400);await assertOwner(env,identity.user,body.gameId);}
+  let privateExpiry=null;if(body.action==='create'){if(!uuid(body.gameId))throw problem('Kies eerst een opgeslagen show.',400);const game=await assertOwner(env,identity.user,body.gameId);if(isVlampieV5BroadcastShow(env,game))privateExpiry=vlampieV5Configuration(env,game.id).expiresAt;}
   const locator=randomBytes(32).toString('base64url'),secret=randomBytes(32).toString('base64url'),createdAt=Date.now();
-  const access=body.action==='create'?{version:1,id:locator,hash:digest(secret),gameId:body.gameId,createdAt,expiresAt:createdAt+LIFETIME}:null;
+  const access=body.action==='create'?{version:1,id:locator,hash:digest(secret),gameId:body.gameId,createdAt,expiresAt:Math.min(createdAt+LIFETIME,privateExpiry||Infinity)}:null;
   await env.DB.prepare('INSERT INTO studio_outputs (owner_id,revision,document) VALUES (?,0,?) ON CONFLICT(owner_id) DO NOTHING').bind(identity.user,JSON.stringify(initialState())).run();
   for(let attempt=0;attempt<8;attempt++){
    const row=await outputRow(env,identity.user),state=JSON.parse(row.document),previous=state.obsAccess;
@@ -111,6 +114,7 @@ export function obsOutputState(state,access){
  if(!state||state.producer?.gameId!==access.gameId||state.snapshot?.gameId!==access.gameId)return {...visible,producer:null,output:null,seq:0,publishedAt:null};
  if(state.cancelledAt&&state.cancelledGameId===access.gameId){visible.cancelledAt=state.cancelledAt;visible.cancelledGameId=access.gameId;}
  visible.snapshot=pick(state.snapshot,visualFields);if(state.snapshot.officialBall)visible.snapshot.officialBall=officialBallView(state.snapshot.officialBall);if(state.snapshot.pattern)visible.snapshot.pattern=patternView(state.snapshot.pattern);
+ const privateBroadcast=state.snapshot.vlampieV5?.privateBroadcast;if(privateBroadcast?.version===1&&privateBroadcast.gameId===access.gameId&&Number.isSafeInteger(privateBroadcast.expiresAt)&&privateBroadcast.expiresAt>Date.now())visible.snapshot.vlampieV5={version:1,profile:'duindorp-v22',media:true,privateBroadcast:{version:1,gameId:access.gameId,expiresAt:Math.min(privateBroadcast.expiresAt,access.expiresAt)}};
  if(state.snapshot.backgroundMusic!==undefined)visible.snapshot.backgroundMusic=state.snapshot.backgroundMusic===true;
  if(state.snapshot.gameStatus!==undefined)visible.snapshot.gameStatus=['draft','running','finished'].includes(state.snapshot.gameStatus)?state.snapshot.gameStatus:null;
  if(state.snapshot.audioPreparation)visible.snapshot.audioPreparation=pick(state.snapshot.audioPreparation,['fingerprint','total','complete']);

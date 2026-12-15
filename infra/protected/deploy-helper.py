@@ -191,6 +191,34 @@ def rehearsal_configuration(values):
     return json.dumps(config, separators=(',', ':'), sort_keys=True)
 
 
+def broadcast_rehearsal_configuration(values):
+    """Separate expiring staging-only fixture, never upgrade the original."""
+    key = 'VLAMPIE_V5_BROADCAST_REHEARSAL'
+    if key not in values:
+        return None
+    origin = 'https://milo-staging.dgwebservices.nl'
+    raw = values[key]
+    require(values.get('APP_URL') == origin and isinstance(raw, str)
+            and len(raw) <= 4096 and not any(c in raw for c in '\x00\r\n'))
+    try:
+        config = json.loads(raw, object_pairs_hook=unique_object)
+    except (ValueError, TypeError):
+        raise Refused('Invalid private V5 broadcast rehearsal configuration') from None
+    require(isinstance(config, dict) and set(config) == {
+        'version', 'enabled', 'environment', 'gameId', 'ownerId', 'profile', 'marker', 'expiresAt'})
+    require(type(config['version']) is int and config['version'] == 1
+            and type(config['enabled']) is bool and config['environment'] == origin
+            and config['profile'] == 'duindorp-v22'
+            and type(config['expiresAt']) is int and config['expiresAt'] > int(time.time() * 1000))
+    for field in ('gameId', 'ownerId', 'marker'):
+        require(isinstance(config[field], str) and re.fullmatch(
+            r'[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}', config[field]))
+    original = rehearsal_configuration(values)
+    require(not original or json.loads(original)['gameId'] != config['gameId'],
+            'The existing 2D fixture cannot become the broadcast rehearsal')
+    return json.dumps(config, separators=(',', ':'), sort_keys=True)
+
+
 def read_bundle(config_id, sha, run, legacy, policy):
     require(re.fullmatch(CONFIG_RE, config_id) and config_id in policy['allowedConfigIds'])
     root = trusted_path(CONFIG_ROOT / config_id, directory=True)
@@ -199,15 +227,20 @@ def read_bundle(config_id, sha, run, legacy, policy):
     values = read_json(path)
     allowed = set(legacy.RUNTIME_KEYS) - set(DERIVED_KEYS)
     allowed.add('VLAMPIE_V5_REHEARSAL')
+    allowed.add('VLAMPIE_V5_BROADCAST_REHEARSAL')
     require(isinstance(values, dict) and set(values) <= allowed,
             'Bundle accepts only runtime infrastructure and compatible provider fallbacks')
     forced = {'NODE_ENV': 'production', 'HOSTNAME': '127.0.0.1', 'MILO_LOCAL_AUTH': 'false',
               'PORT': str(PORT), 'RELEASE_SHA': sha, 'RELEASE_ID': run, 'CONFIG_VERSION': config_id}
     rehearsal = rehearsal_configuration(values)
-    infrastructure = {key: value for key, value in values.items() if key != 'VLAMPIE_V5_REHEARSAL'}
+    broadcast_rehearsal = broadcast_rehearsal_configuration(values)
+    infrastructure = {key: value for key, value in values.items() if key not in {
+        'VLAMPIE_V5_REHEARSAL', 'VLAMPIE_V5_BROADCAST_REHEARSAL'}}
     runtime = legacy.runtime_values({**infrastructure, **forced}, sha, run, PORT)
     if rehearsal is not None:
         runtime['VLAMPIE_V5_REHEARSAL'] = rehearsal
+    if broadcast_rehearsal is not None:
+        runtime['VLAMPIE_V5_BROADCAST_REHEARSAL'] = broadcast_rehearsal
     # Providers and delivery modes are editable encrypted settings. This fixed
     # environment gate keeps staging allowlists mandatory without freezing mode.
     runtime['MAIL_ENVIRONMENT'] = 'staging'

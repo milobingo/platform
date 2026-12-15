@@ -20,7 +20,7 @@ export async function handleVlampieV5Operations(request,env={}){
   if(!identity.user||!identity.admin)throw fail('Meld je aan als bevoegde regie.','owner_only',403);
   if(!['GET','POST'].includes(request.method))throw fail('Deze methode is niet beschikbaar.','method',405);
   if(request.headers.get('sec-fetch-site')==='cross-site'||origin&&origin!==url.origin||write&&(origin!==url.origin||request.headers.get('x-vlampie-v5')!=='1'))throw fail('Open deze handeling vanuit de regietafel.','origin',403);
-  const config=vlampieV5Configuration(env),gameId=url.searchParams.get('game');if(!config||url.origin!==config.environment||gameId!==config.gameId)throw fail('Deze werkruimte bestaat niet.','not_found',404);
+  const config=vlampieV5Configuration(env,url.searchParams.get('game')),gameId=url.searchParams.get('game');if(!config||url.origin!==config.environment||gameId!==config.gameId)throw fail('Deze werkruimte bestaat niet.','not_found',404);
   if(!env.DB?.prepare)throw fail('De showadministratie is niet beschikbaar.','storage',503);
   const store=new BingoStore(env.DB),row=await store.game(gameId);if(!row||row.owner_id!==identity.user)throw fail('Deze werkruimte bestaat niet.','not_found',404);assertVlampieV5ProfileAccess(env,row.data,identity);
   if(!write)return json(await view(row.data,env));

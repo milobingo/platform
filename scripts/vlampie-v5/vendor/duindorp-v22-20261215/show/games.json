@@ -1,0 +1,9 @@
+[
+{"key":"plingo","title":"Plingo","min":45,"max":90,"cap":6,"duration":60,"rule":"Scoor de meeste punten. De laatste ronde telt dubbel."},
+{"key":"race","title":"Bingoballenrace","min":45,"max":60,"cap":12,"duration":55,"rule":"Na vijf lengtes wint de eerste bal over de finish."},
+{"key":"stack","title":"Stapelstrijd","min":60,"max":90,"cap":6,"duration":75,"rule":"Wie bouwt de hoogste toren?"},
+{"key":"wheel","title":"Rad van Vlampie","min":30,"max":60,"cap":6,"duration":40,"rule":"Bij welke naam stopt de gouden pijl?"},
+{"key":"case","title":"Gouden Koffer","min":45,"max":90,"cap":8,"duration":60,"rule":"De code opent de koffers. Wie vindt de gouden ster?"},
+{"key":"pusher","title":"Muntschuiver","min":60,"max":90,"cap":4,"duration":75,"rule":"Schuif de meeste munten over de rand."},
+{"key":"midnight","title":"Poort van Middernacht","min":30,"max":60,"cap":128,"duration":30,"rule":"Voor wie gaat de poort open als de klok twaalf slaat?"}
+]

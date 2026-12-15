@@ -1,4 +1,7 @@
 #include "V13Regie.h"
+#include "VlampieSHA256.h"
+#include "VlampiePlatformCaptureV5.h"
+#include "Modules/ModuleManager.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
 #include "Engine/Font.h"
@@ -20,6 +23,7 @@
 #include "Misc/DateTime.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
+#include "Policies/CondensedJsonPrintPolicy.h"
 #include "Serialization/MemoryReader.h"
 #include "UnrealClient.h"
 #include "FHouding.h"
@@ -207,6 +211,7 @@ struct FStudioV13
     }
     void Close()
     {
+        if(PlatformCapture){PlatformCapture->Stop();PlatformCapture.Reset();}
         Clear();
         if(V22)Licht.Restore();
         Sign.Restore();Draw.Restore();Board.Restore();Host.Restore();
@@ -279,7 +284,8 @@ struct FStudioV13
                     FQuat Q(B[3],B[4],B[5],B[6]);Q.Normalize();
                     M->SetWorldTransform(FTransform(Q,FVector(B[0],B[1],B[2]),FVector(B[7],B[8],B[9])));
                 }
-                if (Show!=M->IsVisible()) M->SetVisibility(Show);
+                const bool Visible=Show&&!(bPlatformV5&&PlatformResultPreparing);
+                if (Visible!=M->IsVisible()) M->SetVisibility(Visible);
             }
         }
         return !Stream->IsError();

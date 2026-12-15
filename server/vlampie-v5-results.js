@@ -1,5 +1,6 @@
 import {vlampieV22Profile,VLAMPIE_V22_GAMES} from './vlampie-v5-minigames.js';
 import {officialBallBinding} from '../public/official-audio.js';
+import {isVlampieV5BroadcastShow,vlampieV5Configuration} from './vlampie-v5-policy.js';
 
 const fail=(message,code='v5_result',status=409)=>{throw Object.assign(Error(message),{status,code});};
 const current=(game,resultId)=>{
@@ -13,18 +14,18 @@ export function prepareVlampieV5Result(game,show,resultId,now=Date.now()){
  if(!result.winner?.bookId||!Array.isArray(result.entrants)||!result.entrants.length||result.entrants.length>4000||!result.entrants.some(entry=>entry.bookId===result.winner.bookId))fail('De officiële finalisten en winnaar zijn niet volledig vastgelegd.','v5_result_invalid');
  const seen=new Set(),entrants=result.entrants.map(entry=>{if(typeof entry.bookId!=='string'||seen.has(entry.bookId))fail('De officiële finalisten bevatten geen unieke kaartidentiteiten.','v5_result_invalid');seen.add(entry.bookId);return {id:crypto.randomUUID(),label:String(entry.name||'Deelnemer').slice(0,100),ticket:String(entry.ticket||'').slice(0,20)};});
  const winnerId=entrants[result.entrants.findIndex(entry=>entry.bookId===result.winner.bookId)].id,entry=VLAMPIE_V22_GAMES.find(entry=>entry.id===result.minigame),fits=entry&&entrants.length>=entry.minimumEntrants&&entrants.length<=entry.maximumEntrants;
- const native=!!fits&&show.engine?.lastSeen>now-10000&&show.engine.capabilities?.minigames?.some(capability=>capability.id===entry.id),seed=crypto.getRandomValues(new Uint32Array(1))[0];
- const preparation={version:1,id:crypto.randomUUID(),profile:'duindorp-v22',gameId:game.id,resultId,roundIndex:result.roundIndex,goalIndex:result.goalIndex,epoch:result.epoch,gameCode:fits?entry.id:null,mode:native?'native':'announcement',fallbackReason:native?null:!fits?'Geen ingeschakeld V22-spel past bij alle officiële finalisten.':'De gekoppelde studio meldt geen werkende uitvoering voor dit beslisspel.',entrants,winnerId,seed,preparedAt:now,nativeStatus:'prepared',receivedAt:null,appliedAt:null,error:null};
+ const connected=show.engine?.lastSeen>now-10000,approved=!!fits&&connected&&show.engine.capabilities?.minigames?.some(capability=>capability.id===entry.id),rehearsalOnly=!approved&&!!fits&&connected&&game.privateBroadcast===true&&show.engine.capabilities?.rehearsalMinigames?.some(capability=>capability.id===entry.id),native=approved||rehearsalOnly,seed=crypto.getRandomValues(new Uint32Array(1))[0];
+ const preparation={version:1,id:crypto.randomUUID(),profile:'duindorp-v22',gameId:game.id,resultId,roundIndex:result.roundIndex,goalIndex:result.goalIndex,epoch:result.epoch,gameCode:fits?entry.id:null,durationSeconds:fits?({plingo:60,race:55,stack:75,wheel:40,case:60,pusher:75,midnight:30}[entry.id]):null,mode:native?'native':'announcement',...(rehearsalOnly?{rehearsalOnly:true}:{}),fallbackReason:native?null:!fits?'Geen ingeschakeld V22-spel past bij alle officiële finalisten.':'De gekoppelde studio meldt geen werkende uitvoering voor dit beslisspel.',entrants,winnerId,seed,preparedAt:now,nativeStatus:'prepared',receivedAt:null,appliedAt:null,error:null};
  show.resultPresentations={...(show.resultPresentations||{}),[resultId]:preparation};return preparation;
 }
 export function publicVlampieV5Presentation(game,show){
  if(!vlampieV22Profile(game))return null;
  const resultId=game.state.resultId||[...(game.results||[])].reverse().find(result=>result.acknowledged&&show.resultPresentations?.[result.id])?.id,preparation=show.resultPresentations?.[resultId];if(!preparation)return null;
- return {id:preparation.id,resultId:preparation.resultId,gameCode:preparation.gameCode,mode:preparation.mode,fallbackReason:preparation.fallbackReason,entrantCount:preparation.entrants.length,nativeStatus:preparation.nativeStatus,preparedAt:preparation.preparedAt,receivedAt:preparation.receivedAt,appliedAt:preparation.appliedAt,error:preparation.error,released:game.results.some(result=>result.id===preparation.resultId&&result.acknowledged===true)};
+ return {id:preparation.id,resultId:preparation.resultId,gameCode:preparation.gameCode,mode:preparation.mode,...(preparation.rehearsalOnly?{rehearsalOnly:true}:{}),fallbackReason:preparation.fallbackReason,entrantCount:preparation.entrants.length,nativeStatus:preparation.nativeStatus,preparedAt:preparation.preparedAt,receivedAt:preparation.receivedAt,appliedAt:preparation.appliedAt,error:preparation.error,released:game.results.some(result=>result.id===preparation.resultId&&result.acknowledged===true)};
 }
 export function privateVlampieV5Presentation(game,show,resultId){
  current(game,resultId);const prep=show.resultPresentations?.[resultId];if(!prep)fail('Bereid deze uitslag eerst bewust voor vanuit de regie.','v5_result_unprepared');
- return Object.fromEntries(['version','id','profile','gameId','resultId','roundIndex','goalIndex','epoch','gameCode','mode','fallbackReason','entrants','winnerId','seed','preparedAt'].map(key=>[key,structuredClone(prep[key])]));
+ return Object.fromEntries(['version','id','profile','gameId','resultId','roundIndex','goalIndex','epoch','gameCode','durationSeconds','mode','fallbackReason','entrants','winnerId','seed','preparedAt',...(prep.rehearsalOnly?['rehearsalOnly']:[])].map(key=>[key,structuredClone(prep[key])]));
 }
 export function acknowledgeVlampieV5Presentation(game,show,body,now=Date.now()){
  current(game,body.resultId);const prep=show.resultPresentations?.[body.resultId];
@@ -51,11 +52,12 @@ export function assertVlampieV5ResultRelease(game,show,body){
 
 // V5 cannot relay a host-only prepared result through the existing generic
 // output envelope. The renderer gets confirmed balls and announced results.
-export function vlampieV5ProgramProjection(inputSnapshot,inputShow,game){
+export function vlampieV5ProgramProjection(inputSnapshot,inputShow,game,env={}){
  const ball=officialBallBinding(game),unreleased=game.results?.some(result=>result.id===game.state.resultId&&!result.acknowledged),pick=(input,fields)=>Object.fromEntries(fields.filter(key=>input&&Object.hasOwn(input,key)).map(key=>[key,structuredClone(input[key])]));
  const visualFields=['production','gameId','gameTitle','cancelledAt','audioPreparation','backgroundMusic','gameStatus','hostId','guestId','cohostId','speakerId','camera','movingCamera','cameraTransition','cameraDuration','motion','speaking','speechActive','voiceMode','outputRouting','mouth','caption','roundTitle','pattern','paused','magic','theme','scene','showCue','movement','gestureEnergy','idleMotion','lipSync','blink','effects','lightShow','lookAt','bingoPending','bingoElapsed','bingoDrawn','bingoNumber','sceneRevision','characterSettings'];
  const showFields=['brandId','scene','sceneRevision','transition','transitionMs','rules','rulePage','roundPatterns','goalIndex','patternPage','age','duration','flow','paused','preview','title','round','pattern','prize','pauseMinutes','countdown','drawnCount','lookAt','audience','reducedMotion','planKind','planTitle','patternCells','patternFreeCenter','patternVariant','prizeImage','prizeDescription','externalHold','drawBlocked','kind','endAfter'];
  const show=pick(inputShow,showFields),snapshot=pick(inputSnapshot,visualFields);show.brandId='vlampie';show.number=ball?.number??game.state.drawn.at(-1)??null;snapshot.production='vlampie';snapshot.vlampieV5={version:1,profile:'duindorp-v22',media:true};snapshot.gameId=game.id;snapshot.drawn=[...game.state.drawn];snapshot.lastNumber=show.number;snapshot.officialBall=ball;
+ if(isVlampieV5BroadcastShow(env,game))snapshot.vlampieV5.privateBroadcast={version:1,gameId:game.id,expiresAt:vlampieV5Configuration(env,game.id).expiresAt};
  const result=[...(game.results||[])].reverse().find(result=>result.acknowledged===true);
  if(!unreleased&&result&&inputShow?.gameStage?.result?.id===result.id){const entrant=entry=>({name:String(entry.name||'').slice(0,100),ticket:String(entry.ticket||'').slice(0,20)});show.gameStage={type:'winner',result:{id:result.id,minigame:result.minigame,winner:entrant(result.winner),entrants:result.entrants.map(entrant),prize:{title:String(result.prize?.title||'').slice(0,100)}}};show.winner=result.winner.name;}
  if(unreleased){show.scene='checking';show.gameStage=null;show.winner='';snapshot.scene='checking';snapshot.caption='De officiële uitslag wordt voorbereid.';snapshot.speaking=false;snapshot.speechActive=false;snapshot.mouth=0;}

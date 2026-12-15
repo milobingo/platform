@@ -7,7 +7,9 @@ export const NATIVE_SCENES=['opening','rules','round-change','pause','call','fin
 export const NATIVE_EFFECTS=['sparks','confetti'];
 export const NATIVE_LOOKS=['camera','machine','desk','audience'];
 export const NATIVE_DECOR=['sign','prize-display'];
-export const NATIVE_TYPES=['camera.prepare','camera.framing','camera.take','camera.reset','light.preset','light.intensity','light.pulse','light.mode','actor.action','actor.expression','actor.look','actor.caption','actor.stop','decor.visibility','effect.play','scene.cue'];
+export const NATIVE_MOVES=Object.freeze({'grand-opening':30000,'grand-intro':45000,'grand-finale':20000});
+export const NATIVE_TYPES=['camera.prepare','camera.framing','camera.take','camera.reset','camera.move.prepare','camera.move.take','camera.move.pause','camera.move.resume','camera.move.cancel','light.preset','light.intensity','light.pulse','light.mode','actor.action','actor.expression','actor.look','actor.caption','actor.stop','decor.visibility','effect.play','scene.cue'];
+const UUID=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const fail=()=>{throw Error('Invalid or unavailable V22 rig command.');};
 const exact=(p,keys)=>{if(!p||typeof p!=='object'||Array.isArray(p)||Object.keys(p).some(k=>!keys.includes(k)))fail();};
 const member=(a,x)=>{if(!a.includes(x))fail();};
@@ -22,6 +24,8 @@ export function validateNativeControl(type,p){
   case 'camera.prepare':case 'camera.framing':exact(p,['camera','framing']);member(NATIVE_CAMERAS,p.camera);if(p.framing!==undefined)validateNativeFraming(p.framing);else if(type==='camera.framing')fail();break;
   case 'camera.take':exact(p,['camera','transition','durationMs','framing']);if(p.framing!==undefined)validateNativeFraming(p.framing);member(NATIVE_CAMERAS,p.camera);member(['cut','blend'],p.transition);if(!Number.isInteger(p.durationMs)||p.durationMs<0||p.durationMs>5000)fail();break;
   case 'camera.reset':case 'light.pulse':exact(p,[]);break;
+  case 'camera.move.prepare':case 'camera.move.take':exact(p,type.endsWith('.take')?['move','moveId','durationMs']:['move','moveId']);if(!UUID.test(p.moveId||'')||!Object.hasOwn(NATIVE_MOVES,p.move)||type.endsWith('.take')&&p.durationMs!==NATIVE_MOVES[p.move])fail();break;
+  case 'camera.move.pause':case 'camera.move.resume':case 'camera.move.cancel':exact(p,['moveId']);if(!UUID.test(p.moveId||''))fail();break;
   case 'light.preset':exact(p,['preset']);member(NATIVE_LIGHTS,p.preset);break;
   case 'light.intensity':exact(p,['value']);if(!Number.isFinite(p.value)||p.value<0||p.value>1)fail();break;
   case 'light.mode':exact(p,['mode']);member(['auto','manual'],p.mode);break;
@@ -35,6 +39,12 @@ export function validateNativeControl(type,p){
   case 'scene.cue':exact(p,['cue']);member(NATIVE_SCENES,p.cue);break;
  }
  return p;
+}
+export function validateNativeMove(value,{preview=false}={}){
+ if(value===null)return null;
+ exact(value,preview?['id','move','positionMs','durationMs']:['id','move','status','positionMs','durationMs','pauseReason']);
+ if(!UUID.test(value.id||'')||!Object.hasOwn(NATIVE_MOVES,value.move)||value.durationMs!==NATIVE_MOVES[value.move]||!Number.isFinite(value.positionMs)||value.positionMs<0||value.positionMs>value.durationMs||preview&&value.positionMs!==0||!preview&&!['running','paused','finished','cancelled'].includes(value.status)||value.pauseReason!==undefined&&(typeof value.pauseReason!=='string'||value.pauseReason.length>100||/[\p{Cc}]/u.test(value.pauseReason)))fail();
+ return {...value};
 }
 export function nativeRigSnapshot(snapshot){
  const input=snapshot.studio||{},light=input.light||{},actor=input.actors?.vlampie||{},decor=input.decor||{};

@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 /** Duindorp V22 is a read-only renderer. Never call Studio22.prepare(ball) here. */
 import {randomUUID} from 'node:crypto';
-import {readFile,mkdir,open,rename,lstat} from 'node:fs/promises';
+import {readFile,mkdir,open,rename,lstat,realpath} from 'node:fs/promises';
 import {resolve,dirname} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {readPrivateFile} from '../studio-3d/sidecar.mjs';
-import {NATIVE_CAMERAS,NATIVE_EXPRESSIONS,NATIVE_ACTIONS,NATIVE_LIGHTS,NATIVE_SCENES,NATIVE_EFFECTS,NATIVE_DECOR,NATIVE_TYPES,validateNativeControl,validateNativeFraming,nativeRigSnapshot} from './native-controls.mjs';
-import {canonicalPrivateResult,resultFingerprint,resultSourceCapabilities,loadResultArtifact,validateResultReceipt} from './result-artifacts.mjs';
+import {NATIVE_CAMERAS,NATIVE_EXPRESSIONS,NATIVE_ACTIONS,NATIVE_LIGHTS,NATIVE_SCENES,NATIVE_EFFECTS,NATIVE_DECOR,NATIVE_MOVES,NATIVE_TYPES,validateNativeControl,validateNativeFraming,validateNativeMove,nativeRigSnapshot} from './native-controls.mjs';
+import {canonicalPrivateResult,resultFingerprint,verifiedResultSource,resultSourceCapabilities,loadResultArtifact,validateResultReceipt} from './result-artifacts.mjs';
+import {verifyGeometrySource} from './geometry-worker.mjs';
 
 export const PROFILE='duindorp-v22';
 const UUID=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
@@ -20,7 +21,7 @@ const LABELS={warm:'Warm',proud:'Trots',excited:'Enthousiast',calm:'Rustig',rest
 const catalog=values=>values.map(id=>({id,label:LABELS[id]||id}));
 export const DUINDORP_CAPABILITIES=Object.freeze({
  cameras:CAMERAS.map(id=>({id,label:{wide:'Studio totaal',host:'Vlampie',ball:'Bingomolen',board:'Nummerbord',prize:'Prijzentafel',crowd:'Publiek',game:'Speltafel',sea:'Kust en wand',sign:'Lichtbord'}[id]})),
- functions:[...TYPES].map(id=>({id,label:id})),moves:[],lights:catalog(NATIVE_LIGHTS),actions:catalog(NATIVE_ACTIONS),actors:[{id:'vlampie',label:'Vlampie'}],expressions:catalog(NATIVE_EXPRESSIONS),decor:catalog(NATIVE_DECOR),scenes:catalog(NATIVE_SCENES),effects:catalog(NATIVE_EFFECTS),minigames:[],preview:{kind:'none'},programme:{kind:'none'}
+ functions:[...TYPES].map(id=>({id,label:id})),moves:Object.keys(NATIVE_MOVES).map(id=>({id,label:{'grand-opening':'Grand opening','grand-intro':'Grand introductie','grand-finale':'Grand finale'}[id]||id})),lights:catalog(NATIVE_LIGHTS),actions:catalog(NATIVE_ACTIONS),actors:[{id:'vlampie',label:'Vlampie'}],expressions:catalog(NATIVE_EXPRESSIONS),decor:catalog(NATIVE_DECOR),scenes:catalog(NATIVE_SCENES),effects:catalog(NATIVE_EFFECTS),minigames:[],preview:{kind:'none'},programme:{kind:'none'}
 });
 export function binding(value){
  if(!value||!UUID.test(value.gameId||'')||!UUID.test(value.engineId||'')||!Number.isSafeInteger(value.generation)||value.generation<1)fail('Invalid show/engine/generation binding.');
@@ -32,7 +33,7 @@ export function validateAdapterConfig(raw){
  if(sidecar.protocol!=='http:'||sidecar.hostname!=='127.0.0.1'||sidecar.pathname!=='/bridge'||sidecar.search||sidecar.hash||sidecar.username||sidecar.password)fail('Use the existing authenticated sidecar on 127.0.0.1/bridge.');
  if(!raw.localTokenFile||!raw.journalFile||!raw.nativeDirectory)fail('Private token, journal and native directory paths are required.');
  if(raw.resultArtifactDirectory&&resolve(raw.resultArtifactDirectory)!==resolve(raw.nativeDirectory,'results'))fail('Keep native result artifacts in the private IPC results directory.');
- return {...bound,allowPrivatePreparation:raw.allowPrivatePreparation===true,resultArtifactDirectory:raw.resultArtifactDirectory?resolve(raw.resultArtifactDirectory):null,resultSourceDirectory:raw.resultSourceDirectory?resolve(raw.resultSourceDirectory):null,sidecarUrl:sidecar.href,localTokenFile:resolve(raw.localTokenFile),journalFile:resolve(raw.journalFile),nativeDirectory:resolve(raw.nativeDirectory),pollMs:Math.max(100,Math.min(1000,Number(raw.pollMs)||250)),nativeTimeoutMs:Math.max(500,Math.min(10000,Number(raw.nativeTimeoutMs)||8000))};
+ return {...bound,allowPrivatePreparation:raw.allowPrivatePreparation===true,allowPrivateBroadcast:raw.allowPrivateBroadcast===true,resultArtifactDirectory:raw.resultArtifactDirectory?resolve(raw.resultArtifactDirectory):null,resultSourceDirectory:raw.resultSourceDirectory?resolve(raw.resultSourceDirectory):null,sidecarUrl:sidecar.href,localTokenFile:resolve(raw.localTokenFile),journalFile:resolve(raw.journalFile),nativeDirectory:resolve(raw.nativeDirectory),pollMs:Math.max(100,Math.min(1000,Number(raw.pollMs)||250)),nativeTimeoutMs:Math.max(500,Math.min(10000,Number(raw.nativeTimeoutMs)||8000))};
 }
 async function atomicJson(path,value){
  await mkdir(dirname(path),{recursive:true,mode:0o700});
@@ -42,20 +43,25 @@ async function atomicJson(path,value){
 }
 export async function assertPrivateDirectory(path){
  await mkdir(path,{recursive:true,mode:0o700});const st=await lstat(path);
- if(!st.isDirectory()||st.isSymbolicLink()||process.platform!=='win32'&&((st.mode&0o077)||process.getuid&&st.uid!==process.getuid()))fail('Native directory must be an owned private directory (0700).');
+ if(!st.isDirectory()||st.isSymbolicLink()||process.platform!=='win32'&&((st.mode&0o077)||process.getuid&&st.uid!==process.getuid()||await realpath(path)!==path))fail('Native directory must be an owned private directory (0700).');
  // Windows ACL validation reuses the established private-file check via a temporary owned file.
  const probe=resolve(path,'.acl-check-'+randomUUID()),handle=await open(probe,'wx',0o600);await handle.writeFile('private');await handle.close();
  try{await readPrivateFile(probe);}finally{const {unlink}=await import('node:fs/promises');await unlink(probe);}
 }
 export class DuindorpProjection {
  constructor(config,{journal=null,now=Date.now}={}){
-  this.binding=binding(config);this.now=now;this.sessionId=randomUUID();this.sequence=0;this.last=null;this.lastAt=0;this.journal=journal||{version:1,binding:this.binding,commits:{},commands:{}};
+  this.binding=binding(config);this.allowPrivateBroadcast=config.allowPrivateBroadcast===true;this.now=now;this.sessionId=randomUUID();this.sequence=0;this.last=null;this.lastAt=0;this.journal=journal||{version:1,binding:this.binding,commits:{},commands:{}};
   if(this.journal.version!==1||!same(this.journal.binding,this.binding)||!this.journal.commits||!this.journal.commands)fail('The presentation journal belongs to another pairing.');
  }
  translate(packet){
   const b=this.binding,s=packet?.snapshot,now=this.now();
   if(packet?.version!==1||!s||packet.gameId!==b.gameId||packet.environment!==b.environment||packet.generation!==b.generation||packet.grant?.role!=='engine'||packet.grant.expiresAt<=now||packet.serverTime<now-10000||packet.serverTime>now+10000)fail('Expired, delayed or wrong platform binding.');
-  if(s.schemaVersion!==1||s.profile!==PROFILE||s.brandId!=='vlampie'||s.gameId!==b.gameId||s.environment!==b.environment||s.generation!==b.generation||!version(s.version)||s.replayEffects!==false||s.programme?.source!=='2d')fail('Only the authorized read-only Vlampie rehearsal with 2D programme is supported.');
+  const privateBroadcast=s.privateBroadcast;
+  if(privateBroadcast!==undefined){
+   const keys=['version','id','gameId','engineId','generation','mode','expiresAt'];
+   if(!this.allowPrivateBroadcast||!privateBroadcast||Object.keys(privateBroadcast).some(k=>!keys.includes(k))||privateBroadcast.version!==1||!UUID.test(privateBroadcast.id||'')||privateBroadcast.gameId!==b.gameId||privateBroadcast.engineId!==b.engineId||privateBroadcast.generation!==b.generation||privateBroadcast.mode!=='private-rehearsal'||!Number.isSafeInteger(privateBroadcast.expiresAt)||privateBroadcast.expiresAt<=now||privateBroadcast.expiresAt>packet.grant.expiresAt)fail('Private broadcast permission is absent, expired or belongs to another show/engine.');
+  }
+  if(s.schemaVersion!==1||s.profile!==PROFILE||s.brandId!=='vlampie'||s.gameId!==b.gameId||s.environment!==b.environment||s.generation!==b.generation||!version(s.version)||s.replayEffects!==false||!['2d','3d'].includes(s.programme?.source)||s.programme.source==='3d'&&!privateBroadcast)fail('Only the authorized Vlampie rehearsal and explicitly permitted private 3D programme are supported.');
   if(!Number.isInteger(s.roundIndex)||s.roundIndex< -1||s.roundIndex>127||!Number.isInteger(s.goalIndex)||s.goalIndex<0||s.goalIndex>127||typeof s.epoch!=='string'||s.epoch.length>100)fail('Invalid canonical round/goal/epoch.');
   if(!Array.isArray(s.drawn)||s.drawn.length>75||new Set(s.drawn).size!==s.drawn.length||s.drawn.some(n=>!Number.isInteger(n)||n<1||n>75)||s.lastNumber!==(s.drawn.at(-1)??null)||s.commitId!==null&&(!UUID.test(s.commitId||'')||!s.lastNumber))fail('Invalid confirmed number register.');
   if(!['standby','drawing','spin','checking','winner','minigame','pause','call','end'].includes(s.scene)||s.hold!==null&&!['call','bingo-window','result','minigame','pause','cancelled','ended'].includes(s.hold))fail('Invalid canonical scene/hold.');
@@ -78,7 +84,7 @@ export class DuindorpProjection {
    validateNativeControl(c.type,c.payload);
    const content=JSON.stringify(selected(c,['type','payload','gameId','generation','version','sequence'])),seen=this.journal.commands[c.id];
    if(seen&&seen.content!==content)fail('A native command ID changed content.');
-   return {...selected(c,['id','type','payload','sequence']),recovered:!!seen||deliveryRecovery&&['effect.play','actor.action','scene.cue','light.pulse'].includes(c.type),previousStatus:seen?.status||null};
+   return {...selected(c,['id','type','payload','sequence']),recovered:!!seen||deliveryRecovery&&['effect.play','actor.action','scene.cue','light.pulse','camera.move.take','camera.move.resume'].includes(c.type),previousStatus:seen?.status||null};
   });
   if(commands.length>64)fail('Too many queued native commands.');
   let result=null;
@@ -87,15 +93,21 @@ export class DuindorpProjection {
    result={id:r.id,roundIndex:r.roundIndex,goalIndex:r.goalIndex,minigame:r.minigame,prize:{title:String(r.prize?.title||'').slice(0,100)},acknowledged:true,presenting:r.presenting===true,winner:selected(r.winner,['name','ticket']),entrants:r.entrants.map(e=>selected(e,['name','ticket']))};
   }
   const snapshot={roundIndex:s.roundIndex,round:s.roundIndex<0?null:s.roundIndex+1,goalIndex:s.goalIndex,goal:s.goalIndex+1,epoch:s.epoch,version:s.version,drawn:[...s.drawn],lastNumber:s.lastNumber,commitId:s.commitId,phase:String(s.phase).slice(0,40),hold:s.hold===null?null:String(s.hold).slice(0,40),scene:String(s.scene).slice(0,40),camera:CAMERAS.includes(s.programme.camera)?s.programme.camera:'wide',preview:CAMERAS.includes(s.preview?.camera)?s.preview.camera:null,...(s.programme.framing!==undefined?{framing:validateNativeFraming(s.programme.framing)}:{}),...(s.preview?.framing!==undefined?{previewFraming:validateNativeFraming(s.preview.framing)}:{}),rig:nativeRigSnapshot({...s,result}),pattern:s.pattern?selected(s.pattern,['id','title','cells','variant','freeCenter']):null,...(result?{result}:{}),audio:{owner:'existing-output',speaking:!s.hold&&s.audio?.speaking===true,mouth:!s.hold&&s.audio?.speaking===true?Math.max(0,Math.min(1,Number(s.audio?.mouth)||0)):0}};
+  snapshot.previewMove=validateNativeMove(s.preview?.move??null,{preview:true});
+  snapshot.cameraMove=validateNativeMove(s.cameraMove??null);
   this.last={version:{...s.version},epoch:s.epoch,roundIndex:s.roundIndex,goalIndex:s.goalIndex,drawn:[...s.drawn]};this.lastAt=now;
-  return {version:1,profile:PROFILE,brandId:'vlampie',...b,sessionId:this.sessionId,sequence:++this.sequence,issuedAt:now,expiresAt:now+10000,recovery,replayAudio:false,programmeSource:'2d',snapshot,reveal,commands};
+  return {version:1,profile:PROFILE,brandId:'vlampie',...b,sessionId:this.sessionId,sequence:++this.sequence,issuedAt:now,expiresAt:now+10000,recovery,replayAudio:false,programmeSource:s.programme.source,...(privateBroadcast?{privateBroadcast:selected(privateBroadcast,['version','id','gameId','engineId','generation','mode','expiresAt'])}:{}),snapshot,reveal,commands};
  }
 }
-export function nativeCapabilities(receipt,{minigames=[]}={}){
+export function nativeCapabilities(receipt,{minigames=[],rehearsalMinigames=[]}={}){
  const raw=receipt?.supportedFunctions;
- const ids=receipt?.controlProtocolVersion===2&&Array.isArray(raw)&&raw.length<=80&&new Set(raw).size===raw.length&&raw.every(id=>typeof id==='string')?new Set(raw):new Set();
- const functions=DUINDORP_CAPABILITIES.functions.filter(item=>ids.has(item.id));
- return {...DUINDORP_CAPABILITIES,functions,minigames:receipt?.controlProtocolVersion===2?minigames:[]};
+ const ids=[2,3].includes(receipt?.controlProtocolVersion)&&Array.isArray(raw)&&raw.length<=80&&new Set(raw).size===raw.length&&raw.every(id=>typeof id==='string')?new Set(raw):new Set();
+ const functions=DUINDORP_CAPABILITIES.functions.filter(item=>ids.has(item.id)&&(!item.id.startsWith('camera.move.')||receipt.controlProtocolVersion===3));
+ const moves=receipt?.controlProtocolVersion===3&&Array.isArray(receipt.supportedMoves)&&receipt.supportedMoves.length<=3&&new Set(receipt.supportedMoves.map(m=>m?.id)).size===receipt.supportedMoves.length?DUINDORP_CAPABILITIES.moves.filter(move=>receipt.supportedMoves.some(m=>m?.id===move.id&&m.durationMs===NATIVE_MOVES[move.id])):[];
+ const resultDecoder=receipt?.simulated!==true&&receipt?.resultProtocolVersion===1&&/^[a-f0-9]{64}$/.test(receipt?.nativeBuildSha256||'')&&Array.isArray(receipt.supportedResultGames)&&receipt.supportedResultGames.length<=7&&new Set(receipt.supportedResultGames).size===receipt.supportedResultGames.length;
+ const games=resultDecoder?minigames.filter(game=>game.nativeBuildSha256===receipt.nativeBuildSha256&&receipt.supportedResultGames.includes(game.id)).map(({id,label})=>({id,label})):[];
+ const rehearsal=resultDecoder?rehearsalMinigames.filter(game=>receipt.supportedResultGames.includes(game.id)).map(({id,label})=>({id,label})):[];
+ return {...DUINDORP_CAPABILITIES,functions,moves,minigames:games,...(rehearsalMinigames.length?{rehearsalMinigames:rehearsal}:{})};
 }
 export function validateNativeReceipt(receipt,presentation){
  if(!receipt||receipt.version!==1||receipt.profile!==PROFILE||receipt.gameId!==presentation.gameId||receipt.environment!==presentation.environment||receipt.generation!==presentation.generation||receipt.sessionId!==presentation.sessionId||receipt.sequence!==presentation.sequence||receipt.status!=='applied'||receipt.lastNumber!==presentation.snapshot.lastNumber||!same(receipt.drawn,presentation.snapshot.drawn)||!same(receipt.appliedVersion,presentation.snapshot.version)||receipt.programmeConfirmed!==false||receipt.audioOwner!=='existing-output'||receipt.localAudio!==false)fail('Native application differs from the official projection. Presentation stopped; preserve 2D and use pause/recovery.');
@@ -133,8 +145,9 @@ export async function createAdapter(raw,{fetchImpl=fetch,nativeApply,nativePrepa
  let saved;try{saved=JSON.parse(await readPrivateFile(config.journalFile));}catch(e){if(e.code!=='ENOENT')throw e;}
  const projection=new DuindorpProjection(config,{journal:saved,now}),apply=nativeApply||await fileNativeReceiver(config.nativeDirectory,{timeoutMs:config.nativeTimeoutMs,now}),nativeInstance=randomUUID();
  let lastNativeReceipt=null;
- let availableGames=[],capabilityReason='private_result_preparation_disabled';
- if(config.allowPrivatePreparation){try{availableGames=await resultSourceCapabilities(config.resultSourceDirectory);capabilityReason=availableGames.length?null:'full_v22_geometry_source_missing';}catch{capabilityReason='full_v22_geometry_source_unverified';}}
+ let availableGames=[],approvedGames=[],rehearsalGames=[],capabilityReason='private_result_preparation_disabled';
+ if(config.allowPrivatePreparation){try{const source=await verifiedResultSource(config.resultSourceDirectory);availableGames=(source?.games||[]).map(id=>({id,label:id}));approvedGames=await resultSourceCapabilities(config.resultSourceDirectory);capabilityReason=approvedGames.length?null:availableGames.length?'native_integrated_rehearsal_not_approved':'full_v22_geometry_source_missing';}catch{capabilityReason='full_v22_geometry_source_unverified';}}
+ if(config.allowPrivatePreparation&&config.allowPrivateBroadcast){try{const source=await verifyGeometrySource(config.resultSourceDirectory);rehearsalGames=source.games.map(id=>({id,label:id}));}catch{capabilityReason='full_v22_geometry_worker_source_unverified';}}
  const resultApply=nativePrepareResult||await filePrivateResultReceiver(config.nativeDirectory,{timeoutMs:config.nativeTimeoutMs,now});
  let sequence=0,busy=false,stopped=false,status={received:false,applied:false,programme:'2d-not-verified',error:null};
  const upstream=async(action,extra={})=>{
@@ -193,7 +206,7 @@ export async function createAdapter(raw,{fetchImpl=fetch,nativeApply,nativePrepa
  },async step(){
   if(stopped)fail('Presentation is stopped. Reconnect after checking the cause.');if(busy)fail('A native application is already in flight.');busy=true;
   try{
-   const declaredCapabilities=status.applied?nativeCapabilities(lastNativeReceipt,{minigames:availableGames}):{...DUINDORP_CAPABILITIES,cameras:[],functions:[],actors:[]};
+   const declaredCapabilities=status.applied?nativeCapabilities(lastNativeReceipt,{minigames:approvedGames,rehearsalMinigames:rehearsalGames}):{...DUINDORP_CAPABILITIES,cameras:[],functions:[],actors:[],moves:[],minigames:[],...(config.allowPrivateBroadcast?{rehearsalMinigames:[]}:{})};
    const packet=await upstream('heartbeat',{build:status.applied?(status.simulated?'Duindorp-V22-SIMULATED-receiver':'Duindorp-V22-platform-native-applied'):'Duindorp-V22-adapter-native-unconfirmed',capabilities:declaredCapabilities,...(status.appliedVersion?{appliedVersion:status.appliedVersion}:{})});
    const p=projection.translate(packet);
    const r=p.snapshot.result,prepared=r&&Object.entries(projection.journal.results||{}).find(([,x])=>x.resultId===r.id&&x.status==='loaded'&&x.epoch===p.snapshot.epoch);

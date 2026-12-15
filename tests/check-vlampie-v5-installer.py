@@ -12,6 +12,7 @@ spec.loader.exec_module(installer)
 
 class Recovery(unittest.TestCase):
     def run_install(self, failure):
+        installed_module = getattr(self, 'installer', installer)
         with tempfile.TemporaryDirectory(prefix='v5-installer-test-') as name:
             base = Path(name)
             review, backup, bundle = base/'review', base/'backup', base/'bundle'
@@ -25,7 +26,7 @@ class Recovery(unittest.TestCase):
                 source.write_bytes(('new-'+str(i)).encode())
                 manifest['files'][path] = {'mode': '0600'}
             old = {path: Path(path).read_bytes() for path in paths}
-            original = installer.atomic
+            original = installed_module.atomic
             def write(path, data, mode):
                 if failure == 'install' and str(path) == paths[1] and data.startswith(b'new'):
                     raise OSError('simulated installation failure')
@@ -34,8 +35,8 @@ class Recovery(unittest.TestCase):
                 if failure == 'bundle':
                     raise ValueError('simulated bundle validation failure')
             helper = SimpleNamespace(read_bundle=read_bundle)
-            with patch.object(installer, 'module', return_value=object()), patch.object(installer, 'digest', return_value=installer.LEGACY_HASH), patch.object(installer.subprocess, 'run'), patch.object(installer, 'atomic', side_effect=write):
-                invoke = lambda: installer.apply_reviewed(review, manifest, {'PRIVATE': 'test-only'}, helper, {}, base/'legacy', backup, bundle, paths)
+            with patch.object(installed_module, 'module', return_value=object()), patch.object(installed_module, 'digest', return_value=installed_module.LEGACY_HASH), patch.object(installed_module.subprocess, 'run'), patch.object(installed_module, 'atomic', side_effect=write):
+                invoke = lambda: installed_module.apply_reviewed(review, manifest, {'PRIVATE': 'test-only'}, helper, {}, base/'legacy', backup, bundle, paths)
                 if failure:
                     with self.assertRaises((ValueError, OSError)):
                         invoke()
@@ -58,6 +59,12 @@ class Recovery(unittest.TestCase):
         self.run_install('install')
     def test_success_preserves_private_backup(self):
         self.run_install(None)
+
+spec_broadcast = importlib.util.spec_from_file_location('v5_broadcast_installer', Path(__file__).parents[1] / 'scripts/vlampie-v5/install-staging-broadcast-config.py')
+broadcast_installer = importlib.util.module_from_spec(spec_broadcast)
+spec_broadcast.loader.exec_module(broadcast_installer)
+class BroadcastRecovery(Recovery):
+    installer = broadcast_installer
 
 if __name__ == '__main__':
     unittest.main()

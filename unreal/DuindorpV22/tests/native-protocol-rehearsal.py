@@ -1,0 +1,191 @@
+#!/usr/bin/env python3
+"""Private, fictitious file-IPC qualification on the actual V22 actor.
+
+This never uses a game API, cookies, participants, a provider or programme lease.
+It REFUSES to replace any other show's binding. Its receipt explicitly says
+`officialServerResult: false`. A separate staging-API rehearsal is still needed.
+"""
+import argparse, copy, hashlib, json, os, pathlib, time, uuid, zlib
+
+def atomic(path, value):
+    temp = path.with_suffix(path.suffix + '.probe-tmp')
+    fd = os.open(temp, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+    with os.fdopen(fd, 'w') as stream:
+        json.dump(value, stream, ensure_ascii=False, separators=(',', ':'))
+    os.replace(temp, path)
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--isolated-fixture', action='store_true', required=True)
+    parser.add_argument('--runtime', required=True)
+    parser.add_argument('--fixture-index', required=True)
+    parser.add_argument('--games', default='plingo')
+    parser.add_argument('--full-duration', action='store_true')
+    args = parser.parse_args()
+    root = pathlib.Path(args.runtime).resolve(strict=True)
+    if not str(root).startswith('/tmp/vlampie-') or root.stat().st_mode & 0o077:
+        raise SystemExit('An owned private rehearsal directory is required')
+    ipc = root / 'ipc'
+    index = json.loads(pathlib.Path(args.fixture_index).read_text())
+    if index.get('isolatedFixture') is not True or index.get('officialServerResult') is not False:
+        raise SystemExit('Only the explicit fictitious fixture index is supported')
+    first = index['cases'][0]['request']['canonical']
+    binding = {'version': 1, 'profile': 'duindorp-v22', 'gameId': first['gameId'], 'environment': 'staging',
+               'engineId': '304c13f7-ce5d-49a5-b773-6f74110d6411', 'generation': 1}
+    if (ipc / 'binding-v5.json').exists():
+        previous = json.loads((ipc / 'binding-v5.json').read_text())
+        if any(previous.get(k) != binding[k] for k in ['gameId', 'engineId', 'generation']):
+            raise SystemExit('Another show or engine owns this directory; refusing to replace its binding')
+    atomic(ipc / 'binding-v5.json', binding)
+    session = str(uuid.uuid4())
+    sequence = 0
+    revision = 1
+    snapshot = {'version': {'game': 1, 'studio': 1}, 'roundIndex': 0, 'round': 1, 'goalIndex': 0, 'goal': 1,
+                'epoch': first['epoch'], 'drawn': [29], 'lastNumber': 29, 'commitId': str(uuid.uuid4()),
+                'scene': 'standby', 'hold': None, 'camera': 'wide', 'preview': 'wide', 'previewMove': None, 'cameraMove': None,
+                'audio': {'speaking': False, 'mouth': 0}, 'result': None}
+    result_cue = None
+    observations = []
+    def packet(commands=None, recovery=False):
+        nonlocal sequence, revision
+        sequence += 1
+        revision += bool(commands)
+        snapshot['version']['studio'] = revision
+        now = int(time.time() * 1000)
+        p = {**binding, 'brandId': 'vlampie', 'sessionId': session, 'sequence': sequence, 'issuedAt': now,
+             'expiresAt': now + 10000, 'recovery': recovery, 'replayAudio': False, 'programmeSource': '2d',
+             'snapshot': copy.deepcopy(snapshot), 'commands': commands or []}
+        if result_cue:
+            p['resultPresentation'] = result_cue
+        atomic(ipc / 'platform-v5.json', p)
+        deadline = time.monotonic() + 8
+        while time.monotonic() < deadline:
+            try:
+                receipt = json.loads((ipc / 'response-v5.json').read_text())
+                if receipt.get('sessionId') == session and receipt.get('sequence') == sequence:
+                    assert receipt['status'] == 'applied', receipt
+                    assert receipt['drawn'] == [29] and receipt['localAudio'] is False
+                    assert receipt['programmeConfirmed'] is False and receipt['audioOwner'] == 'existing-output'
+                    return receipt
+            except (FileNotFoundError, json.JSONDecodeError):
+                pass
+            time.sleep(.025)
+        raise RuntimeError('No real native receipt; this is not a successful runtime test')
+    def maintain(seconds):
+        until = time.monotonic() + seconds
+        receipt = None
+        while time.monotonic() < until:
+            receipt = packet()
+            time.sleep(min(.25, max(0, until - time.monotonic())))
+        return receipt
+    def command(kind, payload):
+        return {'id': str(uuid.uuid4()), 'type': kind, 'payload': payload, 'recovered': False}
+    initial = packet(recovery=True)
+    build = initial['nativeBuildSha256']
+    assert len(build) == 64 and initial['controlProtocolVersion'] == 3
+    # Preparation changes only metadata. A paused Grand pose is exactly stable.
+    for move, duration in [('grand-opening',30000),('grand-intro',45000),('grand-finale',20000)]:
+        move_id = str(uuid.uuid4())
+        before = packet()['cameraState']
+        snapshot['previewMove'] = {'id': move_id, 'move': move, 'positionMs': 0, 'durationMs': duration}
+        prepared = packet([command('camera.move.prepare', {'move': move, 'moveId': move_id})])
+        assert abs(prepared['cameraState']['position']['x'] - before['position']['x']) < .01
+        take = packet([command('camera.move.take', {'moveId': move_id, 'move': move, 'durationMs': duration})])
+        assert take['commands'][0]['status'] == 'applied'
+        snapshot['cameraMove'] = {'id': move_id, 'move': move, 'status': 'running', 'positionMs': 1200, 'durationMs': duration}
+        running = packet()
+        pause = packet([command('camera.move.pause', {'moveId': move_id})])
+        position = pause['cameraMove']['positionMs']
+        snapshot['cameraMove'].update(status='paused', positionMs=position)
+        paused = maintain(.5)
+        assert paused['cameraMove']['positionMs'] == position
+        assert paused['cameraState'] == packet()['cameraState']
+        stale = packet([command('camera.move.resume', {'moveId': str(uuid.uuid4())})])
+        assert stale['commands'][0]['status'] == 'failed'
+        resumed = packet([command('camera.move.resume', {'moveId': move_id})])
+        assert resumed['commands'][0]['status'] == 'applied'
+        snapshot['cameraMove']['status'] = 'running'
+        cancelled = packet([command('camera.move.cancel', {'moveId': move_id})])
+        assert cancelled['commands'][0]['status'] == 'applied'
+        snapshot['cameraMove']['status'] = 'cancelled'
+        observations.append({'move': move, 'prepareKeptProgramme': True, 'take': True, 'pause': True, 'resume': True, 'staleRejected': True, 'cancel': True})
+    packet([command('camera.reset', {})])
+    snapshot['cameraMove'] = None
+    for case in index['cases']:
+        if case['gameCode'] not in args.games.split(','):
+            continue
+        p = case['request']['canonical']
+        manifest = json.loads((ipc / 'results' / p['id'] / 'manifest.json').read_text())
+        raw = (ipc / 'results' / p['id'] / 'geometry.bin').read_bytes()
+        assert hashlib.sha256(raw).hexdigest() == case['geometry']['sha256']
+        artifact = {**manifest, 'version': 1, 'profile': 'duindorp-v22', 'path': str(ipc / 'results' / p['id'] / 'geometry.bin'),
+                    'bytes': len(raw), 'crc32': zlib.crc32(raw), 'frameCount': case['geometry']['frameCount']}
+        snapshot['result'] = None
+        snapshot['scene'] = 'minigame'
+        snapshot['hold'] = None
+        result_cue = None
+        packet()
+        def prepare(private_result, art):
+            nonlocal sequence
+            sequence += 1
+            now = int(time.time() * 1000)
+            request = {**binding, 'brandId': 'vlampie', 'sessionId': session, 'sequence': sequence,
+                       'issuedAt': now, 'expiresAt': now + 10000, 'privateResult': private_result, 'artifact': art}
+            atomic(ipc / 'private-result-v5.json', request)
+            deadline = time.monotonic() + 8
+            while time.monotonic() < deadline:
+                try:
+                    reply = json.loads((ipc / 'private-result-response-v5.json').read_text())
+                    if reply.get('sessionId') == session and reply.get('sequence') == sequence:
+                        return reply
+                except (FileNotFoundError, json.JSONDecodeError):
+                    pass
+                time.sleep(.025)
+            raise RuntimeError('No private native load receipt')
+        loaded = prepare(p, artifact)
+        assert loaded['status'] == 'loaded' and loaded['visible'] is False and loaded['localAudio'] is False
+        hidden = packet()['resultState']
+        assert hidden['loaded'] is True and hidden['visibleMeshes'] == 0
+        for label, changed_p, changed_a in [('seed', {**p,'seed': p['seed'] + 1}, artifact),
+                                            ('winner', {**p,'winnerId': p['entrants'][0]['id']}, artifact),
+                                            ('hash', p, {**artifact,'sha256':'0'*64})]:
+            invalid = prepare(changed_p, changed_a)
+            assert invalid['status'] == 'failed', (label, invalid)
+        winner = next(e for e in p['entrants'] if e['id'] == p['winnerId'])
+        snapshot['result'] = {'id': p['resultId'], 'acknowledged': True, 'presenting': True,
+                              'winner': {'name': winner['label'], 'ticket': winner['ticket']}}
+        result_cue = {'id': p['id'], 'resultId': p['resultId'], 'mode': 'start'}
+        start = packet()
+        maintain(1)
+        snapshot['hold'] = 'pause'
+        paused = packet()['resultState']['frame']
+        after = maintain(.5)['resultState']['frame']
+        assert paused == after
+        snapshot['hold'] = None
+        duplicate = prepare(p, artifact)
+        assert duplicate['status'] == 'loaded'
+        continued = packet()['resultState']['frame']
+        assert continued >= paused
+        if args.full_duration:
+            ended = maintain(manifest['totalSeconds'] + 1)
+        else:
+            result_cue['mode'] = 'restore'
+            ended = packet()
+        assert ended['resultState']['frame'] == case['geometry']['frameCount'] - 1
+        assert ended['resultState']['visible'] is True and ended['resultState']['visibleMeshes'] > 0
+        observations.append({'gameCode': case['gameCode'], 'scenario': case['scenario'], 'hidden': True, 'paused': True,
+                             'duplicateNoReplay': True, 'wrongSeedRejected': True, 'wrongWinnerRejected': True, 'wrongHashRejected': True,
+                             'lastFrame': ended['resultState']['frame'], 'frameCount': case['geometry']['frameCount'],
+                             'winnerId': p['winnerId'], 'fullDuration': args.full_duration, 'nativeResultState': ended['resultState']})
+        print(json.dumps(observations[-1]), flush=True)
+    proof = {'version': 1, 'profile': 'duindorp-v22', 'isolatedFixture': True, 'simulatedEngine': False,
+             'officialServerResult': False, 'programmeConfirmed': False, 'localAudio': False, 'nativeBuildSha256': build,
+             'sourceFingerprint': index['sourceFingerprint'], 'exporterSha256': index['exporterSha256'],
+             'observations': observations}
+    atomic(root / 'isolated-native-protocol-proof.json', proof)
+    # Do not keep a runtime alive after this probe. With no fresh packet the actor
+    # safely freezes; linking a real staging grant is a separate explicit action.
+    print(json.dumps({'status':'passed','observations':len(observations),'officialServerResult':False,'nativeBuildSha256':build}),flush=True)
+
+if __name__ == '__main__':
+    main()
