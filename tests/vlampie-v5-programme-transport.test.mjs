@@ -30,3 +30,8 @@ test('successful malformed JSON is fatal and diagnostic output contains only fix
 test('publisher delegates only transport and keeps ACK binding, durable file sync and browser shutdown outside retries',async()=>{
  const source=await readFile(new URL('../scripts/vlampie-v5/private-programme.mjs',import.meta.url),'utf8');assert.match(source,/sendPrivateProgrammePacket\(fields/);assert.match(source,/await file\.sync\(\)/);assert.match(source,/await directory\.sync\(\)/);assert.match(source,/programme_response_binding/);assert.match(source,/programme_ack_binding/);assert.match(source,/JSON\.stringify\(programmeFailureReport\(error\)\)/);assert.equal(source.includes("catch{process.stderr.write('Besloten uitzendproef"),false);
 });
+
+test('phase diagnostics expose only bounded enums and elapsed time',()=>{
+ const result=programmeFailureReport(Object.assign(Error('PRIVATE URL'),{safeStep:'start-publisher-whip',elapsedMs:1234}));assert.equal(result.step,'start-publisher-whip');assert.equal(result.elapsedMs,1234);assert.equal(result.errorClass,'runtime');assert.equal(JSON.stringify(result).includes('PRIVATE'),false);
+ const unknown=programmeFailureReport(Object.assign(Error('PRIVATE'),{safeStep:'https://private/?token=PRIVATE',elapsedMs:Infinity}));assert.equal(Object.hasOwn(unknown,'step'),false);assert.equal(JSON.stringify(unknown).includes('PRIVATE'),false);
+});

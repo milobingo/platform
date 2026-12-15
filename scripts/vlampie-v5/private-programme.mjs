@@ -31,7 +31,7 @@ export async function readNativeFrame(directory,{now=Date.now(),binding,readMeta
 async function privateSave(path,value){const temp=path+'.'+randomUUID()+'.tmp';await writeFile(temp,JSON.stringify(value)+'\n',{mode:0o600,flag:'wx'});await rename(temp,path);}
 
 export async function runPrivateProgramme(raw,{signal}={}){
- const config=privateProgrammeConfig(raw);await mkdir(config.workDirectory,{recursive:true,mode:0o700});
+ const config=privateProgrammeConfig(raw),startedAt=Date.now();let step='initialise';await mkdir(config.workDirectory,{recursive:true,mode:0o700});
  if((await stat(config.workDirectory)).mode&0o077)fail();
  const lockPath=resolve(config.workDirectory,'publisher.lock'),lock=await open(lockPath,constants.O_CREAT|constants.O_EXCL|constants.O_WRONLY,0o600);await lock.writeFile(String(process.pid));
  let token;const journalPath=resolve(config.workDirectory,'compositor.json'),browserPath=resolve(config.workDirectory,'browser.json');let browser,browserServer,publisher,receiver,currentEpoch;
@@ -46,12 +46,12 @@ export async function runPrivateProgramme(raw,{signal}={}){
  let latestSourceAt=0;
  const proofOf=(observation,requirement={})=>{const result=receivedProgrammeProof(observation,{latestSourceAt,...requirement});latestSourceAt=result.latestSourceAt;return result.proof;};
  try{
-  token=await readPrivateFile(config.grantTokenFile);
+  step='load-grant';token=await readPrivateFile(config.grantTokenFile);
   try{journal=JSON.parse(await readPrivateFile(journalPath));}catch(error){if(error.code!=='ENOENT')throw error;journal={gameId:config.gameId,generation:config.generation,engineId:config.engineId,sequence:0,commands:[],source:'2d'};}
   if(journal.gameId!==config.gameId||journal.generation!==config.generation||journal.engineId!==config.engineId)fail();
-  const initial=await send({action:'poll'});currentEpoch=initial.snapshot?.epoch;if(!uuid(currentEpoch))fail();
+  step='connect-compositor';const initial=await send({action:'poll'});currentEpoch=initial.snapshot?.epoch;if(!uuid(currentEpoch))fail();
   const {chromium}=await import('playwright-core').catch(()=>import('@playwright/test'));
-  browserServer=await chromium.launchServer({host:'127.0.0.1',headless:true,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required','--disable-dev-shm-usage','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows','--remote-debugging-address=127.0.0.1','--remote-debugging-port=0']});
+  step='launch-browser';browserServer=await chromium.launchServer({host:'127.0.0.1',headless:true,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required','--disable-dev-shm-usage','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows','--remote-debugging-address=127.0.0.1','--remote-debugging-port=0']});
   browser=await chromium.connect(browserServer.wsEndpoint());
   const cdpEndpoint=await privateBrowserCdpEndpoint(browserServer);
   await privateSave(browserPath,{version:1,gameId:config.gameId,generation:config.generation,wsEndpoint:browserServer.wsEndpoint(),cdpEndpoint,expiresAt:config.expiresAt});
@@ -61,24 +61,24 @@ export async function runPrivateProgramme(raw,{signal}={}){
   await publisher.route(origin+'/__vlampie_private_capture__/publisher.js',route=>route.fulfill({contentType:'text/javascript',body:publisherBundle}));
   await receiver.route(origin+'/__vlampie_private_receiver__',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><html><body><script type="module" src="/__vlampie_private_capture__/receiver.js"></script></body></html>'}));
   await receiver.route(origin+'/__vlampie_private_capture__/receiver.js',route=>route.fulfill({contentType:'text/javascript',body:receiverBundle}));
-  await publisher.goto(config.outputUrl,{waitUntil:'domcontentloaded'});await publisher.waitForFunction(()=>document.querySelector('canvas'),null,{timeout:30000});
+  step='open-output';await publisher.goto(config.outputUrl,{waitUntil:'domcontentloaded'});await publisher.waitForFunction(()=>document.querySelector('canvas'),null,{timeout:30000});
   // The actual output must acquire and prove its existing audio lease first.
-  await publisher.waitForFunction(()=>document.querySelector('.output-unlock')?.hidden===true,null,{timeout:30000});
-  await publisher.evaluate(url=>import(url),'/__vlampie_private_capture__/publisher.js');
-  await publisher.evaluate(settings=>window.vlampiePrivatePublisher.start(settings),{whipUrl:config.whip.url,bearerToken:config.whip.bearerToken,expectedGameId:config.gameId,expectedGeneration:config.generation});
-  await receiver.goto(origin+'/__vlampie_private_receiver__');await receiver.waitForFunction(()=>!!window.miloMediaProbe);await receiver.evaluate(settings=>window.miloMediaProbe.connect(settings),config.viewer);
-  await receiver.waitForFunction(()=>document.querySelector('video')?.readyState>=2&&[...document.querySelectorAll('audio')].some(element=>element.srcObject?.getAudioTracks?.().length),null,{timeout:30000});
-  let recordedBytes=0;const recordingPath=resolve(config.workDirectory,'received-programme.webm');await writeFile(recordingPath,Buffer.alloc(0),{mode:0o600,flag:'wx'});
+  step='await-output-audio';await publisher.waitForFunction(()=>document.querySelector('.output-unlock')?.hidden===true,null,{timeout:30000});
+  step='import-publisher';await publisher.evaluate(url=>import(url),'/__vlampie_private_capture__/publisher.js');
+  step='start-publisher-whip';await publisher.evaluate(settings=>window.vlampiePrivatePublisher.start(settings),{whipUrl:config.whip.url,bearerToken:config.whip.bearerToken,expectedGameId:config.gameId,expectedGeneration:config.generation});
+  step='open-receiver';await receiver.goto(origin+'/__vlampie_private_receiver__');await receiver.waitForFunction(()=>!!window.miloMediaProbe);step='connect-receiver';await receiver.evaluate(settings=>window.miloMediaProbe.connect(settings),config.viewer);
+  step='await-received-media';await receiver.waitForFunction(()=>document.querySelector('video')?.readyState>=2&&[...document.querySelectorAll('audio')].some(element=>element.srcObject?.getAudioTracks?.().length),null,{timeout:30000});
+  step='record-received-media';let recordedBytes=0;const recordingPath=resolve(config.workDirectory,'received-programme.webm');await writeFile(recordingPath,Buffer.alloc(0),{mode:0o600,flag:'wx'});
   await receiver.exposeBinding('__v5RecordingChunk',async({page},base64)=>{if(page!==receiver||typeof base64!=='string'||base64.length>4*1024*1024)fail();const chunk=Buffer.from(base64,'base64');recordedBytes+=chunk.length;if(recordedBytes>64*1024*1024)fail();await appendFile(recordingPath,chunk);});
   await receiver.evaluate(()=>{
    const video=document.querySelector('video'),audio=[...document.querySelectorAll('audio')].find(element=>element.srcObject?.getAudioTracks?.().length),recordingStream=new MediaStream([...video.srcObject.getVideoTracks(),...audio.srcObject.getAudioTracks()]);
    const recorder=window.__v5Recorder=new MediaRecorder(recordingStream,{mimeType:'video/webm;codecs=vp8,opus',videoBitsPerSecond:1250000});
    window.__v5RecordingPending=Promise.resolve();recorder.ondataavailable=event=>{if(!event.data.size)return;window.__v5RecordingPending=window.__v5RecordingPending.then(async()=>{const bytes=new Uint8Array(await event.data.arrayBuffer());let binary='';for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));await window.__v5RecordingChunk(btoa(binary));});};recorder.start(1000);setTimeout(()=>{if(recorder.state!=='inactive')recorder.stop();},300000);
   });
-  await publisher.evaluate(epoch=>window.vlampiePrivatePublisher.updateEpoch(epoch),currentEpoch);
+  step='restore-programme';await publisher.evaluate(epoch=>window.vlampiePrivatePublisher.updateEpoch(epoch),currentEpoch);
   if(journal.source==='3d'){await publisher.waitForFunction(async()=>((await window.vlampiePrivatePublisher.sample()).nativeFrames>0),null,{timeout:30000});await publisher.evaluate(requirement=>window.vlampiePrivatePublisher.setSource('3d',requirement),{epoch:currentEpoch,version:initial.snapshot.version,notBefore:Date.now()-1000});}
   while(!signal?.aborted&&Date.now()<config.expiresAt){
-   const observation=await observe(),proof=proofOf(observation),sourceState=await publisher.evaluate(()=>window.vlampiePrivatePublisher.sample());samples.push({at:Date.now(),...observation,sourceState});if(samples.length>3600)samples.shift();
+   step='relay-running';const observation=await observe(),proof=proofOf(observation),sourceState=await publisher.evaluate(()=>window.vlampiePrivatePublisher.sample());samples.push({at:Date.now(),...observation,sourceState});if(samples.length>3600)samples.shift();
    await privateSave(resolve(config.workDirectory,'latest-observation.json'),{at:Date.now(),...observation,sourceState});
    const packet=await send({action:'poll',...(proof?{outputProof:proof}:{})});if(!uuid(packet.snapshot?.epoch))fail();currentEpoch=packet.snapshot.epoch;await publisher.evaluate(epoch=>window.vlampiePrivatePublisher.updateEpoch(epoch),currentEpoch);
    for(const command of packet.commands||[]){
@@ -97,7 +97,7 @@ export async function runPrivateProgramme(raw,{signal}={}){
    }
    await new Promise(r=>setTimeout(r,500));
   }
- }finally{
+ }catch(error){throw Object.assign(error instanceof Error?error:Error('Programme failed.'),{safeStep:step,elapsedMs:Date.now()-startedAt});}finally{
   await privateSave(resolve(config.workDirectory,'media-observations.json'),{version:1,gameId:config.gameId,route:'private-whip-rehearsal',physicalOBS:false,physicalCast:false,samples}).catch(()=>{});
   await receiver?.evaluate(async()=>{if(window.__v5Recorder?.state!=='inactive')await new Promise(resolve=>{window.__v5Recorder.addEventListener('stop',resolve,{once:true});window.__v5Recorder.stop();});await window.__v5RecordingPending;}).catch(()=>{});
   await publisher?.evaluate(()=>window.vlampiePrivatePublisher?.stop()).catch(()=>{});await receiver?.evaluate(()=>window.miloMediaProbe?.disconnect()).catch(()=>{});await browser?.close();await browserServer?.close();await lock.close();const {unlink}=await import('node:fs/promises');await unlink(browserPath).catch(()=>{});await unlink(lockPath).catch(()=>{});
