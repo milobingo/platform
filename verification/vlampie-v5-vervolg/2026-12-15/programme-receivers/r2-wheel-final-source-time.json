@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "source": "offline-CRC-decode-existing-actual-received-PNG",
+  "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+  "generation": 2,
+  "gameCode": "wheel",
+  "resultId": "a68e8c0c-9215-422f-872a-12bd2ec48c71",
+  "presentationId": "332c61f0-54e9-47ce-ac94-2d24f2bc07a9",
+  "repositoryImage": "verification/vlampie-v5-vervolg/2026-12-15/programme-receivers/r2-wheel-final.png",
+  "imageSha256": "ed7c6320c2f4cdd0ccf88dc511a5c1dcf494aa78163f9e4607679ac9f1233f40",
+  "sourceMarkerRgb": [
+    0,
+    142,
+    121
+  ],
+  "sourceMarker3d": true,
+  "timecodeCrcValidated": true,
+  "nativeCapturedAt": 1797361957964,
+  "reportedNativeEndAt": 1797361951671,
+  "millisecondsAfterReportedNativeEnd": 6293,
+  "clocks": "3D publisher encodes native capture UTC directly; do not infer this from DEV wall time",
+  "nativeResultValidationSeparate": true,
+  "officialWinnerValidated": false,
+  "approvalGranted": false,
+  "newMediaGrants": 0,
+  "gameMutations": 0,
+  "replayEvents": 0,
+  "networkRequests": 0,
+  "physicalOBS": false
+}

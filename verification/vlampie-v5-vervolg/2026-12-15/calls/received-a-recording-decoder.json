@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "sourceSha256": "287a5bb06fa938a3bb6d3dc78af80d024ea1f500fe88d782395d640df18e0552",
+  "method": "Local Chromium decoder of actually received programme recording",
+  "declaredDurationSeconds": 83.543,
+  "containerHasDuration": true,
+  "recordingTimeMsFromRecorder": 83604,
+  "seekAtSeconds": 77.604,
+  "currentTime": 82.665333,
+  "width": 1280,
+  "height": 720,
+  "decodedFrames": 176,
+  "peakDecodedRms": 0.11417117161015819,
+  "audioDecoded": true,
+  "mediaError": false,
+  "actualRecording": true,
+  "liveServerContact": false,
+  "physicalPlayback": false
+}

@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "source": "offline-CRC-decode-existing-actual-received-PNG",
+  "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+  "generation": 2,
+  "gameCode": "midnight",
+  "resultId": "fc4bee3c-40cb-435e-87aa-ea97400be417",
+  "presentationId": "5ddeb215-4b90-45b8-b6cb-2b2a3dbf5b8b",
+  "repositoryImage": "verification/vlampie-v5-vervolg/2026-12-15/programme-receivers/r2-midnight-final.png",
+  "imageSha256": "443932baf4d79c58e31b42d45b7f5beb953805d5f348cfb8d68de5786e0fdfd3",
+  "sourceMarkerRgb": [
+    0,
+    138,
+    119
+  ],
+  "sourceMarker3d": true,
+  "timecodeCrcValidated": true,
+  "nativeCapturedAt": 1797363662090,
+  "reportedNativeEndAt": 1797363651338,
+  "millisecondsAfterReportedNativeEnd": 10752,
+  "clocks": "3D publisher encodes native capture UTC directly; do not infer this from DEV wall time",
+  "nativeResultValidationSeparate": true,
+  "officialWinnerValidated": false,
+  "approvalGranted": false,
+  "newMediaGrants": 0,
+  "gameMutations": 0,
+  "replayEvents": 0,
+  "networkRequests": 0,
+  "physicalOBS": false
+}

@@ -1,0 +1,176 @@
+{
+  "version": 1,
+  "scope": "independent-receive-only-programme-recording",
+  "testOnly": true,
+  "realParticipants": 0,
+  "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+  "generation": 2,
+  "purpose": "result-midnight",
+  "operatorProvidedBinding": {
+    "resultId": "fc4bee3c-40cb-435e-87aa-ea97400be417",
+    "presentationId": "5ddeb215-4b90-45b8-b6cb-2b2a3dbf5b8b",
+    "nativeEndReportedAt": 1797363651338,
+    "reportedBy": "native strict final1559/1560 via geometry; native proof remains separate"
+  },
+  "ready": {
+    "version": 1,
+    "purpose": "result-programme-receive",
+    "gameCode": "midnight",
+    "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+    "generation": 2,
+    "at": 1797363585545,
+    "decodedFrames": 4,
+    "lastDecodedFrameAt": 1797363585513,
+    "audioPlaying": true,
+    "roomConnected": true,
+    "recording": true,
+    "recordingStartedAt": 1797363585530,
+    "expiresAt": 1797363694244
+  },
+  "recording": {
+    "startedAt": 1797363585530,
+    "finishedAt": 1797363694439,
+    "failed": false,
+    "path": "/home/codex/repos/milobingo/.local/v5-calls-r2-private-20261215/result-midnight-1797363583329/received-programme-1797363584247.webm",
+    "bytes": 12059290,
+    "sha256": "8e4801bca24268e1b768b81499b8945cdae3aecc293c26e868e55926752df75b",
+    "format": "video/webm;codecs=vp8,opus",
+    "source": "Decoded received named programme tracks; separately encoded recording",
+    "physicalDevice": false
+  },
+  "recordingWallSeconds": 108.909,
+  "encodedDurationDecoded": false,
+  "lastPlayer": {
+    "phase": "live",
+    "roomConnected": true,
+    "audioPlaying": true,
+    "decodedFrames": 2444,
+    "lastDecodedFrameAt": 1797363694143
+  },
+  "observedDecodeWindow": {
+    "seconds": 108.63,
+    "frames": 2440,
+    "fps": 22.46156678633895,
+    "profile30fpsVerified": false
+  },
+  "receivedEndFrame": {
+    "at": 1797363662635,
+    "decodedFrames": 1722,
+    "lastDecodedFrameAt": 1797363662610,
+    "audioPlaying": true,
+    "roomConnected": true,
+    "width": 1280,
+    "height": 720,
+    "mediaTime": 77.138648,
+    "recordingState": "recording",
+    "path": "/home/codex/repos/milobingo/.local/v5-calls-r2-private-20261215/result-midnight-1797363583329/received-midnight-1797363662635.png",
+    "programmeOnly": true,
+    "officialWinnerVisualReview": false,
+    "repositoryImage": "verification/vlampie-v5-vervolg/2026-12-15/programme-receivers/r2-midnight-final.png",
+    "imageSha256": "443932baf4d79c58e31b42d45b7f5beb953805d5f348cfb8d68de5786e0fdfd3",
+    "observedText": "Poort van Middernacht | Proefkind A",
+    "observedSourceMarker": "V22 \u00b7 3D",
+    "observedLastNumber": 72,
+    "visuallyReviewed": true,
+    "exactNativeFinalFrameTimingVerified": true,
+    "postNativeEndMilliseconds": 11297
+  },
+  "endImages": 38,
+  "audio": {
+    "source": "existing-independent-receiver-analyser",
+    "sampleCount": 406,
+    "positiveSamples": [
+      {
+        "capturedAt": 1797363622583,
+        "sampleAt": 1797363622581,
+        "trackId": "897a8a40-2791-4e79-a351-b07340dcbd46",
+        "readyState": "live",
+        "muted": false,
+        "elementPlaying": true,
+        "kind": "programme",
+        "rms": 0.08781937994057837,
+        "tones": {
+          "997": 3.883634378763151e-06,
+          "1433": 5.137626334261477e-06,
+          "1877": 2.785909349302154e-06
+        }
+      },
+      {
+        "capturedAt": 1797363622792,
+        "sampleAt": 1797363622790,
+        "trackId": "897a8a40-2791-4e79-a351-b07340dcbd46",
+        "readyState": "live",
+        "muted": false,
+        "elementPlaying": true,
+        "kind": "programme",
+        "rms": 0.09205709290701113,
+        "tones": {
+          "997": 1.4033384526129734e-05,
+          "1433": 7.024052048943017e-06,
+          "1877": 3.0038772553744914e-06
+        }
+      },
+      {
+        "capturedAt": 1797363623002,
+        "sampleAt": 1797363622998,
+        "trackId": "897a8a40-2791-4e79-a351-b07340dcbd46",
+        "readyState": "live",
+        "muted": false,
+        "elementPlaying": true,
+        "kind": "programme",
+        "rms": 0.09187548442897496,
+        "tones": {
+          "997": 6.0860733077597e-05,
+          "1433": 9.557432308349614e-06,
+          "1877": 3.20460761160575e-06
+        }
+      },
+      {
+        "capturedAt": 1797363623209,
+        "sampleAt": 1797363623208,
+        "trackId": "897a8a40-2791-4e79-a351-b07340dcbd46",
+        "readyState": "live",
+        "muted": false,
+        "elementPlaying": true,
+        "kind": "programme",
+        "rms": 0.028864954375620068,
+        "tones": {
+          "997": 0.0008205956228955135,
+          "1433": 0.0003007268153294117,
+          "1877": 0.0002106785906450368
+        }
+      }
+    ],
+    "positivePcmVerified": true,
+    "peakRms": 0.09205709290701113,
+    "normalTestSoundPlayedAck": {
+      "id": "6ded316e-bc33-42ef-98f9-d7af11fdfac4",
+      "at": 1797363623150,
+      "reportedBy": "ordinary UI test-sound handler via geometry operator"
+    },
+    "speechVerified": false,
+    "physicalListeningVerified": false
+  },
+  "network": {
+    "blocked": 0,
+    "writes": 0,
+    "cookies": 0
+  },
+  "cleanup": {
+    "receiverDisconnected": true,
+    "cookiesAbsent": true,
+    "ownBrowserClosed": true
+  },
+  "independentViewer": true,
+  "compositorAckSent": false,
+  "publisher": false,
+  "producerClaims": 0,
+  "callActions": 0,
+  "officialWinnerValidated": false,
+  "nativeEndFrameValidated": false,
+  "pauseValidated": false,
+  "physicalOBS": false,
+  "physicalCast": false,
+  "physicalAirPlay": false,
+  "credentialsPrinted": false
+}

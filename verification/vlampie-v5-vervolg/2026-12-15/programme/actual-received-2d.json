@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "fixture": "2d",
+  "actualReceived": true,
+  "physicalOBS": false,
+  "physicalCast": false,
+  "at": 1797352323198,
+  "sample": {
+    "connected": true,
+    "connectedAt": 1797352048074,
+    "firstVideoAt": 1797352048297,
+    "firstAudioAt": 1797352256182,
+    "lastAudioAt": 1797352256832,
+    "frames": 7374,
+    "reconnects": 0,
+    "disconnects": 0,
+    "stalls": 0,
+    "audioRmsMax": 0.1133259123470048,
+    "audioRmsLatest": 0,
+    "audioSamples": 5502,
+    "invalidTimecodes": 0,
+    "lastFrameAt": 1797352323136,
+    "error": null,
+    "tracks": [
+      {
+        "kind": "transport",
+        "protocol": "udp",
+        "localCandidateType": "srflx",
+        "remoteCandidateType": "host",
+        "localAddress": "213.173.102.8",
+        "localPort": 38406,
+        "remoteAddress": "128.140.93.95",
+        "remotePort": 7882,
+        "currentRoundTripTime": 0.03
+      },
+      {
+        "kind": "audio",
+        "codec": "audio/opus",
+        "bytesReceived": 46800,
+        "packetsReceived": 13756,
+        "packetsLost": 0,
+        "jitter": 0.002,
+        "totalAudioEnergy": 0
+      },
+      {
+        "kind": "transport",
+        "protocol": "udp",
+        "localCandidateType": "srflx",
+        "remoteCandidateType": "host",
+        "localAddress": "213.173.102.8",
+        "localPort": 38406,
+        "remoteAddress": "128.140.93.95",
+        "remotePort": 7882,
+        "currentRoundTripTime": 0.03
+      },
+      {
+        "kind": "video",
+        "codec": "video/H264",
+        "bytesReceived": 4618237,
+        "packetsReceived": 8491,
+        "packetsLost": 0,
+        "jitter": 0,
+        "framesDecoded": 8096,
+        "framesDropped": 0,
+        "freezeCount": 0,
+        "totalFreezesDuration": 0,
+        "frameWidth": 1280,
+        "frameHeight": 720
+      }
+    ],
+    "timecodeSamples": [
+      {
+        "displayAtMs": 1797352323019,
+        "sourceAtMs": 1797352322933,
+        "latencyMs": 86
+      }
+    ],
+    "observedAtMs": 1797352323160,
+    "timeToFirstVideoMs": 542,
+    "timeToFirstAudioMs": 208427,
+    "audioContextState": "running",
+    "audioPlayoutElements": [
+      {
+        "paused": false,
+        "readyState": 4,
+        "volume": 0,
+        "muted": false
+      }
+    ],
+    "hlsPlaybackQuality": {
+      "totalVideoFrames": 8096,
+      "droppedVideoFrames": 480
+    },
+    "hlsPlayback": null,
+    "hlsEvents": null
+  },
+  "source": "2d",
+  "width": 1280,
+  "height": 720,
+  "videoTrackId": "6a5145ba-ba51-4430-8bfb-878ce1c07547",
+  "audioTrackId": "08afb5de-9dbc-4546-b727-4a79b10f02e5",
+  "sourceState": {
+    "frames": 8290,
+    "nativeFrames": 760,
+    "lastNativeSequence": 19329,
+    "lastNativeAt": 1797352322791,
+    "lastDrawAt": 1797352323191,
+    "source": "2d",
+    "error": null,
+    "connectionState": "connected",
+    "tracks": [
+      {
+        "kind": "audio",
+        "bytesSent": 46938
+      },
+      {
+        "kind": "video",
+        "bytesSent": 4699144,
+        "framesEncoded": 8099,
+        "framesPerSecond": 30,
+        "frameWidth": 1280,
+        "frameHeight": 720
+      }
+    ]
+  }
+}

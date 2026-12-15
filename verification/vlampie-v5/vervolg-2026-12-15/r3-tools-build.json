@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "node": "24.18.0",
+  "dependencies": "package.json and pnpm-lock.yaml; bundled except optional pg-native",
+  "files": [
+    {
+      "name": "fixture.mjs",
+      "bytes": 1346775,
+      "sha256": "b7fffbf1e9462b19230a0ebe5b5edaf2a6bcc0edeade5500fe60b689d48ac2ca"
+    },
+    {
+      "name": "result.mjs",
+      "bytes": 1368120,
+      "sha256": "3ed63d1f0f52345d2696ae46d54fbcbccba419ca5bd2aebab027be1bd09e902d"
+    },
+    {
+      "name": "fixture-r2.mjs",
+      "bytes": 1346785,
+      "sha256": "67f5463aa94cce1381a16bbfca6d209edf4449cc1d8835335b42913d28136b56"
+    },
+    {
+      "name": "result-r2.mjs",
+      "bytes": 1368155,
+      "sha256": "de5bac538eb577d401aa2cb9c1e45c9bd7a84dbcbad36949b11f5190e6ba80d4"
+    },
+    {
+      "name": "fixture-r3.mjs",
+      "bytes": 1346789,
+      "sha256": "fe97b1b9252b3e823982d83446e447d9c59624f7573496635954c758c0bc4560"
+    },
+    {
+      "name": "result-r3.mjs",
+      "bytes": 1368131,
+      "sha256": "c95feff76756286a8ba6ab5556af933211cab14fe1434878466a434941b24204"
+    }
+  ],
+  "sourceCommit": "2d2684e",
+  "builtLocally": true,
+  "hostInstalled": true,
+  "fixtureCreated": false,
+  "accountsCreated": 0,
+  "appRuntimeChanged": false,
+  "productionChanged": false,
+  "hostInstalledAt": "2026-12-15T19:26:28.015316+00:00",
+  "hostDirectory": "/opt/milobingo-v5-r3-tools-20261215-fe97b1b9",
+  "configurationActivated": false,
+  "databaseWrites": 0,
+  "oldToolsUnchanged": true,
+  "configInstaller": {
+    "hostInstalled": true,
+    "executed": false,
+    "path": "/opt/milobingo-media-tools/vlampie-v5-plingo-repeat-config-20261215.py",
+    "sha256": "48c95ca729761b4db4f3060c94b901ec43df4e77e5449d55e1161cb42e988ed9"
+  },
+  "preservationChecker": {
+    "hostInstalled": true,
+    "sourceBundled": true,
+    "sha256": "a76cea3924159a41f831b22a5c28a1f9b6362b4ab7de05258f9528c24e0fd179",
+    "actualBeforeCallsPassed": true
+  },
+  "programmeMediaHoldGuardBothSources": true
+}

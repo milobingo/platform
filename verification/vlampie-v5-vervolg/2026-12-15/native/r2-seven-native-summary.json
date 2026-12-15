@@ -1,0 +1,240 @@
+{
+  "version": 1,
+  "scope": "actual-r2-native-protocol-summary-only",
+  "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+  "engineId": "54fc1acc-f81b-4fbc-93ae-fb29d1f37f30",
+  "generation": 2,
+  "cases": [
+    {
+      "gameCode": "plingo",
+      "epoch": "b10576b7-ad45-4edc-b8f6-b3c206af92f1",
+      "presentationId": "dfd326ef-c539-4ff8-9962-5542d8bc46d5",
+      "resultId": "5deb4330-c822-4c46-9cfd-53b4e73843d2",
+      "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+      "originalStartReceiptRecorded": true,
+      "pauseResumeObserved": false,
+      "pauseObservedMs": null,
+      "duplicateOriginalStart": "passed",
+      "nativeEndFrame": 2459,
+      "frameCount": 2460,
+      "nativeRestart": "passed",
+      "nativeWarmStartupMs": 221063,
+      "sameAdapterSession": true,
+      "lastNumber": 65,
+      "drawnCount": 24,
+      "proofFiles": [
+        {
+          "path": "r2-plingo-actual-native.json",
+          "sha256": "54c53e8264d8f803e9a9271a8bf21e38428f253786e41c310ca693063ded9c87"
+        },
+        {
+          "path": "r2-plingo-actual-restart.json",
+          "sha256": "016cca2999928e797d16105f31577369732dcac0fdccafa3086eaa6eb1573b7e"
+        }
+      ],
+      "programmeReceived": false,
+      "approvalGranted": false,
+      "additionalStartEvidence": {
+        "path": "r2-plingo-original-start.json",
+        "sha256": "ea0be8398b223d3b24630e122af243e6e0f33e9353b566071ccf15461598b93f"
+      }
+    },
+    {
+      "gameCode": "race",
+      "epoch": "9256f64f-2cef-49af-83cb-6a361e270785",
+      "presentationId": "b8675324-4705-4279-9105-1fead8f0e3e7",
+      "resultId": "306ba50b-3cab-4b0e-89f1-44d622edf3ed",
+      "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+      "originalStartReceiptRecorded": true,
+      "pauseResumeObserved": true,
+      "pauseObservedMs": 1014,
+      "duplicateOriginalStart": "passed",
+      "nativeEndFrame": 2309,
+      "frameCount": 2310,
+      "nativeRestart": "passed",
+      "nativeWarmStartupMs": 234377,
+      "sameAdapterSession": true,
+      "lastNumber": 75,
+      "drawnCount": 24,
+      "proofFiles": [
+        {
+          "path": "r2-race-actual-native.json",
+          "sha256": "a9d6e3ec7aaee8a273b3f43b461fe511d8e5e6443c6bb1ef8e75477efc38f33c"
+        },
+        {
+          "path": "r2-race-actual-restart.json",
+          "sha256": "0e5d029a237d8a728ee87bb044dce08a332994148ea9e5825fa534e105ff68b8"
+        }
+      ],
+      "programmeReceived": false,
+      "approvalGranted": false
+    },
+    {
+      "gameCode": "stack",
+      "epoch": "ba27df6e-7b8f-4812-8997-61428f80cb9d",
+      "presentationId": "d7d2b394-36dc-428b-8067-b17a15c1ce83",
+      "resultId": "d5b2a58b-8206-48af-8517-7acd60f8639f",
+      "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+      "originalStartReceiptRecorded": true,
+      "pauseResumeObserved": true,
+      "pauseObservedMs": 1017,
+      "duplicateOriginalStart": "passed",
+      "nativeEndFrame": 2909,
+      "frameCount": 2910,
+      "nativeRestart": "passed",
+      "nativeWarmStartupMs": 230304,
+      "sameAdapterSession": true,
+      "lastNumber": 68,
+      "drawnCount": 24,
+      "proofFiles": [
+        {
+          "path": "r2-stack-actual-native.json",
+          "sha256": "453b82266e5c0e3e6c5ddc64db9e7042689d0351ec1bc0df9226ce5952e6ee21"
+        },
+        {
+          "path": "r2-stack-actual-restart.json",
+          "sha256": "020ed8846fb8fa85b2f9f862af0c6d11118360a3e12867aa53a8a384f6cc7a10"
+        }
+      ],
+      "programmeReceived": false,
+      "approvalGranted": false
+    },
+    {
+      "gameCode": "wheel",
+      "epoch": "0c777474-bc52-4fd9-a9c3-f1abdeb96973",
+      "presentationId": "332c61f0-54e9-47ce-ac94-2d24f2bc07a9",
+      "resultId": "a68e8c0c-9215-422f-872a-12bd2ec48c71",
+      "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+      "originalStartReceiptRecorded": true,
+      "pauseResumeObserved": true,
+      "pauseObservedMs": 1013,
+      "duplicateOriginalStart": "passed",
+      "nativeEndFrame": 1859,
+      "frameCount": 1860,
+      "nativeRestart": "passed",
+      "nativeWarmStartupMs": 222678,
+      "sameAdapterSession": true,
+      "lastNumber": 74,
+      "drawnCount": 24,
+      "proofFiles": [
+        {
+          "path": "r2-wheel-actual-native.json",
+          "sha256": "f3358a3289c79cef4ed4dc10dd13edd88f3c37ad7f75e538fe3e62487ef4188c"
+        },
+        {
+          "path": "r2-wheel-actual-restart.json",
+          "sha256": "96c28c2173f8df66246d891185e7bb90e6c68bad09f4a149ad0e73369e4f2c52"
+        }
+      ],
+      "programmeReceived": false,
+      "approvalGranted": false
+    },
+    {
+      "gameCode": "case",
+      "epoch": "5ce0d30a-6b0f-4307-b28e-9607512f642c",
+      "presentationId": "7e8f9f8c-6e52-4b7f-b3d9-7e350ebec854",
+      "resultId": "33ec4942-bd6a-40e0-9414-4435b18eec18",
+      "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+      "originalStartReceiptRecorded": true,
+      "pauseResumeObserved": true,
+      "pauseObservedMs": 1015,
+      "duplicateOriginalStart": "passed",
+      "nativeEndFrame": 2459,
+      "frameCount": 2460,
+      "nativeRestart": "passed",
+      "nativeWarmStartupMs": 224214,
+      "sameAdapterSession": true,
+      "lastNumber": 69,
+      "drawnCount": 24,
+      "proofFiles": [
+        {
+          "path": "r2-case-actual-native.json",
+          "sha256": "a24a556b9cc6533c175270182ee89f2a6a49cfa952138de1ac684dcefa80f0b1"
+        },
+        {
+          "path": "r2-case-actual-restart.json",
+          "sha256": "27a4da2a5a4891cd9a2bef12c818d331d2e0727697423e0402633bfa59f350ea"
+        }
+      ],
+      "programmeReceived": false,
+      "approvalGranted": false
+    },
+    {
+      "gameCode": "pusher",
+      "epoch": "2c71a14f-f281-44d1-94d1-d0ed0bac3fa4",
+      "presentationId": "9806a449-9a87-49a0-b976-32fc473e84b6",
+      "resultId": "38e3a43d-9cae-4e2d-9245-e9fb6ba0bae3",
+      "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+      "originalStartReceiptRecorded": true,
+      "pauseResumeObserved": true,
+      "pauseObservedMs": 1019,
+      "duplicateOriginalStart": "passed",
+      "nativeEndFrame": 2909,
+      "frameCount": 2910,
+      "nativeRestart": "passed",
+      "nativeWarmStartupMs": 232322,
+      "sameAdapterSession": true,
+      "lastNumber": 69,
+      "drawnCount": 24,
+      "proofFiles": [
+        {
+          "path": "r2-pusher-actual-native.json",
+          "sha256": "b7f623e8020a34d2dfc0d8c090206ae5268bf8f6fdf6d0fe151eaa101ea52f71"
+        },
+        {
+          "path": "r2-pusher-actual-restart.json",
+          "sha256": "cddf6bb0e95456446bd33420d8d748597bd10877fffc0b7770dd5a895a621330"
+        }
+      ],
+      "programmeReceived": false,
+      "approvalGranted": false
+    },
+    {
+      "gameCode": "midnight",
+      "epoch": "cc5c38a8-5c82-4087-9343-8cd1d701f0f7",
+      "presentationId": "5ddeb215-4b90-45b8-b6cb-2b2a3dbf5b8b",
+      "resultId": "fc4bee3c-40cb-435e-87aa-ea97400be417",
+      "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+      "originalStartReceiptRecorded": true,
+      "pauseResumeObserved": true,
+      "pauseObservedMs": 1016,
+      "duplicateOriginalStart": "passed",
+      "nativeEndFrame": 1559,
+      "frameCount": 1560,
+      "nativeRestart": "passed",
+      "nativeWarmStartupMs": 228694,
+      "sameAdapterSession": true,
+      "lastNumber": 72,
+      "drawnCount": 24,
+      "proofFiles": [
+        {
+          "path": "r2-midnight-actual-native.json",
+          "sha256": "c85d6ce45d9c4adae549a5e2825624dd6e0eb2464c24e31f7715c6c4ef1d8a65"
+        },
+        {
+          "path": "r2-midnight-actual-restart.json",
+          "sha256": "a70165e5bb8221cfa32dbb65c6d17e545a95a639525a9819cfda549ab9aaec1e"
+        }
+      ],
+      "programmeReceived": false,
+      "approvalGranted": false
+    }
+  ],
+  "counts": {
+    "originalStartReceipts": 7,
+    "nativePauseResume": 6,
+    "exactOriginalDuplicates": 7,
+    "ueOnlyEndRestores": 7
+  },
+  "open": [
+    "R2 Plingo UI pause was not applied; repeat on a new official fixture after the app fix.",
+    "Received-programme throughput is below the 30 fps target.",
+    "Case programme displayed the native VSM marking queue warning.",
+    "Native protocol receipts alone do not prove official winner correctness, final decoded video, audio or physical hardware."
+  ],
+  "approvedGames": [],
+  "programmeReceived": false,
+  "approvalGranted": false,
+  "gameApiWritten": false,
+  "physicalDevicesTested": false
+}

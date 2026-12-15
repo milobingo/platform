@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "source": "offline-CRC-decode-existing-actual-received-PNG",
+  "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+  "generation": 2,
+  "gameCode": "race",
+  "resultId": "306ba50b-3cab-4b0e-89f1-44d622edf3ed",
+  "presentationId": "b8675324-4705-4279-9105-1fead8f0e3e7",
+  "repositoryImage": "verification/vlampie-v5-vervolg/2026-12-15/programme-receivers/r2-race-final.png",
+  "imageSha256": "b77dcfda1bc5d24b3043e0054ea3f7fac5c5d9d6c015000fd2e574f855dea3db",
+  "sourceMarkerRgb": [
+    0,
+    143,
+    117
+  ],
+  "sourceMarker3d": true,
+  "timecodeCrcValidated": true,
+  "nativeCapturedAt": 1797360704036,
+  "reportedNativeEndAt": 1797360697441,
+  "millisecondsAfterReportedNativeEnd": 6595,
+  "clocks": "3D publisher encodes native capture UTC directly; do not infer this from DEV wall time",
+  "nativeResultValidationSeparate": true,
+  "officialWinnerValidated": false,
+  "approvalGranted": false,
+  "newMediaGrants": 0,
+  "gameMutations": 0,
+  "replayEvents": 0,
+  "networkRequests": 0,
+  "physicalOBS": false
+}
