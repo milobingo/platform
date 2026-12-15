@@ -1,0 +1,42 @@
+V5 disabled-native-control corrective test
+UTC: 2026-12-15T03:54:18.122105+00:00
+HEAD: 5ddcbfd037e19bcf5e1e1d03ddd946ba91449918
+Existing Next build: H11qWvndWYss-zqAPRGsv
+Defect: the assertion counted every write, so an unrelated normal heartbeat could change 10 to 11 around a disabled control click.
+Test-only fix: both disabled-control assertions count only /api/studio-3d writes whose body.action is command. Normal heartbeat writes remain recorded and are allowed.
+App/server/native code: unchanged. No build, commit, push or deploy performed.
+Command: env -u BROWSER_BASE_URL pnpm test:browser tests/browser/vlampie-v5.spec.mjs --grep "V5 native controls keep draft scene metadata" --workers=1 --reporter=list
+Result: 1 passed; the existing full CI result remains 111/112 until the root reruns CI.
+
+--- Playwright output ---
+[WARN] Unsupported engine: wanted: {"node":"24.18.0"} (current: {"node":"v24.22.1","pnpm":"11.25.0"})
+$ playwright test tests/browser/vlampie-v5.spec.mjs --grep 'V5 native controls keep draft scene metadata' --workers=1 --reporter=list
+
+Running 1 test using 1 worker
+
+(node:2331797) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/browser/vlampie-v5.spec.mjs:153:1 › V5 native controls keep draft scene metadata and deliberate commands in the existing pipeline; unsupported actions stay inert at 390px (7.2s)
+
+  1 passed (10.8s)
+[WARN] Unsupported engine: wanted: {"node":"24.18.0"} (current: {"node":"v24.22.1","pnpm":"11.25.0"})
+$ playwright test tests/browser/vlampie-v5.spec.mjs --grep 'V5 native controls keep draft scene metadata' --workers=1 --repeat-each=3 --reporter=list
+
+Running 3 tests using 1 worker
+
+(node:2355011) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Disabled native control heartbeat witness: {"before":1,"after":2,"studioBefore":0,"studioAfter":0,"serverCommands":0}
+  ✓  1 tests/browser/vlampie-v5.spec.mjs:153:1 › V5 native controls keep draft scene metadata and deliberate commands in the existing pipeline; unsupported actions stay inert at 390px (10.3s)
+(node:2358455) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Disabled native control heartbeat witness: {"before":1,"after":2,"studioBefore":0,"studioAfter":0,"serverCommands":0}
+  ✓  2 tests/browser/vlampie-v5.spec.mjs:153:1 › V5 native controls keep draft scene metadata and deliberate commands in the existing pipeline; unsupported actions stay inert at 390px (10.6s)
+(node:2362589) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Disabled native control heartbeat witness: {"before":1,"after":2,"studioBefore":0,"studioAfter":0,"serverCommands":0}
+  ✓  3 tests/browser/vlampie-v5.spec.mjs:153:1 › V5 native controls keep draft scene metadata and deliberate commands in the existing pipeline; unsupported actions stay inert at 390px (10.4s)
+
+  3 passed (36.8s)
+
+Follow-up verification: 3/3 repeated cases passed (36.8 s). Each run observed normal game heartbeats 1 -> 2 around the first disabled click, while relevant studio commands stayed 0 -> 0 and the canonical studio command queue stayed empty. Both disabled clicks have immediate canonical commands.length assertions. Existing build reused; only this browser test and evidence changed.
