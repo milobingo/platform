@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
+import {randomBytes} from 'node:crypto';
 import {makeGame,generateBooks} from '../server/bingo-model.js';
 import {CALL_AUDIO_PRIVATE_FIXTURE_GAME as gameId,PRIVATE_FIXTURE_ORIGIN as origin,PRIVATE_FIXTURE_OWNER as ownerId,PRIVATE_FIXTURE_ACCOUNTS,privateFixtureTarget,PLINGO_REPEAT_PRIVATE_FIXTURE_GAME} from '../scripts/vlampie-v5/private-fixture-targets.mjs';
 import {PRIVATE_2D_CALL_PROFILE as profile,private2dCallScope,privateProgrammeSourceAllowed} from '../scripts/vlampie-v5/private-programme-contract.mjs';
@@ -15,7 +16,7 @@ const scope={profile,gameId,ownerId,fixtureMarker};
 function fixture(){const g=makeGame({brandId:'vlampie',roundCount:1,title:'Besloten audio-test',date:new Date(now+86400000).toISOString(),settings:{mode:'manual'}},ownerId,origin,now);g.id=gameId;g.testOnly=true;g.technicalFixture={tag:'vlampie-v5-rehearsal-v1',hidden:true,gameId,ownerId,marker:fixtureMarker,broadcastTag:'vlampie-v5-private-broadcast-v1',callOnly2d:true,resultRehearsalSequence:[]};g.rehearsalAccounts=PRIVATE_FIXTURE_ACCOUNTS.slice(1).map(a=>a.id);g.vlampieV5={version:1,profile:'duindorp-v22',rehearsal:true,gameId,ownerId};g.ordering={enabled:false};generateBooks(g,4,id(),now);for(let n=0;n<4;n++){const a=PRIVATE_FIXTURE_ACCOUNTS[n<2?1:2];Object.assign(g.books[n],{accountId:a.id,profileId:a.profileId,name:a.name,age:9});}return g;}
 function publisher(){return{version:1,...scope,origin,engineId:id(),generation:4,expiresAt:now+3600000,outputUrl:origin+'/uitzending?show='+gameId+'#obs=limited-output-link',whip:{url:origin+'/whip/private-key',bearerToken:'test-only'},viewer:{url:origin.replace('https:','wss:'),room:'programme-'+gameId,token:'test-only',publisherIdentity:'programme-'+gameId},workDirectory:'/tmp/private/r4',grantTokenFile:'/tmp/private/grant',publisherBundleFile:'/tmp/private/publisher.js',receiverBundleFile:'/tmp/private/receiver.js'};}
 function callConfig(){return{version:1,...scope,origin,generation:4,expiresAt:now+10000,workDirectory:'/tmp/private/r4',regieBrowserFile:'/tmp/private/regie.json',receiverMetricsFile:'/tmp/private/received.json',families:PRIVATE_FIXTURE_ACCOUNTS.slice(1).map((a,i)=>({accountId:a.id,profileId:a.profileId,name:a.name,storageStateFile:'/tmp/private/family-'+i+'.json'}))};}
-function control(){return{profile,gameId,regieId:id(),instanceId:id(),generation:4,createdAt:now,compositorGrantId:id(),outputAccessId:id()};}
+function control(){return{profile,gameId,regieId:id(),instanceId:id(),generation:4,createdAt:now,compositorGrantId:id(),outputAccessId:randomBytes(32).toString('base64url')};}
 function authority(g,c){g.state.control={id:c.regieId,until:now+10000};return{id:c.regieId,instanceId:c.instanceId,generation:c.generation,gameId,until:now+10000};}
 
 test('only the new exact R4 scope admits a 2D publisher, without a native identity or directory',()=>{
@@ -48,6 +49,11 @@ test('closure stops only R4 broadcast and revokes compositor/OBS scopes without 
  const g=fixture();seedV5CallFixture(g,now);const before=JSON.stringify(g),c=control(),producer=authority(g,c),writes=[],studio={programme:{source:'2d'},grants:{compositor:{id:c.compositorGrantId}},engine:null};let outputId=c.outputAccessId,confirmed=false;
  const api=async(path,body)=>{if(body){writes.push({path,body});if(body.role==='compositor')delete studio.grants.compositor;if(path==='/api/obs/access')outputId=null;return{};}if(path.startsWith('/api/bingo/'))return{game:g};if(path==='/api/output')return{state:{producer}};if(path.startsWith('/api/obs/access'))return{currentAccessId:outputId};return studio;};
  const result=await closeV5CallBroadcastSession(api,c,{now:()=>now,onConfirmed:()=>{confirmed=true;}});assert.equal(result.closed,true);assert.equal(result.enginePaired,false);assert.equal(confirmed,true);assert.deepEqual(writes.map(x=>[x.body.action,x.body.role||null]),[['stop',null],['revoke','compositor'],['revoke',null]]);delete g.state.control;assert.equal(JSON.stringify(g),before);
+});
+test('closure rejects malformed OBS locators before any API or provider action',async()=>{
+ for(const locator of [undefined,null,id(),'a'.repeat(42),'a'.repeat(44),'a'.repeat(42)+'=','a'.repeat(42)+'/',{},43]){
+  let requests=0;await assert.rejects(closeV5CallBroadcastSession(async()=>{requests++;}, {...control(),outputAccessId:locator},{now:()=>now}));assert.equal(requests,0);
+ }
 });
 test('closure refuses an active call, wrong limited grant or native engine and never invokes provider stop',async()=>{
  for(const variant of ['call','hold','wrong-grant','native','wrong-generation']){const g=fixture();seedV5CallFixture(g,now);const c=control(),producer=authority(g,c),studio={programme:{source:'2d'},grants:{compositor:{id:c.compositorGrantId}},engine:null},writes=[];if(variant==='call')g.state.callId=id();if(variant==='hold')g.state.drawHold={id:id()};if(variant==='wrong-grant')studio.grants.compositor.id=id();if(variant==='native')studio.engine={id:id()};if(variant==='wrong-generation')producer.generation++;

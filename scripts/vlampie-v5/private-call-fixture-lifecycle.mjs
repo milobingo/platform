@@ -41,7 +41,9 @@ export async function adoptV5CallBroadcastSession(probe,{gameId,now=Date.now,sav
 /** Revoke the exact limited compositor/output scopes after the ordinary
  * broadcast stop. There is deliberately no engine session to invent or close. */
 export async function closeV5CallBroadcastSession(api,control,{now=Date.now,onConfirmed=async()=>{}}={}){
- if(!uuid(control?.compositorGrantId)||!uuid(control.outputAccessId))fail();
+ // OBS access uses a 32-byte base64url locator, as issued by node-obs-access.
+ // It is distinct from the UUID used by the compositor grant.
+ if(!uuid(control?.compositorGrantId)||typeof control.outputAccessId!=='string'||!/^[A-Za-z0-9_-]{43}$/.test(control.outputAccessId))fail();
  const game=(await api('/api/bingo/games/'+control.gameId)).game,current=await api('/api/output');currentAuthority(game,current.state?.producer,control,now());
  const studio=await api('/api/studio-3d?game='+control.gameId),output=await api('/api/obs/access?gameId='+control.gameId);
  if(studio.programme?.source!=='2d'||studio.grants?.engine||studio.engine||studio.grants?.compositor?.id!==control.compositorGrantId||output.currentAccessId!==control.outputAccessId)fail();
