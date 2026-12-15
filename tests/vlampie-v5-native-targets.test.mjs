@@ -1,0 +1,49 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile,mkdtemp,rm} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {execFileSync,spawnSync} from 'node:child_process';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {PRIVATE_FIXTURE_TARGETS} from '../scripts/vlampie-v5/private-fixture-targets.mjs';
+import {PRIVATE_NATIVE_BUILD,privateNativeTarget,privateNativeRuntime} from '../scripts/vlampie-v5/private-native-targets.mjs';
+import {nativeReceiptConfig} from '../scripts/vlampie-v5/private-native-receipt.mjs';
+import {buildPrivateNativeTools} from '../unreal/DuindorpV22/Build-Private-Native-Tools.mjs';
+
+const root=fileURLToPath(new URL('../',import.meta.url));
+test('native companions exactly intersect the two immutable staging fixtures and bind each runtime',async()=>{
+ const raw=await readFile(new URL('../scripts/vlampie-v5/private-native-targets.json',import.meta.url)),data=JSON.parse(raw);
+ assert.equal(data.nativeBuildSha256,PRIVATE_NATIVE_BUILD);
+ assert.equal(data.targets.length,2);
+ assert.deepEqual(data.targets.map(t=>t.gameId).sort(),Object.keys(PRIVATE_FIXTURE_TARGETS).sort());
+ for(const item of data.targets){
+  const target=privateNativeTarget(item.gameId),central=PRIVATE_FIXTURE_TARGETS[item.gameId];
+  assert(Object.isFrozen(target));assert.strictEqual(privateNativeRuntime(item.runtime),target);
+  for(const key of ['gameId','marker','ownerId','origin','root'])assert.equal(target[key],central[key]);
+  assert.equal(target.nativeBuildSha256,PRIVATE_NATIVE_BUILD);
+  for(const runtime of [item.runtime+'/',item.runtime+'/../other',item.runtime+'-copy','/workspace/'+item.runtime.slice(5)])assert.equal(privateNativeRuntime(runtime),null);
+ }
+ assert.equal(privateNativeTarget('__proto__'),null);assert.equal(privateNativeTarget('00000000-0000-4000-8000-000000000000'),null);
+ const python=execFileSync('python3',['-B','-c',"import sys,json;sys.path.insert(0,sys.argv[1]);import private_native_targets as t;print(json.dumps({'build':t.BUILD,'hash':t.COMPANION_SHA256,'targets':[t.native_target(p) for p in sys.argv[2:]]}))",root+'unreal/DuindorpV22/tests',...data.targets.map(t=>t.runtime)],{encoding:'utf8'});
+ const companion=JSON.parse(python);assert.equal(companion.build,PRIVATE_NATIVE_BUILD);assert.equal(companion.hash,createHash('sha256').update(raw).digest('hex'));assert.deepEqual(companion.targets,data.targets);
+});
+test('result receipt config accepts either protected fixture and refuses other shows or native builds',()=>{
+ const now=Date.now();
+ for(const target of Object.values(PRIVATE_FIXTURE_TARGETS)){
+  const config={version:1,origin:target.origin,gameId:target.gameId,engineId:'10000000-0000-4000-8000-000000000001',generation:1,epoch:'10000000-0000-4000-8000-000000000002',nativeBuildSha256:PRIVATE_NATIVE_BUILD,expiresAt:now+60000,nativeDirectory:'/tmp/native-target-test'};
+  assert.strictEqual(nativeReceiptConfig(config,{now}),config);
+  for(const edit of [v=>v.gameId='10000000-0000-4000-8000-000000000003',v=>v.origin='https://milo.dgwebservices.nl',v=>v.nativeBuildSha256='b'.repeat(64)]){const bad={...config};edit(bad);assert.throws(()=>nativeReceiptConfig(bad,{now}));}
+ }
+});
+test('bundled duplicate operator does not execute its generic sampler dependency as a second CLI',async()=>{
+ const directory=await mkdtemp(join(tmpdir(),'v5-native-tools-test-'));
+ try{
+  const manifest=await buildPrivateNativeTools(directory);assert.equal(manifest.sessionStarted,false);assert.equal(manifest.networkUsed,false);
+  const duplicate=spawnSync(process.execPath,[join(directory,'duplicate-native-result.mjs'),'inspect','/tmp/not-an-allowed-fixture'],{encoding:'utf8'});
+  assert.equal(duplicate.status,1);assert.equal(duplicate.stdout,'');
+  assert.deepEqual(duplicate.stderr.trim().split('\n').map(line=>JSON.parse(line).code),['duplicate_operator_scope']);
+  const generic=spawnSync(process.execPath,[join(directory,'sample-native-receipt.mjs')],{encoding:'utf8'});
+  assert.equal(generic.status,1);assert.equal(generic.stdout,'');assert.equal(JSON.parse(generic.stderr).code,'native_sample_usage');
+ }finally{await rm(directory,{recursive:true,force:true});}
+});

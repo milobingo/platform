@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "scenario": "second actual UE-only restart with private warm DDC",
+  "status": "passed",
+  "source": "actual protected staging fixture",
+  "gameId": "e3a59cb6-f6f5-4a92-aad8-24561316915c",
+  "engineId": "d07c08f7-d037-4308-83ca-f0c984cfface",
+  "generation": 1,
+  "epoch": "47a79ad2-ea19-4b13-9a26-8477ebaba376",
+  "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+  "oldPid": 130938,
+  "newPid": 131955,
+  "launchedAt": 1797355178953,
+  "readyAt": 1797355416944,
+  "readyAfterMs": 237991,
+  "firstColdReadyAfterMs": 394956,
+  "adapterRestarted": false,
+  "sessionId": "98e55608-0534-44aa-b63f-f5f5fd6dbf1a",
+  "captureId": "01a27abb-1fa1-7be4-a56b-5ef171109e66",
+  "resultState": {
+    "loaded": true,
+    "visible": true,
+    "released": true,
+    "frame": 2459,
+    "frameCount": 2460,
+    "gameCode": "plingo",
+    "presentationId": "8ae66b39-f544-412f-9e3c-dc18f87e928e",
+    "resultId": "c55d9038-a09e-4eba-9701-2be6ec9af065",
+    "geometrySha256": "36c5aadae42642bae1c8809b23487b98d0995325a31a2a2e2d2ad9045da422a8",
+    "preparationHash": "de119e01b02219dd2e2b1a740e05a2b4336d0c5583e3ad5bbbf15e99b501d8e0",
+    "localAudio": false,
+    "visibleMeshes": 0,
+    "objectCount": 343
+  },
+  "drawn": [
+    15,
+    21,
+    42,
+    58,
+    67,
+    13,
+    19,
+    33,
+    48,
+    65,
+    9,
+    25,
+    50,
+    70,
+    3,
+    22,
+    43,
+    54,
+    61,
+    4,
+    20,
+    36,
+    56,
+    66
+  ],
+  "lastNumber": 66,
+  "programmeSource": "2d",
+  "localAudio": false,
+  "gameStateWritten": false,
+  "programmeReceived": false,
+  "missingShaderMaps": 0,
+  "builtStaticMeshes": 0,
+  "exactDdcHitCounter": "not logged",
+  "proofFileSha256": "c729e7940881193889b0e1a7c2c708de3720eaea3f3d7d93d0e230c21a7236c3",
+  "privateProofDirectory": "/tmp/vlampie-v5-staging-broadcast-20261215/native-restarts/1797355176533284822",
+  "shutdown": [
+    {
+      "pid": 131955,
+      "signal": "SIGTERM",
+      "verifiedRuntime": "/tmp/vlampie-v5-staging-broadcast-20261215"
+    },
+    {
+      "pid": 126505,
+      "signal": "SIGTERM",
+      "verifiedRuntime": "/tmp/vlampie-v5-staging-broadcast-20261215"
+    },
+    {
+      "pid": 126524,
+      "signal": "SIGTERM",
+      "verifiedRuntime": "/tmp/vlampie-v5-staging-broadcast-20261215"
+    },
+    {
+      "pid": 129428,
+      "signal": "SIGTERM",
+      "verifiedRuntime": "/tmp/vlampie-v5-staging-broadcast-20261215"
+    },
+    {
+      "pid": 130399,
+      "signal": "SIGTERM",
+      "verifiedRuntime": "/tmp/vlampie-v5-staging-broadcast-20261215"
+    }
+  ]
+}

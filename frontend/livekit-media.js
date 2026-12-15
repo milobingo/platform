@@ -10,7 +10,7 @@ const stopTrack=track=>{try{track?.stop?.();}catch{}};
 const rawTrack=track=>track?.mediaStreamTrack||track;
 
 export class LiveKitMedia{
- constructor({role,api,getCall=()=>api?.call,getGameId,onRemoteTrack=noop,onState=noop,onFailure=noop,loadSDK=loadClient,audioParent,heartbeatMs=3000,setInterval:interval=globalThis.setInterval,clearInterval:clear=globalThis.clearInterval}={}){
+ constructor({role,api,getCall=()=>api?.call,getGameId,onRemoteTrack=noop,onState=noop,onFailure=noop,loadSDK=loadClient,audioParent,heartbeatMs=3000,setInterval:interval=(...args)=>globalThis.setInterval(...args),clearInterval:clear=timer=>globalThis.clearInterval(timer)}={}){
   if(!['host','player','output'].includes(role))throw mediaError('Ongeldige rol voor de audioverbinding.');
   Object.assign(this,{role,api,getCall,getGameId,onRemoteTrack,onState,onFailure,loadSDK,audioParent,heartbeatMs,interval,clear});this.epoch=0;this.disposed=false;this.room=null;this.sdk=null;this.session=null;this.remoteTracks=new Map();this.localMic=null;this.presenter=null;this.handlers=[];this.elements=new Set();this.listeners=new Set();this.state=Object.freeze({phase:'disconnected',target:null,connected:false,micReady:false,micPublished:false,micMuted:true,remoteCount:0,audioReady:false,error:'',simulated:false});
  }

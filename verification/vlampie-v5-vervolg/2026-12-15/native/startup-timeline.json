@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "measuredAt": 1797350378781,
+  "podId": "4gfnut4nr5l0xr",
+  "pid": 125818,
+  "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+  "actualRuntimeUnbound": true,
+  "processRestarted": false,
+  "originalProjectModified": false,
+  "events": [
+    "[2026.12.15-15.30.26:956][  0]LogDerivedDataCache: Warning: Failed to create graph 'NoStores' because it has no readable or writable nodes available. Attempting to create graph 'Installed'...",
+    "[2026.12.15-15.30.27:888][  0]LogDerivedDataCache: Error: Unable to use cache graph 'Installed' because it has no writable nodes available. Creating a memory cache as a fallback to avoid crashing immediately.",
+    "[2026.12.15-15.30.37:183][  0]LogInit: Running DelayedAutoRegister Phase ShaderTypesReady",
+    "[2026.12.15-15.34.11:219][  0]LogEngine: Initializing Engine...",
+    "[2026.12.15-15.34.18:048][  0]LogLoad: LoadMap: /Game/DuindorpLive/L_StudioV4?Name=Player",
+    "[2026.12.15-15.35.16:717][  0]LogInit: Display: Engine is initialized. Leaving FEngineLoop::Init()",
+    "[2026.12.15-15.35.17:155][  0]LogTemp: Display: V13 ONLINE ../../../../../../../tmp/vlampie-v5-vervolg-20261215/project/Saved/V22"
+  ],
+  "gaps": [
+    {
+      "gapSeconds": 5.513,
+      "before": "[2026.12.15-15.30.19:130][  0]LogModuleManager: InternalLoadLibrary: 'TurnkeySupport' ('/workspace/Vlampie/apps/UE_5.9.0-preview-2/Engine/Binaries/Linux/libUnrealEditor-TurnkeySupport.so')",
+      "after": "[2026.12.15-15.30.24:643][  0]LogTargetPlatformManager: UBT AutoSDK ReturnCode: 0"
+    },
+    {
+      "gapSeconds": 9.284,
+      "before": "[2026.12.15-15.30.27:899][  0]LogShaderCompilers: Display: Autogen file is unchanged, skipping write.",
+      "after": "[2026.12.15-15.30.37:183][  0]LogInit: Running DelayedAutoRegister Phase ShaderTypesReady"
+    },
+    {
+      "gapSeconds": 59.395,
+      "before": "[2026.12.15-15.30.37:183][  0]LogInit: Running DelayedAutoRegister Phase ShaderTypesReady",
+      "after": "[2026.12.15-15.31.36:578][  0]LogWGSLShaderCompiler: WGSL: Tint in process: ue_tint api 3; dawn tree 138567963b8f5092d17dbe6114d0b2a1112e8a89; spirv-tools tree a6e7f62d3ef2e0a159c1b9ac9e9ed9e56961d42b"
+    },
+    {
+      "gapSeconds": 25.934,
+      "before": "[2026.12.15-15.31.36:578][  0]LogWGSLShaderCompiler: WGSL: Tint in process: ue_tint api 3; dawn tree 138567963b8f5092d17dbe6114d0b2a1112e8a89; spirv-tools tree a6e7f62d3ef2e0a159c1b9ac9e9ed9e56961d42b",
+      "after": "[2026.12.15-15.32.02:512][  0]LogSlate: Using FreeType 2.14.1"
+    },
+    {
+      "gapSeconds": 10.992,
+      "before": "[2026.12.15-15.32.03:398][  0]LogInit: Running DelayedAutoRegister Phase PreObjectSystemReady",
+      "after": "[2026.12.15-15.32.14:390][  0]LogDeviceProfileManager: Display: Deviceprofile LinuxArm64Editor not found."
+    },
+    {
+      "gapSeconds": 85.879,
+      "before": "[2026.12.15-15.32.20:141][  0]LogMaterial: Display: Missing cached shadermap for /Engine/EngineMaterials/DefaultPostProcessMaterial.DefaultPostProcessMaterial in VULKAN_SM6, Default, SM6, Editor (DDC key hash: 237289b2c0527c005b74227375d41eb7c6b84f87), compiling. ",
+      "after": "[2026.12.15-15.33.46:020][  0]LogModuleManager: InternalLoadLibrary: 'MeshUtilities' ('/workspace/Vlampie/apps/UE_5.9.0-preview-2/Engine/Binaries/Linux/libUnrealEditor-MeshUtilities.so')"
+    },
+    {
+      "gapSeconds": 5.381,
+      "before": "[2026.12.15-15.34.38:251][  0]LogMeshUtilities: Finished distance field build in 1.5s - 14x126x126 sparse distance field, 0.1Mb total, 0.0Mb always loaded, 23% occupied, 0 triangles, SM_Studio_09_03",
+      "after": "[2026.12.15-15.34.43:632][  0]LogMeshUtilities: Finished distance field build in 6.9s - 126x126x77 sparse distance field, 0.6Mb total, 0.0Mb always loaded, 22% occupied, 0 triangles, SM_Studio_30_00"
+    },
+    {
+      "gapSeconds": 15.973,
+      "before": "[2026.12.15-15.35.00:563][  0]LogMeshUtilities: Finished distance field build in 2.4s - 126x126x126 sparse distance field, 1.9Mb total, 0.1Mb always loaded, 52% occupied, 0 triangles, EditorSkySphere",
+      "after": "[2026.12.15-15.35.16:536][  0]LogAssetRegistry: AssetRegistryGather time 27.2382s: AssetDataDiscovery 0.0000s, AssetDataGather 27.1740s, StoreResults 0.0642s. Wall time 193.1640s."
+    },
+    {
+      "gapSeconds": 23.07,
+      "before": "[2026.12.15-15.35.21:780][ 71]fx.Niagara.Debug.GlobalLoopTime = \"0\"",
+      "after": "[2026.12.15-15.35.44:850][611]LogPSOHitching: Encountered 300 PSO creation hitches so far (95 graphics, 205 compute). 0 of them were precached."
+    }
+  ],
+  "diagnosis": [
+    "314 installed built-in plugins loaded",
+    "NoStores graph unavailable under UE5.9 new graph schema",
+    "No writable installed cache: process falls back to memory",
+    "VULKAN_SM6 engine material shadermaps recompile; geometry/distance-field rebuilds recur",
+    "Filesystem metadata latency under /workspace remains additional overhead"
+  ],
+  "scopedFileCacheCandidate": {
+    "validated": false,
+    "argument": "-DDC=(EnginePak=InstalledEnginePak,Local)",
+    "pathArgument": "-LocalDataCachePath=/tmp/vlampie-v5-staging-broadcast-20261215/ddc",
+    "newProcessRequired": true
+  },
+  "credentialsPrinted": false
+}

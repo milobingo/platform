@@ -1,0 +1,1297 @@
+{
+  "version": 1,
+  "observedAt": 1797354246426,
+  "mode": "actual-private-staging",
+  "gameId": "e3a59cb6-f6f5-4a92-aad8-24561316915c",
+  "resultId": "c55d9038-a09e-4eba-9701-2be6ec9af065",
+  "presentationId": "8ae66b39-f544-412f-9e3c-dc18f87e928e",
+  "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+  "expiryClampCheckpoint": {
+    "version": 1,
+    "at": 1797354085793,
+    "gameId": "e3a59cb6-f6f5-4a92-aad8-24561316915c",
+    "epoch": "47a79ad2-ea19-4b13-9a26-8477ebaba376",
+    "sequence": 819,
+    "sessionId": "959c1312-ce7e-447e-b623-9c1f2aa97bc3",
+    "captureId": "01a27a57-ffa3-76f3-a142-950696a35fe7",
+    "source": "2d",
+    "hold": "pause",
+    "receipt": {
+      "version": 1,
+      "profile": "duindorp-v22",
+      "gameId": "e3a59cb6-f6f5-4a92-aad8-24561316915c",
+      "environment": "https://milo-staging.dgwebservices.nl",
+      "engineId": "d07c08f7-d037-4308-83ca-f0c984cfface",
+      "sessionId": "959c1312-ce7e-447e-b623-9c1f2aa97bc3",
+      "generation": 1,
+      "sequence": 819,
+      "status": "applied",
+      "appliedVersion": {
+        "game": 1787,
+        "studio": 15
+      },
+      "drawn": [
+        15,
+        21,
+        42,
+        58,
+        67,
+        13,
+        19,
+        33,
+        48,
+        65,
+        9,
+        25,
+        50,
+        70,
+        3,
+        22,
+        43,
+        54,
+        61,
+        4,
+        20,
+        36,
+        56,
+        66
+      ],
+      "lastNumber": 66,
+      "audioOwner": "existing-output",
+      "captureId": "01a27a57-ffa3-76f3-a142-950696a35fe7",
+      "programmeSource": "2d",
+      "localAudio": false,
+      "programmeConfirmed": false,
+      "commands": [],
+      "controlProtocolVersion": 3,
+      "resultProtocolVersion": 1,
+      "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+      "supportedMoves": [
+        {
+          "id": "grand-opening",
+          "durationMs": 30000
+        },
+        {
+          "id": "grand-intro",
+          "durationMs": 45000
+        },
+        {
+          "id": "grand-finale",
+          "durationMs": 20000
+        }
+      ],
+      "supportedResultGames": [
+        "plingo",
+        "race",
+        "stack",
+        "wheel",
+        "case",
+        "pusher",
+        "midnight"
+      ],
+      "cameraMove": {
+        "id": "b86f2fda-9900-495f-8130-ecf5845cd006",
+        "move": "grand-finale",
+        "status": "cancelled",
+        "positionMs": 3466,
+        "durationMs": 20000,
+        "previewMove": "",
+        "previewMoveId": ""
+      },
+      "resultState": {
+        "loaded": true,
+        "visible": true,
+        "released": true,
+        "frame": 2459,
+        "frameCount": 2460,
+        "gameCode": "plingo",
+        "presentationId": "8ae66b39-f544-412f-9e3c-dc18f87e928e",
+        "resultId": "c55d9038-a09e-4eba-9701-2be6ec9af065",
+        "geometrySha256": "36c5aadae42642bae1c8809b23487b98d0995325a31a2a2e2d2ad9045da422a8",
+        "preparationHash": "de119e01b02219dd2e2b1a740e05a2b4336d0c5583e3ad5bbbf15e99b501d8e0",
+        "localAudio": false,
+        "visibleMeshes": 0,
+        "objectCount": 343
+      },
+      "supportedFunctions": [
+        "camera.prepare",
+        "camera.framing",
+        "camera.take",
+        "camera.reset",
+        "camera.move.prepare",
+        "camera.move.take",
+        "camera.move.pause",
+        "camera.move.resume",
+        "camera.move.cancel",
+        "light.preset",
+        "light.intensity",
+        "light.pulse",
+        "light.mode",
+        "actor.action",
+        "actor.expression",
+        "actor.look",
+        "actor.caption",
+        "actor.stop",
+        "decor.visibility",
+        "effect.play",
+        "scene.cue"
+      ],
+      "cameraState": {
+        "camera": "game",
+        "fov": 57,
+        "position": {
+          "x": -1210,
+          "y": 0,
+          "z": 350
+        }
+      }
+    },
+    "diagnosis": "Server broadcast envelope exceeded native two-hour maximum; adapter now only shortens to native packet expiry."
+  },
+  "beforeResultJournal": {
+    "fingerprint": "de119e01b02219dd2e2b1a740e05a2b4336d0c5583e3ad5bbbf15e99b501d8e0",
+    "status": "loaded",
+    "startedAt": 1797353895635,
+    "resultId": "c55d9038-a09e-4eba-9701-2be6ec9af065",
+    "gameCode": "plingo",
+    "epoch": "47a79ad2-ea19-4b13-9a26-8477ebaba376",
+    "runtimeSession": "959c1312-ce7e-447e-b623-9c1f2aa97bc3",
+    "runtimeCaptureId": "01a27a57-ffa3-76f3-a142-950696a35fe7",
+    "released": true
+  },
+  "afterResultJournal": {
+    "fingerprint": "de119e01b02219dd2e2b1a740e05a2b4336d0c5583e3ad5bbbf15e99b501d8e0",
+    "status": "loaded",
+    "startedAt": 1797353895635,
+    "resultId": "c55d9038-a09e-4eba-9701-2be6ec9af065",
+    "gameCode": "plingo",
+    "epoch": "47a79ad2-ea19-4b13-9a26-8477ebaba376",
+    "runtimeSession": "98e55608-0534-44aa-b63f-f5f5fd6dbf1a",
+    "runtimeCaptureId": "01a27a57-ffa3-76f3-a142-950696a35fe7",
+    "released": true
+  },
+  "firstObserverEventPerState": [
+    {
+      "version": 1,
+      "capturedAt": 1797353899896,
+      "sourceModifiedAt": 1797353899825,
+      "projectionIssuedAt": 1797353899795,
+      "epoch": "47a79ad2-ea19-4b13-9a26-8477ebaba376",
+      "stage": "hidden",
+      "receiptFileSha256": "2aaa9b8a2e5b2ccf1933bc8dba0f0c34c4d781f3a6fd14ace90b3f0377048e7c",
+      "receipt": {
+        "version": 1,
+        "profile": "duindorp-v22",
+        "gameId": "e3a59cb6-f6f5-4a92-aad8-24561316915c",
+        "environment": "https://milo-staging.dgwebservices.nl",
+        "engineId": "d07c08f7-d037-4308-83ca-f0c984cfface",
+        "sessionId": "959c1312-ce7e-447e-b623-9c1f2aa97bc3",
+        "generation": 1,
+        "sequence": 729,
+        "status": "applied",
+        "appliedVersion": {
+          "game": 1723,
+          "studio": 13
+        },
+        "drawn": [
+          15,
+          21,
+          42,
+          58,
+          67,
+          13,
+          19,
+          33,
+          48,
+          65,
+          9,
+          25,
+          50,
+          70,
+          3,
+          22,
+          43,
+          54,
+          61,
+          4,
+          20,
+          36,
+          56,
+          66
+        ],
+        "lastNumber": 66,
+        "audioOwner": "existing-output",
+        "captureId": "01a27a57-ffa3-76f3-a142-950696a35fe7",
+        "programmeSource": "2d",
+        "localAudio": false,
+        "programmeConfirmed": false,
+        "commands": [],
+        "controlProtocolVersion": 3,
+        "resultProtocolVersion": 1,
+        "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+        "supportedMoves": [
+          {
+            "id": "grand-opening",
+            "durationMs": 30000
+          },
+          {
+            "id": "grand-intro",
+            "durationMs": 45000
+          },
+          {
+            "id": "grand-finale",
+            "durationMs": 20000
+          }
+        ],
+        "supportedResultGames": [
+          "plingo",
+          "race",
+          "stack",
+          "wheel",
+          "case",
+          "pusher",
+          "midnight"
+        ],
+        "cameraMove": {
+          "id": "b86f2fda-9900-495f-8130-ecf5845cd006",
+          "move": "grand-finale",
+          "status": "cancelled",
+          "positionMs": 3466,
+          "durationMs": 20000,
+          "previewMove": "",
+          "previewMoveId": ""
+        },
+        "resultState": {
+          "loaded": true,
+          "visible": false,
+          "released": false,
+          "frame": 0,
+          "frameCount": 2460,
+          "gameCode": "plingo",
+          "presentationId": "8ae66b39-f544-412f-9e3c-dc18f87e928e",
+          "resultId": "c55d9038-a09e-4eba-9701-2be6ec9af065",
+          "geometrySha256": "36c5aadae42642bae1c8809b23487b98d0995325a31a2a2e2d2ad9045da422a8",
+          "preparationHash": "de119e01b02219dd2e2b1a740e05a2b4336d0c5583e3ad5bbbf15e99b501d8e0",
+          "localAudio": false,
+          "visibleMeshes": 0,
+          "objectCount": 343
+        },
+        "supportedFunctions": [
+          "camera.prepare",
+          "camera.framing",
+          "camera.take",
+          "camera.reset",
+          "camera.move.prepare",
+          "camera.move.take",
+          "camera.move.pause",
+          "camera.move.resume",
+          "camera.move.cancel",
+          "light.preset",
+          "light.intensity",
+          "light.pulse",
+          "light.mode",
+          "actor.action",
+          "actor.expression",
+          "actor.look",
+          "actor.caption",
+          "actor.stop",
+          "decor.visibility",
+          "effect.play",
+          "scene.cue"
+        ],
+        "cameraState": {
+          "camera": "wide",
+          "fov": 64,
+          "position": {
+            "x": -1510,
+            "y": 2.824798569083214,
+            "z": 365
+          }
+        }
+      },
+      "projection": {
+        "sessionId": "959c1312-ce7e-447e-b623-9c1f2aa97bc3",
+        "sequence": 729,
+        "issuedAt": 1797353899795,
+        "programmeSource": "2d",
+        "recovery": false,
+        "resultPresentation": null,
+        "snapshot": {
+          "epoch": "47a79ad2-ea19-4b13-9a26-8477ebaba376",
+          "roundIndex": 0,
+          "goalIndex": 0,
+          "version": {
+            "game": 1723,
+            "studio": 13
+          },
+          "phase": "result",
+          "hold": "result",
+          "scene": "checking",
+          "camera": "wide",
+          "drawn": [
+            15,
+            21,
+            42,
+            58,
+            67,
+            13,
+            19,
+            33,
+            48,
+            65,
+            9,
+            25,
+            50,
+            70,
+            3,
+            22,
+            43,
+            54,
+            61,
+            4,
+            20,
+            36,
+            56,
+            66
+          ],
+          "lastNumber": 66,
+          "audio": {
+            "owner": "existing-output",
+            "speaking": false,
+            "mouth": 0
+          },
+          "result": null
+        }
+      },
+      "nativeCapture": {
+        "captureId": "01a27a57-ffa3-76f3-a142-950696a35fe7",
+        "sequence": 66169,
+        "capturedAt": 1797353899835,
+        "pixelFormat": "BGRA8",
+        "width": 1280,
+        "height": 720,
+        "gameId": "e3a59cb6-f6f5-4a92-aad8-24561316915c",
+        "engineId": "d07c08f7-d037-4308-83ca-f0c984cfface",
+        "generation": 1,
+        "epoch": "47a79ad2-ea19-4b13-9a26-8477ebaba376",
+        "appliedVersion": {
+          "game": 1723,
+          "studio": 13
+        },
+        "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+        "metadataSha256": "b50ed13da458fc6b67dd1b9fd85f2352a1dca981a02fb9efdb23082aef3d94d7"
+      },
+      "programmeReceived": false,
+      "network": false,
+      "ipcWrites": false
+    },
+    {
+      "version": 1,
+      "capturedAt": 1797354049264,
+      "sourceModifiedAt": 1797354049147,
+      "projectionIssuedAt": 1797354048907,
+      "epoch": "47a79ad2-ea19-4b13-9a26-8477ebaba376",
+      "stage": "end",
+      "receiptFileSha256": "04334b424a40fa2ceded7703123fee510737ef2070ffba136acfc580168ac2f6",
+      "receipt": {
+        "version": 1,
+        "profile": "duindorp-v22",
+        "gameId": "e3a59cb6-f6f5-4a92-aad8-24561316915c",
+        "environment": "https://milo-staging.dgwebservices.nl",
+        "engineId": "d07c08f7-d037-4308-83ca-f0c984cfface",
+        "sessionId": "959c1312-ce7e-447e-b623-9c1f2aa97bc3",
+        "generation": 1,
+        "sequence": 768,
+        "status": "applied",
+        "appliedVersion": {
+          "game": 1776,
+          "studio": 15
+        },
+        "drawn": [
+          15,
+          21,
+          42,
+          58,
+          67,
+          13,
+          19,
+          33,
+          48,
+          65,
+          9,
+          25,
+          50,
+          70,
+          3,
+          22,
+          43,
+          54,
+          61,
+          4,
+          20,
+          36,
+          56,
+          66
+        ],
+        "lastNumber": 66,
+        "audioOwner": "existing-output",
+        "captureId": "01a27a57-ffa3-76f3-a142-950696a35fe7",
+        "programmeSource": "2d",
+        "localAudio": false,
+        "programmeConfirmed": false,
+        "commands": [],
+        "controlProtocolVersion": 3,
+        "resultProtocolVersion": 1,
+        "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+        "supportedMoves": [
+          {
+            "id": "grand-opening",
+            "durationMs": 30000
+          },
+          {
+            "id": "grand-intro",
+            "durationMs": 45000
+          },
+          {
+            "id": "grand-finale",
+            "durationMs": 20000
+          }
+        ],
+        "supportedResultGames": [
+          "plingo",
+          "race",
+          "stack",
+          "wheel",
+          "case",
+          "pusher",
+          "midnight"
+        ],
+        "cameraMove": {
+          "id": "b86f2fda-9900-495f-8130-ecf5845cd006",
+          "move": "grand-finale",
+          "status": "cancelled",
+          "positionMs": 3466,
+          "durationMs": 20000,
+          "previewMove": "",
+          "previewMoveId": ""
+        },
+        "resultState": {
+          "loaded": true,
+          "visible": true,
+          "released": true,
+          "frame": 2459,
+          "frameCount": 2460,
+          "gameCode": "plingo",
+          "presentationId": "8ae66b39-f544-412f-9e3c-dc18f87e928e",
+          "resultId": "c55d9038-a09e-4eba-9701-2be6ec9af065",
+          "geometrySha256": "36c5aadae42642bae1c8809b23487b98d0995325a31a2a2e2d2ad9045da422a8",
+          "preparationHash": "de119e01b02219dd2e2b1a740e05a2b4336d0c5583e3ad5bbbf15e99b501d8e0",
+          "localAudio": false,
+          "visibleMeshes": 0,
+          "objectCount": 343
+        },
+        "supportedFunctions": [
+          "camera.prepare",
+          "camera.framing",
+          "camera.take",
+          "camera.reset",
+          "camera.move.prepare",
+          "camera.move.take",
+          "camera.move.pause",
+          "camera.move.resume",
+          "camera.move.cancel",
+          "light.preset",
+          "light.intensity",
+          "light.pulse",
+          "light.mode",
+          "actor.action",
+          "actor.expression",
+          "actor.look",
+          "actor.caption",
+          "actor.stop",
+          "decor.visibility",
+          "effect.play",
+          "scene.cue"
+        ],
+        "cameraState": {
+          "camera": "game",
+          "fov": 57,
+          "position": {
+            "x": -1210,
+            "y": 0,
+            "z": 350
+          }
+        }
+      },
+      "projection": {
+        "sessionId": "959c1312-ce7e-447e-b623-9c1f2aa97bc3",
+        "sequence": 768,
+        "issuedAt": 1797354048907,
+        "programmeSource": "2d",
+        "recovery": true,
+        "resultPresentation": {
+          "id": "8ae66b39-f544-412f-9e3c-dc18f87e928e",
+          "resultId": "c55d9038-a09e-4eba-9701-2be6ec9af065",
+          "mode": "restore"
+        },
+        "snapshot": {
+          "epoch": "47a79ad2-ea19-4b13-9a26-8477ebaba376",
+          "roundIndex": 0,
+          "goalIndex": 0,
+          "version": {
+            "game": 1776,
+            "studio": 15
+          },
+          "phase": "running",
+          "hold": "pause",
+          "scene": "pause",
+          "camera": "game",
+          "drawn": [
+            15,
+            21,
+            42,
+            58,
+            67,
+            13,
+            19,
+            33,
+            48,
+            65,
+            9,
+            25,
+            50,
+            70,
+            3,
+            22,
+            43,
+            54,
+            61,
+            4,
+            20,
+            36,
+            56,
+            66
+          ],
+          "lastNumber": 66,
+          "audio": {
+            "owner": "existing-output",
+            "speaking": false,
+            "mouth": 0
+          },
+          "result": {
+            "id": "c55d9038-a09e-4eba-9701-2be6ec9af065",
+            "roundIndex": 0,
+            "goalIndex": 0,
+            "acknowledged": true,
+            "presenting": true
+          }
+        }
+      },
+      "nativeCapture": {
+        "captureId": "01a27a57-ffa3-76f3-a142-950696a35fe7",
+        "sequence": 67081,
+        "capturedAt": 1797354049196,
+        "pixelFormat": "BGRA8",
+        "width": 1280,
+        "height": 720,
+        "gameId": "e3a59cb6-f6f5-4a92-aad8-24561316915c",
+        "engineId": "d07c08f7-d037-4308-83ca-f0c984cfface",
+        "generation": 1,
+        "epoch": "47a79ad2-ea19-4b13-9a26-8477ebaba376",
+        "appliedVersion": {
+          "game": 1776,
+          "studio": 15
+        },
+        "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+        "metadataSha256": "f6d44fe4661dac177fbfda7092c0b5994bccecf5564341aba0e7236dbc4a204c"
+      },
+      "programmeReceived": false,
+      "network": false,
+      "ipcWrites": false
+    },
+    {
+      "version": 1,
+      "capturedAt": 1797354104378,
+      "sourceModifiedAt": 1797354104323,
+      "projectionIssuedAt": 1797354104268,
+      "epoch": "47a79ad2-ea19-4b13-9a26-8477ebaba376",
+      "stage": "end",
+      "receiptFileSha256": "e0d5112b5f91da6628f1c7f755e4ecdfaab5bf823b76c61f84e34797cf3f29eb",
+      "receipt": {
+        "version": 1,
+        "profile": "duindorp-v22",
+        "gameId": "e3a59cb6-f6f5-4a92-aad8-24561316915c",
+        "environment": "https://milo-staging.dgwebservices.nl",
+        "engineId": "d07c08f7-d037-4308-83ca-f0c984cfface",
+        "sessionId": "98e55608-0534-44aa-b63f-f5f5fd6dbf1a",
+        "generation": 1,
+        "sequence": 3,
+        "status": "applied",
+        "appliedVersion": {
+          "game": 1793,
+          "studio": 15
+        },
+        "drawn": [
+          15,
+          21,
+          42,
+          58,
+          67,
+          13,
+          19,
+          33,
+          48,
+          65,
+          9,
+          25,
+          50,
+          70,
+          3,
+          22,
+          43,
+          54,
+          61,
+          4,
+          20,
+          36,
+          56,
+          66
+        ],
+        "lastNumber": 66,
+        "audioOwner": "existing-output",
+        "captureId": "01a27a57-ffa3-76f3-a142-950696a35fe7",
+        "programmeSource": "2d",
+        "localAudio": false,
+        "programmeConfirmed": false,
+        "commands": [],
+        "controlProtocolVersion": 3,
+        "resultProtocolVersion": 1,
+        "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+        "supportedMoves": [
+          {
+            "id": "grand-opening",
+            "durationMs": 30000
+          },
+          {
+            "id": "grand-intro",
+            "durationMs": 45000
+          },
+          {
+            "id": "grand-finale",
+            "durationMs": 20000
+          }
+        ],
+        "supportedResultGames": [
+          "plingo",
+          "race",
+          "stack",
+          "wheel",
+          "case",
+          "pusher",
+          "midnight"
+        ],
+        "cameraMove": {
+          "id": "b86f2fda-9900-495f-8130-ecf5845cd006",
+          "move": "grand-finale",
+          "status": "cancelled",
+          "positionMs": 3466,
+          "durationMs": 20000,
+          "previewMove": "",
+          "previewMoveId": ""
+        },
+        "resultState": {
+          "loaded": true,
+          "visible": true,
+          "released": true,
+          "frame": 2459,
+          "frameCount": 2460,
+          "gameCode": "plingo",
+          "presentationId": "8ae66b39-f544-412f-9e3c-dc18f87e928e",
+          "resultId": "c55d9038-a09e-4eba-9701-2be6ec9af065",
+          "geometrySha256": "36c5aadae42642bae1c8809b23487b98d0995325a31a2a2e2d2ad9045da422a8",
+          "preparationHash": "de119e01b02219dd2e2b1a740e05a2b4336d0c5583e3ad5bbbf15e99b501d8e0",
+          "localAudio": false,
+          "visibleMeshes": 0,
+          "objectCount": 343
+        },
+        "supportedFunctions": [
+          "camera.prepare",
+          "camera.framing",
+          "camera.take",
+          "camera.reset",
+          "camera.move.prepare",
+          "camera.move.take",
+          "camera.move.pause",
+          "camera.move.resume",
+          "camera.move.cancel",
+          "light.preset",
+          "light.intensity",
+          "light.pulse",
+          "light.mode",
+          "actor.action",
+          "actor.expression",
+          "actor.look",
+          "actor.caption",
+          "actor.stop",
+          "decor.visibility",
+          "effect.play",
+          "scene.cue"
+        ],
+        "cameraState": {
+          "camera": "game",
+          "fov": 57,
+          "position": {
+            "x": -1210,
+            "y": 0,
+            "z": 350
+          }
+        }
+      },
+      "projection": {
+        "sessionId": "98e55608-0534-44aa-b63f-f5f5fd6dbf1a",
+        "sequence": 3,
+        "issuedAt": 1797354104268,
+        "programmeSource": "2d",
+        "recovery": false,
+        "resultPresentation": {
+          "id": "8ae66b39-f544-412f-9e3c-dc18f87e928e",
+          "resultId": "c55d9038-a09e-4eba-9701-2be6ec9af065",
+          "mode": "restore"
+        },
+        "snapshot": {
+          "epoch": "47a79ad2-ea19-4b13-9a26-8477ebaba376",
+          "roundIndex": 0,
+          "goalIndex": 0,
+          "version": {
+            "game": 1793,
+            "studio": 15
+          },
+          "phase": "running",
+          "hold": "pause",
+          "scene": "pause",
+          "camera": "game",
+          "drawn": [
+            15,
+            21,
+            42,
+            58,
+            67,
+            13,
+            19,
+            33,
+            48,
+            65,
+            9,
+            25,
+            50,
+            70,
+            3,
+            22,
+            43,
+            54,
+            61,
+            4,
+            20,
+            36,
+            56,
+            66
+          ],
+          "lastNumber": 66,
+          "audio": {
+            "owner": "existing-output",
+            "speaking": false,
+            "mouth": 0
+          },
+          "result": {
+            "id": "c55d9038-a09e-4eba-9701-2be6ec9af065",
+            "roundIndex": 0,
+            "goalIndex": 0,
+            "acknowledged": true,
+            "presenting": true
+          }
+        }
+      },
+      "nativeCapture": {
+        "captureId": "01a27a57-ffa3-76f3-a142-950696a35fe7",
+        "sequence": 68498,
+        "capturedAt": 1797354104336,
+        "pixelFormat": "BGRA8",
+        "width": 1280,
+        "height": 720,
+        "gameId": "e3a59cb6-f6f5-4a92-aad8-24561316915c",
+        "engineId": "d07c08f7-d037-4308-83ca-f0c984cfface",
+        "generation": 1,
+        "epoch": "47a79ad2-ea19-4b13-9a26-8477ebaba376",
+        "appliedVersion": {
+          "game": 1793,
+          "studio": 15
+        },
+        "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+        "metadataSha256": "d733342301bc25750dfab670510da4a321a1d6bbe434f0936b73948e33b54f4e"
+      },
+      "programmeReceived": false,
+      "network": false,
+      "ipcWrites": false
+    },
+    {
+      "version": 1,
+      "capturedAt": 1797354135081,
+      "sourceModifiedAt": 1797354135050,
+      "projectionIssuedAt": 1797354135006,
+      "epoch": "47a79ad2-ea19-4b13-9a26-8477ebaba376",
+      "stage": "end",
+      "receiptFileSha256": "fc5ee33bfa569d729177b74bddd4ae8c63bbed4245a1c64d5a655dc32543262f",
+      "receipt": {
+        "version": 1,
+        "profile": "duindorp-v22",
+        "gameId": "e3a59cb6-f6f5-4a92-aad8-24561316915c",
+        "environment": "https://milo-staging.dgwebservices.nl",
+        "engineId": "d07c08f7-d037-4308-83ca-f0c984cfface",
+        "sessionId": "98e55608-0534-44aa-b63f-f5f5fd6dbf1a",
+        "generation": 1,
+        "sequence": 42,
+        "status": "applied",
+        "appliedVersion": {
+          "game": 1803,
+          "studio": 16
+        },
+        "drawn": [
+          15,
+          21,
+          42,
+          58,
+          67,
+          13,
+          19,
+          33,
+          48,
+          65,
+          9,
+          25,
+          50,
+          70,
+          3,
+          22,
+          43,
+          54,
+          61,
+          4,
+          20,
+          36,
+          56,
+          66
+        ],
+        "lastNumber": 66,
+        "audioOwner": "existing-output",
+        "captureId": "01a27a57-ffa3-76f3-a142-950696a35fe7",
+        "programmeSource": "3d",
+        "localAudio": false,
+        "programmeConfirmed": false,
+        "commands": [],
+        "controlProtocolVersion": 3,
+        "resultProtocolVersion": 1,
+        "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+        "supportedMoves": [
+          {
+            "id": "grand-opening",
+            "durationMs": 30000
+          },
+          {
+            "id": "grand-intro",
+            "durationMs": 45000
+          },
+          {
+            "id": "grand-finale",
+            "durationMs": 20000
+          }
+        ],
+        "supportedResultGames": [
+          "plingo",
+          "race",
+          "stack",
+          "wheel",
+          "case",
+          "pusher",
+          "midnight"
+        ],
+        "cameraMove": {
+          "id": "b86f2fda-9900-495f-8130-ecf5845cd006",
+          "move": "grand-finale",
+          "status": "cancelled",
+          "positionMs": 3466,
+          "durationMs": 20000,
+          "previewMove": "",
+          "previewMoveId": ""
+        },
+        "resultState": {
+          "loaded": true,
+          "visible": true,
+          "released": true,
+          "frame": 2459,
+          "frameCount": 2460,
+          "gameCode": "plingo",
+          "presentationId": "8ae66b39-f544-412f-9e3c-dc18f87e928e",
+          "resultId": "c55d9038-a09e-4eba-9701-2be6ec9af065",
+          "geometrySha256": "36c5aadae42642bae1c8809b23487b98d0995325a31a2a2e2d2ad9045da422a8",
+          "preparationHash": "de119e01b02219dd2e2b1a740e05a2b4336d0c5583e3ad5bbbf15e99b501d8e0",
+          "localAudio": false,
+          "visibleMeshes": 0,
+          "objectCount": 343
+        },
+        "supportedFunctions": [
+          "camera.prepare",
+          "camera.framing",
+          "camera.take",
+          "camera.reset",
+          "camera.move.prepare",
+          "camera.move.take",
+          "camera.move.pause",
+          "camera.move.resume",
+          "camera.move.cancel",
+          "light.preset",
+          "light.intensity",
+          "light.pulse",
+          "light.mode",
+          "actor.action",
+          "actor.expression",
+          "actor.look",
+          "actor.caption",
+          "actor.stop",
+          "decor.visibility",
+          "effect.play",
+          "scene.cue"
+        ],
+        "cameraState": {
+          "camera": "game",
+          "fov": 57,
+          "position": {
+            "x": -1210,
+            "y": 0,
+            "z": 350
+          }
+        }
+      },
+      "projection": {
+        "sessionId": "98e55608-0534-44aa-b63f-f5f5fd6dbf1a",
+        "sequence": 42,
+        "issuedAt": 1797354135006,
+        "programmeSource": "3d",
+        "recovery": false,
+        "resultPresentation": {
+          "id": "8ae66b39-f544-412f-9e3c-dc18f87e928e",
+          "resultId": "c55d9038-a09e-4eba-9701-2be6ec9af065",
+          "mode": "continue"
+        },
+        "snapshot": {
+          "epoch": "47a79ad2-ea19-4b13-9a26-8477ebaba376",
+          "roundIndex": 0,
+          "goalIndex": 0,
+          "version": {
+            "game": 1803,
+            "studio": 16
+          },
+          "phase": "running",
+          "hold": "pause",
+          "scene": "pause",
+          "camera": "game",
+          "drawn": [
+            15,
+            21,
+            42,
+            58,
+            67,
+            13,
+            19,
+            33,
+            48,
+            65,
+            9,
+            25,
+            50,
+            70,
+            3,
+            22,
+            43,
+            54,
+            61,
+            4,
+            20,
+            36,
+            56,
+            66
+          ],
+          "lastNumber": 66,
+          "audio": {
+            "owner": "existing-output",
+            "speaking": false,
+            "mouth": 0
+          },
+          "result": {
+            "id": "c55d9038-a09e-4eba-9701-2be6ec9af065",
+            "roundIndex": 0,
+            "goalIndex": 0,
+            "acknowledged": true,
+            "presenting": true
+          }
+        }
+      },
+      "nativeCapture": {
+        "captureId": "01a27a57-ffa3-76f3-a142-950696a35fe7",
+        "sequence": 69418,
+        "capturedAt": 1797354135027,
+        "pixelFormat": "BGRA8",
+        "width": 1280,
+        "height": 720,
+        "gameId": "e3a59cb6-f6f5-4a92-aad8-24561316915c",
+        "engineId": "d07c08f7-d037-4308-83ca-f0c984cfface",
+        "generation": 1,
+        "epoch": "47a79ad2-ea19-4b13-9a26-8477ebaba376",
+        "appliedVersion": {
+          "game": 1803,
+          "studio": 16
+        },
+        "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+        "metadataSha256": "576434a72a1b3f2eb95b735196d16cfc1f84aaec0d9f0b51a9f7035f1894e4c9"
+      },
+      "programmeReceived": false,
+      "network": false,
+      "ipcWrites": false
+    },
+    {
+      "version": 1,
+      "capturedAt": 1797354145950,
+      "sourceModifiedAt": 1797354145887,
+      "projectionIssuedAt": 1797354145863,
+      "epoch": "47a79ad2-ea19-4b13-9a26-8477ebaba376",
+      "stage": "end",
+      "receiptFileSha256": "6d041dc6ddc62d99e6331d361d129e7ced64b0be98e99aaa309cb5f417cf5d65",
+      "receipt": {
+        "version": 1,
+        "profile": "duindorp-v22",
+        "gameId": "e3a59cb6-f6f5-4a92-aad8-24561316915c",
+        "environment": "https://milo-staging.dgwebservices.nl",
+        "engineId": "d07c08f7-d037-4308-83ca-f0c984cfface",
+        "sessionId": "98e55608-0534-44aa-b63f-f5f5fd6dbf1a",
+        "generation": 1,
+        "sequence": 57,
+        "status": "applied",
+        "appliedVersion": {
+          "game": 1808,
+          "studio": 16
+        },
+        "drawn": [
+          15,
+          21,
+          42,
+          58,
+          67,
+          13,
+          19,
+          33,
+          48,
+          65,
+          9,
+          25,
+          50,
+          70,
+          3,
+          22,
+          43,
+          54,
+          61,
+          4,
+          20,
+          36,
+          56,
+          66
+        ],
+        "lastNumber": 66,
+        "audioOwner": "existing-output",
+        "captureId": "01a27a57-ffa3-76f3-a142-950696a35fe7",
+        "programmeSource": "3d",
+        "localAudio": false,
+        "programmeConfirmed": false,
+        "commands": [],
+        "controlProtocolVersion": 3,
+        "resultProtocolVersion": 1,
+        "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+        "supportedMoves": [
+          {
+            "id": "grand-opening",
+            "durationMs": 30000
+          },
+          {
+            "id": "grand-intro",
+            "durationMs": 45000
+          },
+          {
+            "id": "grand-finale",
+            "durationMs": 20000
+          }
+        ],
+        "supportedResultGames": [
+          "plingo",
+          "race",
+          "stack",
+          "wheel",
+          "case",
+          "pusher",
+          "midnight"
+        ],
+        "cameraMove": {
+          "id": "b86f2fda-9900-495f-8130-ecf5845cd006",
+          "move": "grand-finale",
+          "status": "cancelled",
+          "positionMs": 3466,
+          "durationMs": 20000,
+          "previewMove": "",
+          "previewMoveId": ""
+        },
+        "resultState": {
+          "loaded": true,
+          "visible": true,
+          "released": true,
+          "frame": 2459,
+          "frameCount": 2460,
+          "gameCode": "plingo",
+          "presentationId": "8ae66b39-f544-412f-9e3c-dc18f87e928e",
+          "resultId": "c55d9038-a09e-4eba-9701-2be6ec9af065",
+          "geometrySha256": "36c5aadae42642bae1c8809b23487b98d0995325a31a2a2e2d2ad9045da422a8",
+          "preparationHash": "de119e01b02219dd2e2b1a740e05a2b4336d0c5583e3ad5bbbf15e99b501d8e0",
+          "localAudio": false,
+          "visibleMeshes": 0,
+          "objectCount": 343
+        },
+        "supportedFunctions": [
+          "camera.prepare",
+          "camera.framing",
+          "camera.take",
+          "camera.reset",
+          "camera.move.prepare",
+          "camera.move.take",
+          "camera.move.pause",
+          "camera.move.resume",
+          "camera.move.cancel",
+          "light.preset",
+          "light.intensity",
+          "light.pulse",
+          "light.mode",
+          "actor.action",
+          "actor.expression",
+          "actor.look",
+          "actor.caption",
+          "actor.stop",
+          "decor.visibility",
+          "effect.play",
+          "scene.cue"
+        ],
+        "cameraState": {
+          "camera": "game",
+          "fov": 57,
+          "position": {
+            "x": -1210,
+            "y": 0,
+            "z": 350
+          }
+        }
+      },
+      "projection": {
+        "sessionId": "98e55608-0534-44aa-b63f-f5f5fd6dbf1a",
+        "sequence": 57,
+        "issuedAt": 1797354145863,
+        "programmeSource": "3d",
+        "recovery": false,
+        "resultPresentation": {
+          "id": "8ae66b39-f544-412f-9e3c-dc18f87e928e",
+          "resultId": "c55d9038-a09e-4eba-9701-2be6ec9af065",
+          "mode": "continue"
+        },
+        "snapshot": {
+          "epoch": "47a79ad2-ea19-4b13-9a26-8477ebaba376",
+          "roundIndex": 0,
+          "goalIndex": 0,
+          "version": {
+            "game": 1808,
+            "studio": 16
+          },
+          "phase": "running",
+          "hold": null,
+          "scene": "drawing",
+          "camera": "game",
+          "drawn": [
+            15,
+            21,
+            42,
+            58,
+            67,
+            13,
+            19,
+            33,
+            48,
+            65,
+            9,
+            25,
+            50,
+            70,
+            3,
+            22,
+            43,
+            54,
+            61,
+            4,
+            20,
+            36,
+            56,
+            66
+          ],
+          "lastNumber": 66,
+          "audio": {
+            "owner": "existing-output",
+            "speaking": false,
+            "mouth": 0
+          },
+          "result": {
+            "id": "c55d9038-a09e-4eba-9701-2be6ec9af065",
+            "roundIndex": 0,
+            "goalIndex": 0,
+            "acknowledged": true,
+            "presenting": true
+          }
+        }
+      },
+      "nativeCapture": {
+        "captureId": "01a27a57-ffa3-76f3-a142-950696a35fe7",
+        "sequence": 69744,
+        "capturedAt": 1797354145900,
+        "pixelFormat": "BGRA8",
+        "width": 1280,
+        "height": 720,
+        "gameId": "e3a59cb6-f6f5-4a92-aad8-24561316915c",
+        "engineId": "d07c08f7-d037-4308-83ca-f0c984cfface",
+        "generation": 1,
+        "epoch": "47a79ad2-ea19-4b13-9a26-8477ebaba376",
+        "appliedVersion": {
+          "game": 1808,
+          "studio": 16
+        },
+        "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+        "metadataSha256": "a468e85e3f1a5f0252429b746444d545683d85698dcc8b5beb9ca69a43803c9a"
+      },
+      "programmeReceived": false,
+      "network": false,
+      "ipcWrites": false
+    }
+  ],
+  "forwardedBroadcastExpiry": 1797354256350,
+  "packetExpiry": 1797354256350,
+  "checks": {
+    "hiddenLoad": true,
+    "restoreEndStill": true,
+    "actualOriginalStartAccepted": false,
+    "animatedWinner": false,
+    "duplicateNoReplay": false,
+    "ueRestartNoReplay": false
+  },
+  "programmeReceived": false,
+  "reason": "First 3D snapshot rejected because server envelope expiry exceeded the native bound. Adapter shortened expiry; preserved official result conservatively restored exact end still. First animation and original-start duplicate remain open."
+}

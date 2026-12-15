@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+  "targets": [
+    {"gameId":"e3a59cb6-f6f5-4a92-aad8-24561316915c","marker":"0f2f2fa8-ca4c-4ab4-9603-7d35d907f201","ownerId":"23258f80-b4b4-490b-84a3-81cf5ae0416e","origin":"https://milo-staging.dgwebservices.nl","runtime":"/tmp/vlampie-v5-staging-broadcast-20261215","root":"/var/lib/milobingo-v5-private-broadcast"},
+    {"gameId":"c71bcd73-bc2b-4e05-b98a-34fc8b844a40","marker":"3b70dfde-5f99-4001-a3eb-9bc5b91137d6","ownerId":"23258f80-b4b4-490b-84a3-81cf5ae0416e","origin":"https://milo-staging.dgwebservices.nl","runtime":"/tmp/vlampie-v5-staging-broadcast-20261215-r2","root":"/var/lib/milobingo-v5-private-broadcast-r2"}
+  ]
+}

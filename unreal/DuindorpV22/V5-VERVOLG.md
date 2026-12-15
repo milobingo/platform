@@ -85,6 +85,20 @@ producer-generatie, modus `private-rehearsal` en verloop. De gewone V5-proef hou
 haar 2D-afscherming. Ook in de besloten proef blijft de bestaande platformmix de
 enige audio-eigenaar. Native start nooit TTS, muziek of een gesprek.
 
+De eerste echte Plingo-proef vond een integratiefout: het serverenvelope had
+nog ruim drie uur geldigheid, terwijl de native guard maximaal twee uur
+accepteert. De 3D-projectie werd daarom afgewezen en de laatste geldige
+capture verliep. De adapter beperkt het doorgestuurde verloop nu tot de
+bestaande native pakketduur van hoogstens tien seconden, nooit langer dan
+het echte serverenvelope of de grant. De C++-beveiliging is behouden.
+De officiële uitslag en het journal zijn behouden; na herstel verscheen
+correct de eindstill op frame 2459 van 2460. De oorspronkelijke animatie
+was niet door native bevestigd. Die eerste proef bewijst dus geen
+animatie of duplicaat van een geaccepteerde startcue. Het afzonderlijke
+[feitelijke herstelbewijs](../../verification/vlampie-v5-vervolg/2026-12-15/native/plingo-actual-expiry-recovery.json)
+legt deze beperking vast. Een nieuwe, expliciete repetitie is nodig om
+de ontbrekende animatieproef af te ronden.
+
 ## Herhalen
 
 Bouw eerst de ongewijzigde engine met de nieuwe projectkopie via
@@ -137,8 +151,14 @@ De eerste capturepoging leverde geen frames. De procesgebonden 8bit- en
 resolutieconfiguratie leverde daarna echte, correct gebonden BGRA8-frames. Een
 [kort aflopend meetvenster](../../verification/vlampie-v5-vervolg/2026-12-15/native/capture-isolated-short-window.json)
 bewees nog geen stabiele 30 fps. Die kwalificatie vereist een langer venster
-met doorlopend geldige stagingmachtiging. Officiële serveruitslagen,
-programmabevestiging, WHIP, HLS en fysieke OBS/tv-proeven blijven afzonderlijk.
+met doorlopend geldige stagingmachtiging. Die langere
+[native capturemeting](../../verification/vlampie-v5-vervolg/2026-12-15/native/capture-actual-qualification.json)
+is inmiddels werkelijk uitgevoerd op de beschermde stagingfixture: 119,975
+seconden, 3.597 waargenomen voltooide frames, 29,973 fps als ondergrens, twee
+drops, p95-frameafstand 36 ms. Zij bewijst native GPU-capture; officiële
+serveruitslagen, programmabevestiging, WHIP, HLS en fysieke OBS/tv-proeven blijven
+afzonderlijk. De hoge not-ready-teller in die eerste meting omvat de lange
+ongebonden wachttijd en is geen uitvalpercentage van het meetvenster.
 
 ## Echte stagingruntime aansluiten
 
@@ -186,17 +206,142 @@ vrijgegeven resultaat op 3D door en start geen sessie, show of uitspraak. Nieuwe
 epochs vereisen de overeenkomstige actuele receiptconfiguratie. WHIP-ontvangst,
 programma-TAKE en kijkerbeeld blijven afzonderlijke controles.
 
+Voor Grand-bediening en verborgen voorbereiding gebruikt de generieke read-only
+sampler `tests/sample-native-receipt.mjs receipt.json` dezelfde configuratie.
+Die controleert tweemaal het actuele projectiebestand, de echte native sessie,
+sequence, toegepaste versies, epoch, modulehash en maximaal twee seconden oude
+bronbestanden. Het onveranderde receipt krijgt een hash en oorspronkelijke
+bron-/projectietijden in het envelope. Anders dan de resultaatsampler vereist
+hij geen vrijgegeven uitslag of actieve 3D-programmabron. Ook een Grand-ACK is
+geen bewijs dat OBS of een kijker de camera al ontving. Het bestand op de
+GPU-machine is `tools/sample-native-receipt.mjs`; uitvoeren als UID 1000 start
+geen proces, sessie of spelactie en schrijft niets naar IPC.
+
+De huidige koude UE-start duurt ongeveer zes minuten. De
+[startupanalyse](../../verification/vlampie-v5-vervolg/2026-12-15/native/startup-timeline.json)
+scheidt shaderinitialisatie, opnieuw gecompileerde engine-materialen, asset-
+en distancefieldopbouw. In deze UE 5.9-versie bestaat `NoStores` niet als graph;
+de gecontroleerde launcher viel daardoor terug op een geheugencache. Een
+afzonderlijke FileSystem-cache kan bij een geplande herstart uitsluitend onder
+de private runtime worden beproefd via het nieuwe `[DerivedDataCacheGraphs]`-
+contract en `-DDC-NoDefaultGraph`. De bestaande `-DDC-ForceMemoryCache` is in de
+enginebron uitsluitend een fallback wanneer alle graphs mislukken. Een cache-
+optimalisatie is pas bewezen na een echte herstart, gecontroleerde cachehits
+en gemeten starttijd; de warme stagingruntime wordt daarvoor niet tussentijds
+onderbroken.
+
+De launcher kan voor een later, bewust gepland herstel `--reuse-runtime`
+meekrijgen, samen met `--private-broadcast`. Die optie bewaart IPC, resultaten
+en capturegeschiedenis, controleert de bestaande echte stagingbinding en
+weigert zolang een proces met precies die native IPC-directory nog actief is.
+Hij stopt zelf geen proces. `--private-file-cache` kiest uitsluitend een
+mode-0700 `ddc/` onder diezelfde runtime. De twee opties samen maken een
+geplande herstart herhaalbaar; `native-start-<tijd>.json` legt de werkelijk
+gekozen cacheargumenten vast. Een geheugencache blijft alleen de expliciete
+noodfallback wanneer deze private graph niet kan worden aangemaakt.
+
+`tests/restart-private-native.py --runtime <privé-runtime> --expected-pid <pid>`
+automatiseert alleen een bewust aangevraagde UE-herstart op het officiële
+eindframe, na bevestigde 2D-uitvoer en handmatige pauze. Hij controleert het
+exacte eigen proces, de module, show, engine, generatie, epoch, sessie,
+spelstand, uitslag en verse capture. De oude drie rawslots en metadata worden
+privé bewaard. Alleen dat native proces ontvangt SIGTERM; de adapter,
+sidecar, worker, programmabron en spelserver blijven ongemoeid. De launcher
+gebruikt de private FileSystem-cache. De supervisor wacht maximaal tien
+minuten op dezelfde officiële eindstill met een nieuwe capture-ID en dezelfde
+adapter-sessie; een nieuwe startcue of veranderde spelstand telt niet als
+herstel. Een gemiste proef wordt als mislukt vastgelegd, zonder winst,
+showstatus of autorisatie aan te passen. De bijbehorende gerichte guards zijn
+te controleren met `python3 -B -m unittest discover -s unreal/DuindorpV22/tests -p test_restart_private_native.py`.
+
+De eerste echte UE-only herstart is
+[uitgevoerd op het officiële Plingo-eindresultaat](../../verification/vlampie-v5-vervolg/2026-12-15/native/plingo-actual-native-restart.json).
+Na 394,956 seconden verscheen dezelfde eindstill op frame 2459 van 2460,
+met een nieuwe native capture-ID en dezelfde adapter-sessie, resultaat- en
+geometriehash, ronde, 24 nummers en laatste nummer 66. Native audio bleef uit;
+de herstelde cue was `restore`, zonder nieuwe trekking of startanimatie.
+De oude rawslots zijn privé bewaard. Het proces gebruikte aantoonbaar de
+beschrijfbare private cache (op dat moment 1.848 bestanden, circa 214 MiB).
+Deze eerste start vulde de cache. De daaropvolgende
+[warme UE-only herstart](../../verification/vlampie-v5-vervolg/2026-12-15/native/plingo-actual-native-warm-restart.json)
+duurde 237,991 seconden, 39,74% korter. Hij behield opnieuw dezelfde eindstand,
+adapter-sessie en uitslag zonder herhaalde animatie of audio. De warme log
+bevat nul ontbrekende shadermaps en nul opnieuw gebouwde static meshes,
+tegenover zeven en 72 bij de koude start. Een exact intern DDC-hitpercentage
+wordt op dit logniveau niet vastgelegd. Programmaontvangst blijft afzonderlijk.
+
 Een tweede read-only meting wacht op uitsluitend deze echte stagingbinding,
 laat 30 seconden opwarmen en meet vervolgens 120 seconden capturemetadata. Zij
 schrijft `capture-actual-qualification.json`; voor die meting wordt geen
-fictieve payload geplaatst. Houd de 30fps-kwalificatie open tot dit verslag en
-de werkelijke mediaontvangst beschikbaar zijn.
+fictieve payload geplaatst. Het resultaat hierboven is uitsluitend de native
+cadans; mediaontvangst en belasting met de actieve encoder worden apart gemeten.
+De herhaalbare read-only meter `tests/measure-private-capture.py` gebruikt
+`--runtime <privé-runtime> --seconds 120 --warmup 30 --output <nieuw-bestand.json>`.
+Hij telt fouten vóór en tijdens de meting apart, behoudt eerdere bewijzen en
+weigert een procesherstart binnen één doorlopend meetvenster.
+
+De ruwe frames blijven het native bewijs. Een eerste browsertransport via CDP
+met telkens 3,7 MB rawdata bleek traag ondanks de gemeten native 30fps. Daarom
+kan `tests/private-jpeg-capture.py --runtime <privé-runtime> --quality 85 --fps 30`
+in dezelfde private omgeving een aparte `capture-jpeg/` leveren. Op de echte
+GPU-machine is bestaande Pillow 11.0.0 met libjpeg-turbo gebruikt; er zijn geen
+globale pakketten, enginebestanden of C++-modules aangepast. De helper leest
+uitsluitend deze gebonden stagingfixture, controleert de echte native receipt,
+leest rawmetadata vóór en na de pixels, codeert maximaal één actuele frame en
+houdt geen wachtrij. Dezelfde native sequence bepaalt een van drie JPEG-slots.
+Alle oorspronkelijke binding en tijden blijven behouden; `encodedAt`, `bytes`,
+`encoding:jpeg`, `mediaType:image/jpeg`, `jpegQuality` en de SHA-256 van de
+oorspronkelijke metadatabytes zijn aanvullend. Alleen het eigen JPEG-cachepad
+wordt beschreven. Er is geen netwerk- of audio-uitvoer. De browser moet ook de
+JPEG-metadata tweemaal lezen en mag een verouderde foto niet als nieuwe frame
+bevestigen. `metrics.json` scheidt encodeertijd, overslagen en bronproblemen.
+
+De JPEG-helper accepteert uitsluitend kwaliteit 65, 75 of 85 (standaard 85).
+Na een echte 2D/manual-pause-check is alleen deze helper op kwaliteit 65
+herstart. Het native proces, zijn capture-ID, de sidecar, spelstand en
+audiobron bleven gelijk. Op die studiocamera werd de gemiddelde JPEG ongeveer
+149 kB tegenover ongeveer 250 kB bij kwaliteit 85. Deze transportoptimalisatie
+is geen bewijs voor een ontvangen 30fps-programmabeeld; dat wordt apart aan
+de LiveKit-ontvanger gemeten. Het checkpoint staat in
+`verification/vlampie-v5-vervolg/2026-12-15/native/actual-tool-lifecycle-checkpoint.json`.
+
+Voor een officiële duplicaatproef moet de adapter vóór de eerste werkelijk
+afgespeelde resultcue expliciet `allowDuplicateResultProbe:true` en het exacte
+private requestpad hebben. Een gecontroleerde adapterherstart bewaart het
+journal, wacht de bestaande sidecarlease van tien seconden af en verandert
+geen native proces. De adapter legt de oorspronkelijke geaccepteerde
+`mode:start`-cue en canonical/artifact-hashes vast. Een herstelde eindstill
+met `mode:restore` telt niet als duplicaatproef.
+
+`tests/duplicate-native-result.mjs inspect <generic-receipt.json>` controleert
+de officiële winnaar, complete artifactintegriteit, het feitelijk bereikte
+eindframe, exact dezelfde sessie/capture-ID, 2D-programma en handmatige pauze.
+`request` schrijft uitsluitend één mode-0600 intentbestand; de adapter blijft
+de enige schrijver van native pakketvolgorde en showcues. Een onzeker of
+mislukt antwoord wordt nooit automatisch herhaald. `proof` accepteert alleen
+het duurzaam toegepaste intent met exact hergebruikte startcue en onveranderd
+eindframe. Een vorig request kan alleen na een exact overeenkomend toegepast
+antwoord worden gearchiveerd voor de volgende aparte resultaatproef. Deze
+hulpmiddelen genereren geen nieuwe uitslag, spelcommando of audio.
+
+De aanvullende `tests/observe-native-rehearsal.py --runtime <privé-runtime>`
+leest alleen de bestaande echte projectie, native receipt en capturemetadata.
+Een eigen mode-0700 `native-observer/` bewaart mode-0600 JSONL-events bij een
+overgang en eenmaal per seconde tijdens een resultaat. De controle bindt
+show, engine, generatie, epoch, sessie, volgnummer, toegepaste versie en de
+vastgezette modulehash; de native bron is maximaal twee seconden oud en de
+bijbehorende GPU-capture maximaal 250 ms. Hidden load, echte pauze en een
+nieuwe capture-ID na herstart blijven daardoor afzonderlijk controleerbaar.
+`receiptFileSha256` betreft de exacte ontvangen bestandsbytes. Deze observer
+is geen generieke ACK-pomp en de hash heet bewust anders dan de JavaScript-
+canonieke `receiptSha256`. Het log bevat geen deelnemernamen, tickets,
+providerkeys of tokens en claimt nooit programmaontvangst. Hij maakt geen
+netwerkverbinding en schrijft geen native IPC of officiële spelstatus.
 
 `Import-Private-Staging-Grants.mjs` verwerkt het afzonderlijke tijdelijke
 RSA-3072/OAEP-SHA256 + AES-256-GCM-transport. Het envelope heeft uitsluitend
 `version`, `alg`, `keyId`, `aad`, `wrappedKey`, `iv`, `tag` en `ciphertext`.
-De AAD is exact
-`vlampie-v5-staging-private-broadcast:v1:e3a59cb6-f6f5-4a92-aad8-24561316915c`;
+De AAD is exact `vlampie-v5-staging-private-broadcast:v1:<gameId>`;
 de SPKI-SHA256 van deze tijdelijke sleutel is
 `1cca41d1765683f44a4d78a042e4a0703bd3bb8d2bc4f740e407de35c0f3c738`.
 Gebruik 32 willekeurige AES-bytes, een IV van 12 bytes en tag van 16 bytes;
@@ -218,3 +363,31 @@ inloggegevens en start geen proces. De privésleutel blijft in de private
 overlaymap en wordt na intrekken van de proefmachtigingen verwijderd. Een
 nieuwe sleutel vereist een nieuwe expliciete key-ID; hergebruik deze tijdelijke
 sleutel niet voor een volgende productie-inrichting.
+
+De native operators zijn beperkt tot de twee vaste records uit
+`scripts/vlampie-v5/private-fixture-targets.mjs`: de oorspronkelijke proef
+`e3a59cb6-f6f5-4a92-aad8-24561316915c` en de nieuwe onafhankelijke proef
+`c71bcd73-bc2b-4e05-b98a-34fc8b844a40`. Hun runtimes zijn respectievelijk
+`/tmp/vlampie-v5-staging-broadcast-20261215` en diezelfde naam met `-r2`.
+De nieuwe proef hergebruikt geen oude kaarten, uitslagen, native binding,
+adapterjournal of machtiging. De oorspronkelijke runtime en alle bewijzen
+blijven behouden. De JSON- en Python-companion binden iedere show aan zijn
+eigen runtime en hostmap; onbekende en gekruiste bindings worden geweigerd.
+Deze allowlist verleent zelf geen toegang: beide routes vereisen nieuwe,
+beperkte en geldige servermachtigingen. De modulehash blijft `a6dc5105…`.
+
+Bouw de afzonderlijke native operators reproduceerbaar met
+`node unreal/DuindorpV22/Build-Private-Native-Tools.mjs /private/output`.
+De vier Node-CLI's worden inclusief de beperkte catalogus gebundeld. Kopieer
+de Python-companion en `private-native-targets.json` naast de Pythonhelpers,
+en behoud de relatieve `runtime-deps/dependency-manifest.json` voor de
+launcher. `native-tools-build.json` legt alle gegenereerde hashes vast.
+Deze build start geen proces of sessie en gebruikt geen netwerk. Nieuwe
+runtimeprocessen worden pas gestart na ontvangst van hun eigen beperkte
+showmachtigingen. De expliciete optie `--prepared-runtime` aanvaardt de
+vooraf klaargezette eigen private mappen, tools en cache, maar vereist lege
+IPC/capturemappen en verse beperkte sessiemetadata voor exact die show en
+module. Deze optie kan niet samen met `--reuse-runtime` worden gebruikt;
+herstel van een bestaande binding blijft een afzonderlijke gecontroleerde
+route. Alleen de eerder opgebouwde eigen private DDC mag naar
+de nieuwe private cache worden gekopieerd; globale caches blijven intact.

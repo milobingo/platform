@@ -5,14 +5,17 @@ import {constants} from 'node:fs';
 import {createHash,randomUUID} from 'node:crypto';
 import {resolve,join} from 'node:path';
 import {pathToFileURL} from 'node:url';
+import {NATIVE_TYPES} from './native-controls.mjs';
+import {privateNativeTarget} from './private-native-targets.mjs';
 
-const ORIGIN='https://milo-staging.dgwebservices.nl',GAME='e3a59cb6-f6f5-4a92-aad8-24561316915c',DESTINATION='/var/lib/milobingo-v5-private-broadcast';
+const ORIGIN='https://milo-staging.dgwebservices.nl';
 const UUID=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/,HASH=/^[a-f0-9]{64}$/,GAMES=['plingo','race','stack','wheel','case','pusher','midnight'];
 const fail=code=>{throw Object.assign(Error(code),{safeCode:code});};
 const only=(value,keys)=>value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).every(key=>keys.includes(key));
 const hash=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
 export function nativeReceiptConfig(raw,{now=Date.now()}={}){
- if(!only(raw,['version','origin','gameId','engineId','generation','epoch','nativeBuildSha256','expiresAt','nativeDirectory'])||raw.version!==1||raw.origin!==ORIGIN||raw.gameId!==GAME||!UUID.test(raw.engineId||'')||!UUID.test(raw.epoch||'')||!Number.isSafeInteger(raw.generation)||raw.generation<1||!HASH.test(raw.nativeBuildSha256||'')||!Number.isSafeInteger(raw.expiresAt)||raw.expiresAt<=now||raw.expiresAt>now+7200000||typeof raw.nativeDirectory!=='string'||!raw.nativeDirectory.startsWith('/')||resolve(raw.nativeDirectory)!==raw.nativeDirectory)fail('receipt_configuration');
+ const target=privateNativeTarget(raw?.gameId);
+ if(!target||!only(raw,['version','origin','gameId','engineId','generation','epoch','nativeBuildSha256','expiresAt','nativeDirectory'])||raw.version!==1||raw.origin!==ORIGIN||raw.nativeBuildSha256!==target.nativeBuildSha256||!UUID.test(raw.engineId||'')||!UUID.test(raw.epoch||'')||!Number.isSafeInteger(raw.generation)||raw.generation<1||!HASH.test(raw.nativeBuildSha256||'')||!Number.isSafeInteger(raw.expiresAt)||raw.expiresAt<=now||raw.expiresAt>now+7200000||typeof raw.nativeDirectory!=='string'||!raw.nativeDirectory.startsWith('/')||resolve(raw.nativeDirectory)!==raw.nativeDirectory)fail('receipt_configuration');
  return raw;
 }
 async function privateDirectory(path){const info=await lstat(path);if(!info.isDirectory()||info.isSymbolicLink()||info.uid!==process.getuid()||(info.mode&0o777)!==0o700||await realpath(path)!==path)fail('receipt_directory');}
@@ -24,7 +27,8 @@ async function ownedJson(path){
  }finally{await fd.close();}
 }
 function validateReceipt(receipt,config){
- const keys=['version','profile','gameId','environment','engineId','sessionId','generation','sequence','status','appliedVersion','drawn','lastNumber','audioOwner','captureId','programmeSource','localAudio','programmeConfirmed','commands','controlProtocolVersion','resultProtocolVersion','nativeBuildSha256','supportedMoves','supportedResultGames','cameraMove','resultState','cameraState'];
+ const keys=['version','profile','gameId','environment','engineId','sessionId','generation','sequence','status','appliedVersion','drawn','lastNumber','audioOwner','captureId','programmeSource','localAudio','programmeConfirmed','commands','controlProtocolVersion','resultProtocolVersion','nativeBuildSha256','supportedMoves','supportedResultGames','supportedFunctions','cameraMove','resultState','cameraState'];
+ if(!Array.isArray(receipt?.supportedFunctions)||receipt.supportedFunctions.length!==NATIVE_TYPES.length||new Set(receipt.supportedFunctions).size!==NATIVE_TYPES.length||receipt.supportedFunctions.some(type=>!NATIVE_TYPES.includes(type)))fail('receipt_native_functions');
  if(!only(receipt,keys)||receipt.version!==1||receipt.profile!=='duindorp-v22'||receipt.gameId!==config.gameId||receipt.environment!==ORIGIN||receipt.engineId!==config.engineId||receipt.generation!==config.generation||!UUID.test(receipt.sessionId||'')||!UUID.test(receipt.captureId||'')||!Number.isSafeInteger(receipt.sequence)||receipt.sequence<1||receipt.status!=='applied'||receipt.nativeBuildSha256!==config.nativeBuildSha256||receipt.audioOwner!=='existing-output'||receipt.localAudio!==false||receipt.programmeConfirmed!==false||receipt.programmeSource!=='3d'||receipt.controlProtocolVersion!==3||receipt.resultProtocolVersion!==1||!Number.isSafeInteger(receipt.appliedVersion?.game)||receipt.appliedVersion.game<1||!Number.isSafeInteger(receipt.appliedVersion?.studio)||receipt.appliedVersion.studio<0||!Array.isArray(receipt.drawn)||receipt.drawn.length>75||new Set(receipt.drawn).size!==receipt.drawn.length||receipt.drawn.some(n=>!Number.isInteger(n)||n<1||n>75)||receipt.lastNumber!==(receipt.drawn.at(-1)??null))fail('receipt_native_binding');
  const s=receipt.resultState;
  if(!only(s,['loaded','visible','released','frame','frameCount','gameCode','presentationId','resultId','geometrySha256','preparationHash','localAudio','visibleMeshes','objectCount'])||!GAMES.includes(s.gameCode)||!UUID.test(s.presentationId||'')||!UUID.test(s.resultId||'')||s.loaded!==true||s.visible!==true||s.released!==true||s.localAudio!==false||!Number.isInteger(s.frame)||s.frame<0||!Number.isInteger(s.frameCount)||s.frameCount<1||s.frameCount>3400||s.frame>=s.frameCount||!Number.isInteger(s.visibleMeshes)||s.visibleMeshes<0||!Number.isInteger(s.objectCount)||s.objectCount<1||s.objectCount>4096||s.visibleMeshes>s.objectCount||!HASH.test(s.geometrySha256||'')||!HASH.test(s.preparationHash||''))fail('receipt_result_state');
@@ -43,8 +47,8 @@ export async function sampleNativeReceipt(raw,{now=Date.now}={}){
  return validateNativeReceiptEnvelope({version:1,capturedAt:at,sourceModifiedAt:read.modifiedAt,projectionIssuedAt:p.issuedAt,epoch:config.epoch,receiptSha256:hash(r),receipt:r},config,{now:at});
 }
 /** Execute on staging after a private tool/SSH transfer; no upstream request is made. */
-export async function importNativeReceiptEnvelope(envelope,raw,{now=Date.now(),directory=DESTINATION}={}){
- validateNativeReceiptEnvelope(envelope,raw,{now});await privateDirectory(directory);
+export async function importNativeReceiptEnvelope(envelope,raw,{now=Date.now(),directory=null}={}){
+ validateNativeReceiptEnvelope(envelope,raw,{now});directory??=privateNativeTarget(raw.gameId).root;await privateDirectory(directory);
  const path=join(directory,'result-native-receipt-'+envelope.receipt.resultState.gameCode+'.json'),temp=path+'.'+randomUUID()+'.tmp';
  try{await writeFile(temp,JSON.stringify(envelope)+'\n',{mode:0o600,flag:'wx'});const fd=await open(temp,'r');try{await fd.sync();}finally{await fd.close();}await rename(temp,path);}finally{await unlink(temp).catch(()=>{});}
  return {imported:true,gameId:raw.gameId,gameCode:envelope.receipt.resultState.gameCode,frame:envelope.receipt.resultState.frame,capturedAt:envelope.capturedAt,receiptSha256:envelope.receiptSha256,credentialsPrinted:false,gameStateChanged:false};

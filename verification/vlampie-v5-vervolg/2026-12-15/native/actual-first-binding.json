@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "observedAt": 1797351705717,
+  "podId": "4gfnut4nr5l0xr",
+  "nativePid": 125818,
+  "actualStagingBinding": true,
+  "programmeReceived": false,
+  "officialResult": false,
+  "meta": {
+    "version": 1,
+    "captureId": "01a27a57-ffa3-76f3-a142-950696a35fe7",
+    "sequence": 839,
+    "slot": 2,
+    "file": "frame-2.bgra",
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "capturedAt": 1797351705672,
+    "writtenAt": 1797351705706,
+    "monotonicSeconds": 2464808.499392232,
+    "droppedFrames": 0,
+    "pixelFormat": "BGRA8",
+    "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+    "audio": false,
+    "gameId": "e3a59cb6-f6f5-4a92-aad8-24561316915c",
+    "engineId": "d07c08f7-d037-4308-83ca-f0c984cfface",
+    "environment": "https://milo-staging.dgwebservices.nl",
+    "generation": 1,
+    "epoch": "47a79ad2-ea19-4b13-9a26-8477ebaba376",
+    "expiresAt": 1797351715342,
+    "appliedVersion": {
+      "game": 31,
+      "studio": 3
+    }
+  },
+  "rawBytes": 3686400,
+  "rawSha256": "2d6156125f38adae3c1b14745821e6b42111d33d5d53ab20b6cc14a228504b49",
+  "credentialsPrinted": false
+}

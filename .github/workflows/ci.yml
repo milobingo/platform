@@ -68,7 +68,9 @@ jobs:
           MILO_TEST_POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
         run: pnpm test
       - name: Native deployment boundary and rollback checks
-        run: python3 -B tests/check-native-deployer.py
+        run: |
+          python3 -B tests/check-native-deployer.py
+          python3 -B tests/test-vlampie-v5-repeat-config.py
       - name: Protected deployment and one-time handoff boundaries
         run: |
           python3 -B tests/check-protected-deployer.py
@@ -84,5 +86,5 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
       - name: Browser acceptance
         run: |
-          node --test tests/vlampie-v5-browser-attach.test.mjs
+          node --test tests/vlampie-v5-browser-attach.test.mjs tests/livekit-native-timers.test.mjs tests/vlampie-v5-native-prefetch-browser.test.mjs
           pnpm test:browser

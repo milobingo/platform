@@ -128,11 +128,11 @@ export function createV5ResultDriver({manifest,control,probes,read,write,now=Dat
  return {run:async action=>{requireValue(['inspect','claims','prepare','source3d','release','observe','return2d'].includes(action),'driver_action');return ({inspect,claims,prepare,source3d,release,observe,return2d})[action]();}};
 }
 
-export async function resultDriverMain(argv=process.argv.slice(2)){
+export async function resultDriverMain(argv=process.argv.slice(2),{targetGameId}={}){
  requireValue(argv.length===1&&['inspect','claims','prepare','source3d','release','observe','return2d'].includes(argv[0]),'driver_action');
  // Set before the dynamic import: in a bundle the old CLI shares our URL.
  globalThis[Symbol.for('vlampie.v5.private-broadcast-helper-entry')]=true;
- const {openV5BroadcastFixtureTools}=await import('./staging-fixture.mjs'),tools=await openV5BroadcastFixtureTools(),{mkdir,rmdir}=await import('node:fs/promises'),lock=tools.root+'/result-driver.lock';
+ const {openV5BroadcastFixtureTools}=await import('./staging-fixture.mjs'),tools=await openV5BroadcastFixtureTools({...(targetGameId?{targetGameId}:{})}),{mkdir,rmdir}=await import('node:fs/promises'),lock=tools.root+'/result-driver.lock';
  await mkdir(lock,{mode:0o700});
  try{return await createV5ResultDriver({...tools,log:value=>console.log(JSON.stringify(value))}).run(argv[0]);}finally{await rmdir(lock);}
 }

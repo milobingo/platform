@@ -1,0 +1,23 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {guardDuplicateNativeResult,proveDuplicateNativeResult} from '../unreal/DuindorpV22/tests/duplicate-native-result.mjs';
+const id=n=>'10000000-0000-4000-8000-'+String(n).padStart(12,'0');
+const digest=v=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
+function fixture(){
+ const now=Date.now(),config={gameId:'e3a59cb6-f6f5-4a92-aad8-24561316915c',environment:'https://milo-staging.dgwebservices.nl',engineId:id(1),generation:1,allowPrivatePreparation:true,allowPrivateBroadcast:true,allowDuplicateResultProbe:true},privateResult={id:id(2),resultId:id(3),roundIndex:0,goalIndex:0,winnerId:id(4),entrants:[{id:id(4),label:'Fictief kind',ticket:'TEST'}]},artifact={sha256:'a'.repeat(64),preparationHash:'b'.repeat(64),frameCount:2010},cue={id:id(2),resultId:id(3),mode:'start'},manifestSha256='c'.repeat(64),sessionId=id(5),captureId=id(6),epoch=id(7),originalPlay={cue,cueSha256:digest(cue),preparedBodySha256:digest({privateResult,artifact}),manifestSha256,artifactSha256:artifact.sha256,frameCount:artifact.frameCount,sessionId,captureId,createdAt:now-120000,acceptedAt:now-119000},entry={status:'loaded',released:true,epoch,runtimeSession:sessionId,runtimeCaptureId:captureId,fingerprint:artifact.preparationHash,originalPlay},presentation={sessionId,sequence:45,programmeSource:'2d',recovery:false,reveal:null,commands:[],replayAudio:false,snapshot:{epoch,hold:'pause',version:{game:15,studio:5},drawn:[1,15],lastNumber:15,audio:{speaking:false,mouth:0},result:{id:id(3),roundIndex:0,goalIndex:0,acknowledged:true,presenting:true,winner:{name:'Fictief kind',ticket:'TEST'}}}},receipt={...config,status:'applied',sessionId,captureId,sequence:45,appliedVersion:{game:15,studio:5},drawn:[1,15],lastNumber:15,nativeBuildSha256:'a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0',programmeSource:'2d',localAudio:false,audioOwner:'existing-output',programmeConfirmed:false,resultState:{loaded:true,released:true,presentationId:id(2),resultId:id(3),preparationHash:artifact.preparationHash,geometrySha256:artifact.sha256,frameCount:2010,frame:2009,visible:true,visibleMeshes:0,localAudio:false}},request={version:1,id:id(8),gameId:config.gameId,engineId:id(1),generation:1,epoch,sessionId,captureId,presentationId:id(2),resultId:id(3),preparationHash:entry.fingerprint,manifestSha256,originalCueSha256:originalPlay.cueSha256,preparedBodySha256:originalPlay.preparedBodySha256,expiresAt:now+5000};
+ return {context:{config,presentation,entry,receipt,privateResult,artifact,manifestSha256},request,now};
+}
+test('operator only accepts a silent exact official endframe on the existing paused 2D session',()=>{
+ const f=fixture();assert.equal(guardDuplicateNativeResult(f.context,f.request,{now:f.now}),f.request);
+ for(const change of [x=>x.receipt.resultState.frame--,x=>x.receipt.resultState.visible=false,x=>x.receipt.resultState.localAudio=true,x=>x.presentation.snapshot.audio.mouth=.1,x=>x.presentation.snapshot.audio.speaking=true,x=>x.receipt.drawn.push(24),x=>x.receipt.sequence++,x=>x.presentation.snapshot.version.studio++,x=>x.presentation.programmeSource='3d',x=>x.presentation.snapshot.hold='result',x=>x.entry.duplicateProbeIntentId=id(9),x=>x.entry.originalPlay.cue.mode='restore',x=>x.privateResult.entrants[0].label='Ander kind']){
+  const c=structuredClone(f.context);change(c);assert.throws(()=>guardDuplicateNativeResult(c,f.request,{now:f.now}));
+ }
+});
+test('operator proof requires the applied durable intent and unchanged endframe, never uncertain ACKs',()=>{
+ const f=fixture(),bytes=Buffer.from(JSON.stringify(f.request)),r=f.context.receipt,entry=f.context.entry;
+ entry.duplicateProbeIntentId=f.request.id;entry.duplicateProbe={id:f.request.id,status:'applied',requestSha256:createHash('sha256').update(bytes).digest('hex'),mode:'start',originalCueReused:true,newCommandIds:0,replayAudio:false,programmeConfirmed:false,before:structuredClone(r.resultState),after:structuredClone(r.resultState),completedAt:f.now};
+ assert.equal(proveDuplicateNativeResult(f.request,bytes,entry,r).status,'passed');
+ for(const change of [e=>e.duplicateProbe.status='uncertain',e=>e.duplicateProbe.status='failed',e=>e.duplicateProbe.mode='restore',e=>e.duplicateProbe.originalCueReused=false,e=>e.duplicateProbe.after.frame=0,e=>e.duplicateProbe.newCommandIds=1,e=>e.duplicateProbe.requestSha256='0'.repeat(64)]){const e=structuredClone(entry);change(e);assert.throws(()=>proveDuplicateNativeResult(f.request,bytes,e,r));}
+ const changed=structuredClone(r);changed.resultState.frame=0;assert.throws(()=>proveDuplicateNativeResult(f.request,bytes,entry,changed));
+});

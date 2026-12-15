@@ -1,4 +1,6 @@
 import {hostname,networkInterfaces} from 'node:os';
+import {createHash} from 'node:crypto';
+import {privateFixtureTarget,privateFixtureBinding,privateFixtureAccountsMatch,ORIGINAL_PRIVATE_FIXTURE_GAME,SECOND_PRIVATE_FIXTURE_GAME,PRIVATE_FIXTURE_ACCOUNTS} from './private-fixture-targets.mjs';
 import {constants} from 'node:fs';
 import {open,mkdir,readFile,realpath,lstat,rename,unlink,rmdir} from 'node:fs/promises';
 import {dirname,resolve} from 'node:path';
@@ -16,6 +18,31 @@ const origin='https://milo-staging.dgwebservices.nl';
 let root='/var/lib/milobingo-v5-rehearsal';
 let manifestPath=root+'/fixture.json';
 const fail=()=>{throw Error('Besloten V5-fixture geweigerd; controleer host, omgeving en privémanifest.');};
+/** Local fixture export/cleanup lifetime only. This does not change Auth JWT
+ * expiry, producer leases, grants, or the server's refresh validation. */
+export function v5FixtureExportSeconds(manifest){
+ const privateFixture=manifest?.version===1&&manifest.origin===origin&&manifest.mode==='private-broadcast'&&!!privateFixtureTarget(manifest.gameId)&&privateFixtureAccountsMatch(manifest.accounts);
+ return privateFixture?7200:1800;
+}
+export function assertV5FixtureControlAge(manifest,control,now=Date.now()){
+ if(control?.gameId!==manifest.gameId||!Number.isSafeInteger(control.createdAt)||control.createdAt>now||now-control.createdAt>v5FixtureExportSeconds(manifest)*1000)fail();
+}
+/** Prepare only the two pre-existing synthetic family documents. The normal
+ * onboarding route dispatches welcome mail, so the no-mail rehearsal factory
+ * records this local fixture metadata without invoking that route. Consent,
+ * microphone readiness and every call action still require the real UI. */
+export async function prepareV5BroadcastFamilies(DB,manifest){
+ if(v5FixtureExportSeconds(manifest)!==7200||manifest.status!=='ready'||manifest.gameId!==ORIGINAL_PRIVATE_FIXTURE_GAME)fail();
+ const store=new BingoStore(DB),row=await store.game(manifest.gameId),game=row?.data;
+ if(!isVlampieV5Fixture(game)||game.ownerId!==manifest.accounts[0].id||game.technicalFixture?.marker!==manifest.marker||game.technicalFixture.broadcastTag!==VLAMPIE_V5_BROADCAST_FIXTURE_TAG||game.books?.length!==4||game.orders?.length||game.state.callId||game.state.drawHold)fail();
+ const entries=[];
+ for(const [index,account]of manifest.accounts.slice(1).entries()){
+  if(!game.rehearsalAccounts.includes(account.id))fail();const saved=await DB.prepare('SELECT document FROM bingo_families WHERE account_id = ?').bind(account.id).first();if(!saved)fail();const family=JSON.parse(saved.document),books=game.books.filter(book=>book.accountId===account.id),name='Proefkind '+(index?'B':'A'),ownerName='Technische proefouder '+(index?'B':'A');
+  const verify=value=>{const profile=value.profiles?.[0];if(value.email!==account.email||value.profiles?.length!==1||profile?.name!==name||books.length!==2||books.some(book=>book.profileId!==profile.id||book.name!==name)||Object.keys(value.welcomeMailEvents||{}).length||value.ownerName&&value.ownerName!==ownerName||value.onboardingComplete!==undefined&&value.onboardingComplete!==false&&value.onboardingComplete!==true)fail();};verify(family);entries.push({account,ownerName,verify,complete:family.onboardingComplete===true&&family.ownerName===ownerName});
+ }
+ let changed=0;for(const entry of entries){if(entry.complete)continue;await store.editFamily(entry.account.id,entry.account.email,family=>{entry.verify(family);family.onboardingComplete=true;family.ownerName=entry.ownerName;});changed++;}
+ return {prepared:2,changed,gameChanged:false,booksChanged:false,consentChanged:false,mailEventsCreated:0,externalRequests:0};
+}
 export function validateV5FixtureTarget(env){
  const project='lfsdgxcpdyghidzkzzvn';
  if(process.getuid?.()!==0||hostname()!=='dg-nxttrack-01'||!Object.values(networkInterfaces()).flat().some(x=>x?.address==='128.140.93.95')||env.NODE_ENV!=='production'||env.APP_URL!==origin||env.MAIL_ENVIRONMENT!=='staging'||env.MILO_LOCAL_AUTH!=='false'||env.SUPABASE_URL!==`https://${project}.supabase.co`||env.SUPABASE_STORAGE_BUCKET!=='milo-staging')fail();
@@ -141,7 +168,49 @@ export async function bindLegacyV5FixtureAuth(env,{manifest,fetcher=fetch}){
  for(const account of manifest.accounts)verify(await read(account),account,{bound:true});
  return {verified:3,bound,roleWrites:0,databaseWrites:0};
 }
+const fixtureDigest=value=>createHash('sha256').update(typeof value==='string'?value:JSON.stringify(value)).digest('hex');
+/** Creates only one new allowlisted technical game and its four codes. Never
+ * calls Auth or edits a family, role, prior show, result, card or permission. */
+export async function provisionReusedV5BroadcastFixture({DB,sourceManifest,targetGameId=SECOND_PRIVATE_FIXTURE_GAME,save,inspectOnly=false,now=Date.now()}){
+ const refuse=code=>{throw Object.assign(Error('De tweede besloten fixture is niet bevestigd.'),{safeCode:'reuse_'+code});};
+ const target=privateFixtureTarget(targetGameId),source=privateFixtureTarget(ORIGINAL_PRIVATE_FIXTURE_GAME);
+ if(targetGameId!==SECOND_PRIVATE_FIXTURE_GAME||!target||sourceManifest?.version!==1||sourceManifest.origin!==origin||sourceManifest.mode!=='private-broadcast'||sourceManifest.status!=='ready'||sourceManifest.gameId!==source.gameId||!privateFixtureBinding(sourceManifest.gameId,sourceManifest.marker,sourceManifest.accounts?.[0]?.id)||!privateFixtureAccountsMatch(sourceManifest.accounts)||sourceManifest.accounts.some(account=>typeof account.password!=='string'||account.password.length<32||account.password.length>256)||typeof save!=='function'||typeof inspectOnly!=='boolean')refuse('source_manifest');
+ const prior=await DB.prepare('SELECT owner_id,revision,document FROM bingo_games WHERE id = ?').bind(source.gameId).first();if(!prior||prior.owner_id!==target.ownerId)refuse('source_game');
+ const previous=JSON.parse(prior.document),state=previous.state;
+ if(!isVlampieV5Fixture(previous)||!privateFixtureBinding(previous.id,previous.technicalFixture?.marker,previous.ownerId)||previous.technicalFixture.broadcastTag!==VLAMPIE_V5_BROADCAST_FIXTURE_TAG||previous.brandId!=='vlampie'||previous.status!=='running'||state?.paused!==true||state.pending||state.drawHold||state.callId||state.resultId||state.window?.status==='open'||previous.orders?.length||previous.books?.length!==4||previous.results?.length!==1||previous.results[0].acknowledged!==true||previous.results[0].roundIndex!==0||previous.results[0].minigame!=='plingo'||previous.rehearsalAccounts?.length!==2||previous.rehearsalAccounts.some((id,index)=>id!==PRIVATE_FIXTURE_ACCOUNTS[index+1].id))refuse('source_game');
+ const output=await DB.prepare('SELECT revision,document FROM studio_outputs WHERE owner_id = ?').bind(target.ownerId).first(),show=output&&JSON.parse(output.document).studio3d?.shows?.[source.gameId];
+ if(!show||show.programme?.source!=='2d'||show.programme?.transition&&!['confirmed','failed'].includes(show.programme.transition.status)||(show.commands||[]).some(command=>!['applied','failed','expired'].includes(command.status)))refuse('output_not_safe');
+ const callRow=await DB.prepare('SELECT revision,document FROM studio_calls WHERE owner_id = ?').bind(target.ownerId).first(),call=callRow&&JSON.parse(callRow.document);
+ if(call&&(call.phase!=='completed'||call.resourcesClosed!==true))refuse('call_not_closed');
+ const families=[];for(const expected of PRIVATE_FIXTURE_ACCOUNTS){const role=await DB.prepare('SELECT role FROM app_user_roles WHERE user_id = ?').bind(expected.id).first();if(role?.role!==expected.role)refuse('source_roles');if(expected.role!=='player')continue;
+  const row=await DB.prepare('SELECT revision,document FROM bingo_families WHERE account_id = ?').bind(expected.id).first();if(!row)refuse('source_family');const family=JSON.parse(row.document),profile=family.profiles?.[0],books=previous.books.filter(book=>book.accountId===expected.id);
+  if(family.email!==expected.email||family.profiles?.length!==1||profile.id!==expected.profileId||profile.name!==expected.name||profile.age!==9||family.onboardingComplete!==true||family.blocked||books.length!==2||books.some(book=>book.profileId!==expected.profileId||book.name!==expected.name))refuse('source_family');families.push({expected,row});
+ }
+ const oldCodes=[];for(const book of previous.books){const row=await DB.prepare('SELECT game_id FROM bingo_codes WHERE code = ?').bind(book.code).first();if(row?.game_id!==source.gameId)refuse('source_codes');oldCodes.push(book.code);}
+ const preserve={version:1,gameId:source.gameId,gameSha256:fixtureDigest(prior.document),resultId:previous.results[0].id,resultSha256:fixtureDigest(previous.results[0]),booksSha256:fixtureDigest(previous.books),families:Object.fromEntries(families.map(({expected,row})=>[expected.id,{profileId:expected.profileId,sha256:fixtureDigest(row.document)}]))};
+ const existing=await DB.prepare('SELECT owner_id,document FROM bingo_games WHERE id = ?').bind(target.gameId).first();let game,created=false;
+ if(existing){game=JSON.parse(existing.document);if(existing.owner_id!==target.ownerId||!isVlampieV5Fixture(game)||!privateFixtureBinding(game.id,game.technicalFixture.marker,game.ownerId)||fixtureDigest(game.technicalFixture.reusedSource)!==fixtureDigest(preserve)||game.results.length||game.orders?.length||game.state.drawn.length||game.status!=='draft')refuse('existing_target');}
+ else if(!inspectOnly){
+  const manifest={version:1,origin,mode:'private-broadcast',gameId:target.gameId,marker:target.marker,accounts:structuredClone(sourceManifest.accounts)},made=makeV5BroadcastFixture(manifest,now);game=made.game;
+  for(const [index,expected]of PRIVATE_FIXTURE_ACCOUNTS.slice(1).entries())for(const book of game.books.slice(index*2,index*2+2)){book.profileId=expected.profileId;book.name=expected.name;book.age=9;}
+  game.technicalFixture.reusedSource=structuredClone(preserve);game.revision=1;game.lastOp=crypto.randomUUID();
+  await save({...manifest,status:'prepared',authFixtureGameId:source.gameId,reusedSource:preserve});
+  const guard='EXISTS (SELECT 1 FROM bingo_games WHERE id = ? AND revision = ? AND document = ?)'+families.map(()=> ' AND EXISTS (SELECT 1 FROM bingo_families WHERE account_id = ? AND revision = ? AND document = ?)').join('')+' AND EXISTS (SELECT 1 FROM studio_outputs WHERE owner_id = ? AND revision = ?)'+(callRow?' AND EXISTS (SELECT 1 FROM studio_calls WHERE owner_id = ? AND revision = ?)':' AND NOT EXISTS (SELECT 1 FROM studio_calls WHERE owner_id = ?)')+PRIVATE_FIXTURE_ACCOUNTS.map(()=> ' AND EXISTS (SELECT 1 FROM app_user_roles WHERE user_id = ? AND role = ?)').join('');
+  const values=[source.gameId,prior.revision,prior.document,...families.flatMap(({expected,row})=>[expected.id,row.revision,row.document]),target.ownerId,output.revision,...(callRow?[target.ownerId,callRow.revision]:[target.ownerId]),...PRIVATE_FIXTURE_ACCOUNTS.flatMap(account=>[account.id,account.role])],serialized=new BingoStore(DB).serialize(game);
+  const result=await DB.batch([DB.prepare('INSERT INTO bingo_games (id,owner_id,revision,document,updated_at) SELECT ?,?,1,?,? WHERE '+guard+' RETURNING id').bind(game.id,game.ownerId,serialized,now,...values),...game.books.map(book=>DB.prepare("INSERT INTO bingo_codes (code,game_id) SELECT ?,? WHERE EXISTS (SELECT 1 FROM bingo_games WHERE id = ? AND json_extract(document,'$.lastOp') = ?) RETURNING code").bind(book.code,game.id,game.id,game.lastOp))]);
+  if(result.length!==5||result.some(item=>item.success===false||item.results?.length!==1))refuse('atomic_insert');created=true;
+ }
+ if(inspectOnly)return {eligible:true,gameId:target.gameId,previousGameId:source.gameId,targetExists:!!existing,existingAuthAccounts:3,existingProfiles:2,newBooks:4,preservedGameSha256:preserve.gameSha256,preservedResultSha256:preserve.resultSha256,databaseWrites:0,manifestWrites:0};
+ if(game.books.length!==4||new Set(game.books.map(book=>book.code)).size!==4||game.books.some(book=>oldCodes.includes(book.code)||!PRIVATE_FIXTURE_ACCOUNTS.some(account=>account.role==='player'&&book.accountId===account.id&&book.profileId===account.profileId&&book.name===account.name)))refuse('new_books');
+ const after=await DB.prepare('SELECT document FROM bingo_games WHERE id = ?').bind(source.gameId).first();if(fixtureDigest(after?.document)!==preserve.gameSha256)refuse('source_changed');
+ for(const {expected,row}of families){const after=await DB.prepare('SELECT revision,document FROM bingo_families WHERE account_id = ?').bind(expected.id).first();if(after?.revision!==row.revision||after.document!==row.document)refuse('family_changed');}
+ for(const book of game.books){const code=await DB.prepare('SELECT game_id FROM bingo_codes WHERE code = ?').bind(book.code).first();if(code?.game_id!==game.id)refuse('new_codes');}
+ const manifest={version:1,origin,mode:'private-broadcast',status:'ready',gameId:target.gameId,marker:target.marker,accounts:structuredClone(sourceManifest.accounts),authFixtureGameId:source.gameId,reusedSource:preserve};await save(manifest);
+ return {created,gameId:game.id,previousGameId:source.gameId,newBooks:4,newAuthAccounts:0,existingProfiles:2,preservedGameSha256:preserve.gameSha256,preservedResultSha256:preserve.resultSha256,officialResultCreated:false,winnerChosen:false};
+}
+
 export async function provisionV5Fixture(env,{DB,manifest,save,fetcher=fetch,createGame=true}){
+ if(manifest.gameId===SECOND_PRIVATE_FIXTURE_GAME)fail();
  // The only external service here is the existing staging Auth service. Admin
  // creation confirms .invalid test accounts directly and sends no email.
  const auth=async body=>{const response=await fetcher(env.SUPABASE_URL+'/auth/v1/admin/users',{method:'POST',headers:{apikey:env.SUPABASE_SECRET_KEY,Authorization:'Bearer '+env.SUPABASE_SECRET_KEY,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(20000)});if(!response.ok)fail();const user=await response.json();if(!/^[a-f0-9-]{36}$/.test(user.id))fail();return user;};
@@ -189,7 +258,7 @@ async function authenticatedProbe(env,manifest,control={},{accountIndex=0}={}){
  if(![0,1,2].includes(accountIndex))fail();const jar=new Map(),account=manifest.accounts[accountIndex];
  const client=createServerClient(env.SUPABASE_URL,env.SUPABASE_PUBLISHABLE_KEY,{auth:{flowType:'pkce',autoRefreshToken:false,detectSessionInUrl:false,persistSession:true},cookieOptions:{httpOnly:true,secure:true,sameSite:'lax',path:'/'},cookies:{getAll:()=>[...jar].map(([name,value])=>({name,value})),setAll:values=>{for(const value of values)jar.set(value.name,value.value);}}});
  const signed=await client.auth.signInWithPassword({email:account.email,password:account.password});if(signed.error||signed.data.user?.id!==account.id)fail();
- await privateWrite(root+(accountIndex?'/browser-state-gezin-'+accountIndex+'.json':'/browser-state.json'),{cookies:[...jar].map(([name,value])=>({name,value,domain:'milo-staging.dgwebservices.nl',path:'/',httpOnly:true,secure:true,sameSite:'Lax',expires:Math.floor(Date.now()/1000)+1800})),origins:[]});
+ await privateWrite(root+(accountIndex?'/browser-state-gezin-'+accountIndex+'.json':'/browser-state.json'),{cookies:[...jar].map(([name,value])=>({name,value,domain:'milo-staging.dgwebservices.nl',path:'/',httpOnly:true,secure:true,sameSite:'Lax',expires:Math.floor(Date.now()/1000)+v5FixtureExportSeconds(manifest)})),origins:[]});
  const cookie=[...jar].map(([name,value])=>name+'='+encodeURIComponent(value)).join('; ');
  const regieId=control.regieId||crypto.randomUUID(),instanceId=control.instanceId||crypto.randomUUID();
  const api=async(path,body,header='X-Vlampie-Bingo')=>{
@@ -310,33 +379,39 @@ export async function adoptV5BroadcastSession(probe,{gameId,now=Date.now,saveCon
 }
 // Reusable only by root tools on the verified staging host. It intentionally
 // returns credentials in process memory, never through a public HTTP route.
-export async function openV5BroadcastFixtureTools({withControl=true}={}){
- root='/var/lib/milobingo-v5-private-broadcast';manifestPath=root+'/fixture.json';const env=await runtime();
+export async function openV5BroadcastFixtureTools({withControl=true,targetGameId=ORIGINAL_PRIVATE_FIXTURE_GAME}={}){
+ const target=privateFixtureTarget(targetGameId);if(!target)fail();root=target.root;manifestPath=root+'/fixture.json';const env=await runtime();
  for(let at=root;;at=dirname(at)){const info=await lstat(at);if(!info.isDirectory()||info.uid!==0||(info.mode&0o022)||await realpath(at)!==at)fail();if(at==='/')break;}
  if((await lstat(root)).mode&0o077)fail();
- const manifest=JSON.parse(await privateRead(manifestPath));if(manifest.version!==1||manifest.origin!==origin||manifest.mode!=='private-broadcast'||manifest.status!=='ready'||manifest.accounts?.length!==3)fail();
+ const manifest=JSON.parse(await privateRead(manifestPath));if(manifest.version!==1||manifest.origin!==origin||manifest.mode!=='private-broadcast'||manifest.status!=='ready'||manifest.accounts?.length!==3||manifest.gameId!==target.gameId||!privateFixtureBinding(manifest.gameId,manifest.marker,manifest.accounts[0].id)||!privateFixtureAccountsMatch(manifest.accounts))fail();
  const control=withControl?JSON.parse(await privateRead(root+'/control-session.json')):{};if(withControl&&control.gameId!==manifest.gameId)fail();
  const probes=[];for(let accountIndex=0;accountIndex<3;accountIndex++)probes.push(await authenticatedProbe(env,manifest,control,{accountIndex}));
  const game=probes[0].initial;if(!isVlampieV5Fixture(game)||game.ownerId!==manifest.accounts[0].id||game.technicalFixture?.marker!==manifest.marker||game.technicalFixture.broadcastTag!==VLAMPIE_V5_BROADCAST_FIXTURE_TAG)fail();
  return {manifest,control,probes,read:async name=>JSON.parse(await privateRead(root+'/'+privateToolName(name)+'.json')),write:async(name,value)=>privateWrite(root+'/'+privateToolName(name)+'.json',value),root};
 }
 function privateToolName(name){if(!/^[a-z][a-z0-9-]{0,60}$/.test(name))fail();return name;}
-export async function main(argv=process.argv.slice(2),{privateBroadcast=false,provisionLockHeld=false}={}){
- if(privateBroadcast){root='/var/lib/milobingo-v5-private-broadcast';manifestPath=root+'/fixture.json';}
- if(argv.length!==1||!['prepare','create','inspect','session','session-maintain','close-session','rehearse','maintain','bind-legacy-auth',...(privateBroadcast?['seed-plingo','seed-next','session-broadcast','session-broadcast-maintain','close-broadcast','auth-browsers','adopt-broadcast']:[])].includes(argv[0]))fail();
+export async function main(argv=process.argv.slice(2),{privateBroadcast=false,provisionLockHeld=false,targetGameId=ORIGINAL_PRIVATE_FIXTURE_GAME}={}){
+ if(privateBroadcast){const target=privateFixtureTarget(targetGameId);if(!target)fail();root=target.root;manifestPath=root+'/fixture.json';}
+ if(privateBroadcast&&targetGameId===SECOND_PRIVATE_FIXTURE_GAME&&['prepare','create','bind-legacy-auth','prepare-families'].includes(argv[0]))fail();
+ if(['create-reuse','inspect-reuse'].includes(argv[0])&&(!privateBroadcast||targetGameId!==SECOND_PRIVATE_FIXTURE_GAME))fail();
+ if(argv.length!==1||!['prepare','create','inspect','session','session-maintain','close-session','rehearse','maintain','bind-legacy-auth',...(privateBroadcast?['seed-plingo','seed-next','session-broadcast','session-broadcast-maintain','close-broadcast','auth-browsers','adopt-broadcast','prepare-families','create-reuse','inspect-reuse']:[])].includes(argv[0]))fail();
  const env=await runtime();await mkdir(root,{mode:0o700,recursive:true});
  for(let at=root;;at=dirname(at)){const info=await lstat(at);if(!info.isDirectory()||info.uid!==0||(info.mode&0o022)||await realpath(at)!==at)fail();if(at==='/')break;}
  if((await lstat(root)).mode&0o077)fail();
  // A second administrative provisioner cannot race the durable password
  // journal. A crashed process leaves a visible lock for explicit root review;
  // it is never treated as permission to create another set of Auth users.
- if(privateBroadcast&&!provisionLockHeld&&['prepare','create','seed-plingo','seed-next'].includes(argv[0])){
+ if(privateBroadcast&&!provisionLockHeld&&['prepare','create','seed-plingo','seed-next','create-reuse'].includes(argv[0])){
   const lock=root+'/provision.lock';await mkdir(lock,{mode:0o700});
-  try{return await main(argv,{privateBroadcast:true,provisionLockHeld:true});}finally{await rmdir(lock);}
+  try{return await main(argv,{privateBroadcast:true,provisionLockHeld:true,targetGameId});}finally{await rmdir(lock);}
+ }
+ if(['create-reuse','inspect-reuse'].includes(argv[0])){
+  const sourceManifest=JSON.parse(await privateRead(privateFixtureTarget(ORIGINAL_PRIVATE_FIXTURE_GAME).root+'/fixture.json')),DB=await createPostgresDatabase(env.DATABASE_URL,{caBase64:env.SUPABASE_DB_CA_BASE64});
+  try{const receipt=await provisionReusedV5BroadcastFixture({DB,sourceManifest,targetGameId,inspectOnly:argv[0]==='inspect-reuse',save:value=>privateWrite(manifestPath,value)});console.log(JSON.stringify({version:1,action:argv[0],...receipt,credentialsPrinted:false,authWrites:0,familyWrites:0,roleWrites:0,priorGameWrites:0}));return;}finally{await DB.close();}
  }
  let manifest;try{manifest=JSON.parse(await privateRead(manifestPath));}catch(error){if(error.code!=='ENOENT'||!['prepare','create'].includes(argv[0]))throw error;manifest={version:1,origin,gameId:crypto.randomUUID(),marker:crypto.randomUUID(),accounts:[],status:'pending',...(privateBroadcast?{mode:'private-broadcast'}:{})};await privateWrite(manifestPath,manifest);}
  if(manifest.version!==1||manifest.origin!==origin||!Array.isArray(manifest.accounts)||manifest.accounts.length>3)fail();
- if(privateBroadcast&&manifest.mode!=='private-broadcast'||!privateBroadcast&&manifest.mode)fail();
+ if(privateBroadcast&&(manifest.mode!=='private-broadcast'||manifest.gameId!==targetGameId||targetGameId===SECOND_PRIVATE_FIXTURE_GAME&&(!privateFixtureBinding(manifest.gameId,manifest.marker,manifest.accounts?.[0]?.id)||!privateFixtureAccountsMatch(manifest.accounts)))||!privateBroadcast&&manifest.mode)fail();
  if(argv[0]==='bind-legacy-auth'){
   const result=await bindLegacyV5FixtureAuth(env,{manifest});
   console.log(JSON.stringify({version:1,action:'bind-legacy-auth',...result,credentialsPrinted:false}));return;
@@ -347,6 +422,7 @@ export async function main(argv=process.argv.slice(2),{privateBroadcast=false,pr
   if(['prepare','create'].includes(argv[0])){manifest=await provisionV5Fixture(env,{DB,manifest,save:value=>privateWrite(manifestPath,value),createGame:argv[0]==='create'});await privateWrite(manifestPath,manifest);}
   if(manifest.status==='prepared'){console.log(JSON.stringify({version:1,status:'prepared',gameId:manifest.gameId,ownerId:manifest.accounts[0].id,fictitiousAccounts:manifest.accounts.length,privateManifest:manifestPath,databaseShowsCreated:0,credentialsPrinted:false}));return;}
   const row=await new BingoStore(DB).game(manifest.gameId);if(!isVlampieV5Fixture(row?.data)||row.data.technicalFixture.marker!==manifest.marker)fail();
+  if(argv[0]==='prepare-families'){const result=await prepareV5BroadcastFamilies(DB,manifest);console.log(JSON.stringify({version:1,action:'prepare-families',gameId:manifest.gameId,...result,credentialsPrinted:false}));return;}
   if(argv[0]==='auth-browsers'||argv[0]==='adopt-broadcast'){
    const probes=[];for(let accountIndex=0;accountIndex<3;accountIndex++)probes.push(await authenticatedProbe(env,manifest,{}, {accountIndex}));
    if(argv[0]==='auth-browsers'){console.log(JSON.stringify({version:1,action:'auth-browsers',gameId:manifest.gameId,fictitiousAccounts:3,privateRoot:root,leasesChanged:false,credentialsPrinted:false}));return;}
@@ -363,7 +439,7 @@ export async function main(argv=process.argv.slice(2),{privateBroadcast=false,pr
   }
   if(['maintain','close-session','close-broadcast'].includes(argv[0])){
    const control=JSON.parse(await privateRead(root+'/control-session.json'));
-   if(control.gameId!==manifest.gameId||!Number.isSafeInteger(control.createdAt)||control.createdAt>Date.now()||Date.now()-control.createdAt>1800000)fail();
+   assertV5FixtureControlAge(manifest,control);
    const probe=await authenticatedProbe(env,manifest,control);
    if(argv[0]==='close-session'||argv[0]==='close-broadcast'){
     if(argv[0]==='close-broadcast'){

@@ -42,6 +42,19 @@ test('TAKE waits for the current epoch, applied command version and a native cap
  for(const change of [{epoch:'10000000-0000-4000-8000-000000000005'},{appliedVersion:{game:7,studio:12}},{appliedVersion:{game:8,studio:11}},{capturedAt:now-501},{capturedAt:now+201}])assert.equal(nativeFrameMeetsRequirement({...frame,...change},required,{now}),false);
  assert.equal(nativeFrameMeetsRequirement({...frame,appliedVersion:{game:9,studio:13}},required,{now}),true);
 });
+test('compressed transport retains native binding, freshness and atomic ring-file checks',async()=>{
+ const directory=await mkdtemp(join(tmpdir(),'v5-native-jpeg-'));try{
+  const binding={gameId:id,engineId:'10000000-0000-4000-8000-000000000003',generation:2,epoch:'10000000-0000-4000-8000-000000000004',nativeBuildSha256:'a'.repeat(64)};
+  // Transport envelope fixture only; actual image decoding is checked in the browser rehearsal.
+  const bytes=Buffer.alloc(256);bytes[0]=255;bytes[1]=216;bytes[254]=255;bytes[255]=217;
+  const metadata={...binding,captureId:'10000000-0000-4000-8000-000000000005',environment:'https://milo-staging.dgwebservices.nl',expiresAt:now+10000,appliedVersion:{game:1,studio:1},sequence:1,slot:0,width:1280,height:720,fps:30,pixelFormat:'BGRA8',capturedAt:now,encoding:'jpeg',mediaType:'image/jpeg',jpegQuality:85,bytes:bytes.length,encodedAt:now+1};
+  await writeFile(join(directory,'frame-1.jpg'),bytes);const set=change=>writeFile(join(directory,'frame.json'),JSON.stringify({...metadata,...change}));await set({});assert.deepEqual((await readNativeFrame(directory,{now,binding})).bytes,bytes);
+  for(const change of [{encoding:'png'},{mediaType:'image/png'},{jpegQuality:100},{bytes:1024*1024+1},{bytes:255},{encodedAt:now+201},{capturedAt:now-2000},{generation:3}]){await set(change);await assert.rejects(readNativeFrame(directory,{now,binding}));}
+  await set({});let reads=0;assert.equal(await readNativeFrame(directory,{now,binding,readMetadata:async()=>++reads===1?metadata:{...metadata,sequence:2}}),null);
+  bytes[255]=0;await writeFile(join(directory,'frame-1.jpg'),bytes);await assert.rejects(readNativeFrame(directory,{now,binding}));
+  await rm(join(directory,'frame-1.jpg'));await writeFile(join(directory,'foreign.jpg'),bytes);await symlink(join(directory,'foreign.jpg'),join(directory,'frame-1.jpg'));await assert.rejects(readNativeFrame(directory,{now,binding}));
+ }finally{await rm(directory,{recursive:true,force:true});}
+});
 test('a late received frame with an old source timecode is not proof of the new TAKE',()=>{
  const observation={width:1280,height:720,source:'3d',videoTrackId:'video',audioTrackId:'audio',sample:{connected:true,frames:40,lastFrameAt:now,timecodeSamples:[{sourceAtMs:now-600,displayAtMs:now}]}};
  assert.equal(receivedProgrammeProof(observation,{now,source:'3d',notBefore:now-500}).proof,null);
