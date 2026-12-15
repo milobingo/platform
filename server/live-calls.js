@@ -133,7 +133,13 @@ export async function handleLiveCalls(request,env,fetcher=fetch){
   if(c?.gameId===gameId&&(v5Prepared?!isPreparedVlampieCall(c):!!c.callProfile))throw livekitError('Dit belprofiel is niet beschikbaar voor deze show.',403);
   if(c?.transport!=='livekit')c=null;
   if(role==='player'&&(!c||c.gameId!==gameId||c.accountId!==identity.user))return write?json({error:'Deze oproep is niet voor dit gezin.'},403):json({call:null,serverTime:now});
-  if(role==='output'&&c&&(c.gameId!==gameId||c.outputId!==clientId))throw livekitError('Dit uitzendvenster hoort niet bij deze oproep.',403);
+  if(role==='output'&&c&&(c.gameId!==gameId||c.outputId!==clientId)){
+   // A finished, closed call is history, not a lease for the next output
+   // document. Do not turn an ordinary read after reload into OBS revocation.
+   // An open room, retained hold or any write still needs its original output.
+   if(!write&&c.phase==='completed'&&c.resourcesClosed===true&&c.drawHeld===false&&!row.data.state.drawHold&&!row.data.state.callId)return json({call:null,serverTime:now});
+   throw livekitError('Dit uitzendvenster hoort niet bij deze oproep.',403);
+  }
   if(c?.holdConfirmed===false&&now>c.prepareUntil){
    c=await store.mutate(owner,current=>{if(current.id!==c.id||current.holdConfirmed!==false)return current;if(matchingHold(row.data,current)){current.checkpoint=structuredClone(row.data.state.drawHold.checkpoint);current.holdConfirmed=true;returnLiveCall(current,'failed','De voorbereiding is onderbroken. Controleer de terugkeer.');current.resourcesClosed=true;}else{current.phase='completed';current.drawHeld=false;current.resourcesClosed=true;current.outcome='prepare-expired';}return current;});
   }

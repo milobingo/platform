@@ -13,6 +13,7 @@ import {makeGame,forceCancelGame} from '../server/bingo-model.js';
 import {makeLiveCall} from '../server/live-call-model.js';
 import {CHARACTERS} from '../server/characters.js';
 import {voicePath} from '../server/voice-cache.js';
+import {obsFetch} from '../public/obs-access.js';
 
 const origin='https://studio.example',clipId='c'.repeat(64);
 const noProvider=()=>{throw Error('An OBS fixture unexpectedly contacted a provider');};
@@ -51,6 +52,32 @@ async function liveCall(h){
  await h.DB.prepare('INSERT INTO studio_calls (owner_id,game_id,revision,document) VALUES (?,?,0,?)').bind(h.user.id,h.game.id,JSON.stringify(call)).run();
  return {call,body:extra=>({role:'output',clientId:h.ids.output,gameId:h.game.id,callId:call.id,...extra}),read:async()=>JSON.parse((await h.DB.prepare('SELECT document FROM studio_calls WHERE owner_id = ?').bind(h.user.id).first()).document)};
 }
+
+test('a reloaded ordinary or OBS output reads closed call history as empty without revoking its valid capability',async t=>{
+ const h=await fixture(t),created=await h.create(),{call}=await liveCall(h),nextOutput=crypto.randomUUID();
+ Object.assign(call,{phase:'completed',resourcesClosed:true,drawHeld:false});
+ await h.DB.prepare('UPDATE studio_calls SET document=? WHERE owner_id=?').bind(JSON.stringify(call),h.user.id).run();
+ await h.bingo.mutate(h.game.id,{},game=>{game.state.drawHold=null;});
+ const beforeCall=await h.DB.prepare('SELECT document FROM studio_calls WHERE owner_id=?').bind(h.user.id).first(),beforeGame=await h.DB.prepare('SELECT document FROM bingo_games WHERE id=?').bind(h.game.id).first(),beforeOutput=(await h.row()).document;
+ const path='/api/live-calls?'+new URLSearchParams({role:'output',clientId:nextOutput,gameId:h.game.id});
+ assert.equal((await h.invoke(path)).data.call,null);
+ const original=Object.getOwnPropertyDescriptor(globalThis,'window'),window=new EventTarget();let lost=0;window.addEventListener('milo-obs-access-lost',()=>lost++);Object.defineProperty(globalThis,'window',{value:window,configurable:true});t.after(()=>original?Object.defineProperty(globalThis,'window',original):delete globalThis.window);
+ const location={origin,pathname:'/uitzending',hash:'#obs='+created.token},fetcher=(path,init)=>dispatchNodeRequest(new Request(origin+path,init),{env:h.env,authClientFactory:auth(null),providerFetch:noProvider});
+ const response=await obsFetch(path,{}, {location,fetcher});assert.equal(response.status,200);assert.equal((await response.json()).call,null);assert.equal(lost,0);
+ assert.equal((await h.scoped(created.token)).data.authenticated,true);
+ assert.deepEqual(await h.DB.prepare('SELECT document FROM studio_calls WHERE owner_id=?').bind(h.user.id).first(),beforeCall);assert.deepEqual(await h.DB.prepare('SELECT document FROM bingo_games WHERE id=?').bind(h.game.id).first(),beforeGame);assert.equal((await h.row()).document,beforeOutput);
+ await h.scoped(created.token,'/api/obs/live-calls',{role:'output',clientId:nextOutput,gameId:h.game.id,callId:call.id,action:'heartbeat'},{status:403});
+ await h.invoke('/api/obs/access',{action:'revoke',expectedAccessId:created.currentAccessId});const revoked=await obsFetch(path,{}, {location,fetcher});assert.equal(revoked.status,401);assert.equal(lost,1);
+});
+
+test('a new output cannot read or mutate another active, unclosed or still-held call',async t=>{
+ const h=await fixture(t),created=await h.create(),{call}=await liveCall(h),nextOutput=crypto.randomUUID(),path='/api/obs/live-calls?'+new URLSearchParams({role:'output',clientId:nextOutput,gameId:h.game.id});
+ for(const change of [{phase:'live',resourcesClosed:false,drawHeld:true},{phase:'returning',resourcesClosed:true,drawHeld:true},{phase:'returned',resourcesClosed:true,drawHeld:true},{phase:'completed',resourcesClosed:false,drawHeld:false},{phase:'completed',resourcesClosed:true,drawHeld:true}]){
+  const document=JSON.stringify({...call,...change});await h.DB.prepare('UPDATE studio_calls SET document=? WHERE owner_id=?').bind(document,h.user.id).run();await h.scoped(created.token,path,undefined,{status:403});assert.equal((await h.DB.prepare('SELECT document FROM studio_calls WHERE owner_id=?').bind(h.user.id).first()).document,document);
+ }
+ await h.DB.prepare('UPDATE studio_calls SET document=? WHERE owner_id=?').bind(JSON.stringify({...call,phase:'completed',resourcesClosed:true,drawHeld:false}),h.user.id).run();await h.scoped(created.token,path,undefined,{status:403});
+ const game=(await h.bingo.game(h.game.id)).data;assert.equal(game.state.drawHold.callId,call.id);
+});
 
 test('an existing OBS capability reads a cancelled frozen board but cannot load old voice, including cancellation during clip retrieval',async t=>{
  const h=await fixture(t),created=await h.create();await h.env.SETTINGS.put(voicePath(h.user.id,clipId),new Uint8Array([73,68,51,4]),{httpMetadata:{contentType:'audio/mpeg'}});
