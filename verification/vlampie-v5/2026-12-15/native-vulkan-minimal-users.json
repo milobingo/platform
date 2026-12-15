@@ -1,0 +1,52 @@
+{
+  "probes": [
+    {
+      "uid": 0,
+      "exitCode": 0,
+      "result": {
+        "uid": 0,
+        "vkCreateInstance": -9,
+        "icdNegotiate": -3,
+        "selectedICDVersion": 5,
+        "api": "1.0",
+        "requestedLayers": 0,
+        "explicitSystemLoader": true,
+        "explicitNvidiaICD": true,
+        "minimalEnvironment": true,
+        "implicitLayersDisabled": "*",
+        "noSurfaceOrFrameCreated": true
+      },
+      "stderr": ""
+    },
+    {
+      "uid": 1000,
+      "exitCode": 0,
+      "result": {
+        "uid": 1000,
+        "vkCreateInstance": -9,
+        "icdNegotiate": -3,
+        "selectedICDVersion": 5,
+        "api": "1.0",
+        "requestedLayers": 0,
+        "explicitSystemLoader": true,
+        "explicitNvidiaICD": true,
+        "minimalEnvironment": true,
+        "implicitLayersDisabled": "*",
+        "noSurfaceOrFrameCreated": true
+      },
+      "stderr": ""
+    }
+  ],
+  "graphicsEnv": {
+    "PATH": "/usr/bin:/bin",
+    "HOME": "/tmp/vlampie-v5-full-v22-private-20261215",
+    "XDG_RUNTIME_DIR": "/tmp/vlampie-v5-full-v22-private-20261215",
+    "LD_LIBRARY_PATH": "/usr/lib/x86_64-linux-gnu",
+    "VK_ICD_FILENAMES": "/etc/vulkan/icd.d/nvidia_icd.json",
+    "VK_DRIVER_FILES": "/etc/vulkan/icd.d/nvidia_icd.json",
+    "VK_LOADER_LAYERS_DISABLE": "*",
+    "VK_LAYER_PATH": "/tmp/vlampie-v5-full-v22-private-20261215/empty-vulkan-layers",
+    "VK_INSTANCE_LAYERS": ""
+  },
+  "systemOrPodConfigurationChanged": false
+}

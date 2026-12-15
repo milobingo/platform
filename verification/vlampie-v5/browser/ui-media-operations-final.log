@@ -1,0 +1,11 @@
+[WARN] Unsupported engine: wanted: {"node":"24.18.0"} (current: {"node":"v24.22.1","pnpm":"11.25.0"})
+$ playwright test tests/browser/vlampie-v5.spec.mjs --grep 'draft media inserts|rehearsal review keeps' --workers=1
+
+Running 2 tests using 1 worker
+
+(node:1286128) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/browser/vlampie-v5.spec.mjs:163:1 › V5 draft media inserts an immutable programme moment without queueing or speaking, then survives reload at 390px (5.7s)
+  ✓  2 tests/browser/vlampie-v5.spec.mjs:168:1 › V5 rehearsal review keeps failed input, persists after reload, and archives/restores the same draft (6.6s)
+
+  2 passed (17.0s)

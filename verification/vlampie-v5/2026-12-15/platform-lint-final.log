@@ -1,0 +1,2 @@
+[WARN] Unsupported engine: wanted: {"node":"24.18.0"} (current: {"node":"v24.22.1","pnpm":"11.25.0"})
+$ eslint app components server/node-*.js tests scripts/check-config.mjs scripts/prepare-next.mjs scripts/package-standalone.mjs scripts/start-standalone-test.mjs scripts/deploy scripts/run-checks.mjs playwright.config.mjs

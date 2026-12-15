@@ -1,0 +1,422 @@
+{
+  "viewport": {
+    "width": 390,
+    "height": 900
+  },
+  "browser": "156.0.8078.4",
+  "realApp": true,
+  "realStudioEngine": true,
+  "realHashRouter": true,
+  "realBingoHandler": true,
+  "realV5Gate": true,
+  "realProducerHandler": true,
+  "isolatedSQLite": true,
+  "actual2DRenderer": true,
+  "actualNextEntry": false,
+  "actualV22": false,
+  "actualOBS": false,
+  "actualCast": false,
+  "externalProviderCalls": false,
+  "requests": [
+    {
+      "path": "/api/bingo/games",
+      "method": "GET"
+    },
+    {
+      "path": "/api/characters",
+      "method": "GET"
+    },
+    {
+      "path": "/api/openai/status",
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/1754f5fd-902e-435f-8250-1ccfc015a74f",
+      "method": "GET"
+    },
+    {
+      "path": "/api/vlampie-v5?game=1754f5fd-902e-435f-8250-1ccfc015a74f&regieId=4adaf8c1-3cc6-40f9-a8b8-6aeec813cd25",
+      "method": "GET"
+    },
+    {
+      "path": "/api/vlampie-v5/remote?game=1754f5fd-902e-435f-8250-1ccfc015a74f&role=mobile",
+      "method": "GET"
+    },
+    {
+      "path": "/api/vlampie-v5/presenter?game=1754f5fd-902e-435f-8250-1ccfc015a74f",
+      "method": "GET"
+    },
+    {
+      "path": "/api/vlampie-v5?game=1754f5fd-902e-435f-8250-1ccfc015a74f&regieId=4adaf8c1-3cc6-40f9-a8b8-6aeec813cd25",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/1754f5fd-902e-435f-8250-1ccfc015a74f/heartbeat",
+      "method": "POST"
+    },
+    {
+      "path": "/api/output",
+      "method": "GET"
+    },
+    {
+      "path": "/api/output",
+      "method": "POST"
+    },
+    {
+      "path": "/api/output",
+      "method": "POST"
+    },
+    {
+      "path": "/api/live-calls?role=host&clientId=4adaf8c1-3cc6-40f9-a8b8-6aeec813cd25&gameId=1754f5fd-902e-435f-8250-1ccfc015a74f",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/1754f5fd-902e-435f-8250-1ccfc015a74f/chat",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/1754f5fd-902e-435f-8250-1ccfc015a74f",
+      "method": "GET"
+    },
+    {
+      "path": "/api/output",
+      "method": "POST"
+    },
+    {
+      "path": "/api/bingo/games/1754f5fd-902e-435f-8250-1ccfc015a74f/chat/stream?after=0",
+      "method": "GET"
+    },
+    {
+      "path": "/api/vlampie-v5?game=1754f5fd-902e-435f-8250-1ccfc015a74f&regieId=4adaf8c1-3cc6-40f9-a8b8-6aeec813cd25",
+      "method": "GET"
+    },
+    {
+      "path": "/api/vlampie-v5/remote?game=1754f5fd-902e-435f-8250-1ccfc015a74f&role=mobile",
+      "method": "GET"
+    },
+    {
+      "path": "/api/output",
+      "method": "POST"
+    },
+    {
+      "path": "/api/bingo/games/1754f5fd-902e-435f-8250-1ccfc015a74f/chat/stream?after=0",
+      "method": "GET"
+    },
+    {
+      "path": "/api/vlampie-v5/operations?game=1754f5fd-902e-435f-8250-1ccfc015a74f",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/1754f5fd-902e-435f-8250-1ccfc015a74f/chat/stream?after=0",
+      "method": "GET"
+    },
+    {
+      "path": "/api/vlampie-v5/operations?game=1754f5fd-902e-435f-8250-1ccfc015a74f",
+      "method": "POST"
+    },
+    {
+      "path": "/api/bingo/games/1754f5fd-902e-435f-8250-1ccfc015a74f/chat/stream?after=0",
+      "method": "GET"
+    },
+    {
+      "path": "/api/output",
+      "method": "POST"
+    },
+    {
+      "path": "/api/vlampie-v5/operations?game=1754f5fd-902e-435f-8250-1ccfc015a74f",
+      "method": "GET"
+    },
+    {
+      "path": "/api/vlampie-v5/operations?game=1754f5fd-902e-435f-8250-1ccfc015a74f",
+      "method": "POST"
+    },
+    {
+      "path": "/api/vlampie-v5?game=1754f5fd-902e-435f-8250-1ccfc015a74f&regieId=4adaf8c1-3cc6-40f9-a8b8-6aeec813cd25",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/1754f5fd-902e-435f-8250-1ccfc015a74f/chat/stream?after=0",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games",
+      "method": "GET"
+    },
+    {
+      "path": "/api/characters",
+      "method": "GET"
+    },
+    {
+      "path": "/api/openai/status",
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/1754f5fd-902e-435f-8250-1ccfc015a74f",
+      "method": "GET"
+    },
+    {
+      "path": "/api/vlampie-v5?game=1754f5fd-902e-435f-8250-1ccfc015a74f&regieId=70ede4ca-c335-4955-a4d8-17862e17fe59",
+      "method": "GET"
+    },
+    {
+      "path": "/api/vlampie-v5/remote?game=1754f5fd-902e-435f-8250-1ccfc015a74f&role=mobile",
+      "method": "GET"
+    },
+    {
+      "path": "/api/vlampie-v5/presenter?game=1754f5fd-902e-435f-8250-1ccfc015a74f",
+      "method": "GET"
+    },
+    {
+      "path": "/api/vlampie-v5?game=1754f5fd-902e-435f-8250-1ccfc015a74f&regieId=70ede4ca-c335-4955-a4d8-17862e17fe59",
+      "method": "GET"
+    },
+    {
+      "path": "/api/vlampie-v5/operations?game=1754f5fd-902e-435f-8250-1ccfc015a74f",
+      "method": "GET"
+    },
+    {
+      "path": "/api/live-calls?role=host&clientId=70ede4ca-c335-4955-a4d8-17862e17fe59&gameId=1754f5fd-902e-435f-8250-1ccfc015a74f",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/1754f5fd-902e-435f-8250-1ccfc015a74f/chat",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/1754f5fd-902e-435f-8250-1ccfc015a74f/chat/stream?after=0",
+      "method": "GET"
+    },
+    {
+      "path": "/api/vlampie-v5/remote?game=1754f5fd-902e-435f-8250-1ccfc015a74f&role=mobile",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/1754f5fd-902e-435f-8250-1ccfc015a74f/chat/stream?after=0",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/1754f5fd-902e-435f-8250-1ccfc015a74f/chat/stream?after=0",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/1754f5fd-902e-435f-8250-1ccfc015a74f/chat/stream?after=0",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/1754f5fd-902e-435f-8250-1ccfc015a74f/control-takeover",
+      "method": "POST"
+    },
+    {
+      "path": "/api/output",
+      "method": "GET"
+    },
+    {
+      "path": "/api/vlampie-v5?game=1754f5fd-902e-435f-8250-1ccfc015a74f&regieId=70ede4ca-c335-4955-a4d8-17862e17fe59",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/1754f5fd-902e-435f-8250-1ccfc015a74f/chat/stream?after=0",
+      "method": "GET"
+    },
+    {
+      "path": "/api/output",
+      "method": "POST"
+    },
+    {
+      "path": "/api/output",
+      "method": "POST"
+    },
+    {
+      "path": "/api/bingo/games/1754f5fd-902e-435f-8250-1ccfc015a74f",
+      "method": "GET"
+    },
+    {
+      "path": "/api/output",
+      "method": "POST"
+    },
+    {
+      "path": "/api/vlampie-v5?game=1754f5fd-902e-435f-8250-1ccfc015a74f&regieId=70ede4ca-c335-4955-a4d8-17862e17fe59",
+      "method": "GET"
+    },
+    {
+      "path": "/api/vlampie-v5/presenter?game=1754f5fd-902e-435f-8250-1ccfc015a74f",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/1754f5fd-902e-435f-8250-1ccfc015a74f/chat/stream?after=0",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/1754f5fd-902e-435f-8250-1ccfc015a74f/chat/stream?after=0",
+      "method": "GET"
+    },
+    {
+      "path": "/api/output",
+      "method": "POST"
+    },
+    {
+      "path": "/api/live-calls?role=host&clientId=70ede4ca-c335-4955-a4d8-17862e17fe59&gameId=1754f5fd-902e-435f-8250-1ccfc015a74f",
+      "method": "GET"
+    },
+    {
+      "path": "/api/output",
+      "method": "POST"
+    },
+    {
+      "path": "/api/bingo/games/1754f5fd-902e-435f-8250-1ccfc015a74f/chat/stream?after=0",
+      "method": "GET"
+    },
+    {
+      "path": "/api/vlampie-v5/operations?game=1754f5fd-902e-435f-8250-1ccfc015a74f",
+      "method": "POST"
+    },
+    {
+      "path": "/api/vlampie-v5/remote?game=1754f5fd-902e-435f-8250-1ccfc015a74f&role=mobile",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/1754f5fd-902e-435f-8250-1ccfc015a74f/chat/stream?after=0",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/1754f5fd-902e-435f-8250-1ccfc015a74f/chat/stream?after=0",
+      "method": "GET"
+    },
+    {
+      "path": "/api/output",
+      "method": "POST"
+    },
+    {
+      "path": "/api/bingo/games/1754f5fd-902e-435f-8250-1ccfc015a74f/chat/stream?after=0",
+      "method": "GET"
+    },
+    {
+      "path": "/api/vlampie-v5/operations?game=1754f5fd-902e-435f-8250-1ccfc015a74f",
+      "method": "POST"
+    },
+    {
+      "path": "/api/bingo/games/1754f5fd-902e-435f-8250-1ccfc015a74f/chat/stream?after=0",
+      "method": "GET"
+    }
+  ],
+  "writes": [
+    {
+      "path": "/api/bingo/games/1754f5fd-902e-435f-8250-1ccfc015a74f/heartbeat",
+      "body": {
+        "requestId": "84ca7254-b5ed-43e2-b537-70a0d9d46575"
+      }
+    },
+    {
+      "path": "/api/output",
+      "body": {
+        "action": "producer-claim"
+      }
+    },
+    {
+      "path": "/api/output",
+      "body": {
+        "action": "publish"
+      }
+    },
+    {
+      "path": "/api/output",
+      "body": {
+        "action": "publish"
+      }
+    },
+    {
+      "path": "/api/output",
+      "body": {
+        "action": "publish"
+      }
+    },
+    {
+      "path": "/api/vlampie-v5/operations",
+      "body": {
+        "action": "review",
+        "requestId": "e53dbcca-e05e-44aa-bbef-2385e8f7876c"
+      }
+    },
+    {
+      "path": "/api/output",
+      "body": {
+        "action": "publish"
+      }
+    },
+    {
+      "path": "/api/vlampie-v5/operations",
+      "body": {
+        "action": "review",
+        "requestId": "e53dbcca-e05e-44aa-bbef-2385e8f7876c"
+      }
+    },
+    {
+      "path": "/api/bingo/games/1754f5fd-902e-435f-8250-1ccfc015a74f/control-takeover",
+      "body": {
+        "requestId": "ec404efe-00aa-4b3e-b15c-ab6518509a87"
+      }
+    },
+    {
+      "path": "/api/output",
+      "body": {
+        "action": "producer-claim"
+      }
+    },
+    {
+      "path": "/api/output",
+      "body": {
+        "action": "publish"
+      }
+    },
+    {
+      "path": "/api/output",
+      "body": {
+        "action": "publish"
+      }
+    },
+    {
+      "path": "/api/output",
+      "body": {
+        "action": "publish"
+      }
+    },
+    {
+      "path": "/api/output",
+      "body": {
+        "action": "publish"
+      }
+    },
+    {
+      "path": "/api/vlampie-v5/operations",
+      "body": {
+        "action": "archive",
+        "requestId": "74f5d6df-ea15-4892-8e9a-462da42ed704"
+      }
+    },
+    {
+      "path": "/api/output",
+      "body": {
+        "action": "publish"
+      }
+    },
+    {
+      "path": "/api/vlampie-v5/operations",
+      "body": {
+        "action": "restore",
+        "requestId": "b6d7b776-8eee-4adc-b1cb-4c72376ea51a"
+      }
+    }
+  ],
+  "unexpected": [],
+  "external": [],
+  "errors": [],
+  "screenshots": []
+}

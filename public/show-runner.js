@@ -5,21 +5,21 @@ import {getShowCue} from './show-cues.js?v=48';
 export class ShowRunner{
  constructor(director,{onChange=()=>{},onNotice=()=>{}}={}){this.director=director;this.onChange=onChange;this.onNotice=onNotice;this.active=false;this.index=-1;this.phase='idle';this.age=0;this.goal=0;this.plan=null;}
  get block(){return this.plan?.blocks[this.index];}
- start(document,{blockIndex=0,goalIndex=0}={}){
+ start(document,{blockIndex=0,goalIndex=0,studioProfile=null}={}){
   if(this.director.scene==='checking'||this.active)return false;
-  const plan=normalizePlan(structuredClone(document)),issues=planIssues(plan);if(issues.length)throw new Error(issues[0]);
+  const plan=normalizePlan(structuredClone(document),{studioProfile}),issues=planIssues(plan);if(issues.length)throw new Error(issues[0]);
   if(!Number.isInteger(blockIndex)||blockIndex<0||blockIndex>plan.blocks.length||!Number.isInteger(goalIndex)||goalIndex<0)throw new Error('Het herstelpunt van de show is ongeldig.');
   this.plan=plan;this.active=true;this.voiceFailed=false;this.index=-1;this.initialGoal=goalIndex;this.enter(blockIndex);return true;
  }
  notify(){this.onChange(this.visual());}
  stop(){this.syncToken=(this.syncToken||0)+1;this.heldTarget=null;this.active=false;this.voiceFailed=false;this.phase='idle';this.clearCastCue();this.director.configure({planKind:'',planTitle:'',patternCells:null,prizeImage:'',prizeDescription:''});this.notify();}
  clearCastCue(){if(this.showCue){this.director.event('show-cue',{action:'end',...this.showCue});this.showCue=null;}if(this.castCue){const returnSpeakerId=this.plan?.leadId||this.castCue.speakerId;this.director.event('cast-cue',{action:'end',...this.castCue,returnSpeakerId});this.director.configure({magicId:null,guestId:null,speakerId:returnSpeakerId});this.castCue=null;}}
- next(){if(this.director.callHold||this.director.callCueHold)return false;if(!this.active||this.director.scene==='checking')return false;return this.enter(this.heldTarget?.index??this.index+1)!==false;}
+ next(){if(this.block?.v5Media&&this.mediaReady!==true){this.onNotice('Rond de mediacue eerst af of sla haar bewust over.');return false;}if(this.director.callHold||this.director.callCueHold)return false;if(!this.active||this.director.scene==='checking')return false;return this.enter(this.heldTarget?.index??this.index+1)!==false;}
  holdRound(index,kind='block'){
   this.syncToken=(this.syncToken||0)+1;this.heldTarget={kind,index};this.phase='draw-held';this.notify();return false;
  }
  enter(index){
-  if(this.beforeAdvance?.(index)===false){this.syncToken=(this.syncToken||0)+1;this.heldTarget={kind:'block',index};this.phase='call-held';this.notify();return false;}
+  if(this.beforeAdvance?.(index)===false){if(this.block?.v5Media){this.phase='media-waiting';this.notify();return false;}this.syncToken=(this.syncToken||0)+1;this.heldTarget={kind:'block',index};this.phase='call-held';this.notify();return false;}
   if(this.director.drawBlocked&&this.plan?.blocks[index]?.type==='round')return this.holdRound(index);
   this.heldTarget=null;
   if(this.beforeBlock){this.phase='sync';this.syncTarget={kind:'block',index};const token=this.syncToken=(this.syncToken||0)+1;this.notify();this.syncRequest=Promise.resolve().then(()=>{if(!this.active||this.syncToken!==token)return;if(this.director.drawBlocked&&this.plan?.blocks[index]?.type==='round'){this.holdRound(index);return;}return this.beforeBlock(index,this.initialGoal??0);}).then(()=>{if(this.active&&this.syncToken===token)this.enterReady(index);}).catch(error=>{if(!this.active||this.syncToken!==token)return;if(this.director.drawBlocked&&this.plan?.blocks[index]?.type==='round'){this.holdRound(index);return;}this.phase='sync-error';this.onNotice(error.message);this.notify();});return true;}
@@ -35,6 +35,7 @@ export class ShowRunner{
    this.afterRound?.();
    this.announceGoal();return;
   }
+  if(b.v5Media){d.cancel(false);d.setScene('host','desk',true);this.mediaReady=false;this.phase='media-waiting';this.notify();d.event('rundown-media',{blockId:b.id});return;}
   if(b.type==='random-call'){d.cancel(false);d.setScene('host','desk',true);this.phase='call-cue';this.notify();return;}
   const timed=['countdown','pause','call'].includes(b.type),scene=b.type==='countdown'?'opening':b.type==='pause'?'pause':b.type==='call'?'call':b.type==='finale'?'finale':'host';
   if(b.type==='countdown')d.configure({countdown:b.seconds});
@@ -112,6 +113,6 @@ export class ShowRunner{
   }
   if(this.phase==='hold'){this.age+=delta;if(this.age>=(b.hold||0))this.enter(this.index+1);}
  }
- visual(){const b=this.block;return {active:this.active,phase:this.phase,index:this.index,total:this.plan?.blocks.length||0,title:b?.title||'',kind:b?.type||'',speakerId:this.director.config.speakerId||b?.speakerId||this.plan?.leadId||null,magicId:b?.magicId||null,guestId:b?.guestId||null,goal:this.goal+1,goals:b?.goals?.length||0,waiting:this.phase==='waiting',drawBlocked:!!this.director.drawBlocked,heldIndex:this.heldTarget?.index??null};}
+ visual(){const b=this.block;return {active:this.active,phase:this.phase,index:this.index,total:this.plan?.blocks.length||0,title:b?.title||'',kind:b?.type||'',speakerId:this.director.config.speakerId||b?.speakerId||this.plan?.leadId||null,magicId:b?.magicId||null,guestId:b?.guestId||null,goal:this.goal+1,goals:b?.goals?.length||0,waiting:this.phase==='waiting'||this.phase==='media-waiting',drawBlocked:!!this.director.drawBlocked,heldIndex:this.heldTarget?.index??null};}
  retrySync(){if(this.phase!=='sync-error'||!this.syncTarget)return false;if(this.syncTarget.kind==='goal')this.announceGoal();else this.enter(this.syncTarget.index);return true;}
 }

@@ -307,5 +307,6 @@
   },
   "programmeSource": "2d",
   "localAudio": false,
-  "overlayMatchesWorkingSource": true
+  "overlayMatchesWorkingSource": true,
+  "nativeSourceCommit": "882da582470190ebd6b0f9e640e181decb6f6ebf"
 }

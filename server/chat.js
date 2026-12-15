@@ -1,6 +1,9 @@
 import {playerIdentity} from './player-identity.js';
 import {ChatStore} from './chat-store.js';
-import {isPrivateVlampieV5Record,canAccessVlampieV5Fixture} from './vlampie-v5-fixture.js';
+import {BingoStore} from './bingo-store.js';
+import {stopV5MessageAnnouncements} from './vlampie-v5-community-model.js';
+import {isPrivateVlampieV5Record,canAccessVlampieV5Fixture,assertVlampieV5ProfileAccess} from './vlampie-v5-fixture.js';
+import {encodeV5ChatBody,decodeV5ChatBody} from './vlampie-v5-chat-body.js';
 const headers={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'};
 const json=(data,status=200)=>Response.json(data,{status,headers});
 class ChatError extends Error { constructor(message,status=400,code='invalid'){super(message);this.status=status;this.code=code;} }
@@ -27,12 +30,12 @@ function selfOf(context,identity,now) {
 function payload(context,identity,after,now=Date.now()) {
  const self=selfOf(context,identity,now);
  if(after===null)return {messages:context.messages,cursor:context.cursor,hasMore:false,self,serverTime:now};
- const hasMore=context.events.length>100,events=context.events.slice(0,100).map(e=>{
+ const hasMore=context.eventHasMore??context.events.length>100,events=context.events.slice(0,100).map(e=>{
   if(e.type==='message')return {seq:e.seq,type:e.type,message:e.message};
   if(e.type==='delete')return {seq:e.seq,type:e.type,messageId:e.messageId};
   return {seq:e.seq,type:e.type,member:e.member};
  });
- return {events,cursor:hasMore?events.at(-1).seq:context.cursor,hasMore,self,serverTime:now};
+ return {events,cursor:hasMore?(context.eventCursor??events.at(-1).seq):context.cursor,hasMore,self,serverTime:now};
 }
 const cursorOf=value=>{if(value===null||value==='')return null;if(!/^\d{1,15}$/.test(value)||!Number.isSafeInteger(Number(value)))fail('Ongeldige chatcursor.',400,'cursor');return Number(value);};
 async function bodyOf(request) {
@@ -87,10 +90,11 @@ export async function handleChat(request,env={}) {
  if(!env.DB?.prepare||!env.DB?.batch)return json({error:{code:'unavailable',message:'De chat is tijdelijk niet beschikbaar.'}},503);
  try {
   if(!match)fail('Deze chatfunctie bestaat niet.',404,'not_found');
-  const gameId=match[1],action=match[2]||'',store=new ChatStore(env.DB);
+  const gameId=match[1],action=match[2]||'';let moderated=false;
   const fixtureRow=await env.DB.prepare('SELECT document FROM bingo_games WHERE id = ?').bind(gameId).first();
-  if(fixtureRow){const game=JSON.parse(fixtureRow.document);if(isPrivateVlampieV5Record(game)&&!canAccessVlampieV5Fixture(env,game,identity))fail('Deze show bestaat niet.',404,'not_found');}
-  await store.open(gameId);
+  if(fixtureRow){const game=JSON.parse(fixtureRow.document);if(isPrivateVlampieV5Record(game)){if(!canAccessVlampieV5Fixture(env,game,identity))fail('Deze show bestaat niet.',404,'not_found');assertVlampieV5ProfileAccess(env,game,identity);moderated=true;}}
+  const guard=moderated?async()=>{const row=await env.DB.prepare('SELECT document FROM bingo_games WHERE id = ?').bind(gameId).first();if(!row)fail('Deze show bestaat niet.',404,'not_found');assertVlampieV5ProfileAccess(env,JSON.parse(row.document),identity);}:null;
+  const store=new ChatStore(env.DB,{moderated,guard});await store.open(gameId);
   if(request.method==='GET') {
    const after=cursorOf(url.searchParams.get('after')??(action==='stream'?request.headers.get('Last-Event-ID'):null));
    let context=await connected(store,gameId,identity,{after,content:action!=='members',books:action==='members'});
@@ -106,9 +110,10 @@ export async function handleChat(request,env={}) {
    return json(payload(context,identity,after));
   }
   if(request.method!=='POST')fail('Deze methode is niet beschikbaar.',405,'method');
-  const body=await bodyOf(request),deleteMatch=action.match(/^messages\/([a-f0-9-]{36})\/delete$/),memberMatch=action.match(/^members\/([a-f0-9-]{36})\/(mute|role)$/);
-  if(action&&!deleteMatch&&!memberMatch)fail('Deze chatfunctie bestaat niet.',404,'not_found');
-  const actionKey=!action?'message':deleteMatch?`delete:${deleteMatch[1]}`:`${memberMatch[2]}:${memberMatch[1]}`;
+  const body=await bodyOf(request),deleteMatch=action.match(/^messages\/([a-f0-9-]{36})\/delete$/),moderationMatch=moderated?action.match(/^messages\/([a-f0-9-]{36})\/(approve|reject)$/):null,memberMatch=action.match(/^members\/([a-f0-9-]{36})\/(mute|role)$/);
+  if(action&&!deleteMatch&&!moderationMatch&&!memberMatch)fail('Deze chatfunctie bestaat niet.',404,'not_found');
+  const actionKey=!action?'message':deleteMatch?`delete:${deleteMatch[1]}`:moderationMatch?`${moderationMatch[2]}:${moderationMatch[1]}`:`${memberMatch[2]}:${memberMatch[1]}`;
+  const removeAnnouncements=async messageId=>{if(!moderated)return;const games=new BingoStore(env.DB),row=await games.game(gameId);if(!row?.data.v5Operations?.announcements?.some(entry=>entry.messageId===messageId&&entry.status==='active'))return;await games.mutate(gameId,{requestId:'v5-chat-remove:'+user+':'+body.requestId,authorize:game=>assertVlampieV5ProfileAccess(env,game,identity)},(game,_family,now)=>stopV5MessageAnnouncements(game,messageId,now));};
   await connected(store,gameId,identity,{content:false});
   for(let attempt=0;attempt<6;attempt++) {
    const context=await store.read(gameId,user,{content:false}),now=Date.now(),self=selfOf(context,identity,now),isHost=self.role==='host';
@@ -116,27 +121,35 @@ export async function handleChat(request,env={}) {
    if(existing) {
     if(existing.action!==actionKey)fail('Deze aanvraagcode is al voor een andere actie gebruikt.',409,'request_reused');
     if(!action){const saved=await store.message(gameId,existing.result_id);return json({message:saved.message},201);}
-    return json({ok:true});
+    if(deleteMatch||moderationMatch?.[2]==='reject')await removeAnnouncements(existing.result_id);return json({ok:true});
    }
-   let message=null,member=null,deletedId=null,authorizationTarget=null,resultId;
+   let message=null,member=null,deletedId=null,authorizationTarget=null,moderation=null,resultId;
    if(!action) {
     if(!self.canSend)fail(self.reason,403,context.game.status==='finished'?'finished':self.mutedUntil>now?'muted':'blocked');
     if(context.last_sent_at&&now-context.last_sent_at<2000)fail('Wacht even voordat je opnieuw een bericht stuurt.',429,'rate_limit');
     const text=chatText(body.text),profile=isHost?null:(context.family.profiles||[]).find(p=>p.id===body.profileId);
     if(!isHost&&!profile)fail('Kies een speler uit je eigen account.',400,'profile_invalid');
-    message={id:crypto.randomUUID(),profileId:profile?.id||null,name:isHost?'Host':profile.name,role:self.role,text};resultId=message.id;
+    message={id:crypto.randomUUID(),profileId:profile?.id||null,name:isHost?'Host':profile.name,role:self.role,text:moderated?encodeV5ChatBody(text,self.role==='player'?'pending':'approved'):text};resultId=message.id;
    }else {
     if(self.role==='player')fail('Alleen de host en moderators kunnen deze actie uitvoeren.',403,'forbidden');
-    if(context.game.status==='finished'&&!deleteMatch&&!isHost)fail('De show is afgelopen. Alleen de host kan de moderatie nog beheren.',403,'finished');
-    const targetMessage=deleteMatch?await store.message(gameId,deleteMatch[1]):null;
-    if(deleteMatch&&!targetMessage)fail('Dit bericht bestaat niet.',404,'not_found');
-    const target=await store.member(gameId,deleteMatch?targetMessage.message.memberId:memberMatch[1]);
+    if(context.game.status==='finished'&&!deleteMatch&&!moderationMatch&&!isHost)fail('De show is afgelopen. Alleen de host kan de moderatie nog beheren.',403,'finished');
+    const targetMessage=deleteMatch||moderationMatch?await store.message(gameId,(deleteMatch||moderationMatch)[1]):null;
+    if((deleteMatch||moderationMatch)&&!targetMessage)fail('Dit bericht bestaat niet.',404,'not_found');
+    const target=await store.member(gameId,deleteMatch||moderationMatch?targetMessage.message.memberId:memberMatch[1]);
     if(!target)fail('Deze deelnemer bestaat niet.',404,'not_found');
     authorizationTarget={id:target.id,role:target.role};
     const targetRole=target.account_id===context.owner_id?'host':target.role==='moderator'?'moderator':'player';
-    const ownMessage=!!deleteMatch&&target.account_id===user;
+    const ownMessage=!!(deleteMatch||moderationMatch)&&target.account_id===user;
     if(!ownMessage&&(target.account_id===user||targetRole==='host'||!isHost&&targetRole!=='player'))fail('Je kunt dit account niet modereren.',403,'forbidden');
-    if(deleteMatch){deletedId=deleteMatch[1];resultId=deletedId;}
+    if(moderationMatch){
+     const next=moderationMatch[2]==='approve'?'approved':'rejected',current=decodeV5ChatBody(targetMessage.storedBody);
+     if(current.moderation===next)return json({ok:true});
+     if(current.moderation!=='pending'||targetMessage.message.deleted)fail('Dit bericht is al afgehandeld.',409,'moderation_closed');
+     moderation={id:moderationMatch[1],expectedBody:targetMessage.storedBody,body:encodeV5ChatBody(current.text,next,{submitted:current.submitted}),state:next};resultId=moderation.id;
+    }else if(deleteMatch){
+     if(moderated){if(targetMessage.message.deleted)return json({ok:true});const current=decodeV5ChatBody(targetMessage.storedBody),next=current.moderation==='approved'?'approved':'rejected';moderation={id:deleteMatch[1],expectedBody:targetMessage.storedBody,body:encodeV5ChatBody('',next,{submitted:current.submitted}),state:next,deleted:true,eventType:'delete'};resultId=moderation.id;}
+     else{deletedId=deleteMatch[1];resultId=deletedId;}
+    }
     else if(memberMatch[2]==='role') {
      if(!isHost)fail('Alleen de host kan moderators benoemen of verwijderen.',403,'forbidden');
      if(!['player','moderator'].includes(body.role))fail('Kies een geldige moderatorrol.',400,'role');
@@ -146,15 +159,15 @@ export async function handleChat(request,env={}) {
      member={id:target.id,mutedUntil:body.seconds?now+body.seconds*1000:0};resultId=target.id;
     }
    }
-   const saved=await store.commit(context,user,{requestId:body.requestId,action:actionKey,resultId,message,member,deletedId,authorizationTarget,now});
+   const saved=await store.commit(context,user,{requestId:body.requestId,action:actionKey,resultId,message,member,deletedId,authorizationTarget,moderation,now});
    if(saved) {
     if(message){const current=await store.message(gameId,message.id);return json({message:current.message},201);}
-    return json({ok:true});
+    if(deleteMatch||moderation?.state==='rejected')await removeAnnouncements(resultId);return json({ok:true});
    }
   }
   fail('De chat is tegelijk bijgewerkt. Probeer opnieuw met dezelfde aanvraag.',409,'conflict');
  }catch(error) {
-  if(error instanceof ChatError)return json({error:{code:error.code,message:error.message}},error.status);
+  if(error instanceof ChatError||error.status&&error.code)return json({error:{code:error.code,message:error.message}},error.status);
   console.error('Showchat:',error?.name||'StorageError');return json({error:{code:'unavailable',message:'De chat kon de aanvraag niet bevestigen. Probeer opnieuw.'}},503);
  }
 }

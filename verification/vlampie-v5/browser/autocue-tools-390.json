@@ -35,63 +35,63 @@
       "method": "GET"
     },
     {
-      "path": "/api/bingo/games/da130a87-3c1f-4cb2-b4bb-edaba784b55a",
+      "path": "/api/bingo/games/19f1907b-7991-47de-a503-8b574da8e93b",
       "method": "GET"
     },
     {
-      "path": "/api/vlampie-v5?game=da130a87-3c1f-4cb2-b4bb-edaba784b55a&regieId=771007a3-42c7-4ffb-9e53-3d3cc549bbb2",
+      "path": "/api/vlampie-v5?game=19f1907b-7991-47de-a503-8b574da8e93b&regieId=4c882b2d-e507-4a7d-9b84-06ba92a4507f",
       "method": "GET"
     },
     {
-      "path": "/api/vlampie-v5?game=da130a87-3c1f-4cb2-b4bb-edaba784b55a&regieId=771007a3-42c7-4ffb-9e53-3d3cc549bbb2",
+      "path": "/api/vlampie-v5?game=19f1907b-7991-47de-a503-8b574da8e93b&regieId=4c882b2d-e507-4a7d-9b84-06ba92a4507f",
       "method": "GET"
     },
     {
-      "path": "/api/live-calls?role=host&clientId=771007a3-42c7-4ffb-9e53-3d3cc549bbb2&gameId=da130a87-3c1f-4cb2-b4bb-edaba784b55a",
+      "path": "/api/live-calls?role=host&clientId=4c882b2d-e507-4a7d-9b84-06ba92a4507f&gameId=19f1907b-7991-47de-a503-8b574da8e93b",
       "method": "GET"
     },
     {
-      "path": "/api/bingo/games/da130a87-3c1f-4cb2-b4bb-edaba784b55a/chat",
+      "path": "/api/bingo/games/19f1907b-7991-47de-a503-8b574da8e93b/chat",
       "method": "GET"
     },
     {
-      "path": "/api/bingo/games/da130a87-3c1f-4cb2-b4bb-edaba784b55a/chat/stream?after=0",
+      "path": "/api/bingo/games/19f1907b-7991-47de-a503-8b574da8e93b/chat/stream?after=0",
       "method": "GET"
     },
     {
-      "path": "/api/bingo/games/da130a87-3c1f-4cb2-b4bb-edaba784b55a/chat/stream?after=0",
+      "path": "/api/bingo/games/19f1907b-7991-47de-a503-8b574da8e93b/chat/stream?after=0",
       "method": "GET"
     },
     {
-      "path": "/api/bingo/games/da130a87-3c1f-4cb2-b4bb-edaba784b55a/chat/stream?after=0",
+      "path": "/api/bingo/games/19f1907b-7991-47de-a503-8b574da8e93b/chat/stream?after=0",
       "method": "GET"
     },
     {
-      "path": "/api/bingo/games/da130a87-3c1f-4cb2-b4bb-edaba784b55a/chat/stream?after=0",
+      "path": "/api/bingo/games/19f1907b-7991-47de-a503-8b574da8e93b/chat/stream?after=0",
       "method": "GET"
     },
     {
-      "path": "/api/bingo/games/da130a87-3c1f-4cb2-b4bb-edaba784b55a/chat/stream?after=0",
+      "path": "/api/bingo/games/19f1907b-7991-47de-a503-8b574da8e93b/chat/stream?after=0",
       "method": "GET"
     },
     {
-      "path": "/api/vlampie-v5?game=da130a87-3c1f-4cb2-b4bb-edaba784b55a&regieId=771007a3-42c7-4ffb-9e53-3d3cc549bbb2",
+      "path": "/api/vlampie-v5?game=19f1907b-7991-47de-a503-8b574da8e93b&regieId=4c882b2d-e507-4a7d-9b84-06ba92a4507f",
       "method": "GET"
     },
     {
-      "path": "/api/bingo/games/da130a87-3c1f-4cb2-b4bb-edaba784b55a/chat/stream?after=0",
+      "path": "/api/bingo/games/19f1907b-7991-47de-a503-8b574da8e93b/chat/stream?after=0",
       "method": "GET"
     },
     {
-      "path": "/api/bingo/games/da130a87-3c1f-4cb2-b4bb-edaba784b55a/chat/stream?after=0",
+      "path": "/api/bingo/games/19f1907b-7991-47de-a503-8b574da8e93b/chat/stream?after=0",
       "method": "GET"
     },
     {
-      "path": "/api/bingo/games/da130a87-3c1f-4cb2-b4bb-edaba784b55a/chat/stream?after=0",
+      "path": "/api/bingo/games/19f1907b-7991-47de-a503-8b574da8e93b/chat/stream?after=0",
       "method": "GET"
     },
     {
-      "path": "/api/live-calls?role=host&clientId=771007a3-42c7-4ffb-9e53-3d3cc549bbb2&gameId=da130a87-3c1f-4cb2-b4bb-edaba784b55a",
+      "path": "/api/live-calls?role=host&clientId=4c882b2d-e507-4a7d-9b84-06ba92a4507f&gameId=19f1907b-7991-47de-a503-8b574da8e93b",
       "method": "GET"
     },
     {
@@ -111,15 +111,15 @@
       "method": "GET"
     },
     {
-      "path": "/api/bingo/games/da130a87-3c1f-4cb2-b4bb-edaba784b55a",
+      "path": "/api/bingo/games/19f1907b-7991-47de-a503-8b574da8e93b",
       "method": "GET"
     },
     {
-      "path": "/api/vlampie-v5?game=da130a87-3c1f-4cb2-b4bb-edaba784b55a&regieId=87c2d593-0a95-4ba4-aebf-68fe66fe5925",
+      "path": "/api/vlampie-v5?game=19f1907b-7991-47de-a503-8b574da8e93b&regieId=3e514909-4f87-41c7-b57c-5ddc6fb1148c",
       "method": "GET"
     },
     {
-      "path": "/api/vlampie-v5?game=da130a87-3c1f-4cb2-b4bb-edaba784b55a&regieId=87c2d593-0a95-4ba4-aebf-68fe66fe5925",
+      "path": "/api/vlampie-v5?game=19f1907b-7991-47de-a503-8b574da8e93b&regieId=3e514909-4f87-41c7-b57c-5ddc6fb1148c",
       "method": "GET"
     }
   ],

@@ -1,0 +1,313 @@
+[WARN] Unsupported engine: wanted: {"node":"24.18.0"} (current: {"node":"v24.22.1","pnpm":"11.25.0"})
+$ node scripts/run-checks.mjs
+✓ check-vlampie-v5-panel-view (61 ms)
+✓ check-vlampie-v5-community (1022 ms)
+✓ check-vlampie-v5-rundown-media-runtime (135 ms)
+✓ check-vlampie-v5-announcement (154 ms)
+✓ check-vlampie-v5-rundown-media (511 ms)
+✓ check-vlampie-v5-operations (448 ms)
+✓ check-vlampie-v5-media-hold-client (165 ms)
+✓ check-vlampie-v5-bank (290 ms)
+✓ vlampie-v5-program-media (1254 ms)
+✓ vlampie-v5-prizes (641 ms)
+✓ check-vlampie-v5-remote (439 ms)
+✓ check-vlampie-v5-presenter (236 ms)
+✓ check-vlampie-v5-presenter-runtime (549 ms)
+✓ check-vlampie-v5-program-output (405 ms)
+✓ check-vlampie-v5-installer (208 ms)
+✓ vlampie-v5-broadcast (343 ms)
+✓ check-book-participation (450 ms)
+✓ vlampie-v5-calls (571 ms)
+✓ vlampie-v5-server (1045 ms)
+✓ vlampie-v5-results (746 ms)
+✓ vlampie-v5-design (515 ms)
+✓ check-vlampie-v5-client (854 ms)
+✓ check-vlampie-v5-fixture (679 ms)
+✓ check-refund-book-rights (210 ms)
+✗ vlampie-v5-adapter.test (853 ms)
+✔ canonical indices have one explicit boundary; goal change preserves the round register (4.545738ms)
+✔ reservation and unrelated/private values never enter the native projection (0.452256ms)
+✔ stale and foreign snapshots fail closed; altered commit content is rejected (0.962622ms)
+✔ pause, reconnect and restart restore without reveal or audio replay (0.575927ms)
+✔ real loopback sidecar → adapter → simulated native: 1,15,16,31 exactly once, N31 last (120.863343ms)
+✔ camera received and engine applied are separate; renderer never claims an OBS frame (29.019601ms)
+✖ real V22 rig catalog has bounded controls and no invented door or game authority (1.715493ms)
+✔ rig projection restores selected state without private context, action or effect replay (0.641547ms)
+✔ rig actions use authenticated command ACKs and repeated effect commands never execute twice (34.940741ms)
+✔ a queued momentary rig cue is not replayed by a cold or delayed connection (0.538385ms)
+✔ wrong native number stops further presentation; no new platform request on retry (15.935423ms)
+✔ file receiver uses the exact production IPC shape and waits for application evidence (40.096812ms)
+✔ fake receiver binds loopback and rejects browser/cookie or missing authentication (5.455547ms)
+✔ Milo legacy sidecar packet remains unchanged; only the explicit Vlampie profile passes (0.330797ms)
+✔ private winner envelope uses a dedicated request; generic poll, snapshot and recovery stay clean (0.768514ms)
+✔ private preparation is off for the first-ball rehearsal and cannot claim a native minigame (12.39177ms)
+✔ real V22 source guards local transports and keeps native application distinct from OBS proof (0.904701ms)
+✔ seven V22 artifact routes preserve the official winner and enforce every capacity (253.152549ms)
+✔ missing or altered complete V22 source never advertises native games (5.941869ms)
+✔ private geometry ACK precedes release; public reveal is once and restart restores an end still (98.276009ms)
+✔ pending private geometry keeps heartbeats alive and applies only after the actual artifact arrives (57.08323ms)
+✔ a wrong native geometry receipt cannot become an applied server presentation (55.509012ms)
+✔ prepared V5 presenter mouth follows only approved active program media and the current output meter (7.761677ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 22
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 755.956505
+
+✖ failing tests:
+
+test at tests/vlampie-v5-adapter.test.mjs:61:1
+✖ real V22 rig catalog has bounded controls and no invented door or game authority (1.715493ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + Set(15) {
+  - Set(16) {
+      'actor.action',
+      'actor.caption',
+      'actor.expression',
+      'actor.look',
+      'actor.stop',
+  -   'camera.framing',
+      'camera.prepare',
+      'camera.reset',
+      'camera.take',
+      'decor.visibility',
+      'effect.play',
+
+      at TestContext.<anonymous> (file:///home/codex/repos/milobingo/.local/vlampie-v5-platform/tests/vlampie-v5-adapter.test.mjs:63:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Set],
+    expected: [Set],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+✓ check-vlampie-v5-media (422 ms)
+✗ studio-3d-server (1292 ms)
+✔ one show uses existing producer lease; opening workspace neither claims control nor changes programme (59.790314ms)
+✔ running game requires same active game controller and does not change any draw state (25.739394ms)
+✔ projection explicitly selects official board and never exposes reservation, deck, family, order or voice data (25.349194ms)
+✔ pair grants are once-only, hash-only in persistence, environment/show/generation limited and read-only to bingo (28.051512ms)
+✔ revoked and expired grants fail; a grant cannot be shared by two machines or stale sequences (27.702049ms)
+✔ typed catalog refuses draw/undo/reset/game mutation, unknown capabilities, arbitrary payloads, private URLs and wrong roles (34.713256ms)
+✔ camera preview changes only after native applied ACK; native ACK is separate from broadcast source (30.481213ms)
+✔ command receipt makes double-click and concurrent two-tab requests enqueue at most once (22.878306ms)
+✔ source TAKE waits for native then actual compositor proof; failure keeps previous proven programme (40.320523ms)
+✔ 2D–3D–2D keeps game rows, all hold causes and audio owner intact (35.855176ms)
+✔ expired commands and old generations cannot acknowledge or replay; recovery snapshot restores board without effects (25.039495ms)
+✔ wrong show, stale ACK version and wrong engine cannot mutate studio (23.288162ms)
+✔ paused/call/window/result/minigame and cancelled snapshots restore neutral mouth without leaking pending ball (0.682625ms)
+✔ same-origin owner authorization and strict bounded bodies are enforced (17.003799ms)
+✔ capability list validation is strict and reports only actual declared functions (0.616793ms)
+✔ all four rounds and ten canonical prize steps project matching pattern without changing cards or drawn history (15.908195ms)
+✔ OBS heartbeat reports actual mismatch separately and never silently switches the selected source (29.017298ms)
+✔ durable cue entry queues declared native actions once and restoration cannot replay them (31.434561ms)
+✔ stale engine generation is not advertised as connected and cannot receive new commands (21.077005ms)
+✔ native applied light and actor pose restore durably, temporary pulses do not reappear (41.888933ms)
+✔ Node dispatch uses actual role lookup for host and only the limited bearer route bypasses cookie authentication (214.001143ms)
+✔ canonical announced result restores public winner/minigame without replay or private participant identifiers (23.775878ms)
+✔ real existing bingo reserve/commit API reveals one official ball once and enforces the same fifteen-second and hold guards (132.556567ms)
+✔ explicit game-control takeover immediately invalidates old native and compositor authority before output claim (31.344526ms)
+✔ matching controller with expired game/output lease can still restore a snapshot without releasing holds (22.954011ms)
+✔ automatic light allows a manual preset until the next official cue, including preparation with no active cue (26.61876ms)
+✔ native mouth follows the same-show active output voice meter and becomes neutral on stale or foreign audio (0.436374ms)
+✔ long Grand routes have time for native completion while short actions and expired ACKs stay bounded (42.139509ms)
+✔ explicit actor stop preempts an accepted motion and pending source transition without changing game or confirmed programme (37.52066ms)
+✔ changed cues and reconnect snapshots discard old automatic actions instead of replaying them (35.133658ms)
+✔ 3D cannot be disabled while an OBS source transition is in flight (32.159675ms)
+✔ one compositor claim owns a TAKE even when another process copied its machine identity (31.731302ms)
+✖ framing remains a prepared shot until native application and is restored separately from programme camera (26.768086ms)
+ℹ tests 33
+ℹ suites 0
+ℹ pass 32
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1203.960039
+
+✖ failing tests:
+
+test at tests/studio-3d-server.mjs:294:1
+✖ framing remains a prepared shot until native application and is restored separately from programme camera (26.768086ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + undefined
+  - {
+  -   fov: 42,
+  -   offset: {
+  -     x: 40,
+  -     y: -20,
+  -     z: 60
+  -   }
+  - }
+
+      at TestContext.<anonymous> (file:///home/codex/repos/milobingo/.local/vlampie-v5-platform/tests/studio-3d-server.mjs:295:804)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: [Object],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+✓ check-studio-3d-control (292 ms)
+✓ check-studio-3d-client (70 ms)
+✓ check-output-producer-takeover (51 ms)
+✓ check-studio-3d-obs (406 ms)
+✓ studio-3d-sidecar.test (235 ms)
+✓ studio-3d-native-source.test (165 ms)
+✓ check-production-fixture (90 ms)
+✓ check-production-media-smoke (82 ms)
+✓ check-media-load (766 ms)
+✓ check-program-broadcast (596 ms)
+✓ check-staging-programme-fixture (443 ms)
+✓ check-program-player (782 ms)
+✓ check-program-claim-latency (824 ms)
+✓ check-hosted-experience (203 ms)
+✓ check-bunq-payment (71 ms)
+✓ check-livekit-media (109 ms)
+✓ check-design-client (337 ms)
+✓ check-official-audio (479 ms)
+✓ check-live-call-regie-ui (941 ms)
+✓ check-show-design (3940 ms)
+✓ check-winner-call-results (160 ms)
+✓ check-show-call-cues (95 ms)
+✓ check-call-rundown (106 ms)
+✓ check-live-call-prepared (67 ms)
+✓ check-magic-call-cues (1122 ms)
+✓ check-family-demo (4299 ms)
+✓ check-family-extras (11817 ms)
+✓ check-family-brand (51 ms)
+✓ check-player-auth (1770 ms)
+✓ check-bingo (14664 ms)
+✓ check-live-chat (848 ms)
+✓ check-chat-client (2627 ms)
+✓ check-milo-print (2141 ms)
+✓ check-characters (167 ms)
+✓ check-cast-runner (72 ms)
+✓ check-milo-motion (645 ms)
+✓ check-milo-life (88 ms)
+✓ check-milo-minigame-catalog (1036 ms)
+✓ check-milo-minigame-server (396 ms)
+✓ check-milo-game-clock (195 ms)
+✓ check-call-draw-hold (111 ms)
+✓ check-live-call-audio (52 ms)
+✓ check-live-calls (478 ms)
+✓ check-player-live-call (92 ms)
+✓ check-regie-workspace (3578 ms)
+✓ check-regie-panels (741 ms)
+✓ check-brand-contract (2068 ms)
+✓ check-secrets (167 ms)
+✓ check-youtube-player (271 ms)
+✓ check-startup-recovery (56 ms)
+✓ check-gpt-live (291 ms)
+✓ check-show-preparation (482 ms)
+✓ check-studio-engine (3293 ms)
+✓ check-show-cadence-audio (79 ms)
+✓ check-simple-preparation-ui (595 ms)
+✓ check-broadcast-preparation (4424 ms)
+✓ check-calls (399 ms)
+✓ check-force-cancel-calls (3227 ms)
+✓ check-force-cancel-output (356 ms)
+✓ check-planner-api (127 ms)
+✓ check-planner-ui (406 ms)
+✓ check-openai (152 ms)
+✓ check-production (834 ms)
+✓ check-milo-brand-isolation (295 ms)
+✓ check-presentation (418 ms)
+✓ check-claim-priority (402 ms)
+✓ check-family-consolation (78 ms)
+✓ check-bingo-orders (4547 ms)
+✓ check-order-demo (108 ms)
+✓ check-workspace-navigation (17604 ms)
+✓ check-character-navigation (3115 ms)
+✓ check-administration-ui (1585 ms)
+✓ check-broadcast-shell (2593 ms)
+✓ check-show-cue-ui (2239 ms)
+✓ check-magic-catalog (96 ms)
+✓ check-milo-studio-tour (91 ms)
+✓ check-milo-leg-render (365 ms)
+✓ check-milo-magic-render (1766 ms)
+✓ check-milo-puppet-render (1475 ms)
+✓ check-milo-effect-continuity (2524 ms)
+✓ check-livekit (268 ms)
+✓ check-live-call-output (74 ms)
+✓ check-live-call-runtime (146 ms)
+✓ check-live-call-recovery (476 ms)
+✓ check-mail-templates (71 ms)
+✓ check-mail-service (275 ms)
+✓ check-mail-ui (7057 ms)
+✓ check-provider-settings-ui (8242 ms)
+✓ check-obs-source-ui (1347 ms)
+✓ check-obs-recovery (593 ms)
+✓ check-milo-ui (4569 ms)
+✓ check-showtime (4962 ms)
+✓ check-start-readiness (3483 ms)
+✓ check-director-whisper-runtime (229 ms)
+✓ check-director-whisper-ui (1300 ms)
+✓ check-director-whisper-server (265 ms)
+✓ check-live-director-whisper (347 ms)
+✓ check-show-duplicate (465 ms)
+✓ check-broadcast-settings (829 ms)
+✓ check-broadcast-settings-ui (1486 ms)
+✓ check-round-editor (103 ms)
+✓ check-rundown-moments (121 ms)
+✓ check-premiere-plan (107 ms)
+✓ check-show-audio (2687 ms)
+✓ check-audio-preparation-server (973 ms)
+✓ check-prepared-show-audio (360 ms)
+✓ check-output-preload (651 ms)
+✓ check-standard-show (712 ms)
+✓ check-force-cancel (581 ms)
+✓ check-long-speech (420 ms)
+✓ check-regie-resend-settings (849 ms)
+✓ check-node-resend-mail (426 ms)
+✓ check-protected-config (507 ms)
+✓ check-protected-production (1309 ms)
+✓ check-node-storage (4544 ms)
+✓ check-node-game-queue (1124 ms)
+✓ check-queued-bingo-time (372 ms)
+✓ check-node-runtime (1616 ms)
+✓ check-regie-provider-settings (1281 ms)
+✓ check-obs-access (1479 ms)
+✓ check-staging-workspace-preflight (270 ms)
+✓ check-node-provider-fetch (319 ms)
+✓ check-node-mail-gateway (77 ms)
+✓ check-node-postgres-tls (104 ms)
+✓ check-deploy-contract (78 ms)
+✓ check-production-deploy (1401 ms)
+✓ check-deploy-database (9250 ms)
+✓ check-restore-relation-grants (1058 ms)
+✓ check-provision-runtime (1591 ms)
+✓ check-production-runtime (1591 ms)
+✓ check-production-bootstrap (164 ms)
+✓ check-show-time (80 ms)
+✓ check-game-invariants (801 ms)
+✓ check-game-capacity (11765 ms)
+✓ check-family-claim-context (407 ms)
+✓ check-live-feed (179 ms)
+✓ check-live-feed-isolation (138 ms)
+✓ check-v70-schema-upgrade (61 ms)
+✓ check-show-time-audit (130 ms)
+✓ check-account-mail (561 ms)
+✓ check-staging-restore-relay (186 ms)
+✓ check-staging-restore-target (54 ms)
+✓ check-family-accessibility (568 ms)
+✓ check-v70-restart-safety (389 ms)
+✓ check-staging-capacity-v70 (183276 ms)
+[ELIFECYCLE] Test failed. See above for more details.

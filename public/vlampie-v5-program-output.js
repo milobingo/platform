@@ -1,3 +1,4 @@
+import {renderV5Announcement} from './vlampie-v5-announcement.js';
 export function programMediaStagePatch(bridge){
  const media=bridge?.programMedia,task=media?.playing,presenter=task?.presenter;
  if(!media?.lastPresenter&&!presenter||bridge?.source&&!presenter)return {};
@@ -23,19 +24,19 @@ export class VlampieV5ProgramOutput {
   this.ids.delete(key);return data;
  }
  async tick(){
-  if(this.disposed||this.busy)return;const binding=this.binding();
-  if(!binding){this.stop('Uitvoer niet actief',false);return;}
-  const key=JSON.stringify(binding);if(this.key&&this.key!==key)this.reset();this.key=key;this.busy=true;
+  if(this.disposed)return;const binding=this.binding();
+  if(!binding){this.announcement=renderV5Announcement(this.document,this.announcement,null);this.stop('Uitvoer niet actief',false);return;}
+  const key=JSON.stringify(binding);if(this.announcement)this.announcement=renderV5Announcement(this.document,this.announcement,this.key===key?this.state?.announcement:null,Date.now()+(this.bridge.offset||0));if(this.busy)return;if(this.key&&this.key!==key)this.reset();this.key=key;this.busy=true;
   try{
    const data=await this.api(binding,{action:'program-poll'});if(this.disposed||JSON.stringify(this.binding())!==key)return;
-   this.state=data;
+   this.state=data;this.announcement=renderV5Announcement(this.document,this.announcement,data.announcement,Date.now()+(this.bridge.offset||0));
    if(data.preview&&data.preview.preparationStatus==='requested')void this.prepare(data.preview,binding);
    const program=data.program;
    if(data.hold||!program||program.requestedStatus!=='playing'||['aborted','ended','skipped'].includes(program.status)){this.stop(data.hold||'Programmamoment gepauzeerd',true);return;}
    if(this.playing?.playbackId===program.playbackId)return;
    if(this.seen.has(program.playbackId)){if(this.stopped?.playbackId===program.playbackId)void this.stopped.send(this.stopped.observed).catch(()=>{});return;} // a new server binding is required
    if(this.prepared?.preparationId===program.preparationId&&this.prepared.ready)void this.play(program,binding);
-  }catch(error){this.stop('Mediaverbinding onderbroken',true);this.bridge.onNotice?.(error.message);}
+  }catch(error){this.announcement=renderV5Announcement(this.document,this.announcement,null);this.stop('Mediaverbinding onderbroken',true);this.bridge.onNotice?.(error.message);}
   finally{this.busy=false;}
  }
  async prepare(item,binding){
@@ -91,6 +92,6 @@ export class VlampieV5ProgramOutput {
   this.bridge.programMediaStatus={state:'paused',reason};
  }
  releasePrepared(){this.loadAbort?.abort();this.loadAbort=null;const p=this.prepared;this.prepared=null;if(!p)return;p.element.pause?.();p.element.removeAttribute('src');p.element.load?.();p.source?.disconnect();this.URL.revokeObjectURL(p.objectURL);}
- reset(){this.epoch++;this.stop('Uitvoer gewijzigd',false);this.releasePrepared();this.ids.clear();this.state=null;this.key=null;this.stopped=null;this.lastPresenter=null;}
+ reset(){this.announcement=renderV5Announcement(this.document,this.announcement,null);this.epoch++;this.stop('Uitvoer gewijzigd',false);this.releasePrepared();this.ids.clear();this.state=null;this.key=null;this.stopped=null;this.lastPresenter=null;}
  dispose(){this.disposed=true;this.reset();this.layer?.remove();}
 }

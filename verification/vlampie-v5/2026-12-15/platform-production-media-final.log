@@ -1,0 +1,27 @@
+test_atomic_write_is_private_and_refuses_symlink (__main__.FilesystemSafety.test_atomic_write_is_private_and_refuses_symlink) ... ok
+test_failed_validation_restores_original_file_and_permissions (__main__.FilesystemSafety.test_failed_validation_restores_original_file_and_permissions) ... ok
+test_hardlink_target_is_refused (__main__.FilesystemSafety.test_hardlink_target_is_refused) ... ok
+test_hls_directory_uses_pinned_fd_and_refuses_app_symlink (__main__.FilesystemSafety.test_hls_directory_uses_pinned_fd_and_refuses_app_symlink) ... ok
+test_hls_rejects_symlink_parent_and_wrong_parent_owner (__main__.FilesystemSafety.test_hls_rejects_symlink_parent_and_wrong_parent_owner) ... ok
+test_noop_never_reads_receipt_or_restarts_services (__main__.FilesystemSafety.test_noop_never_reads_receipt_or_restarts_services) ... ok
+test_app_restarts_only_when_dropin_was_restored_and_validated (__main__.ManualRollbackSafety.test_app_restarts_only_when_dropin_was_restored_and_validated) ... ok
+test_caddy_only_rollback_changes_no_media_or_app_service (__main__.ManualRollbackSafety.test_caddy_only_rollback_changes_no_media_or_app_service) ... ok
+test_manifest_refuses_unmanaged_paths_bad_hash_and_unknown_metadata (__main__.ManualRollbackSafety.test_manifest_refuses_unmanaged_paths_bad_hash_and_unknown_metadata) ... ok
+test_nonempty_hls_is_preserved (__main__.ManualRollbackSafety.test_nonempty_hls_is_preserved) ... ok
+test_rollback_can_keep_inactive_broadcast_records_but_never_active_calls (__main__.ManualRollbackSafety.test_rollback_can_keep_inactive_broadcast_records_but_never_active_calls) ... ok
+test_rollback_refuses_changed_other_site_before_mutations (__main__.ManualRollbackSafety.test_rollback_refuses_changed_other_site_before_mutations) ... ok
+test_activity_rejects_wrong_host_writes_and_missing_time (__main__.ProductionTransforms.test_activity_rejects_wrong_host_writes_and_missing_time) ... ok
+test_activity_requires_fresh_unambiguous_idle_both_environments (__main__.ProductionTransforms.test_activity_requires_fresh_unambiguous_idle_both_environments) ... ok
+test_caddy_preserves_exact_app_headers_and_hides_upstream_errors (__main__.ProductionTransforms.test_caddy_preserves_exact_app_headers_and_hides_upstream_errors) ... ok
+test_caddy_refuses_modified_headers_logging_other_upstreams (__main__.ProductionTransforms.test_caddy_refuses_modified_headers_logging_other_upstreams) ... ok
+test_compose_keeps_every_original_line_and_is_idempotent (__main__.ProductionTransforms.test_compose_keeps_every_original_line_and_is_idempotent) ... ok
+test_compose_rejects_missing_duplicate_and_unexpected_mounts (__main__.ProductionTransforms.test_compose_rejects_missing_duplicate_and_unexpected_mounts) ... ok
+test_sfu_changes_only_canonical_domains_keeps_keys_ports (__main__.ProductionTransforms.test_sfu_changes_only_canonical_domains_keeps_keys_ports) ... ok
+test_certificate_maintenance_defers_for_private_rooms_and_egress (__main__.ProviderSafety.test_certificate_maintenance_defers_for_private_rooms_and_egress) ... ok
+test_provider_checks_rooms_and_active_egress_with_server_auth (__main__.ProviderSafety.test_provider_checks_rooms_and_active_egress_with_server_auth) ... ok
+test_provider_refuses_participants_active_egress_and_outage (__main__.ProviderSafety.test_provider_refuses_participants_active_egress_and_outage) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 0.030s
+
+OK

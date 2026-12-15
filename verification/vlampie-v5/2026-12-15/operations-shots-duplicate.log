@@ -1,0 +1,31 @@
+✔ duplicating draft retains only the complete show configuration and never mutates its source (51.833406ms)
+✔ duplicating running retains only the complete show configuration and never mutates its source (16.835378ms)
+✔ duplicating finished retains only the complete show configuration and never mutates its source (14.696038ms)
+✔ duplicating cancelled retains only the complete show configuration and never mutates its source (12.70965ms)
+✔ Vlampie retains its production, host and patterns without receiving the Milo default profile (7.423949ms)
+✔ owner, role, origin, explicit JSON, unique request and input allowlist fail closed before any copy (19.651953ms)
+✔ same-request concurrent copies converge, canonical dates replay, and changed source/payload never reuse the receipt (34.53556ms)
+✔ a preparation edit racing the guarded insert rejects without touching the source or creating a target (12.653322ms)
+✔ ordinary creation and duplication share an owner request namespace without accepting changed input (16.687522ms)
+✔ a deleted presentation choice is retained as IDs, while starting stays closed until a valid replacement is chosen (25.968141ms)
+Bingoadministratie: Error
+✔ an unconfirmed storage failure creates no partial copy and the identical retry succeeds once (17.013444ms)
+✔ ordinary creation accepts only fresh normalized rehearsal configuration without copying runtime (10.700161ms)
+✔ private V5 duplicate preserves an inactive studio blueprint without exporting fixture rights, assets, audio, reviews or participants (8.580028ms)
+✔ copying an inactive V5 copy retains only its normalized blueprint and rejects malformed known fields without granting permissions (19.710304ms)
+✔ sixteen durable manual reviews are version-bound, idempotent and never grant broadcasting or production permission (50.246541ms)
+✔ release hashes invalidate old reviews and invalid release text is consistently normalized (7.650193ms)
+✔ archive and restore preserve books, orders, results and play state; ordering and start are blocked while archived (14.349339ms)
+✔ running shows cannot be archived and reviews require the same current producer and game control (14.985508ms)
+✔ wrong identity, absent gate, copied profile and stale concurrent revision never mutate the dossier (14.97959ms)
+✔ reviews preserve independently stored operations metadata and partial checklist does not fabricate tests (6.281699ms)
+✔ saved shots keep bounded framing per show; saving, changing and deleting never move a camera or change the game (11.305428ms)
+✔ operations can begin after another feature has created its partial shared metadata document (7.486806ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 551.886507

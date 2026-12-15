@@ -1,0 +1,1249 @@
+{
+  "version": 1,
+  "fixture": true,
+  "source": "local-private-file-ipc",
+  "environment": "https://vlampie-native-fixture.invalid",
+  "gameId": "10000000-0000-4000-8000-000000000075",
+  "realServer": false,
+  "realNativeReceipts": true,
+  "gpuFrames": false,
+  "renderMode": "NullRHI",
+  "officialAudioPlayed": false,
+  "broadcastStarted": false,
+  "programmeSource": "2d",
+  "includeFraming": true,
+  "checks": [
+    {
+      "type": "snapshot",
+      "expectedStatus": "applied",
+      "recovery": true,
+      "reveal": null,
+      "hold": "pause",
+      "commands": [],
+      "receipt": {
+        "version": 1,
+        "profile": "duindorp-v22",
+        "gameId": "10000000-0000-4000-8000-000000000075",
+        "environment": "https://vlampie-native-fixture.invalid",
+        "engineId": "10000000-0000-4000-8000-000000000076",
+        "sessionId": "95faeaaa-e2a8-4a80-bd48-e0363f5813b6",
+        "generation": 1,
+        "sequence": 1,
+        "status": "applied",
+        "appliedVersion": {
+          "game": 79,
+          "studio": 80
+        },
+        "drawn": [
+          1,
+          15,
+          16,
+          31
+        ],
+        "lastNumber": 31,
+        "audioOwner": "existing-output",
+        "localAudio": false,
+        "programmeConfirmed": false,
+        "commands": [],
+        "controlProtocolVersion": 2,
+        "supportedFunctions": [
+          "camera.prepare",
+          "camera.framing",
+          "camera.take",
+          "camera.reset",
+          "light.preset",
+          "light.intensity",
+          "light.pulse",
+          "light.mode",
+          "actor.action",
+          "actor.expression",
+          "actor.look",
+          "actor.caption",
+          "actor.stop",
+          "decor.visibility",
+          "effect.play",
+          "scene.cue"
+        ],
+        "cameraState": {
+          "camera": "wide",
+          "fov": 64,
+          "position": {
+            "x": -1510,
+            "y": 32.69976472854614,
+            "z": 365
+          }
+        }
+      }
+    },
+    {
+      "type": "actor.action",
+      "expectedStatus": "failed",
+      "recovery": false,
+      "reveal": null,
+      "hold": "pause",
+      "commands": [
+        {
+          "id": "a764594b-94dd-40c3-b76e-0da4028bc012",
+          "type": "actor.action",
+          "payload": {
+            "actor": "vlampie",
+            "action": "wave"
+          },
+          "sequence": 81,
+          "recovered": false,
+          "previousStatus": null
+        }
+      ],
+      "receipt": {
+        "version": 1,
+        "profile": "duindorp-v22",
+        "gameId": "10000000-0000-4000-8000-000000000075",
+        "environment": "https://vlampie-native-fixture.invalid",
+        "engineId": "10000000-0000-4000-8000-000000000076",
+        "sessionId": "95faeaaa-e2a8-4a80-bd48-e0363f5813b6",
+        "generation": 1,
+        "sequence": 2,
+        "status": "applied",
+        "appliedVersion": {
+          "game": 79,
+          "studio": 81
+        },
+        "drawn": [
+          1,
+          15,
+          16,
+          31
+        ],
+        "lastNumber": 31,
+        "audioOwner": "existing-output",
+        "localAudio": false,
+        "programmeConfirmed": false,
+        "commands": [
+          {
+            "id": "a764594b-94dd-40c3-b76e-0da4028bc012",
+            "status": "failed"
+          }
+        ],
+        "controlProtocolVersion": 2,
+        "supportedFunctions": [
+          "camera.prepare",
+          "camera.framing",
+          "camera.take",
+          "camera.reset",
+          "light.preset",
+          "light.intensity",
+          "light.pulse",
+          "light.mode",
+          "actor.action",
+          "actor.expression",
+          "actor.look",
+          "actor.caption",
+          "actor.stop",
+          "decor.visibility",
+          "effect.play",
+          "scene.cue"
+        ],
+        "cameraState": {
+          "camera": "wide",
+          "fov": 64,
+          "position": {
+            "x": -1510,
+            "y": 32.556926250457764,
+            "z": 365
+          }
+        }
+      }
+    },
+    {
+      "type": "effect.play",
+      "expectedStatus": "failed",
+      "recovery": false,
+      "reveal": null,
+      "hold": "pause",
+      "commands": [
+        {
+          "id": "bef900b5-0da0-433d-a44b-aebe5e8a2596",
+          "type": "effect.play",
+          "payload": {
+            "effect": "confetti"
+          },
+          "sequence": 82,
+          "recovered": false,
+          "previousStatus": null
+        }
+      ],
+      "receipt": {
+        "version": 1,
+        "profile": "duindorp-v22",
+        "gameId": "10000000-0000-4000-8000-000000000075",
+        "environment": "https://vlampie-native-fixture.invalid",
+        "engineId": "10000000-0000-4000-8000-000000000076",
+        "sessionId": "95faeaaa-e2a8-4a80-bd48-e0363f5813b6",
+        "generation": 1,
+        "sequence": 3,
+        "status": "applied",
+        "appliedVersion": {
+          "game": 79,
+          "studio": 82
+        },
+        "drawn": [
+          1,
+          15,
+          16,
+          31
+        ],
+        "lastNumber": 31,
+        "audioOwner": "existing-output",
+        "localAudio": false,
+        "programmeConfirmed": false,
+        "commands": [
+          {
+            "id": "bef900b5-0da0-433d-a44b-aebe5e8a2596",
+            "status": "failed"
+          }
+        ],
+        "controlProtocolVersion": 2,
+        "supportedFunctions": [
+          "camera.prepare",
+          "camera.framing",
+          "camera.take",
+          "camera.reset",
+          "light.preset",
+          "light.intensity",
+          "light.pulse",
+          "light.mode",
+          "actor.action",
+          "actor.expression",
+          "actor.look",
+          "actor.caption",
+          "actor.stop",
+          "decor.visibility",
+          "effect.play",
+          "scene.cue"
+        ],
+        "cameraState": {
+          "camera": "wide",
+          "fov": 64,
+          "position": {
+            "x": -1510,
+            "y": 32.266008138656616,
+            "z": 365
+          }
+        }
+      }
+    },
+    {
+      "type": "scene.cue",
+      "expectedStatus": "failed",
+      "recovery": false,
+      "reveal": null,
+      "hold": "pause",
+      "commands": [
+        {
+          "id": "be77bd37-867d-47de-a2b8-d4050ffbc146",
+          "type": "scene.cue",
+          "payload": {
+            "cue": "opening"
+          },
+          "sequence": 83,
+          "recovered": false,
+          "previousStatus": null
+        }
+      ],
+      "receipt": {
+        "version": 1,
+        "profile": "duindorp-v22",
+        "gameId": "10000000-0000-4000-8000-000000000075",
+        "environment": "https://vlampie-native-fixture.invalid",
+        "engineId": "10000000-0000-4000-8000-000000000076",
+        "sessionId": "95faeaaa-e2a8-4a80-bd48-e0363f5813b6",
+        "generation": 1,
+        "sequence": 4,
+        "status": "applied",
+        "appliedVersion": {
+          "game": 79,
+          "studio": 83
+        },
+        "drawn": [
+          1,
+          15,
+          16,
+          31
+        ],
+        "lastNumber": 31,
+        "audioOwner": "existing-output",
+        "localAudio": false,
+        "programmeConfirmed": false,
+        "commands": [
+          {
+            "id": "be77bd37-867d-47de-a2b8-d4050ffbc146",
+            "status": "failed"
+          }
+        ],
+        "controlProtocolVersion": 2,
+        "supportedFunctions": [
+          "camera.prepare",
+          "camera.framing",
+          "camera.take",
+          "camera.reset",
+          "light.preset",
+          "light.intensity",
+          "light.pulse",
+          "light.mode",
+          "actor.action",
+          "actor.expression",
+          "actor.look",
+          "actor.caption",
+          "actor.stop",
+          "decor.visibility",
+          "effect.play",
+          "scene.cue"
+        ],
+        "cameraState": {
+          "camera": "wide",
+          "fov": 64,
+          "position": {
+            "x": -1510,
+            "y": 32.11794435977936,
+            "z": 365
+          }
+        }
+      }
+    },
+    {
+      "type": "actor.expression",
+      "expectedStatus": "applied",
+      "recovery": false,
+      "reveal": null,
+      "hold": "pause",
+      "commands": [
+        {
+          "id": "ef7ee08d-baa0-43b0-80e6-bc72e93e14d4",
+          "type": "actor.expression",
+          "payload": {
+            "actor": "vlampie",
+            "expression": "excited"
+          },
+          "sequence": 84,
+          "recovered": false,
+          "previousStatus": null
+        }
+      ],
+      "receipt": {
+        "version": 1,
+        "profile": "duindorp-v22",
+        "gameId": "10000000-0000-4000-8000-000000000075",
+        "environment": "https://vlampie-native-fixture.invalid",
+        "engineId": "10000000-0000-4000-8000-000000000076",
+        "sessionId": "95faeaaa-e2a8-4a80-bd48-e0363f5813b6",
+        "generation": 1,
+        "sequence": 5,
+        "status": "applied",
+        "appliedVersion": {
+          "game": 79,
+          "studio": 84
+        },
+        "drawn": [
+          1,
+          15,
+          16,
+          31
+        ],
+        "lastNumber": 31,
+        "audioOwner": "existing-output",
+        "localAudio": false,
+        "programmeConfirmed": false,
+        "commands": [
+          {
+            "id": "ef7ee08d-baa0-43b0-80e6-bc72e93e14d4",
+            "status": "applied",
+            "camera": "wide"
+          }
+        ],
+        "controlProtocolVersion": 2,
+        "supportedFunctions": [
+          "camera.prepare",
+          "camera.framing",
+          "camera.take",
+          "camera.reset",
+          "light.preset",
+          "light.intensity",
+          "light.pulse",
+          "light.mode",
+          "actor.action",
+          "actor.expression",
+          "actor.look",
+          "actor.caption",
+          "actor.stop",
+          "decor.visibility",
+          "effect.play",
+          "scene.cue"
+        ],
+        "cameraState": {
+          "camera": "wide",
+          "fov": 64,
+          "position": {
+            "x": -1510,
+            "y": 31.81663453578949,
+            "z": 365
+          }
+        }
+      }
+    },
+    {
+      "type": "light.intensity",
+      "expectedStatus": "applied",
+      "recovery": false,
+      "reveal": null,
+      "hold": "pause",
+      "commands": [
+        {
+          "id": "deaf654d-170f-411c-8c03-924950df3833",
+          "type": "light.intensity",
+          "payload": {
+            "value": 0.6
+          },
+          "sequence": 85,
+          "recovered": false,
+          "previousStatus": null
+        }
+      ],
+      "receipt": {
+        "version": 1,
+        "profile": "duindorp-v22",
+        "gameId": "10000000-0000-4000-8000-000000000075",
+        "environment": "https://vlampie-native-fixture.invalid",
+        "engineId": "10000000-0000-4000-8000-000000000076",
+        "sessionId": "95faeaaa-e2a8-4a80-bd48-e0363f5813b6",
+        "generation": 1,
+        "sequence": 6,
+        "status": "applied",
+        "appliedVersion": {
+          "game": 79,
+          "studio": 85
+        },
+        "drawn": [
+          1,
+          15,
+          16,
+          31
+        ],
+        "lastNumber": 31,
+        "audioOwner": "existing-output",
+        "localAudio": false,
+        "programmeConfirmed": false,
+        "commands": [
+          {
+            "id": "deaf654d-170f-411c-8c03-924950df3833",
+            "status": "applied",
+            "camera": "wide"
+          }
+        ],
+        "controlProtocolVersion": 2,
+        "supportedFunctions": [
+          "camera.prepare",
+          "camera.framing",
+          "camera.take",
+          "camera.reset",
+          "light.preset",
+          "light.intensity",
+          "light.pulse",
+          "light.mode",
+          "actor.action",
+          "actor.expression",
+          "actor.look",
+          "actor.caption",
+          "actor.stop",
+          "decor.visibility",
+          "effect.play",
+          "scene.cue"
+        ],
+        "cameraState": {
+          "camera": "wide",
+          "fov": 64,
+          "position": {
+            "x": -1510,
+            "y": 31.508479952812195,
+            "z": 365
+          }
+        }
+      }
+    },
+    {
+      "type": "actor.action",
+      "expectedStatus": "applied",
+      "recovery": false,
+      "reveal": null,
+      "hold": null,
+      "commands": [
+        {
+          "id": "2f26f146-661a-4413-9114-45379f6cca72",
+          "type": "actor.action",
+          "payload": {
+            "actor": "vlampie",
+            "action": "wave"
+          },
+          "sequence": 86,
+          "recovered": false,
+          "previousStatus": null
+        }
+      ],
+      "receipt": {
+        "version": 1,
+        "profile": "duindorp-v22",
+        "gameId": "10000000-0000-4000-8000-000000000075",
+        "environment": "https://vlampie-native-fixture.invalid",
+        "engineId": "10000000-0000-4000-8000-000000000076",
+        "sessionId": "95faeaaa-e2a8-4a80-bd48-e0363f5813b6",
+        "generation": 1,
+        "sequence": 7,
+        "status": "applied",
+        "appliedVersion": {
+          "game": 79,
+          "studio": 86
+        },
+        "drawn": [
+          1,
+          15,
+          16,
+          31
+        ],
+        "lastNumber": 31,
+        "audioOwner": "existing-output",
+        "localAudio": false,
+        "programmeConfirmed": false,
+        "commands": [
+          {
+            "id": "2f26f146-661a-4413-9114-45379f6cca72",
+            "status": "applied",
+            "camera": "wide"
+          }
+        ],
+        "controlProtocolVersion": 2,
+        "supportedFunctions": [
+          "camera.prepare",
+          "camera.framing",
+          "camera.take",
+          "camera.reset",
+          "light.preset",
+          "light.intensity",
+          "light.pulse",
+          "light.mode",
+          "actor.action",
+          "actor.expression",
+          "actor.look",
+          "actor.caption",
+          "actor.stop",
+          "decor.visibility",
+          "effect.play",
+          "scene.cue"
+        ],
+        "cameraState": {
+          "camera": "wide",
+          "fov": 64,
+          "position": {
+            "x": -1510,
+            "y": 31.3518568277359,
+            "z": 365
+          }
+        }
+      }
+    },
+    {
+      "type": "effect.play",
+      "expectedStatus": "applied",
+      "recovery": false,
+      "reveal": null,
+      "hold": null,
+      "commands": [
+        {
+          "id": "21a08bde-aaa5-478b-8294-d883d29ea017",
+          "type": "effect.play",
+          "payload": {
+            "effect": "sparks"
+          },
+          "sequence": 87,
+          "recovered": false,
+          "previousStatus": null
+        }
+      ],
+      "receipt": {
+        "version": 1,
+        "profile": "duindorp-v22",
+        "gameId": "10000000-0000-4000-8000-000000000075",
+        "environment": "https://vlampie-native-fixture.invalid",
+        "engineId": "10000000-0000-4000-8000-000000000076",
+        "sessionId": "95faeaaa-e2a8-4a80-bd48-e0363f5813b6",
+        "generation": 1,
+        "sequence": 8,
+        "status": "applied",
+        "appliedVersion": {
+          "game": 79,
+          "studio": 87
+        },
+        "drawn": [
+          1,
+          15,
+          16,
+          31
+        ],
+        "lastNumber": 31,
+        "audioOwner": "existing-output",
+        "localAudio": false,
+        "programmeConfirmed": false,
+        "commands": [
+          {
+            "id": "21a08bde-aaa5-478b-8294-d883d29ea017",
+            "status": "applied",
+            "camera": "wide"
+          }
+        ],
+        "controlProtocolVersion": 2,
+        "supportedFunctions": [
+          "camera.prepare",
+          "camera.framing",
+          "camera.take",
+          "camera.reset",
+          "light.preset",
+          "light.intensity",
+          "light.pulse",
+          "light.mode",
+          "actor.action",
+          "actor.expression",
+          "actor.look",
+          "actor.caption",
+          "actor.stop",
+          "decor.visibility",
+          "effect.play",
+          "scene.cue"
+        ],
+        "cameraState": {
+          "camera": "wide",
+          "fov": 64,
+          "position": {
+            "x": -1510,
+            "y": 31.03356647491455,
+            "z": 365
+          }
+        }
+      }
+    },
+    {
+      "type": "effect.play",
+      "expectedStatus": "failed",
+      "recovery": false,
+      "reveal": null,
+      "hold": null,
+      "commands": [
+        {
+          "id": "21a08bde-aaa5-478b-8294-d883d29ea017",
+          "type": "effect.play",
+          "payload": {
+            "effect": "sparks"
+          },
+          "sequence": 87,
+          "recovered": true,
+          "previousStatus": "applied"
+        }
+      ],
+      "receipt": {
+        "version": 1,
+        "profile": "duindorp-v22",
+        "gameId": "10000000-0000-4000-8000-000000000075",
+        "environment": "https://vlampie-native-fixture.invalid",
+        "engineId": "10000000-0000-4000-8000-000000000076",
+        "sessionId": "95faeaaa-e2a8-4a80-bd48-e0363f5813b6",
+        "generation": 1,
+        "sequence": 9,
+        "status": "applied",
+        "appliedVersion": {
+          "game": 79,
+          "studio": 88
+        },
+        "drawn": [
+          1,
+          15,
+          16,
+          31
+        ],
+        "lastNumber": 31,
+        "audioOwner": "existing-output",
+        "localAudio": false,
+        "programmeConfirmed": false,
+        "commands": [
+          {
+            "id": "21a08bde-aaa5-478b-8294-d883d29ea017",
+            "status": "failed"
+          }
+        ],
+        "controlProtocolVersion": 2,
+        "supportedFunctions": [
+          "camera.prepare",
+          "camera.framing",
+          "camera.take",
+          "camera.reset",
+          "light.preset",
+          "light.intensity",
+          "light.pulse",
+          "light.mode",
+          "actor.action",
+          "actor.expression",
+          "actor.look",
+          "actor.caption",
+          "actor.stop",
+          "decor.visibility",
+          "effect.play",
+          "scene.cue"
+        ],
+        "cameraState": {
+          "camera": "wide",
+          "fov": 64,
+          "position": {
+            "x": -1510,
+            "y": 30.871910572052002,
+            "z": 365
+          }
+        }
+      }
+    },
+    {
+      "type": "snapshot",
+      "expectedStatus": "applied",
+      "recovery": true,
+      "reveal": null,
+      "hold": null,
+      "commands": [],
+      "receipt": {
+        "version": 1,
+        "profile": "duindorp-v22",
+        "gameId": "10000000-0000-4000-8000-000000000075",
+        "environment": "https://vlampie-native-fixture.invalid",
+        "engineId": "10000000-0000-4000-8000-000000000076",
+        "sessionId": "95faeaaa-e2a8-4a80-bd48-e0363f5813b6",
+        "generation": 1,
+        "sequence": 10,
+        "status": "applied",
+        "appliedVersion": {
+          "game": 79,
+          "studio": 89
+        },
+        "drawn": [
+          1,
+          15,
+          16,
+          31
+        ],
+        "lastNumber": 31,
+        "audioOwner": "existing-output",
+        "localAudio": false,
+        "programmeConfirmed": false,
+        "commands": [],
+        "controlProtocolVersion": 2,
+        "supportedFunctions": [
+          "camera.prepare",
+          "camera.framing",
+          "camera.take",
+          "camera.reset",
+          "light.preset",
+          "light.intensity",
+          "light.pulse",
+          "light.mode",
+          "actor.action",
+          "actor.expression",
+          "actor.look",
+          "actor.caption",
+          "actor.stop",
+          "decor.visibility",
+          "effect.play",
+          "scene.cue"
+        ],
+        "cameraState": {
+          "camera": "wide",
+          "fov": 64,
+          "position": {
+            "x": -1510,
+            "y": 12.648909628391266,
+            "z": 365
+          }
+        }
+      }
+    },
+    {
+      "type": "snapshot",
+      "expectedStatus": "applied",
+      "recovery": false,
+      "reveal": null,
+      "hold": null,
+      "commands": [],
+      "receipt": {
+        "version": 1,
+        "profile": "duindorp-v22",
+        "gameId": "10000000-0000-4000-8000-000000000075",
+        "environment": "https://vlampie-native-fixture.invalid",
+        "engineId": "10000000-0000-4000-8000-000000000076",
+        "sessionId": "95faeaaa-e2a8-4a80-bd48-e0363f5813b6",
+        "generation": 1,
+        "sequence": 11,
+        "status": "applied",
+        "appliedVersion": {
+          "game": 79,
+          "studio": 90
+        },
+        "drawn": [
+          1,
+          15,
+          16,
+          31
+        ],
+        "lastNumber": 31,
+        "audioOwner": "existing-output",
+        "localAudio": false,
+        "programmeConfirmed": false,
+        "commands": [],
+        "controlProtocolVersion": 2,
+        "supportedFunctions": [
+          "camera.prepare",
+          "camera.framing",
+          "camera.take",
+          "camera.reset",
+          "light.preset",
+          "light.intensity",
+          "light.pulse",
+          "light.mode",
+          "actor.action",
+          "actor.expression",
+          "actor.look",
+          "actor.caption",
+          "actor.stop",
+          "decor.visibility",
+          "effect.play",
+          "scene.cue"
+        ],
+        "cameraState": {
+          "camera": "ball",
+          "fov": 45,
+          "position": {
+            "x": -666,
+            "y": -475,
+            "z": 283
+          }
+        }
+      }
+    },
+    {
+      "type": "camera.framing",
+      "expectedStatus": "applied",
+      "recovery": false,
+      "reveal": null,
+      "hold": null,
+      "commands": [
+        {
+          "id": "a67d1258-9a3d-4403-8a2e-e459091428ba",
+          "type": "camera.framing",
+          "payload": {
+            "camera": "host",
+            "framing": {
+              "offset": {
+                "x": 120,
+                "y": -60,
+                "z": 30
+              },
+              "fov": 36
+            }
+          },
+          "sequence": 91,
+          "recovered": false,
+          "previousStatus": null
+        }
+      ],
+      "receipt": {
+        "version": 1,
+        "profile": "duindorp-v22",
+        "gameId": "10000000-0000-4000-8000-000000000075",
+        "environment": "https://vlampie-native-fixture.invalid",
+        "engineId": "10000000-0000-4000-8000-000000000076",
+        "sessionId": "95faeaaa-e2a8-4a80-bd48-e0363f5813b6",
+        "generation": 1,
+        "sequence": 12,
+        "status": "applied",
+        "appliedVersion": {
+          "game": 79,
+          "studio": 91
+        },
+        "drawn": [
+          1,
+          15,
+          16,
+          31
+        ],
+        "lastNumber": 31,
+        "audioOwner": "existing-output",
+        "localAudio": false,
+        "programmeConfirmed": false,
+        "commands": [
+          {
+            "id": "a67d1258-9a3d-4403-8a2e-e459091428ba",
+            "status": "applied",
+            "camera": "ball"
+          }
+        ],
+        "controlProtocolVersion": 2,
+        "supportedFunctions": [
+          "camera.prepare",
+          "camera.framing",
+          "camera.take",
+          "camera.reset",
+          "light.preset",
+          "light.intensity",
+          "light.pulse",
+          "light.mode",
+          "actor.action",
+          "actor.expression",
+          "actor.look",
+          "actor.caption",
+          "actor.stop",
+          "decor.visibility",
+          "effect.play",
+          "scene.cue"
+        ],
+        "cameraState": {
+          "camera": "ball",
+          "fov": 45,
+          "position": {
+            "x": -666,
+            "y": -475,
+            "z": 283
+          }
+        }
+      }
+    },
+    {
+      "type": "camera.take",
+      "expectedStatus": "applied",
+      "recovery": false,
+      "reveal": null,
+      "hold": null,
+      "commands": [
+        {
+          "id": "175de6b7-22d6-481e-9703-814a229a907a",
+          "type": "camera.take",
+          "payload": {
+            "camera": "host",
+            "framing": {
+              "offset": {
+                "x": 120,
+                "y": -60,
+                "z": 30
+              },
+              "fov": 36
+            },
+            "transition": "cut",
+            "durationMs": 0
+          },
+          "sequence": 92,
+          "recovered": false,
+          "previousStatus": null
+        }
+      ],
+      "receipt": {
+        "version": 1,
+        "profile": "duindorp-v22",
+        "gameId": "10000000-0000-4000-8000-000000000075",
+        "environment": "https://vlampie-native-fixture.invalid",
+        "engineId": "10000000-0000-4000-8000-000000000076",
+        "sessionId": "95faeaaa-e2a8-4a80-bd48-e0363f5813b6",
+        "generation": 1,
+        "sequence": 13,
+        "status": "applied",
+        "appliedVersion": {
+          "game": 79,
+          "studio": 92
+        },
+        "drawn": [
+          1,
+          15,
+          16,
+          31
+        ],
+        "lastNumber": 31,
+        "audioOwner": "existing-output",
+        "localAudio": false,
+        "programmeConfirmed": false,
+        "commands": [
+          {
+            "id": "175de6b7-22d6-481e-9703-814a229a907a",
+            "status": "applied",
+            "camera": "host"
+          }
+        ],
+        "controlProtocolVersion": 2,
+        "supportedFunctions": [
+          "camera.prepare",
+          "camera.framing",
+          "camera.take",
+          "camera.reset",
+          "light.preset",
+          "light.intensity",
+          "light.pulse",
+          "light.mode",
+          "actor.action",
+          "actor.expression",
+          "actor.look",
+          "actor.caption",
+          "actor.stop",
+          "decor.visibility",
+          "effect.play",
+          "scene.cue"
+        ],
+        "cameraState": {
+          "camera": "host",
+          "fov": 36,
+          "position": {
+            "x": -612,
+            "y": -136,
+            "z": 253
+          }
+        }
+      }
+    },
+    {
+      "type": "snapshot",
+      "expectedStatus": "applied",
+      "recovery": false,
+      "reveal": null,
+      "hold": null,
+      "commands": [],
+      "receipt": {
+        "version": 1,
+        "profile": "duindorp-v22",
+        "gameId": "10000000-0000-4000-8000-000000000075",
+        "environment": "https://vlampie-native-fixture.invalid",
+        "engineId": "10000000-0000-4000-8000-000000000076",
+        "sessionId": "95faeaaa-e2a8-4a80-bd48-e0363f5813b6",
+        "generation": 1,
+        "sequence": 14,
+        "status": "applied",
+        "appliedVersion": {
+          "game": 79,
+          "studio": 93
+        },
+        "drawn": [
+          1,
+          15,
+          16,
+          31
+        ],
+        "lastNumber": 31,
+        "audioOwner": "existing-output",
+        "localAudio": false,
+        "programmeConfirmed": false,
+        "commands": [],
+        "controlProtocolVersion": 2,
+        "supportedFunctions": [
+          "camera.prepare",
+          "camera.framing",
+          "camera.take",
+          "camera.reset",
+          "light.preset",
+          "light.intensity",
+          "light.pulse",
+          "light.mode",
+          "actor.action",
+          "actor.expression",
+          "actor.look",
+          "actor.caption",
+          "actor.stop",
+          "decor.visibility",
+          "effect.play",
+          "scene.cue"
+        ],
+        "cameraState": {
+          "camera": "host",
+          "fov": 36,
+          "position": {
+            "x": -612,
+            "y": -136,
+            "z": 253
+          }
+        }
+      }
+    },
+    {
+      "type": "camera.reset",
+      "expectedStatus": "applied",
+      "recovery": false,
+      "reveal": null,
+      "hold": null,
+      "commands": [
+        {
+          "id": "7b38594d-43fa-45b7-ab0e-64774f83f2dc",
+          "type": "camera.reset",
+          "payload": {},
+          "sequence": 94,
+          "recovered": false,
+          "previousStatus": null
+        }
+      ],
+      "receipt": {
+        "version": 1,
+        "profile": "duindorp-v22",
+        "gameId": "10000000-0000-4000-8000-000000000075",
+        "environment": "https://vlampie-native-fixture.invalid",
+        "engineId": "10000000-0000-4000-8000-000000000076",
+        "sessionId": "95faeaaa-e2a8-4a80-bd48-e0363f5813b6",
+        "generation": 1,
+        "sequence": 15,
+        "status": "applied",
+        "appliedVersion": {
+          "game": 79,
+          "studio": 94
+        },
+        "drawn": [
+          1,
+          15,
+          16,
+          31
+        ],
+        "lastNumber": 31,
+        "audioOwner": "existing-output",
+        "localAudio": false,
+        "programmeConfirmed": false,
+        "commands": [
+          {
+            "id": "7b38594d-43fa-45b7-ab0e-64774f83f2dc",
+            "status": "applied",
+            "camera": "wide"
+          }
+        ],
+        "controlProtocolVersion": 2,
+        "supportedFunctions": [
+          "camera.prepare",
+          "camera.framing",
+          "camera.take",
+          "camera.reset",
+          "light.preset",
+          "light.intensity",
+          "light.pulse",
+          "light.mode",
+          "actor.action",
+          "actor.expression",
+          "actor.look",
+          "actor.caption",
+          "actor.stop",
+          "decor.visibility",
+          "effect.play",
+          "scene.cue"
+        ],
+        "cameraState": {
+          "camera": "wide",
+          "fov": 64,
+          "position": {
+            "x": -1510,
+            "y": 10.191155314445496,
+            "z": 365
+          }
+        }
+      }
+    },
+    {
+      "type": "light.pulse",
+      "expectedStatus": "failed",
+      "recovery": false,
+      "reveal": null,
+      "hold": "pause",
+      "commands": [
+        {
+          "id": "a17e3671-db59-48dd-a084-528d988f0846",
+          "type": "light.pulse",
+          "payload": {},
+          "sequence": 95,
+          "recovered": false,
+          "previousStatus": null
+        }
+      ],
+      "receipt": {
+        "version": 1,
+        "profile": "duindorp-v22",
+        "gameId": "10000000-0000-4000-8000-000000000075",
+        "environment": "https://vlampie-native-fixture.invalid",
+        "engineId": "10000000-0000-4000-8000-000000000076",
+        "sessionId": "95faeaaa-e2a8-4a80-bd48-e0363f5813b6",
+        "generation": 1,
+        "sequence": 16,
+        "status": "applied",
+        "appliedVersion": {
+          "game": 79,
+          "studio": 95
+        },
+        "drawn": [
+          1,
+          15,
+          16,
+          31
+        ],
+        "lastNumber": 31,
+        "audioOwner": "existing-output",
+        "localAudio": false,
+        "programmeConfirmed": false,
+        "commands": [
+          {
+            "id": "a17e3671-db59-48dd-a084-528d988f0846",
+            "status": "failed"
+          }
+        ],
+        "controlProtocolVersion": 2,
+        "supportedFunctions": [
+          "camera.prepare",
+          "camera.framing",
+          "camera.take",
+          "camera.reset",
+          "light.preset",
+          "light.intensity",
+          "light.pulse",
+          "light.mode",
+          "actor.action",
+          "actor.expression",
+          "actor.look",
+          "actor.caption",
+          "actor.stop",
+          "decor.visibility",
+          "effect.play",
+          "scene.cue"
+        ],
+        "cameraState": {
+          "camera": "wide",
+          "fov": 64,
+          "position": {
+            "x": -1510,
+            "y": 9.9224271774292,
+            "z": 365
+          }
+        }
+      }
+    }
+  ],
+  "at": "2026-12-15T03:22:03.755827+00:00",
+  "nativeBinarySha256": "773d0d7689819ba6d0485aacd1f5da65e254cf1ee692957c4b421515bd21f891",
+  "runtimeBindings": [
+    "[2026.12.15-03.21.27:505][  0]LogTemp: Display: V22 ACTORS: 1 tribune mesh, 150 guests per source mesh, rig=V22",
+    "[2026.12.15-03.21.27:575][  0]LogTemp: Display: V14 SIGN ONLINE | 96 bulbs | 8 circuits | SM_Studio_03_00 replaced",
+    "[2026.12.15-03.21.27:578][  0]LogTemp: Display: V22 LIGHT | floor 8/8 | rig 12/12 | warm 24/24 | soft 38 | haze 1 | trim 1 | gala 1",
+    "[2026.12.15-03.21.27:578][  0]LogTemp: Display: V22 ONLINE | player ../../../../../../../tmp/vlampie-v5-full-v22-20261215/Saved/V22",
+    "[2026.12.15-03.21.27:578][  0]LogTemp: Display: Duindorp V22 platform mode: read-only projection; no local audio or local cue transport.",
+    "[2026.12.15-03.21.38:714][276]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=1 game=79 studio=80 roundIndex=0 goalIndex=0 balls=4 last=31 source=2d audio=existing-output",
+    "[2026.12.15-03.21.38:747][277]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=2 game=79 studio=81 roundIndex=0 goalIndex=0 balls=4 last=31 source=2d audio=existing-output",
+    "[2026.12.15-03.21.38:814][279]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=3 game=79 studio=82 roundIndex=0 goalIndex=0 balls=4 last=31 source=2d audio=existing-output",
+    "[2026.12.15-03.21.38:848][280]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=4 game=79 studio=83 roundIndex=0 goalIndex=0 balls=4 last=31 source=2d audio=existing-output",
+    "[2026.12.15-03.21.38:914][282]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=5 game=79 studio=84 roundIndex=0 goalIndex=0 balls=4 last=31 source=2d audio=existing-output",
+    "[2026.12.15-03.21.38:981][284]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=6 game=79 studio=85 roundIndex=0 goalIndex=0 balls=4 last=31 source=2d audio=existing-output",
+    "[2026.12.15-03.21.39:015][285]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=7 game=79 studio=86 roundIndex=0 goalIndex=0 balls=4 last=31 source=2d audio=existing-output",
+    "[2026.12.15-03.21.39:082][287]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=8 game=79 studio=87 roundIndex=0 goalIndex=0 balls=4 last=31 source=2d audio=existing-output",
+    "[2026.12.15-03.21.39:115][288]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=9 game=79 studio=88 roundIndex=0 goalIndex=0 balls=4 last=31 source=2d audio=existing-output",
+    "[2026.12.15-03.21.42:024][375]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=12 game=79 studio=91 roundIndex=0 goalIndex=0 balls=4 last=31 source=2d audio=existing-output",
+    "[2026.12.15-03.21.42:091][377]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=13 game=79 studio=92 roundIndex=0 goalIndex=0 balls=4 last=31 source=2d audio=existing-output",
+    "[2026.12.15-03.21.42:191][380]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=15 game=79 studio=94 roundIndex=0 goalIndex=0 balls=4 last=31 source=2d audio=existing-output",
+    "[2026.12.15-03.21.42:225][381]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=16 game=79 studio=95 roundIndex=0 goalIndex=0 balls=4 last=31 source=2d audio=existing-output"
+  ],
+  "ownRuntimeStoppedAfterProof": true,
+  "podStopped": false
+}

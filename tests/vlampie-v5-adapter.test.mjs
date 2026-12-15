@@ -5,10 +5,11 @@ import {mkdtemp,mkdir,writeFile,readFile,rm,chmod} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createServer} from 'node:http';
-import {DuindorpProjection,createAdapter,fileNativeReceiver,validateNativeReceipt,DUINDORP_CAPABILITIES} from '../scripts/vlampie-v5/adapter.mjs';
+import {DuindorpProjection,createAdapter,fileNativeReceiver,validateNativeReceipt,nativeCapabilities,DUINDORP_CAPABILITIES} from '../scripts/vlampie-v5/adapter.mjs';
 import {FakeDuindorpNative,startFakeNative,fakeHttpApply} from '../scripts/vlampie-v5/fake-native.mjs';
 import {startSidecar,nativePacket} from '../scripts/studio-3d/sidecar.mjs';
 import {V22_RESULT_GAMES,canonicalPrivateResult,resultFingerprint,inspectV22Geometry,loadResultArtifact,resultSourceCapabilities} from '../scripts/vlampie-v5/result-artifacts.mjs';
+import {validateNativeControl,validateNativeFraming,NATIVE_TYPES} from '../scripts/vlampie-v5/native-controls.mjs';
 import {createHash} from 'node:crypto';
 const B={gameId:'10000000-0000-4000-8000-000000000001',engineId:'10000000-0000-4000-8000-000000000002',generation:3,environment:'https://staging.example.test'};
 function packet(b=B){const now=Date.now();return {version:1,gameId:b.gameId,environment:b.environment,generation:b.generation,serverTime:now,grant:{role:'engine',expiresAt:now+3600000},snapshot:{schemaVersion:1,profile:'duindorp-v22',brandId:'vlampie',gameId:b.gameId,environment:b.environment,generation:b.generation,version:{game:1,studio:1},roundIndex:0,goalIndex:0,epoch:randomUUID(),drawn:[],lastNumber:null,commitId:null,phase:'playing',hold:null,scene:'drawing',programme:{source:'2d',camera:'wide'},preview:{camera:null},audio:{owner:'existing-output',speaking:false,mouth:0},replayEffects:false},commands:[]};}
@@ -57,6 +58,30 @@ test('camera received and engine applied are separate; renderer never claims an 
  const applied=await f.adapter.step();assert.equal(applied.receipt.programmeConfirmed,false);assert.equal(f.fake.native.state.camera,'ball');
  const a=f.received.filter(x=>x.body.action==='ack').map(x=>x.body);assert.deepEqual(a.map(x=>x.status),['accepted','applied']);assert.deepEqual(a[1].observed,{camera:'ball'});assert.equal(a.some(x=>x.proof),false);
 });
+test('real V22 rig catalog has bounded controls and no invented door or game authority',()=>{
+ const allowed=[['camera.prepare',{camera:'sea'}],['camera.framing',{camera:'host',framing:{offset:{x:12,y:-15,z:25},fov:36}}],['camera.take',{camera:'sign',transition:'blend',durationMs:100}],['camera.reset',{}],['light.preset',{preset:'sign-steady'}],['light.intensity',{value:.6}],['light.pulse',{}],['light.mode',{mode:'auto'}],['actor.action',{actor:'vlampie',action:'wave'}],['actor.look',{actor:'vlampie',target:'machine'}],['actor.expression',{actor:'vlampie',expression:'warm'}],['actor.caption',{actor:'vlampie',text:'Fictieve regietekst'}],['actor.stop',{actor:'vlampie'}],['decor.visibility',{target:'prize-display',visible:false}],['effect.play',{effect:'confetti'}],['scene.cue',{cue:'rules'}]];
+ assert.deepEqual(new Set(allowed.map(([type])=>type)),new Set(NATIVE_TYPES));for(const [type,payload]of allowed)assert.deepEqual(validateNativeControl(type,payload),payload);
+ for(const [type,payload]of [['guest.door',{state:'open'}],['actor.expression',{actor:'vlampie',expression:'unknown'}],['actor.action',{actor:'parent',action:'wave'}],['actor.look',{actor:'vlampie',target:'guest'}],['light.intensity',{value:1.01}],['light.intensity',{value:NaN}],['scene.cue',{cue:'winner'}],['effect.play',{effect:'local-draw'}],['actor.caption',{actor:'vlampie',text:'x'.repeat(501)}],['light.pulse',{number:75}]])assert.throws(()=>validateNativeControl(type,payload));
+ assert.deepEqual(DUINDORP_CAPABILITIES.expressions.map(x=>x.id),['warm','proud','excited','calm']);assert.deepEqual(DUINDORP_CAPABILITIES.minigames,[]);assert.equal(DUINDORP_CAPABILITIES.actions.find(x=>x.id==='wave').label,'Zwaaien');
+});
+test('rig projection restores selected state without private context, action or effect replay',()=>{
+ const p=packet();p.snapshot.presentationScene='opening';p.snapshot.currentCue={id:'opening-cue',type:'opening',parentEmail:'private@example.test'};p.snapshot.prize={title:'Hoofdprijs',model:'cup',sponsor:'Fictieve sponsor',address:'private-address'};
+ p.snapshot.studio={light:{mode:'manual',preset:'sign-steady',intensity:.3,providerKey:'never'},actors:{vlampie:{look:'machine',caption:'Hallo!',action:'wave',parent:'private-parent'}},decor:{sign:false,'prize-display':true,'secret-door':true}};
+ const q=new DuindorpProjection(B).translate(p);assert.equal(q.recovery,true);assert.equal(q.reveal,null);assert.deepEqual(q.snapshot.rig.light,{mode:'manual',preset:'sign-steady',intensity:.3});assert.equal(q.snapshot.rig.scene,'opening');assert.equal(q.snapshot.rig.actor.look,'machine');assert.equal(q.snapshot.rig.decor.sign,false);
+ for(const privateText of ['private@example.test','private-address','private-parent','never','secret-door','wave'])assert.equal(JSON.stringify(q.snapshot.rig).includes(privateText),false);
+ p.snapshot.result={id:randomUUID(),roundIndex:0,goalIndex:0,winner:{name:'Hidden winner'},acknowledged:false};assert.equal(new DuindorpProjection(B).translate(p).snapshot.rig.officialResult,undefined);
+});
+test('rig actions use authenticated command ACKs and repeated effect commands never execute twice',async t=>{
+ const f=await fixture(t);await f.adapter.step();const id=randomUUID();f.p.commands=[{id,sequence:1,type:'effect.play',payload:{effect:'sparks'},gameId:f.b.gameId,generation:f.b.generation,version:f.p.snapshot.version,createdAt:Date.now(),expiresAt:Date.now()+10000}];
+ await f.adapter.step();await f.adapter.step();assert.equal(f.fake.native.state.appliedControls.filter(x=>x.type==='effect.play').length,1);const applied=f.received.filter(x=>x.body.action==='ack'&&x.body.status==='applied');assert.equal(applied.length,1);assert.equal(applied[0].body.observed,undefined);assert.equal(applied[0].body.proof,undefined);assert.equal(f.fake.native.state.playedAudio,0);
+});
+test('a queued momentary rig cue is not replayed by a cold or delayed connection',()=>{
+ let clock=Date.now();const p=packet(),map=new DuindorpProjection(B,{now:()=>clock});
+ p.commands=[{id:randomUUID(),sequence:1,type:'effect.play',payload:{effect:'confetti'},gameId:B.gameId,generation:B.generation,version:p.snapshot.version,expiresAt:clock+10000}];
+ assert.equal(map.translate(p).commands[0].recovered,true);
+ p.commands[0].id=randomUUID();assert.equal(map.translate(p).commands[0].recovered,false);
+ clock+=3000;p.serverTime=clock;p.commands[0].id=randomUUID();assert.equal(map.translate(p).commands[0].recovered,true);
+});
 test('wrong native number stops further presentation; no new platform request on retry',async t=>{
  const f=await fixture(t),map=new DuindorpProjection(f.b),p=map.translate(f.p),r=f.fake.native.apply(p);r.lastNumber=31;assert.throws(()=>validateNativeReceipt(r,p));
  const adapter=await createAdapter({...f.config,journalFile:join(f.dir,'mismatch-journal')},{nativeApply:async p=>({...f.fake.native.apply(p),lastNumber:31})});await assert.rejects(adapter.step(),/differs/);const count=f.received.length;await assert.rejects(adapter.step(),/stopped/);assert.equal(f.received.length,count);assert.equal(adapter.status.applied,false);
@@ -72,7 +97,7 @@ test('fake receiver binds loopback and rejects browser/cookie or missing authent
 test('Milo legacy sidecar packet remains unchanged; only the explicit Vlampie profile passes',()=>{
  const p=packet(),config={...B};delete p.snapshot.profile;delete p.snapshot.brandId;const original=nativePacket(p,config);assert.equal(Object.hasOwn(original.snapshot,'profile'),false);assert.equal(Object.hasOwn(original.snapshot,'brandId'),false);
  p.snapshot.profile='duindorp-v22';p.snapshot.brandId='vlampie';assert.equal(nativePacket(p,config).snapshot.profile,'duindorp-v22');p.snapshot.profile='other';assert.throws(()=>nativePacket(p,config));
- assert.deepEqual(DUINDORP_CAPABILITIES.functions.map(x=>x.id),['camera.prepare','camera.take','camera.reset']);
+ assert.ok(DUINDORP_CAPABILITIES.functions.some(x=>x.id==='camera.take'));assert.equal(DUINDORP_CAPABILITIES.functions.some(x=>['guest.door','camera.move'].includes(x.id)),false);
 });
 
 test('private winner envelope uses a dedicated request; generic poll, snapshot and recovery stay clean',async()=>{
@@ -158,4 +183,41 @@ test('prepared V5 presenter mouth follows only approved active program media and
  for(const change of [x=>x.producer.gameId=randomUUID(),x=>x.producer.until=now-1,x=>x.output.until=now-1,x=>x.output.at=now-2000,x=>x.output.audioReady=false,x=>x.output.seq=0,x=>x.output.generation=2,x=>x.routing=false]){const bad=structuredClone(state);change(bad);assert.deepEqual(project(g,bad),{owner:'existing-output',speaking:false,mouth:0});}
  const music=structuredClone(g);delete music.vlampieV5Media.queue[0].presenterBinding;assert.deepEqual(project(music),{owner:'existing-output',speaking:false,mouth:0});const noMeter=structuredClone(state);delete noMeter.output.meters.voice;assert.equal(project(g,noMeter).mouth,0,'Never copy a regie-mouth fallback into prepared program speech.');
  const legacy={...g,studioProfile:undefined},legacyState=structuredClone(state);delete legacyState.output.at;legacyState.output.voiceAck={id:'legacy',status:'playing'};legacyState.voice={id:'legacy'};delete legacyState.output.meters.voice;assert.equal(project(legacy,legacyState).mouth,.99,'Existing Milo fallback stays unchanged.');
+});
+
+test('camera framing stays isolated in preview, is bounded and restores without a TAKE',async t=>{
+ const framing={offset:{x:150,y:-150,z:0},fov:15};assert.deepEqual(validateNativeFraming(framing),framing);
+ for(const value of [null,{}, {...framing,fov:101},{...framing,fov:NaN},{...framing,offset:{x:151,y:0,z:0}},{...framing,offset:{x:0,y:0,z:0,relative:true}},{...framing,token:'never'}])assert.throws(()=>validateNativeFraming(value));
+ const f=await fixture(t);await f.adapter.step();
+ const command=(type,payload)=>({id:randomUUID(),sequence:1,type,payload,gameId:f.b.gameId,generation:f.b.generation,version:f.p.snapshot.version,createdAt:Date.now(),expiresAt:Date.now()+10000});
+ f.p.commands=[command('camera.framing',{camera:'host',framing})];await f.adapter.step();assert.equal(f.fake.native.state.camera,'wide');assert.equal(f.fake.native.state.framing,null);assert.equal(f.fake.native.state.preview,'host');assert.deepEqual(f.fake.native.state.previewFraming,framing);
+ f.p.commands=[command('camera.take',{camera:'host',framing,transition:'cut',durationMs:0})];await f.adapter.step();assert.equal(f.fake.native.state.camera,'host');assert.deepEqual(f.fake.native.state.framing,framing);
+ f.p.snapshot.programme={source:'2d',camera:'host',framing};f.p.snapshot.preview={camera:'board',framing:{offset:{x:0,y:10,z:30},fov:50}};f.p.commands=[];
+ const restored=new DuindorpProjection(f.b).translate(f.p);assert.equal(restored.recovery,true);assert.equal(restored.reveal,null);assert.deepEqual(restored.snapshot.framing,framing);assert.equal(restored.snapshot.preview,'board');assert.equal(restored.snapshot.previewFraming.fov,50);
+ assert.equal(restored.replayAudio,false);assert.equal(restored.programmeSource,'2d');
+ f.p.commands=[command('camera.reset',{})];await f.adapter.step();assert.equal(f.fake.native.state.camera,'wide');assert.equal(f.fake.native.state.framing,null);
+ const legacy=structuredClone(f.p);delete legacy.snapshot.profile;delete legacy.snapshot.brandId;const packetLegacy=nativePacket(legacy,f.b);assert.deepEqual(packetLegacy.snapshot.programme.framing,framing);assert.equal(packetLegacy.snapshot.preview.framing.fov,50);
+});
+
+test('native-reported protocol and functions bound capabilities across binary/adapter versions',()=>{
+ assert.deepEqual(nativeCapabilities({}).functions,[]);assert.deepEqual(nativeCapabilities({controlProtocolVersion:1,supportedFunctions:['camera.framing']}).functions,[]);
+ assert.deepEqual(nativeCapabilities({controlProtocolVersion:2,supportedFunctions:['camera.prepare','camera.take']}).functions.map(x=>x.id),['camera.prepare','camera.take']);
+ const current=nativeCapabilities({controlProtocolVersion:2,supportedFunctions:['camera.prepare','camera.framing','camera.take','future.unimplemented']});assert.equal(current.functions.some(x=>x.id==='camera.framing'),true);assert.equal(current.functions.some(x=>x.id==='future.unimplemented'),false);
+ assert.deepEqual(nativeCapabilities({controlProtocolVersion:2,supportedFunctions:['camera.framing','camera.framing']}).functions,[]);
+ assert.deepEqual(nativeCapabilities({controlProtocolVersion:2,supportedFunctions:[null]}).functions,[]);
+});
+test('a new adapter paired to a legacy native receipt never advertises framing support',async t=>{
+ const f=await fixture(t);const adapter=await createAdapter({...f.config,journalFile:join(f.dir,'legacy-native-journal')},{nativeApply:async p=>{const r=f.fake.native.apply(p);delete r.supportedFunctions;delete r.controlProtocolVersion;return r;}});
+ await adapter.step();await adapter.step();const heartbeat=f.received.filter(x=>x.body.action==='heartbeat').at(-1).body;assert.deepEqual(heartbeat.capabilities.functions,[]);assert.equal(heartbeat.capabilities.minigames.length,0);
+});
+
+test('native rig simulation also fails momentary actions closed during every canonical hold',()=>{
+ for(const hold of ['pause','call','bingo-window','result','minigame','cancelled','ended'])for(const [type,payload]of [['actor.action',{actor:'vlampie',action:'wave'}],['effect.play',{effect:'confetti'}],['light.pulse',{}],['scene.cue',{cue:'opening'}]]){
+  const p=packet(),map=new DuindorpProjection(B),native=new FakeDuindorpNative(B);native.apply(map.translate(p));p.snapshot.hold=hold;
+  p.commands=[{id:randomUUID(),sequence:1,type,payload,gameId:B.gameId,generation:B.generation,version:p.snapshot.version,expiresAt:Date.now()+10000}];const r=native.apply(map.translate(p));assert.equal(r.commands[0].status,'failed');assert.equal(native.state.playedAudio,0);
+ }
+});
+test('native command deduplication rejects a repeated effect even before the adapter marks recovery',()=>{
+ const p=packet(),map=new DuindorpProjection(B),native=new FakeDuindorpNative(B);native.apply(map.translate(p));p.commands=[{id:randomUUID(),sequence:1,type:'effect.play',payload:{effect:'sparks'},gameId:B.gameId,generation:B.generation,version:p.snapshot.version,expiresAt:Date.now()+10000}];
+ assert.equal(native.apply(map.translate(p)).commands[0].status,'applied');assert.equal(native.apply(map.translate(p)).commands[0].status,'failed');assert.equal(native.state.appliedControls.filter(x=>x.type==='effect.play').length,1);
 });

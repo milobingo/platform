@@ -4,6 +4,8 @@ import {normalizeShowTime} from './show-time.js';
 import {normalizeProduction,productionSettings} from './production-model.js';
 import {prepareAutomaticRules} from './game-rules.js';
 import {automaticRules} from './standard-show.js';
+import {normalizePlan,normalizeStudio3DCue,normalizeV5RundownMedia} from './plan-model.js';
+import {vlampieV22Profile,VLAMPIE_V22_GAMES} from './vlampie-v5-minigames.js';
 import {orderingConfig} from './bingo-order-model.js';
 
 const conflict=()=>new BingoError('Dit verzoek is al voor een andere show of andere invoer gebruikt. Maak een nieuw duplicatieverzoek.',409,'request_conflict');
@@ -47,6 +49,27 @@ function copySelection(input){
  return {profileId:input.profileId,ruleIds:[...input.ruleIds]};
 }
 
+// This is an inert configuration archive, never a studio/asset authorization.
+// Normalize it again on every copy; do not spread arbitrary stored context.
+function inactiveV5Template(input){
+ const invalid=()=>{throw new Error('Controleer de opgeslagen V5-studioblauwdruk voordat je deze show dupliceert.');};
+ const object=value=>value&&typeof value==='object'&&!Array.isArray(value);
+ try{
+  if(!object(input)||input.version!==1||input.profile!=='duindorp-v22'||input.inactive!==true||!Array.isArray(input.cues)||input.cues.length>100||!Array.isArray(input.shots)||input.shots.length>30||!Array.isArray(input.minigames)||!input.minigames.length||input.minigames.length>VLAMPIE_V22_GAMES.length)invalid();
+  const cueIds=new Set(),cues=input.cues.map(cue=>{
+   if(!object(cue)||typeof cue.blockId!=='string'||!/^[A-Za-z0-9_-]{1,80}$/.test(cue.blockId)||cueIds.has(cue.blockId)||cue.studio3d===undefined&&cue.v5Media===undefined)invalid();cueIds.add(cue.blockId);
+   return {blockId:cue.blockId,...(cue.studio3d!==undefined?{studio3d:normalizeStudio3DCue(cue.studio3d)}:{}),...(cue.v5Media!==undefined?{v5Media:normalizeV5RundownMedia(cue.v5Media)}:{})};
+  });
+  const shotIds=new Set(),shots=input.shots.map(shot=>{
+   const framing=shot?.framing;
+   if(!object(shot)||typeof shot.id!=='string'||!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(shot.id)||shotIds.has(shot.id)||typeof shot.name!=='string'||!shot.name.trim()||shot.name.length>80||/[\u0000-\u001f]/.test(shot.name)||typeof shot.camera!=='string'||!/^[a-z0-9][a-z0-9_.-]{0,63}$/.test(shot.camera)||!object(framing)||!object(framing.offset)||!['x','y','z'].every(axis=>Number.isFinite(framing.offset[axis])&&Math.abs(framing.offset[axis])<=150)||!Number.isFinite(framing.fov)||framing.fov<15||framing.fov>100)invalid();shotIds.add(shot.id);
+   return {id:shot.id,name:shot.name.trim(),camera:shot.camera,framing:{offset:{x:framing.offset.x,y:framing.offset.y,z:framing.offset.z},fov:framing.fov}};
+  });
+  if(new Set(input.minigames).size!==input.minigames.length||input.minigames.some(id=>!VLAMPIE_V22_GAMES.some(game=>game.id===id)))invalid();
+  return {version:1,profile:'duindorp-v22',inactive:true,cues,shots,minigames:[...input.minigames]};
+ }catch(error){throw new BingoError(error.message||'De V5-studioblauwdruk is ongeldig.',400,'duplicate_v5_template');}
+}
+
 export async function duplicateShowDraft({store,source,ownerId,origin,now,body,id}){
  if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).some(key=>!['title','date','timeZone','requestId','expectedPreparationRevision'].includes(key)))throw new BingoError('Geef alleen de naam en datum van de nieuwe show op.',400,'duplicate_fields');
  if(typeof body.requestId!=='string'||!/^[a-zA-Z0-9_-]{8,100}$/.test(body.requestId))throw new BingoError('Gebruik een geldig uniek duplicatieverzoek.',400,'duplicate_request');
@@ -62,9 +85,16 @@ export async function duplicateShowDraft({store,source,ownerId,origin,now,body,i
  const existing=replay(await store.game(id));if(existing)return existing;
  if(body.expectedPreparationRevision!==undefined&&body.expectedPreparationRevision!==(source.preparationRevision||0))throw new BingoError('Het draaiboek is intussen gewijzigd. Laad de bronshow opnieuw voordat je dupliceert.',409,'preparation_conflict');
  // makeGame is the allowlist for identity, plan, settings and all empty state.
- const plan=structuredClone(source.plan);plan.title=title;
- const game=makeGame({title,...schedule,brandId:brandId(source),roundCount:plan.blocks.filter(block=>block.type==='round').length,plan,settings:structuredClone(source.settings)},ownerId,origin,now);
- game.id=id;game.production=freshProduction(source.production,{identity:source,sourceDate:source.date,date:game.date,timeZone:source.timeZone||'Europe/Amsterdam'});
+ const privateV5=!!vlampieV22Profile(source);let plan;
+ try{plan=privateV5?normalizePlan(source.plan,{studioProfile:'duindorp-v22'}):structuredClone(source.plan);}catch(error){throw new BingoError(error.message||'De V5-showvoorbereiding is ongeldig.',400,'duplicate_v5_template');}plan.title=title;
+ let v5Template=null;const settings=structuredClone(source.settings);
+ if(privateV5){
+  const cues=[];for(const block of plan.blocks){if(block.studio3d||block.v5Media)cues.push({blockId:block.id,...(block.studio3d?{studio3d:block.studio3d}:{}),...(block.v5Media?{v5Media:block.v5Media}:{})});delete block.studio3d;if(block.v5Media){delete block.v5Media;block.type='call';block.text='';block.seconds=1;block.unit='seconds';block.advance='manual';block.operatorNotes=((block.operatorNotes||'')+'\nEigen mediacue opnieuw koppelen vóór gebruik. De kopie wacht hier bewust op de regie.').trim().slice(0,10000);}}
+  v5Template=inactiveV5Template({version:1,profile:'duindorp-v22',inactive:true,cues,shots:source.v5Operations?.shots??[],minigames:source.settings.minigames});delete settings.minigames;
+ }else if(brandId(source)==='vlampie'&&source.v5Template!==undefined)v5Template=inactiveV5Template(source.v5Template);
+
+ const game=makeGame({title,...schedule,brandId:brandId(source),roundCount:plan.blocks.filter(block=>block.type==='round').length,plan,settings},ownerId,origin,now);
+ game.id=id;if(v5Template)game.v5Template=v5Template;game.production=freshProduction(source.production,{identity:source,sourceDate:source.date,date:game.date,timeZone:source.timeZone||'Europe/Amsterdam'});
  if(source.ordering!==undefined)game.ordering=freshOrdering(source.ordering,{sourceDate:source.date,date:game.date,timeZone:source.timeZone||'Europe/Amsterdam'});
  const selection=copySelection(source.presentationSelection);if(selection)game.presentationSelection=selection;
  game.duplication={sourceId:source.id,sourcePreparationRevision:source.preparationRevision||0,requestId:body.requestId,binding};

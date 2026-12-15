@@ -91,8 +91,8 @@ node --test tests/vlampie-v5-adapter.test.mjs tests/studio-3d-sidecar.test.mjs
 `fake-native.mjs` is expliciet een simulatie op loopback met eigen testbinding.
 Die bewijst transport, privacy, volgorde en foutafhandeling. Hij bewijst geen
 Unreal-compilatie, echte actorbinding, geluid, OBS, WHIP, telefoon of televisie.
-Een eventuele build op V15-referentiecontent is alleen een bron-/API-proef en
-maakt de ontbrekende volledige V22-installatie niet compleet.
+Een build op V15-referentiecontent is alleen een bron-/API-proef. De latere
+volledige V22-installatie is hieronder afzonderlijk geregistreerd.
 
 ## Uitgevoerde bronbuild op 15 december 2026
 
@@ -125,6 +125,28 @@ verplichte bronhashes, resultaten en fouten. De adapter start geen generator,
 provider of TTS. Zonder die echte bron blijven de native gamecapabilities leeg.
 De 2D-bekendmaking behoudt alle officiële finalisten en dezelfde winnaar.
 
+`VlampiePlatformControlsV5.inl` koppelt de aanwezige `FHouding::Cue/Pose`,
+`FV22Licht::Tick`, `FV14Sign::SetMode`, `FV22Gala` en `FBord::Show22` aan dezelfde
+beperkte projectie. De vier expressiestijlen zijn expliciete Smile/Brow-mappings
+op de bestaande kanalen; er is geen extra rigasset. Lichtintensiteit schaalt
+uitsluitend de gebonden rig en laat de bestaande gezichtslamp staan. De puls
+dimt eenmaal 18% gedurende één seconde. Handmatige acties en effecten zijn
+momentaan, gededupliceerd en stoppen bij een hold. Hun herstel speelt niets af.
+`sea` en `sign` gebruiken de al aanwezige camera-lambda's; voorbereiden verplaatst
+de huidige camera niet. Zichtbaarheid ondersteunt werkelijk alleen het lichtbord
+en de aanwezige prijspresentatie, geen gastdeur.
+
+De native binary meldt in iedere receipt zijn eigen `controlProtocolVersion:2`
+en `supportedFunctions`. De adapter mag uitsluitend de doorsnede daarvan
+adverteren; een oude binary zonder lijst krijgt geen nieuwe functieknoppen.
+`camera.framing` en de optionele framing bij prepare/TAKE gebruiken
+`{offset:{x,y,z},fov}`: wereldruimte-centimeters ±150, beeldhoek 15–100 graden.
+Voorbereiden bewaart metadata zonder de huidige camera aan te raken. TAKE past
+de framing toe en een reset wist deze. `cameraState` in de receipt meet de echte
+camera-actorpositie en beeldhoek; dat blijft gescheiden van OBS-bevestiging.
+De zelfstandige, tijdgestuurde Grand-bewegingen zijn niet als geïntegreerde
+losse move geadverteerd. Er wordt geen ontbrekende previewfeed nagebootst.
+
 De echte één-bal-IPC-proef is uitgevoerd in Unreal met `-NullRHI`, op de
 V15-contentreferentie. [Dit bewijs](../../verification/vlampie-v5/2026-12-15/native-nullrhi-fixture.json)
 registreert de toegepaste bordstand en de eenmalige commit. NullRHI produceert
@@ -132,3 +154,32 @@ geen GPU-frames. [De afzonderlijke Vulkan-proef](../../verification/vlampie-v5/2
 faalde vóór de spelmap op `VK_ERROR_INCOMPATIBLE_DRIVER`; er is geen OBS- of
 televisiebeeld bevestigd. De bestaande pod is behouden en systeemdrivers zijn
 niet veranderd.
+
+## Volledig V22-project: build en staging op 15 december 2026
+
+Na het bovenstaande eerste bronbewijs is de volledige installatie gevonden op
+`/workspace/Vlampie/DuindorpLiveV22/project`. Alle 490 bestanden matchten het
+originele SHA-256-manifest, inclusief 467 Content-bestanden. Na de proeven is
+dat opnieuw gecontroleerd zonder verschillen. De aparte kopie
+`/tmp/vlampie-v5-full-v22-20261215` bevat de V5-overlay en is succesvol gecompileerd
+en gelinkt met dezelfde UE 5.9 Preview 2. Het origineel is alleen gelezen.
+
+- [Volledige inventarisatie](../../verification/vlampie-v5/2026-12-15/native-full-v22-inventory.json).
+- [Buildlog](../../verification/vlampie-v5/2026-12-15/native-full-v22-build.log) en
+  [receipt met overeenkomende bronhashes](../../verification/vlampie-v5/2026-12-15/native-full-v22-build-receipt.json).
+- [Echte staging-API/sidecar/native-proef](../../verification/vlampie-v5/2026-12-15/native-full-v22-staging-proof.json):
+  de complete V22-actor bevestigde dezelfde officieel getrokken bal 29, ronde 1,
+  epoch en pauze. Herstel speelde geen onthulling of geluid. 2D bleef op programma.
+- [Vulkan-proef met deze complete kopie](../../verification/vlampie-v5/2026-12-15/native-full-v22-gpu.json):
+  `vkCreateInstance` faalde vóór de spelmap op `VK_ERROR_INCOMPATIBLE_DRIVER` (-9).
+
+De succesvolle native proef gebruikte `-NullRHI`. Zij bewijst werkende echte
+actor-/bordtoepassing en transport, geen GPU-frames of OBS-/tv-beeld. De
+graphics-capabilityvlaggen en NVIDIA-librarymounts zijn aanwezig; kernelmodule,
+firmware en libraries melden allemaal 595.112.07. De diepere driverinitialisatie-
+oorzaak is nog open. Pod en systeemdrivers zijn behouden.
+
+Het complete Unreal-project heeft de eerder ontbrekende studio-Content opgelost.
+De aparte V22-geometrieproductie (`show/regie.py`, `show/media22.py` en de volledige
+bijbehorende generatoren) is ook hierin niet aanwezig. Native minigames blijven
+daarom expliciet niet beschikbaar; er wordt geen geladen spelbeeld geveinsd.

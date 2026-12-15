@@ -1,0 +1,12 @@
+[WARN] Unsupported engine: wanted: {"node":"24.18.0"} (current: {"node":"v24.22.1","pnpm":"11.25.0"})
+$ playwright test tests/browser/vlampie-v5.spec.mjs --grep 'rehearsal review keeps|moderated family message|V5 native controls' --workers=1
+
+Running 3 tests using 1 worker
+
+(node:1329006) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/browser/vlampie-v5.spec.mjs:149:1 › V5 native controls keep draft scene metadata and deliberate commands in the existing pipeline; unsupported actions stay inert at 390px (6.7s)
+  ✓  2 tests/browser/vlampie-v5.spec.mjs:168:1 › V5 rehearsal review keeps failed input, persists after reload, and archives/restores the same draft (6.5s)
+  ✓  3 tests/browser/vlampie-v5.spec.mjs:173:1 › V5 moderated family message needs approval before a separate targeted announcement, and stopping clears the live notice at 390px (3.0s)
+
+  3 passed (19.6s)

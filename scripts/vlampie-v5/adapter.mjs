@@ -5,19 +5,22 @@ import {readFile,mkdir,open,rename,lstat} from 'node:fs/promises';
 import {resolve,dirname} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {readPrivateFile} from '../studio-3d/sidecar.mjs';
+import {NATIVE_CAMERAS,NATIVE_EXPRESSIONS,NATIVE_ACTIONS,NATIVE_LIGHTS,NATIVE_SCENES,NATIVE_EFFECTS,NATIVE_DECOR,NATIVE_TYPES,validateNativeControl,validateNativeFraming,nativeRigSnapshot} from './native-controls.mjs';
 import {canonicalPrivateResult,resultFingerprint,resultSourceCapabilities,loadResultArtifact,validateResultReceipt} from './result-artifacts.mjs';
 
 export const PROFILE='duindorp-v22';
 const UUID=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
-const CAMERAS=['wide','host','ball','board','prize','crowd','game'];
-const TYPES=new Set(['camera.prepare','camera.take','camera.reset']);
+const CAMERAS=NATIVE_CAMERAS;
+const TYPES=new Set(NATIVE_TYPES);
 const fail=message=>{throw Object.assign(new Error(message),{safeForLog:true});};
 const version=v=>v&&Number.isSafeInteger(v.game)&&v.game>=0&&Number.isSafeInteger(v.studio)&&v.studio>=0;
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const selected=(value,keys)=>Object.fromEntries(keys.filter(k=>Object.hasOwn(value||{},k)).map(k=>[k,value[k]]));
+const LABELS={warm:'Warm',proud:'Trots',excited:'Enthousiast',calm:'Rustig',rest:'Rust',wave:'Zwaaien',offer:'Aanwijzen',listen:'Luisteren',nod:'Knikken',applause:'Applaus',stand:'Publiek staat op',idle:'Warme basis',opening:'Opening',ball:'Trekking',control:'Kaartcontrole',caller:'Gesprek',intro:'Uitleg',hold:'Rustig wachten',finale:'Finale',wait:'Afsluiting','sign-auto':'Lichtbord automatisch','sign-steady':'Lichtbord constant','sign-chase':'Lichtbord looplicht','sign-blink':'Lichtbord knipperen','sign-off':'Lichtbord uit',sign:'Lichtbord','prize-display':'Prijzentafel',rules:'Speluitleg','round-change':'Rondewissel',pause:'Pauze',call:'Belmoment',end:'Afsluiting',sparks:'Gouden vonken',confetti:'Confetti'};
+const catalog=values=>values.map(id=>({id,label:LABELS[id]||id}));
 export const DUINDORP_CAPABILITIES=Object.freeze({
- cameras:CAMERAS.map(id=>({id,label:{wide:'Studio totaal',host:'Vlampie',ball:'Bingomolen',board:'Nummerbord',prize:'Prijzentafel',crowd:'Publiek',game:'Speltafel'}[id]})),
- functions:[...TYPES].map(id=>({id,label:id})),moves:[],lights:[],actions:[],actors:[{id:'vlampie',label:'Vlampie'}],expressions:[],decor:[],scenes:[],effects:[],minigames:[],preview:{kind:'none'},programme:{kind:'none'}
+ cameras:CAMERAS.map(id=>({id,label:{wide:'Studio totaal',host:'Vlampie',ball:'Bingomolen',board:'Nummerbord',prize:'Prijzentafel',crowd:'Publiek',game:'Speltafel',sea:'Kust en wand',sign:'Lichtbord'}[id]})),
+ functions:[...TYPES].map(id=>({id,label:id})),moves:[],lights:catalog(NATIVE_LIGHTS),actions:catalog(NATIVE_ACTIONS),actors:[{id:'vlampie',label:'Vlampie'}],expressions:catalog(NATIVE_EXPRESSIONS),decor:catalog(NATIVE_DECOR),scenes:catalog(NATIVE_SCENES),effects:catalog(NATIVE_EFFECTS),minigames:[],preview:{kind:'none'},programme:{kind:'none'}
 });
 export function binding(value){
  if(!value||!UUID.test(value.gameId||'')||!UUID.test(value.engineId||'')||!Number.isSafeInteger(value.generation)||value.generation<1)fail('Invalid show/engine/generation binding.');
@@ -60,7 +63,7 @@ export class DuindorpProjection {
   if(s.roundIndex===-1&&(s.drawn.length||s.lastNumber!==null||s.commitId!==null))fail('A lobby cannot contain an active round register.');
   if(this.last&&(s.version.game<this.last.version.game||s.version.studio<this.last.version.studio))fail('Stale platform revision.');
   const boundary=!this.last||this.last.epoch!==s.epoch||this.last.roundIndex!==s.roundIndex;
-  const recovery=boundary||now-this.lastAt>2500;
+  const deliveryRecovery=!this.last||now-this.lastAt>2500,recovery=boundary||deliveryRecovery;
   if(!boundary&&(!this.last.drawn.every((n,i)=>s.drawn[i]===n)||s.drawn.length<this.last.drawn.length))fail('Confirmed numbers cannot be replaced within one epoch.');
   if(!boundary&&s.drawn.length>this.last.drawn.length&&!s.commitId)fail('A new confirmed number requires its official commit identity.');
   let reveal=null;
@@ -72,26 +75,31 @@ export class DuindorpProjection {
   }
   const commands=(packet.commands||[]).map(c=>{
    if(!UUID.test(c?.id||'')||c.gameId!==b.gameId||c.generation!==b.generation||!Number.isSafeInteger(c.sequence)||!version(c.version)||c.expiresAt<=now||!TYPES.has(c.type))fail('Unsupported or stale native command.');
-   const p=c.payload||{},keys=c.type==='camera.prepare'?['camera']:c.type==='camera.take'?['camera','transition','durationMs']:[];
-   if(Object.keys(p).some(k=>!keys.includes(k))||c.type!=='camera.reset'&&!CAMERAS.includes(p.camera)||c.type==='camera.take'&&(!['cut','blend'].includes(p.transition)||!Number.isInteger(p.durationMs)||p.durationMs<0||p.durationMs>5000))fail('Invalid camera command.');
+   validateNativeControl(c.type,c.payload);
    const content=JSON.stringify(selected(c,['type','payload','gameId','generation','version','sequence'])),seen=this.journal.commands[c.id];
    if(seen&&seen.content!==content)fail('A native command ID changed content.');
-   return {...selected(c,['id','type','payload','sequence']),recovered:!!seen,previousStatus:seen?.status||null};
+   return {...selected(c,['id','type','payload','sequence']),recovered:!!seen||deliveryRecovery&&['effect.play','actor.action','scene.cue','light.pulse'].includes(c.type),previousStatus:seen?.status||null};
   });
   if(commands.length>64)fail('Too many queued native commands.');
   let result=null;
   const r=s.result;
   if(r?.acknowledged===true&&UUID.test(r.id||'')&&r.roundIndex===s.roundIndex&&r.goalIndex===s.goalIndex&&typeof r.winner?.name==='string'&&typeof r.winner?.ticket==='string'&&Array.isArray(r.entrants)&&r.entrants.length<=128){
-   result={id:r.id,roundIndex:r.roundIndex,goalIndex:r.goalIndex,minigame:r.minigame,acknowledged:true,presenting:r.presenting===true,winner:selected(r.winner,['name','ticket']),entrants:r.entrants.map(e=>selected(e,['name','ticket']))};
+   result={id:r.id,roundIndex:r.roundIndex,goalIndex:r.goalIndex,minigame:r.minigame,prize:{title:String(r.prize?.title||'').slice(0,100)},acknowledged:true,presenting:r.presenting===true,winner:selected(r.winner,['name','ticket']),entrants:r.entrants.map(e=>selected(e,['name','ticket']))};
   }
-  const snapshot={roundIndex:s.roundIndex,round:s.roundIndex<0?null:s.roundIndex+1,goalIndex:s.goalIndex,goal:s.goalIndex+1,epoch:s.epoch,version:s.version,drawn:[...s.drawn],lastNumber:s.lastNumber,commitId:s.commitId,phase:String(s.phase).slice(0,40),hold:s.hold===null?null:String(s.hold).slice(0,40),scene:String(s.scene).slice(0,40),camera:CAMERAS.includes(s.programme.camera)?s.programme.camera:'wide',preview:CAMERAS.includes(s.preview?.camera)?s.preview.camera:null,pattern:s.pattern?selected(s.pattern,['id','title','cells','variant','freeCenter']):null,...(result?{result}:{}),audio:{owner:'existing-output',speaking:!s.hold&&s.audio?.speaking===true,mouth:!s.hold&&s.audio?.speaking===true?Math.max(0,Math.min(1,Number(s.audio?.mouth)||0)):0}};
+  const snapshot={roundIndex:s.roundIndex,round:s.roundIndex<0?null:s.roundIndex+1,goalIndex:s.goalIndex,goal:s.goalIndex+1,epoch:s.epoch,version:s.version,drawn:[...s.drawn],lastNumber:s.lastNumber,commitId:s.commitId,phase:String(s.phase).slice(0,40),hold:s.hold===null?null:String(s.hold).slice(0,40),scene:String(s.scene).slice(0,40),camera:CAMERAS.includes(s.programme.camera)?s.programme.camera:'wide',preview:CAMERAS.includes(s.preview?.camera)?s.preview.camera:null,...(s.programme.framing!==undefined?{framing:validateNativeFraming(s.programme.framing)}:{}),...(s.preview?.framing!==undefined?{previewFraming:validateNativeFraming(s.preview.framing)}:{}),rig:nativeRigSnapshot({...s,result}),pattern:s.pattern?selected(s.pattern,['id','title','cells','variant','freeCenter']):null,...(result?{result}:{}),audio:{owner:'existing-output',speaking:!s.hold&&s.audio?.speaking===true,mouth:!s.hold&&s.audio?.speaking===true?Math.max(0,Math.min(1,Number(s.audio?.mouth)||0)):0}};
   this.last={version:{...s.version},epoch:s.epoch,roundIndex:s.roundIndex,goalIndex:s.goalIndex,drawn:[...s.drawn]};this.lastAt=now;
   return {version:1,profile:PROFILE,brandId:'vlampie',...b,sessionId:this.sessionId,sequence:++this.sequence,issuedAt:now,expiresAt:now+10000,recovery,replayAudio:false,programmeSource:'2d',snapshot,reveal,commands};
  }
 }
+export function nativeCapabilities(receipt,{minigames=[]}={}){
+ const raw=receipt?.supportedFunctions;
+ const ids=receipt?.controlProtocolVersion===2&&Array.isArray(raw)&&raw.length<=80&&new Set(raw).size===raw.length&&raw.every(id=>typeof id==='string')?new Set(raw):new Set();
+ const functions=DUINDORP_CAPABILITIES.functions.filter(item=>ids.has(item.id));
+ return {...DUINDORP_CAPABILITIES,functions,minigames:receipt?.controlProtocolVersion===2?minigames:[]};
+}
 export function validateNativeReceipt(receipt,presentation){
  if(!receipt||receipt.version!==1||receipt.profile!==PROFILE||receipt.gameId!==presentation.gameId||receipt.environment!==presentation.environment||receipt.generation!==presentation.generation||receipt.sessionId!==presentation.sessionId||receipt.sequence!==presentation.sequence||receipt.status!=='applied'||receipt.lastNumber!==presentation.snapshot.lastNumber||!same(receipt.drawn,presentation.snapshot.drawn)||!same(receipt.appliedVersion,presentation.snapshot.version)||receipt.programmeConfirmed!==false||receipt.audioOwner!=='existing-output'||receipt.localAudio!==false)fail('Native application differs from the official projection. Presentation stopped; preserve 2D and use pause/recovery.');
- for(const c of presentation.commands){const r=receipt.commands?.find(r=>r.id===c.id);if(!r||!['applied','failed'].includes(r.status)||r.status==='applied'&&!CAMERAS.includes(r.camera))fail('Native command application was not confirmed.');}
+ for(const c of presentation.commands){const r=receipt.commands?.find(r=>r.id===c.id);if(!r||!['applied','failed'].includes(r.status)||r.status==='applied'&&c.type.startsWith('camera.')&&!CAMERAS.includes(r.camera))fail('Native command application was not confirmed.');}
  return receipt;
 }
 export async function fileNativeReceiver(directory,{timeoutMs=5000,now=Date.now}={}){
@@ -124,6 +132,7 @@ export async function createAdapter(raw,{fetchImpl=fetch,nativeApply,nativePrepa
  if(!/^[!-~]{24,4096}$/.test(token))fail('Invalid private sidecar token.');
  let saved;try{saved=JSON.parse(await readPrivateFile(config.journalFile));}catch(e){if(e.code!=='ENOENT')throw e;}
  const projection=new DuindorpProjection(config,{journal:saved,now}),apply=nativeApply||await fileNativeReceiver(config.nativeDirectory,{timeoutMs:config.nativeTimeoutMs,now}),nativeInstance=randomUUID();
+ let lastNativeReceipt=null;
  let availableGames=[],capabilityReason='private_result_preparation_disabled';
  if(config.allowPrivatePreparation){try{availableGames=await resultSourceCapabilities(config.resultSourceDirectory);capabilityReason=availableGames.length?null:'full_v22_geometry_source_missing';}catch{capabilityReason='full_v22_geometry_source_unverified';}}
  const resultApply=nativePrepareResult||await filePrivateResultReceiver(config.nativeDirectory,{timeoutMs:config.nativeTimeoutMs,now});
@@ -184,7 +193,7 @@ export async function createAdapter(raw,{fetchImpl=fetch,nativeApply,nativePrepa
  },async step(){
   if(stopped)fail('Presentation is stopped. Reconnect after checking the cause.');if(busy)fail('A native application is already in flight.');busy=true;
   try{
-   const declaredCapabilities=status.applied?{...DUINDORP_CAPABILITIES,minigames:availableGames}:{...DUINDORP_CAPABILITIES,cameras:[],functions:[],actors:[]};
+   const declaredCapabilities=status.applied?nativeCapabilities(lastNativeReceipt,{minigames:availableGames}):{...DUINDORP_CAPABILITIES,cameras:[],functions:[],actors:[]};
    const packet=await upstream('heartbeat',{build:status.applied?(status.simulated?'Duindorp-V22-SIMULATED-receiver':'Duindorp-V22-platform-native-applied'):'Duindorp-V22-adapter-native-unconfirmed',capabilities:declaredCapabilities,...(status.appliedVersion?{appliedVersion:status.appliedVersion}:{})});
    const p=projection.translate(packet);
    const r=p.snapshot.result,prepared=r&&Object.entries(projection.journal.results||{}).find(([,x])=>x.resultId===r.id&&x.status==='loaded'&&x.epoch===p.snapshot.epoch);
@@ -193,14 +202,14 @@ export async function createAdapter(raw,{fetchImpl=fetch,nativeApply,nativePrepa
    // Journal before native delivery. A restart restores state; it never replays uncertain effects.
    for(const c of p.commands){const old=projection.journal.commands[c.id];if(old?.status==='applied')continue;projection.journal.commands[c.id]={content:JSON.stringify(selected((packet.commands||[]).find(x=>x.id===c.id),['type','payload','gameId','generation','version','sequence'])),status:'pending'};await upstream('ack',{commandId:c.id,status:'accepted'});}
    await persist();
-   const receipt=validateNativeReceipt(await apply(p),p);
+   const receipt=validateNativeReceipt(await apply(p),p);lastNativeReceipt=receipt;
    if(prepared&&prepared[1].runtimeSession!==projection.sessionId){
     const saved=JSON.parse(await readPrivateFile(resolve(config.nativeDirectory,'private-result-v5.json'))),privateResult=canonicalPrivateResult(saved.privateResult,config,projection.last),artifact=await loadResultArtifact(config.resultArtifactDirectory,privateResult);
     if(privateResult.id!==prepared[0]||resultFingerprint(privateResult)!==prepared[1].fingerprint)fail('The saved V22 preparation does not match the released canonical result.');
     const at=now(),restorePacket={version:1,profile:PROFILE,brandId:'vlampie',...binding(config),sessionId:projection.sessionId,sequence:++projection.sequence,issuedAt:at,expiresAt:at+10000,privateResult,artifact};
     validateResultReceipt(await resultApply(restorePacket),restorePacket);prepared[1].runtimeSession=projection.sessionId;await persist();
    }
-   for(const c of p.commands){const r=receipt.commands.find(x=>x.id===c.id);projection.journal.commands[c.id].status=r.status;await persist();await upstream('ack',{commandId:c.id,status:r.status,appliedVersion:p.snapshot.version,...(r.status==='applied'?{observed:{camera:r.camera}}:{error:'Native camera action was not applied.'})});}
+   for(const c of p.commands){const r=receipt.commands.find(x=>x.id===c.id);projection.journal.commands[c.id].status=r.status;await persist();await upstream('ack',{commandId:c.id,status:r.status,appliedVersion:p.snapshot.version,...(r.status==='applied'?(c.type.startsWith('camera.')?{observed:{camera:r.camera}}:{}):{error:'Native rig action was not applied.'})});}
    status={...status,applied:true,simulated:receipt.simulated===true,appliedVersion:p.snapshot.version};
    if(config.allowPrivatePreparation){
     const pending=Object.entries(projection.journal.results||{}).find(([,e])=>['preparing','pending'].includes(e.status)&&e.epoch===p.snapshot.epoch);

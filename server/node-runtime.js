@@ -1,3 +1,5 @@
+import {handleVlampieV5Community} from './vlampie-v5-community.js';
+import {handleVlampieV5Operations} from './vlampie-v5-operations.js';
 import {handleVlampieV5Bank} from './vlampie-v5-bank.js';
 import {handleVlampieV5Presenter} from './vlampie-v5-presenter.js';
 import {handleVlampieV5Remote} from './vlampie-v5-remote.js';
@@ -132,6 +134,8 @@ export async function dispatchNodeRequest(request,{env,authClientFactory,provide
   else if(path==='/api/output')response=await handleOutput(cleanRequest,verifiedEnv);
   else if(path==='/api/studio-3d')response=await handleStudio3D(cleanRequest,verifiedEnv);
   else if(path==='/api/vlampie-v5')response=await handleVlampieV5(cleanRequest,verifiedEnv);
+  else if(path==='/api/vlampie-v5/community')response=await handleVlampieV5Community(cleanRequest,verifiedEnv);
+  else if(path==='/api/vlampie-v5/operations')response=await handleVlampieV5Operations(cleanRequest,verifiedEnv);
   else if(path==='/api/vlampie-v5/bank')response=await handleVlampieV5Bank(cleanRequest,verifiedEnv);
   else if(path==='/api/vlampie-v5/presenter')response=await handleVlampieV5Presenter(cleanRequest,verifiedEnv);
   else if(path==='/api/vlampie-v5/remote'||path==='/api/vlampie-v5/screens')response=await handleVlampieV5Remote(cleanRequest,verifiedEnv);

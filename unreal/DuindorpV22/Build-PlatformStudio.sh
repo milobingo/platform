@@ -10,7 +10,7 @@ if (v['MajorVersion'],v['MinorVersion'],v['PatchVersion'],v['Changelist'],v['Bra
 for name in ['DuindorpLive.uproject','Source/DuindorpLive/VlampiePlatformV5.inl','Content/V22/strand.dlv']:
  if not (project/name).is_file():raise SystemExit('Volledig V22-project ontbreekt: '+name)
 PY
-"$vlampie_engine/Engine/Build/BatchFiles/Linux/Build.sh" DuindorpLiveEditor Linux Development "$vlampie_project/DuindorpLive.uproject" -NoHotReloadFromIDE -NoEngineChanges -NoUBA -NoPCH -MaxParallelActions=4
+"$vlampie_engine/Engine/Build/BatchFiles/Linux/Build.sh" DuindorpLiveEditor Linux Development "$vlampie_project/DuindorpLive.uproject" -NoHotReloadFromIDE -NoEngineChanges -NoUBA -NoPCH -MaxParallelActions=4 -WaitMutex
 python3 - "$vlampie_engine" "$vlampie_project" <<'PY'
 import sys,json,pathlib,hashlib,datetime
 engine=pathlib.Path(sys.argv[1]);project=pathlib.Path(sys.argv[2]);binary=project/'Binaries/Linux/libUnrealEditor-DuindorpLive.so'

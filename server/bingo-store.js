@@ -24,12 +24,17 @@ export class BingoStore{
   if(options.serializeLocal===true&&this.db.kind==='postgres'&&typeof this.db.withGameMutation==='function')return this.db.withGameMutation(id,()=>this.#mutateCurrent(id,options,operation));
   return this.#mutateCurrent(id,options,operation);
  }
- async #mutateCurrent(id,{accountId=null,email='',requestId=crypto.randomUUID(),binding=null,authorize=null,receiptClaim=null,durableReplay=null,outputGuard=null}={},operation){
+ async #mutateCurrent(id,{accountId=null,email='',requestId=crypto.randomUUID(),binding=null,authorize=null,receiptClaim=null,durableReplay=null,outputGuard=null,chatGuard=null}={},operation){
   for(let tries=0;tries<8;tries++){
    const row=await this.game(id);if(!row)throw new BingoError('Dit spel bestaat niet.',404);
    // Authorization always precedes replay lookup, including an exact retry.
    if(authorize)await authorize(row.data);
    if(outputGuard)await outputGuard(row.data);
+   if(chatGuard){
+    if(chatGuard.gameId!==id||typeof chatGuard.id!=='string'||!/^[a-f0-9-]{36}$/.test(chatGuard.id)||typeof chatGuard.body!=='string'||chatGuard.body.length>20000)throw new BingoError('Deze berichtkoppeling kon niet worden gecontroleerd.',409,'chat_guard');
+    const message=await this.db.prepare('SELECT body,deleted_at FROM bingo_chat_messages WHERE game_id = ? AND id = ?').bind(id,chatGuard.id).first();
+    if(!message||message.deleted_at>0||message.body!==chatGuard.body)throw new BingoError('Het chatbericht is intussen gewijzigd of verwijderd. Kies opnieuw.',409,'chat_changed');
+   }
    const familyRow=accountId?await this.family(accountId,email):null,game=structuredClone(row.data),family=familyRow?structuredClone(familyRow.data):null;
    const durable=durableReplay?await durableReplay(row.data):null;if(durable)return {game:row.data,family,result:structuredClone(durable.result),replayed:true};
    const receipt=binding!==null?(row.data.operationReceipts||[]).find(receipt=>receipt.id===requestId):null;
@@ -47,12 +52,14 @@ export class BingoStore{
    const referencePlaceholders=newReferences.map(()=>'?').join(','),orderValues=[...newReferences,...newReferences];
    const orderGuard=newReferences.length?` AND NOT EXISTS (SELECT 1 FROM bingo_games reference_game,json_each(COALESCE(json_extract(reference_game.document,'$.orders'),'[]')) reference_order WHERE json_extract(reference_order.value,'$.number') IN (${referencePlaceholders}) OR json_extract(reference_order.value,'$.reference') IN (${referencePlaceholders}))`:'';
    const revision=row.revision+1,receiptGuard=payment?' AND NOT EXISTS (SELECT 1 FROM bingo_payment_receipts WHERE receipt_hash = ? AND (game_id <> ? OR order_id <> ?))':'',receiptValues=payment?[payment.receiptHash,id,payment.orderId]:[],serialized=this.serialize(game),newBooks=game.books.slice(row.data.books.length),codes=newBooks.map(b=>b.code),codeValues=codes.length?[JSON.stringify(codes)]:[],codeGuard=codes.length?' AND NOT EXISTS (SELECT 1 FROM bingo_codes WHERE code IN (SELECT value FROM json_each(?)))':'',extra=codes.length?[this.db.prepare("INSERT INTO bingo_codes (code,game_id) SELECT value,? FROM json_each(?) WHERE EXISTS (SELECT 1 FROM bingo_games WHERE id = ? AND revision = ? AND json_extract(document,'$.lastOp') = ?)").bind(id,JSON.stringify(codes),id,revision,attempt)]:[];if(payment)extra.push(this.db.prepare("INSERT INTO bingo_payment_receipts (receipt_hash,game_id,order_id,created_at) SELECT ?,?,?,? WHERE EXISTS (SELECT 1 FROM bingo_games WHERE id = ? AND revision = ? AND json_extract(document,'$.lastOp') = ?) ON CONFLICT(receipt_hash) DO NOTHING").bind(payment.receiptHash,id,payment.orderId,Date.now(),id,revision,attempt),this.db.prepare('UPDATE bingo_games SET revision = revision WHERE id = ? AND revision = ? AND EXISTS (SELECT 1 FROM bingo_payment_receipts WHERE receipt_hash = ? AND game_id = ? AND order_id = ?) RETURNING revision').bind(id,revision,payment.receiptHash,id,payment.orderId));let saved;
+   const chatPredicate=chatGuard?' AND EXISTS (SELECT 1 FROM bingo_chat_messages WHERE game_id = ? AND id = ? AND body = ? AND deleted_at = 0)':'',chatValues=chatGuard?[id,chatGuard.id,chatGuard.body]:[];
+   if(chatGuard&&(familyRow||codes.length||payment||newReferences.length))throw new BingoError('Een mededeling mag geen deelnemers of uitgifte wijzigen.',409,'chat_guard');
    if(outputVersion){
     // Presentation control and the current output lease commit atomically.
     // This opt-in path never issues books, orders or private family changes.
     if(familyRow||codes.length||payment||newReferences.length)throw new BingoError('Deze uitvoermutatie mag geen deelnemers of uitgifte wijzigen.',409,'output_guard');
     const results=await this.db.batch([
-     this.db.prepare('UPDATE bingo_games SET revision = ?,document = ?,updated_at = ? WHERE id = ? AND revision = ? AND EXISTS (SELECT 1 FROM studio_outputs WHERE owner_id = ? AND revision = ?) RETURNING revision').bind(revision,serialized,Date.now(),id,row.revision,outputVersion.ownerId,outputVersion.revision),
+     this.db.prepare('UPDATE bingo_games SET revision = ?,document = ?,updated_at = ? WHERE id = ? AND revision = ? AND EXISTS (SELECT 1 FROM studio_outputs WHERE owner_id = ? AND revision = ?)'+chatPredicate+' RETURNING revision').bind(revision,serialized,Date.now(),id,row.revision,outputVersion.ownerId,outputVersion.revision,...chatValues),
      this.db.prepare("UPDATE studio_outputs SET revision = revision WHERE owner_id = ? AND revision = ? AND EXISTS (SELECT 1 FROM bingo_games WHERE id = ? AND revision = ? AND json_extract(document,'$.lastOp') = ?) RETURNING revision").bind(outputVersion.ownerId,outputVersion.revision,id,revision,attempt),
     ]);saved=results[0]?.results?.length&&results[1]?.results?.length;
    }else if(familyRow){
@@ -61,7 +68,7 @@ export class BingoStore{
      this.db.prepare("UPDATE bingo_families SET revision = ?,document = ? WHERE account_id = ? AND revision = ? AND EXISTS (SELECT 1 FROM bingo_games WHERE id = ? AND revision = ? AND json_extract(document,'$.lastOp') = ?) RETURNING revision").bind(familyRow.revision+1,this.serialize(family),accountId,familyRow.revision,id,revision,attempt),
      ...extra,
     ]);saved=results[0]?.results?.length&&results[1]?.results?.length;
-   }else if(codes.length||payment||newReferences.length){const results=await this.db.batch([this.db.prepare('UPDATE bingo_games SET revision = ?,document = ?,updated_at = ? WHERE id = ? AND revision = ?'+codeGuard+receiptGuard+orderGuard+' RETURNING revision').bind(revision,serialized,Date.now(),id,row.revision,...codeValues,...receiptValues,...orderValues),...extra]);saved=results[0]?.results?.length;}else saved=await this.db.prepare('UPDATE bingo_games SET revision = ?,document = ?,updated_at = ? WHERE id = ? AND revision = ? RETURNING revision').bind(revision,serialized,Date.now(),id,row.revision).first();
+   }else if(codes.length||payment||newReferences.length){const results=await this.db.batch([this.db.prepare('UPDATE bingo_games SET revision = ?,document = ?,updated_at = ? WHERE id = ? AND revision = ?'+codeGuard+receiptGuard+orderGuard+' RETURNING revision').bind(revision,serialized,Date.now(),id,row.revision,...codeValues,...receiptValues,...orderValues),...extra]);saved=results[0]?.results?.length;}else saved=await this.db.prepare('UPDATE bingo_games SET revision = ?,document = ?,updated_at = ? WHERE id = ? AND revision = ?'+chatPredicate+' RETURNING revision').bind(revision,serialized,Date.now(),id,row.revision,...chatValues).first();
    if(saved)return {game,family,result};await new Promise(resolve=>setTimeout(resolve,25+crypto.getRandomValues(new Uint32Array(1))[0]%Math.min(400,50*(tries+1))));
   }throw new BingoError('Het spel wordt tegelijk bijgewerkt. Probeer opnieuw.',409,'conflict');
  }

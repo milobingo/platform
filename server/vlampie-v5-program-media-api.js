@@ -6,6 +6,7 @@ import {vlampieV22Profile} from './vlampie-v5-minigames.js';
 import {settleProgramMedia,acknowledgeProgramMedia,projectProgramMedia,prepareProgramMedia,controlProgramMedia} from './vlampie-v5-program-media.js';
 import {assertV5PresenterMedia} from './vlampie-v5-presenter.js';
 import {vlampieV5MediaHold} from './vlampie-v5-media-state.js';
+import {activeV5Announcement} from './vlampie-v5-community-model.js';
 const UUID=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const fail=(message,status=409,code='media_program')=>{throw Object.assign(Error(message),{status,code});};
 const headers={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'};
@@ -61,9 +62,9 @@ export async function handleVlampieV5ProgramMedia(request,env={}){
    const row=await store.game(gameId);if(!row)fail('Deze show bestaat niet.',404,'game_missing');await authorize(row.data);const output=await requireProgramMediaOutput(env,row.data,body),next=structuredClone(row.data);await settleApprovedProgramMedia(next,output);
    // The clock is projected from the last real transition. Stable polling must
    // not invalidate every family feed or consume operation receipts.
-   if(JSON.stringify(next.vlampieV5Media)===JSON.stringify(row.data.vlampieV5Media))return Response.json({...projectProgramMedia(row.data,output),revision:row.revision,result:null},{headers});
+   if(JSON.stringify(next.vlampieV5Media)===JSON.stringify(row.data.vlampieV5Media))return Response.json({...projectProgramMedia(row.data,output),revision:row.revision,announcement:activeV5Announcement(row.data,'program'),result:null},{headers});
   }
   const result=await store.mutate(gameId,{requestId:body.requestId,binding:JSON.stringify({media:'program',...body}),authorize,outputGuard},async(game,_family,now)=>{const output=await requireProgramMediaOutput(env,game,body,now);await settleApprovedProgramMedia(game,output,now);if(body.action==='program-ack'){if(body.preparationId||body.observed?.state==='playing')await assertV5PresenterMedia(game,game.vlampieV5Media?.queue?.find(cue=>cue.cueId===body.cueId));return acknowledgeProgramMedia(game,body,output,now);}return null;});
-  const output=await requireProgramMediaOutput(env,result.game,body);return Response.json({...projectProgramMedia(result.game,output),revision:result.game.revision,result:result.result},{headers});
+  const output=await requireProgramMediaOutput(env,result.game,body);return Response.json({...projectProgramMedia(result.game,output),revision:result.game.revision,announcement:activeV5Announcement(result.game,'program'),result:result.result},{headers});
  }catch(error){return Response.json({error:{code:error.code||'media_program_unavailable',message:error.status?error.message:'Het programmamoment is niet bevestigd. De eigen mediablokkade blijft bewaard.'}},{status:Number(error.status)||503,headers});}
 }

@@ -35,35 +35,35 @@
       "method": "GET"
     },
     {
-      "path": "/api/bingo/games/c8a420a8-1ece-4317-b7bb-4b36ba3bc7a2",
+      "path": "/api/bingo/games/44a2fed1-0eec-4060-a779-897bd3c15ea0",
       "method": "GET"
     },
     {
-      "path": "/api/vlampie-v5?game=c8a420a8-1ece-4317-b7bb-4b36ba3bc7a2&regieId=cdb86145-fc80-41eb-817d-b985534baf1d",
+      "path": "/api/vlampie-v5?game=44a2fed1-0eec-4060-a779-897bd3c15ea0&regieId=38a7c5e0-90c7-43b1-aec7-c49fff149c4d",
       "method": "GET"
     },
     {
-      "path": "/api/vlampie-v5/remote?game=c8a420a8-1ece-4317-b7bb-4b36ba3bc7a2&role=mobile",
+      "path": "/api/vlampie-v5/remote?game=44a2fed1-0eec-4060-a779-897bd3c15ea0&role=mobile",
       "method": "GET"
     },
     {
-      "path": "/api/vlampie-v5/presenter?game=c8a420a8-1ece-4317-b7bb-4b36ba3bc7a2",
+      "path": "/api/vlampie-v5/presenter?game=44a2fed1-0eec-4060-a779-897bd3c15ea0",
       "method": "GET"
     },
     {
-      "path": "/api/vlampie-v5?game=c8a420a8-1ece-4317-b7bb-4b36ba3bc7a2&regieId=cdb86145-fc80-41eb-817d-b985534baf1d",
+      "path": "/api/vlampie-v5?game=44a2fed1-0eec-4060-a779-897bd3c15ea0&regieId=38a7c5e0-90c7-43b1-aec7-c49fff149c4d",
       "method": "GET"
     },
     {
-      "path": "/api/live-calls?role=host&clientId=cdb86145-fc80-41eb-817d-b985534baf1d&gameId=c8a420a8-1ece-4317-b7bb-4b36ba3bc7a2",
+      "path": "/api/live-calls?role=host&clientId=38a7c5e0-90c7-43b1-aec7-c49fff149c4d&gameId=44a2fed1-0eec-4060-a779-897bd3c15ea0",
       "method": "GET"
     },
     {
-      "path": "/api/bingo/games/c8a420a8-1ece-4317-b7bb-4b36ba3bc7a2/chat",
+      "path": "/api/bingo/games/44a2fed1-0eec-4060-a779-897bd3c15ea0/chat",
       "method": "GET"
     },
     {
-      "path": "/api/bingo/families",
+      "path": "/api/vlampie-v5/community?game=44a2fed1-0eec-4060-a779-897bd3c15ea0",
       "method": "GET"
     },
     {
@@ -71,15 +71,15 @@
       "method": "GET"
     },
     {
-      "path": "/api/vlampie-v5/remote?game=c8a420a8-1ece-4317-b7bb-4b36ba3bc7a2&role=mobile",
+      "path": "/api/vlampie-v5/remote?game=44a2fed1-0eec-4060-a779-897bd3c15ea0&role=mobile",
       "method": "GET"
     },
     {
-      "path": "/api/bingo/games/c8a420a8-1ece-4317-b7bb-4b36ba3bc7a2/chat/stream?after=0",
+      "path": "/api/bingo/families",
       "method": "GET"
     },
     {
-      "path": "/api/bingo/games/c8a420a8-1ece-4317-b7bb-4b36ba3bc7a2/chat/stream?after=0",
+      "path": "/api/bingo/games/44a2fed1-0eec-4060-a779-897bd3c15ea0/chat/stream?after=0",
       "method": "GET"
     }
   ],

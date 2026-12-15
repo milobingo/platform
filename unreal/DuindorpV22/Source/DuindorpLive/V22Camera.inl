@@ -43,6 +43,8 @@
                 if(Game && Kind==TEXT("pusher") && U>Duration*.86&&Post<.5f) {P=FVector(-1180.,-13.,553.);A=FVector(-337.,0.,232.);Fov=56;}
                 if(Game && Kind==TEXT("midnight") && U>Duration*.75&&Post<.3f) {P=FVector(-1090.,0.,291.);A=FVector(-337.,0.,246.);Fov=55;}
             }
+            if(Camera22==TEXT("sea"))Sea();
+            if(Camera22==TEXT("sign"))SignShot();
             if(Camera22==TEXT("wide"))Wide();
             if(Camera22==TEXT("host"))CloseHost();
             if(Camera22==TEXT("prize"))ClosePrize();
@@ -51,3 +53,6 @@
             if(Camera22==TEXT("board")){P=FVector(-561.,238.,310.);A=FVector(644.,312.,295.);Fov=42;}
             if(Camera22==TEXT("game")){P=FVector(-1210.,0.,Kind==TEXT("pusher")?505.:350.);A=FVector(-337.,0.,244.);Fov=57;}
         }
+        // Integrated camera framing only affects the confirmed native programme camera.
+        // Preview is metadata until TAKE; this build has no separate preview render target.
+        if(bPlatformV5&&PlatformHasFraming){P+=PlatformFramingOffset;Fov=PlatformFramingFov;}

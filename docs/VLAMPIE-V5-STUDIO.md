@@ -37,9 +37,51 @@ Houd drie signalen uit elkaar:
 | Programmabeeld bevestigd | Afzonderlijk OBS-/beeldsignaal; deze eerste proef bevestigt dat niet |
 
 Camera's en functies worden pas geadverteerd nadat de native ontvanger een
-projectie echt heeft bevestigd. De lokale fake ontvanger heet uitdrukkelijk
+projectie echt heeft bevestigd. Bovendien meldt de native binary zelf
+`controlProtocolVersion:2` en `supportedFunctions`; de adapter meldt alleen de
+doorsnede met zijn eigen getypeerde catalogus. Een oudere binary zonder deze
+lijst kan de nieuwe bediening of camerakadrering niet per ongeluk aanbieden.
+De lokale fake ontvanger heet uitdrukkelijk
 `SIMULATED`; die levert geen Unreal-, OBS- of geluidsbewijs.
 De eerste proef houdt 2D op programma, ook als een camera in V22 wordt genomen.
+
+De V22-catalogus koppelt nu ook de aanwezige lichtpartituren, het lichtbord,
+presentator- en publiekscurves, decor en korte procedurele effecten. Naast de
+bestaande shots zijn de echte `sea`- en `sign`-camera's bereikbaar. De server
+geeft alleen geselecteerde actuele scène- en prijsgegevens mee; controle en
+winnaars blijven afhankelijk van de officiële spelstand. Een caller krijgt
+nooit automatisch de naam van een eerdere winnaar.
+
+`light.mode:auto` volgt het draaiboek. Een handmatig gekozen preset blijft in
+die stand voor de actuele cue gelden en vervalt bij de volgende cue. `manual`
+houdt de gekozen preset vast. De intensiteit 0–1 regelt de gekoppelde V22-rig;
+de oorspronkelijke vaste gezichtslamp blijft behouden. De puls is één rustige
+dimbeweging van één seconde en 18%, zonder herhalende flits.
+
+De handelingen Rust, Zwaaien, Aanwijzen, Luisteren en Knikken gebruiken de
+bestaande presentatorcurves; Applaus en Publiek staat op gebruiken de echte
+publiekskanalen. Warm, Trots, Enthousiast en Rustig zijn expliciete begrensde
+Smile/Brow-mappings op de aanwezige rig. De bestaande spraakmeter blijft de mond
+besturen. Er worden geen nieuwe gastactoren, deuren of spelmachines geclaimd.
+Een caption, blik, expressie, rigpreset en decorzichtbaarheid worden hersteld.
+Een actie, vonk-, confetti- of scenecue wordt bij koud herstel niet herhaald.
+Bij een hold stopt zo'n momentane cue; er komt dan geen onjuiste afspeelbevestiging.
+
+De optionele kadrering gebruikt `camera.prepare` of `camera.framing` met
+`{camera,framing:{offset:{x,y,z},fov}}`. De offset is een wereldruimteverplaatsing
+in centimeters, begrensd tot ±150 per as; de beeldhoek ligt tussen 15 en 100
+graden. Ontbrekende framing behoudt het oorspronkelijke shot. Voorbereiden
+bewaart alleen metadata: deze build heeft geen afzonderlijke preview-renderfeed.
+Pas een bewuste `camera.take` met diezelfde framing past het huidige studioshot
+aan. Herstel bewaart programme- en previewkadrering apart; Wide-reset wist de
+programmaverplaatsing. De native receipt meet de werkelijk toegepaste camera,
+positie en beeldhoek afzonderlijk van een OBS-frame.
+
+De bestaande V22-Grand-bewegingen zijn gekoppeld aan lokale zelfstandige
+showtijd en `bPlaying`. In gekoppelde modus blijven ze bewust niet als losse
+`camera.move`-functies beschikbaar: er is geen geteste onafhankelijke bewegingscue
+die herstel, pauze en cameravoorbereiding al correct afhandelt. De opgeslagen
+shots en begrensde kadrering gebruiken wel de echte aanwezige V22-camera's.
 
 ## Verborgen beslisuitslagen
 
@@ -124,8 +166,11 @@ bij dezelfde voorbereiding. De adapter voert nooit een loting uit.
 
 De echte meegeleverde C++-uitvoering gebruikt `ReadObjects`/`Advance` voor vooraf
 berekende `.bin`-geometrie. De zeven spelmachines zijn geen zeven meegeleverde
-Unreal-actorclasses. De ZIP bevat `control22.py` en de C++-afspeler, maar niet diens
-vereiste `regie.py`/`media22.py`, volledige V22-geometriegeneratoren of Content.
+Unreal-actorclasses. De oorspronkelijke ZIP bevat `control22.py` en de C++-afspeler,
+maar niet diens vereiste `regie.py`/`media22.py` of volledige V22-geometriegeneratoren.
+Het volledige Unreal-project met Content is inmiddels afzonderlijk gevonden en
+alle 490 bestanden zijn tegen het originele manifest gecontroleerd. Ook die
+installatie bevat deze geometriegeneratoren niet.
 De op de GPU gevonden V13-generatoren zijn bewust niet als V22 aangemerkt.
 Daarom blijft `minigames:[]` zolang de echte complete V22-bron niet is bevestigd.
 Er is geen fictieve native-toepassing; de regie kan de officiële 2D-bekendmaking
@@ -174,8 +219,67 @@ voorbereidingsstatus. De bestaande audio-eigenaar blijft behouden.
 De artefactproeven gebruiken herkenbare fictieve driehoekgeometrie. Daarmee zijn
 alle zeven validatieroutes, grensgevallen, corrupte data, een privé-laad-ACK,
 release en herstel getest; zij bewijzen geen zeven echte V22-spelmachines. Voor
-die beeldproef ontbreken exact de volledige V22-generatoren en content. Ook een
+die beeldproef ontbreken exact de volledige V22-geometriegeneratoren. Ook een
 werkende GPU-driver/renderer en fysieke OBS/tv-proeven blijven afzonderlijk nodig.
+
+## Volledig V22-project en echte stagingbron
+
+Op 15 december 2026 is `/workspace/Vlampie/DuindorpLiveV22/project` volledig
+geverifieerd: 490 manifestbestanden, waaronder 467 Content-bestanden, zonder
+hashverschillen. Het origineel bleef alleen-lezen. Een aparte kopie met deze
+V5-overlay is succesvol gebouwd met de voorgeschreven UE 5.9 Preview 2 CL60738873.
+De [buildreceipt](../verification/vlampie-v5/2026-12-15/native-full-v22-build-receipt.json)
+bevat de bron- en binaryhashes; een controle na de runtimeproef bevestigde opnieuw
+alle 490 oorspronkelijke hashes.
+
+De echte staging-API, bestaande beveiligde sidecar en complete V22-native actor
+hebben samen de officiële stand toegepast: ronde-index 0, bevestigd nummer 29,
+dezelfde epoch en `hold:pause`. De bestaande 2D-bron en audio-eigenaar bleven
+behouden; herstel had `reveal:null` en speelde geen geluid.
+[Het stagingbewijs](../verification/vlampie-v5/2026-12-15/native-full-v22-staging-proof.json)
+registreert een echte `applied`-ACK. Deze proef gebruikte `-NullRHI` en bewijst
+geen zichtbare GPU-frames, OBS-beeld of tv-weergave.
+
+Een latere controls-build met 23 bronbestanden is afzonderlijk vastgelegd in de
+[controls-buildreceipt](../verification/vlampie-v5/2026-12-15/native-controls-build-receipt.json).
+De echte stagingbediening bevestigde twaalf camera-, licht-, expressie- en
+decoropdrachten terwijl bal 29 en de pauze behouden bleven. De
+[native reader](../verification/vlampie-v5/2026-12-15/native-controls-staging-reader-proof.json)
+registreert de echte game-thread-ACKs. De
+[afzonderlijke fictieve IPC-proef](../verification/vlampie-v5/2026-12-15/native-controls-isolated-proof.json)
+bewijst afwijzing van actie/effect/opening tijdens een hold, toepassing na een
+fictieve hervatting en geen replay bij duplicaat of herstel. Deze tweede proef
+deed geen serveraanvragen, officiële trekking, audio of uitzending.
+
+Herhaal die native controle alleen op een eigen ongebruikte engine en privémap:
+`node scripts/vlampie-v5/native-fixture.mjs /privé/native-fixture-config.json`.
+De configuratie is `{isolatedFixture:true,nativeDirectory,proofFile}`; gebruik
+`includeFraming:true` uitsluitend bij de bijpassende nieuwe native binary.
+Dit wisselt alleen de lokale IPC-testbinding. Stop een bestaande proefreader
+eerst en herstart de engine vóór koppelen aan een andere echte show.
+
+De daaropvolgende [framing-build](../verification/vlampie-v5/2026-12-15/native-framing-build-receipt.json)
+is eveneens echt gecompileerd: binary `773d0d76…`, 23 overeenkomende bronhashes.
+De [native framingproef](../verification/vlampie-v5/2026-12-15/native-framing-isolated-proof.json)
+is geslaagd met zestien geïsoleerde stappen. Voorbereiden liet de echte actieve
+camera onveranderd; TAKE paste hostpositie `(-612,-136,253)` en beeldhoek 36° toe.
+Een snapshot herstelde dezelfde framing; Wide-reset herstelde 64°. De native
+binary meldde zelf zijn functielijst en weigerde de lichtpuls tijdens pauze.
+Dit zijn daadwerkelijke game-thread-/componentmetingen onder NullRHI, zonder
+GPU-frame, geluid of uitzending. De eigen runtime is na deze proef gestopt.
+
+Een afzonderlijke Vulkan-start van precies die volledige kopie faalde vóór de
+spelmap met `vkCreateInstance`/`VK_ERROR_INCOMPATIBLE_DRIVER` (-9).
+[Het GPU-foutbewijs](../verification/vlampie-v5/2026-12-15/native-full-v22-gpu.json)
+legt vast dat graphics-capabilities, NVIDIA-mounts en renderdevice aanwezig zijn
+en kernel/libraries dezelfde versie 595.112.07 melden. De diepere oorzaak is
+nog niet vastgesteld; systeemdrivers en podconfiguratie zijn niet aangepast.
+Een aanvullende minimale Vulkan-probe met expliciete loader/ICD, zonder
+impliciete lagen en met een eigen schone omgeving faalde identiek als root en
+als operator UID 1000. Daarmee zijn die eenvoudige gebruikers-/omgevings-
+varianten uitgesloten; het is nog geen verklaring of oplossing voor de driver.
+[Beide metingen](../verification/vlampie-v5/2026-12-15/native-vulkan-minimal-users.json)
+staan afzonderlijk geregistreerd.
 
 
 ## Mondbeweging bij goedgekeurde programmamedia

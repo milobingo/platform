@@ -1,0 +1,20 @@
+✔ a newer authenticated media view blocks manual and automatic drawing immediately without replacing the canonical game (11.108257ms)
+✔ media completion starts a full Vlampie interval instead of catching up missed balls (2.771905ms)
+✔ late media/full-game responses cannot clear a newer hold; a current full game becomes authoritative again (1.801071ms)
+✔ releasing media preserves independent pause, call, claim-window and result holds (8.741082ms)
+✔ the existing official Milo timer restarts after a derived hold without an immediate reservation (1.761166ms)
+✔ ordinary Milo/Vlampie shows never acquire a V5 programme hold from a browser-only projection (2.270591ms)
+✔ new V5 rundown event only queues existing programme media with producer binding; never prepares, takes or speaks (33.515202ms)
+✔ restoring an existing cue performs only reads and never replays or queues it (8.185953ms)
+✔ actual ended or explicit operator stop releases manual Next; playback failure and pause never do (1.180244ms)
+✔ stale or lost control prevents queueing and advance without clearing game holds (1.90138ms)
+✔ ordinary Milo and Vlampie never acquire this runtime or make V5 requests (1.175656ms)
+✔ rundown media is a silent manual hold; rejected advance does not turn it into automatic retry (2.676323ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 148.218693

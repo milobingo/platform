@@ -1,0 +1,9 @@
+{
+  "at": "2026-12-15T03:13:18.101478+00:00",
+  "verified": 490,
+  "mismatches": [],
+  "manifestSha256": "34b6702b9c04d6c61d41ae3de24a3eb0e71f89c9ed1d78d83187cd6decbdfe0b",
+  "originalReadOnly": true,
+  "buildAlive": true,
+  "buildTail": "1.8-rockylinux8/x86_64-unknown-linux-gnu/bin/llvm-ar)\n  LLVM (http://llvm.org/):   LLVM version 20.1.8   Optimized build.\nUsing toolchain located at '/workspace/Vlampie/apps/UE_5.9.0-preview-2/Engine/Extras/ThirdPartyNotUE/SDKs/HostLinux/Linux_x64/v26_clang-20.1.8-rockylinux8/x86_64-unknown-linux-gnu'\nUsing bundled libc++ standard C++ library.\nCompressing debug files\n===== End Toolchain Information =====\nUsing Unreal Build Accelerator local executor to run 2 action(s)\n  CPU 24 physical cores, 48 logical cores\n  Memory 21.65 GB physical, 15.63 GB/62.83 GB committed\n  UBA Storage capacity 40 GB\n"
+}

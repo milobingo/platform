@@ -63,3 +63,12 @@ test('production and disabled gates reject even valid owner and stored asset; ba
  assert.equal((await h.post({action:'ack',cueId:'image',playbackId,observed:{state:'ended',currentTime:0,duration:0}})).status,409);assert.equal((await h.post({action:'ack',cueId:'image',playbackId:crypto.randomUUID(),observed:{state:'playing',currentTime:0,duration:0}})).status,409);assert.equal((await h.request()).data.queue[0].status,'queued');
  const skipped=await h.post({action:'skip',cueId:'image'});assert.equal(skipped.data.queue[0].status,'skipped');assert.equal(skipped.data.queue[0].confirmed,false);assert.equal((await h.post({action:'ack',cueId:'image',playbackId,observed:{state:'playing',currentTime:0,duration:0}})).status,409);
 });
+test('decoder failure needs a durable explicit operator stop; confirmed ended cues remain unchanged',async t=>{
+ const h=await fixture(t),asset=(await h.upload()).data.assets[0];await h.post({action:'queue',cueId:'failed-video',assetId:asset.id});const playbackId=(await h.post({action:'play',cueId:'failed-video'})).data.queue[0].playbackId;
+ const failed=await h.post({action:'ack',cueId:'failed-video',playbackId,observed:{state:'failed',currentTime:0,duration:10}});assert.equal(failed.data.queue[0].status,'aborted');assert(!failed.data.queue[0].operatorStop);
+ const requestId=crypto.randomUUID(),stopped=await h.post({action:'abort',cueId:'failed-video',requestId});assert.deepEqual(stopped.data.queue[0].operatorStop,{action:'abort',at:stopped.data.queue[0].operatorStop.at,requestId});
+ const replay=await h.post({action:'abort',cueId:'failed-video',requestId});assert.deepEqual(replay.data.queue[0].operatorStop,stopped.data.queue[0].operatorStop);
+ await h.post({action:'queue',cueId:'completed-video',assetId:asset.id});const completedId=(await h.post({action:'play',cueId:'completed-video'})).data.queue[1].playbackId;
+ await h.post({action:'ack',cueId:'completed-video',playbackId:completedId,observed:{state:'playing',currentTime:0,duration:1}});const ended=(await h.post({action:'ack',cueId:'completed-video',playbackId:completedId,observed:{state:'ended',currentTime:1,duration:1}})).data.queue[1];
+ assert.deepEqual((await h.post({action:'abort',cueId:'completed-video'})).data.queue[1],ended);
+});

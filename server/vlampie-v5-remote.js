@@ -37,8 +37,8 @@ export async function handleVlampieV5Remote(request,env={}){
    if(role==='messages'){
     // Read the existing chat history without opening a room or joining a
     // member. Moderated deletions and the canonical last-100 history apply.
-    const context=await new ChatStore(env.DB).read(game.id,identity.user);
-    state.chat=(context?.messages||[]).filter(entry=>!entry.deleted).slice(-40).map(entry=>({id:entry.id,name:String(entry.name||'').slice(0,40),text:String(entry.text||'').slice(0,500),at:entry.at,status:'geplaatst'}));state.chatCursor=context?.cursor||0;
+    const context=await new ChatStore(env.DB,{moderated:true}).read(game.id,identity.user);
+    state.chat=(context?.messages||[]).filter(entry=>!entry.deleted).slice(-40).map(entry=>({id:entry.id,name:String(entry.name||'').slice(0,40),text:String(entry.text||'').slice(0,500),at:entry.at,status:entry.moderationState}));state.chatCursor=context?.cursor||0;
     const fresh=await store.game(game.id);if(!fresh)throw remoteProblem('Deze werkruimte bestaat niet.','not_found',404);assertVlampieV5ProfileAccess(env,fresh.data,identity);
    }
    if(role!=='mobile')return json(state);

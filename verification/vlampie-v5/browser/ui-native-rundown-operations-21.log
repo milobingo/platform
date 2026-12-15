@@ -1,0 +1,30 @@
+[WARN] Unsupported engine: wanted: {"node":"24.18.0"} (current: {"node":"v24.22.1","pnpm":"11.25.0"})
+$ playwright test tests/browser/vlampie-v5.spec.mjs tests/browser/vlampie-v5-program-media.spec.mjs --workers=1
+
+Running 21 tests using 1 worker
+
+(node:1189334) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/browser/vlampie-v5-program-media.spec.mjs:27:1 › prepared programme WAV requires actual decode then deliberate TAKE, sounds once in the existing mix and records actual audio (7.3s)
+  ✓   2 tests/browser/vlampie-v5-program-media.spec.mjs:30:1 › output loss never replays a programme cue; explicit pause and a fresh TAKE resume the same show (4.8s)
+  ✓   3 tests/browser/vlampie-v5-program-media.spec.mjs:33:1 › rundown media holds the real runner until actual programme end and deliberate Next, while restoration never replays (7.0s)
+  ✓   4 tests/browser/vlampie-v5.spec.mjs:76:36 › Vlampie V5 1920px: genuine dossier, official board, read-only tabs and 2D return (7.1s)
+  ✓   5 tests/browser/vlampie-v5.spec.mjs:76:36 › Vlampie V5 1024px: genuine dossier, official board, read-only tabs and 2D return (7.5s)
+  ✓   6 tests/browser/vlampie-v5.spec.mjs:76:36 › Vlampie V5 390px: genuine dossier, official board, read-only tabs and 2D return (6.3s)
+  ✓   7 tests/browser/vlampie-v5.spec.mjs:87:1 › default-off V5 route has no programme or game mutation and keeps the current 2D return (836ms)
+  ✓   8 tests/browser/vlampie-v5.spec.mjs:90:1 › explicit V5 producer connection and 2D camera preparation never fabricate OBS or change the ball (2.5s)
+  ✓   9 tests/browser/vlampie-v5.spec.mjs:93:1 › V5 dossier panels, scoped orders and private read screens reuse one official show (6.2s)
+  ✓  10 tests/browser/vlampie-v5.spec.mjs:104:1 › private V5 WAV upload, durable queue and actual browser playback ACK survive reload without replay (7.8s)
+  ✓  11 tests/browser/vlampie-v5.spec.mjs:114:1 › a scoped Vlampie concept makes one local work version and reuses review and selective merge without an AI request (3.7s)
+  ✓  12 tests/browser/vlampie-v5.spec.mjs:121:1 › V5 audience exposes the actual shared call desk while the closed fixture keeps all provider actions disabled (2.1s)
+  ✓  13 tests/browser/vlampie-v5.spec.mjs:125:1 › mobile delegation uses the current producer and normal pause/resume handlers, then revokes; role screens expose selected public fields (9.6s)
+  ✓  14 tests/browser/vlampie-v5.spec.mjs:133:1 › prepared presenter reviews a real immutable WAV, invalidates a changed text and hands approved audio to the existing media queue without generation (4.1s)
+  ✓  15 tests/browser/vlampie-v5.spec.mjs:136:1 › canonical prize proof displays a private QR, scans without delivering, then confirms only the selected consolation and preserves repeated delivery time (3.4s)
+  ✓  16 tests/browser/vlampie-v5.spec.mjs:140:31 › autocue 1024px has real font/mirror/scroll controls and pauses on connection loss without a game write (3.8s)
+  ✓  17 tests/browser/vlampie-v5.spec.mjs:140:31 › autocue 390px has real font/mirror/scroll controls and pauses on connection loss without a game write (3.7s)
+  ✓  18 tests/browser/vlampie-v5.spec.mjs:143:1 › the actual 155-file V22 bank filters/favorites and imports exact MP3 bytes via the existing private upload without cueing or playback (5.3s)
+  ✓  19 tests/browser/vlampie-v5.spec.mjs:147:1 › V5 native controls keep draft scene metadata and deliberate commands in the existing pipeline; unsupported actions stay inert at 390px (6.0s)
+  ✓  20 tests/browser/vlampie-v5.spec.mjs:161:1 › V5 draft media inserts an immutable programme moment without queueing or speaking, then survives reload at 390px (4.8s)
+  ✓  21 tests/browser/vlampie-v5.spec.mjs:166:1 › V5 rehearsal review keeps failed input, persists after reload, and archives/restores the same draft (6.9s)
+
+  21 passed (1.9m)

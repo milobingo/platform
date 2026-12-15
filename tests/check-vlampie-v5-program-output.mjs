@@ -1,4 +1,6 @@
 import test from 'node:test';
+import {parseHTML} from 'linkedom';
+import {renderV5Announcement} from '../public/vlampie-v5-announcement.js';
 import assert from 'node:assert/strict';
 import {VlampieV5ProgramOutput,programMediaStagePatch} from '../public/vlampie-v5-program-output.js';
 const origin='https://milo-staging.dgwebservices.nl';Object.defineProperty(globalThis,'location',{value:{origin},configurable:true});
@@ -43,4 +45,8 @@ test('a late failed playing receipt cannot stop a newer programme cue',async()=>
  h.module.fetcher=(url,init)=>{const body=init?.body&&JSON.parse(init.body);if(body?.observed?.state==='playing'&&!finishReceipt)return new Promise(resolve=>{finishReceipt=()=>resolve(Response.json({error:{message:'Simulated old ACK failure'}},{status:503}));});return fetcher(url,init);};
  const first={...h.item,playbackId:h.playbackId,status:'queued',requestedStatus:'playing'};await h.module.play(first,h.module.binding());await wait();assert.equal(typeof finishReceipt,'function');h.module.stop('Vervangen',false);
  const second={...first,playbackId:crypto.randomUUID()};await h.module.play(second,h.module.binding());await wait();finishReceipt();await wait();assert.equal(h.module.playing?.playbackId,second.playbackId);assert.equal(h.module.playing.element.paused,false);h.module.dispose();
+});
+
+test('an announcement expires and disappears on binding loss even while the next programme request is still in flight',async()=>{
+ const h=fixture(),{document}=parseHTML('<html><body></body></html>');h.module.document=document;const announcement={id:crypto.randomUUID(),name:'Fictieve regie',text:'Kort bericht',target:'program',expiresAt:Date.now()+10000};h.module.state={announcement};h.module.key=JSON.stringify(h.module.binding());h.module.announcement=renderV5Announcement(document,null,announcement);h.module.busy=true;assert.equal(document.querySelectorAll('aside').length,1);announcement.expiresAt=Date.now()-1;await h.module.tick();assert.equal(document.querySelectorAll('aside').length,0);announcement.expiresAt=Date.now()+10000;h.module.announcement=renderV5Announcement(document,null,announcement);h.bridge.active=false;await h.module.tick();assert.equal(document.querySelectorAll('aside').length,0);h.module.dispose();
 });

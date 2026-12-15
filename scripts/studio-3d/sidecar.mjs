@@ -13,7 +13,7 @@ const MAX_REQUEST = 64 * 1024;
 const MAX_RESPONSE = 256 * 1024;
 const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const ACTIONS = new Set(['poll', 'heartbeat', 'ack', 'presentation', 'presentation-ack']);
-const COMMANDS = new Set(['camera.prepare', 'camera.take', 'camera.move', 'camera.reset', 'light.preset', 'light.intensity', 'light.pulse', 'light.mode', 'actor.action', 'actor.look', 'actor.expression', 'actor.caption', 'actor.stop', 'decor.visibility', 'guest.door', 'scene.cue', 'effect.play']);
+const COMMANDS = new Set(['camera.prepare', 'camera.framing', 'camera.take', 'camera.move', 'camera.reset', 'light.preset', 'light.intensity', 'light.pulse', 'light.mode', 'actor.action', 'actor.look', 'actor.expression', 'actor.caption', 'actor.stop', 'decor.visibility', 'guest.door', 'scene.cue', 'effect.play']);
 const problem = (message, status = 400) => Object.assign(new Error(message), { status });
 
 export async function readPrivateFile(path) {
@@ -77,9 +77,11 @@ export function nativePacket(value, config, { requestAction = 'poll' } = {}) {
   if (input.profile !== undefined || input.brandId !== undefined) {
     if (input.profile !== 'duindorp-v22' || input.brandId !== 'vlampie') throw problem('The platform returned an unsupported native studio profile.', 502);
     snapshot.profile = input.profile; snapshot.brandId = input.brandId;
+    if(['opening','intro','prize','gallery','beach','caller','finale','wait','bingo'].includes(input.presentationScene))snapshot.presentationScene=input.presentationScene;
+    if(input.prize)snapshot.prize=selected(input.prize,['title','sponsor','model']);
   }
-  snapshot.programme = selected(input.programme || {}, ['source', 'camera']);
-  snapshot.preview = selected(input.preview || {}, ['camera']);
+  snapshot.programme = selected(input.programme || {}, ['source','camera','framing']);
+  snapshot.preview = selected(input.preview || {}, ['camera','framing']);
   if (input.result) snapshot.result = { ...selected(input.result, ['id', 'type', 'roundIndex', 'goalIndex', 'minigame', 'acknowledged', 'acknowledgedAt', 'presenting']), pattern: selected(input.result.pattern || {}, ['id', 'title']), prize: selected(input.result.prize || {}, ['title']), winner: selected(input.result.winner || {}, ['name', 'ticket']), entrants: (input.result.entrants || []).map(entry => selected(entry, ['name', 'ticket'])) };
   if (input.pattern) snapshot.pattern = selected(input.pattern, ['id', 'title', 'cells', 'freeCenter', 'variant']);
   if (input.studio) snapshot.studio = { light: selected(input.studio.light || {}, ['mode', 'preset', 'intensity', 'overrideCueId']), actors: Object.fromEntries(Object.entries(input.studio.actors || {}).map(([id, state]) => [id, selected(state, ['look', 'expression', 'caption'])])), decor: Object.fromEntries(Object.entries(input.studio.decor || {}).filter(([, visible]) => typeof visible === 'boolean')), door: input.studio.door };

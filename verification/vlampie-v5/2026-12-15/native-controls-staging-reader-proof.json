@@ -1,0 +1,1935 @@
+{
+  "version": 1,
+  "source": "authenticated-staging-api",
+  "platformCommit": "5489c0e",
+  "nativeSourceCommit": "PR9-worktree",
+  "sourceProject": "complete-v22-copy-with-v5-overlay",
+  "verifiedOriginalFiles": 490,
+  "nativeBinarySha256": "234a86b8f71a15aecc6a08638ad4d553df2d84bd477aa45a26a3173b8ce41509",
+  "renderMode": "NullRHI",
+  "gpuFrames": false,
+  "realServer": true,
+  "realNativeReceipts": true,
+  "officialAudioPlayed": false,
+  "broadcastStarted": false,
+  "programmeSource": "2d",
+  "gameId": "a85974aa-534f-4598-9509-1de85e7e272f",
+  "engineId": "4e684c04-681f-43bb-9708-5139813e1333",
+  "generation": 2,
+  "at": "2026-12-15T03:08:15.515Z",
+  "polls": 229,
+  "snapshot": {
+    "roundIndex": 0,
+    "goalIndex": 0,
+    "epoch": "1ed498d8-adff-4f11-80a4-028e671cdde9",
+    "version": {
+      "game": 57,
+      "studio": 16
+    },
+    "drawn": [
+      29
+    ],
+    "lastNumber": 29,
+    "phase": "running",
+    "hold": "pause"
+  },
+  "rig": {
+    "light": {
+      "mode": "auto",
+      "preset": null,
+      "intensity": 0.7
+    },
+    "actor": {
+      "expression": "warm",
+      "look": "camera",
+      "caption": ""
+    },
+    "decor": {
+      "sign": true,
+      "prize-display": true
+    },
+    "cue": {
+      "id": "ronde-3e1ce0a1-9817-4e9a-9dcb-83b7f3b4cb2f",
+      "type": "round"
+    }
+  },
+  "commands": [],
+  "reveal": null,
+  "receipt": {
+    "status": "applied",
+    "commands": [],
+    "appliedVersion": {
+      "game": 57,
+      "studio": 16
+    },
+    "drawn": [
+      29
+    ],
+    "lastNumber": 29,
+    "programmeConfirmed": false,
+    "localAudio": false,
+    "audioOwner": "existing-output"
+  },
+  "observations": [
+    {
+      "at": "2026-12-15T03:06:09.469Z",
+      "roundIndex": 0,
+      "goalIndex": 0,
+      "epoch": "1ed498d8-adff-4f11-80a4-028e671cdde9",
+      "version": {
+        "game": 32,
+        "studio": 4
+      },
+      "drawn": [
+        29
+      ],
+      "lastNumber": 29,
+      "phase": "running",
+      "hold": "pause",
+      "rig": {
+        "light": {
+          "mode": "auto",
+          "preset": null,
+          "intensity": 1
+        },
+        "actor": {
+          "expression": "warm",
+          "look": "camera",
+          "caption": ""
+        },
+        "decor": {
+          "sign": true,
+          "prize-display": true
+        },
+        "cue": {
+          "id": "ronde-3e1ce0a1-9817-4e9a-9dcb-83b7f3b4cb2f",
+          "type": "round"
+        }
+      },
+      "commands": [],
+      "receipts": [],
+      "reveal": null
+    },
+    {
+      "at": "2026-12-15T03:06:10.000Z",
+      "roundIndex": 0,
+      "goalIndex": 0,
+      "epoch": "1ed498d8-adff-4f11-80a4-028e671cdde9",
+      "version": {
+        "game": 33,
+        "studio": 4
+      },
+      "drawn": [
+        29
+      ],
+      "lastNumber": 29,
+      "phase": "running",
+      "hold": "pause",
+      "rig": {
+        "light": {
+          "mode": "auto",
+          "preset": null,
+          "intensity": 1
+        },
+        "actor": {
+          "expression": "warm",
+          "look": "camera",
+          "caption": ""
+        },
+        "decor": {
+          "sign": true,
+          "prize-display": true
+        },
+        "cue": {
+          "id": "ronde-3e1ce0a1-9817-4e9a-9dcb-83b7f3b4cb2f",
+          "type": "round"
+        }
+      },
+      "commands": [],
+      "receipts": [],
+      "reveal": null
+    },
+    {
+      "at": "2026-12-15T03:06:14.735Z",
+      "roundIndex": 0,
+      "goalIndex": 0,
+      "epoch": "1ed498d8-adff-4f11-80a4-028e671cdde9",
+      "version": {
+        "game": 34,
+        "studio": 4
+      },
+      "drawn": [
+        29
+      ],
+      "lastNumber": 29,
+      "phase": "running",
+      "hold": "pause",
+      "rig": {
+        "light": {
+          "mode": "auto",
+          "preset": null,
+          "intensity": 1
+        },
+        "actor": {
+          "expression": "warm",
+          "look": "camera",
+          "caption": ""
+        },
+        "decor": {
+          "sign": true,
+          "prize-display": true
+        },
+        "cue": {
+          "id": "ronde-3e1ce0a1-9817-4e9a-9dcb-83b7f3b4cb2f",
+          "type": "round"
+        }
+      },
+      "commands": [],
+      "receipts": [],
+      "reveal": null
+    },
+    {
+      "at": "2026-12-15T03:06:20.060Z",
+      "roundIndex": 0,
+      "goalIndex": 0,
+      "epoch": "1ed498d8-adff-4f11-80a4-028e671cdde9",
+      "version": {
+        "game": 35,
+        "studio": 4
+      },
+      "drawn": [
+        29
+      ],
+      "lastNumber": 29,
+      "phase": "running",
+      "hold": "pause",
+      "rig": {
+        "light": {
+          "mode": "auto",
+          "preset": null,
+          "intensity": 1
+        },
+        "actor": {
+          "expression": "warm",
+          "look": "camera",
+          "caption": ""
+        },
+        "decor": {
+          "sign": true,
+          "prize-display": true
+        },
+        "cue": {
+          "id": "ronde-3e1ce0a1-9817-4e9a-9dcb-83b7f3b4cb2f",
+          "type": "round"
+        }
+      },
+      "commands": [],
+      "receipts": [],
+      "reveal": null
+    },
+    {
+      "at": "2026-12-15T03:06:25.213Z",
+      "roundIndex": 0,
+      "goalIndex": 0,
+      "epoch": "1ed498d8-adff-4f11-80a4-028e671cdde9",
+      "version": {
+        "game": 36,
+        "studio": 4
+      },
+      "drawn": [
+        29
+      ],
+      "lastNumber": 29,
+      "phase": "running",
+      "hold": "pause",
+      "rig": {
+        "light": {
+          "mode": "auto",
+          "preset": null,
+          "intensity": 1
+        },
+        "actor": {
+          "expression": "warm",
+          "look": "camera",
+          "caption": ""
+        },
+        "decor": {
+          "sign": true,
+          "prize-display": true
+        },
+        "cue": {
+          "id": "ronde-3e1ce0a1-9817-4e9a-9dcb-83b7f3b4cb2f",
+          "type": "round"
+        }
+      },
+      "commands": [],
+      "receipts": [],
+      "reveal": null
+    },
+    {
+      "at": "2026-12-15T03:06:30.163Z",
+      "roundIndex": 0,
+      "goalIndex": 0,
+      "epoch": "1ed498d8-adff-4f11-80a4-028e671cdde9",
+      "version": {
+        "game": 37,
+        "studio": 4
+      },
+      "drawn": [
+        29
+      ],
+      "lastNumber": 29,
+      "phase": "running",
+      "hold": "pause",
+      "rig": {
+        "light": {
+          "mode": "auto",
+          "preset": null,
+          "intensity": 1
+        },
+        "actor": {
+          "expression": "warm",
+          "look": "camera",
+          "caption": ""
+        },
+        "decor": {
+          "sign": true,
+          "prize-display": true
+        },
+        "cue": {
+          "id": "ronde-3e1ce0a1-9817-4e9a-9dcb-83b7f3b4cb2f",
+          "type": "round"
+        }
+      },
+      "commands": [],
+      "receipts": [],
+      "reveal": null
+    },
+    {
+      "at": "2026-12-15T03:06:31.585Z",
+      "roundIndex": 0,
+      "goalIndex": 0,
+      "epoch": "1ed498d8-adff-4f11-80a4-028e671cdde9",
+      "version": {
+        "game": 37,
+        "studio": 5
+      },
+      "drawn": [
+        29
+      ],
+      "lastNumber": 29,
+      "phase": "running",
+      "hold": "pause",
+      "rig": {
+        "light": {
+          "mode": "auto",
+          "preset": null,
+          "intensity": 1
+        },
+        "actor": {
+          "expression": "warm",
+          "look": "camera",
+          "caption": ""
+        },
+        "decor": {
+          "sign": true,
+          "prize-display": true
+        },
+        "cue": {
+          "id": "ronde-3e1ce0a1-9817-4e9a-9dcb-83b7f3b4cb2f",
+          "type": "round"
+        }
+      },
+      "commands": [
+        {
+          "id": "0e6f51cb-1328-4027-b1a4-bd5a79e2a27d",
+          "type": "camera.prepare",
+          "payload": {
+            "camera": "ball"
+          },
+          "recovered": false
+        }
+      ],
+      "receipts": [
+        {
+          "id": "0e6f51cb-1328-4027-b1a4-bd5a79e2a27d",
+          "status": "applied",
+          "camera": "wide"
+        }
+      ],
+      "reveal": null
+    },
+    {
+      "at": "2026-12-15T03:06:32.117Z",
+      "roundIndex": 0,
+      "goalIndex": 0,
+      "epoch": "1ed498d8-adff-4f11-80a4-028e671cdde9",
+      "version": {
+        "game": 37,
+        "studio": 5
+      },
+      "drawn": [
+        29
+      ],
+      "lastNumber": 29,
+      "phase": "running",
+      "hold": "pause",
+      "rig": {
+        "light": {
+          "mode": "auto",
+          "preset": null,
+          "intensity": 1
+        },
+        "actor": {
+          "expression": "warm",
+          "look": "camera",
+          "caption": ""
+        },
+        "decor": {
+          "sign": true,
+          "prize-display": true
+        },
+        "cue": {
+          "id": "ronde-3e1ce0a1-9817-4e9a-9dcb-83b7f3b4cb2f",
+          "type": "round"
+        }
+      },
+      "commands": [],
+      "receipts": [],
+      "reveal": null
+    },
+    {
+      "at": "2026-12-15T03:06:33.059Z",
+      "roundIndex": 0,
+      "goalIndex": 0,
+      "epoch": "1ed498d8-adff-4f11-80a4-028e671cdde9",
+      "version": {
+        "game": 37,
+        "studio": 6
+      },
+      "drawn": [
+        29
+      ],
+      "lastNumber": 29,
+      "phase": "running",
+      "hold": "pause",
+      "rig": {
+        "light": {
+          "mode": "auto",
+          "preset": null,
+          "intensity": 1
+        },
+        "actor": {
+          "expression": "warm",
+          "look": "camera",
+          "caption": ""
+        },
+        "decor": {
+          "sign": true,
+          "prize-display": true
+        },
+        "cue": {
+          "id": "ronde-3e1ce0a1-9817-4e9a-9dcb-83b7f3b4cb2f",
+          "type": "round"
+        }
+      },
+      "commands": [
+        {
+          "id": "1b7b8d11-e15b-43f9-a0ad-ea51b8274775",
+          "type": "light.preset",
+          "payload": {
+            "preset": "idle"
+          },
+          "recovered": false
+        }
+      ],
+      "receipts": [
+        {
+          "id": "1b7b8d11-e15b-43f9-a0ad-ea51b8274775",
+          "status": "applied",
+          "camera": "wide"
+        }
+      ],
+      "reveal": null
+    },
+    {
+      "at": "2026-12-15T03:06:34.169Z",
+      "roundIndex": 0,
+      "goalIndex": 0,
+      "epoch": "1ed498d8-adff-4f11-80a4-028e671cdde9",
+      "version": {
+        "game": 37,
+        "studio": 7
+      },
+      "drawn": [
+        29
+      ],
+      "lastNumber": 29,
+      "phase": "running",
+      "hold": "pause",
+      "rig": {
+        "light": {
+          "mode": "auto",
+          "preset": "idle",
+          "intensity": 1
+        },
+        "actor": {
+          "expression": "warm",
+          "look": "camera",
+          "caption": ""
+        },
+        "decor": {
+          "sign": true,
+          "prize-display": true
+        },
+        "cue": {
+          "id": "ronde-3e1ce0a1-9817-4e9a-9dcb-83b7f3b4cb2f",
+          "type": "round"
+        }
+      },
+      "commands": [
+        {
+          "id": "c1213c58-5b58-476e-916c-d8b45a87bc72",
+          "type": "light.intensity",
+          "payload": {
+            "value": 0.7
+          },
+          "recovered": false
+        }
+      ],
+      "receipts": [
+        {
+          "id": "c1213c58-5b58-476e-916c-d8b45a87bc72",
+          "status": "applied",
+          "camera": "wide"
+        }
+      ],
+      "reveal": null
+    },
+    {
+      "at": "2026-12-15T03:06:34.681Z",
+      "roundIndex": 0,
+      "goalIndex": 0,
+      "epoch": "1ed498d8-adff-4f11-80a4-028e671cdde9",
+      "version": {
+        "game": 37,
+        "studio": 7
+      },
+      "drawn": [
+        29
+      ],
+      "lastNumber": 29,
+      "phase": "running",
+      "hold": "pause",
+      "rig": {
+        "light": {
+          "mode": "auto",
+          "preset": "idle",
+          "intensity": 0.7
+        },
+        "actor": {
+          "expression": "warm",
+          "look": "camera",
+          "caption": ""
+        },
+        "decor": {
+          "sign": true,
+          "prize-display": true
+        },
+        "cue": {
+          "id": "ronde-3e1ce0a1-9817-4e9a-9dcb-83b7f3b4cb2f",
+          "type": "round"
+        }
+      },
+      "commands": [],
+      "receipts": [],
+      "reveal": null
+    },
+    {
+      "at": "2026-12-15T03:06:35.730Z",
+      "roundIndex": 0,
+      "goalIndex": 0,
+      "epoch": "1ed498d8-adff-4f11-80a4-028e671cdde9",
+      "version": {
+        "game": 38,
+        "studio": 8
+      },
+      "drawn": [
+        29
+      ],
+      "lastNumber": 29,
+      "phase": "running",
+      "hold": "pause",
+      "rig": {
+        "light": {
+          "mode": "auto",
+          "preset": "idle",
+          "intensity": 0.7
+        },
+        "actor": {
+          "expression": "warm",
+          "look": "camera",
+          "caption": ""
+        },
+        "decor": {
+          "sign": true,
+          "prize-display": true
+        },
+        "cue": {
+          "id": "ronde-3e1ce0a1-9817-4e9a-9dcb-83b7f3b4cb2f",
+          "type": "round"
+        }
+      },
+      "commands": [
+        {
+          "id": "aae86ba5-00d4-4d76-b28a-3a9431cf6349",
+          "type": "light.mode",
+          "payload": {
+            "mode": "manual"
+          },
+          "recovered": false
+        }
+      ],
+      "receipts": [
+        {
+          "id": "aae86ba5-00d4-4d76-b28a-3a9431cf6349",
+          "status": "applied",
+          "camera": "wide"
+        }
+      ],
+      "reveal": null
+    },
+    {
+      "at": "2026-12-15T03:06:36.261Z",
+      "roundIndex": 0,
+      "goalIndex": 0,
+      "epoch": "1ed498d8-adff-4f11-80a4-028e671cdde9",
+      "version": {
+        "game": 38,
+        "studio": 8
+      },
+      "drawn": [
+        29
+      ],
+      "lastNumber": 29,
+      "phase": "running",
+      "hold": "pause",
+      "rig": {
+        "light": {
+          "mode": "manual",
+          "preset": "idle",
+          "intensity": 0.7
+        },
+        "actor": {
+          "expression": "warm",
+          "look": "camera",
+          "caption": ""
+        },
+        "decor": {
+          "sign": true,
+          "prize-display": true
+        },
+        "cue": {
+          "id": "ronde-3e1ce0a1-9817-4e9a-9dcb-83b7f3b4cb2f",
+          "type": "round"
+        }
+      },
+      "commands": [],
+      "receipts": [],
+      "reveal": null
+    },
+    {
+      "at": "2026-12-15T03:06:37.211Z",
+      "roundIndex": 0,
+      "goalIndex": 0,
+      "epoch": "1ed498d8-adff-4f11-80a4-028e671cdde9",
+      "version": {
+        "game": 38,
+        "studio": 9
+      },
+      "drawn": [
+        29
+      ],
+      "lastNumber": 29,
+      "phase": "running",
+      "hold": "pause",
+      "rig": {
+        "light": {
+          "mode": "manual",
+          "preset": "idle",
+          "intensity": 0.7
+        },
+        "actor": {
+          "expression": "warm",
+          "look": "camera",
+          "caption": ""
+        },
+        "decor": {
+          "sign": true,
+          "prize-display": true
+        },
+        "cue": {
+          "id": "ronde-3e1ce0a1-9817-4e9a-9dcb-83b7f3b4cb2f",
+          "type": "round"
+        }
+      },
+      "commands": [
+        {
+          "id": "624d2f8c-2a9e-4bd8-96ce-fca75c077a4b",
+          "type": "actor.look",
+          "payload": {
+            "actor": "vlampie",
+            "target": "camera"
+          },
+          "recovered": false
+        }
+      ],
+      "receipts": [
+        {
+          "id": "624d2f8c-2a9e-4bd8-96ce-fca75c077a4b",
+          "status": "applied",
+          "camera": "wide"
+        }
+      ],
+      "reveal": null
+    },
+    {
+      "at": "2026-12-15T03:06:37.750Z",
+      "roundIndex": 0,
+      "goalIndex": 0,
+      "epoch": "1ed498d8-adff-4f11-80a4-028e671cdde9",
+      "version": {
+        "game": 38,
+        "studio": 9
+      },
+      "drawn": [
+        29
+      ],
+      "lastNumber": 29,
+      "phase": "running",
+      "hold": "pause",
+      "rig": {
+        "light": {
+          "mode": "manual",
+          "preset": "idle",
+          "intensity": 0.7
+        },
+        "actor": {
+          "expression": "warm",
+          "look": "camera",
+          "caption": ""
+        },
+        "decor": {
+          "sign": true,
+          "prize-display": true
+        },
+        "cue": {
+          "id": "ronde-3e1ce0a1-9817-4e9a-9dcb-83b7f3b4cb2f",
+          "type": "round"
+        }
+      },
+      "commands": [],
+      "receipts": [],
+      "reveal": null
+    },
+    {
+      "at": "2026-12-15T03:06:38.671Z",
+      "roundIndex": 0,
+      "goalIndex": 0,
+      "epoch": "1ed498d8-adff-4f11-80a4-028e671cdde9",
+      "version": {
+        "game": 38,
+        "studio": 10
+      },
+      "drawn": [
+        29
+      ],
+      "lastNumber": 29,
+      "phase": "running",
+      "hold": "pause",
+      "rig": {
+        "light": {
+          "mode": "manual",
+          "preset": "idle",
+          "intensity": 0.7
+        },
+        "actor": {
+          "expression": "warm",
+          "look": "camera",
+          "caption": ""
+        },
+        "decor": {
+          "sign": true,
+          "prize-display": true
+        },
+        "cue": {
+          "id": "ronde-3e1ce0a1-9817-4e9a-9dcb-83b7f3b4cb2f",
+          "type": "round"
+        }
+      },
+      "commands": [
+        {
+          "id": "69bd86c1-52f5-4c10-86d1-59884ade4b2f",
+          "type": "actor.expression",
+          "payload": {
+            "actor": "vlampie",
+            "expression": "warm"
+          },
+          "recovered": false
+        }
+      ],
+      "receipts": [
+        {
+          "id": "69bd86c1-52f5-4c10-86d1-59884ade4b2f",
+          "status": "applied",
+          "camera": "wide"
+        }
+      ],
+      "reveal": null
+    },
+    {
+      "at": "2026-12-15T03:06:39.802Z",
+      "roundIndex": 0,
+      "goalIndex": 0,
+      "epoch": "1ed498d8-adff-4f11-80a4-028e671cdde9",
+      "version": {
+        "game": 38,
+        "studio": 11
+      },
+      "drawn": [
+        29
+      ],
+      "lastNumber": 29,
+      "phase": "running",
+      "hold": "pause",
+      "rig": {
+        "light": {
+          "mode": "manual",
+          "preset": "idle",
+          "intensity": 0.7
+        },
+        "actor": {
+          "expression": "warm",
+          "look": "camera",
+          "caption": ""
+        },
+        "decor": {
+          "sign": true,
+          "prize-display": true
+        },
+        "cue": {
+          "id": "ronde-3e1ce0a1-9817-4e9a-9dcb-83b7f3b4cb2f",
+          "type": "round"
+        }
+      },
+      "commands": [
+        {
+          "id": "4e931224-5648-483d-ada7-33e6d72251dc",
+          "type": "actor.caption",
+          "payload": {
+            "actor": "vlampie",
+            "text": "Fictieve besloten nativeproef"
+          },
+          "recovered": false
+        }
+      ],
+      "receipts": [
+        {
+          "id": "4e931224-5648-483d-ada7-33e6d72251dc",
+          "status": "applied",
+          "camera": "wide"
+        }
+      ],
+      "reveal": null
+    },
+    {
+      "at": "2026-12-15T03:06:40.322Z",
+      "roundIndex": 0,
+      "goalIndex": 0,
+      "epoch": "1ed498d8-adff-4f11-80a4-028e671cdde9",
+      "version": {
+        "game": 39,
+        "studio": 11
+      },
+      "drawn": [
+        29
+      ],
+      "lastNumber": 29,
+      "phase": "running",
+      "hold": "pause",
+      "rig": {
+        "light": {
+          "mode": "manual",
+          "preset": "idle",
+          "intensity": 0.7
+        },
+        "actor": {
+          "expression": "warm",
+          "look": "camera",
+          "caption": "Fictieve besloten nativeproef"
+        },
+        "decor": {
+          "sign": true,
+          "prize-display": true
+        },
+        "cue": {
+          "id": "ronde-3e1ce0a1-9817-4e9a-9dcb-83b7f3b4cb2f",
+          "type": "round"
+        }
+      },
+      "commands": [],
+      "receipts": [],
+      "reveal": null
+    },
+    {
+      "at": "2026-12-15T03:06:41.396Z",
+      "roundIndex": 0,
+      "goalIndex": 0,
+      "epoch": "1ed498d8-adff-4f11-80a4-028e671cdde9",
+      "version": {
+        "game": 39,
+        "studio": 12
+      },
+      "drawn": [
+        29
+      ],
+      "lastNumber": 29,
+      "phase": "running",
+      "hold": "pause",
+      "rig": {
+        "light": {
+          "mode": "manual",
+          "preset": "idle",
+          "intensity": 0.7
+        },
+        "actor": {
+          "expression": "warm",
+          "look": "camera",
+          "caption": "Fictieve besloten nativeproef"
+        },
+        "decor": {
+          "sign": true,
+          "prize-display": true
+        },
+        "cue": {
+          "id": "ronde-3e1ce0a1-9817-4e9a-9dcb-83b7f3b4cb2f",
+          "type": "round"
+        }
+      },
+      "commands": [
+        {
+          "id": "aaf96f79-7247-429a-a181-88633ecc0c27",
+          "type": "decor.visibility",
+          "payload": {
+            "target": "sign",
+            "visible": false
+          },
+          "recovered": false
+        }
+      ],
+      "receipts": [
+        {
+          "id": "aaf96f79-7247-429a-a181-88633ecc0c27",
+          "status": "applied",
+          "camera": "wide"
+        }
+      ],
+      "reveal": null
+    },
+    {
+      "at": "2026-12-15T03:06:42.482Z",
+      "roundIndex": 0,
+      "goalIndex": 0,
+      "epoch": "1ed498d8-adff-4f11-80a4-028e671cdde9",
+      "version": {
+        "game": 39,
+        "studio": 13
+      },
+      "drawn": [
+        29
+      ],
+      "lastNumber": 29,
+      "phase": "running",
+      "hold": "pause",
+      "rig": {
+        "light": {
+          "mode": "manual",
+          "preset": "idle",
+          "intensity": 0.7
+        },
+        "actor": {
+          "expression": "warm",
+          "look": "camera",
+          "caption": "Fictieve besloten nativeproef"
+        },
+        "decor": {
+          "sign": false,
+          "prize-display": true
+        },
+        "cue": {
+          "id": "ronde-3e1ce0a1-9817-4e9a-9dcb-83b7f3b4cb2f",
+          "type": "round"
+        }
+      },
+      "commands": [
+        {
+          "id": "d1bbf0d1-d4ea-4ee7-9ba3-bcad88c40d5a",
+          "type": "decor.visibility",
+          "payload": {
+            "target": "sign",
+            "visible": true
+          },
+          "recovered": false
+        }
+      ],
+      "receipts": [
+        {
+          "id": "d1bbf0d1-d4ea-4ee7-9ba3-bcad88c40d5a",
+          "status": "applied",
+          "camera": "wide"
+        }
+      ],
+      "reveal": null
+    },
+    {
+      "at": "2026-12-15T03:06:42.997Z",
+      "roundIndex": 0,
+      "goalIndex": 0,
+      "epoch": "1ed498d8-adff-4f11-80a4-028e671cdde9",
+      "version": {
+        "game": 39,
+        "studio": 13
+      },
+      "drawn": [
+        29
+      ],
+      "lastNumber": 29,
+      "phase": "running",
+      "hold": "pause",
+      "rig": {
+        "light": {
+          "mode": "manual",
+          "preset": "idle",
+          "intensity": 0.7
+        },
+        "actor": {
+          "expression": "warm",
+          "look": "camera",
+          "caption": "Fictieve besloten nativeproef"
+        },
+        "decor": {
+          "sign": true,
+          "prize-display": true
+        },
+        "cue": {
+          "id": "ronde-3e1ce0a1-9817-4e9a-9dcb-83b7f3b4cb2f",
+          "type": "round"
+        }
+      },
+      "commands": [],
+      "receipts": [],
+      "reveal": null
+    },
+    {
+      "at": "2026-12-15T03:06:43.951Z",
+      "roundIndex": 0,
+      "goalIndex": 0,
+      "epoch": "1ed498d8-adff-4f11-80a4-028e671cdde9",
+      "version": {
+        "game": 39,
+        "studio": 14
+      },
+      "drawn": [
+        29
+      ],
+      "lastNumber": 29,
+      "phase": "running",
+      "hold": "pause",
+      "rig": {
+        "light": {
+          "mode": "manual",
+          "preset": "idle",
+          "intensity": 0.7
+        },
+        "actor": {
+          "expression": "warm",
+          "look": "camera",
+          "caption": "Fictieve besloten nativeproef"
+        },
+        "decor": {
+          "sign": true,
+          "prize-display": true
+        },
+        "cue": {
+          "id": "ronde-3e1ce0a1-9817-4e9a-9dcb-83b7f3b4cb2f",
+          "type": "round"
+        }
+      },
+      "commands": [
+        {
+          "id": "0af6fdcf-2deb-4ff1-a3bb-67c9df86669e",
+          "type": "actor.stop",
+          "payload": {
+            "actor": "vlampie"
+          },
+          "recovered": false
+        }
+      ],
+      "receipts": [
+        {
+          "id": "0af6fdcf-2deb-4ff1-a3bb-67c9df86669e",
+          "status": "applied",
+          "camera": "wide"
+        }
+      ],
+      "reveal": null
+    },
+    {
+      "at": "2026-12-15T03:06:44.513Z",
+      "roundIndex": 0,
+      "goalIndex": 0,
+      "epoch": "1ed498d8-adff-4f11-80a4-028e671cdde9",
+      "version": {
+        "game": 39,
+        "studio": 14
+      },
+      "drawn": [
+        29
+      ],
+      "lastNumber": 29,
+      "phase": "running",
+      "hold": "pause",
+      "rig": {
+        "light": {
+          "mode": "manual",
+          "preset": "idle",
+          "intensity": 0.7
+        },
+        "actor": {
+          "expression": "warm",
+          "look": "camera",
+          "caption": ""
+        },
+        "decor": {
+          "sign": true,
+          "prize-display": true
+        },
+        "cue": {
+          "id": "ronde-3e1ce0a1-9817-4e9a-9dcb-83b7f3b4cb2f",
+          "type": "round"
+        }
+      },
+      "commands": [],
+      "receipts": [],
+      "reveal": null
+    },
+    {
+      "at": "2026-12-15T03:06:45.440Z",
+      "roundIndex": 0,
+      "goalIndex": 0,
+      "epoch": "1ed498d8-adff-4f11-80a4-028e671cdde9",
+      "version": {
+        "game": 39,
+        "studio": 15
+      },
+      "drawn": [
+        29
+      ],
+      "lastNumber": 29,
+      "phase": "running",
+      "hold": "pause",
+      "rig": {
+        "light": {
+          "mode": "manual",
+          "preset": "idle",
+          "intensity": 0.7
+        },
+        "actor": {
+          "expression": "warm",
+          "look": "camera",
+          "caption": ""
+        },
+        "decor": {
+          "sign": true,
+          "prize-display": true
+        },
+        "cue": {
+          "id": "ronde-3e1ce0a1-9817-4e9a-9dcb-83b7f3b4cb2f",
+          "type": "round"
+        }
+      },
+      "commands": [
+        {
+          "id": "15d506c5-54dc-46ce-ac3d-5fe275c675f2",
+          "type": "camera.reset",
+          "payload": {},
+          "recovered": false
+        }
+      ],
+      "receipts": [
+        {
+          "id": "15d506c5-54dc-46ce-ac3d-5fe275c675f2",
+          "status": "applied",
+          "camera": "wide"
+        }
+      ],
+      "reveal": null
+    },
+    {
+      "at": "2026-12-15T03:06:46.753Z",
+      "roundIndex": 0,
+      "goalIndex": 0,
+      "epoch": "1ed498d8-adff-4f11-80a4-028e671cdde9",
+      "version": {
+        "game": 40,
+        "studio": 16
+      },
+      "drawn": [
+        29
+      ],
+      "lastNumber": 29,
+      "phase": "running",
+      "hold": "pause",
+      "rig": {
+        "light": {
+          "mode": "manual",
+          "preset": "idle",
+          "intensity": 0.7
+        },
+        "actor": {
+          "expression": "warm",
+          "look": "camera",
+          "caption": ""
+        },
+        "decor": {
+          "sign": true,
+          "prize-display": true
+        },
+        "cue": {
+          "id": "ronde-3e1ce0a1-9817-4e9a-9dcb-83b7f3b4cb2f",
+          "type": "round"
+        }
+      },
+      "commands": [
+        {
+          "id": "4fc134d9-e413-4619-a113-4fb9dc4c78c2",
+          "type": "light.mode",
+          "payload": {
+            "mode": "auto"
+          },
+          "recovered": false
+        }
+      ],
+      "receipts": [
+        {
+          "id": "4fc134d9-e413-4619-a113-4fb9dc4c78c2",
+          "status": "applied",
+          "camera": "wide"
+        }
+      ],
+      "reveal": null
+    },
+    {
+      "at": "2026-12-15T03:06:47.268Z",
+      "roundIndex": 0,
+      "goalIndex": 0,
+      "epoch": "1ed498d8-adff-4f11-80a4-028e671cdde9",
+      "version": {
+        "game": 40,
+        "studio": 16
+      },
+      "drawn": [
+        29
+      ],
+      "lastNumber": 29,
+      "phase": "running",
+      "hold": "pause",
+      "rig": {
+        "light": {
+          "mode": "auto",
+          "preset": null,
+          "intensity": 0.7
+        },
+        "actor": {
+          "expression": "warm",
+          "look": "camera",
+          "caption": ""
+        },
+        "decor": {
+          "sign": true,
+          "prize-display": true
+        },
+        "cue": {
+          "id": "ronde-3e1ce0a1-9817-4e9a-9dcb-83b7f3b4cb2f",
+          "type": "round"
+        }
+      },
+      "commands": [],
+      "receipts": [],
+      "reveal": null
+    },
+    {
+      "at": "2026-12-15T03:06:51.438Z",
+      "roundIndex": 0,
+      "goalIndex": 0,
+      "epoch": "1ed498d8-adff-4f11-80a4-028e671cdde9",
+      "version": {
+        "game": 41,
+        "studio": 16
+      },
+      "drawn": [
+        29
+      ],
+      "lastNumber": 29,
+      "phase": "running",
+      "hold": "pause",
+      "rig": {
+        "light": {
+          "mode": "auto",
+          "preset": null,
+          "intensity": 0.7
+        },
+        "actor": {
+          "expression": "warm",
+          "look": "camera",
+          "caption": ""
+        },
+        "decor": {
+          "sign": true,
+          "prize-display": true
+        },
+        "cue": {
+          "id": "ronde-3e1ce0a1-9817-4e9a-9dcb-83b7f3b4cb2f",
+          "type": "round"
+        }
+      },
+      "commands": [],
+      "receipts": [],
+      "reveal": null
+    },
+    {
+      "at": "2026-12-15T03:06:56.647Z",
+      "roundIndex": 0,
+      "goalIndex": 0,
+      "epoch": "1ed498d8-adff-4f11-80a4-028e671cdde9",
+      "version": {
+        "game": 42,
+        "studio": 16
+      },
+      "drawn": [
+        29
+      ],
+      "lastNumber": 29,
+      "phase": "running",
+      "hold": "pause",
+      "rig": {
+        "light": {
+          "mode": "auto",
+          "preset": null,
+          "intensity": 0.7
+        },
+        "actor": {
+          "expression": "warm",
+          "look": "camera",
+          "caption": ""
+        },
+        "decor": {
+          "sign": true,
+          "prize-display": true
+        },
+        "cue": {
+          "id": "ronde-3e1ce0a1-9817-4e9a-9dcb-83b7f3b4cb2f",
+          "type": "round"
+        }
+      },
+      "commands": [],
+      "receipts": [],
+      "reveal": null
+    },
+    {
+      "at": "2026-12-15T03:07:01.820Z",
+      "roundIndex": 0,
+      "goalIndex": 0,
+      "epoch": "1ed498d8-adff-4f11-80a4-028e671cdde9",
+      "version": {
+        "game": 43,
+        "studio": 16
+      },
+      "drawn": [
+        29
+      ],
+      "lastNumber": 29,
+      "phase": "running",
+      "hold": "pause",
+      "rig": {
+        "light": {
+          "mode": "auto",
+          "preset": null,
+          "intensity": 0.7
+        },
+        "actor": {
+          "expression": "warm",
+          "look": "camera",
+          "caption": ""
+        },
+        "decor": {
+          "sign": true,
+          "prize-display": true
+        },
+        "cue": {
+          "id": "ronde-3e1ce0a1-9817-4e9a-9dcb-83b7f3b4cb2f",
+          "type": "round"
+        }
+      },
+      "commands": [],
+      "receipts": [],
+      "reveal": null
+    },
+    {
+      "at": "2026-12-15T03:07:06.659Z",
+      "roundIndex": 0,
+      "goalIndex": 0,
+      "epoch": "1ed498d8-adff-4f11-80a4-028e671cdde9",
+      "version": {
+        "game": 44,
+        "studio": 16
+      },
+      "drawn": [
+        29
+      ],
+      "lastNumber": 29,
+      "phase": "running",
+      "hold": "pause",
+      "rig": {
+        "light": {
+          "mode": "auto",
+          "preset": null,
+          "intensity": 0.7
+        },
+        "actor": {
+          "expression": "warm",
+          "look": "camera",
+          "caption": ""
+        },
+        "decor": {
+          "sign": true,
+          "prize-display": true
+        },
+        "cue": {
+          "id": "ronde-3e1ce0a1-9817-4e9a-9dcb-83b7f3b4cb2f",
+          "type": "round"
+        }
+      },
+      "commands": [],
+      "receipts": [],
+      "reveal": null
+    },
+    {
+      "at": "2026-12-15T03:07:11.774Z",
+      "roundIndex": 0,
+      "goalIndex": 0,
+      "epoch": "1ed498d8-adff-4f11-80a4-028e671cdde9",
+      "version": {
+        "game": 45,
+        "studio": 16
+      },
+      "drawn": [
+        29
+      ],
+      "lastNumber": 29,
+      "phase": "running",
+      "hold": "pause",
+      "rig": {
+        "light": {
+          "mode": "auto",
+          "preset": null,
+          "intensity": 0.7
+        },
+        "actor": {
+          "expression": "warm",
+          "look": "camera",
+          "caption": ""
+        },
+        "decor": {
+          "sign": true,
+          "prize-display": true
+        },
+        "cue": {
+          "id": "ronde-3e1ce0a1-9817-4e9a-9dcb-83b7f3b4cb2f",
+          "type": "round"
+        }
+      },
+      "commands": [],
+      "receipts": [],
+      "reveal": null
+    },
+    {
+      "at": "2026-12-15T03:07:16.903Z",
+      "roundIndex": 0,
+      "goalIndex": 0,
+      "epoch": "1ed498d8-adff-4f11-80a4-028e671cdde9",
+      "version": {
+        "game": 46,
+        "studio": 16
+      },
+      "drawn": [
+        29
+      ],
+      "lastNumber": 29,
+      "phase": "running",
+      "hold": "pause",
+      "rig": {
+        "light": {
+          "mode": "auto",
+          "preset": null,
+          "intensity": 0.7
+        },
+        "actor": {
+          "expression": "warm",
+          "look": "camera",
+          "caption": ""
+        },
+        "decor": {
+          "sign": true,
+          "prize-display": true
+        },
+        "cue": {
+          "id": "ronde-3e1ce0a1-9817-4e9a-9dcb-83b7f3b4cb2f",
+          "type": "round"
+        }
+      },
+      "commands": [],
+      "receipts": [],
+      "reveal": null
+    },
+    {
+      "at": "2026-12-15T03:07:22.272Z",
+      "roundIndex": 0,
+      "goalIndex": 0,
+      "epoch": "1ed498d8-adff-4f11-80a4-028e671cdde9",
+      "version": {
+        "game": 47,
+        "studio": 16
+      },
+      "drawn": [
+        29
+      ],
+      "lastNumber": 29,
+      "phase": "running",
+      "hold": "pause",
+      "rig": {
+        "light": {
+          "mode": "auto",
+          "preset": null,
+          "intensity": 0.7
+        },
+        "actor": {
+          "expression": "warm",
+          "look": "camera",
+          "caption": ""
+        },
+        "decor": {
+          "sign": true,
+          "prize-display": true
+        },
+        "cue": {
+          "id": "ronde-3e1ce0a1-9817-4e9a-9dcb-83b7f3b4cb2f",
+          "type": "round"
+        }
+      },
+      "commands": [],
+      "receipts": [],
+      "reveal": null
+    },
+    {
+      "at": "2026-12-15T03:07:26.857Z",
+      "roundIndex": 0,
+      "goalIndex": 0,
+      "epoch": "1ed498d8-adff-4f11-80a4-028e671cdde9",
+      "version": {
+        "game": 48,
+        "studio": 16
+      },
+      "drawn": [
+        29
+      ],
+      "lastNumber": 29,
+      "phase": "running",
+      "hold": "pause",
+      "rig": {
+        "light": {
+          "mode": "auto",
+          "preset": null,
+          "intensity": 0.7
+        },
+        "actor": {
+          "expression": "warm",
+          "look": "camera",
+          "caption": ""
+        },
+        "decor": {
+          "sign": true,
+          "prize-display": true
+        },
+        "cue": {
+          "id": "ronde-3e1ce0a1-9817-4e9a-9dcb-83b7f3b4cb2f",
+          "type": "round"
+        }
+      },
+      "commands": [],
+      "receipts": [],
+      "reveal": null
+    },
+    {
+      "at": "2026-12-15T03:07:31.972Z",
+      "roundIndex": 0,
+      "goalIndex": 0,
+      "epoch": "1ed498d8-adff-4f11-80a4-028e671cdde9",
+      "version": {
+        "game": 49,
+        "studio": 16
+      },
+      "drawn": [
+        29
+      ],
+      "lastNumber": 29,
+      "phase": "running",
+      "hold": "pause",
+      "rig": {
+        "light": {
+          "mode": "auto",
+          "preset": null,
+          "intensity": 0.7
+        },
+        "actor": {
+          "expression": "warm",
+          "look": "camera",
+          "caption": ""
+        },
+        "decor": {
+          "sign": true,
+          "prize-display": true
+        },
+        "cue": {
+          "id": "ronde-3e1ce0a1-9817-4e9a-9dcb-83b7f3b4cb2f",
+          "type": "round"
+        }
+      },
+      "commands": [],
+      "receipts": [],
+      "reveal": null
+    },
+    {
+      "at": "2026-12-15T03:07:37.158Z",
+      "roundIndex": 0,
+      "goalIndex": 0,
+      "epoch": "1ed498d8-adff-4f11-80a4-028e671cdde9",
+      "version": {
+        "game": 50,
+        "studio": 16
+      },
+      "drawn": [
+        29
+      ],
+      "lastNumber": 29,
+      "phase": "running",
+      "hold": "pause",
+      "rig": {
+        "light": {
+          "mode": "auto",
+          "preset": null,
+          "intensity": 0.7
+        },
+        "actor": {
+          "expression": "warm",
+          "look": "camera",
+          "caption": ""
+        },
+        "decor": {
+          "sign": true,
+          "prize-display": true
+        },
+        "cue": {
+          "id": "ronde-3e1ce0a1-9817-4e9a-9dcb-83b7f3b4cb2f",
+          "type": "round"
+        }
+      },
+      "commands": [],
+      "receipts": [],
+      "reveal": null
+    },
+    {
+      "at": "2026-12-15T03:07:42.516Z",
+      "roundIndex": 0,
+      "goalIndex": 0,
+      "epoch": "1ed498d8-adff-4f11-80a4-028e671cdde9",
+      "version": {
+        "game": 51,
+        "studio": 16
+      },
+      "drawn": [
+        29
+      ],
+      "lastNumber": 29,
+      "phase": "running",
+      "hold": "pause",
+      "rig": {
+        "light": {
+          "mode": "auto",
+          "preset": null,
+          "intensity": 0.7
+        },
+        "actor": {
+          "expression": "warm",
+          "look": "camera",
+          "caption": ""
+        },
+        "decor": {
+          "sign": true,
+          "prize-display": true
+        },
+        "cue": {
+          "id": "ronde-3e1ce0a1-9817-4e9a-9dcb-83b7f3b4cb2f",
+          "type": "round"
+        }
+      },
+      "commands": [],
+      "receipts": [],
+      "reveal": null
+    },
+    {
+      "at": "2026-12-15T03:07:47.402Z",
+      "roundIndex": 0,
+      "goalIndex": 0,
+      "epoch": "1ed498d8-adff-4f11-80a4-028e671cdde9",
+      "version": {
+        "game": 52,
+        "studio": 16
+      },
+      "drawn": [
+        29
+      ],
+      "lastNumber": 29,
+      "phase": "running",
+      "hold": "pause",
+      "rig": {
+        "light": {
+          "mode": "auto",
+          "preset": null,
+          "intensity": 0.7
+        },
+        "actor": {
+          "expression": "warm",
+          "look": "camera",
+          "caption": ""
+        },
+        "decor": {
+          "sign": true,
+          "prize-display": true
+        },
+        "cue": {
+          "id": "ronde-3e1ce0a1-9817-4e9a-9dcb-83b7f3b4cb2f",
+          "type": "round"
+        }
+      },
+      "commands": [],
+      "receipts": [],
+      "reveal": null
+    },
+    {
+      "at": "2026-12-15T03:07:52.002Z",
+      "roundIndex": 0,
+      "goalIndex": 0,
+      "epoch": "1ed498d8-adff-4f11-80a4-028e671cdde9",
+      "version": {
+        "game": 53,
+        "studio": 16
+      },
+      "drawn": [
+        29
+      ],
+      "lastNumber": 29,
+      "phase": "running",
+      "hold": "pause",
+      "rig": {
+        "light": {
+          "mode": "auto",
+          "preset": null,
+          "intensity": 0.7
+        },
+        "actor": {
+          "expression": "warm",
+          "look": "camera",
+          "caption": ""
+        },
+        "decor": {
+          "sign": true,
+          "prize-display": true
+        },
+        "cue": {
+          "id": "ronde-3e1ce0a1-9817-4e9a-9dcb-83b7f3b4cb2f",
+          "type": "round"
+        }
+      },
+      "commands": [],
+      "receipts": [],
+      "reveal": null
+    },
+    {
+      "at": "2026-12-15T03:07:57.207Z",
+      "roundIndex": 0,
+      "goalIndex": 0,
+      "epoch": "1ed498d8-adff-4f11-80a4-028e671cdde9",
+      "version": {
+        "game": 54,
+        "studio": 16
+      },
+      "drawn": [
+        29
+      ],
+      "lastNumber": 29,
+      "phase": "running",
+      "hold": "pause",
+      "rig": {
+        "light": {
+          "mode": "auto",
+          "preset": null,
+          "intensity": 0.7
+        },
+        "actor": {
+          "expression": "warm",
+          "look": "camera",
+          "caption": ""
+        },
+        "decor": {
+          "sign": true,
+          "prize-display": true
+        },
+        "cue": {
+          "id": "ronde-3e1ce0a1-9817-4e9a-9dcb-83b7f3b4cb2f",
+          "type": "round"
+        }
+      },
+      "commands": [],
+      "receipts": [],
+      "reveal": null
+    },
+    {
+      "at": "2026-12-15T03:08:02.440Z",
+      "roundIndex": 0,
+      "goalIndex": 0,
+      "epoch": "1ed498d8-adff-4f11-80a4-028e671cdde9",
+      "version": {
+        "game": 55,
+        "studio": 16
+      },
+      "drawn": [
+        29
+      ],
+      "lastNumber": 29,
+      "phase": "running",
+      "hold": "pause",
+      "rig": {
+        "light": {
+          "mode": "auto",
+          "preset": null,
+          "intensity": 0.7
+        },
+        "actor": {
+          "expression": "warm",
+          "look": "camera",
+          "caption": ""
+        },
+        "decor": {
+          "sign": true,
+          "prize-display": true
+        },
+        "cue": {
+          "id": "ronde-3e1ce0a1-9817-4e9a-9dcb-83b7f3b4cb2f",
+          "type": "round"
+        }
+      },
+      "commands": [],
+      "receipts": [],
+      "reveal": null
+    },
+    {
+      "at": "2026-12-15T03:08:07.078Z",
+      "roundIndex": 0,
+      "goalIndex": 0,
+      "epoch": "1ed498d8-adff-4f11-80a4-028e671cdde9",
+      "version": {
+        "game": 56,
+        "studio": 16
+      },
+      "drawn": [
+        29
+      ],
+      "lastNumber": 29,
+      "phase": "running",
+      "hold": "pause",
+      "rig": {
+        "light": {
+          "mode": "auto",
+          "preset": null,
+          "intensity": 0.7
+        },
+        "actor": {
+          "expression": "warm",
+          "look": "camera",
+          "caption": ""
+        },
+        "decor": {
+          "sign": true,
+          "prize-display": true
+        },
+        "cue": {
+          "id": "ronde-3e1ce0a1-9817-4e9a-9dcb-83b7f3b4cb2f",
+          "type": "round"
+        }
+      },
+      "commands": [],
+      "receipts": [],
+      "reveal": null
+    },
+    {
+      "at": "2026-12-15T03:08:12.415Z",
+      "roundIndex": 0,
+      "goalIndex": 0,
+      "epoch": "1ed498d8-adff-4f11-80a4-028e671cdde9",
+      "version": {
+        "game": 57,
+        "studio": 16
+      },
+      "drawn": [
+        29
+      ],
+      "lastNumber": 29,
+      "phase": "running",
+      "hold": "pause",
+      "rig": {
+        "light": {
+          "mode": "auto",
+          "preset": null,
+          "intensity": 0.7
+        },
+        "actor": {
+          "expression": "warm",
+          "look": "camera",
+          "caption": ""
+        },
+        "decor": {
+          "sign": true,
+          "prize-display": true
+        },
+        "cue": {
+          "id": "ronde-3e1ce0a1-9817-4e9a-9dcb-83b7f3b4cb2f",
+          "type": "round"
+        }
+      },
+      "commands": [],
+      "receipts": [],
+      "reveal": null
+    }
+  ]
+}

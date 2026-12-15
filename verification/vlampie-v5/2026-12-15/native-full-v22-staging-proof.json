@@ -1,0 +1,111 @@
+{
+  "proof": {
+    "version": 1,
+    "source": "authenticated-staging-api",
+    "platformCommit": "5489c0e",
+    "nativeSourceCommit": "882da582470190ebd6b0f9e640e181decb6f6ebf",
+    "sourceProject": "complete-v22-copy-with-v5-overlay",
+    "verifiedOriginalFiles": 490,
+    "nativeBinarySha256": "df8e12ecb0608d3b7d96cfaee028c10195af1eb092d2dc18edb531093e7ecdde",
+    "renderMode": "NullRHI",
+    "gpuFrames": false,
+    "realServer": true,
+    "realNativeReceipts": true,
+    "officialAudioPlayed": false,
+    "broadcastStarted": false,
+    "programmeSource": "2d",
+    "gameId": "a85974aa-534f-4598-9509-1de85e7e272f",
+    "engineId": "4502e9c1-f5df-4790-917e-5d3bcf0948d1",
+    "generation": 1,
+    "at": "2026-12-15T02:33:58.932Z",
+    "polls": 55,
+    "snapshot": {
+      "roundIndex": 0,
+      "goalIndex": 0,
+      "epoch": "1ed498d8-adff-4f11-80a4-028e671cdde9",
+      "version": {
+        "game": 7,
+        "studio": 2
+      },
+      "drawn": [
+        29
+      ],
+      "lastNumber": 29,
+      "phase": "running",
+      "hold": "pause"
+    },
+    "reveal": null,
+    "receipt": {
+      "status": "applied",
+      "appliedVersion": {
+        "game": 7,
+        "studio": 2
+      },
+      "drawn": [
+        29
+      ],
+      "lastNumber": 29,
+      "programmeConfirmed": false,
+      "localAudio": false,
+      "audioOwner": "existing-output"
+    },
+    "observations": [
+      {
+        "at": "2026-12-15T02:33:29.666Z",
+        "roundIndex": 0,
+        "goalIndex": 0,
+        "epoch": "1ed498d8-adff-4f11-80a4-028e671cdde9",
+        "version": {
+          "game": 7,
+          "studio": 2
+        },
+        "drawn": [
+          29
+        ],
+        "lastNumber": 29,
+        "phase": "running",
+        "hold": "pause",
+        "reveal": null
+      }
+    ]
+  },
+  "nativeLog": [
+    "[2026.12.15-02.32.38:330][  0]LogTemp: Display: V22 ONLINE | player ../../../../../../../tmp/vlampie-v5-full-v22-20261215/Saved/V22",
+    "[2026.12.15-02.32.38:330][  0]LogTemp: Display: Duindorp V22 platform mode: read-only projection; no local audio or local cue transport.",
+    "[2026.12.15-02.33.29:657][472]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=1 game=7 studio=2 roundIndex=0 goalIndex=0 balls=1 last=29 source=2d audio=existing-output"
+  ],
+  "originalPostVerification": {
+    "files": 490,
+    "hashFailures": [],
+    "manifestSHA256": "34b6702b9c04d6c61d41ae3de24a3eb0e71f89c9ed1d78d83187cd6decbdfe0b",
+    "originalUntouched": true
+  },
+  "nativeAssetBindings": [
+    "V22 ACTORS: 1 tribune mesh, 150 guests per source mesh, rig=V22",
+    "V14 SIGN ONLINE | 96 bulbs | 8 circuits | SM_Studio_03_00 replaced",
+    "V22 LIGHT | floor 8/8 | rig 12/12 | warm 24/24 | soft 38 | haze 1 | trim 1 | gala 1"
+  ],
+  "nativeCapabilities": {
+    "actors": [
+      "vlampie"
+    ],
+    "cameras": [
+      "wide",
+      "host",
+      "ball",
+      "board",
+      "prize",
+      "crowd",
+      "game"
+    ],
+    "commands": [
+      "camera.prepare",
+      "camera.take",
+      "camera.reset"
+    ],
+    "minigames": [],
+    "preview": "none",
+    "programme": "none",
+    "source": "adapter advertises these only after a real native projection ACK; this proof does not claim rendered images"
+  }
+}

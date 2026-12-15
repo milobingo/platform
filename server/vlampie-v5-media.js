@@ -71,6 +71,7 @@ function applyQueue(game,body,now){
   Object.assign(c,{requestedStatus:'playing',playbackId:crypto.randomUUID(),confirmed:false,updatedAt:now,control:{clientId:body.clientId,instanceId:body.instanceId,generation:body.generation},holdReason:null});return {cueId:c.cueId,playbackId:c.playbackId};
  }
  if(['pause','skip','abort'].includes(body.action)){
+  if(c.status!=='ended'&&['skip','abort'].includes(body.action)&&!c.operatorStop)c.operatorStop={action:body.action,at:now,requestId:body.requestId};
   if(['skipped','aborted','ended'].includes(c.status))return {cueId:c.cueId,status:c.status};
   Object.assign(c,{status:body.action==='pause'?'paused':body.action==='skip'?'skipped':'aborted',requestedStatus:'paused',confirmed:false,updatedAt:now});return {cueId:c.cueId};
  }

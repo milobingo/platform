@@ -178,7 +178,7 @@ public:
 
     // Walk is progress along the same route in both directions. Set bReturning
     // when it decreases. Lift lowers desk and medal before Vlampie sets off.
-    void Pose(float Time, float Walk, float Party, float Talk, float Look, bool bReturning, float Lift)
+    void Pose(float Time, float Walk, float Party, float Talk, float Look, bool bReturning, float Lift,const V22Acting::Response* Manual=nullptr,bool bExpression=false)
     {
         if (!bReady) return;
         // Accelerate the body through the initial pivot, decelerate into the
@@ -208,7 +208,8 @@ public:
                                          8.f*V*V+374.f*V*U+288.f*U*U);
         const float StageYaw = FMath::Lerp(-.29f*AtGame-.23f*Eyes,Angle-(bReturning ? PI : 0.f),Gain);
         const auto Feet=V22Acting::Support({DX,DY,StageYaw},bReturning,Steps,Gain,Arc);
-        const auto R=V22Acting::Sample(Kind,LocalTime,Span,CameraYaw,Mouth,P);
+        auto R=V22Acting::Sample(Kind,LocalTime,Span,CameraYaw,Mouth,P);
+        if(Manual){R.Wave=FMath::Max(R.Wave,Manual->Wave);R.Offer=FMath::Max(R.Offer,Manual->Offer);R.Listen=FMath::Max(R.Listen,Manual->Listen);R.Nod=FMath::Max(R.Nod,Manual->Nod);R.Applause=FMath::Max(R.Applause,Manual->Applause);R.Stand=FMath::Max(R.Stand,Manual->Stand);if(bExpression){R.Smile=.55f*R.Smile+.45f*Manual->Smile;R.Brow=FMath::Max(R.Brow,Manual->Brow);}}
         const float Gesture=R.Offer*(1.f-Gain);
         const float Wave=R.Wave*(1.f-Gain);
         const float A = Time*1.73f, B = Time*2.71f;
