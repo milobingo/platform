@@ -16,6 +16,10 @@ const CAMERAS=NATIVE_CAMERAS;
 const TYPES=new Set(NATIVE_TYPES);
 const fail=message=>{throw Object.assign(new Error(message),{safeForLog:true});};
 const nativeWait=message=>{throw Object.assign(new Error(message),{safeForLog:true,retryableNative:true,code:'native_waiting'});};
+export function engineConflictBackoff(action,status,code,retries,remainingMs){
+ const delay=[100,200,400][retries];
+ return ['heartbeat','poll'].includes(action)&&status===409&&code==='conflict'&&Number.isInteger(retries)&&retries>=0&&delay!==undefined&&remainingMs>delay?delay:null;
+}
 const version=v=>v&&Number.isSafeInteger(v.game)&&v.game>=0&&Number.isSafeInteger(v.studio)&&v.studio>=0;
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const selected=(value,keys)=>Object.fromEntries(keys.filter(k=>Object.hasOwn(value||{},k)).map(k=>[k,value[k]]));
@@ -154,9 +158,19 @@ export async function createAdapter(raw,{fetchImpl=fetch,nativeApply,nativePrepa
  const resultApply=nativePrepareResult||await filePrivateResultReceiver(config.nativeDirectory,{timeoutMs:config.nativeTimeoutMs,now});
  let sequence=0,busy=false,stopped=false,waitingNative=false,nativeFailures=0,nextNativeAttemptAt=0,lastGrantExpiresAt=0,status={received:false,applied:false,programme:'2d-not-verified',error:null};
  const upstream=async(action,extra={})=>{
-  const r=await fetchImpl(config.sidecarUrl,{method:'POST',redirect:'error',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action,...extra,engineId:config.engineId,nativeInstance,sequence:++sequence}),signal:AbortSignal.timeout(6000)});
-  if(!r.ok){const code=await readEngineErrorCode(r);throw Object.assign(new Error('Authenticated studio connection was not confirmed ('+r.status+', code='+code+', action='+action+'). Pair/reconnect the same show.'),{safeForLog:true,code,upstreamStatus:r.status,upstreamAction:action});}
-  const text=await r.text();if(text.length>262144)fail('Oversized sidecar response.');return JSON.parse(text);
+  const deadline=Date.now()+6000;let lastFailure=null;
+  for(let retries=0;;retries++){
+   const remaining=deadline-Date.now();
+   if(remaining<=0||lastGrantExpiresAt&&lastGrantExpiresAt<=now()){if(lastFailure)throw lastFailure;fail('The engine request deadline or existing grant expired before transmission.');}
+   const r=await fetchImpl(config.sidecarUrl,{method:'POST',redirect:'error',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action,...extra,engineId:config.engineId,nativeInstance,sequence:++sequence}),signal:AbortSignal.timeout(remaining)});
+   if(!r.ok){
+    const code=await readEngineErrorCode(r),delay=engineConflictBackoff(action,r.status,code,retries,deadline-Date.now());
+    lastFailure=Object.assign(new Error('Authenticated studio connection was not confirmed ('+r.status+', code='+code+', action='+action+'). Pair/reconnect the same show.'),{safeForLog:true,code,upstreamStatus:r.status,upstreamAction:action});
+    if(delay!==null&&(!lastGrantExpiresAt||lastGrantExpiresAt>now()+delay)){await new Promise(ok=>setTimeout(ok,delay));continue;}
+    throw lastFailure;
+   }
+   const text=await r.text();if(text.length>262144)fail('Oversized sidecar response.');return JSON.parse(text);
+  }
  };
  const persist=()=>{
   projection.journal.commits=Object.fromEntries(Object.entries(projection.journal.commits).slice(-300));

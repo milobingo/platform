@@ -41,7 +41,7 @@ export function transitionLiveCall(c,action,role,body={},now=Date.now()){
  else if(action==='mute'){need(['host'],['live']);c.muted=body.muted===true;}
  else if(action==='ai-mute'){need(['host'],['live']);c.aiMuted=body.muted===true;}
  else if(action==='thank'){need(['host'],['live']);if(c.mode!=='prepared')throw livekitError('Rond dit spontane gesprek via de regie af.');c.outroRequestedAt??=now;}
- else if(action==='finish'){need(c.outroRequestedAt?['host','player','output']:['host','player'],['backstage','staged','live']);returnLiveCall(c,'ended','Het gesprek is afgerond. Controleer nu de terugkeer naar YouTube.',now);}
+ else if(action==='finish'){need(c.outroRequestedAt?['host','player','output']:['host','player'],['backstage','staged','live']);returnLiveCall(c,'ended',c.privateProgramme?'Het gesprek is afgerond. Controleer nu de terugkeer naar de uitzending.':'Het gesprek is afgerond. Controleer nu de terugkeer naar YouTube.',now);}
  else if(action==='decline'){need(['player'],['preparing','ringing']);returnLiveCall(c,'declined','De deelnemer heeft de oproep geweigerd.',now);}
  else if(action==='cancel'){need(['host','player'],['preparing','ringing','backstage','staged','live']);returnLiveCall(c,'cancelled','Het belmoment is geannuleerd. De trekking blijft geblokkeerd.',now);}
  else if(action==='fail'){need(['host','player','output'],['preparing','ringing','backstage','staged','live']);returnLiveCall(c,'failed',clean(body.reason||'De verbinding is onderbroken.',200,'de foutmelding'),now);}

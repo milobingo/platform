@@ -33,14 +33,16 @@ function fixture({phase='live',role='output',tokenWait,roomWait,microphoneWait}=
  const sdk={Room,LocalAudioTrack:LocalAudio,Track:{Kind:{Audio:'audio'},Source:{Microphone:'microphone'}},RoomEvent:{},createLocalAudioTrack:async()=>{if(microphoneWait)await microphoneWait.promise;const track=new LocalAudio();micTracks.push(track);return track;}};
  const credentials=target=>({url:'wss://example.livekit.cloud',token:'opaque-secret-token',room:'room-'+target,identity:role+'-one',role,target,hostIdentity:'host-one',participantIdentity:'guest-one',guestIdentity:'guest-one',outputIdentity:'output-one',allowedRemoteIdentities:['host-one','guest-one','output-one']});
  const api={token:async target=>{tokens.push(target);if(tokenWait)await tokenWait.promise;return credentials(target);},heartbeat:async()=>({call})};
- const media=new LiveKitMedia({role,api,getCall:()=>call,getGameId:()=>call.gameId,loadSDK:async()=>sdk,onRemoteTrack:(track,meta)=>events.push({track,meta}),onFailure:error=>failures.push(error),audioParent,heartbeatMs:0});
+ const decoderElements=[],createAudioElement=()=>{const element={dataset:{},removed:false,paused:true,play:async function(){this.paused=false;},pause(){this.paused=true;},remove(){this.removed=true;},setAttribute(){}};decoderElements.push(element);return element;};
+ class Stream{constructor(tracks){this.tracks=tracks;}getAudioTracks(){return this.tracks;}}
+ const media=new LiveKitMedia({role,api,getCall:()=>call,getGameId:()=>call.gameId,loadSDK:async()=>sdk,onRemoteTrack:(track,meta)=>events.push({track,meta}),onFailure:error=>failures.push(error),audioParent,createAudioElement,Stream,heartbeatMs:0});
  const remote=(identity,source='microphone')=>{
   const raw=new RawAudio(),element={dataset:{},removed:false,paused:false,play:async()=>{},pause(){this.paused=true;},remove(){this.removed=true;},setAttribute(){}};
   const track={kind:'audio',source,sid:'remote-'+(++sequence),mediaStreamTrack:raw,attached:0,detached:0,attach(){this.attached++;return element;},detach(){this.detached++;return [element];}};
   const publication={kind:'audio',source,trackSid:track.sid,track,subscribed:null,setSubscribed(value){this.subscribed=value;}};
   return {track,publication,participant:{identity},element,raw};
  };
- return {media,rooms,sdk,micTracks,tokens,events,failures,elements,remote,get call(){return call;},set call(value){call=value;}};
+ return {media,rooms,sdk,micTracks,tokens,events,failures,elements,decoderElements,remote,get call(){return call;},set call(value){call=value;}};
 }
 
 test('ordinary viewers create no media room; output cannot access backstage',async()=>{
@@ -53,11 +55,22 @@ test('program receives selected live microphone only; own, private, unknown and 
  const f=fixture();await f.media.connect('live');const room=f.rooms[0];
  assert.equal(room.connectOptions.autoSubscribe,false);assert.equal(f.micTracks.length,0);
  for(const [identity,source]of [['host-one','microphone'],['output-one','microphone'],['guest-one-spoof','microphone'],['guest-one','screen_share_audio']]){const r=f.remote(identity,source);room.emit('trackSubscribed',r.track,r.publication,r.participant);assert.equal(r.publication.subscribed,false);assert.equal(r.track.attached,0);}
- const guest=f.remote('guest-one');room.emit('trackSubscribed',guest.track,guest.publication,guest.participant);
- assert.equal(f.events.length,1);assert.equal(f.events[0].track,guest.raw);assert.equal(f.events[0].meta.target,'live');assert.equal(guest.track.attached,0,'Output playback belongs only to the explicit program mixer');
+ assert.equal(f.decoderElements.length,0,'private or unauthorised tracks cannot create a decoder');
+ const guest=f.remote('guest-one');room.emit('trackSubscribed',guest.track,guest.publication,guest.participant);assert.equal(f.events.length,0,'forward only after actual silent decoder playback');await tick();
+ assert.equal(f.events.length,1);assert.equal(f.events[0].track,guest.raw);assert.equal(f.events[0].meta.target,'live');assert.equal(guest.track.attached,0,'SDK attachment must not create another audible path');const decoder=f.decoderElements[0];assert.equal(decoder.muted,true);assert.equal(decoder.defaultMuted,true);assert.equal(decoder.volume,0);assert.equal(decoder.paused,false);assert.equal(decoder.srcObject.getAudioTracks()[0],guest.raw);
  const original=new RawAudio();await f.media.publishPresenterTrack(original);assert.equal(room.publications.length,1);assert.equal(room.publications[0].options.name,'presenter-audio');assert.equal(room.publications[0].options.source,'microphone');assert.notEqual(room.publications[0].track.mediaStreamTrack,original);
  const clone=room.publications[0].track.mediaStreamTrack;await f.media.disconnect();
  assert.equal(original.readyState,'live','Transport must not stop OpenAI-owned source track');assert.equal(clone.readyState,'ended');assert.equal(f.events.at(-1).meta.removed,true);assert.equal(f.media.state.connected,false);
+ assert.equal(decoder.paused,true);assert.equal(decoder.srcObject,null);assert.equal(decoder.removed,true);assert.equal(f.media.elements.size,0);
+});
+
+test('a failed or stale silent output decoder never forwards audio or resumes a call',async()=>{
+ for(const stale of [false,true]){
+  const f=fixture(),play=defer();f.media.createAudioElement=()=>{const element={dataset:{},muted:false,volume:1,paused:true,srcObject:null,setAttribute(){},play:()=>play.promise,pause(){this.paused=true;},remove(){this.removed=true;}};f.decoderElements.push(element);return element;};
+  await f.media.connect('live');const guest=f.remote('guest-one');f.rooms[0].emit('trackSubscribed',guest.track,guest.publication,guest.participant);assert.equal(f.events.length,0);const element=f.decoderElements[0];
+  if(stale){await f.media.disconnect();element.paused=false;play.resolve();}else play.reject(Error('autoplay blocked'));
+  await tick();assert.equal(f.events.length,0);assert.equal(element.srcObject,null);assert.equal(element.removed,true);assert.equal(f.media.remoteTracks.size,0);assert.equal(f.media.state.connected,false);assert.equal(f.tokens.length,1,'no reconnect or new authority after failed playback');assert.equal(f.failures.length,stale?0:1);if(!stale)assert.match(f.failures[0].message,/trekking blijft geblokkeerd/);await f.media.dispose();
+ }
 });
 
 test('backstage host microphone is private and initially muted; transition closes it and host cannot publish live',async()=>{
@@ -81,7 +94,7 @@ test('player hears only presenter live, not own voice or director, and missing m
 
 test('reconnection/lost guest stops program forwarding immediately and never joins again or resumes drawing',async()=>{
  for(const event of ['reconnecting','participantDisconnected']){
-  const f=fixture();await f.media.connect('live');const guest=f.remote('guest-one');f.rooms[0].emit('trackSubscribed',guest.track,guest.publication,guest.participant);
+  const f=fixture();await f.media.connect('live');const guest=f.remote('guest-one');f.rooms[0].emit('trackSubscribed',guest.track,guest.publication,guest.participant);await tick();
   f.rooms[0].emit(event,event==='participantDisconnected'?guest.participant:undefined);await tick();
   assert.equal(f.media.state.phase,'failed');assert.equal(f.events.at(-1).meta.removed,true);assert.equal(f.failures.length,1);assert.equal(f.rooms.length,1);assert.equal(f.rooms[0].closed,1);assert.equal(f.media.remoteTracks.size,0);
   // An SDK reconnect event cannot resurrect removed routes after epoch change.
@@ -90,7 +103,7 @@ test('reconnection/lost guest stops program forwarding immediately and never joi
 });
 
 test('a mute unpublication removes the guest route without treating it as a dropped call',async()=>{
- const f=fixture();await f.media.connect('live');const guest=f.remote('guest-one');f.rooms[0].emit('trackSubscribed',guest.track,guest.publication,guest.participant);f.rooms[0].emit('trackUnsubscribed',guest.track,guest.publication,guest.participant);
+ const f=fixture();await f.media.connect('live');const guest=f.remote('guest-one');f.rooms[0].emit('trackSubscribed',guest.track,guest.publication,guest.participant);await tick();f.rooms[0].emit('trackUnsubscribed',guest.track,guest.publication,guest.participant);
  assert.equal(f.events.at(-1).meta.removed,true);assert.equal(f.failures.length,0);assert.equal(f.media.state.connected,true);await f.media.dispose();
 });
 
