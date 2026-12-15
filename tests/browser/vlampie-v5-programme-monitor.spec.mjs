@@ -85,3 +85,29 @@ for(const mode of ['compositor-missing','observer','source-disabled'])test('work
  if(mode==='source-disabled')await expect(page.locator('.v5-source-actions')).toHaveCount(0);else await expect(page.getByRole('button',{name:'Neem V22 in uitzending',exact:true})).toBeDisabled();
  expect(fixture.writes).toEqual([]);h.proof.actualBrowserVideoDecode=false;h.proof.syntheticServerResponses=true;h.proof.actualWorkspace=true;await h.finish(mode);
 });
+
+test('workspace pause follows the official game while the presentation remains paused after a result',async({page},info)=>{
+ const fixture=sourceFixture(info);fixture.game.state.paused=false;fixture.game.state.goalWon=true;
+ const h=await componentFixture(page,info,{name:'source-workspace',fixture});
+ await expect(page.getByRole('button',{name:'Pauzeer trekking',exact:true})).toBeEnabled();
+ await page.getByRole('button',{name:'Pauzeer trekking',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Hervat trekking',exact:true})).toBeEnabled();
+ expect(await page.evaluate(()=>__sourceActions)).toEqual([{action:'official-pause',paused:true}]);
+ await page.getByRole('button',{name:'Hervat trekking',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Pauzeer trekking',exact:true})).toBeEnabled();
+ expect(await page.evaluate(()=>__sourceActions)).toEqual([{action:'official-pause',paused:true},{action:'official-pause',paused:false}]);
+ expect(await page.evaluate(()=>__sourceEngine.game.state.goalWon)).toBe(true);
+ expect(await page.evaluate(()=>__sourceEngine.director.paused)).toBe(true);
+ h.proof.actualBrowserVideoDecode=false;h.proof.syntheticServerResponses=true;h.proof.actualWorkspace=true;await h.finish('official-pause-over-presentation');
+});
+
+test('workspace keeps the server pause state when the existing pause action is rejected',async({page},info)=>{
+ const fixture=sourceFixture(info);fixture.game.state.paused=false;fixture.rejectPause=true;
+ const h=await componentFixture(page,info,{name:'source-workspace',fixture});
+ await page.getByRole('button',{name:'Pauzeer trekking',exact:true}).click();
+ await expect(page.getByRole('alert')).toContainText('De server heeft deze pauze- of hervatactie niet bevestigd.');
+ await expect(page.getByRole('button',{name:'Pauzeer trekking',exact:true})).toBeEnabled();
+ expect(await page.evaluate(()=>__sourceEngine.game.state.paused)).toBe(false);
+ expect(await page.evaluate(()=>__sourceActions)).toEqual([{action:'official-pause',paused:true}]);
+ h.proof.actualBrowserVideoDecode=false;h.proof.syntheticServerResponses=true;h.proof.actualWorkspace=true;await h.finish('official-pause-rejected');
+});
