@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "at": "2026-12-15T04:44:11.269996+00:00",
+  "serverRevocationConfirmedByRoot": true,
+  "verifiedAbsentPrivateFiles": [
+    "pairing-transport-key.pem",
+    "engine-envelope.json",
+    "engine-session.json",
+    "engine-grant.txt",
+    "sidecar-staging.json",
+    "adapter-staging.json",
+    "controls-engine-envelope.json",
+    "controls-engine-session.json",
+    "controls-engine-grant.txt",
+    "controls-sidecar-staging.json",
+    "controls-adapter-staging.json",
+    "final-engine-envelope.json",
+    "final-engine-session.json",
+    "final-engine-grant.txt",
+    "final-sidecar-staging.json",
+    "final-adapter-staging.json"
+  ],
+  "rsaPrivateKeyPresent": false,
+  "ownPidsRemaining": {
+    "91035": false,
+    "91039": false,
+    "91514": false,
+    "92433": false,
+    "92471": false,
+    "92533": false
+  },
+  "ownSidecarPortListening": false,
+  "originalVerification": {
+    "version": 1,
+    "at": "2026-12-15T04:43:46.823336+00:00",
+    "directory": "/workspace/Vlampie/Codex-V5-Rehearsal-20261215/full-v22-773d0d76",
+    "copiedFiles": 40,
+    "copyMismatches": [],
+    "originalFiles": 490,
+    "originalMismatches": [],
+    "binarySha256": "773d0d7689819ba6d0485aacd1f5da65e254cf1ee692957c4b421515bd21f891",
+    "sourceCount": 23,
+    "contentReference": "/workspace/Vlampie/Codex-V5-Rehearsal-20261215/full-v22-773d0d76/Content",
+    "nativeStarted": false,
+    "credentialsCopied": false,
+    "success": true
+  },
+  "podStopped": false,
+  "otherProjectsModified": false
+}

@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "reviewedAt": "2026-12-15T04:45:31.976791+00:00",
+  "reviewer": "root-codex-visual-inspection",
+  "actualNativeVulkanImages": true,
+  "frames": [
+    {
+      "when": "before",
+      "artifact": "verification/vlampie-v5/2026-12-15/native-gpu-before-staging-framing.png",
+      "sha256": "c0b52ab77d252da78f155cbb77d4d884b2357020da350dd2c1d96d20e59b347b",
+      "bytes": 1593550,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "pngChunksCrcVerified": 197,
+      "completeIend": true,
+      "visuallyObserved": {
+        "nativeV22Studio": true,
+        "presenterAudienceMachine": true,
+        "lastBallOnHeaderAndDesk": 29,
+        "numberBoard29Highlighted": true,
+        "pausedLabel": "Gepauzeerd"
+      }
+    },
+    {
+      "when": "after",
+      "artifact": "verification/vlampie-v5/2026-12-15/native-gpu-after-staging-framing.png",
+      "sha256": "238277301d398398f5a3a3b9f0b22117a0c0234da89ab674cecf68114a19cdc4",
+      "bytes": 1576703,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "pngChunksCrcVerified": 195,
+      "completeIend": true,
+      "visuallyObserved": {
+        "nativeV22Studio": true,
+        "presenterAudienceMachine": true,
+        "lastBallOnHeaderAndDesk": 29,
+        "numberBoard29Highlighted": true,
+        "pausedLabel": "Gepauzeerd"
+      }
+    }
+  ],
+  "apiControlEvidence": "native-staging-framing-proof.json",
+  "obsOrWhipVerified": false,
+  "audioVerified": false,
+  "televisionVerified": false
+}

@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "checkedAt": "2026-12-15T04:43:59.360972+00:00",
+  "host": {
+    "status": "own-temporary-session-files-removed",
+    "removed": [
+      "browser-state.json",
+      "control-session.json"
+    ],
+    "engineGrantFileAbsent": true,
+    "ownTransientKeeperStopped": true,
+    "fixtureJournalPreserved": true,
+    "runtimeConfigTouched": false,
+    "credentialsPrinted": false
+  },
+  "localPrivateFilesRemoved": [
+    "browser-state.json",
+    "control-session.json",
+    "engine-envelope.json",
+    "pod-public.pem"
+  ],
+  "localTestContainer": "milobingo-v5-checks-20261215b",
+  "localTestContainerRemoved": true,
+  "otherProjectsTouched": false,
+  "credentialsPrinted": false
+}

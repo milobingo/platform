@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "at": "2026-12-15T04:36:56.781941+00:00",
+  "workflow": {
+    "id": 49463839577,
+    "url": "https://github.com/milobingo/platform/actions/runs/49463839577",
+    "status": "completed",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "name": "release-gate",
+        "conclusion": "success"
+      },
+      {
+        "name": "deploy",
+        "conclusion": "success"
+      },
+      {
+        "name": "verify-public",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "health": {
+    "staging": {
+      "status": "ok",
+      "revision": "2b83ef64efcf3a0747b282c33805982738a27648",
+      "releaseId": "49463839577-1",
+      "configVersion": "staging-vlampie-v5-2026-12-15",
+      "checks": [
+        "http"
+      ]
+    },
+    "production": {
+      "status": "ok",
+      "revision": "d7d14958afe1b000d6da4f4310c0aab02c88da36",
+      "releaseId": "45229874387-1",
+      "configVersion": "production-2026-11-15-v1",
+      "checks": [
+        "http"
+      ]
+    }
+  },
+  "productionChanged": false,
+  "passed": true
+}

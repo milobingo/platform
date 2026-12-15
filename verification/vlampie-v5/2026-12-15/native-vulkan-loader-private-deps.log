@@ -1,0 +1,1687 @@
+     91507:	
+     91507:	file=libm.so.6 [0];  needed by /usr/bin/python3 [0]
+     91507:	find library=libm.so.6 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/glibc-hwcaps/x86-64-v3:/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/glibc-hwcaps/x86-64-v2:/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/glibc-hwcaps/x86-64-v3/libm.so.6
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/glibc-hwcaps/x86-64-v2/libm.so.6
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libm.so.6
+     91507:	 search path=/usr/lib/x86_64-linux-gnu/glibc-hwcaps/x86-64-v3:/usr/lib/x86_64-linux-gnu/glibc-hwcaps/x86-64-v2:/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/glibc-hwcaps/x86-64-v3/libm.so.6
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/glibc-hwcaps/x86-64-v2/libm.so.6
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libm.so.6
+     91507:	
+     91507:	file=libm.so.6 [0];  generating link map
+     91507:	  dynamic: 0x0000746b3b8c9c10  base: 0x0000746b3b7e2000   size: 0x00000000000e8018
+     91507:	    entry: 0x0000746b3b7e2000  phdr: 0x0000746b3b7e2040  phnum:                 11
+     91507:	
+     91507:	
+     91507:	file=libz.so.1 [0];  needed by /usr/bin/python3 [0]
+     91507:	find library=libz.so.1 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libz.so.1
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libz.so.1
+     91507:	
+     91507:	file=libz.so.1 [0];  generating link map
+     91507:	  dynamic: 0x0000746b3b7e0dd0  base: 0x0000746b3b7c6000   size: 0x000000000001b098
+     91507:	    entry: 0x0000746b3b7c6000  phdr: 0x0000746b3b7c6040  phnum:                 11
+     91507:	
+     91507:	
+     91507:	file=libexpat.so.1 [0];  needed by /usr/bin/python3 [0]
+     91507:	find library=libexpat.so.1 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libexpat.so.1
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libexpat.so.1
+     91507:	
+     91507:	file=libexpat.so.1 [0];  generating link map
+     91507:	  dynamic: 0x0000746b3b7c4dd0  base: 0x0000746b3b79a000   size: 0x000000000002b080
+     91507:	    entry: 0x0000746b3b79a000  phdr: 0x0000746b3b79a040  phnum:                 11
+     91507:	
+     91507:	
+     91507:	file=libc.so.6 [0];  needed by /usr/bin/python3 [0]
+     91507:	find library=libc.so.6 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libc.so.6
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libc.so.6
+     91507:	
+     91507:	file=libc.so.6 [0];  generating link map
+     91507:	  dynamic: 0x0000746b3b78a940  base: 0x0000746b3b588000   size: 0x0000000000211d90
+     91507:	    entry: 0x0000746b3b5b2390  phdr: 0x0000746b3b588040  phnum:                 14
+     91507:	
+     91507:	
+     91507:	calling init: /lib64/ld-linux-x86-64.so.2
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libc.so.6
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libexpat.so.1
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libz.so.1
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libm.so.6
+     91507:	
+     91507:	
+     91507:	initialize program: /usr/bin/python3
+     91507:	
+     91507:	
+     91507:	transferring control: /usr/bin/python3
+     91507:	
+     91507:	
+     91507:	file=/usr/lib/python3.12/lib-dynload/_ctypes.cpython-312-x86_64-linux-gnu.so [0];  dynamically loaded by /usr/bin/python3 [0]
+     91507:	file=/usr/lib/python3.12/lib-dynload/_ctypes.cpython-312-x86_64-linux-gnu.so [0];  generating link map
+     91507:	  dynamic: 0x0000746b3b2bbcf0  base: 0x0000746b3b29d000   size: 0x0000000000022350
+     91507:	    entry: 0x0000746b3b29d000  phdr: 0x0000746b3b29d040  phnum:                 11
+     91507:	
+     91507:	
+     91507:	file=libffi.so.8 [0];  needed by /usr/lib/python3.12/lib-dynload/_ctypes.cpython-312-x86_64-linux-gnu.so [0]
+     91507:	find library=libffi.so.8 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libffi.so.8
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libffi.so.8
+     91507:	
+     91507:	file=libffi.so.8 [0];  generating link map
+     91507:	  dynamic: 0x0000746b3b29bdb8  base: 0x0000746b3b291000   size: 0x000000000000b610
+     91507:	    entry: 0x0000746b3b291000  phdr: 0x0000746b3b291040  phnum:                 11
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libffi.so.8
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/python3.12/lib-dynload/_ctypes.cpython-312-x86_64-linux-gnu.so
+     91507:	
+     91507:	opening file=/usr/lib/python3.12/lib-dynload/_ctypes.cpython-312-x86_64-linux-gnu.so [0]; direct_opencount=1
+     91507:	
+     91507:	opening file= [0]; direct_opencount=2
+     91507:	
+     91507:	
+     91507:	file=/usr/lib/python3.12/lib-dynload/_json.cpython-312-x86_64-linux-gnu.so [0];  dynamically loaded by /usr/bin/python3 [0]
+     91507:	file=/usr/lib/python3.12/lib-dynload/_json.cpython-312-x86_64-linux-gnu.so [0];  generating link map
+     91507:	  dynamic: 0x0000746b3b28fde0  base: 0x0000746b3b284000   size: 0x000000000000c7a0
+     91507:	    entry: 0x0000746b3b284000  phdr: 0x0000746b3b284040  phnum:                 11
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/python3.12/lib-dynload/_json.cpython-312-x86_64-linux-gnu.so
+     91507:	
+     91507:	opening file=/usr/lib/python3.12/lib-dynload/_json.cpython-312-x86_64-linux-gnu.so [0]; direct_opencount=1
+     91507:	
+     91507:	
+     91507:	file=/usr/lib/x86_64-linux-gnu/libvulkan.so.1 [0];  dynamically loaded by /usr/lib/python3.12/lib-dynload/_ctypes.cpython-312-x86_64-linux-gnu.so [0]
+     91507:	file=/usr/lib/x86_64-linux-gnu/libvulkan.so.1 [0];  generating link map
+     91507:	  dynamic: 0x0000746b3b282dd0  base: 0x0000746b3b206000   size: 0x000000000007d370
+     91507:	    entry: 0x0000746b3b206000  phdr: 0x0000746b3b206040  phnum:                 11
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libvulkan.so.1
+     91507:	
+     91507:	opening file=/usr/lib/x86_64-linux-gnu/libvulkan.so.1 [0]; direct_opencount=1
+     91507:	
+     91507:	
+     91507:	file=libGLX_nvidia.so.0 [0];  dynamically loaded by /usr/lib/x86_64-linux-gnu/libvulkan.so.1 [0]
+     91507:	find library=libGLX_nvidia.so.0 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.0
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.0
+     91507:	
+     91507:	file=libGLX_nvidia.so.0 [0];  generating link map
+     91507:	  dynamic: 0x0000746b3b1fed28  base: 0x0000746b3b0db000   size: 0x000000000012a578
+     91507:	    entry: 0x0000746b3b12c660  phdr: 0x0000746b3b0db040  phnum:                  9
+     91507:	
+     91507:	
+     91507:	file=libnvidia-glsi.so.595.112.07 [0];  needed by /usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.0 [0]
+     91507:	find library=libnvidia-glsi.so.595.112.07 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libnvidia-glsi.so.595.112.07
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libnvidia-glsi.so.595.112.07
+     91507:	
+     91507:	file=libnvidia-glsi.so.595.112.07 [0];  generating link map
+     91507:	  dynamic: 0x0000746b3b0d1dc0  base: 0x0000746b3b03f000   size: 0x000000000009baf8
+     91507:	    entry: 0x0000746b3b04f790  phdr: 0x0000746b3b03f040  phnum:                  9
+     91507:	
+     91507:	
+     91507:	file=libnvidia-tls.so.595.112.07 [0];  needed by /usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.0 [0]
+     91507:	find library=libnvidia-tls.so.595.112.07 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libnvidia-tls.so.595.112.07
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libnvidia-tls.so.595.112.07
+     91507:	
+     91507:	file=libnvidia-tls.so.595.112.07 [0];  generating link map
+     91507:	  dynamic: 0x0000746b3b03de00  base: 0x0000746b3b039000   size: 0x0000000000005280
+     91507:	    entry: 0x0000746b3b03a050  phdr: 0x0000746b3b039040  phnum:                 10
+     91507:	
+     91507:	
+     91507:	file=libnvidia-glcore.so.595.112.07 [0];  needed by /usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.0 [0]
+     91507:	find library=libnvidia-glcore.so.595.112.07 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libnvidia-glcore.so.595.112.07
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libnvidia-glcore.so.595.112.07
+     91507:	
+     91507:	file=libnvidia-glcore.so.595.112.07 [0];  generating link map
+     91507:	  dynamic: 0x0000746b3af9ed28  base: 0x0000746b38a00000   size: 0x0000000002620c50
+     91507:	    entry: 0x0000746b38c71000  phdr: 0x0000746b38a00040  phnum:                  7
+     91507:	
+     91507:	
+     91507:	file=libX11.so.6 [0];  needed by /usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.0 [0]
+     91507:	find library=libX11.so.6 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libX11.so.6
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libX11.so.6
+     91507:	
+     91507:	file=libX11.so.6 [0];  generating link map
+     91507:	  dynamic: 0x0000746b389fbc30  base: 0x0000746b388c3000   size: 0x000000000013cd28
+     91507:	    entry: 0x0000746b388c3000  phdr: 0x0000746b388c3040  phnum:                 11
+     91507:	
+     91507:	
+     91507:	file=libXext.so.6 [0];  needed by /usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.0 [0]
+     91507:	find library=libXext.so.6 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libXext.so.6
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libXext.so.6
+     91507:	
+     91507:	file=libXext.so.6 [0];  generating link map
+     91507:	  dynamic: 0x0000746b3b037db0  base: 0x0000746b3b025000   size: 0x00000000000138c0
+     91507:	    entry: 0x0000746b3b025000  phdr: 0x0000746b3b025040  phnum:                 11
+     91507:	
+     91507:	
+     91507:	file=libdl.so.2 [0];  needed by /usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.0 [0]
+     91507:	find library=libdl.so.2 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libdl.so.2
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libdl.so.2
+     91507:	
+     91507:	file=libdl.so.2 [0];  generating link map
+     91507:	  dynamic: 0x0000746b388c1da8  base: 0x0000746b388be000   size: 0x0000000000004010
+     91507:	    entry: 0x0000746b388be000  phdr: 0x0000746b388be040  phnum:                 11
+     91507:	
+     91507:	
+     91507:	file=libpthread.so.0 [0];  needed by /usr/lib/x86_64-linux-gnu/libnvidia-glsi.so.595.112.07 [0]
+     91507:	find library=libpthread.so.0 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libpthread.so.0
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libpthread.so.0
+     91507:	
+     91507:	file=libpthread.so.0 [0];  generating link map
+     91507:	  dynamic: 0x0000746b388bcda8  base: 0x0000746b388b9000   size: 0x0000000000004010
+     91507:	    entry: 0x0000746b388b9000  phdr: 0x0000746b388b9040  phnum:                 11
+     91507:	
+     91507:	
+     91507:	file=librt.so.1 [0];  needed by /usr/lib/x86_64-linux-gnu/libnvidia-glsi.so.595.112.07 [0]
+     91507:	find library=librt.so.1 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/librt.so.1
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/librt.so.1
+     91507:	
+     91507:	file=librt.so.1 [0];  generating link map
+     91507:	  dynamic: 0x0000746b388b7d38  base: 0x0000746b388b4000   size: 0x0000000000004010
+     91507:	    entry: 0x0000746b388b4000  phdr: 0x0000746b388b4040  phnum:                 11
+     91507:	
+     91507:	
+     91507:	file=libnvidia-gpucomp.so.595.112.07 [0];  needed by /usr/lib/x86_64-linux-gnu/libnvidia-glcore.so.595.112.07 [0]
+     91507:	find library=libnvidia-gpucomp.so.595.112.07 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libnvidia-gpucomp.so.595.112.07
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libnvidia-gpucomp.so.595.112.07
+     91507:	
+     91507:	file=libnvidia-gpucomp.so.595.112.07 [0];  generating link map
+     91507:	  dynamic: 0x0000746b3867acf0  base: 0x0000746b32e00000   size: 0x0000000005a65980
+     91507:	    entry: 0x0000746b33114f70  phdr: 0x0000746b32e00040  phnum:                 10
+     91507:	
+     91507:	
+     91507:	file=libxcb.so.1 [0];  needed by /usr/lib/x86_64-linux-gnu/libX11.so.6 [0]
+     91507:	find library=libxcb.so.1 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libxcb.so.1
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libxcb.so.1
+     91507:	
+     91507:	file=libxcb.so.1 [0];  generating link map
+     91507:	  dynamic: 0x0000746b388b2db8  base: 0x0000746b3888b000   size: 0x0000000000028288
+     91507:	    entry: 0x0000746b3888b000  phdr: 0x0000746b3888b040  phnum:                 11
+     91507:	
+     91507:	
+     91507:	file=libXau.so.6 [0];  needed by /usr/lib/x86_64-linux-gnu/libxcb.so.1 [0]
+     91507:	find library=libXau.so.6 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libXau.so.6
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libXau.so.6
+     91507:	
+     91507:	file=libXau.so.6 [0];  generating link map
+     91507:	  dynamic: 0x0000746b38889df8  base: 0x0000746b38885000   size: 0x00000000000050f0
+     91507:	    entry: 0x0000746b38885000  phdr: 0x0000746b38885040  phnum:                 11
+     91507:	
+     91507:	
+     91507:	file=libXdmcp.so.6 [0];  needed by /usr/lib/x86_64-linux-gnu/libxcb.so.1 [0]
+     91507:	find library=libXdmcp.so.6 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libXdmcp.so.6
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libXdmcp.so.6
+     91507:	
+     91507:	file=libXdmcp.so.6 [0];  generating link map
+     91507:	  dynamic: 0x0000746b38883de8  base: 0x0000746b3887d000   size: 0x0000000000007068
+     91507:	    entry: 0x0000746b3887d000  phdr: 0x0000746b3887d040  phnum:                 11
+     91507:	
+     91507:	
+     91507:	file=libbsd.so.0 [0];  needed by /usr/lib/x86_64-linux-gnu/libXdmcp.so.6 [0]
+     91507:	find library=libbsd.so.0 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libbsd.so.0
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libbsd.so.0
+     91507:	
+     91507:	file=libbsd.so.0 [0];  generating link map
+     91507:	  dynamic: 0x0000746b3887aa10  base: 0x0000746b38867000   size: 0x00000000000150c0
+     91507:	    entry: 0x0000746b38867000  phdr: 0x0000746b38867040  phnum:                 11
+     91507:	
+     91507:	
+     91507:	file=libmd.so.0 [0];  needed by /usr/lib/x86_64-linux-gnu/libbsd.so.0 [0]
+     91507:	find library=libmd.so.0 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libmd.so.0
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libmd.so.0
+     91507:	
+     91507:	file=libmd.so.0 [0];  generating link map
+     91507:	  dynamic: 0x0000746b32dfed68  base: 0x0000746b32df1000   size: 0x000000000000e068
+     91507:	    entry: 0x0000746b32df1000  phdr: 0x0000746b32df1040  phnum:                 11
+     91507:	
+     91507:	activating NODELETE for /usr/lib/x86_64-linux-gnu/librt.so.1 [0]
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libmd.so.0
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libbsd.so.0
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libXdmcp.so.6
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libXau.so.6
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libxcb.so.1
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libpthread.so.0
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/librt.so.1
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libdl.so.2
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libnvidia-gpucomp.so.595.112.07
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libX11.so.6
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libXext.so.6
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libnvidia-tls.so.595.112.07
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libnvidia-glcore.so.595.112.07
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libnvidia-glsi.so.595.112.07
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.0
+     91507:	
+     91507:	opening file=/usr/lib/x86_64-linux-gnu/libc.so.6 [0]; direct_opencount=1
+     91507:	
+     91507:	
+     91507:	closing file=/usr/lib/x86_64-linux-gnu/libc.so.6; direct_opencount=0
+     91507:	/usr/lib/x86_64-linux-gnu/libnvidia-glcore.so.595.112.07: error: symbol lookup error: undefined symbol: ErrorF (fatal)
+     91507:	opening file= [0]; direct_opencount=3
+     91507:	
+     91507:	
+     91507:	closing file=; direct_opencount=2
+     91507:	opening file= [0]; direct_opencount=3
+     91507:	
+     91507:	
+     91507:	closing file=; direct_opencount=2
+     91507:	opening file=/usr/lib/x86_64-linux-gnu/libpthread.so.0 [0]; direct_opencount=1
+     91507:	
+     91507:	opening file= [0]; direct_opencount=3
+     91507:	
+     91507:	
+     91507:	closing file=; direct_opencount=2
+     91507:	opening file= [0]; direct_opencount=3
+     91507:	
+     91507:	
+     91507:	closing file=; direct_opencount=2
+     91507:	opening file= [0]; direct_opencount=3
+     91507:	
+     91507:	
+     91507:	closing file=; direct_opencount=2
+     91507:	opening file= [0]; direct_opencount=3
+     91507:	
+     91507:	
+     91507:	closing file=; direct_opencount=2
+     91507:	opening file=/usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.0 [0]; direct_opencount=1
+     91507:	
+     91507:	
+     91507:	file=libEGL.so.1 [0];  dynamically loaded by /usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.0 [0]
+     91507:	find library=libEGL.so.1 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libEGL.so.1
+     91507:	
+     91507:	file=libEGL.so.1 [0];  generating link map
+     91507:	  dynamic: 0x0000746b32defd98  base: 0x0000746b32ddf000   size: 0x0000000000011688
+     91507:	    entry: 0x0000746b32ddf000  phdr: 0x0000746b32ddf040  phnum:                 11
+     91507:	
+     91507:	
+     91507:	file=libGLdispatch.so.0 [0];  needed by /tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libEGL.so.1 [0]
+     91507:	find library=libGLdispatch.so.0 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libGLdispatch.so.0
+     91507:	
+     91507:	file=libGLdispatch.so.0 [0];  generating link map
+     91507:	  dynamic: 0x0000746b32dd5db8  base: 0x0000746b32d27000   size: 0x00000000000b7360
+     91507:	    entry: 0x0000746b32d27000  phdr: 0x0000746b32d27040  phnum:                 12
+     91507:	
+     91507:	
+     91507:	calling init: /tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libGLdispatch.so.0
+     91507:	
+     91507:	opening file= [0]; direct_opencount=3
+     91507:	
+     91507:	
+     91507:	calling init: /tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libEGL.so.1
+     91507:	
+     91507:	opening file= [0]; direct_opencount=4
+     91507:	
+     91507:	opening file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libEGL.so.1 [0]; direct_opencount=1
+     91507:	
+     91507:	
+     91507:	file=libEGL_nvidia.so.0 [0];  dynamically loaded by /tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libEGL.so.1 [0]
+     91507:	find library=libEGL_nvidia.so.0 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libEGL_nvidia.so.0
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libEGL_nvidia.so.0
+     91507:	
+     91507:	file=libEGL_nvidia.so.0 [0];  generating link map
+     91507:	  dynamic: 0x0000746b32d0bda8  base: 0x0000746b32be6000   size: 0x0000000000140b70
+     91507:	    entry: 0x0000746b32c1a7c0  phdr: 0x0000746b32be6040  phnum:                  9
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libEGL_nvidia.so.0
+     91507:	
+     91507:	opening file=/usr/lib/x86_64-linux-gnu/libEGL_nvidia.so.0 [0]; direct_opencount=1
+     91507:	
+     91507:	opening file=/usr/lib/x86_64-linux-gnu/libpthread.so.0 [0]; direct_opencount=1
+     91507:	
+     91507:	
+     91507:	file=libnvidia-egl-wayland2.so.1 [0];  dynamically loaded by /usr/lib/x86_64-linux-gnu/libEGL_nvidia.so.0 [0]
+     91507:	find library=libnvidia-egl-wayland2.so.1 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libnvidia-egl-wayland2.so.1
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libnvidia-egl-wayland2.so.1
+     91507:	
+     91507:	file=libnvidia-egl-wayland2.so.1 [0];  generating link map
+     91507:	  dynamic: 0x0000746b32be4db8  base: 0x0000746b32bd0000   size: 0x0000000000015628
+     91507:	    entry: 0x0000746b32bd0000  phdr: 0x0000746b32bd0040  phnum:                 11
+     91507:	
+     91507:	
+     91507:	file=libdrm.so.2 [0];  needed by /usr/lib/x86_64-linux-gnu/libnvidia-egl-wayland2.so.1 [0]
+     91507:	find library=libdrm.so.2 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libdrm.so.2
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libdrm.so.2
+     91507:	
+     91507:	file=libdrm.so.2 [0];  generating link map
+     91507:	  dynamic: 0x0000746b32bcedf0  base: 0x0000746b32bb9000   size: 0x0000000000016bd8
+     91507:	    entry: 0x0000746b32bb9000  phdr: 0x0000746b32bb9040  phnum:                 11
+     91507:	
+     91507:	
+     91507:	file=libgbm.so.1 [0];  needed by /usr/lib/x86_64-linux-gnu/libnvidia-egl-wayland2.so.1 [0]
+     91507:	find library=libgbm.so.1 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libgbm.so.1
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libgbm.so.1
+     91507:	
+     91507:	file=libgbm.so.1 [0];  generating link map
+     91507:	  dynamic: 0x0000746b32bb7dc0  base: 0x0000746b32bb2000   size: 0x00000000000060f0
+     91507:	    entry: 0x0000746b32bb2000  phdr: 0x0000746b32bb2040  phnum:                 11
+     91507:	
+     91507:	
+     91507:	file=libwayland-client.so.0 [0];  needed by /usr/lib/x86_64-linux-gnu/libnvidia-egl-wayland2.so.1 [0]
+     91507:	find library=libwayland-client.so.0 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libwayland-client.so.0
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libwayland-client.so.0
+     91507:	
+     91507:	file=libwayland-client.so.0 [0];  generating link map
+     91507:	  dynamic: 0x0000746b32bb0da8  base: 0x0000746b32ba2000   size: 0x000000000000f488
+     91507:	    entry: 0x0000746b32ba2000  phdr: 0x0000746b32ba2040  phnum:                 11
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libwayland-client.so.0
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libdrm.so.2
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libgbm.so.1
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libnvidia-egl-wayland2.so.1
+     91507:	
+     91507:	opening file=/usr/lib/x86_64-linux-gnu/libnvidia-egl-wayland2.so.1 [0]; direct_opencount=1
+     91507:	
+     91507:	
+     91507:	file=libnvidia-eglcore.so.595.112.07 [0];  dynamically loaded by /usr/lib/x86_64-linux-gnu/libEGL_nvidia.so.0 [0]
+     91507:	find library=libnvidia-eglcore.so.595.112.07 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libnvidia-eglcore.so.595.112.07
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libnvidia-eglcore.so.595.112.07
+     91507:	
+     91507:	file=libnvidia-eglcore.so.595.112.07 [0];  generating link map
+     91507:	  dynamic: 0x0000746b329cef38  base: 0x0000746b30600000   size: 0x0000000002439668
+     91507:	    entry: 0x0000746b30839d80  phdr: 0x0000746b30600040  phnum:                 10
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libnvidia-eglcore.so.595.112.07
+     91507:	
+     91507:	opening file=/usr/lib/x86_64-linux-gnu/libnvidia-eglcore.so.595.112.07 [0]; direct_opencount=1
+     91507:	
+     91507:	/usr/lib/x86_64-linux-gnu/libnvidia-eglcore.so.595.112.07: error: symbol lookup error: undefined symbol: ErrorF (fatal)
+     91507:	opening file=/usr/lib/x86_64-linux-gnu/libpthread.so.0 [0]; direct_opencount=1
+     91507:	
+     91507:	opening file=/usr/lib/x86_64-linux-gnu/libc.so.6 [0]; direct_opencount=1
+     91507:	
+     91507:	
+     91507:	closing file=/usr/lib/x86_64-linux-gnu/libc.so.6; direct_opencount=0
+     91507:	opening file= [0]; direct_opencount=5
+     91507:	
+     91507:	
+     91507:	closing file=; direct_opencount=4
+     91507:	opening file=/usr/lib/x86_64-linux-gnu/libnvidia-eglcore.so.595.112.07 [0]; direct_opencount=2
+     91507:	
+     91507:	/usr/lib/x86_64-linux-gnu/libnvidia-egl-wayland2.so.1: error: symbol lookup error: undefined symbol: wl_display_create_queue_with_name (fatal)
+     91507:	
+     91507:	file=libnvidia-egl-gbm.so.1 [0];  dynamically loaded by /usr/lib/x86_64-linux-gnu/libEGL_nvidia.so.0 [0]
+     91507:	find library=libnvidia-egl-gbm.so.1 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libnvidia-egl-gbm.so.1
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libnvidia-egl-gbm.so.1
+     91507:	
+     91507:	file=libnvidia-egl-gbm.so.1 [0];  generating link map
+     91507:	  dynamic: 0x0000746b32ba0dc0  base: 0x0000746b32b9b000   size: 0x0000000000006198
+     91507:	    entry: 0x0000746b32b9b000  phdr: 0x0000746b32b9b040  phnum:                 11
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libnvidia-egl-gbm.so.1
+     91507:	
+     91507:	opening file=/usr/lib/x86_64-linux-gnu/libnvidia-egl-gbm.so.1 [0]; direct_opencount=1
+     91507:	
+     91507:	
+     91507:	file=libnvidia-egl-xcb.so.1 [0];  dynamically loaded by /usr/lib/x86_64-linux-gnu/libEGL_nvidia.so.0 [0]
+     91507:	find library=libnvidia-egl-xcb.so.1 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libnvidia-egl-xcb.so.1
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libnvidia-egl-xcb.so.1
+     91507:	
+     91507:	file=libnvidia-egl-xcb.so.1 [0];  generating link map
+     91507:	  dynamic: 0x0000746b32b99d80  base: 0x0000746b32b87000   size: 0x0000000000013468
+     91507:	    entry: 0x0000746b32b87000  phdr: 0x0000746b32b87040  phnum:                 11
+     91507:	
+     91507:	
+     91507:	file=libxcb-present.so.0 [0];  needed by /usr/lib/x86_64-linux-gnu/libnvidia-egl-xcb.so.1 [0]
+     91507:	find library=libxcb-present.so.0 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libxcb-present.so.0
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libxcb-present.so.0
+     91507:	
+     91507:	file=libxcb-present.so.0 [0];  generating link map
+     91507:	  dynamic: 0x0000746b32b85de8  base: 0x0000746b32b82000   size: 0x0000000000004048
+     91507:	    entry: 0x0000746b32b82000  phdr: 0x0000746b32b82040  phnum:                 11
+     91507:	
+     91507:	
+     91507:	file=libxcb-dri3.so.0 [0];  needed by /usr/lib/x86_64-linux-gnu/libnvidia-egl-xcb.so.1 [0]
+     91507:	find library=libxcb-dri3.so.0 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libxcb-dri3.so.0
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libxcb-dri3.so.0
+     91507:	
+     91507:	file=libxcb-dri3.so.0 [0];  generating link map
+     91507:	  dynamic: 0x0000746b32b80de8  base: 0x0000746b32b7b000   size: 0x0000000000006058
+     91507:	    entry: 0x0000746b32b7b000  phdr: 0x0000746b32b7b040  phnum:                 11
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libxcb-dri3.so.0
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libxcb-present.so.0
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libnvidia-egl-xcb.so.1
+     91507:	
+     91507:	opening file=/usr/lib/x86_64-linux-gnu/libnvidia-egl-xcb.so.1 [0]; direct_opencount=1
+     91507:	
+     91507:	/usr/lib/x86_64-linux-gnu/libnvidia-egl-xcb.so.1: error: symbol lookup error: undefined symbol: xcb_dri3_import_syncobj (fatal)
+     91507:	
+     91507:	file=libnvidia-egl-xlib.so.1 [0];  dynamically loaded by /usr/lib/x86_64-linux-gnu/libEGL_nvidia.so.0 [0]
+     91507:	find library=libnvidia-egl-xlib.so.1 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libnvidia-egl-xlib.so.1
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libnvidia-egl-xlib.so.1
+     91507:	
+     91507:	file=libnvidia-egl-xlib.so.1 [0];  generating link map
+     91507:	  dynamic: 0x0000746b32b79d60  base: 0x0000746b32b66000   size: 0x00000000000144c8
+     91507:	    entry: 0x0000746b32b66000  phdr: 0x0000746b32b66040  phnum:                 11
+     91507:	
+     91507:	
+     91507:	file=libX11-xcb.so.1 [0];  needed by /usr/lib/x86_64-linux-gnu/libnvidia-egl-xlib.so.1 [0]
+     91507:	find library=libX11-xcb.so.1 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libX11-xcb.so.1
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libX11-xcb.so.1
+     91507:	
+     91507:	file=libX11-xcb.so.1 [0];  generating link map
+     91507:	  dynamic: 0x0000746b32b64e68  base: 0x0000746b32b61000   size: 0x0000000000004010
+     91507:	    entry: 0x0000746b32b61000  phdr: 0x0000746b32b61040  phnum:                 11
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libX11-xcb.so.1
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libnvidia-egl-xlib.so.1
+     91507:	
+     91507:	opening file=/usr/lib/x86_64-linux-gnu/libnvidia-egl-xlib.so.1 [0]; direct_opencount=1
+     91507:	
+     91507:	/usr/lib/x86_64-linux-gnu/libnvidia-egl-xlib.so.1: error: symbol lookup error: undefined symbol: xcb_dri3_import_syncobj (fatal)
+     91507:	
+     91507:	file=libnvtegrahv.so [0];  dynamically loaded by /usr/lib/x86_64-linux-gnu/libEGL_nvidia.so.0 [0]
+     91507:	find library=libnvtegrahv.so [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libnvtegrahv.so
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libnvtegrahv.so
+     91507:	 search cache=/etc/ld.so.cache
+     91507:	 search path=/lib/x86_64-linux-gnu/glibc-hwcaps/x86-64-v3:/lib/x86_64-linux-gnu/glibc-hwcaps/x86-64-v2:/lib/x86_64-linux-gnu:/usr/lib/x86_64-linux-gnu:/lib/glibc-hwcaps/x86-64-v3:/lib/glibc-hwcaps/x86-64-v2:/lib:/usr/lib/glibc-hwcaps/x86-64-v3:/usr/lib/glibc-hwcaps/x86-64-v2:/usr/lib		(system search path)
+     91507:	  trying file=/lib/x86_64-linux-gnu/glibc-hwcaps/x86-64-v3/libnvtegrahv.so
+     91507:	  trying file=/lib/x86_64-linux-gnu/glibc-hwcaps/x86-64-v2/libnvtegrahv.so
+     91507:	  trying file=/lib/x86_64-linux-gnu/libnvtegrahv.so
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libnvtegrahv.so
+     91507:	  trying file=/lib/glibc-hwcaps/x86-64-v3/libnvtegrahv.so
+     91507:	  trying file=/lib/glibc-hwcaps/x86-64-v2/libnvtegrahv.so
+     91507:	  trying file=/lib/libnvtegrahv.so
+     91507:	  trying file=/usr/lib/glibc-hwcaps/x86-64-v3/libnvtegrahv.so
+     91507:	  trying file=/usr/lib/glibc-hwcaps/x86-64-v2/libnvtegrahv.so
+     91507:	  trying file=/usr/lib/libnvtegrahv.so
+     91507:	
+     91507:	opening file=/usr/lib/x86_64-linux-gnu/libdrm.so.2 [0]; direct_opencount=1
+     91507:	
+     91507:	opening file= [0]; direct_opencount=5
+     91507:	
+     91507:	
+     91507:	closing file=; direct_opencount=4
+     91507:	
+     91507:	file=libdbus-1.so.3 [0];  dynamically loaded by /usr/lib/x86_64-linux-gnu/libnvidia-eglcore.so.595.112.07 [0]
+     91507:	find library=libdbus-1.so.3 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libdbus-1.so.3
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libdbus-1.so.3
+     91507:	
+     91507:	file=libdbus-1.so.3 [0];  generating link map
+     91507:	  dynamic: 0x0000746b32b3f9d8  base: 0x0000746b32af2000   size: 0x000000000004e2e8
+     91507:	    entry: 0x0000746b32af2000  phdr: 0x0000746b32af2040  phnum:                 11
+     91507:	
+     91507:	
+     91507:	file=libsystemd.so.0 [0];  needed by /usr/lib/x86_64-linux-gnu/libdbus-1.so.3 [0]
+     91507:	find library=libsystemd.so.0 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libsystemd.so.0
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libsystemd.so.0
+     91507:	
+     91507:	file=libsystemd.so.0 [0];  generating link map
+     91507:	  dynamic: 0x0000746b305fd5a0  base: 0x0000746b30520000   size: 0x00000000000df648
+     91507:	    entry: 0x0000746b30520000  phdr: 0x0000746b30520040  phnum:                 12
+     91507:	
+     91507:	
+     91507:	file=libcap.so.2 [0];  needed by /usr/lib/x86_64-linux-gnu/libsystemd.so.0 [0]
+     91507:	find library=libcap.so.2 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libcap.so.2
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libcap.so.2
+     91507:	
+     91507:	file=libcap.so.2 [0];  generating link map
+     91507:	  dynamic: 0x0000746b32af0b70  base: 0x0000746b32ae5000   size: 0x000000000000c048
+     91507:	    entry: 0x0000746b32aed1e0  phdr: 0x0000746b32ae5040  phnum:                 13
+     91507:	
+     91507:	
+     91507:	file=libgcrypt.so.20 [0];  needed by /usr/lib/x86_64-linux-gnu/libsystemd.so.0 [0]
+     91507:	find library=libgcrypt.so.20 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libgcrypt.so.20
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libgcrypt.so.20
+     91507:	
+     91507:	file=libgcrypt.so.20 [0];  generating link map
+     91507:	  dynamic: 0x0000746b3051aaf0  base: 0x0000746b303d8000   size: 0x0000000000147370
+     91507:	    entry: 0x0000746b303d8000  phdr: 0x0000746b303d8040  phnum:                 11
+     91507:	
+     91507:	
+     91507:	file=liblz4.so.1 [0];  needed by /usr/lib/x86_64-linux-gnu/libsystemd.so.0 [0]
+     91507:	find library=liblz4.so.1 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/liblz4.so.1
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/liblz4.so.1
+     91507:	
+     91507:	file=liblz4.so.1 [0];  generating link map
+     91507:	  dynamic: 0x0000746b32ae3df8  base: 0x0000746b32ac3000   size: 0x0000000000021060
+     91507:	    entry: 0x0000746b32ac3000  phdr: 0x0000746b32ac3040  phnum:                 11
+     91507:	
+     91507:	
+     91507:	file=liblzma.so.5 [0];  needed by /usr/lib/x86_64-linux-gnu/libsystemd.so.0 [0]
+     91507:	find library=liblzma.so.5 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/liblzma.so.5
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/liblzma.so.5
+     91507:	
+     91507:	file=liblzma.so.5 [0];  generating link map
+     91507:	  dynamic: 0x0000746b32ac1cb8  base: 0x0000746b32a91000   size: 0x0000000000031018
+     91507:	    entry: 0x0000746b32a91000  phdr: 0x0000746b32a91040  phnum:                 11
+     91507:	
+     91507:	
+     91507:	file=libzstd.so.1 [0];  needed by /usr/lib/x86_64-linux-gnu/libsystemd.so.0 [0]
+     91507:	find library=libzstd.so.1 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libzstd.so.1
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libzstd.so.1
+     91507:	
+     91507:	file=libzstd.so.1 [0];  generating link map
+     91507:	  dynamic: 0x0000746b303d6cb8  base: 0x0000746b3031e000   size: 0x00000000000b9038
+     91507:	    entry: 0x0000746b3031e000  phdr: 0x0000746b3031e040  phnum:                 11
+     91507:	
+     91507:	
+     91507:	file=libgpg-error.so.0 [0];  needed by /usr/lib/x86_64-linux-gnu/libgcrypt.so.20 [0]
+     91507:	find library=libgpg-error.so.0 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libgpg-error.so.0
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libgpg-error.so.0
+     91507:	
+     91507:	file=libgpg-error.so.0 [0];  generating link map
+     91507:	  dynamic: 0x0000746b32a8fb10  base: 0x0000746b32a6c000   size: 0x00000000000241a8
+     91507:	    entry: 0x0000746b32a6c000  phdr: 0x0000746b32a6c040  phnum:                 11
+     91507:	
+     91507:	activating NODELETE for /usr/lib/x86_64-linux-gnu/libdbus-1.so.3 [0]
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libgpg-error.so.0
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libzstd.so.1
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/liblzma.so.5
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/liblz4.so.1
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libgcrypt.so.20
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libcap.so.2
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libsystemd.so.0
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libdbus-1.so.3
+     91507:	
+     91507:	opening file=/usr/lib/x86_64-linux-gnu/libdbus-1.so.3 [0]; direct_opencount=1
+     91507:	
+     91507:	/usr/lib/x86_64-linux-gnu/libnvidia-eglcore.so.595.112.07: error: symbol lookup error: undefined symbol: dbus_bus_get (fatal)
+     91507:	opening file=/usr/lib/x86_64-linux-gnu/libdrm.so.2 [0]; direct_opencount=2
+     91507:	
+     91507:	
+     91507:	file=libnvidia-allocator.so.1 [0];  dynamically loaded by /usr/lib/x86_64-linux-gnu/libnvidia-eglcore.so.595.112.07 [0]
+     91507:	find library=libnvidia-allocator.so.1 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libnvidia-allocator.so.1
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libnvidia-allocator.so.1
+     91507:	
+     91507:	file=libnvidia-allocator.so.1 [0];  generating link map
+     91507:	  dynamic: 0x0000746b32a68de8  base: 0x0000746b32a40000   size: 0x000000000002b030
+     91507:	    entry: 0x0000746b32a44510  phdr: 0x0000746b32a40040  phnum:                  9
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libnvidia-allocator.so.1
+     91507:	
+     91507:	opening file=/usr/lib/x86_64-linux-gnu/libnvidia-allocator.so.1 [0]; direct_opencount=1
+     91507:	
+     91507:	
+     91507:	closing file=/usr/lib/x86_64-linux-gnu/libdrm.so.2; direct_opencount=1
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libnvidia-allocator.so.1 [0]
+     91507:	
+     91507:	
+     91507:	file=/usr/lib/x86_64-linux-gnu/libnvidia-allocator.so.1 [0];  destroying link map
+     91507:	
+     91507:	file=libnvidia-glvkspirv.so.595.112.07 [0];  dynamically loaded by /usr/lib/x86_64-linux-gnu/libnvidia-eglcore.so.595.112.07 [0]
+     91507:	find library=libnvidia-glvkspirv.so.595.112.07 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libnvidia-glvkspirv.so.595.112.07
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libnvidia-glvkspirv.so.595.112.07
+     91507:	
+     91507:	file=libnvidia-glvkspirv.so.595.112.07 [0];  generating link map
+     91507:	  dynamic: 0x0000746b2fd54848  base: 0x0000746b2f400000   size: 0x00000000009f9460
+     91507:	    entry: 0x0000746b2f433c30  phdr: 0x0000746b2f400040  phnum:                 10
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libnvidia-glvkspirv.so.595.112.07
+     91507:	
+     91507:	opening file=/usr/lib/x86_64-linux-gnu/libnvidia-glvkspirv.so.595.112.07 [0]; direct_opencount=1
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.0 [0]
+     91507:	
+     91507:	
+     91507:	closing file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libEGL.so.1; direct_opencount=0
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libnvidia-glcore.so.595.112.07 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libnvidia-tls.so.595.112.07 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libXext.so.6 [0]
+     91507:	
+     91507:	
+     91507:	file=/usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.0 [0];  destroying link map
+     91507:	
+     91507:	file=/usr/lib/x86_64-linux-gnu/libnvidia-glcore.so.595.112.07 [0];  destroying link map
+     91507:	
+     91507:	file=/usr/lib/x86_64-linux-gnu/libnvidia-tls.so.595.112.07 [0];  destroying link map
+     91507:	
+     91507:	file=/usr/lib/x86_64-linux-gnu/libXext.so.6 [0];  destroying link map
+     91507:	
+     91507:	calling fini: /tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libEGL.so.1 [0]
+     91507:	
+     91507:	
+     91507:	closing file=/usr/lib/x86_64-linux-gnu/libEGL_nvidia.so.0; direct_opencount=0
+     91507:	
+     91507:	closing file=; direct_opencount=3
+     91507:	
+     91507:	calling fini: /tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libGLdispatch.so.0 [0]
+     91507:	
+     91507:	
+     91507:	closing file=; direct_opencount=2
+     91507:	
+     91507:	file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libEGL.so.1 [0];  destroying link map
+     91507:	
+     91507:	file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libGLdispatch.so.0 [0];  destroying link map
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libEGL_nvidia.so.0 [0]
+     91507:	
+     91507:	
+     91507:	closing file=/usr/lib/x86_64-linux-gnu/libnvidia-egl-wayland2.so.1; direct_opencount=0
+     91507:	
+     91507:	closing file=/usr/lib/x86_64-linux-gnu/libnvidia-egl-gbm.so.1; direct_opencount=0
+     91507:	
+     91507:	closing file=/usr/lib/x86_64-linux-gnu/libnvidia-egl-xcb.so.1; direct_opencount=0
+     91507:	
+     91507:	closing file=/usr/lib/x86_64-linux-gnu/libnvidia-egl-xlib.so.1; direct_opencount=0
+     91507:	
+     91507:	closing file=/usr/lib/x86_64-linux-gnu/libnvidia-eglcore.so.595.112.07; direct_opencount=1
+     91507:	
+     91507:	closing file=/usr/lib/x86_64-linux-gnu/libnvidia-glvkspirv.so.595.112.07; direct_opencount=0
+     91507:	
+     91507:	closing file=/usr/lib/x86_64-linux-gnu/libdrm.so.2; direct_opencount=0
+     91507:	
+     91507:	closing file=/usr/lib/x86_64-linux-gnu/libnvidia-eglcore.so.595.112.07; direct_opencount=0
+     91507:	
+     91507:	file=/usr/lib/x86_64-linux-gnu/libEGL_nvidia.so.0 [0];  destroying link map
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libnvidia-egl-wayland2.so.1 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libwayland-client.so.0 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libnvidia-eglcore.so.595.112.07 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libnvidia-gpucomp.so.595.112.07 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libnvidia-glsi.so.595.112.07 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libnvidia-egl-gbm.so.1 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libnvidia-egl-xcb.so.1 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libnvidia-egl-xlib.so.1 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libX11.so.6 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libxcb-dri3.so.0 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libxcb-present.so.0 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libxcb.so.1 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libXdmcp.so.6 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libbsd.so.0 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libmd.so.0 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libXau.so.6 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libgbm.so.1 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libdrm.so.2 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libX11-xcb.so.1 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libnvidia-glvkspirv.so.595.112.07 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libdl.so.2 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libpthread.so.0 [0]
+     91507:	
+     91507:	
+     91507:	file=/usr/lib/x86_64-linux-gnu/libnvidia-egl-wayland2.so.1 [0];  destroying link map
+     91507:	
+     91507:	file=/usr/lib/x86_64-linux-gnu/libwayland-client.so.0 [0];  destroying link map
+     91507:	
+     91507:	file=/usr/lib/x86_64-linux-gnu/libnvidia-eglcore.so.595.112.07 [0];  destroying link map
+     91507:	
+     91507:	file=/usr/lib/x86_64-linux-gnu/libnvidia-gpucomp.so.595.112.07 [0];  destroying link map
+     91507:	
+     91507:	file=/usr/lib/x86_64-linux-gnu/libnvidia-glsi.so.595.112.07 [0];  destroying link map
+     91507:	
+     91507:	file=/usr/lib/x86_64-linux-gnu/libnvidia-egl-gbm.so.1 [0];  destroying link map
+     91507:	
+     91507:	file=/usr/lib/x86_64-linux-gnu/libnvidia-egl-xcb.so.1 [0];  destroying link map
+     91507:	
+     91507:	file=/usr/lib/x86_64-linux-gnu/libnvidia-egl-xlib.so.1 [0];  destroying link map
+     91507:	
+     91507:	file=/usr/lib/x86_64-linux-gnu/libX11.so.6 [0];  destroying link map
+     91507:	
+     91507:	file=/usr/lib/x86_64-linux-gnu/libxcb-dri3.so.0 [0];  destroying link map
+     91507:	
+     91507:	file=/usr/lib/x86_64-linux-gnu/libxcb-present.so.0 [0];  destroying link map
+     91507:	
+     91507:	file=/usr/lib/x86_64-linux-gnu/libxcb.so.1 [0];  destroying link map
+     91507:	
+     91507:	file=/usr/lib/x86_64-linux-gnu/libXdmcp.so.6 [0];  destroying link map
+     91507:	
+     91507:	file=/usr/lib/x86_64-linux-gnu/libbsd.so.0 [0];  destroying link map
+     91507:	
+     91507:	file=/usr/lib/x86_64-linux-gnu/libmd.so.0 [0];  destroying link map
+     91507:	
+     91507:	file=/usr/lib/x86_64-linux-gnu/libXau.so.6 [0];  destroying link map
+     91507:	
+     91507:	file=/usr/lib/x86_64-linux-gnu/libgbm.so.1 [0];  destroying link map
+     91507:	
+     91507:	file=/usr/lib/x86_64-linux-gnu/libdrm.so.2 [0];  destroying link map
+     91507:	
+     91507:	file=/usr/lib/x86_64-linux-gnu/libX11-xcb.so.1 [0];  destroying link map
+     91507:	
+     91507:	file=/usr/lib/x86_64-linux-gnu/libnvidia-glvkspirv.so.595.112.07 [0];  destroying link map
+     91507:	
+     91507:	file=/usr/lib/x86_64-linux-gnu/libdl.so.2 [0];  destroying link map
+     91507:	
+     91507:	file=/usr/lib/x86_64-linux-gnu/libpthread.so.0 [0];  destroying link map
+     91507:	
+     91507:	file=/usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.0 [0];  dynamically loaded by /usr/lib/python3.12/lib-dynload/_ctypes.cpython-312-x86_64-linux-gnu.so [0]
+     91507:	file=/usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.0 [0];  generating link map
+     91507:	  dynamic: 0x0000746b3b1fed28  base: 0x0000746b3b0db000   size: 0x000000000012a578
+     91507:	    entry: 0x0000746b3b12c660  phdr: 0x0000746b3b0db040  phnum:                  9
+     91507:	
+     91507:	
+     91507:	file=libnvidia-glsi.so.595.112.07 [0];  needed by /usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.0 [0]
+     91507:	find library=libnvidia-glsi.so.595.112.07 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libnvidia-glsi.so.595.112.07
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libnvidia-glsi.so.595.112.07
+     91507:	
+     91507:	file=libnvidia-glsi.so.595.112.07 [0];  generating link map
+     91507:	  dynamic: 0x0000746b3b0d1dc0  base: 0x0000746b3b03f000   size: 0x000000000009baf8
+     91507:	    entry: 0x0000746b3b04f790  phdr: 0x0000746b3b03f040  phnum:                  9
+     91507:	
+     91507:	
+     91507:	file=libnvidia-tls.so.595.112.07 [0];  needed by /usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.0 [0]
+     91507:	find library=libnvidia-tls.so.595.112.07 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libnvidia-tls.so.595.112.07
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libnvidia-tls.so.595.112.07
+     91507:	
+     91507:	file=libnvidia-tls.so.595.112.07 [0];  generating link map
+     91507:	  dynamic: 0x0000746b3b03de00  base: 0x0000746b3b039000   size: 0x0000000000005280
+     91507:	    entry: 0x0000746b3b03a050  phdr: 0x0000746b3b039040  phnum:                 10
+     91507:	
+     91507:	
+     91507:	file=libnvidia-glcore.so.595.112.07 [0];  needed by /usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.0 [0]
+     91507:	find library=libnvidia-glcore.so.595.112.07 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libnvidia-glcore.so.595.112.07
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libnvidia-glcore.so.595.112.07
+     91507:	
+     91507:	file=libnvidia-glcore.so.595.112.07 [0];  generating link map
+     91507:	  dynamic: 0x0000746b3879ed28  base: 0x0000746b36200000   size: 0x0000000002620c50
+     91507:	    entry: 0x0000746b36471000  phdr: 0x0000746b36200040  phnum:                  7
+     91507:	
+     91507:	
+     91507:	file=libX11.so.6 [0];  needed by /usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.0 [0]
+     91507:	find library=libX11.so.6 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libX11.so.6
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libX11.so.6
+     91507:	
+     91507:	file=libX11.so.6 [0];  generating link map
+     91507:	  dynamic: 0x0000746b3b034c30  base: 0x0000746b3aefc000   size: 0x000000000013cd28
+     91507:	    entry: 0x0000746b3aefc000  phdr: 0x0000746b3aefc040  phnum:                 11
+     91507:	
+     91507:	
+     91507:	file=libXext.so.6 [0];  needed by /usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.0 [0]
+     91507:	find library=libXext.so.6 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libXext.so.6
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libXext.so.6
+     91507:	
+     91507:	file=libXext.so.6 [0];  generating link map
+     91507:	  dynamic: 0x0000746b3aefadb0  base: 0x0000746b3aee8000   size: 0x00000000000138c0
+     91507:	    entry: 0x0000746b3aee8000  phdr: 0x0000746b3aee8040  phnum:                 11
+     91507:	
+     91507:	
+     91507:	file=libdl.so.2 [0];  needed by /usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.0 [0]
+     91507:	find library=libdl.so.2 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libdl.so.2
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libdl.so.2
+     91507:	
+     91507:	file=libdl.so.2 [0];  generating link map
+     91507:	  dynamic: 0x0000746b3aee6da8  base: 0x0000746b3aee3000   size: 0x0000000000004010
+     91507:	    entry: 0x0000746b3aee3000  phdr: 0x0000746b3aee3040  phnum:                 11
+     91507:	
+     91507:	
+     91507:	file=libpthread.so.0 [0];  needed by /usr/lib/x86_64-linux-gnu/libnvidia-glsi.so.595.112.07 [0]
+     91507:	find library=libpthread.so.0 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libpthread.so.0
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libpthread.so.0
+     91507:	
+     91507:	file=libpthread.so.0 [0];  generating link map
+     91507:	  dynamic: 0x0000746b3aee1da8  base: 0x0000746b3aede000   size: 0x0000000000004010
+     91507:	    entry: 0x0000746b3aede000  phdr: 0x0000746b3aede040  phnum:                 11
+     91507:	
+     91507:	
+     91507:	file=libnvidia-gpucomp.so.595.112.07 [0];  needed by /usr/lib/x86_64-linux-gnu/libnvidia-glcore.so.595.112.07 [0]
+     91507:	find library=libnvidia-gpucomp.so.595.112.07 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libnvidia-gpucomp.so.595.112.07
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libnvidia-gpucomp.so.595.112.07
+     91507:	
+     91507:	file=libnvidia-gpucomp.so.595.112.07 [0];  generating link map
+     91507:	  dynamic: 0x0000746b3007acf0  base: 0x0000746b2a800000   size: 0x0000000005a65980
+     91507:	    entry: 0x0000746b2ab14f70  phdr: 0x0000746b2a800040  phnum:                 10
+     91507:	
+     91507:	
+     91507:	file=libxcb.so.1 [0];  needed by /usr/lib/x86_64-linux-gnu/libX11.so.6 [0]
+     91507:	find library=libxcb.so.1 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libxcb.so.1
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libxcb.so.1
+     91507:	
+     91507:	file=libxcb.so.1 [0];  generating link map
+     91507:	  dynamic: 0x0000746b3aedcdb8  base: 0x0000746b3aeb5000   size: 0x0000000000028288
+     91507:	    entry: 0x0000746b3aeb5000  phdr: 0x0000746b3aeb5040  phnum:                 11
+     91507:	
+     91507:	
+     91507:	file=libXau.so.6 [0];  needed by /usr/lib/x86_64-linux-gnu/libxcb.so.1 [0]
+     91507:	find library=libXau.so.6 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libXau.so.6
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libXau.so.6
+     91507:	
+     91507:	file=libXau.so.6 [0];  generating link map
+     91507:	  dynamic: 0x0000746b3aeb3df8  base: 0x0000746b3aeaf000   size: 0x00000000000050f0
+     91507:	    entry: 0x0000746b3aeaf000  phdr: 0x0000746b3aeaf040  phnum:                 11
+     91507:	
+     91507:	
+     91507:	file=libXdmcp.so.6 [0];  needed by /usr/lib/x86_64-linux-gnu/libxcb.so.1 [0]
+     91507:	find library=libXdmcp.so.6 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libXdmcp.so.6
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libXdmcp.so.6
+     91507:	
+     91507:	file=libXdmcp.so.6 [0];  generating link map
+     91507:	  dynamic: 0x0000746b3aeadde8  base: 0x0000746b3aea7000   size: 0x0000000000007068
+     91507:	    entry: 0x0000746b3aea7000  phdr: 0x0000746b3aea7040  phnum:                 11
+     91507:	
+     91507:	
+     91507:	file=libbsd.so.0 [0];  needed by /usr/lib/x86_64-linux-gnu/libXdmcp.so.6 [0]
+     91507:	find library=libbsd.so.0 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libbsd.so.0
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libbsd.so.0
+     91507:	
+     91507:	file=libbsd.so.0 [0];  generating link map
+     91507:	  dynamic: 0x0000746b3aea4a10  base: 0x0000746b3ae91000   size: 0x00000000000150c0
+     91507:	    entry: 0x0000746b3ae91000  phdr: 0x0000746b3ae91040  phnum:                 11
+     91507:	
+     91507:	
+     91507:	file=libmd.so.0 [0];  needed by /usr/lib/x86_64-linux-gnu/libbsd.so.0 [0]
+     91507:	find library=libmd.so.0 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libmd.so.0
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libmd.so.0
+     91507:	
+     91507:	file=libmd.so.0 [0];  generating link map
+     91507:	  dynamic: 0x0000746b3ae8fd68  base: 0x0000746b3ae82000   size: 0x000000000000e068
+     91507:	    entry: 0x0000746b3ae82000  phdr: 0x0000746b3ae82040  phnum:                 11
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libmd.so.0
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libbsd.so.0
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libXdmcp.so.6
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libXau.so.6
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libxcb.so.1
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libpthread.so.0
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libdl.so.2
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libnvidia-gpucomp.so.595.112.07
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libX11.so.6
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libXext.so.6
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libnvidia-tls.so.595.112.07
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libnvidia-glcore.so.595.112.07
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libnvidia-glsi.so.595.112.07
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.0
+     91507:	
+     91507:	opening file=/usr/lib/x86_64-linux-gnu/libc.so.6 [0]; direct_opencount=1
+     91507:	
+     91507:	
+     91507:	closing file=/usr/lib/x86_64-linux-gnu/libc.so.6; direct_opencount=0
+     91507:	/usr/lib/x86_64-linux-gnu/libnvidia-glcore.so.595.112.07: error: symbol lookup error: undefined symbol: ErrorF (fatal)
+     91507:	opening file= [0]; direct_opencount=3
+     91507:	
+     91507:	
+     91507:	closing file=; direct_opencount=2
+     91507:	opening file= [0]; direct_opencount=3
+     91507:	
+     91507:	
+     91507:	closing file=; direct_opencount=2
+     91507:	opening file=/usr/lib/x86_64-linux-gnu/libpthread.so.0 [0]; direct_opencount=1
+     91507:	
+     91507:	opening file= [0]; direct_opencount=3
+     91507:	
+     91507:	
+     91507:	closing file=; direct_opencount=2
+     91507:	opening file= [0]; direct_opencount=3
+     91507:	
+     91507:	
+     91507:	closing file=; direct_opencount=2
+     91507:	opening file= [0]; direct_opencount=3
+     91507:	
+     91507:	
+     91507:	closing file=; direct_opencount=2
+     91507:	opening file= [0]; direct_opencount=3
+     91507:	
+     91507:	
+     91507:	closing file=; direct_opencount=2
+     91507:	opening file=/usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.0 [0]; direct_opencount=1
+     91507:	
+     91507:	
+     91507:	file=libEGL.so.1 [0];  dynamically loaded by /usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.0 [0]
+     91507:	find library=libEGL.so.1 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libEGL.so.1
+     91507:	
+     91507:	file=libEGL.so.1 [0];  generating link map
+     91507:	  dynamic: 0x0000746b3ae80d98  base: 0x0000746b3ae70000   size: 0x0000000000011688
+     91507:	    entry: 0x0000746b3ae70000  phdr: 0x0000746b3ae70040  phnum:                 11
+     91507:	
+     91507:	
+     91507:	file=libGLdispatch.so.0 [0];  needed by /tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libEGL.so.1 [0]
+     91507:	find library=libGLdispatch.so.0 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libGLdispatch.so.0
+     91507:	
+     91507:	file=libGLdispatch.so.0 [0];  generating link map
+     91507:	  dynamic: 0x0000746b3ae66db8  base: 0x0000746b3adb8000   size: 0x00000000000b7360
+     91507:	    entry: 0x0000746b3adb8000  phdr: 0x0000746b3adb8040  phnum:                 12
+     91507:	
+     91507:	
+     91507:	calling init: /tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libGLdispatch.so.0
+     91507:	
+     91507:	opening file= [0]; direct_opencount=3
+     91507:	
+     91507:	
+     91507:	calling init: /tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libEGL.so.1
+     91507:	
+     91507:	opening file= [0]; direct_opencount=4
+     91507:	
+     91507:	opening file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libEGL.so.1 [0]; direct_opencount=1
+     91507:	
+     91507:	
+     91507:	file=libEGL_nvidia.so.0 [0];  dynamically loaded by /tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libEGL.so.1 [0]
+     91507:	find library=libEGL_nvidia.so.0 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libEGL_nvidia.so.0
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libEGL_nvidia.so.0
+     91507:	
+     91507:	file=libEGL_nvidia.so.0 [0];  generating link map
+     91507:	  dynamic: 0x0000746b3ad9cda8  base: 0x0000746b3ac77000   size: 0x0000000000140b70
+     91507:	    entry: 0x0000746b3acab7c0  phdr: 0x0000746b3ac77040  phnum:                  9
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libEGL_nvidia.so.0
+     91507:	
+     91507:	opening file=/usr/lib/x86_64-linux-gnu/libEGL_nvidia.so.0 [0]; direct_opencount=1
+     91507:	
+     91507:	opening file=/usr/lib/x86_64-linux-gnu/libpthread.so.0 [0]; direct_opencount=1
+     91507:	
+     91507:	
+     91507:	file=libnvidia-egl-wayland2.so.1 [0];  dynamically loaded by /usr/lib/x86_64-linux-gnu/libEGL_nvidia.so.0 [0]
+     91507:	find library=libnvidia-egl-wayland2.so.1 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libnvidia-egl-wayland2.so.1
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libnvidia-egl-wayland2.so.1
+     91507:	
+     91507:	file=libnvidia-egl-wayland2.so.1 [0];  generating link map
+     91507:	  dynamic: 0x0000746b3ac75db8  base: 0x0000746b3ac61000   size: 0x0000000000015628
+     91507:	    entry: 0x0000746b3ac61000  phdr: 0x0000746b3ac61040  phnum:                 11
+     91507:	
+     91507:	
+     91507:	file=libdrm.so.2 [0];  needed by /usr/lib/x86_64-linux-gnu/libnvidia-egl-wayland2.so.1 [0]
+     91507:	find library=libdrm.so.2 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libdrm.so.2
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libdrm.so.2
+     91507:	
+     91507:	file=libdrm.so.2 [0];  generating link map
+     91507:	  dynamic: 0x0000746b3ac5fdf0  base: 0x0000746b3ac4a000   size: 0x0000000000016bd8
+     91507:	    entry: 0x0000746b3ac4a000  phdr: 0x0000746b3ac4a040  phnum:                 11
+     91507:	
+     91507:	
+     91507:	file=libgbm.so.1 [0];  needed by /usr/lib/x86_64-linux-gnu/libnvidia-egl-wayland2.so.1 [0]
+     91507:	find library=libgbm.so.1 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libgbm.so.1
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libgbm.so.1
+     91507:	
+     91507:	file=libgbm.so.1 [0];  generating link map
+     91507:	  dynamic: 0x0000746b3ac48dc0  base: 0x0000746b3ac43000   size: 0x00000000000060f0
+     91507:	    entry: 0x0000746b3ac43000  phdr: 0x0000746b3ac43040  phnum:                 11
+     91507:	
+     91507:	
+     91507:	file=libwayland-client.so.0 [0];  needed by /usr/lib/x86_64-linux-gnu/libnvidia-egl-wayland2.so.1 [0]
+     91507:	find library=libwayland-client.so.0 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libwayland-client.so.0
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libwayland-client.so.0
+     91507:	
+     91507:	file=libwayland-client.so.0 [0];  generating link map
+     91507:	  dynamic: 0x0000746b3ac41da8  base: 0x0000746b3ac33000   size: 0x000000000000f488
+     91507:	    entry: 0x0000746b3ac33000  phdr: 0x0000746b3ac33040  phnum:                 11
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libwayland-client.so.0
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libdrm.so.2
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libgbm.so.1
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libnvidia-egl-wayland2.so.1
+     91507:	
+     91507:	opening file=/usr/lib/x86_64-linux-gnu/libnvidia-egl-wayland2.so.1 [0]; direct_opencount=1
+     91507:	
+     91507:	
+     91507:	file=libnvidia-eglcore.so.595.112.07 [0];  dynamically loaded by /usr/lib/x86_64-linux-gnu/libEGL_nvidia.so.0 [0]
+     91507:	find library=libnvidia-eglcore.so.595.112.07 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libnvidia-eglcore.so.595.112.07
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libnvidia-eglcore.so.595.112.07
+     91507:	
+     91507:	file=libnvidia-eglcore.so.595.112.07 [0];  generating link map
+     91507:	  dynamic: 0x0000746b35fcef38  base: 0x0000746b33c00000   size: 0x0000000002439668
+     91507:	    entry: 0x0000746b33e39d80  phdr: 0x0000746b33c00040  phnum:                 10
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libnvidia-eglcore.so.595.112.07
+     91507:	
+     91507:	opening file=/usr/lib/x86_64-linux-gnu/libnvidia-eglcore.so.595.112.07 [0]; direct_opencount=1
+     91507:	
+     91507:	/usr/lib/x86_64-linux-gnu/libnvidia-eglcore.so.595.112.07: error: symbol lookup error: undefined symbol: ErrorF (fatal)
+     91507:	opening file=/usr/lib/x86_64-linux-gnu/libpthread.so.0 [0]; direct_opencount=1
+     91507:	
+     91507:	opening file=/usr/lib/x86_64-linux-gnu/libc.so.6 [0]; direct_opencount=1
+     91507:	
+     91507:	
+     91507:	closing file=/usr/lib/x86_64-linux-gnu/libc.so.6; direct_opencount=0
+     91507:	opening file= [0]; direct_opencount=5
+     91507:	
+     91507:	
+     91507:	closing file=; direct_opencount=4
+     91507:	opening file=/usr/lib/x86_64-linux-gnu/libnvidia-eglcore.so.595.112.07 [0]; direct_opencount=2
+     91507:	
+     91507:	/usr/lib/x86_64-linux-gnu/libnvidia-egl-wayland2.so.1: error: symbol lookup error: undefined symbol: wl_display_create_queue_with_name (fatal)
+     91507:	
+     91507:	file=libnvidia-egl-gbm.so.1 [0];  dynamically loaded by /usr/lib/x86_64-linux-gnu/libEGL_nvidia.so.0 [0]
+     91507:	find library=libnvidia-egl-gbm.so.1 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libnvidia-egl-gbm.so.1
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libnvidia-egl-gbm.so.1
+     91507:	
+     91507:	file=libnvidia-egl-gbm.so.1 [0];  generating link map
+     91507:	  dynamic: 0x0000746b3ac31dc0  base: 0x0000746b3ac2c000   size: 0x0000000000006198
+     91507:	    entry: 0x0000746b3ac2c000  phdr: 0x0000746b3ac2c040  phnum:                 11
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libnvidia-egl-gbm.so.1
+     91507:	
+     91507:	opening file=/usr/lib/x86_64-linux-gnu/libnvidia-egl-gbm.so.1 [0]; direct_opencount=1
+     91507:	
+     91507:	
+     91507:	file=libnvidia-egl-xcb.so.1 [0];  dynamically loaded by /usr/lib/x86_64-linux-gnu/libEGL_nvidia.so.0 [0]
+     91507:	find library=libnvidia-egl-xcb.so.1 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libnvidia-egl-xcb.so.1
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libnvidia-egl-xcb.so.1
+     91507:	
+     91507:	file=libnvidia-egl-xcb.so.1 [0];  generating link map
+     91507:	  dynamic: 0x0000746b3ac2ad80  base: 0x0000746b3ac18000   size: 0x0000000000013468
+     91507:	    entry: 0x0000746b3ac18000  phdr: 0x0000746b3ac18040  phnum:                 11
+     91507:	
+     91507:	
+     91507:	file=libxcb-present.so.0 [0];  needed by /usr/lib/x86_64-linux-gnu/libnvidia-egl-xcb.so.1 [0]
+     91507:	find library=libxcb-present.so.0 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libxcb-present.so.0
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libxcb-present.so.0
+     91507:	
+     91507:	file=libxcb-present.so.0 [0];  generating link map
+     91507:	  dynamic: 0x0000746b3ac16de8  base: 0x0000746b3ac13000   size: 0x0000000000004048
+     91507:	    entry: 0x0000746b3ac13000  phdr: 0x0000746b3ac13040  phnum:                 11
+     91507:	
+     91507:	
+     91507:	file=libxcb-dri3.so.0 [0];  needed by /usr/lib/x86_64-linux-gnu/libnvidia-egl-xcb.so.1 [0]
+     91507:	find library=libxcb-dri3.so.0 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libxcb-dri3.so.0
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libxcb-dri3.so.0
+     91507:	
+     91507:	file=libxcb-dri3.so.0 [0];  generating link map
+     91507:	  dynamic: 0x0000746b3ac11de8  base: 0x0000746b3ac0c000   size: 0x0000000000006058
+     91507:	    entry: 0x0000746b3ac0c000  phdr: 0x0000746b3ac0c040  phnum:                 11
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libxcb-dri3.so.0
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libxcb-present.so.0
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libnvidia-egl-xcb.so.1
+     91507:	
+     91507:	opening file=/usr/lib/x86_64-linux-gnu/libnvidia-egl-xcb.so.1 [0]; direct_opencount=1
+     91507:	
+     91507:	/usr/lib/x86_64-linux-gnu/libnvidia-egl-xcb.so.1: error: symbol lookup error: undefined symbol: xcb_dri3_import_syncobj (fatal)
+     91507:	
+     91507:	file=libnvidia-egl-xlib.so.1 [0];  dynamically loaded by /usr/lib/x86_64-linux-gnu/libEGL_nvidia.so.0 [0]
+     91507:	find library=libnvidia-egl-xlib.so.1 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libnvidia-egl-xlib.so.1
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libnvidia-egl-xlib.so.1
+     91507:	
+     91507:	file=libnvidia-egl-xlib.so.1 [0];  generating link map
+     91507:	  dynamic: 0x0000746b3ac0ad60  base: 0x0000746b3abf7000   size: 0x00000000000144c8
+     91507:	    entry: 0x0000746b3abf7000  phdr: 0x0000746b3abf7040  phnum:                 11
+     91507:	
+     91507:	
+     91507:	file=libX11-xcb.so.1 [0];  needed by /usr/lib/x86_64-linux-gnu/libnvidia-egl-xlib.so.1 [0]
+     91507:	find library=libX11-xcb.so.1 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libX11-xcb.so.1
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libX11-xcb.so.1
+     91507:	
+     91507:	file=libX11-xcb.so.1 [0];  generating link map
+     91507:	  dynamic: 0x0000746b3abf5e68  base: 0x0000746b3abf2000   size: 0x0000000000004010
+     91507:	    entry: 0x0000746b3abf2000  phdr: 0x0000746b3abf2040  phnum:                 11
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libX11-xcb.so.1
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libnvidia-egl-xlib.so.1
+     91507:	
+     91507:	opening file=/usr/lib/x86_64-linux-gnu/libnvidia-egl-xlib.so.1 [0]; direct_opencount=1
+     91507:	
+     91507:	/usr/lib/x86_64-linux-gnu/libnvidia-egl-xlib.so.1: error: symbol lookup error: undefined symbol: xcb_dri3_import_syncobj (fatal)
+     91507:	
+     91507:	file=libnvtegrahv.so [0];  dynamically loaded by /usr/lib/x86_64-linux-gnu/libEGL_nvidia.so.0 [0]
+     91507:	find library=libnvtegrahv.so [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libnvtegrahv.so
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libnvtegrahv.so
+     91507:	 search cache=/etc/ld.so.cache
+     91507:	 search path=/lib/x86_64-linux-gnu:/usr/lib/x86_64-linux-gnu:/lib:/usr/lib		(system search path)
+     91507:	  trying file=/lib/x86_64-linux-gnu/libnvtegrahv.so
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libnvtegrahv.so
+     91507:	  trying file=/lib/libnvtegrahv.so
+     91507:	  trying file=/usr/lib/libnvtegrahv.so
+     91507:	
+     91507:	opening file=/usr/lib/x86_64-linux-gnu/libdrm.so.2 [0]; direct_opencount=1
+     91507:	
+     91507:	opening file= [0]; direct_opencount=5
+     91507:	
+     91507:	
+     91507:	closing file=; direct_opencount=4
+     91507:	opening file=/usr/lib/x86_64-linux-gnu/libdbus-1.so.3 [0]; direct_opencount=2
+     91507:	
+     91507:	/usr/lib/x86_64-linux-gnu/libnvidia-eglcore.so.595.112.07: error: symbol lookup error: undefined symbol: dbus_bus_get (fatal)
+     91507:	opening file=/usr/lib/x86_64-linux-gnu/libdrm.so.2 [0]; direct_opencount=2
+     91507:	
+     91507:	
+     91507:	file=libnvidia-allocator.so.1 [0];  dynamically loaded by /usr/lib/x86_64-linux-gnu/libnvidia-eglcore.so.595.112.07 [0]
+     91507:	find library=libnvidia-allocator.so.1 [0]; searching
+     91507:	 search path=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu		(LD_LIBRARY_PATH)
+     91507:	  trying file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libnvidia-allocator.so.1
+     91507:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91507:	  trying file=/usr/lib/x86_64-linux-gnu/libnvidia-allocator.so.1
+     91507:	
+     91507:	file=libnvidia-allocator.so.1 [0];  generating link map
+     91507:	  dynamic: 0x0000746b3abcdde8  base: 0x0000746b3aba5000   size: 0x000000000002b030
+     91507:	    entry: 0x0000746b3aba9510  phdr: 0x0000746b3aba5040  phnum:                  9
+     91507:	
+     91507:	
+     91507:	calling init: /usr/lib/x86_64-linux-gnu/libnvidia-allocator.so.1
+     91507:	
+     91507:	opening file=/usr/lib/x86_64-linux-gnu/libnvidia-allocator.so.1 [0]; direct_opencount=1
+     91507:	
+     91507:	
+     91507:	closing file=/usr/lib/x86_64-linux-gnu/libdrm.so.2; direct_opencount=1
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libnvidia-allocator.so.1 [0]
+     91507:	
+     91507:	
+     91507:	file=/usr/lib/x86_64-linux-gnu/libnvidia-allocator.so.1 [0];  destroying link map
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libnvidia-egl-wayland2.so.1 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libwayland-client.so.0 [0]
+     91507:	
+     91507:	
+     91507:	file=/usr/lib/x86_64-linux-gnu/libnvidia-egl-wayland2.so.1 [0];  destroying link map
+     91507:	
+     91507:	file=/usr/lib/x86_64-linux-gnu/libwayland-client.so.0 [0];  destroying link map
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libnvidia-egl-gbm.so.1 [0]
+     91507:	
+     91507:	
+     91507:	file=/usr/lib/x86_64-linux-gnu/libnvidia-egl-gbm.so.1 [0];  destroying link map
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libnvidia-egl-xcb.so.1 [0]
+     91507:	
+     91507:	
+     91507:	file=/usr/lib/x86_64-linux-gnu/libnvidia-egl-xcb.so.1 [0];  destroying link map
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libnvidia-egl-xlib.so.1 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libgbm.so.1 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libxcb-present.so.0 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libxcb-dri3.so.0 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libX11-xcb.so.1 [0]
+     91507:	
+     91507:	
+     91507:	file=/usr/lib/x86_64-linux-gnu/libnvidia-egl-xlib.so.1 [0];  destroying link map
+     91507:	
+     91507:	file=/usr/lib/x86_64-linux-gnu/libgbm.so.1 [0];  destroying link map
+     91507:	
+     91507:	file=/usr/lib/x86_64-linux-gnu/libxcb-present.so.0 [0];  destroying link map
+     91507:	
+     91507:	file=/usr/lib/x86_64-linux-gnu/libxcb-dri3.so.0 [0];  destroying link map
+     91507:	
+     91507:	file=/usr/lib/x86_64-linux-gnu/libX11-xcb.so.1 [0];  destroying link map
+     91507:	
+     91507:	closing file=/usr/lib/x86_64-linux-gnu/libnvidia-eglcore.so.595.112.07; direct_opencount=1
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libdrm.so.2 [0]
+     91507:	
+     91507:	
+     91507:	file=/usr/lib/x86_64-linux-gnu/libdrm.so.2 [0];  destroying link map
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libnvidia-eglcore.so.595.112.07 [0]
+     91507:	
+     91507:	
+     91507:	file=/usr/lib/x86_64-linux-gnu/libnvidia-eglcore.so.595.112.07 [0];  destroying link map
+     91507:	
+     91507:	calling fini:  [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libz.so.1 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libexpat.so.1 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/python3.12/lib-dynload/_ctypes.cpython-312-x86_64-linux-gnu.so [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libffi.so.8 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/python3.12/lib-dynload/_json.cpython-312-x86_64-linux-gnu.so [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libvulkan.so.1 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libdbus-1.so.3 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libsystemd.so.0 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libcap.so.2 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libgcrypt.so.20 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/liblz4.so.1 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/liblzma.so.5 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libzstd.so.1 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libgpg-error.so.0 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.0 [0]
+     91507:	
+     91507:	
+     91507:	closing file=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libEGL.so.1; direct_opencount=1
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libnvidia-glcore.so.595.112.07 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libnvidia-tls.so.595.112.07 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libXext.so.6 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libX11.so.6 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libnvidia-gpucomp.so.595.112.07 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libm.so.6 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libxcb.so.1 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libXau.so.6 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libXdmcp.so.6 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libbsd.so.0 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libmd.so.0 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libEGL.so.1 [0]
+     91507:	
+     91507:	
+     91507:	closing file=/usr/lib/x86_64-linux-gnu/libEGL_nvidia.so.0; direct_opencount=1
+     91507:	
+     91507:	closing file=; direct_opencount=3
+     91507:	
+     91507:	calling fini: /tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu/libGLdispatch.so.0 [0]
+     91507:	
+     91507:	
+     91507:	closing file=; direct_opencount=2
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libEGL_nvidia.so.0 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libnvidia-glsi.so.595.112.07 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libdl.so.2 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/librt.so.1 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libpthread.so.0 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /usr/lib/x86_64-linux-gnu/libc.so.6 [0]
+     91507:	
+     91507:	
+     91507:	calling fini: /lib64/ld-linux-x86-64.so.2 [0]
+     91507:

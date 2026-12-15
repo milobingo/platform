@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "at": "2026-12-15T04:11:27.045147+00:00",
+  "environment": "RunPod 4gfnut4nr5l0xr; Ubuntu 24.04.3 Noble amd64; uid1000",
+  "scriptDirectory": "/tmp/vlampie-v5-vulkan-repro-source-20261215",
+  "restore": {
+    "command": [
+      "python3",
+      "restore-private-glvnd.py",
+      "/tmp/vlampie-v5-repo-loader-proof-20261215"
+    ],
+    "exitCode": 0,
+    "privatePrefix": "/tmp/vlampie-v5-repo-loader-proof-20261215/deps/usr/lib/x86_64-linux-gnu",
+    "packageInstall": false,
+    "systemChanges": false
+  },
+  "launcher": {
+    "command": [
+      "bash",
+      "start-private-vulkan.sh",
+      "/workspace/Vlampie/Codex-V5-Rehearsal-20261215/full-v22-773d0d76",
+      "/tmp/vlampie-v5-verify-only-unused-20261215",
+      "/tmp/vlampie-v5-repo-loader-proof-20261215/deps/usr/lib/x86_64-linux-gnu",
+      "--verify-only"
+    ],
+    "exitCode": 0,
+    "nativeStarted": false,
+    "copyMismatches": [],
+    "copiedFiles": 40,
+    "originalFiles": 490,
+    "originalMismatches": [],
+    "sourceFiles": 23,
+    "moduleSha256": "773d0d7689819ba6d0485aacd1f5da65e254cf1ee692957c4b421515bd21f891"
+  },
+  "syntax": {
+    "pythonCompile": true,
+    "bashN": true
+  },
+  "packageFilesCommitted": false,
+  "notes": [
+    "Persistent HERSTART.md was corrected for readable newlines and its own manifest hash was updated; native sources and module were unchanged.",
+    "Actual Vulkan launch is evidenced separately; this launcher test used --verify-only."
+  ]
+}

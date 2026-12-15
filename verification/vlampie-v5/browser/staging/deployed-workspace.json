@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "at": "2026-12-15T04:40:43.652Z",
+  "actualStaging": true,
+  "actualAuthentication": true,
+  "readOnlyBrowser": true,
+  "mutationsBlocked": [],
+  "errors": [],
+  "screenshots": [
+    "vlampie-v5/browser/staging/deployed-regie-1920.png",
+    "vlampie-v5/browser/staging/deployed-studio-1920.png",
+    "vlampie-v5/browser/staging/deployed-regie-390.png",
+    "vlampie-v5/browser/staging/deployed-studio-390.png"
+  ],
+  "release": {
+    "status": "ok",
+    "revision": "2b83ef64efcf3a0747b282c33805982738a27648",
+    "releaseId": "49463839577-1",
+    "configVersion": "staging-vlampie-v5-2026-12-15",
+    "checks": [
+      "http"
+    ]
+  },
+  "drawn": [
+    29
+  ],
+  "paused": true,
+  "programme": "2d",
+  "ok": true
+}

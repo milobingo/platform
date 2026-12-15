@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "checkedAt": "2026-12-15T04:43:34.827Z",
+  "readOnly": true,
+  "gameId": "a85974aa-534f-4598-9509-1de85e7e272f",
+  "sourceRevision": "2b83ef64efcf3a0747b282c33805982738a27648",
+  "releaseId": "49463839577-1",
+  "drawn": [
+    29
+  ],
+  "paused": true,
+  "programme": "2d",
+  "engineCleared": true,
+  "engineGrantPresent": false,
+  "apiMutations": 0,
+  "passed": true
+}

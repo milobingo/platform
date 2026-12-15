@@ -1,0 +1,154 @@
+{
+  "version": 1,
+  "source": "authenticated-staging-api",
+  "platformCommit": "2b83ef64efcf3a0747b282c33805982738a27648",
+  "nativeSource": "main-merged-23-source-hashes",
+  "sourceProject": "/workspace/Vlampie/Codex-V5-Rehearsal-20261215/full-v22-773d0d76",
+  "verifiedOriginalFiles": 490,
+  "nativeBinarySha256": "773d0d7689819ba6d0485aacd1f5da65e254cf1ee692957c4b421515bd21f891",
+  "renderMode": "Vulkan-offscreen",
+  "gpuFrames": false,
+  "realServer": true,
+  "realNativeReceipts": true,
+  "officialAudioPlayed": false,
+  "broadcastStarted": false,
+  "programmeSource": "2d",
+  "gameId": "a85974aa-534f-4598-9509-1de85e7e272f",
+  "engineId": "841cfbf2-3b23-4fc6-a84e-fcda4a439482",
+  "generation": 3,
+  "at": "2026-12-15T04:38:14.897Z",
+  "polls": 1,
+  "snapshot": {
+    "roundIndex": 0,
+    "goalIndex": 0,
+    "epoch": "1ed498d8-adff-4f11-80a4-028e671cdde9",
+    "version": {
+      "game": 156,
+      "studio": 18
+    },
+    "drawn": [
+      29
+    ],
+    "lastNumber": 29,
+    "phase": "running",
+    "hold": "pause",
+    "camera": "wide",
+    "framing": null,
+    "preview": "ball",
+    "previewFraming": null
+  },
+  "commands": [],
+  "reveal": null,
+  "receipt": {
+    "status": "applied",
+    "commands": [],
+    "appliedVersion": {
+      "game": 156,
+      "studio": 18
+    },
+    "drawn": [
+      29
+    ],
+    "lastNumber": 29,
+    "programmeConfirmed": false,
+    "localAudio": false,
+    "audioOwner": "existing-output",
+    "controlProtocolVersion": 2,
+    "supportedFunctions": [
+      "camera.prepare",
+      "camera.framing",
+      "camera.take",
+      "camera.reset",
+      "light.preset",
+      "light.intensity",
+      "light.pulse",
+      "light.mode",
+      "actor.action",
+      "actor.expression",
+      "actor.look",
+      "actor.caption",
+      "actor.stop",
+      "decor.visibility",
+      "effect.play",
+      "scene.cue"
+    ],
+    "cameraState": {
+      "camera": "wide",
+      "fov": 64,
+      "position": {
+        "x": -1510,
+        "y": -37.40096127986908,
+        "z": 365
+      }
+    }
+  },
+  "observations": [
+    {
+      "at": "2026-12-15T04:38:14.897Z",
+      "snapshot": {
+        "roundIndex": 0,
+        "goalIndex": 0,
+        "epoch": "1ed498d8-adff-4f11-80a4-028e671cdde9",
+        "version": {
+          "game": 156,
+          "studio": 18
+        },
+        "drawn": [
+          29
+        ],
+        "lastNumber": 29,
+        "phase": "running",
+        "hold": "pause",
+        "camera": "wide",
+        "framing": null,
+        "preview": "ball",
+        "previewFraming": null
+      },
+      "commands": [],
+      "receipt": {
+        "status": "applied",
+        "commands": [],
+        "appliedVersion": {
+          "game": 156,
+          "studio": 18
+        },
+        "drawn": [
+          29
+        ],
+        "lastNumber": 29,
+        "programmeConfirmed": false,
+        "localAudio": false,
+        "audioOwner": "existing-output",
+        "controlProtocolVersion": 2,
+        "supportedFunctions": [
+          "camera.prepare",
+          "camera.framing",
+          "camera.take",
+          "camera.reset",
+          "light.preset",
+          "light.intensity",
+          "light.pulse",
+          "light.mode",
+          "actor.action",
+          "actor.expression",
+          "actor.look",
+          "actor.caption",
+          "actor.stop",
+          "decor.visibility",
+          "effect.play",
+          "scene.cue"
+        ],
+        "cameraState": {
+          "camera": "wide",
+          "fov": 64,
+          "position": {
+            "x": -1510,
+            "y": -37.40096127986908,
+            "z": 365
+          }
+        }
+      },
+      "reveal": null
+    }
+  ]
+}

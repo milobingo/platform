@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "observedAt": "2026-12-15T04:33:32.980668+00:00",
+  "operationExecutedBy": "root-agent-after-independent-review",
+  "status": "six-reviewed-staging-code-artifacts-pruned",
+  "releaseCountBefore": 26,
+  "releaseCountAfter": 20,
+  "removed": [
+    "10a9c351fb9c-42074495308-1",
+    "985ed0d8aeac-42075923621-1",
+    "985ed0d8aeac-42076441650-1",
+    "16305c0d70ff-42154203480-1",
+    "f32a854b408e-42627937885-1",
+    "cb84f03d7c74-42635245053-1"
+  ],
+  "protectedCurrentAndThreeNewest": [
+    "5489c0ec9da7-49445097893-1",
+    "498ab1411bf5-47035686929-1",
+    "d7d14958afe1-45056211553-1",
+    "2224006eafe3-45052495636-1"
+  ],
+  "currentUnchanged": true,
+  "freeBytesBefore": 7452905472,
+  "freeBytesAfter": 9245302784,
+  "runtimeConfigTargetsTouched": false,
+  "databaseAccess": false,
+  "locksHeldDuringAllChecksAndRemovals": true,
+  "verifiedArchiveSha256": "0cd284b3c8b5385d3a174f1f470a84fdb12151445b9faea94ce95d86ac1b354e",
+  "databaseWrites": 0,
+  "rawDocumentsReturned": false,
+  "credentialsPrinted": false
+}

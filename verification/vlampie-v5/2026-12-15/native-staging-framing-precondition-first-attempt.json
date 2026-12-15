@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "at": "2026-12-15T04:39:03.651Z",
+  "origin": "https://milo-staging.dgwebservices.nl",
+  "gameId": "a85974aa-534f-4598-9509-1de85e7e272f",
+  "actualStaging": true,
+  "nativeProcessMode": "Vulkan",
+  "gpuFramesVerified": false,
+  "audio": false,
+  "commands": [],
+  "sourceRevision": "2b83ef64efcf3a0747b282c33805982738a27648",
+  "ok": false,
+  "error": "Native receiver is not connected.",
+  "expectedPreconditionRefusal": true,
+  "interpretation": "The reader had safely stopped after its cold GPU readback timeout; no native control was submitted."
+}

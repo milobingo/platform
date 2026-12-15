@@ -1,0 +1,19 @@
+{
+  "at": "2026-12-15T04:17:51Z",
+  "pid": 91514,
+  "nativeOnline": [
+    "[2026.12.15-04.12.09:637][  0]LogTemp: Display: V14 SIGN ONLINE | 96 bulbs | 8 circuits | SM_Studio_03_00 replaced",
+    "[2026.12.15-04.12.09:642][  0]LogTemp: Display: V22 ONLINE | player ../../../../../Codex-V5-Rehearsal-20261215/full-v22-773d0d76/Saved/V22",
+    "[2026.12.15-04.12.09:643][  0]LogTemp: Display: V13 ONLINE ../../../../../Codex-V5-Rehearsal-20261215/full-v22-773d0d76/Saved/V22"
+  ],
+  "vulkanSelected": [
+    "[2026.12.15-04.06.12:604][  0]LogVulkanRHI: Display:   + VK_EXT_descriptor_buffer",
+    "[2026.12.15-04.06.13:736][  0]LogVulkanRHI: Display: * VK_EXT_descriptor_buffer",
+    "[2026.12.15-04.06.13:756][  0]LogRHI: Display: Bindless will use VK_EXT_descriptor_buffer extension."
+  ],
+  "gpu": "NVIDIA RTX PRO 4000 Blackwell, 595.112.07, 29 %, 2762 MiB, 24467 MiB",
+  "gpuProcesses": "\n==============NVSMI LOG==============\n\nTimestamp                                              : Tue Dec 15 04:17:51 2026\nDriver Version                                         : 595.112.07\nCUDA Version                                           : 13.2\n\nAttached GPUs                                          : 1\nGPU 00000000:82:00.0\n    Processes\n        GPU instance ID                   : N/A\n        Compute instance ID               : N/A\n        Process ID                        : 91514\n            Type                          : C+G\n            Name                          : /workspace/Vlampie/apps/UE_5.9.0-preview-2/Engine/Binaries/Linux/UnrealEditor\n            Used GPU Memory               : 2634 MiB\n\n",
+  "privateIpcEmpty": true,
+  "snapshotApplied": false,
+  "renderedFrameCaptured": false
+}
