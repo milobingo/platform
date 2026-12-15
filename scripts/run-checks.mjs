@@ -30,6 +30,7 @@ checks.unshift('tests/vlampie-v5-geometry-worker.test.mjs','tests/vlampie-v5-nat
 checks.unshift('tests/vlampie-v5-programme-transport.test.mjs');
 checks.unshift('tests/vlampie-v5-native-prefetch.test.mjs');
 checks.unshift('tests/vlampie-v5-native-duplicate-operator.test.mjs');
+checks.unshift('tests/vlampie-v5-native-targets.test.mjs');
 checks.unshift('tests/vlampie-v5-duplicate-result-probe.test.mjs');
 await mkdir('verification/local-testlogs',{recursive:true});
 const results=[];
