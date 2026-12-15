@@ -6,6 +6,6 @@ public class DuindorpLive : ModuleRules
         RuntimeDependencies.Add("$(ProjectDir)/Content/V14/Studio.txt", StagedFileType.UFS);
         RuntimeDependencies.Add("$(ProjectDir)/Content/V22/strand.dlv", StagedFileType.UFS);
         PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
-        PublicDependencyModuleNames.AddRange(new [] { "Core","CoreUObject","Engine","InputCore","ProceduralMeshComponent","Json","Slate","SlateCore","AudioMixer","RHI" });
+        PublicDependencyModuleNames.AddRange(new [] { "Core","CoreUObject","Engine","InputCore","ProceduralMeshComponent","Json","Slate","SlateCore","AudioMixer","RHI","RenderCore" });
     }
 }

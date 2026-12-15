@@ -7,7 +7,7 @@ import {BingoStore} from './bingo-store.js';
 import {playerIdentity} from './player-identity.js';
 import {livekitJwt} from './livekit.js';
 import {brandId} from './show-brands.js';
-import {isVlampieV5Show} from './vlampie-v5-policy.js';
+import {isVlampieV5Show,isVlampieV5BroadcastShow,vlampieV5Configuration} from './vlampie-v5-policy.js';
 import {vlampieV22Profile} from './vlampie-v5-minigames.js';
 import {isPrivateVlampieV5Record,isVlampieV5Fixture,assertVlampieV5FixtureAccess} from './vlampie-v5-fixture.js';
 
@@ -127,9 +127,9 @@ export async function readProgramPlaylist(settings,game,prefix='',pause=ms=>new 
 }
 async function hlsAvailable(settings,game){try{const file=await readProgramPlaylist(settings,game);return !!file&&file.info.mtimeMs>Date.now()-15000&&!file.raw.includes('#EXT-X-ENDLIST');}catch{return false;}}
 async function status(settings,game,fetcher,{queryProvider=true,env={}}={}){
- const profile=programBroadcastProfile(game,env),privateRehearsal=profile==='duindorp-v22',state=stateOf(game),enabled=!!settings&&!!profile&&state?.enabled===true&&(!privateRehearsal||state.profile==='duindorp-v22');
+ const profile=programBroadcastProfile(game,env),privateRehearsal=profile==='duindorp-v22',privateBroadcast=isVlampieV5BroadcastShow(env,game),state=stateOf(game),enabled=!!settings&&!!profile&&state?.enabled===true&&(!privateRehearsal||state.profile==='duindorp-v22');
  const base={providerConfigured:!!settings,enabled,provider:enabled?'livekit':null,state:game.cancelledAt||game.status==='finished'||state?.status==='stopped'?'ended':'waiting',profile:PROGRAM_PROFILE,programTrackNames:PROGRAM_TRACK_NAMES,publisherIdentity:publisherIdentity(game.id),hls:{available:false},castAppId:settings?.castAppId||'CC1AD845',serverTime:Date.now()};
- if(privateRehearsal){base.adapterProfile=profile;base.scope='private-rehearsal';base.distributionEnabled=false;base.hls={available:false,restricted:true};base.restriction='De adapter is uitsluitend voor geïsoleerde proeven. Echte provideracties en publieke tv-toegang blijven voor deze besloten fixture gesloten.';}
+ if(privateRehearsal){base.adapterProfile=profile;base.scope=privateBroadcast?'private-broadcast-rehearsal':'private-rehearsal';base.distributionEnabled=privateBroadcast;base.hls={available:false,restricted:true};base.restriction=privateBroadcast?'Besloten uitzendproef: alleen de afzonderlijk toegelaten fictieve gezinnen. Ontvangerlinks verlopen na maximaal vijf minuten en zijn direct intrekbaar.':'De adapter is uitsluitend voor geïsoleerde proeven. Echte provideracties en publieke tv-toegang blijven voor deze besloten fixture gesloten.';if(privateBroadcast)base.rehearsalExpiresAt=vlampieV5Configuration(env,game.id).expiresAt;}
  if(!enabled||base.state==='ended')return base;
  if(queryProvider){
   // Hundreds of viewers may poll together. One bounded provider query serves
@@ -138,7 +138,7 @@ async function status(settings,game,fetcher,{queryProvider=true,env={}}={}){
   if(!cached||cached.until<Date.now()){cached={until:Date.now()+2000,pending:programmeParticipant(settings,game.id,fetcher).then(person=>{const tracks=programmeTracks(person);return tracks.audio&&tracks.video?'live':'waiting';},()=> 'reconnecting')};mediaStatuses.set(key,cached);while(mediaStatuses.size>64)mediaStatuses.delete(mediaStatuses.keys().next().value);}
   base.state=await cached.pending;
  }
- const playable=await hlsAvailable(settings,game);if(privateRehearsal)base.hls.prepared=playable;else base.hls.available=playable;return base;
+ const playable=await hlsAvailable(settings,game);if(privateRehearsal)base.hls.prepared=playable;if(!privateRehearsal||privateBroadcast)base.hls.available=playable;return base;
 }
 export async function programViewerToken(settings,game,now=Date.now()){
  const identity='viewer-'+randomBytes(16).toString('hex');
@@ -152,7 +152,30 @@ export function verifyProgramHlsCapability(settings,token,now=Date.now()){
  if(!settings?.hls||typeof token!=='string'||token.length>512||!/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{43}$/.test(token))throw problem('De tv-link is ongeldig of verlopen.',401,'hls_access');
  const [body,sig]=token.split('.'),actual=Buffer.from(sig),expected=Buffer.from(capabilitySignature(settings,body));if(actual.length!==expected.length||!timingSafeEqual(actual,expected))throw problem('De tv-link is ongeldig of verlopen.',401,'hls_access');
  let claims;try{claims=JSON.parse(Buffer.from(body,'base64url').toString('utf8'));}catch{}
- if(!claims||claims.v!==1||!uuid(claims.g)||!generation(claims.n)||!Number.isSafeInteger(claims.e)||claims.e<=now||claims.e>now+14400000)throw problem('De tv-link is ongeldig of verlopen.',401,'hls_access');return claims;
+ const privateClaims=claims?.v===2&&uuid(claims.a)&&uuid(claims.r)&&claims.e<=now+300000&&Object.keys(claims).every(key=>['v','g','n','e','a','r'].includes(key));
+ if(!claims||claims.v!==1&&!privateClaims||!uuid(claims.g)||!generation(claims.n)||!Number.isSafeInteger(claims.e)||claims.e<=now||claims.e>now+14400000)throw problem('De tv-link is ongeldig of verlopen.',401,'hls_access');return claims;
+}
+async function privateReceiverAllowed(env,game,claims){
+ if(!isVlampieV5BroadcastShow(env,game)||!isVlampieV5Fixture(game)||claims.v!==2)return false;
+ const receiver=stateOf(game)?.receivers?.find(entry=>entry.id===claims.r&&entry.accountId===claims.a&&entry.expiresAt>=claims.e&&!entry.revokedAt);
+ if(!receiver||receiver.expiresAt<=Date.now())return false;
+ if(claims.a===game.ownerId)return true;
+ if(!game.rehearsalAccounts.includes(claims.a)||!game.books.some(book=>book.accountId===claims.a&&bookCanParticipate(game,book)))return false;
+ const row=await env.DB.prepare('SELECT document FROM bingo_families WHERE account_id = ?').bind(claims.a).first();let family;try{family=JSON.parse(row?.document||'{}');}catch{return false;}
+ return !family.blocked&&!family.blockedGames?.[game.id];
+}
+async function privateReceiverCapability(store,env,game,identity,settings,body){
+ const now=Date.now(),config=vlampieV5Configuration(env,game.id),expiresAt=Math.min(now+300000,config.expiresAt),receiverId=body.receiverId||crypto.randomUUID();
+ if(!uuid(receiverId)||expiresAt-now<1000)throw problem('De besloten ontvanger is verlopen. Laat de regie de repetitie opnieuw vrijgeven.',409,'receiver_expired');
+ const saved=await store.mutate(game.id,{authorize:current=>{assertVlampieV5FixtureAccess(env,current,identity);if(!isVlampieV5BroadcastShow(env,current)||stateOf(current)?.generation!==stateOf(game)?.generation||!stateOf(current)?.enabled||stateOf(current)?.status==='stopped')throw problem('De besloten uitzending is gewijzigd.',409,'receiver_changed');}},current=>{
+  const state=stateOf(current),receivers=(state.receivers||[]).filter(entry=>entry.expiresAt>now),existing=receivers.find(entry=>entry.id===receiverId);
+  if(existing&&(existing.accountId!==identity.user||existing.revokedAt))throw problem('Deze ontvanger is ingetrokken of hoort bij een ander gezin.',403,'receiver_revoked');
+  if(!existing&&body.receiverId)throw problem('Deze ontvanger bestaat niet meer. Maak bewust een nieuwe verbinding.',409,'receiver_missing');
+  if(!existing&&receivers.length>=10)throw problem('Er zijn al tien besloten ontvangers. Trek eerst een ongebruikte verbinding in.',409,'receiver_capacity');
+  state.receivers=receivers.filter(entry=>entry.id!==receiverId);state.receivers.push({id:receiverId,accountId:identity.user,createdAt:existing?.createdAt||now,expiresAt});
+ });
+ const claims={v:2,g:game.id,n:stateOf(saved.game).generation,e:expiresAt,a:identity.user,r:receiverId},encoded=Buffer.from(JSON.stringify(claims)).toString('base64url');
+ return {capability:encoded+'.'+capabilitySignature(settings,encoded),expiresAt,receiverId};
 }
 function hlsAssetName(value){return typeof value==='string'&&/^(?:live\.m3u8|segment_[A-Za-z0-9_-]+\.ts)$/.test(value);}
 export function rewriteProgramPlaylist(raw,prefix){
@@ -174,9 +197,10 @@ export async function handleProgramHls(request,env){
   const game=(await new BingoStore(env.DB).game(claims.g))?.data;
   // The bearer route runs before platform Auth. A private technical fixture
   // never becomes a public receiver feed, even with a correctly signed link.
-  if(isPrivateVlampieV5Record(game))throw problem('Deze tv-uitvoer bestaat niet.',404,'hls_missing');
+  const privateBroadcast=isPrivateVlampieV5Record(game);
+  if(privateBroadcast&&!await privateReceiverAllowed(env,game,claims))throw problem('Deze tv-uitvoer bestaat niet.',404,'hls_missing');
   const state=stateOf(game||{});
-  if(!game||brandId(game)!=='milo'||game.cancelledAt||state?.enabled!==true||state.status==='stopped'||state.generation!==claims.n)throw problem('Deze uitzending is gestopt of opnieuw ingesteld.',410,'hls_ended');
+  if(!game||!privateBroadcast&&brandId(game)!=='milo'||game.cancelledAt||state?.enabled!==true||state.status==='stopped'||state.generation!==claims.n||!privateBroadcast&&claims.v!==1)throw problem('Deze uitzending is gestopt of opnieuw ingesteld.',410,'hls_ended');
   const playlist=match[2].endsWith('.m3u8'),headers={...cors,'Cache-Control':playlist?'no-store, max-age=0':'private, max-age=60','Content-Type':playlist?'application/vnd.apple.mpegurl':'video/mp2t'};
   let opened;try{opened=playlist?await readProgramPlaylist(settings,game,url.origin+url.pathname.slice(0,url.pathname.lastIndexOf('/')+1)):await hlsFile(settings,game,match[2]);}catch(error){if(error.code==='ENOENT')throw problem('De tv-uitzending wordt voorbereid. Probeer opnieuw.',404,'hls_waiting');throw error;}if(!opened)throw problem('De tv-uitvoer staat nog niet klaar.',404,'hls_waiting');
   if(playlist){headers['Content-Length']=String(Buffer.byteLength(opened.body));return new Response(request.method==='HEAD'?null:opened.body,{headers});}
@@ -186,17 +210,30 @@ export async function handleProgramHls(request,env){
  }catch(error){return Response.json({error:{code:error.code||'hls_unavailable',message:error.status?error.message:'De tv-uitzending is tijdelijk niet beschikbaar.'}},{status:error.status||503,headers:{...cors,'Cache-Control':'no-store'}});}
 }
 
-async function claimControl(store,gameId,user,action,requestId,env){
- const id=crypto.randomUUID(),result=await store.mutate(gameId,{authorize:game=>{assertVlampieV5FixtureAccess(env,game,{user,admin:true});if(game.ownerId!==user||!programBroadcastProfile(game,env))throw problem('Alleen de bevoegde regie van deze show kan de uitzending beheren.',403,'broadcast_forbidden');if((game.cancelledAt||game.status==='finished')&&!['stop','stop-hls'].includes(action))throw problem('Deze show is afgelopen.',409,'show_finished');}},(game,_family,now)=>{
+async function broadcastProducerGuard(env,game,body){
+ const row=await env.DB.prepare('SELECT revision,document FROM studio_outputs WHERE owner_id = ?').bind(game.ownerId).first(),producer=row&&JSON.parse(row.document).producer,now=Date.now();
+ if(!producer||producer.gameId!==game.id||producer.id!==body.clientId||producer.instanceId!==body.instanceId||producer.generation!==body.generation||producer.until<=now||game.status==='running'&&(game.state.control?.id!==body.clientId||game.state.control.until<=now))throw problem('Verbind de bevoegde regie voor deze besloten uitzendproef.',409,'broadcast_producer');
+ return {ownerId:game.ownerId,revision:row.revision};
+}
+async function claimControl(store,gameId,user,action,requestId,env,body){
+ const id=crypto.randomUUID(),result=await store.mutate(gameId,{outputGuard:async game=>isVlampieV5BroadcastShow(env,game)?broadcastProducerGuard(env,game,body):null,authorize:game=>{assertVlampieV5FixtureAccess(env,game,{user,admin:true});if(game.ownerId!==user||!programBroadcastProfile(game,env))throw problem('Alleen de bevoegde regie van deze show kan de uitzending beheren.',403,'broadcast_forbidden');if((game.cancelledAt||game.status==='finished')&&!['stop','stop-hls'].includes(action))throw problem('Deze show is afgelopen.',409,'show_finished');}},(game,_family,now)=>{
   const prior=stateOf(game);if(programBroadcastProfile(game,env)==='duindorp-v22'&&prior&&prior.profile!=='duindorp-v22')throw problem('De bestaande uitzendconfiguratie hoort niet bij dit besloten profiel.',409,'broadcast_profile_conflict');const receipt=programBroadcastProfile(game,env)==='duindorp-v22'?prior?.receipts?.find(entry=>entry.requestId===requestId):null;if(receipt&&(receipt.action!==action||receipt.generation!==prior.generation||prior.status==='stopped'&&!['stop','stop-hls'].includes(action)))throw problem('Deze uitzendaanvraag hoort bij een eerdere stap. Controleer de actuele status en bevestig een nieuwe handeling.',409,'broadcast_request_stale');if(prior?.control?.until>now)throw problem('Een uitzendstap wordt al uitgevoerd. Herlaad de status.',409,'broadcast_busy');
   if(!prior)game.programBroadcast={version:1,enabled:false,generation:randomBytes(16).toString('hex'),status:'prepared',...(programBroadcastProfile(game,env)==='duindorp-v22'?{profile:'duindorp-v22',scope:'private-rehearsal'}:{})};
   game.programBroadcast.control={id,action,requestId,until:now+90000};return id;
  });return {id,game:result.game};
 }
-async function saveControl(store,gameId,id,update,{release=true,env={}}={}){return store.mutate(gameId,{},game=>{if(isPrivateVlampieV5Record(game)||stateOf(game)?.profile==='duindorp-v22'){assertVlampieV5FixtureAccess(env,game,{user:game.ownerId,admin:true});if(programBroadcastProfile(game,env)!=='duindorp-v22')throw problem('Dit besloten uitzendprofiel is niet beschikbaar.',403,'broadcast_forbidden');if((game.cancelledAt||game.status==='finished')&&!['stop','stop-hls'].includes(stateOf(game)?.control?.action))throw problem('Deze show is afgelopen.',409,'show_finished');}if(stateOf(game)?.control?.id!==id)throw problem('De uitzendstap is intussen gewijzigd.',409,'broadcast_conflict');Object.assign(game.programBroadcast,update);if(release){if(game.programBroadcast.profile==='duindorp-v22'&&!Object.hasOwn(update,'lastErrorAt')){const control=game.programBroadcast.control,receipts=game.programBroadcast.receipts||[];if(!receipts.some(entry=>entry.requestId===control.requestId))game.programBroadcast.receipts=[...receipts,{requestId:control.requestId,action:control.action,generation:game.programBroadcast.generation,completedAt:Date.now()}].slice(-50);}delete game.programBroadcast.control;}});}
+async function saveControl(store,gameId,id,update,{release=true,env={},body={}}={}){return store.mutate(gameId,{outputGuard:async game=>isVlampieV5BroadcastShow(env,game)?broadcastProducerGuard(env,game,body):null},game=>{if(isPrivateVlampieV5Record(game)||stateOf(game)?.profile==='duindorp-v22'){assertVlampieV5FixtureAccess(env,game,{user:game.ownerId,admin:true});if(programBroadcastProfile(game,env)!=='duindorp-v22')throw problem('Dit besloten uitzendprofiel is niet beschikbaar.',403,'broadcast_forbidden');if((game.cancelledAt||game.status==='finished')&&!['stop','stop-hls'].includes(stateOf(game)?.control?.action))throw problem('Deze show is afgelopen.',409,'show_finished');}if(stateOf(game)?.control?.id!==id)throw problem('De uitzendstap is intussen gewijzigd.',409,'broadcast_conflict');Object.assign(game.programBroadcast,update);if(release){if(game.programBroadcast.profile==='duindorp-v22'&&!Object.hasOwn(update,'lastErrorAt')){const control=game.programBroadcast.control,receipts=game.programBroadcast.receipts||[];if(!receipts.some(entry=>entry.requestId===control.requestId))game.programBroadcast.receipts=[...receipts,{requestId:control.requestId,action:control.action,generation:game.programBroadcast.generation,completedAt:Date.now()}].slice(-50);}delete game.programBroadcast.control;}});}
 async function controlBroadcast(store,game,identity,settings,body,fetcher,env){
+ if(isVlampieV5BroadcastShow(env,game)){
+  await broadcastProducerGuard(env,game,body);
+  if(body.action==='revoke-receiver'){
+   if(!uuid(body.receiverId))throw problem('Kies een geldige besloten ontvanger.',400,'receiver_invalid');
+   const saved=await store.mutate(game.id,{authorize:current=>{if(!isVlampieV5BroadcastShow(env,current)||current.ownerId!==identity.user)throw problem('Deze besloten uitzending bestaat niet.',404,'not_found');},outputGuard:async current=>{const currentOutput=await env.DB.prepare('SELECT revision,document FROM studio_outputs WHERE owner_id = ?').bind(current.ownerId).first(),p=currentOutput&&JSON.parse(currentOutput.document).producer;if(!p||p.id!==body.clientId||p.instanceId!==body.instanceId||p.generation!==body.generation||p.gameId!==game.id||p.until<=Date.now())throw problem('De regie is intussen overgenomen.',409,'broadcast_producer');return {ownerId:current.ownerId,revision:currentOutput.revision};}},current=>{const receiver=stateOf(current)?.receivers?.find(entry=>entry.id===body.receiverId);if(!receiver)throw problem('Deze besloten ontvanger bestaat niet.',404,'receiver_missing');receiver.revokedAt=Date.now();});
+   return {status:await status(settings,saved.game,fetcher,{env,queryProvider:false}),revoked:true,receiverId:body.receiverId};
+  }
+ }
  if(!['prepare','start-hls','stop-hls','stop'].includes(body.action)||!/^[A-Za-z0-9_-]{8,100}$/.test(body.requestId||''))throw problem('Kies een geldige uitzendstap.',400,'broadcast_action');
- const lease=await claimControl(store,game.id,identity.user,body.action,body.requestId,env),id=game.id,profile=programBroadcastProfile(lease.game,env),save=(update,options={})=>saveControl(store,id,lease.id,update,{...options,env}),state=(saved,options={})=>status(settings,saved,fetcher,{...options,env});
+ const lease=await claimControl(store,game.id,identity.user,body.action,body.requestId,env,body),id=game.id,profile=programBroadcastProfile(lease.game,env),save=(update,options={})=>saveControl(store,id,lease.id,update,{...options,env,body}),state=(saved,options={})=>status(settings,saved,fetcher,{...options,env});
  try{
   if(body.action==='prepare'){
    await programService(settings,'RoomService','CreateRoom',{name:roomName(id),empty_timeout:600,departure_timeout:30,max_participants:260},fetcher);
@@ -247,12 +284,12 @@ export async function handleProgramBroadcast(request,env,fetcher=fetch){
   const url=new URL(request.url),match=url.pathname.match(/^\/api\/broadcast\/([a-f0-9-]{36})\/(status|token|cast|control)$/);if(!match||!uuid(match[1]))throw problem('Deze uitzendroute bestaat niet.',404,'not_found');
   const write=request.method==='POST';if(request.method!==(match[2]==='status'?'GET':'POST'))throw problem('Deze uitzendaanvraag wordt niet ondersteund.',405,'method');sameOrigin(request,write);
   const {store,game,identity}=await authorizedShow(request,env,match[1],{host:match[2]==='control'}),settings=await broadcastConfiguration(env),profile=programBroadcastProfile(game,env);
-  if(match[2]==='status')return json(await status(settings,game,fetcher,{env,queryProvider:profile!=='duindorp-v22'}));
+  if(match[2]==='status')return json(await status(settings,game,fetcher,{env,queryProvider:profile!=='duindorp-v22'||isVlampieV5BroadcastShow(env,game)}));
   const body=await bodyOf(request);if(!settings||!profile)throw problem('De eigen uitzending staat voor deze show nog niet aan.',503,'broadcast_disabled');
   if(match[2]==='control')return json(await controlBroadcast(store,game,identity,settings,body,fetcher,env));
   const state=stateOf(game);if(profile==='duindorp-v22'&&state&&state.profile!=='duindorp-v22')throw problem('De uitzendconfiguratie hoort niet bij dit besloten profiel.',409,'broadcast_profile_conflict');if(!state?.enabled||state.status==='stopped'||game.cancelledAt||game.status==='finished')throw problem('De uitzending is nog niet gestart of is afgelopen.',409,'broadcast_waiting');
   if(match[2]==='token')return json(await programViewerToken(settings,game));
   if(!await hlsAvailable(settings,game))throw problem('De tv-uitzending wordt nog voorbereid. Kijk intussen op dit scherm.',409,'hls_waiting');
-  const cap=programHlsCapability(settings,game);return json({url:url.origin+'/api/broadcast/hls/'+cap.capability+'/live.m3u8',expiresAt:cap.expiresAt,mimeType:'application/vnd.apple.mpegurl',castAppId:settings.castAppId,...(profile==='duindorp-v22'?{scope:'private-rehearsal',distributionEnabled:false,restricted:true}:{})});
+  const privateBroadcast=isVlampieV5BroadcastShow(env,game),cap=privateBroadcast?await privateReceiverCapability(store,env,game,identity,settings,body):programHlsCapability(settings,game);return json({url:url.origin+'/api/broadcast/hls/'+cap.capability+'/live.m3u8',expiresAt:cap.expiresAt,...(cap.receiverId?{receiverId:cap.receiverId}:{}),mimeType:'application/vnd.apple.mpegurl',castAppId:settings.castAppId,...(profile==='duindorp-v22'?{scope:privateBroadcast?'private-broadcast-rehearsal':'private-rehearsal',distributionEnabled:privateBroadcast,restricted:true,bearerForwardable:privateBroadcast}:{})});
  }catch(error){return json({error:{code:error.code||'broadcast_unavailable',message:error.status?error.message:'De uitzending is tijdelijk niet beschikbaar. De spelstand blijft behouden.',...(Number.isSafeInteger(error.retryAt)?{retryAt:error.retryAt}:{})}},error.status||503);}
 }

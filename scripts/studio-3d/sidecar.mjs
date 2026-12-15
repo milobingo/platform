@@ -7,13 +7,15 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
+import {validateNativeControl,validateNativeMove} from '../vlampie-v5/native-controls.mjs';
+import {V22_RESULT_GAMES} from '../vlampie-v5/result-artifacts.mjs';
 const execFileAsync = promisify(execFile);
 
 const MAX_REQUEST = 64 * 1024;
 const MAX_RESPONSE = 256 * 1024;
 const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const ACTIONS = new Set(['poll', 'heartbeat', 'ack', 'presentation', 'presentation-ack']);
-const COMMANDS = new Set(['camera.prepare', 'camera.framing', 'camera.take', 'camera.move', 'camera.reset', 'light.preset', 'light.intensity', 'light.pulse', 'light.mode', 'actor.action', 'actor.look', 'actor.expression', 'actor.caption', 'actor.stop', 'decor.visibility', 'guest.door', 'scene.cue', 'effect.play']);
+const COMMANDS = new Set(['camera.prepare', 'camera.framing', 'camera.take', 'camera.move', 'camera.move.prepare', 'camera.move.take', 'camera.move.pause', 'camera.move.resume', 'camera.move.cancel', 'camera.reset', 'light.preset', 'light.intensity', 'light.pulse', 'light.mode', 'actor.action', 'actor.look', 'actor.expression', 'actor.caption', 'actor.stop', 'decor.visibility', 'guest.door', 'scene.cue', 'effect.play']);
 const problem = (message, status = 400) => Object.assign(new Error(message), { status });
 
 export async function readPrivateFile(path) {
@@ -82,13 +84,21 @@ export function nativePacket(value, config, { requestAction = 'poll' } = {}) {
   }
   snapshot.programme = selected(input.programme || {}, ['source','camera','framing']);
   snapshot.preview = selected(input.preview || {}, ['camera','framing']);
-  if (input.result) snapshot.result = { ...selected(input.result, ['id', 'type', 'roundIndex', 'goalIndex', 'minigame', 'acknowledged', 'acknowledgedAt', 'presenting']), pattern: selected(input.result.pattern || {}, ['id', 'title']), prize: selected(input.result.prize || {}, ['title']), winner: selected(input.result.winner || {}, ['name', 'ticket']), entrants: (input.result.entrants || []).map(entry => selected(entry, ['name', 'ticket'])) };
+  if(input.preview?.move!==undefined){if(snapshot.profile!=='duindorp-v22')throw problem('Grand preview requires the explicit V22 profile.',502);snapshot.preview.move=validateNativeMove(input.preview.move,{preview:true});}
+  if(input.cameraMove!==undefined){if(snapshot.profile!=='duindorp-v22')throw problem('Grand state requires the explicit V22 profile.',502);snapshot.cameraMove=validateNativeMove(input.cameraMove);}
+  if(input.privateBroadcast!==undefined){
+    const b=input.privateBroadcast,keys=['version','id','gameId','engineId','generation','mode','expiresAt'];
+    if(snapshot.profile!=='duindorp-v22'||!b||Object.keys(b).some(k=>!keys.includes(k))||b.version!==1||!UUID.test(b.id||'')||b.gameId!==config.gameId||b.engineId!==config.engineId||b.generation!==config.generation||b.mode!=='private-rehearsal'||!Number.isSafeInteger(b.expiresAt)||b.expiresAt<=value.serverTime||b.expiresAt>value.grant.expiresAt)throw problem('The private broadcast permission does not fit this engine binding.',502);
+    snapshot.privateBroadcast=selected(b,keys);
+  }
+  if (input.result&&(!snapshot.profile||input.result.acknowledged===true)) snapshot.result = { ...selected(input.result, ['id', 'type', 'roundIndex', 'goalIndex', 'minigame', 'acknowledged', 'acknowledgedAt', 'presenting']), pattern: selected(input.result.pattern || {}, ['id', 'title']), prize: selected(input.result.prize || {}, ['title']), winner: selected(input.result.winner || {}, ['name', 'ticket']), entrants: (input.result.entrants || []).map(entry => selected(entry, ['name', 'ticket'])) };
   if (input.pattern) snapshot.pattern = selected(input.pattern, ['id', 'title', 'cells', 'freeCenter', 'variant']);
   if (input.studio) snapshot.studio = { light: selected(input.studio.light || {}, ['mode', 'preset', 'intensity', 'overrideCueId']), actors: Object.fromEntries(Object.entries(input.studio.actors || {}).map(([id, state]) => [id, selected(state, ['look', 'expression', 'caption'])])), decor: Object.fromEntries(Object.entries(input.studio.decor || {}).filter(([, visible]) => typeof visible === 'boolean')), door: input.studio.door };
   if (input.currentCue) snapshot.currentCue = { ...selected(input.currentCue, ['id', 'type']), ...(input.currentCue.studio3d ? { studio3d: selected(input.currentCue.studio3d, ['camera', 'light', 'action', 'expression', 'effect', 'transition', 'transitionMs']) } : {}) };
   snapshot.audio = { owner: 'existing-output', speaking: input.audio?.speaking === true, mouth: Math.max(0, Math.min(1, Number(input.audio?.mouth) || 0)) };
   const commands = (value.commands || []).filter(command => COMMANDS.has(command.type)).map(command => {
     if (!UUID.test(command.id || '') || command.gameId !== config.gameId || command.generation !== config.generation || !Number.isSafeInteger(command.sequence) || !validVersion(command.version) || !Number.isFinite(command.expiresAt) || command.expiresAt <= value.serverTime || !command.payload || typeof command.payload !== 'object' || Array.isArray(command.payload)) throw problem('The platform returned an invalid native command.', 502);
+    if(command.type.startsWith('camera.move.')){if(snapshot.profile!=='duindorp-v22')throw problem('Grand commands require the explicit V22 profile.',502);validateNativeControl(command.type,command.payload);}
     return selected(command, ['id', 'sequence', 'type', 'payload', 'gameId', 'generation', 'version', 'createdAt', 'expiresAt', 'cueId']);
   });
   if (commands.length > 64) throw problem('Too many queued native commands.', 502);
@@ -97,7 +107,9 @@ export function nativePacket(value, config, { requestAction = 'poll' } = {}) {
     if (requestAction !== 'presentation') throw problem('Private outcomes are permitted only on the dedicated preparation request.', 502);
     const p = value.privatePresentation;
     if (snapshot.profile !== 'duindorp-v22' || !p || p.version !== 1 || p.profile !== 'duindorp-v22' || p.gameId !== config.gameId || !UUID.test(p.id || '') || !UUID.test(p.resultId || '') || p.roundIndex !== snapshot.roundIndex || p.goalIndex !== snapshot.goalIndex || p.epoch !== snapshot.epoch || !['native', 'announcement'].includes(p.mode) || !Number.isSafeInteger(p.seed) || p.seed < 0 || p.seed > 4294967295 || !Array.isArray(p.entrants) || p.entrants.length < 1 || p.entrants.length > 128 || p.entrants.some(e => !UUID.test(e?.id || '') || typeof e.label !== 'string' || e.label.length > 100 || typeof e.ticket !== 'string' || e.ticket.length > 100) || new Set(p.entrants.map(e => e.id)).size !== p.entrants.length || !p.entrants.some(e => e.id === p.winnerId)) throw problem('Invalid private Vlampie presentation binding.', 502);
-    privatePresentation = { ...selected(p, ['version', 'id', 'profile', 'gameId', 'resultId', 'roundIndex', 'goalIndex', 'epoch', 'gameCode', 'mode', 'fallbackReason', 'winnerId', 'seed', 'preparedAt']), entrants: p.entrants.map(e => selected(e, ['id', 'label', 'ticket'])) };
+    const spec=V22_RESULT_GAMES.find(g=>g.id===p.gameCode);
+    if(p.mode==='native'&&(!spec||!Number.isInteger(p.durationSeconds)||p.durationSeconds<spec.minSeconds||p.durationSeconds>spec.maxSeconds))throw problem('The private native duration is outside its canonical game bounds.',502);
+    privatePresentation = { ...selected(p, ['version', 'id', 'profile', 'gameId', 'resultId', 'roundIndex', 'goalIndex', 'epoch', 'gameCode', 'mode', 'fallbackReason', 'winnerId', 'seed', 'preparedAt','durationSeconds','rehearsalOnly']), entrants: p.entrants.map(e => selected(e, ['id', 'label', 'ticket'])) };
   }
   let presentationRequest;
   if(value.presentationRequest!==undefined){const p=value.presentationRequest;if(snapshot.profile!=='duindorp-v22'||!p||!UUID.test(p.id||'')||!UUID.test(p.resultId||''))throw problem('Invalid V22 preparation request.',502);presentationRequest=selected(p,['id','resultId']);}

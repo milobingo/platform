@@ -192,6 +192,27 @@ class ProtectedConfiguration(unittest.TestCase):
             deploy.rehearsal_configuration({'APP_URL': 'https://milo.dgwebservices.nl',
                 'VLAMPIE_V5_REHEARSAL': json.dumps(config)})
 
+    def test_private_broadcast_gate_is_separate_expiring_and_retains_original_rehearsal(self):
+        original = {'version': 1, 'enabled': True,
+            'environment': 'https://milo-staging.dgwebservices.nl',
+            'gameId': 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+            'ownerId': 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'profile': 'duindorp-v22'}
+        broadcast = {**original, 'gameId': 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+            'marker': 'dddddddd-dddd-4ddd-8ddd-dddddddddddd', 'expiresAt': 9999999999999}
+        self.values['VLAMPIE_V5_REHEARSAL'] = json.dumps(original)
+        self.values['VLAMPIE_V5_BROADCAST_REHEARSAL'] = json.dumps(broadcast)
+        self.write()
+        values = self.read()['runtime']
+        self.assertEqual(json.loads(values['VLAMPIE_V5_REHEARSAL']), original)
+        self.assertEqual(json.loads(values['VLAMPIE_V5_BROADCAST_REHEARSAL']), broadcast)
+        for change in [{'gameId': original['gameId']}, {'marker': '*'},
+                       {'expiresAt': 1}, {'expiresAt': True}, {'extra': True}]:
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                deploy.broadcast_rehearsal_configuration({**self.values,
+                    'VLAMPIE_V5_BROADCAST_REHEARSAL': json.dumps({**broadcast, **change})})
+        with self.assertRaises(ValueError):
+            deploy.broadcast_rehearsal_configuration({**self.values, 'APP_URL': 'https://milo.dgwebservices.nl'})
+
     def test_bundle_forbids_derived_values_injections_admin_and_mail_policy(self):
         for key in [*deploy.DERIVED_KEYS, 'GITHUB_TOKEN', 'MIGRATION_DATABASE_URL', 'NODE_OPTIONS',
                     'MAIL_MODE', 'MAIL_ENVIRONMENT', 'SEND_EMAIL_HOOK_SECRET', 'RESEND_API_KEY']:

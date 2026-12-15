@@ -1,0 +1,32 @@
+Setting up bundled DotNet SDK
+Running command : dotnet Engine/Binaries/DotNET/UnrealBuildTool/UnrealBuildTool.dll DuindorpLiveEditor Linux Development /tmp/vlampie-v5-vervolg-20261215/project/DuindorpLive.uproject -NoHotReloadFromIDE -NoEngineChanges -NoUBA -NoPCH -MaxParallelActions=4 -WaitMutex
+Failed to create/open trace channel file /tmp/UbaTrace_Default. No trace will be available (Permission denied)
+Log file: /home/ubuntu/.config/Epic/UnrealBuildTool/Log.txt
+Executing up to 4 actions based on MaxProcessorCount override
+UbaStorageServer - FileMapping backing: memfd
+UbaSessionServer - Disable remote execution (remote sessions will finish current processes)
+Building DuindorpLiveEditor...
+===== Toolchain Information =====
+Using ISPC compiler (/workspace/Vlampie/apps/UE_5.9.0-preview-2/Engine/Source/ThirdParty/Intel/ISPC/bin/Linux/ispc)
+  Intel(r) Implicit SPMD Program Compiler (Intel(r) ISPC), 1.24.0 (build commit  @ 20240919, LLVM 18.1.6)
+Using Clang compiler 20.1.8 (/workspace/Vlampie/apps/UE_5.9.0-preview-2/Engine/Extras/ThirdPartyNotUE/SDKs/HostLinux/Linux_x64/v26_clang-20.1.8-rockylinux8/x86_64-unknown-linux-gnu/bin/clang++)
+  clang version 20.1.8 (github.com/llvm/llvm-project 87f0227cb60147a26a1eeb4fb06e3b505e9c7261) Target: x86_64-unknown-linux-gnu Thread model: posix InstalledDir: /workspace/Vlampie/apps/UE_5.9.0-preview-2/Engine/Extras/ThirdPartyNotUE/SDKs/HostLinux/Linux_x64/v26_clang-20.1.8-rockylinux8/x86_64-unknown-linux-gnu/bin
+Using Clang archiver (/workspace/Vlampie/apps/UE_5.9.0-preview-2/Engine/Extras/ThirdPartyNotUE/SDKs/HostLinux/Linux_x64/v26_clang-20.1.8-rockylinux8/x86_64-unknown-linux-gnu/bin/llvm-ar)
+  LLVM (http://llvm.org/):   LLVM version 20.1.8   Optimized build.
+Using toolchain located at '/workspace/Vlampie/apps/UE_5.9.0-preview-2/Engine/Extras/ThirdPartyNotUE/SDKs/HostLinux/Linux_x64/v26_clang-20.1.8-rockylinux8/x86_64-unknown-linux-gnu'
+Using bundled libc++ standard C++ library.
+Compressing debug files
+===== End Toolchain Information =====
+Using Unreal Build Accelerator local executor to run 2 action(s)
+  CPU 24 physical cores, 48 logical cores
+  Memory 21.65 GB physical, 205.39 GB/62.83 GB committed
+  UBA Storage capacity 40 GB
+[1/2] Compile V13Regie.cpp [NoUba]
+[2/2] Link libUnrealEditor-DuindorpLive.so [NoUba]
+
+Total time in Unreal Build Accelerator local executor: 432.58 seconds
+Output binary: /workspace/Vlampie/apps/UE_5.9.0-preview-2/Engine/Binaries/Linux/UnrealEditor
+
+Result: Succeeded
+Failed to create/open trace channel file /tmp/UbaTrace_Default. No trace will be available (Permission denied)
+Trace written to file /home/ubuntu/.config/Epic/UnrealBuildTool/Trace.uba with size 33.6kb

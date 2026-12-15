@@ -1,8 +1,8 @@
 import {platformIdentity} from './player-identity.js';
 import {brandId} from './show-brands.js';
-import {isVlampieV5Show,VLAMPIE_V5_PROFILE} from './vlampie-v5-policy.js';
+import {isVlampieV5Show,isVlampieV5BroadcastShow,vlampieV5Configuration,VLAMPIE_V5_PROFILE} from './vlampie-v5-policy.js';
 import {prepareVlampieV5Result,fallbackVlampieV5Presentation,privateVlampieV5Presentation,acknowledgeVlampieV5Presentation} from './vlampie-v5-results.js';
-import {initialStudioShow,studioShow,studioEnvironment,studioOnline,studioProblem,studioHash,studioLog,studioGrant,studioTokenBinding,verifyStudioGrant,validateStudioCapabilities,validateStudioCommand,studioStatus,studio3dProjection,studioVersion,validStudioUuid} from './studio-3d-model.js';
+import {initialStudioShow,studioShow,studioEnvironment,studioOnline,studioProblem,studioHash,studioLog,studioGrant,studioTokenBinding,verifyStudioGrant,validateStudioCapabilities,validateStudioCommand,studioStatus,studio3dProjection,studioVersion,studioCameraMove,settleStudioCameraMove,VLAMPIE_GRAND_MOVES,validateStudioOutputProof,validStudioUuid} from './studio-3d-model.js';
 
 const json=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'}});
 const cleanError=error=>json({error:{code:error.code||'studio_unavailable',message:error.status?error.message:'De 3D-studio kon deze stap niet bevestigen. De spelstand blijft behouden.'}},error.status||503);
@@ -15,6 +15,8 @@ async function readGame(env,id,owner){
  if(brandId(game)!=='milo'){
   if(!isVlampieV5Show(env,game,owner))throw studioProblem('Deze studio is niet beschikbaar voor deze show.',403,'brand_forbidden');
   game.studioProfile=VLAMPIE_V5_PROFILE;
+  // Derived only from the protected staging binding, never a stored plan flag.
+  game.privateBroadcast=isVlampieV5BroadcastShow(env,game);if(game.privateBroadcast)game.privateBroadcastExpiresAt=vlampieV5Configuration(env,game.id).expiresAt;
  }
  return {row,game};
 }
@@ -81,7 +83,7 @@ function stopPendingPresentation(show,now){
 }
 function requireEngine(show,now,generation){if(!studioOnline(show.engine,now)||show.grants?.engine?.generation!==generation||show.grants.engine.expiresAt<=now||!show.engine.capabilities)throw studioProblem('Unreal is niet verbonden. Blijf in 2D of koppel de studio opnieuw.',409,'engine_offline');}
 function takeSource(show,game,state,body,now,{cueId=null}={}){
- if(game.studioProfile===VLAMPIE_V5_PROFILE&&body.source!=='2d')throw studioProblem('De besloten V5-proef houdt de bestaande 2D-uitgang op programma. Unreal kijkt alleen mee.',409,'vlampie_v5_programme_2d');
+ if(game.studioProfile===VLAMPIE_V5_PROFILE&&body.source!=='2d'&&game.privateBroadcast!==true)throw studioProblem('De besloten V5-proef houdt de bestaande 2D-uitgang op programma. Unreal kijkt alleen mee.',409,'vlampie_v5_programme_2d');
  if(!['2d','3d'].includes(body.source)||!['cut','blend'].includes(body.transition)||!Number.isInteger(body.durationMs)||body.durationMs<0||body.durationMs>5000)throw studioProblem('Kies een geldige uitzendbron en overgang.',400,'source_payload');
  if(!studioOnline(show.compositor,now)||show.grants?.compositor?.generation!==state.producer.generation||show.grants.compositor.expiresAt<=now)throw studioProblem('De OBS-bronbediening is niet verbonden. De huidige uitzendbron blijft actief.',409,'compositor_offline');
  if(show.programme.transition&&!['confirmed','failed'].includes(show.programme.transition.status)&&show.programme.transition.expiresAt>now)throw studioProblem('Wacht tot de vorige bronwissel is bevestigd of mislukt.',409,'transition_busy');
@@ -131,7 +133,7 @@ export async function handleStudio3D(request,env={}){
    const {row:gameRow,game}=await readGame(env,gameId,user);row=await env.DB.prepare('SELECT * FROM studio_outputs WHERE owner_id = ?').bind(user).first();state=JSON.parse(row.document);const now=Date.now();requireProducer(body,state,game,now);
    const show=ensureShow(state,gameId),receipt=(show.receipts||[]).find(entry=>entry.id===body.requestId);
    if(receipt){if(receipt.binding!==requestBinding)throw studioProblem('Deze opdracht is al met andere invoer gebruikt.',409,'request_conflict');return json({state:studioStatus(game,state,show,environment,now),result:receipt.result,replayed:true});}
-   expireCommands(show,now);let result={};show.revision++;
+   expireCommands(show,now);settleStudioCameraMove(show,game,now);let result={};show.revision++;
    if(body.action==='configure'){
     if(typeof body.enabled!=='boolean')throw studioProblem('Kies of 3D voor deze show aanstaat.',400,'configuration');
     if(!body.enabled&&show.programme.transition&&!['confirmed','failed'].includes(show.programme.transition.status))throw studioProblem('Wacht tot de bronwissel is bevestigd of mislukt voordat je 3D uitzet.',409,'transition_busy');
@@ -140,7 +142,7 @@ export async function handleStudio3D(request,env={}){
    }else{
     if(!show.enabled)throw studioProblem('Zet 3D eerst bewust aan voor deze show.',409,'studio_disabled');
     if(body.action==='pair'){
-     const created=studioGrant(user,gameId,state.producer.generation,body.role,environment,now);show.grants[body.role]=created.grant;show[body.role]=null;result={token:created.token,expiresAt:created.grant.expiresAt,role:body.role};studioLog(show,'connection','pair',body.role,'',now);
+     const created=studioGrant(user,gameId,state.producer.generation,body.role,environment,now);if(game.privateBroadcast)created.grant.expiresAt=Math.min(created.grant.expiresAt,game.privateBroadcastExpiresAt);show.grants[body.role]=created.grant;show[body.role]=null;result={token:created.token,expiresAt:created.grant.expiresAt,role:body.role};studioLog(show,'connection','pair',body.role,'',now);
     }else if(body.action==='revoke'){
      if(!['engine','compositor'].includes(body.role))throw studioProblem('Kies een geldige koppeling.',400,'grant_role');
      if(Object.hasOwn(body,'expectedGrantId')&&(!validStudioUuid(body.expectedGrantId)||show.grants?.[body.role]?.id!==body.expectedGrantId))throw studioProblem('De studiokoppeling is intussen gewijzigd. De nieuwe koppeling blijft behouden.',409,'grant_changed');
@@ -153,7 +155,15 @@ export async function handleStudio3D(request,env={}){
      const prep=fallbackVlampieV5Presentation(game,show,body.resultId,body.presentationId);result={presentationId:prep.id,resultId:prep.resultId};studioLog(show,'show','result.fallback','prepared','',now);
     }else if(body.action==='source-take')result=takeSource(show,game,state,body,now);
     else if(body.action==='command'){
-     requireEngine(show,now,state.producer.generation);const payload=validateStudioCommand(body.type,body.payload,show.engine.capabilities);
+     requireEngine(show,now,state.producer.generation);let payload=validateStudioCommand(body.type,body.payload,show.engine.capabilities);
+     if(body.type.startsWith('camera.move.')){
+      if(game.studioProfile!==VLAMPIE_V5_PROFILE)throw studioProblem('Deze Grand-bediening hoort bij Duindorp V22.',403,'studio_profile');
+      if(body.type==='camera.move.take'){const prepared=show.preview.move;if(!prepared||prepared.id!==payload.moveId)throw studioProblem('De voorbereide beweging is intussen gewijzigd. Bereid het shot opnieuw voor.',409,'move_changed');payload={...payload,move:prepared.move,durationMs:prepared.durationMs};}
+      else if(body.type!=='camera.move.prepare'&&show.cameraMove?.id!==payload.moveId)throw studioProblem('Deze bediening hoort bij een eerdere beweging.',409,'move_changed');
+      if(['camera.move.take','camera.move.resume'].includes(body.type)){const s=game.state;if(s.paused||s.drawHold||s.callId||s.window?.status==='open'||s.resultId||s.phase==='result'||s.phase==='minigame')throw studioProblem('De Grand-beweging wacht tot de bestaande showblokkade is opgeheven.',409,'move_held');}
+      if(body.type==='camera.move.resume'&&show.cameraMove.status!=='paused')throw studioProblem('Alleen de gepauzeerde beweging kan bewust hervatten.',409,'move_state');
+      if(body.type==='camera.move.take'&&show.cameraMove?.id===payload.moveId)throw studioProblem('Deze beweging is al genomen. Hervat of bereid een nieuwe beweging voor.',409,'move_started');
+     }
      // Stopping cannot wait behind a forty-second accepted entrance. The next
      // engine packet carries this newer stop; native freezes older motions.
      if(body.type==='actor.stop')stopPendingPresentation(show,now);
@@ -191,10 +201,10 @@ function confirmCommand(show,game,state,body,grant,now){
   if(entry.type!=='source.take'||!transition||!['applied','not-required'].includes(transition.nativeStatus))throw studioProblem('Het studioshot is nog niet door Unreal bevestigd.',409,'native_pending');
   if(body.status==='applied'){
    const proof=body.proof;
-   if(!proof||proof.kind!=='obs-websocket'||proof.source!==entry.payload.source||typeof proof.scene!=='string'||!proof.scene.trim()||proof.scene.length>100||proof.videoActive!==true||proof.audioOwner!=='existing-output'||Object.keys(proof).some(key=>!['kind','source','scene','videoActive','audioOwner'].includes(key)))throw studioProblem('De echte OBS-uitvoer heeft dit programmabeeld nog niet bevestigd.',409,'output_proof');
+   validateStudioOutputProof(proof,{privateBroadcast:game.privateBroadcast===true,source:entry.payload.source,now});if(proof.kind==='private-whip-rehearsal'&&proof.receivedAt<entry.createdAt)throw studioProblem('De ontvanger zag dit beeld vóór de huidige bronwissel. Wacht op een nieuw ontvangen frame.',409,'output_proof');
    // Native application and actual compositor observation remain distinct.
    // Only the scoped compositor can commit the new programme source.
-   show.compositor.outputProof={kind:proof.kind,source:proof.source,scene:proof.scene,videoActive:true,audioOwner:proof.audioOwner,at:now};
+   show.compositor.outputProof={...structuredClone(proof),at:now};
    show.programme.source=entry.payload.source;show.programme.camera=entry.payload.camera;show.programme.confirmedAt=now;transition.status='confirmed';transition.outputStatus='applied';transition.outputProof={kind:proof.kind,scene:proof.scene,at:now};
   }else if(body.status==='failed'){transition.status='failed';transition.outputStatus='failed';transition.error='OBS heeft de bronwissel niet bevestigd. Controleer het laatst zichtbare programmabeeld.';}else{transition.outputStatus='accepted';}
  }else if(body.status==='applied'){
@@ -209,7 +219,12 @@ function confirmCommand(show,game,state,body,grant,now){
   if(['actor.look','actor.expression','actor.caption'].includes(entry.type)){const actor=Object.hasOwn(presentation.actors,entry.payload.actor)?presentation.actors[entry.payload.actor]:(presentation.actors[entry.payload.actor]={});actor[entry.type.split('.')[1]]=entry.payload.target??entry.payload.expression??entry.payload.text;}
   if(entry.type==='actor.stop')presentation.actors[entry.payload.actor]={};
   if(['camera.prepare','camera.framing'].includes(entry.type))show.preview={camera:entry.payload.camera,...(entry.payload.framing?{framing:structuredClone(entry.payload.framing)}:{})};
-  if(entry.type==='camera.reset'){show.preview={camera:'wide'};show.nativeFraming=null;show.nativeCamera='wide';}
+  if(entry.type==='camera.reset'){show.preview={camera:'wide'};show.nativeFraming=null;show.nativeCamera='wide';if(show.cameraMove)show.cameraMove={...studioCameraMove(show,now),status:'cancelled'};}
+  if(entry.type==='camera.move.prepare')show.preview.move={id:entry.payload.moveId,move:entry.payload.move,positionMs:0,durationMs:VLAMPIE_GRAND_MOVES[entry.payload.move]};
+  if(entry.type==='camera.move.take'){show.cameraMove={id:entry.payload.moveId,move:entry.payload.move,status:'running',positionMs:0,durationMs:entry.payload.durationMs,startedAt:now};delete show.preview.move;}
+  if(entry.type==='camera.move.pause'&&show.cameraMove?.id===entry.payload.moveId)show.cameraMove={...studioCameraMove(show,now),status:'paused',pauseReason:'operator'};
+  if(entry.type==='camera.move.resume'&&show.cameraMove?.id===entry.payload.moveId)show.cameraMove={...studioCameraMove(show,now),status:'running',startedAt:now,pauseReason:null};
+  if(entry.type==='camera.move.cancel'&&show.cameraMove?.id===entry.payload.moveId)show.cameraMove={...studioCameraMove(show,now),status:'cancelled'};
   if(body.observed?.camera!==undefined){if(typeof body.observed.camera!=='string'||!show.engine.capabilities.cameras.some(value=>value.id===body.observed.camera))throw studioProblem('De toegepaste camera is niet bekend in deze build.',400,'camera_observation');show.nativeCamera=body.observed.camera;}
   if(entry.type==='camera.take'){show.nativeCamera=entry.payload.camera;show.nativeFraming=entry.payload.framing?structuredClone(entry.payload.framing):null;if(transition){transition.nativeStatus='applied';transition.status='waiting-output';}}
   show.engine.appliedVersion={...body.appliedVersion};
@@ -239,7 +254,7 @@ export async function handleStudio3DEngine(request,env={}){
    if(game.status==='running'&&game.state.control?.id!==state.producer?.id)throw studioProblem('De spelregie is overgenomen. Verbind de studio opnieuw met de actieve regie.',409,'producer_control_changed');
    if(peer?.id&&peer.id!==body.engineId)throw studioProblem('Een andere machine gebruikt deze koppeling. Maak een nieuwe koppeling.',409,'engine_busy');
    if(body.sequence<=(peer?.lastSequence||0))throw studioProblem('Deze studio-aanvraag is achterhaald.',409,'engine_sequence');
-   expireCommands(show,now);
+   expireCommands(show,now);settleStudioCameraMove(show,game,now,{recovering});
    expireCueCommands(show,game,now,recovering);
    for(const entry of show.commands||[])if(!['applied','failed'].includes(entry.status)&&(entry.epoch!==(game.state.epoch||'')||entry.roundIndex!==game.state.roundIndex)){entry.status='failed';entry.error='De officiële spelronde is veranderd.';if(entry.transitionId&&entry.transitionId===show.programme.transition?.id){show.programme.transition.status='failed';show.programme.transition.error=entry.error;}}
    show[grant.role]={...(peer||{}),id:body.engineId,lastSeen:now,lastSequence:body.sequence};
@@ -248,8 +263,8 @@ export async function handleStudio3DEngine(request,env={}){
    if(body.appliedVersion!==undefined){if(!validVersion(body.appliedVersion)||body.appliedVersion.game>(game.revision||1)||body.appliedVersion.studio>show.revision)throw studioProblem('De toegepaste versie is onbekend.',409,'applied_version');const previous=peer?.appliedVersion;if(previous&&(body.appliedVersion.game<previous.game||body.appliedVersion.studio<previous.studio))throw studioProblem('De toegepaste versie loopt achteruit.',409,'applied_version');show[grant.role].appliedVersion={...body.appliedVersion};}
    if(body.outputProof!==undefined){
     const proof=body.outputProof;if(grant.role!=='compositor')throw studioProblem('Alleen de OBS-koppeling kan uitvoer waarnemen.',403,'role');
-    if(!proof||proof.kind!=='obs-websocket'||!['2d','3d'].includes(proof.source)||typeof proof.scene!=='string'||!proof.scene.trim()||proof.scene.length>100||/[\p{Cc}]/u.test(proof.scene)||typeof proof.videoActive!=='boolean'||!['existing-output','invalid','none'].includes(proof.audioOwner)||Object.keys(proof).some(key=>!['kind','source','scene','videoActive','audioOwner'].includes(key)))throw studioProblem('De OBS-uitvoerstatus is ongeldig.',400,'output_proof');
-    show.compositor.outputProof={kind:proof.kind,source:proof.source,scene:proof.scene,videoActive:proof.videoActive,audioOwner:proof.audioOwner,at:now};
+    validateStudioOutputProof(proof,{privateBroadcast:game.privateBroadcast===true,now,heartbeat:true});
+    show.compositor.outputProof={...structuredClone(proof),at:now};
    }
    if(body.action==='ack')confirmCommand(show,game,state,body,grant,now);
    let privatePresentation=null;

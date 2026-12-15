@@ -1,0 +1,13 @@
+
+Running 8 tests using 1 worker
+
+  ✓  1 tests/browser/vlampie-v5-programme-monitor.spec.mjs:34:1 › stille monitor connects only after a click and decodes only the exact programme publisher/video, without microphone or audio (919ms)
+  ✓  2 tests/browser/vlampie-v5-programme-monitor.spec.mjs:49:1 › subscription rejects a track whose actual kind disagrees with a video publication (513ms)
+  ✓  3 tests/browser/vlampie-v5-programme-monitor.spec.mjs:55:1 › disconnect cannot become live again from late decoded frames and explicit retry disposes the old receiver (835ms)
+  ✓  4 tests/browser/vlampie-v5-programme-monitor.spec.mjs:61:1 › aborted credential requests cannot create a stale room after unmount (606ms)
+  ✓  5 tests/browser/vlampie-v5-programme-monitor.spec.mjs:72:1 › workspace prepares independently and requires deliberate 3D then 2D source requests, keeping the proven source until confirmation (2.9s)
+  ✓  6 tests/browser/vlampie-v5-programme-monitor.spec.mjs:83:71 › workspace source guards: compositor-missing (687ms)
+  ✓  7 tests/browser/vlampie-v5-programme-monitor.spec.mjs:83:71 › workspace source guards: observer (690ms)
+  ✓  8 tests/browser/vlampie-v5-programme-monitor.spec.mjs:83:71 › workspace source guards: source-disabled (637ms)
+
+  8 passed (8.6s)

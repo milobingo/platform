@@ -69,3 +69,21 @@ test('relay fails safely on revoked grant and never reflects credentials', async
     assert.equal(response.status, 401); assert.doesNotMatch(await response.text(), new RegExp(grant));
   } finally { if (sidecar) await sidecar.close(); await rm(dir, { recursive: true, force: true }); }
 });
+
+test('explicit V22 Grand commands and snapshot positions survive the narrow relay',()=>{
+ const p=packet(),moveId=crypto.randomUUID();Object.assign(p.snapshot,{profile:'duindorp-v22',brandId:'vlampie',cameraMove:{id:moveId,move:'grand-opening',status:'paused',positionMs:9000,durationMs:30000,pauseReason:'show-hold'}});p.snapshot.preview.move={id:moveId,move:'grand-opening',positionMs:0,durationMs:30000};
+ const command=(type,payload)=>({id:crypto.randomUUID(),sequence:1,type,payload,gameId,generation:4,version:p.snapshot.version,expiresAt:p.serverTime+10000});
+ p.commands=[command('camera.move.prepare',{moveId,move:'grand-opening'}),command('camera.move.take',{moveId,move:'grand-opening',durationMs:30000}),...['pause','resume','cancel'].map(verb=>command('camera.move.'+verb,{moveId}))];
+ const relayed=nativePacket(p,base);assert.equal(relayed.commands.length,5);assert.deepEqual(relayed.snapshot.cameraMove,p.snapshot.cameraMove);assert.deepEqual(relayed.snapshot.preview.move,p.snapshot.preview.move);assert.equal(relayed.snapshot.programme.source,'2d');
+ const bad=structuredClone(p);bad.commands[1].payload.durationMs=30001;assert.throws(()=>nativePacket(bad,base));
+ const legacy=structuredClone(p);delete legacy.snapshot.profile;delete legacy.snapshot.brandId;assert.throws(()=>nativePacket(legacy,base));
+});
+
+test('private broadcast scope and preparation duration survive without leaking unreleased winners',()=>{
+ const p=packet(),winnerId=crypto.randomUUID();Object.assign(p.snapshot,{profile:'duindorp-v22',brandId:'vlampie',privateBroadcast:{version:1,id:crypto.randomUUID(),gameId,engineId,generation:4,mode:'private-rehearsal',expiresAt:p.serverTime+30000},result:{id:crypto.randomUUID(),acknowledged:false,winner:{name:'PRIVATE-WINNER'},entrants:[]}});
+ const first=nativePacket(p,base);assert.deepEqual(first.snapshot.privateBroadcast,p.snapshot.privateBroadcast);assert.equal(first.snapshot.result,undefined);assert.equal(JSON.stringify(first).includes('PRIVATE-WINNER'),false);
+ for(const change of [x=>x.engineId=crypto.randomUUID(),x=>x.gameId=crypto.randomUUID(),x=>x.generation=3,x=>x.mode='public',x=>x.expiresAt=p.serverTime-1,x=>x.expiresAt=p.grant.expiresAt+1,x=>x.providerKey='never-copy']){const bad=structuredClone(p);change(bad.snapshot.privateBroadcast);assert.throws(()=>nativePacket(bad,base));}
+ p.privatePresentation={version:1,id:crypto.randomUUID(),profile:'duindorp-v22',gameId,resultId:crypto.randomUUID(),roundIndex:p.snapshot.roundIndex,goalIndex:p.snapshot.goalIndex,epoch:p.snapshot.epoch,gameCode:'plingo',mode:'native',winnerId,seed:1234,preparedAt:p.serverTime,durationSeconds:60,rehearsalOnly:true,entrants:[{id:crypto.randomUUID(),label:'Fictief A',ticket:'TEST-A'},{id:winnerId,label:'Fictief B',ticket:'TEST-B'}]};
+ assert.throws(()=>nativePacket(p,base));const result=nativePacket(p,base,{requestAction:'presentation'});assert.equal(result.privatePresentation.durationSeconds,60);assert.equal(result.privatePresentation.rehearsalOnly,true);assert.equal(result.snapshot.result,undefined);
+ p.privatePresentation.durationSeconds=91;assert.throws(()=>nativePacket(p,base,{requestAction:'presentation'}));
+});

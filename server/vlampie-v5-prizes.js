@@ -16,7 +16,7 @@ function selected(game,body,identity){const item=canonicalPrizeAward(game,body.r
 function tokenFor(env,game,item){
  if(!/^[a-f0-9]{64}$/i.test(env.VLAMPIE_SETTINGS_KEY||''))fail('De beveiligde prijsbewijzen zijn nog niet ingericht.',503,'prize_receipt_key');
  const receipt=item.award.pickup;if(!receipt||receipt.version!==1||receipt.fingerprint!==fingerprint(item))fail('Vraag het actuele prijsbewijs opnieuw op.',409,'prize_receipt_changed');
- const mac=createHmac('sha256',Buffer.from(env.VLAMPIE_SETTINGS_KEY,'hex')).update(JSON.stringify(['vlampie-v5-prize-v1',vlampieV5Configuration(env).environment,game.id,game.ownerId,item.resultId,item.awardId,receipt.id,receipt.fingerprint])).digest('base64url');
+ const mac=createHmac('sha256',Buffer.from(env.VLAMPIE_SETTINGS_KEY,'hex')).update(JSON.stringify(['vlampie-v5-prize-v1',vlampieV5Configuration(env,game.id).environment,game.id,game.ownerId,item.resultId,item.awardId,receipt.id,receipt.fingerprint])).digest('base64url');
  return 'VP1.'+receipt.id+'.'+mac;
 }
 function receiptAward(env,game,token){
@@ -37,7 +37,7 @@ async function bodyOf(request){
 }
 export async function handleVlampieV5Prizes(request,env={}){
  try{
-  const url=new URL(request.url),identity=platformIdentity(request,env),config=vlampieV5Configuration(env),gameId=url.searchParams.get('game'),write=request.method==='POST',origin=request.headers.get('origin');
+  const url=new URL(request.url),identity=platformIdentity(request,env),config=vlampieV5Configuration(env,url.searchParams.get('game')),gameId=url.searchParams.get('game'),write=request.method==='POST',origin=request.headers.get('origin');
   if(!identity.user)fail('Log in om je prijs te bekijken.',401,'sign_in');
   if(!config||gameId!==config.gameId||url.origin!==config.environment||!['GET','POST'].includes(request.method))fail('Deze prijsadministratie bestaat niet.',404,'not_found');
   if(request.headers.get('sec-fetch-site')==='cross-site'||origin&&origin!==url.origin||write&&(origin!==url.origin||request.headers.get('x-vlampie-v5')!=='1'))fail('Open de prijsadministratie vanuit deze show.',403,'origin');

@@ -92,7 +92,7 @@ function applyQueue(game,body,now){
 export async function handleVlampieV5Media(request,env={}){
  if(new URL(request.url).pathname==='/api/vlampie-v5/media/program')return handleVlampieV5ProgramMedia(request,env);
  try{
-  const url=new URL(request.url),access=env.OBS_ACCESS,identity=access?{user:access.ownerId,admin:false}:platformIdentity(request,env),origin=request.headers.get('origin'),write=!['GET','HEAD'].includes(request.method),config=vlampieV5Configuration(env),gameId=url.searchParams.get('game');
+  const url=new URL(request.url),access=env.OBS_ACCESS,identity=access?{user:access.ownerId,admin:false}:platformIdentity(request,env),origin=request.headers.get('origin'),write=!['GET','HEAD'].includes(request.method),config=vlampieV5Configuration(env,url.searchParams.get('game')),gameId=url.searchParams.get('game');
   if(!identity.user)throw problem('Log in bij de showstudio.',401,'sign_in');if(!identity.admin&&!access)throw problem('Alleen de bevoegde regie kan deze media openen.',403,'owner_only');
   if(!config||identity.user!==config.ownerId||gameId!==config.gameId||url.origin!==config.environment)throw problem('Deze proefshow is niet beschikbaar.',404,'vlampie_v5_unavailable');
   if(request.headers.get('sec-fetch-site')==='cross-site'||origin&&origin!==url.origin||write&&(origin!==url.origin||request.headers.get('x-vlampie-v5')!=='1'))throw problem('Gebruik media vanuit de eigen showstudio.',403,'origin');

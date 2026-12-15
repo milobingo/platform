@@ -89,7 +89,7 @@ export default function FamilyApp(){
  const run=useCallback(async(fn,success='')=>{if(operation.current)return;operation.current=true;setBusy(true);setError('');setNotice('');try{await fn();if(success)setNotice(success);}catch(e){if(mounted.current)setError(e.message||'Dit lukte nog niet. Probeer opnieuw.');}finally{operation.current=false;if(mounted.current)setBusy(false);}},[]);
  const youtube=useMemo(()=>new YouTubeController(),[]),programme=useMemo(()=>new ProgramBroadcastController(),[]);
  const [programConfig,setProgramConfig]=useState(null),[heardTvBall,setHeardTvBall]=useState(null);
- const programEnabled=!demoMode&&game?.brandId==='milo'&&game?.programBroadcast?.enabled===true;
+ const programEnabled=!demoMode&&(game?.brandId==='milo'||game?.brandId==='vlampie'&&game?.callProfile==='vlampie-v5-prepared-v1'&&game?.programBroadcast?.privateRehearsal===true)&&game?.programBroadcast?.enabled===true;
  const broadcast=programEnabled?programme:youtube;
  const programPlayback=useSyncExternalStore(programme.subscribe,programme.getSnapshot);
  const remoteTv=programEnabled&&(programPlayback.castMayBeActive||programme.gameId===game?.id&&(programPlayback.castActive||programPlayback.airplayActive));

@@ -1,0 +1,26 @@
+{
+  "checkedAt": "2026-12-15T14:57:45.267Z",
+  "browser": {
+    "startTime": "2026-12-15T14:52:18.337Z",
+    "duration": 314065.14499999996,
+    "expected": 113,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "build": "passed",
+  "lint": "passed",
+  "typecheck": "passed",
+  "contractGroups": {
+    "initialTotal": 176,
+    "initialPassed": 175,
+    "reviewedHelperPinUpdated": true,
+    "protectedProductionRetest": "12/12 passed",
+    "laterAddedGrandGroup": "4/4 passed"
+  },
+  "nativeGPU": "not yet verified",
+  "physicalOBS": "open",
+  "physicalCast": "open",
+  "candidateCommit": "789ce1e9f5e0a121fbcec47b40f1b906d0cb2532",
+  "exactReleaseEvidence": "GitHub CI on the final main commit is authoritative; these local checks ran on the concurrent candidate worktree."
+}

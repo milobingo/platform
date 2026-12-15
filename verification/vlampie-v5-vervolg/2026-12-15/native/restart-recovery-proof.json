@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "officialServerResult": false,
+  "programmeConfirmed": false,
+  "renderMode": "gpu",
+  "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+  "oldCaptureId": "01a27a47-38de-7f8c-9ccc-89cdd40c8116",
+  "newCaptureId": "01a27a50-b5aa-7147-ac39-ebe78b11bc5e",
+  "roundPreserved": true,
+  "drawnPreserved": true,
+  "restoredOnlyFinalFrame": true,
+  "observedFrames": [
+    2459
+  ],
+  "localAudio": false,
+  "receipt": {
+    "version": 1,
+    "profile": "duindorp-v22",
+    "gameId": "872ae65a-5e20-42f2-9ece-3dbe63e1101a",
+    "environment": "staging",
+    "engineId": "304c13f7-ce5d-49a5-b773-6f74110d6411",
+    "sessionId": "5fc4ac3c-c0d2-4f6f-8fc5-c837b5ae0159",
+    "generation": 1,
+    "sequence": 10296,
+    "status": "applied",
+    "appliedVersion": {
+      "game": 1,
+      "studio": 40
+    },
+    "drawn": [
+      29
+    ],
+    "lastNumber": 29,
+    "audioOwner": "existing-output",
+    "captureId": "01a27a50-b5aa-7147-ac39-ebe78b11bc5e",
+    "programmeSource": "2d",
+    "localAudio": false,
+    "programmeConfirmed": false,
+    "commands": [],
+    "controlProtocolVersion": 3,
+    "resultProtocolVersion": 1,
+    "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+    "supportedMoves": [
+      {
+        "id": "grand-opening",
+        "durationMs": 30000
+      },
+      {
+        "id": "grand-intro",
+        "durationMs": 45000
+      },
+      {
+        "id": "grand-finale",
+        "durationMs": 20000
+      }
+    ],
+    "supportedResultGames": [
+      "plingo",
+      "race",
+      "stack",
+      "wheel",
+      "case",
+      "pusher",
+      "midnight"
+    ],
+    "cameraMove": {
+      "id": "",
+      "move": "",
+      "status": "cancelled",
+      "positionMs": 0,
+      "durationMs": 0,
+      "previewMove": "grand-finale",
+      "previewMoveId": "78c183fd-bd30-4cff-8080-08794cd6f2c6"
+    },
+    "resultState": {
+      "loaded": true,
+      "visible": true,
+      "released": true,
+      "frame": 2459,
+      "frameCount": 2460,
+      "gameCode": "midnight",
+      "presentationId": "6a29232d-fc71-4556-888c-5fd889531d49",
+      "resultId": "7009a215-3d1f-434e-b658-a44250d700c5",
+      "geometrySha256": "9a633a85fa50be21c9a09cea02c849d90aae809ba6be8fddfd6f9a2c035c67b0",
+      "preparationHash": "adfc95576b9fd13d369a6d29bd4117e96d14f1062e74154bce8d52bc5c2e9e62",
+      "localAudio": false,
+      "visibleMeshes": 0,
+      "objectCount": 456
+    },
+    "supportedFunctions": [
+      "camera.prepare",
+      "camera.framing",
+      "camera.take",
+      "camera.reset",
+      "camera.move.prepare",
+      "camera.move.take",
+      "camera.move.pause",
+      "camera.move.resume",
+      "camera.move.cancel",
+      "light.preset",
+      "light.intensity",
+      "light.pulse",
+      "light.mode",
+      "actor.action",
+      "actor.expression",
+      "actor.look",
+      "actor.caption",
+      "actor.stop",
+      "decor.visibility",
+      "effect.play",
+      "scene.cue"
+    ],
+    "cameraState": {
+      "camera": "wide",
+      "fov": 64,
+      "position": {
+        "x": -1510,
+        "y": 30.54690456390381,
+        "z": 365
+      }
+    }
+  }
+}

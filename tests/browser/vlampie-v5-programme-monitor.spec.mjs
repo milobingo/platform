@@ -1,0 +1,87 @@
+import {test,expect} from '@playwright/test';
+import {build} from 'esbuild';
+import {mkdir,readFile,writeFile} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
+import {makeGame,activateBlock} from '../../server/bingo-model.js';
+
+const root=fileURLToPath(new URL('../..',import.meta.url)),evidence='verification/vlampie-v5/browser/programme-monitor';
+const show='e3a59cb6-f6f5-4a92-aad8-24561316915c',other='10000000-0000-4000-8000-000000000001';
+const bundles=new Map();
+async function bundle(name){
+ if(bundles.has(name))return bundles.get(name);
+ const plugins=name==='source-workspace'?[{name:'label-isolated-stage',setup(b){b.onResolve({filter:/^\.\/components\.jsx$/},args=>args.importer.endsWith('/frontend/VlampieV5Workspace.jsx')?{path:'isolated-stage',namespace:'v5-test'}:undefined);b.onLoad({filter:/.*/,namespace:'v5-test'},()=>({resolveDir:root,loader:'jsx',contents:`import React from 'react';export {Button,Modal,Pattern} from './frontend/components.jsx';export function Stage(){return <div className="mf-stage-frame" aria-label="Synthetische stilstaande 2D-referentie"><p>STILL · GEEN UITZENDPROEF</p></div>;}`}));}}]:[];
+ const result=await build({entryPoints:[root+'/tests/browser/fixtures/vlampie-v5-'+name+'.jsx'],bundle:true,write:false,outfile:'/tmp/v5-'+name+'.js',format:'iife',target:'es2022',logLevel:'silent',plugins});
+ const files={js:result.outputFiles.find(f=>f.path.endsWith('.js')).text,css:result.outputFiles.find(f=>f.path.endsWith('.css')).text};bundles.set(name,files);return files;
+}
+async function componentFixture(page,info,{name='programme-monitor',fixture={}}={}){
+ const origin=new URL(info.project.use.baseURL).origin,files=await bundle(name),proof={external:[],errors:[],unexpected:[],syntheticLiveKitSDK:true,actualBrowserVideoDecode:true,actualLiveKit:false,actualUnreal:false,actualOBS:false,actualAudio:false};
+ page.on('pageerror',error=>proof.errors.push(error.message));
+ await page.route('**/*',async route=>{
+  const url=new URL(route.request().url());if(url.origin!==origin){proof.external.push(url.origin+url.pathname);return route.abort();}
+  if(url.pathname==='/__v5-component')return route.fulfill({contentType:'text/html',body:'<!doctype html><html lang="nl"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}main{max-width:1000px;margin:auto}p{overflow-wrap:anywhere}</style><link rel="stylesheet" href="/__v5-component.css"><body><div id="root"></div><script>window.__monitorGame='+JSON.stringify(show)+';window.__sourceFixture='+JSON.stringify(fixture)+'</script><script src="/__v5-component.js"></script></body></html>'});
+  if(url.pathname==='/__v5-component.js')return route.fulfill({body:files.js,contentType:'text/javascript'});
+  if(url.pathname==='/__v5-component.css')return route.fulfill({body:files.css,contentType:'text/css'});
+  if(url.pathname==='/favicon.ico')return route.fulfill({status:204});
+  if(name==='source-workspace'&&url.pathname.startsWith('/api/'))return fixture.route(route,url,proof);
+  if(name==='source-workspace'&&url.pathname.startsWith('/assets/vlampie-v5/')&&!url.pathname.includes('..'))return route.fulfill({body:await readFile(root+'/public'+url.pathname),contentType:'image/webp'});
+  proof.unexpected.push(url.pathname);return route.fulfill({status:404});
+ });
+ await page.goto('/__v5-component');return {proof,async finish(label){await mkdir(evidence,{recursive:true});await page.screenshot({path:evidence+'/'+label+'.png',fullPage:true});const local=await page.evaluate(()=>window.__monitorProof||null);await writeFile(evidence+'/'+label+'.json',JSON.stringify({...proof,...(local?{local}:{}),viewport:page.viewportSize(),browser:page.context().browser().version()},null,2)+'\n');expect(proof.external).toEqual([]);expect(proof.errors).toEqual([]);expect(proof.unexpected).toEqual([]);}};
+}
+const monitor=page=>page.locator('.v5-programme-receiver');
+const emit=(page,fields)=>page.evaluate(fields=>window.__monitorControl.emit(fields),fields);
+
+test('stille monitor connects only after a click and decodes only the exact programme publisher/video, without microphone or audio',async({page},info)=>{
+ await page.setViewportSize({width:390,height:844});const h=await componentFixture(page,info);
+ await expect(monitor(page)).toHaveAttribute('data-phase','idle');expect(await page.evaluate(()=>({requests:__monitorProof.requests.length,sdk:__monitorProof.sdkLoads,rooms:__monitorProof.rooms.length,microphone:__monitorProof.permissionRequests}))).toEqual({requests:0,sdk:0,rooms:0,microphone:0});
+ await page.getByRole('button',{name:'Open stille programmamonitor',exact:true}).click();await expect(monitor(page)).toHaveAttribute('data-phase','waiting');
+ await emit(page,{identity:'backstage-'+show,kind:'audio',name:'programme-video'});await emit(page,{identity:'programme-'+show,kind:'audio',name:'programme-audio'});await emit(page,{identity:'programme-'+other,kind:'video',name:'programme-video'});await emit(page,{identity:'programme-'+show,kind:'video',name:'private-camera'});
+ expect(await page.evaluate(()=>__monitorProof.tracks.every(t=>t.attached===0))).toBe(true);
+ await emit(page,{identity:'programme-'+show,kind:'video',name:'programme-video'});await expect(monitor(page)).toHaveAttribute('data-phase','waiting');
+ await page.evaluate(()=>__monitorControl.startFrames());await expect(monitor(page)).toHaveAttribute('data-phase','live');
+ const decoded=await page.locator('video').evaluate(video=>({muted:video.muted,volume:video.volume,width:video.videoWidth,height:video.videoHeight,audio:video.srcObject.getAudioTracks().length,frames:video.getVideoPlaybackQuality().totalVideoFrames}));
+ expect(decoded).toMatchObject({muted:true,width:1280,height:720,audio:0});expect(decoded.frames).toBeGreaterThan(0);
+ const proof=await page.evaluate(()=>__monitorProof);expect(proof.permissionRequests).toBe(0);expect(proof.audioContexts).toBe(0);expect(proof.rooms[0].connections[0].options).toEqual({autoSubscribe:false});expect(proof.subscriptions.filter(p=>p.value).every(p=>p.identity==='programme-'+show&&p.kind==='video'&&p.name==='programme-video')).toBe(true);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);await h.finish('decoded-synthetic-390');
+ await page.evaluate(()=>{__monitorControl.stopFrames();__monitorControl.unmount();});await expect(page.locator('video')).toHaveCount(0);expect(await page.evaluate(()=>__monitorProof.rooms[0].disconnects)).toBeGreaterThanOrEqual(1);expect(await page.evaluate(()=>__monitorProof.requests[0].aborted)).toBe(true);expect(await page.evaluate(()=>__monitorProof.tracks.at(-1).detached)).toBe(1);
+});
+
+test('subscription rejects a track whose actual kind disagrees with a video publication',async({page},info)=>{
+ const h=await componentFixture(page,info);await page.getByRole('button',{name:'Open stille programmamonitor',exact:true}).click();await expect(monitor(page)).toHaveAttribute('data-phase','waiting');
+ await emit(page,{identity:'programme-'+show,kind:'video',trackKind:'audio',name:'programme-video'});
+ expect(await page.evaluate(()=>__monitorProof.tracks[0].attached)).toBe(0);expect(await page.evaluate(()=>__monitorProof.subscriptions.at(-1).value)).toBe(false);await h.finish('mismatched-kind-rejected');
+});
+
+test('disconnect cannot become live again from late decoded frames and explicit retry disposes the old receiver',async({page},info)=>{
+ const h=await componentFixture(page,info);await page.getByRole('button',{name:'Open stille programmamonitor',exact:true}).click();await expect(monitor(page)).toHaveAttribute('data-phase','waiting');await emit(page,{identity:'programme-'+show});await page.evaluate(()=>__monitorControl.startFrames());await expect(monitor(page)).toHaveAttribute('data-phase','live');
+ await page.evaluate(()=>{__monitorControl.oldRoom=__monitorControl.room;__monitorControl.room.emit('Disconnected');});await expect(monitor(page)).toHaveAttribute('data-phase','disconnected');await page.waitForTimeout(250);await expect(monitor(page)).toHaveAttribute('data-phase','disconnected');
+ await page.getByRole('button',{name:'Opnieuw verbinden',exact:true}).click();await expect(monitor(page)).toHaveAttribute('data-phase','waiting');await page.evaluate(()=>__monitorControl.oldRoom.emit('TrackPublished',{kind:'video',trackName:'programme-video',setSubscribed:value=>__monitorProof.subscriptions.push({stale:true,value})},{identity:'programme-'+__monitorGame}));expect(await page.evaluate(()=>__monitorProof.subscriptions.some(s=>s.stale&&s.value))).toBe(false);expect(await page.evaluate(()=>__monitorProof.rooms[0].disconnects)).toBeGreaterThanOrEqual(1);expect(await page.evaluate(()=>__monitorProof.tracks[0].detached)).toBeGreaterThanOrEqual(1);await h.finish('disconnect-late-frames-retry');
+});
+
+test('aborted credential requests cannot create a stale room after unmount',async({page},info)=>{
+ const h=await componentFixture(page,info);await page.evaluate(()=>{__monitorControl.deferRequest=true;});await page.getByRole('button',{name:'Open stille programmamonitor',exact:true}).click();await expect(monitor(page)).toHaveAttribute('data-phase','connecting');await page.evaluate(()=>__monitorControl.unmount());await expect(page.locator('video')).toHaveCount(0);await page.evaluate(()=>__monitorControl.resolveRequest());await page.waitForTimeout(100);expect(await page.evaluate(()=>__monitorProof.rooms)).toEqual([]);expect(await page.evaluate(()=>__monitorProof.requests[0].aborted)).toBe(true);await h.finish('aborted-credentials');
+});
+
+function sourceFixture(info,{allow3D=true,compositor=true,operator=true}={}){
+ const origin=new URL(info.project.use.baseURL).origin,clientId=crypto.randomUUID(),instanceId=crypto.randomUUID(),owner=crypto.randomUUID(),until=Date.now()+600000,game=makeGame({title:'Synthetische V5-bronwisselproef',brandId:'vlampie',date:'2027-01-03T18:00:00Z'},owner,origin);game.id=show;game.status='running';activateBlock(game,game.plan.blocks.findIndex(b=>b.type==='round'));game.state.paused=true;game.state.control={id:clientId,until};
+ const profile={available:true,profile:'duindorp-v22',scope:'private-rehearsal',brandId:'vlampie',gameId:show,gameRevision:0,control:{id:operator?clientId:other,until},capabilities:{sourceTake3D:allow3D},broadcastRehearsal:{version:1,testOnly:true},studio:{enabled:true,producer:{id:clientId,instanceId,generation:1,until},engine:{connected:true,capabilities:{cameras:[{id:'wide',label:'V22 Studio totaal'},{id:'machine',label:'V22 Bingomolen'}],functions:['camera.prepare','camera.take']}},compositor:{connected:compositor},programme:{source:'2d',camera:'wide',outputStatus:'unknown'},nativeCamera:'wide',preview:{camera:'wide'},commands:[],log:[]}};
+ const writes=[];
+ return {game,clientId,instanceId,profile,writes,route:async(route,url,proof)=>{const request=route.request();if(url.pathname==='/api/vlampie-v5')return route.fulfill({json:profile});if(url.pathname==='/api/vlampie-v5/remote')return route.fulfill({json:{gameId:show,commands:[],connected:false,revision:0,stateVersion:0}});if(url.pathname==='/api/vlampie-v5/presenter')return route.fulfill({json:{gameId:show,revision:0,mode:'manual',drafts:[]}});if(url.pathname==='/api/studio-3d'&&request.method()==='POST'){const body=request.postDataJSON();writes.push(body);if(body.action==='command'&&body.type==='camera.prepare'){profile.studio.preview.camera=body.payload.camera;profile.studio.commands.push({id:body.requestId,type:body.type,status:'accepted'});}if(body.action==='source-take')profile.studio.programme.transition={id:body.requestId,source:body.source,status:'waiting-engine',nativeStatus:'pending'};profile.gameRevision++;return route.fulfill({json:{ok:true}});}proof.unexpected.push(url.pathname);return route.fulfill({status:403});}};
+}
+
+test('workspace prepares independently and requires deliberate 3D then 2D source requests, keeping the proven source until confirmation',async({page},info)=>{
+ await page.setViewportSize({width:390,height:844});const fixture=sourceFixture(info),h=await componentFixture(page,info,{name:'source-workspace',fixture});
+ const source=page.locator('.v5-source-actions');await expect(source).toContainText('Op programma: Vlampie · 2D');await expect(page.getByRole('button',{name:'Naar 2D-uitzending',exact:true})).toBeDisabled();
+ await page.getByRole('combobox',{name:'Voorbereide bron'}).selectOption('3d');expect(fixture.writes).toEqual([]);await expect(source).toContainText('Op programma: Vlampie · 2D');
+ await page.locator('.v5-camera-bank').getByRole('button',{name:'V22 Bingomolen',exact:false}).click();await expect.poll(()=>fixture.writes.length).toBe(1);expect(fixture.writes[0]).toMatchObject({action:'command',type:'camera.prepare',payload:{camera:'machine'}});await expect(source).toContainText('Op programma: Vlampie · 2D');
+ await expect(page.getByRole('button',{name:'Neem V22 in uitzending',exact:true})).toBeEnabled();await page.getByRole('button',{name:'Neem V22 in uitzending',exact:true}).evaluate(node=>{node.click();node.click();});await expect.poll(()=>fixture.writes.filter(w=>w.action==='source-take').length).toBe(1);expect(fixture.writes.at(-1)).toMatchObject({action:'source-take',source:'3d',transition:'cut',durationMs:0,clientId:fixture.clientId,instanceId:fixture.instanceId,generation:1});await expect(source).toContainText('Op programma: Vlampie · 2D');await expect(page.getByRole('button',{name:'Neem V22 in uitzending',exact:true})).toBeDisabled();
+ fixture.profile.studio.programme={source:'3d',camera:'machine',outputStatus:'verified',transition:{status:'confirmed',nativeStatus:'applied'}};fixture.profile.gameRevision++;await expect(source).toContainText('Op programma: V22 · 3D');await expect(page.getByRole('button',{name:'Naar 2D-uitzending',exact:true})).toBeEnabled();
+ await page.getByRole('button',{name:'Naar 2D-uitzending',exact:true}).click();await expect.poll(()=>fixture.writes.filter(w=>w.action==='source-take').length).toBe(2);expect(fixture.writes.at(-1)).toMatchObject({action:'source-take',source:'2d',transition:'cut',durationMs:0});expect(fixture.writes.at(-1)).not.toHaveProperty('camera');await expect(source).toContainText('Op programma: V22 · 3D');
+ expect(await page.evaluate(()=>__sourceActions)).toEqual([]);expect(await page.evaluate(()=>document.querySelector('.v5-programme-receiver').dataset.phase)).toBe('idle');h.proof.actualBrowserVideoDecode=false;h.proof.syntheticServerResponses=true;h.proof.actualWorkspace=true;h.proof.requests=fixture.writes;h.proof.layout=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth-innerWidth,offenders:[...document.querySelectorAll('body *')].map(element=>({tag:element.tagName,className:typeof element.className==='string'?element.className:'',text:element.textContent?.slice(0,100),right:element.getBoundingClientRect().right,width:element.getBoundingClientRect().width,scrollWidth:element.scrollWidth})).filter(element=>element.right>innerWidth+1&&element.width>0)}));await h.finish('deliberate-source-takes-390');expect(h.proof.layout.overflow).toBeLessThanOrEqual(1);
+});
+
+for(const mode of ['compositor-missing','observer','source-disabled'])test('workspace source guards: '+mode,async({page},info)=>{
+ const fixture=sourceFixture(info,{compositor:mode!=='compositor-missing',operator:mode!=='observer',allow3D:mode!=='source-disabled'}),h=await componentFixture(page,info,{name:'source-workspace',fixture});
+ if(mode==='source-disabled')await expect(page.locator('.v5-source-actions')).toHaveCount(0);else await expect(page.getByRole('button',{name:'Neem V22 in uitzending',exact:true})).toBeDisabled();
+ expect(fixture.writes).toEqual([]);h.proof.actualBrowserVideoDecode=false;h.proof.syntheticServerResponses=true;h.proof.actualWorkspace=true;await h.finish(mode);
+});

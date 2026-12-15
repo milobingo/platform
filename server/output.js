@@ -2,7 +2,7 @@ import {platformIdentity} from './player-identity.js';
 import {officialBallBinding,officialBallKey,sameOfficialBall,officialVoiceMatches} from '../public/official-audio.js';
 import {bingoNumberText,bingoWindowText,SPEECH_POLICY_VERSION} from '../public/bingo-speech.js';
 import {brandId} from './show-brands.js';
-import {isVlampieV5Show} from './vlampie-v5-policy.js';
+import {isVlampieV5Show,isVlampieV5BroadcastShow} from './vlampie-v5-policy.js';
 import {vlampieV5ProgramProjection} from './vlampie-v5-results.js';
 import {isPrivateVlampieV5Record,canAccessVlampieV5Fixture,assertVlampieV5FixtureAccess} from './vlampie-v5-fixture.js';
 const json=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'private, no-store'}});
@@ -56,7 +56,7 @@ export async function handleOutput(request,env){
    if(access&&(s.producer?.gameId!==access.gameId||s.snapshot?.gameId!==access.gameId||s.producer?.until<=now))return json({error:'De OBS-link wacht op het actuele uitzendbeeld van de gekozen show.'},409);
    if(['producer-claim','publish'].includes(body.action)){
     const gameId=Object.hasOwn(body,'gameId')?body.gameId:s.producer?.gameId||s.snapshot?.gameId;let controlsGame=false,renewalAllowed=false;
-    if(gameId){const game=await env.DB.prepare('SELECT owner_id,revision,document FROM bingo_games WHERE id = ?').bind(gameId).first();if(!game||game.owner_id!==user)return json({error:'Spel niet beschikbaar.'},403);const g=JSON.parse(game.document);assertVlampieV5FixtureAccess(env,g,{user,admin:true});if(isVlampieV5Show(env,g,user))rehearsalGame=g;if(g.cancelledAt)return json({error:cancelledMessage,code:'show_cancelled',state:publicOutputState(cancelledOutput(s,g)),serverTime:now},409);gameGuard={id:gameId,revision:game.revision};controlsGame=g.state.control?.until>now&&g.state.control.id===id;renewalAllowed=controlsGame&&g.status==='running'&&g.state.paused===true;if(g.status==='running'&&!controlsGame)return json({error:'Neem eerst bevoegd de spelregie over voordat je het uitzendbeeld levert.'},409);}
+    if(gameId){const game=await env.DB.prepare('SELECT owner_id,revision,document FROM bingo_games WHERE id = ?').bind(gameId).first();if(!game||game.owner_id!==user)return json({error:'Spel niet beschikbaar.'},403);const g=JSON.parse(game.document);assertVlampieV5FixtureAccess(env,g,{user,admin:true});if(isVlampieV5Show(env,g,user))rehearsalGame=g;if(g.cancelledAt)return json({error:cancelledMessage,code:'show_cancelled',state:publicOutputState(cancelledOutput(s,g)),serverTime:now},409);gameGuard={id:gameId,revision:game.revision};controlsGame=g.state.control?.until>now&&g.state.control.id===id;renewalAllowed=controlsGame&&g.status==='running'&&(g.state.paused===true||isVlampieV5BroadcastShow(env,g));if(g.status==='running'&&!controlsGame)return json({error:'Neem eerst bevoegd de spelregie over voordat je het uitzendbeeld levert.'},409);}
     if(s.producer&&s.producer.id!==id&&s.producer.until>now&&!(body.action==='producer-claim'&&body.takeover===true&&controlsGame))return json({error:'Een ander regievenster levert het uitzendbeeld.'},409);
     if(typeof body.instanceId!=='string'||!/^[a-f0-9-]{36}$/.test(body.instanceId))return json({error:'Open het regievenster opnieuw.'},400);
     if(body.action==='producer-claim'){
@@ -69,7 +69,7 @@ export async function handleOutput(request,env){
      if(s.producer?.id!==id||s.producer.instanceId!==body.instanceId||s.producer.until<=now||body.generation!==s.producer.generation||s.producer.gameId!==(gameId||null))return json({error:'Deze uitzendgeneratie is verlopen. Neem bewust opnieuw de regie over.'},409);
      if(!Number.isSafeInteger(body.seq)||body.seq<=s.seq)return json({error:'Dit beeldbericht is achterhaald en is niet gepubliceerd.'},409);
      s.producer.until=now+15000;s.seq=body.seq;s.publishedAt=now;s.snapshot=body.snapshot;s.show=body.show;s.voice=body.voice||null;s.routing=!!body.routing;s.events=(body.events||[]).filter(e=>typeof e.id==='string'&&e.at>now-10000).slice(-30);s.mixer=Object.fromEntries(['voice','music','effects'].map(k=>[k,Math.max(0,Math.min(100,Number(body.mixer?.[k])||0))]));
-     if(rehearsalGame){const projection=vlampieV5ProgramProjection(s.snapshot,s.show,rehearsalGame);s.snapshot=projection.snapshot;s.show=projection.show;if(projection.unreleased)s.voice=null;}
+     if(rehearsalGame){const projection=vlampieV5ProgramProjection(s.snapshot,s.show,rehearsalGame,env);s.snapshot=projection.snapshot;s.show=projection.show;if(projection.unreleased)s.voice=null;}
     }
    }else if(body.action==='output-audio-start'){
     if(s.output?.id!==id||s.output.until<=now||!s.output.audioReady||s.output.generation!==s.producer?.generation||!s.output.seq||s.producer.until<=now||s.voice?.id!==body.voiceId||s.voice.phase!=='play'||!s.routing||!officialVoiceMatches(s.voice,s.snapshot))return json({error:'De officiële uitspraak wacht op de huidige, geactiveerde uitzendbron.'},409);

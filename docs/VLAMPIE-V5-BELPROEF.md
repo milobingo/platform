@@ -1,0 +1,104 @@
+# Besloten V5-belproef met echte browsers en synthetische technische audio
+
+Deze proef gebruikt uitsluitend stagingfixture `e3a59cb6-f6f5-4a92-aad8-24561316915c`, de fictieve eigenaar en de twee daarbij aangemaakte gezinnen. De eigenlijke gebruikersroutes blijven in gebruik: toestemming in de gezinsapp, echte microfoon- en LiveKit-preflight, dezelfde regie, privéruimte, bewuste live-overgang en gecontroleerde terugkeer. De toonbestanden vertegenwoordigen volwassen technische testclients. Er worden geen echte deelnemers gebeld, AI-sessies gestart of mails/pushberichten verstuurd.
+
+De opdracht is gereed als reproduceerbaar gereedschap. Alleen daadwerkelijk opgeslagen stagingmetingen mogen als uitgevoerde mediaproef worden gerapporteerd. De lokale tests van validators, de numerieke analyser en gesimuleerde DOM-tracks zijn geen staging-, WSS-, OBS- of hardwarebewijs.
+
+## Voorwaarden
+
+Gebruik de echte aangemelde regiebrowser en beperkte transports uit [de uitslagdriver](/home/codex/repos/milobingo/.local/vlampie-v5-platform/docs/VLAMPIE-V5-UITSLAGDRIVER.md). Laat die browser actief publiceren; de belproef claimt geen producer, neemt geen regie over en maakt geen tweede audio-eigenaar. Start na een volledig afgehandelde technische uitslag, bij `goalWon`, handmatige pauze en een werkelijk ontvangen 2D-programma. Houd de ronde en kaarten daarna gelijk gedurende beide gesprekken.
+
+De regiebrowser moet vanaf het starten het eigen synthetische `997 Hz`-microfoonbestand gebruiken via `private-regie-session.mjs` en `syntheticAudioFile`. De twee gezinsbrowsers krijgen automatisch hun eigen `1433 Hz`- en `1877 Hz`-bestanden. Het zijn echte Chromium-microfooncaptures via de bestaande `getUserMedia`/SDK-keten; er wordt geen `connectionChecked` of media-heartbeat vervalst. Ruisonderdrukking kan de tonen verzwakken: de proef controleert het werkelijk ontvangen spectrum en stopt bij onvoldoende positief bewijs.
+
+Voor live zijn de bestaande vaste Vlampie-belteksten en effecten in de gewone audiobank nodig. Een ontbrekend fragment blijft een open proef en kan het gesprek veilig laten sluiten. Dit gereedschap schrijft geen cachemanifest, bereidt geen synthetische providerclip voor en opent geen alternatieve audioketen. Tijdens retourcontrole speelt de bestaande regiehandeling `bridge.testSound()` haar neutrale drieklank daadwerkelijk via de bestaande programmamix. Een stil audiotrack met een `playing`-vlag is onvoldoende voor een geslaagde retourmeting.
+
+## Privéconfiguratie en browsers
+
+Maak een eigen configuratiebestand met modus `0600`. Alle bestanden blijven eigendom van de uitvoerende gebruiker. Gebruik een nieuwe eigen werkmap met modus `0700`. Neem de marker, generatie, profiel- en account-ID's over uit uitsluitend het bestaande rootjournal en de eigen fixture. De oude V5-fixture en alle gewone shows worden geweigerd.
+
+```json
+{
+  "version": 1,
+  "origin": "https://milo-staging.dgwebservices.nl",
+  "gameId": "e3a59cb6-f6f5-4a92-aad8-24561316915c",
+  "ownerId": "23258f80-b4b4-490b-84a3-81cf5ae0416e",
+  "fixtureMarker": "<marker uit eigen rootjournal>",
+  "generation": 1,
+  "expiresAt": 0,
+  "workDirectory": "/private/v5-calls",
+  "regieBrowserFile": "/private/v5-regie/browser.json",
+  "receiverMetricsFile": "/private/v5-receiver-metrics.json",
+  "families": [
+    {"accountId":"<fictief account A>","profileId":"<profiel A>","name":"Proefkind A","storageStateFile":"/private/browser-state-gezin-1.json"},
+    {"accountId":"<fictief account B>","profileId":"<profiel B>","name":"Proefkind B","storageStateFile":"/private/browser-state-gezin-2.json"}
+  ]
+}
+```
+
+Stel de actuele echte generatie in en kies `expiresAt` hoogstens één uur vooruit en binnen de bestaande machtigingen. De voorbeeldwaarden met haakjes, generatie `1` en verloop `0` geven geen toegang. Maak gezinsstatussen uitsluitend via de bestaande `auth-browsers`-helper. Houd eigenaarssessies en gezinscookies op de ontwikkel-VPS. Kopieer deze nooit naar de GPU-machine.
+
+Bouw en controleer vanuit de lockfileomgeving:
+
+```sh
+node --test tests/vlampie-v5-call-probe.mjs
+node_modules/.bin/esbuild scripts/vlampie-v5/private-call-probe-cli.mjs --bundle --platform=node --format=esm --packages=external --outfile=/private/v5-call-probe.mjs
+node /private/v5-call-probe.mjs clients /private/call-config.json
+```
+
+Laat `clients` op de ontwikkel-VPS actief. Deze opent echte desktop- en mobiele gezinsweergaven, controleert hun eigen account en gekoppelde boekje en schrijft alleen private browserendpoints. Een herstart gebruikt een nieuwe werkmap; bestaande toonbestanden of actieve locks worden niet overschreven.
+
+Op de GPU-machine draait een afzonderlijke, alleen lezende observer. Neem dezelfde niet-geheime fixturebinding over in diens configuratie, laat de cookiepaden verwijzen naar ongebruikte eigen paden en voeg toe:
+
+```json
+{"observerBrowserFile":"/tmp/vlampie-v5-browser-20261215/run/browser.json"}
+```
+
+```sh
+node /private/v5-call-probe.mjs observe /private/observer-config.json
+```
+
+De observer koppelt uitsluitend aan het bestaande lokale private-programmabrowserendpoint. De regie-, programma- en gezinshelpers gebruiken Chromium met `--remote-debugging-address=127.0.0.1 --remote-debugging-port=0`. De private `browser.json` bevat `cdpEndpoint`, uitsluitend een eigen loopbackadres met de werkelijk toegewezen poort. De helper leest die poort uit `DevToolsActivePort` binnen de eigen afgeschermde Chromium-tempmap, met begrensde controles. De proef verbindt via CDP: een tweede gewone Playwright-WebSocketverbinding krijgt een lege, geïsoleerde context en kan deze bestaande documenten niet observeren. Een ontbrekend CDP-veld wordt geweigerd. De echte lokale Chromium-regressie bevestigt dat het sluiten van de CDP-observer de oorspronkelijke pagina en eigenaar niet sluit.
+
+De observer leest de echte externe LiveKit-ontvanger, meet bestaande ontvangen audiotracks en videovoortgang en schrijft `receiverMetricsFile` atomair, modus `0600`. Hij publiceert niets en verandert geen bron, geluid of game. Spiegel uitsluitend dit meetbestand via de reeds geautoriseerde private verbinding naar het gelijknamige pad op de ontwikkel-VPS. Een bestand ouder dan twee seconden wordt geweigerd. Behoud de endpoints en tokens op loopback; print ze niet in logs of rapporten.
+
+## Uitvoeren per veilige checkpoint
+
+Voer de onderstaande acties vanuit dezelfde ontwikkelomgeving uit. Iedere aanroep gebruikt dezelfde browserdocumenten en normale UI-controller; de app bewaart alle serverstatus. De lokale `call-probe.json` is alleen een meetjournal. Fouten veroorzaken geen automatische herstart, handmatige retourbevestiging of vrijgave.
+
+```sh
+node /private/v5-call-probe.mjs inspect /private/call-config.json
+node /private/v5-call-probe.mjs setup /private/call-config.json
+node /private/v5-call-probe.mjs baseline /private/call-config.json
+node /private/v5-call-probe.mjs prepare-a /private/call-config.json
+node /private/v5-call-probe.mjs ring /private/call-config.json
+node /private/v5-call-probe.mjs answer /private/call-config.json
+node /private/v5-call-probe.mjs private /private/call-config.json
+node /private/v5-call-probe.mjs stage /private/call-config.json
+node /private/v5-call-probe.mjs agree /private/call-config.json
+node /private/v5-call-probe.mjs live /private/call-config.json
+node /private/v5-call-probe.mjs choice /private/call-config.json
+node /private/v5-call-probe.mjs thank /private/call-config.json
+node /private/v5-call-probe.mjs return /private/call-config.json
+node /private/v5-call-probe.mjs confirm-return /private/call-config.json
+node /private/v5-call-probe.mjs release-hold /private/call-config.json
+```
+
+Herhaal daarna vanaf `prepare-b` dezelfde reeks. Er is hoogstens één voorbereidingspoging per vast gezin in het journal; opnieuw uitvoeren kiest geen ander profiel. `private` vereist dat de regie de geselecteerde gezinstoon ontvangt en het gezin de regietoon ontvangt, terwijl de werkelijke programmaontvanger beide tonen mist. Pas na die meting wordt `stage` toegestaan. `live` vereist de gekozen gezinstoon in de werkelijke programmaontvanger, afwezigheid van de regietoon en van de andere familie en geen eigen toon in het retourgeluid van de beller. De tweede beller mag nooit de eerste gezinstoon meekrijgen.
+
+`choice` gebruikt de normale gezinskeuze voor sterren en wacht op de bestaande voorbereide begroeting. `thank` wacht op de voorbereide afsluiting en gesloten resources. Ontbrekende clips of mislukte media houden die controle open. `finish` of `cancel` kan als bewuste gewone veilige afsluiting worden uitgevoerd; dat bewijst geen geslaagde voorbereide afsluittekst.
+
+`return` wacht op gesloten gespreksbronnen en nieuw gedecodeerd beeld na het gesprek. Alleen wanneer de normale snapshot geen livegesprek meer bevat, voert de bestaande regie `bridge.testSound()` uit. De uitvoer moet zelf haar bestaande test-ACK `played` geven, terwijl gezin én externe ontvanger nieuwe videoframes, echt afspelende programmatracks en positieve audio-energie meten. Pas daarna gebruikt de proef de expliciete technische gezinsbevestiging dat de gewone programmaweergave weer zichtbaar en hoorbaar is. De regie bevestigt afzonderlijk met `confirm-return`; de blokkade blijft tot `release-hold`. Die laatste actie mag alleen bij de vooraf afgeronde prijsstap en handmatige pauze, met ongewijzigde getrokken nummers. De proef vraagt nergens een nieuwe bal.
+
+## Beoordeling van de bestaande neutrale bankbestanden
+
+Studiomuziek en Pauzemuziek zijn echte meegeleverde MP3-bestanden van elk 145.196 bytes. Hun SHA-256 is respectievelijk `f967067665e18a65bdde4df1cd7156aa3d82314b3d5f975b3e5dbe4624939996` en `06f855587d49a04550d1394256d1addcffb90c603837af3da81bf314a3293bcc`. Een lokale Chromium-decodercontrole op 15 december 2026 bevestigde bij beide 12,00 seconden, stereo, 44.100 Hz, met RMS respectievelijk 0,06571 en 0,06351. De oorspronkelijke catalogusduur is circa 12,06 seconden; gebruik bij afspelen altijd de echte decoderinformatie. Deze lokale controle is geen stagingprogramma- of ontvangstbewijs.
+
+De normale import- en afspeelroute is Media → bankbestand → Importeer privé → bestemming Programma → Klaarzetten → Inladen in uitzendvenster → TAKE media. Importeren controleert bytes en SHA-256 en gebruikt de bestaande beveiligde upload. De bestaande mediaregels houden TAKE echter tegen bij een handmatige pauze én tijdens elke belblokkade, inclusief retour. Een van deze bankbestanden gebruiken voor retour-RMS zou dus het bestaande beleid moeten veranderen of een hold onterecht moeten verwijderen. Daarom doet deze proef dat niet. De gewone drieklanktest mag pas na sluiting van de call-audio en gebruikt dezelfde bestaande programma-gain, analyser en uitgang; zij vervangt nooit een ontbrekende beltekst.
+
+## Bewijs en grenzen
+
+Het meetjournal vermeldt per gesprek de call-ID, stappen, meetduur, werkelijk ontvangen track-ID's, video-voortgang, RMS en windowed-DFT-amplitudes van de drie bekende tonen. Minimaal acht waarnemingen gedurende drie seconden en aantoonbare positieve kalibratie zijn nodig. Een ontbrekende of verouderde externe ontvanger stopt de meting. Gepubliceerde tracks, native ACK's en alleen verstreken tijd zijn geen ontvangstbewijs.
+
+Bewaar daarnaast een echte programma-opname voor de verstaanbaarheid van de voorbereide presentator, naamoverdracht en gekozen effect. De spectra bewijzen audiotransport en isolatie, geen verstaanbare uitspraak of fysieke luisterbeleving. Deze softwareproef bewijst evenmin fysieke OBS, Chromecast, AirPlay, een echte microfoon/koptelefoon of twee volledige showrepetities. Rapporteer die onderdelen afzonderlijk als open zolang ze niet daadwerkelijk zijn uitgevoerd.
+
+Sluit bij afronden uitsluitend de eigen gezinsbrowserkeeper en observer. De bestaande regiebrowser, compositor en game blijven van hun oorspronkelijke operator. Bij een procescrash blijft de serverblokkade bestaan. Controleer het normale regiescherm en volg de bestaande retour-/herstelroute; een lockbestand verwijderen is geen retourbewijs.

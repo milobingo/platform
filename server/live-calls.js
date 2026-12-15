@@ -3,7 +3,7 @@ import {callEntryAvailability,reserveCallCue,scheduleCallCue,skipCallCue,complet
 import {playerIdentity} from './player-identity.js';
 import {BingoStore} from './bingo-store.js';
 import {bookCanParticipate} from './bingo-model.js';
-import {isVlampieV5Show} from './vlampie-v5-policy.js';
+import {isVlampieV5Show,isVlampieV5BroadcastShow} from './vlampie-v5-policy.js';
 import {isVlampieV5Fixture,assertVlampieV5FixtureAccess} from './vlampie-v5-fixture.js';
 import {CallStore,realtimeCharacterVoice,unresolvedCallResources,terminalCallGame,assertCallGameActive,cancelLegacyGameCallResources} from './calls.js';
 import {callActive} from './calls-model.js';
@@ -11,7 +11,8 @@ import {savedCharacter} from './character-settings.js';
 import {createLivePeer,liveSession,hangupLive} from './gpt-live.js';
 import {characterLiveInstructions,ALL_CHARACTER_IDS} from './characters.js';
 import {readSecret} from './secrets.js';
-import {livekitSettings,livekitCredentialFingerprint,livekitConfigured,livekitError,roomService,callRoomToken,callRooms,callIdentities,closeLivekitRoom} from './livekit.js';
+import {livekitSettings,livekitCredentialFingerprint,livekitConfigured,livekitError,roomService,callRoomToken,callRooms,callIdentities,closeLivekitRoom,privateRehearsalLivekitConfiguration} from './livekit.js';
+import {broadcastConfiguration} from './program-broadcast.js';
 import {VLAMPIE_V5_CALL_PROFILE,isPreparedVlampieCall,makeLiveCall,liveCallActive,transitionLiveCall,expireLiveCall,publicLiveCall,callContext,returnLiveCall} from './live-call-model.js';
 import {liveDirectorWhisper} from './live-director-whisper.js';
 import {assertGameMutationCapacity} from './game-capacity.js';
@@ -19,6 +20,19 @@ import {resetDrawClock} from './standard-show.js';
 const json=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
 const uuid=v=>typeof v==='string'&&/^[a-f0-9-]{36}$/.test(v);
 const START_RESERVATION_MS=30000;
+const rehearsalMediaTests=new Map();
+async function privateCallEnvironment(env,game,fetcher){
+ if(!isVlampieV5BroadcastShow(env,game))return env;
+ const settings=await broadcastConfiguration(env);if(!settings)throw livekitError('De beschermde eigen uitzendserver is nog niet ingericht.',503);
+ const key=await livekitCredentialFingerprint(settings),now=Date.now();let cached=rehearsalMediaTests.get(key);
+ if(!cached||cached.until<=now){
+  const value=privateRehearsalLivekitConfiguration(settings);
+  // Configuration presence is no connection proof. Test the actual protected
+  // self-hosted server before using the existing backstage/live room protocol.
+  await roomService(value,'ListRooms',{},fetcher);value.connectionTest={tested:true,testedAt:now};Object.freeze(value);cached={value,until:now+300000};rehearsalMediaTests.set(key,cached);while(rehearsalMediaTests.size>4)rehearsalMediaTests.delete(rehearsalMediaTests.keys().next().value);
+ }
+ return {...env,PRIVATE_REHEARSAL_LIVEKIT:cached.value};
+}
 const matchingHold=(game,call)=>game?.state?.drawHold?.callId===call.id||game?.state?.drawHold?.id===call.id;
 const keyFingerprint=async key=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key))),b=>b.toString(16).padStart(2,'0')).join('');
 class LiveCallStore extends CallStore{
@@ -79,6 +93,7 @@ async function cleanup(env,store,owner,c,fetcher,{force=false}={}){
 }
 export async function cancelGameCallResources(env,owner,gameId,{fetcher=fetch}={}){
  const game=await new BingoStore(env.DB).game(gameId);if(!game||game.owner_id!==owner||!terminalCallGame(game.data))throw livekitError('Beëindig eerst de juiste show.');
+ env=await privateCallEnvironment(env,game.data,fetcher);
  const store=new LiveCallStore(env.DB),existing=(await store.get(owner))?.data;
  if(!existing||existing.gameId!==gameId)return {pending:false,callId:null};
  if(existing.transport!=='livekit')return cancelLegacyGameCallResources(env,owner,gameId,{fetcher});
@@ -89,6 +104,7 @@ export async function cancelGameCallResources(env,owner,gameId,{fetcher=fetch}={
 }
 export async function withdrawLiveCallConsent(env,gameId,accountId,profileId,fetcher=fetch){
  const bingo=new BingoStore(env.DB),game=await bingo.game(gameId);if(!game||game.data.brandId!=='milo'&&!isVlampieV5Show(env,game.data,game.owner_id))return;
+ env=await privateCallEnvironment(env,game.data,fetcher);
  const store=new LiveCallStore(env.DB,{rehearsalEnvironment:env}),call=(await store.get(game.owner_id))?.data;if(!call||call.transport!=='livekit'||call.gameId!==gameId||call.accountId!==accountId||call.profileId!==profileId||!liveCallActive(call))return;
  const stopped=await store.mutate(game.owner_id,current=>{if(current.id!==call.id)return current;current.muted=true;current.aiMuted=true;if(!['returning','returned','completed'].includes(current.phase))returnLiveCall(current,'cancelled','De ouder heeft de beltoestemming ingetrokken. De trekking blijft geblokkeerd.');return current;},{expectedId:call.id});await cleanup(env,store,game.owner_id,stopped,fetcher,{force:true});
 }
@@ -107,11 +123,13 @@ export async function handleLiveCalls(request,env,fetcher=fetch){
   if(!['host','player','output'].includes(role)||!uuid(clientId)||!uuid(gameId))throw livekitError('Kies de show en open de belbediening opnieuw.',400);
   if(access&&(role!=='output'||gameId!==access.gameId||write&&url.pathname==='/api/live-calls'&&!['heartbeat','fail','magic-ready','magic-claim','magic-played','finish','winner-greeting','prepared-fallback'].includes(action)||url.pathname==='/api/live-calls/token'&&body.target!=='live'))throw livekitError('Deze belactie is niet beschikbaar voor OBS.',403);
   if(role!=='player'&&!identity.admin&&!(access&&role==='output'))throw livekitError('Alleen de regie kan deze belbediening gebruiken.',403);
-  bingo=new BingoStore(env.DB);store=new LiveCallStore(env.DB,{requireConfirmedCleanup:!!env.NATIVE_PROVIDER_SETTINGS,rehearsalEnvironment:env});const row=await bingo.game(gameId);if(!row)throw livekitError('Deze show bestaat niet.',404);owner=row.owner_id;assertVlampieV5FixtureAccess(env,row.data,identity);
+  bingo=new BingoStore(env.DB);store=new LiveCallStore(env.DB,{requireConfirmedCleanup:!!env.NATIVE_PROVIDER_SETTINGS,rehearsalEnvironment:env});const row=await bingo.game(gameId);if(!row)throw livekitError('Deze show bestaat niet.',404);owner=row.owner_id;assertVlampieV5FixtureAccess(env,row.data,access&&role==='output'&&access.gameId===gameId&&access.ownerId===owner&&isVlampieV5BroadcastShow(env,row.data)?{user:owner,admin:true}:identity);
+  env=await privateCallEnvironment(env,row.data,fetcher);
   const v5Prepared=isVlampieV5Fixture(row.data)&&isVlampieV5Show(env,row.data,owner),modern=row.data.brandId==='milo'||v5Prepared;
   if(role!=='player'&&owner!==identity.user)throw livekitError('Deze show hoort bij een andere regie.',403);
   const output=role==='player'?null:await outputState(env,owner),now=Date.now();
   c=(await store.get(owner))?.data;const observedCallVersion=c?.version;
+  if(isVlampieV5BroadcastShow(env,row.data)&&c?.gameId===gameId&&!row.data.rehearsalAccounts.includes(c.accountId))throw livekitError('Deze besloten oproep is uitsluitend voor de afzonderlijk toegelaten fictieve gezinnen.',403);
   if(c?.gameId===gameId&&(v5Prepared?!isPreparedVlampieCall(c):!!c.callProfile))throw livekitError('Dit belprofiel is niet beschikbaar voor deze show.',403);
   if(c?.transport!=='livekit')c=null;
   if(role==='player'&&(!c||c.gameId!==gameId||c.accountId!==identity.user))return write?json({error:'Deze oproep is niet voor dit gezin.'},403):json({call:null,serverTime:now});
@@ -128,7 +146,7 @@ export async function handleLiveCalls(request,env,fetcher=fetch){
    if(changed||!entry||(currentGame?.data.brandId==='milo'||isPreparedVlampieCall(c)?entry.callConsentEnabled!==true: ['withdrawn','declined'].includes(entry.callStatus))||currentGame?.data.status==='finished')c=await store.mutate(owner,current=>{if(current.id===c.id){if(!entry||(currentGame?.data.brandId==='milo'||isPreparedVlampieCall(c)?entry.callConsentEnabled!==true:['withdrawn','declined'].includes(entry.callStatus))||currentGame?.data.status==='finished'){if(!['returning','returned'].includes(current.phase))returnLiveCall(current,'cancelled','De deelnemer is afgemeld of de show is afgelopen.',now);}else expireLiveCall(current,now);}return current;});
   }
   if(c&&['returning','returned'].includes(c.phase)&&!(write&&action==='emergency-recover'))c=await cleanup(env,store,owner,c,fetcher);
-  if(!write)return json({call:c&&!(role==='player'&&c.holdConfirmed===false)?safe(c,role,clientId):null,...(role==='host'?{cues:row.data.callCues||[]} :{}),serverTime:Date.now()});
+  if(!write){let privateConfiguration;if(role==='host'&&isVlampieV5BroadcastShow(env,row.data)){const settings=(await livekitSettings(env)).value;privateConfiguration={gameId,scope:'private-broadcast-rehearsal',source:'private-rehearsal-self-hosted',configured:livekitConfigured(settings),connectionTest:{tested:settings.connectionTest?.tested===true,testedAt:settings.connectionTest?.testedAt||null}};}return json({call:c&&!(role==='player'&&c.holdConfirmed===false)?safe(c,role,clientId):null,...(role==='host'?{cues:row.data.callCues||[],...(privateConfiguration?{privateConfiguration}:{})} :{}),serverTime:Date.now()});}
   const recoveryAction=url.pathname==='/api/live-calls/realtime-stop'||url.pathname==='/api/live-calls'&&['cancel','fail','finish','decline','withdraw-consent','reconcile','heartbeat','confirm-return','player-returned','return-cue-published','emergency-recover'].includes(action);
   const activeGame=()=>assertCallGameActive(env.DB,owner,gameId);
   const activeFetch=async(...args)=>{await activeGame();return fetcher(...args);};
@@ -183,7 +201,7 @@ export async function handleLiveCalls(request,env,fetcher=fetch){
    if(role!=='host')throw livekitError('Alleen de regie kan een belmoment voorbereiden.',403);
    needsOutput(output,clientId,role,now);
    if(output.producer.until<=now||output.snapshot?.gameId&&output.snapshot.gameId!==gameId)throw livekitError('De regie- of uitzendverbinding hoort niet bij deze show.');
-   const g=row.data,e=g.participation?.find(entry=>entry.id===body.entryId),mode=modern?(body.mode??'prepared'):'ai';if(v5Prepared&&mode!=='prepared')throw livekitError('Kies voor deze Vlampie-proef een voorbereid gesprek zonder AI.',400);if(!['prepared','ai'].includes(mode))throw livekitError('Kies voorbereid of AI.',400);if(modern&&!callEntryAvailability(g,e,now).available)throw livekitError(callEntryAvailability(g,e,now).reason);
+   const g=row.data,e=g.participation?.find(entry=>entry.id===body.entryId),mode=modern?(body.mode??'prepared'):'ai';if(isVlampieV5BroadcastShow(env,g)&&!g.rehearsalAccounts.includes(e?.accountId))throw livekitError('Kies uitsluitend een fictief gezin uit deze besloten repetitie.',403);if(v5Prepared&&mode!=='prepared')throw livekitError('Kies voor deze Vlampie-proef een voorbereid gesprek zonder AI.',400);if(!['prepared','ai'].includes(mode))throw livekitError('Kies voorbereid of AI.',400);if(modern&&!callEntryAvailability(g,e,now).available)throw livekitError(callEntryAvailability(g,e,now).reason);
    if(!g.production?.calls?.enabled||g.status==='finished'||!e||!modern&&!['accepted','checked','released','available'].includes(e.callStatus)||!e.callConsentAt||e.child&&!e.parentConsent||e.micChecked!==true||e.headphones!==true||e.connectionChecked!==true)throw livekitError('Kies een aangemeld kind met toestemming, microfooncheck en verbindingscontrole.');
    if(g.state.drawHold||g.state.callId||g.state.pending||g.state.window?.status==='open'||g.state.phase==='result'||g.state.resultId)throw livekitError('Rond eerst de trekking, het meldvenster of de bingo-uitslag af.');
    const settings=(await livekitSettings(env)).value;if(!livekitConfigured(settings))throw livekitError('LiveKit Cloud is nog niet gekoppeld. Stel de belverbinding in bij Instellingen.',503);if(settings.connectionTest?.tested!==true)throw livekitError('Test de LiveKit Cloud-koppeling eerst bij Instellingen. Er is nog geen echte serververbinding bevestigd.',503);
@@ -192,7 +210,7 @@ export async function handleLiveCalls(request,env,fetcher=fetch){
    if(!ALL_CHARACTER_IDS.includes(selected)||g.brandId==='milo'&&selected==='vlampie'||g.brandId==='vlampie'&&selected!=='vlampie')throw livekitError('Kies een presentator uit deze productie.',400);
    const profile=await savedCharacter(env,owner,selected),presenter=structuredClone(profile);
    const next=makeLiveCall(g,e,{clientId,outputId:output.output.id,character:{id:selected,name:presenter.name,realtimeVoice:presenter.customVoiceId||presenter.voice},presenter,context:body.context,maxSeconds:Number(body.maxSeconds||90)},now);
-   next.mode=mode;if(v5Prepared){if(!uuid(body.requestId))throw livekitError('Open de belkaart opnieuw en probeer de voorbereiding nogmaals.',400);next.callProfile=VLAMPIE_V5_CALL_PROFILE;next.prepareRequestId=body.requestId;next.prepareBinding=JSON.stringify([e.id,selected,mode,next.context,next.maxSeconds]);}next.source='manual';next.resumeTarget='draw';next.speechEngine='gpt-live';next.mediaCredentialFingerprint=await livekitCredentialFingerprint(settings);
+   next.mode=mode;if(v5Prepared){if(!uuid(body.requestId))throw livekitError('Open de belkaart opnieuw en probeer de voorbereiding nogmaals.',400);next.callProfile=VLAMPIE_V5_CALL_PROFILE;if(isVlampieV5BroadcastShow(env,g)&&g.programBroadcast?.version===1&&g.programBroadcast.enabled===true)next.privateProgramme=true;next.prepareRequestId=body.requestId;next.prepareBinding=JSON.stringify([e.id,selected,mode,next.context,next.maxSeconds]);}next.source='manual';next.resumeTarget='draw';next.speechEngine='gpt-live';next.mediaCredentialFingerprint=await livekitCredentialFingerprint(settings);
    c=await store.prepare(owner,g.id,bingo,game=>{
     const entry=game.participation?.find(x=>x.id===e.id);if(modern&&!callEntryAvailability(game,entry,Date.now()).available)throw livekitError(callEntryAvailability(game,entry,Date.now()).reason);
     if(game.status==='finished'||game.brandId!==next.brandId||!game.production?.calls?.enabled||!entry||entry.accountId!==next.accountId||entry.profileId!==next.profileId||!modern&&!['accepted','checked','released','available'].includes(entry.callStatus)||!entry.callConsentAt||entry.child&&!entry.parentConsent||entry.micChecked!==true||entry.headphones!==true||entry.connectionChecked!==true)throw livekitError('De aanmelding, toestemming of verbindingscontrole is gewijzigd.');

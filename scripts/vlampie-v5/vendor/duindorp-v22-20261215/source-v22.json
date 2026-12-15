@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "profile": "duindorp-v22",
+  "sourceVersion": 22,
+  "geometryOnly": true,
+  "localWinnerSelection": false,
+  "localAudio": false,
+  "sourceArchiveSha256": "16ac8b2544570f1590b194e2ab6cb33f39a3cdd09b763cf70d092dbff27909ea",
+  "games": [
+    "plingo",
+    "race",
+    "stack",
+    "wheel",
+    "case",
+    "pusher",
+    "midnight"
+  ],
+  "files": [
+    {
+      "path": "show/regie.py",
+      "sha256": "964f3141fa21623d3c7bc0265e64c793f7f33ae7d30a56bf3c78c8f3fa78d63f"
+    },
+    {
+      "path": "show/media22.py",
+      "sha256": "dfe1db17fd51db703021bab046d550ccec597c5588ef97e6d8db898d086c9944"
+    },
+    {
+      "path": "show/control22.py",
+      "sha256": "bc2352dee2496a5cd7b151b0de770cd2f5883ec29bc9ea0d06a4bb2d552b5d3b"
+    },
+    {
+      "path": "show/podium.js",
+      "sha256": "ce5721b0bc0669f982d5d209e76ba95fd6f415631e41ec06cd428f223c7e3750"
+    },
+    {
+      "path": "show/machines.js",
+      "sha256": "04067b82ad1b82ee38638b1a4c7a5eb476b8de18be5c0e0a3a72ca89d0112f7f"
+    },
+    {
+      "path": "show/duels.js",
+      "sha256": "4191a94d80e90fb614f72fab614662a055fc83ac2355b6c03988e25a846c367b"
+    },
+    {
+      "path": "show/regie22.py",
+      "sha256": "a395f67ebe09740e03a1837c1e3282f8c9cb858e72a36f9d2c7f00743a6293c2"
+    },
+    {
+      "path": "show/export.cjs",
+      "sha256": "5ec836ced8c66d5713e58237ca6224d2bd1c13c8ad4a11f93c472c5860180deb"
+    },
+    {
+      "path": "show/games.json",
+      "sha256": "59e64481c1bc5ac3f8ca888dd64bd4c4dffb72afcde288f314da501f2664edee"
+    },
+    {
+      "path": "show/three.min.js",
+      "sha256": "170c6789f43217c96b3170f4b42fafe135de7f7cd48497a4218f9757ee1d49fa"
+    },
+    {
+      "path": "show/vector.cjs",
+      "sha256": "ad459c83439996e58295b34fcb48b44978321a30f4535f8131b5da1be46929fb"
+    },
+    {
+      "path": "show/fonts/letters.json",
+      "sha256": "d10ba08ff946a713e0e3bacc17c4a68704a3adb70275648a64cf1eb94dc101a7"
+    },
+    {
+      "path": "show/THREE-LICENSE.txt",
+      "sha256": "852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d"
+    },
+    {
+      "path": "show/fonts/montserrat-OFL.txt",
+      "sha256": "8b7141c03fa4f8d44e6345d5d4931709290f0f67875e452e95ac1fd3a027802e"
+    }
+  ],
+  "exporter": {
+    "version": "v5-end-exclusive-1",
+    "path": "show/export-v5.cjs",
+    "sha256": "45b418f15c48163082bcfba0cc052a73a5a7c7f4288fcb09cfe672ab5f25f893"
+  }
+}

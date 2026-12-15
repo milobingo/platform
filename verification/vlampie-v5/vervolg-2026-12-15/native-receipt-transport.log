@@ -1,0 +1,12 @@
+✔ native read-only sampler binds the exact receipt to its current projection and safely imports the unchanged result (13.388798ms)
+✔ sampler rejects stale files, changed sessions/projections and a wrong module before exporting (11.492938ms)
+✔ import preserves the captured source time; transport cannot renew a stale receipt or change winner metadata (2.800701ms)
+✔ receipt tool is restricted to this separate staging fixture, expiry and private canonical directories (0.511277ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 33.082201

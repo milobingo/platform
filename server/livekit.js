@@ -3,7 +3,10 @@ import {playerIdentity} from './player-identity.js';
 import {BingoStore} from './bingo-store.js';
 import {readPrivateSetting,writePrivateSetting,settingsReady,providerTestReceipt} from './secrets.js';
 import {withProviderSettingsLock,assertProviderRotationAllowed} from './node-provider-settings.js';
-export const livekitError=(message,status=409)=>Object.assign(new Error(message),{status,code:'livekit'});
+import {isPrivateVlampieV5Record,assertVlampieV5FixtureAccess} from './vlampie-v5-fixture.js';
+import {isVlampieV5BroadcastShow,vlampieV5Configuration} from './vlampie-v5-policy.js';
+import {livekitError,callRooms,callIdentities} from './live-call-identities.js';
+export {livekitError,callRooms,callIdentities} from './live-call-identities.js';
 const encoder=new TextEncoder();
 const base64url=bytes=>btoa(String.fromCharCode(...new Uint8Array(bytes))).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');
 export async function livekitJwt(settings,claims,{ttl=120,now=Date.now()}={}){
@@ -20,10 +23,19 @@ export function validateLivekit(input,saved={}){
 }
 const ENV_TEST='livekit-cloud-environment-test';
 const NATIVE_LIVEKIT='native-provider-livekit';
+const privateRehearsalConfigurations=new WeakSet();
+// Only an in-process server-created object can opt into a self-hosted call
+// transport. JSON settings, browser payloads and serialized copies cannot.
+export function privateRehearsalLivekitConfiguration(input){
+ let url;try{url=new URL(input?.url);}catch{}
+ if(!url||url.protocol!=='wss:'||url.username||url.password||url.port||url.pathname!=='/'||url.search||url.hash||!url.hostname.includes('.')||/^\d+(?:\.\d+){3}$/.test(url.hostname)||!/^[A-Za-z0-9_-]{8,160}$/.test(input.apiKey||'')||typeof input.apiSecret!=='string'||input.apiSecret.length<32||input.apiSecret.length>500)throw livekitError('De beschermde besloten LiveKit-verbinding is onvolledig.',503);
+ const value={url:url.origin,apiKey:input.apiKey,apiSecret:input.apiSecret,connectionTest:{tested:false,testedAt:null}};privateRehearsalConfigurations.add(value);return value;
+}
 const environmentManaged=env=>!!(env.LIVEKIT_URL||env.LIVEKIT_API_KEY||env.LIVEKIT_API_SECRET);
 export const livekitCredentialFingerprint=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',encoder.encode(JSON.stringify([value.url,value.apiKey,value.apiSecret])))),byte=>byte.toString(16).padStart(2,'0')).join('');
 const credentialFingerprint=livekitCredentialFingerprint;
 export async function livekitSettings(env){
+ if(privateRehearsalConfigurations.has(env.PRIVATE_REHEARSAL_LIVEKIT))return {source:'private-rehearsal-self-hosted',value:env.PRIVATE_REHEARSAL_LIVEKIT};
  if(env.NATIVE_PROVIDER_SETTINGS){
   const saved=await readPrivateSetting(env,NATIVE_LIVEKIT),record=saved.value;
   if(saved.revision!==null&&(!record||typeof record!=='object'||Array.isArray(record)||record.version!==1||!['regie','environment','disabled'].includes(record.mode)))throw livekitError('De opgeslagen LiveKit-instellingen kunnen niet veilig worden gelezen.',503);
@@ -41,7 +53,7 @@ export async function livekitSettings(env){
  }
  const saved=await readPrivateSetting(env,'livekit-cloud');return {...saved,source:'private',value:saved.value||{url:'',apiKey:'',apiSecret:'',connectionTest:null}};
 }
-export function livekitConfigured(value){try{validateLivekit(value||{});return true;}catch{return false;}}
+export function livekitConfigured(value){if(value&&privateRehearsalConfigurations.has(value))return true;try{validateLivekit(value||{});return true;}catch{return false;}}
 export function publicLivekit(saved){const p=saved.value,managed=saved.source==='environment';return {url:p.url||'',apiKey:managed||saved.native?'':p.apiKey||'',apiKeyConfigured:!!p.apiKey,secretConfigured:!!p.apiSecret,configured:livekitConfigured(p),revision:saved.revision,source:saved.source||'private',canManage:saved.native?saved.canManage:!managed,...(saved.native?{environmentConfigured:saved.environmentConfigured,disabled:saved.mode==='disabled'}:{}),connectionTest:p.connectionTest||{tested:false,testedAt:null}};}
 export async function roomService(settings,method,body={},fetcher=fetch,{ignoreMissing=false,now=Date.now()}={}){
  if(!livekitConfigured(settings))throw livekitError('Stel eerst de aparte LiveKit Cloud-koppeling in.',503);
@@ -99,8 +111,6 @@ async function manageNativeLivekitSettings(request,env,body,fetcher){
  if(failure)throw failure;
  return {...publicLivekit({native:true,mode,source:mode==='regie'?'regie':environmentManaged(env)&&mode!=='disabled'?'environment':'none',canManage:true,environmentConfigured:livekitConfigured({url:env.LIVEKIT_URL,apiKey:env.LIVEKIT_API_KEY,apiSecret:env.LIVEKIT_API_SECRET}),value:{...value,connectionTest},revision:result.revision}),saved:true,tested:connectionTest?.tested===true};
 }
-export function callRooms(call){return {backstage:'bs-'+call.id,live:'live-'+call.id};}
-export function callIdentities(call){return {participantIdentity:'guest-'+call.id,guestIdentity:'guest-'+call.id,outputIdentity:'output-'+call.id,hostIdentity:'host-'+call.id};}
 export async function closeLivekitRoom(settings,call,target,fetcher=fetch,now=Date.now()){
  const room=callRooms(call)[target],ids=callIdentities(call),identities=target==='backstage'?[ids.hostIdentity,ids.participantIdentity]:[ids.outputIdentity,ids.participantIdentity,ids.hostIdentity];
  for(const identity of identities)await roomService(settings,'RemoveParticipant',{room,identity,revoke_token_ts:Math.floor(now/1000)},fetcher,{ignoreMissing:true,now});
@@ -131,13 +141,24 @@ export async function handleLiveKit(request,env,fetcher=fetch){
   if(url.pathname!=='/api/livekit/preflight'||!write)throw livekitError('Onbekende LiveKit-route.',404);
   if(!env.DB)throw livekitError('De spelserver is niet beschikbaar.',503);
   const store=new BingoStore(env.DB),row=await store.game(body.gameId);if(!row)throw livekitError('Kies eerst een show.',404);
+  assertVlampieV5FixtureAccess(env,row.data,identity);
+  const privateBroadcast=isVlampieV5BroadcastShow(env,row.data);
+  if(isPrivateVlampieV5Record(row.data)&&!privateBroadcast)throw livekitError('Deze besloten technische fixture opent geen externe verbindingsproef.',403);
+  if(privateBroadcast&&!row.data.rehearsalAccounts.includes(identity.user))throw livekitError('Deze verbindingsproef is uitsluitend voor de toegelaten fictieve gezinnen.',403);
   const family=await store.family(identity.user,identity.email),profile=family.data.profiles.find(p=>p.id===body.profileId);
   if(!profile||!row.data.books.some(b=>b.accountId===identity.user&&b.profileId===profile.id&&bookCanParticipate(row.data,b)))throw livekitError('Koppel eerst een geldig boekje aan deze speler.',403);
-  const settings=(await livekitSettings(env)).value;if(!livekitConfigured(settings))throw livekitError('De host heeft LiveKit Cloud nog niet gekoppeld. Er is geen echte verbindingsproef gestart.',503);
-  const now=Date.now();await store.mutate(row.data.id,{},g=>{const checks=g.livekitPreflights??={},old=checks[identity.user]||{at:0,count:0};if(old.at>now-20000||old.count>=30)throw livekitError('Wacht even voordat je de verbinding opnieuw test.',429);checks[identity.user]={at:now,count:old.count+1};});
+  let settings;if(privateBroadcast){
+   // Read only the protected existing broadcast server. This in-process
+   // exception never persists or weakens the ordinary Cloud settings.
+   const {broadcastConfiguration}=await import('./program-broadcast.js'),configuration=await broadcastConfiguration(env);if(!configuration)throw livekitError('De beschermde eigen uitzendserver is nog niet ingericht.',503);
+   settings=privateRehearsalLivekitConfiguration(configuration);await roomService(settings,'ListRooms',{},fetcher);
+  }else settings=(await livekitSettings(env)).value;
+  if(!livekitConfigured(settings))throw livekitError('De host heeft LiveKit Cloud nog niet gekoppeld. Er is geen echte verbindingsproef gestart.',503);
+  const now=Date.now(),ttl=privateBroadcast?Math.min(60,Math.floor(((vlampieV5Configuration(env,row.data.id)?.expiresAt||0)-now)/1000)):60;if(ttl<1)throw livekitError('De besloten verbindingsproef is verlopen.',403);
+  await store.mutate(row.data.id,{},g=>{const checks=g.livekitPreflights??={},old=checks[identity.user]||{at:0,count:0};if(old.at>now-20000||old.count>=30)throw livekitError('Wacht even voordat je de verbinding opnieuw test.',429);checks[identity.user]={at:now,count:old.count+1};});
   const id=crypto.randomUUID(),room='check-'+id,participant='check-'+crypto.randomUUID();
   await roomService(settings,'CreateRoom',{name:room,empty_timeout:30,departure_timeout:1,max_participants:1},fetcher);
-  const token=await livekitJwt(settings,{sub:participant,video:{room,roomJoin:true,canPublish:false,canSubscribe:false,canPublishData:false,canUpdateOwnMetadata:false}},{ttl:60,now});
-  return json({url:settings.url,token,room,identity:participant,role:'player',target:'preflight',allowedRemoteIdentities:[],expiresAt:now+60000,simulated:false});
+  const token=await livekitJwt(settings,{sub:participant,video:{room,roomJoin:true,canPublish:false,canSubscribe:false,canPublishData:false,canUpdateOwnMetadata:false}},{ttl,now});
+  return json({url:settings.url,token,room,identity:participant,role:'player',target:'preflight',allowedRemoteIdentities:[],expiresAt:now+ttl*1000,simulated:false});
  }catch(error){return json({error:error.status?error.message:'De LiveKit-verbinding kon niet worden bevestigd.'},error.status||503);}
 }

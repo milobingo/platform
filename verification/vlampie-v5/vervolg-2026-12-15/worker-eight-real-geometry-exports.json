@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "status": "ready",
+  "synthetic": true,
+  "officialServerResult": false,
+  "nativePlaybackVerified": false,
+  "sourceFingerprint": "7593d922418a0ad84a0dd0ca879d6c2ccb38c22e658c15126ee5edb57a7f67f3",
+  "exporterSha256": "45b418f15c48163082bcfba0cc052a73a5a7c7f4288fcb09cfe672ab5f25f893",
+  "codeHashes": {
+    "geometry-worker.mjs": "314d35d9b26580f17f8a31b4bfbf350fcd83eeb5bb36c5136ef8dbd0957ed774",
+    "result-artifacts.mjs": "85ce39b230cfb409b658f44d9aac84131a3acb1a8827e1748f576191ef3d7c4a",
+    "geometry-sandbox.py": "f45cae40712317d531dcda942a770277b5c282f50f06c0f570430b97d294bb9a"
+  },
+  "cases": [
+    {
+      "gameCode": "plingo",
+      "scenario": "minimum",
+      "canonicalDurationBound": true,
+      "frameCount": 2010,
+      "bytes": 6842008,
+      "objectCount": 343,
+      "sha256": "53dc3c371c32e9ac56354b7101e1421a8373071c1159ed78d790528a36527236"
+    },
+    {
+      "gameCode": "plingo",
+      "scenario": "maximum",
+      "canonicalDurationBound": true,
+      "frameCount": 3360,
+      "bytes": 10723224,
+      "objectCount": 355,
+      "sha256": "190ef519e310f346f065327e717059a4071b70bfc753b5b7660217510750c29f"
+    },
+    {
+      "gameCode": "race",
+      "scenario": "maximum",
+      "canonicalDurationBound": true,
+      "frameCount": 2460,
+      "bytes": 14504032,
+      "objectCount": 451,
+      "sha256": "17b724d00a395371a9545e08016ba4c9fdf2122c3ec2a6552ef35eab5f704daa"
+    },
+    {
+      "gameCode": "stack",
+      "scenario": "maximum",
+      "canonicalDurationBound": true,
+      "frameCount": 3360,
+      "bytes": 10410392,
+      "objectCount": 603,
+      "sha256": "9c50a4b78322417005ddaad6fdd7424ea739c2970a2edfba10d1c4c52207c25e"
+    },
+    {
+      "gameCode": "wheel",
+      "scenario": "maximum",
+      "canonicalDurationBound": true,
+      "frameCount": 2460,
+      "bytes": 15357800,
+      "objectCount": 399,
+      "sha256": "3b448fb0916c7411f9db917906e74a846f7e5bda6054cc31805ccf6962d7045f"
+    },
+    {
+      "gameCode": "case",
+      "scenario": "maximum",
+      "canonicalDurationBound": true,
+      "frameCount": 3360,
+      "bytes": 23991292,
+      "objectCount": 622,
+      "sha256": "b5b69936d0e430e4f62d21ee6c8e99a986adc317a58174150aa04c56102ac0d0"
+    },
+    {
+      "gameCode": "pusher",
+      "scenario": "maximum",
+      "canonicalDurationBound": true,
+      "frameCount": 3360,
+      "bytes": 19102716,
+      "objectCount": 927,
+      "sha256": "8ce0c89edebfc3b6a674c6c64987b2c73738d8b35abd4838a72b25e453a60619"
+    },
+    {
+      "gameCode": "midnight",
+      "scenario": "maximum",
+      "canonicalDurationBound": true,
+      "frameCount": 2460,
+      "bytes": 6335704,
+      "objectCount": 456,
+      "sha256": "9a633a85fa50be21c9a09cea02c849d90aae809ba6be8fddfd6f9a2c035c67b0"
+    }
+  ]
+}

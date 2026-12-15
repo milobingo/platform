@@ -11,7 +11,7 @@ const problem=(message,code='community_invalid',status=409)=>Object.assign(Error
 const json=(value,status=200)=>Response.json(value,{status,headers:{'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'}});
 export async function handleVlampieV5Community(request,env={}){
  try{
-  const identity=platformIdentity(request,env),url=new URL(request.url),write=request.method==='POST',config=vlampieV5Configuration(env),origin=request.headers.get('origin'),gameId=url.searchParams.get('game');
+  const identity=platformIdentity(request,env),url=new URL(request.url),write=request.method==='POST',config=vlampieV5Configuration(env,url.searchParams.get('game')),origin=request.headers.get('origin'),gameId=url.searchParams.get('game');
   if(!identity.user||!identity.admin)throw problem('Meld je als bevoegde regie aan.','owner_only',403);
   if(!config||url.origin!==config.environment||gameId!==config.gameId||identity.user!==config.ownerId)throw problem('Deze werkruimte bestaat niet.','not_found',404);
   if(request.headers.get('sec-fetch-site')==='cross-site'||origin&&origin!==url.origin||write&&(origin!==url.origin||request.headers.get('x-vlampie-v5')!=='1'))throw problem('Open meldingen vanuit de showstudio.','origin',403);

@@ -8,8 +8,8 @@ import {createServer} from 'node:http';
 import {DuindorpProjection,createAdapter,fileNativeReceiver,validateNativeReceipt,nativeCapabilities,DUINDORP_CAPABILITIES} from '../scripts/vlampie-v5/adapter.mjs';
 import {FakeDuindorpNative,startFakeNative,fakeHttpApply} from '../scripts/vlampie-v5/fake-native.mjs';
 import {startSidecar,nativePacket} from '../scripts/studio-3d/sidecar.mjs';
-import {V22_RESULT_GAMES,canonicalPrivateResult,resultFingerprint,inspectV22Geometry,loadResultArtifact,resultSourceCapabilities} from '../scripts/vlampie-v5/result-artifacts.mjs';
-import {validateNativeControl,validateNativeFraming,NATIVE_TYPES} from '../scripts/vlampie-v5/native-controls.mjs';
+import {V22_RESULT_GAMES,canonicalPrivateResult,resultFingerprint,resultEntrantOrderHash,inspectV22Geometry,loadResultArtifact,resultSourceCapabilities} from '../scripts/vlampie-v5/result-artifacts.mjs';
+import {validateNativeControl,validateNativeFraming,validateNativeMove,NATIVE_MOVES,NATIVE_TYPES} from '../scripts/vlampie-v5/native-controls.mjs';
 import {createHash} from 'node:crypto';
 const B={gameId:'10000000-0000-4000-8000-000000000001',engineId:'10000000-0000-4000-8000-000000000002',generation:3,environment:'https://staging.example.test'};
 function packet(b=B){const now=Date.now();return {version:1,gameId:b.gameId,environment:b.environment,generation:b.generation,serverTime:now,grant:{role:'engine',expiresAt:now+3600000},snapshot:{schemaVersion:1,profile:'duindorp-v22',brandId:'vlampie',gameId:b.gameId,environment:b.environment,generation:b.generation,version:{game:1,studio:1},roundIndex:0,goalIndex:0,epoch:randomUUID(),drawn:[],lastNumber:null,commitId:null,phase:'playing',hold:null,scene:'drawing',programme:{source:'2d',camera:'wide'},preview:{camera:null},audio:{owner:'existing-output',speaking:false,mouth:0},replayEffects:false},commands:[]};}
@@ -60,7 +60,7 @@ test('camera received and engine applied are separate; renderer never claims an 
 });
 test('real V22 rig catalog has bounded controls and no invented door or game authority',()=>{
  const allowed=[['camera.prepare',{camera:'sea'}],['camera.framing',{camera:'host',framing:{offset:{x:12,y:-15,z:25},fov:36}}],['camera.take',{camera:'sign',transition:'blend',durationMs:100}],['camera.reset',{}],['light.preset',{preset:'sign-steady'}],['light.intensity',{value:.6}],['light.pulse',{}],['light.mode',{mode:'auto'}],['actor.action',{actor:'vlampie',action:'wave'}],['actor.look',{actor:'vlampie',target:'machine'}],['actor.expression',{actor:'vlampie',expression:'warm'}],['actor.caption',{actor:'vlampie',text:'Fictieve regietekst'}],['actor.stop',{actor:'vlampie'}],['decor.visibility',{target:'prize-display',visible:false}],['effect.play',{effect:'confetti'}],['scene.cue',{cue:'rules'}]];
- assert.deepEqual(new Set(allowed.map(([type])=>type)),new Set(NATIVE_TYPES));for(const [type,payload]of allowed)assert.deepEqual(validateNativeControl(type,payload),payload);
+ const moveId=randomUUID();allowed.push(['camera.move.prepare',{move:'grand-opening',moveId}],['camera.move.take',{move:'grand-opening',moveId,durationMs:30000}],...['pause','resume','cancel'].map(verb=>['camera.move.'+verb,{moveId}]));assert.deepEqual(new Set(allowed.map(([type])=>type)),new Set(NATIVE_TYPES));for(const [type,payload]of allowed)assert.deepEqual(validateNativeControl(type,payload),payload);
  for(const [type,payload]of [['guest.door',{state:'open'}],['actor.expression',{actor:'vlampie',expression:'unknown'}],['actor.action',{actor:'parent',action:'wave'}],['actor.look',{actor:'vlampie',target:'guest'}],['light.intensity',{value:1.01}],['light.intensity',{value:NaN}],['scene.cue',{cue:'winner'}],['effect.play',{effect:'local-draw'}],['actor.caption',{actor:'vlampie',text:'x'.repeat(501)}],['light.pulse',{number:75}]])assert.throws(()=>validateNativeControl(type,payload));
  assert.deepEqual(DUINDORP_CAPABILITIES.expressions.map(x=>x.id),['warm','proud','excited','calm']);assert.deepEqual(DUINDORP_CAPABILITIES.minigames,[]);assert.equal(DUINDORP_CAPABILITIES.actions.find(x=>x.id==='wave').label,'Zwaaien');
 });
@@ -101,7 +101,7 @@ test('Milo legacy sidecar packet remains unchanged; only the explicit Vlampie pr
 });
 
 test('private winner envelope uses a dedicated request; generic poll, snapshot and recovery stay clean',async()=>{
- const p=packet(),r=randomUUID(),id=randomUUID(),a=randomUUID(),b=randomUUID();p.privatePresentation={version:1,id,profile:'duindorp-v22',gameId:B.gameId,resultId:r,roundIndex:0,goalIndex:0,epoch:p.snapshot.epoch,gameCode:'midnight',mode:'announcement',fallbackReason:'native_game_unavailable',entrants:[{id:a,label:'Jo',ticket:'A1',accountEmail:'private@example.test'},{id:b,label:'Jo',ticket:'A2'}],winnerId:b,seed:123,preparedAt:Date.now(),providerKey:'never-forward'};
+ const p=packet(),r=randomUUID(),id=randomUUID(),a=randomUUID(),b=randomUUID();p.privatePresentation={version:1,id,profile:'duindorp-v22',gameId:B.gameId,resultId:r,roundIndex:0,goalIndex:0,epoch:p.snapshot.epoch,gameCode:'midnight',mode:'announcement',fallbackReason:'native_game_unavailable',entrants:[{id:a,label:'Jo',ticket:'A1',accountEmail:'private@example.test'},{id:b,label:'Jo',ticket:'A2'}],winnerId:b,seed:123,durationSeconds:30,preparedAt:Date.now(),providerKey:'never-forward'};
  assert.throws(()=>nativePacket(p,B),/dedicated/);
  const privatePacket=nativePacket(p,B,{requestAction:'presentation'});assert.equal(privatePacket.privatePresentation.winnerId,b);assert.equal(privatePacket.privatePresentation.entrants[0].accountEmail,undefined);assert.equal(privatePacket.privatePresentation.providerKey,undefined);
  const nativeProjection=new DuindorpProjection(B).translate(privatePacket);assert.equal(Object.hasOwn(nativeProjection,'privatePresentation'),false);assert.equal(JSON.stringify(nativeProjection).includes('private@example.test'),false);assert.equal(JSON.stringify(nativeProjection).includes(b),false);
@@ -114,7 +114,7 @@ test('real V22 source guards local transports and keeps native application disti
  const read=name=>readFile(new URL('../unreal/DuindorpV22/Source/DuindorpLive/'+name,import.meta.url),'utf8');const [cpp,inl,player,board]=await Promise.all(['V13Regie.cpp','VlampiePlatformV5.inl','V22Speler.inl','FBord.h'].map(read));
  assert.ok(cpp.indexOf('if(bPlatformV5){TickPlatformV5(Dt);return;}')<cpp.indexOf('if(V22){Tick22(Dt);return;}'));
  assert.match(cpp,/void Load\(FDict D\)[\s\S]*?if\(bPlatformV5\)return/);assert.match(cpp,/void PlayAudio\(float T\)[\s\S]*?if\(bPlatformV5\)return/);assert.match(player,/bool StartTracks\(float T\)[\s\S]*?if\(bPlatformV5\)return false/);
- assert.match(inl,/PlatformReplyV5\(true\)/);assert.match(inl,/programmeConfirmed[\s\S]*?false/);assert.match(inl,/Board\.Set\(Balls,!Recovery\)/);assert.match(inl,/if\(!Recovery&&Hold\.IsEmpty\(\)/);assert.match(inl,/Source!=TEXT\("2d"\)/);assert.match(board,/bool Set\(const TArray<int32>& Balls,bool bAnimate=true\)/);
+ assert.match(inl,/PlatformReplyV5\(true\)/);assert.match(inl,/programmeConfirmed[\s\S]*?false/);assert.match(inl,/Board\.Set\(Balls,!Recovery\)/);assert.match(inl,/if\(!Recovery&&Hold\.IsEmpty\(\)/);assert.match(inl,/if\(Source==TEXT\("2d"\)\)return true/);assert.match(inl,/Source!=TEXT\("3d"\).*VlampiePrivateBroadcastV5/);assert.match(inl,/mode.*Mode\).*Mode!=TEXT\("private-rehearsal"\)/);assert.match(board,/bool Set\(const TArray<int32>& Balls,bool bAnimate=true\)/);
 });
 
 function geometryFixture(frames){
@@ -130,9 +130,9 @@ async function sourceFixture(directory){
 }
 async function artifactFixture(directory,p){
  const spec=V22_RESULT_GAMES.find(g=>g.id===p.gameCode),bytes=geometryFixture((spec.seconds+22)*30),meta=inspectV22Geometry(bytes),target=join(directory,p.id);await mkdir(target,{recursive:true,mode:0o700});
- await writeFile(join(target,'geometry.bin'),bytes,{mode:0o600});await writeFile(join(target,'manifest.json'),JSON.stringify({version:1,profile:'duindorp-v22',sourceVersion:22,preparationHash:resultFingerprint(p),gameCode:p.gameCode,resultId:p.resultId,winnerId:p.winnerId,seed:p.seed,localAudio:false,localWinnerSelection:false,durationSeconds:spec.seconds,totalSeconds:spec.seconds+22,title:'SIMULATED '+p.gameCode,rule:'Official result only',sha256:meta.sha256,objectCount:meta.objectCount}),{mode:0o600});return meta;
+ await writeFile(join(target,'geometry.bin'),bytes,{mode:0o600});await writeFile(join(target,'manifest.json'),JSON.stringify({version:1,profile:'duindorp-v22',sourceVersion:22,preparationHash:resultFingerprint(p),gameCode:p.gameCode,resultId:p.resultId,winnerId:p.winnerId,winnerIndex:p.entrants.findIndex(e=>e.id===p.winnerId),entrantOrderHash:resultEntrantOrderHash(p),seed:p.seed,localAudio:false,localWinnerSelection:false,durationSeconds:spec.seconds,totalSeconds:spec.seconds+22,title:'SIMULATED '+p.gameCode,rule:'Official result only',sha256:meta.sha256,objectCount:meta.objectCount}),{mode:0o600});return meta;
 }
-function privateFixture(f,gameCode='plingo',count=2){const entrants=Array.from({length:count},(_,i)=>({id:randomUUID(),label:'Fictief kind '+i,ticket:'TEST-'+i}));return {version:1,id:randomUUID(),profile:'duindorp-v22',gameId:f.b.gameId,resultId:randomUUID(),roundIndex:0,goalIndex:0,epoch:f.p.snapshot.epoch,gameCode,mode:'native',entrants,winnerId:entrants.at(-1).id,seed:123,preparedAt:Date.now()};}
+function privateFixture(f,gameCode='plingo',count=2){const entrants=Array.from({length:count},(_,i)=>({id:randomUUID(),label:'Fictief kind '+i,ticket:'TEST-'+i}));return {version:1,id:randomUUID(),profile:'duindorp-v22',gameId:f.b.gameId,resultId:randomUUID(),roundIndex:0,goalIndex:0,epoch:f.p.snapshot.epoch,gameCode,mode:'native',entrants,winnerId:entrants.at(-1).id,seed:123,durationSeconds:V22_RESULT_GAMES.find(g=>g.id===gameCode).seconds,preparedAt:Date.now()};}
 
 test('seven V22 artifact routes preserve the official winner and enforce every capacity',async t=>{
  const dir=await mkdtemp(join(tmpdir(),'v22-private-artifacts-'));t.after(()=>rm(dir,{recursive:true,force:true}));
@@ -144,7 +144,7 @@ test('seven V22 artifact routes preserve the official winner and enforce every c
  const bad=geometryFixture(1);bad.writeFloatLE(NaN,24);assert.throws(()=>inspectV22Geometry(bad),/Nonfinite/);assert.throws(()=>inspectV22Geometry(Buffer.concat([geometryFixture(1),Buffer.from('extra')])),/trailing/);
 });
 test('missing or altered complete V22 source never advertises native games',async t=>{
- const dir=await mkdtemp(join(tmpdir(),'v22-source-'));t.after(()=>rm(dir,{recursive:true,force:true}));assert.deepEqual(await resultSourceCapabilities(null),[]);await sourceFixture(dir);assert.equal((await resultSourceCapabilities(dir)).length,7);
+ const dir=await mkdtemp(join(tmpdir(),'v22-source-'));t.after(()=>rm(dir,{recursive:true,force:true}));assert.deepEqual(await resultSourceCapabilities(null),[]);await sourceFixture(dir);assert.equal((await resultSourceCapabilities(dir)).length,0,'Source hashes do not approve an integrated native rehearsal.');
  await writeFile(join(dir,'show','media22.py'),'changed',{mode:0o600});await assert.rejects(resultSourceCapabilities(dir),/hash differs/);
 });
 test('private geometry ACK precedes release; public reveal is once and restart restores an end still',async t=>{
@@ -220,4 +220,37 @@ test('native rig simulation also fails momentary actions closed during every can
 test('native command deduplication rejects a repeated effect even before the adapter marks recovery',()=>{
  const p=packet(),map=new DuindorpProjection(B),native=new FakeDuindorpNative(B);native.apply(map.translate(p));p.commands=[{id:randomUUID(),sequence:1,type:'effect.play',payload:{effect:'sparks'},gameId:B.gameId,generation:B.generation,version:p.snapshot.version,expiresAt:Date.now()+10000}];
  assert.equal(native.apply(map.translate(p)).commands[0].status,'applied');assert.equal(native.apply(map.translate(p)).commands[0].status,'failed');assert.equal(native.state.appliedControls.filter(x=>x.type==='effect.play').length,1);
+});
+
+test('Grand camera commands and snapshots are bounded and their native capabilities need protocol three',()=>{
+ const moveId=randomUUID();
+ for(const [move,durationMs]of Object.entries(NATIVE_MOVES)){
+  assert.deepEqual(validateNativeControl('camera.move.prepare',{moveId,move}),{moveId,move});
+  assert.deepEqual(validateNativeControl('camera.move.take',{moveId,move,durationMs}),{moveId,move,durationMs});
+  for(const verb of ['pause','resume','cancel'])assert.deepEqual(validateNativeControl('camera.move.'+verb,{moveId}),{moveId});
+  assert.throws(()=>validateNativeControl('camera.move.take',{moveId,move,durationMs:durationMs+1}));
+  const preview={id:moveId,move,positionMs:0,durationMs},running={...preview,status:'paused',positionMs:2500,pauseReason:'show-hold'};
+  assert.deepEqual(validateNativeMove(preview,{preview:true}),preview);assert.deepEqual(validateNativeMove(running),running);
+  for(const bad of [{...running,positionMs:durationMs+1},{...running,id:'wrong'},{...running,status:'auto-resume'},{...running,localClock:true}])assert.throws(()=>validateNativeMove(bad));
+ }
+ const supportedMoves=Object.entries(NATIVE_MOVES).map(([id,durationMs])=>({id,durationMs})),supportedFunctions=NATIVE_TYPES;
+ assert.deepEqual(nativeCapabilities({controlProtocolVersion:2,supportedMoves,supportedFunctions}).moves,[]);assert.equal(nativeCapabilities({controlProtocolVersion:2,supportedMoves,supportedFunctions}).functions.some(x=>x.id.startsWith('camera.move.')),false);
+ assert.equal(nativeCapabilities({controlProtocolVersion:3,supportedMoves,supportedFunctions}).moves.length,3);assert.deepEqual(nativeCapabilities({controlProtocolVersion:3,supportedMoves:[{id:'grand-opening',durationMs:1}],supportedFunctions}).moves,[]);
+ const p=packet(),map=new DuindorpProjection(B);map.translate(p);p.snapshot.preview.move={id:moveId,move:'grand-opening',positionMs:0,durationMs:30000};p.snapshot.cameraMove={...p.snapshot.preview.move,status:'paused',positionMs:9000};
+ const projected=map.translate(p);assert.equal(projected.snapshot.camera,'wide');assert.deepEqual(projected.snapshot.previewMove,p.snapshot.preview.move);assert.deepEqual(projected.snapshot.cameraMove,p.snapshot.cameraMove);assert.equal(projected.reveal,null);
+ const recovered=new DuindorpProjection(B).translate(p);assert.equal(recovered.recovery,true);assert.equal(recovered.snapshot.cameraMove.positionMs,9000);assert.equal(recovered.snapshot.cameraMove.status,'paused');assert.equal(recovered.replayAudio,false);
+});
+
+test('private 3D broadcast needs a separate opt-in and exact unexpired show/engine permission',()=>{
+ const p=packet(),permission={version:1,id:randomUUID(),gameId:B.gameId,engineId:B.engineId,generation:B.generation,mode:'private-rehearsal',expiresAt:Date.now()+60000};
+ p.snapshot.privateBroadcast=permission;p.snapshot.programme.source='3d';assert.throws(()=>new DuindorpProjection(B).translate(p),/Private broadcast/);
+ const configured={...B,allowPrivateBroadcast:true},result=new DuindorpProjection(configured).translate(p);assert.deepEqual(result.privateBroadcast,permission);assert.equal(result.programmeSource,'3d');assert.equal(result.replayAudio,false);
+ for(const change of [x=>x.gameId=randomUUID(),x=>x.engineId=randomUUID(),x=>x.generation++,x=>x.expiresAt=Date.now()-1,x=>x.expiresAt=p.grant.expiresAt+1,x=>x.mode='public',x=>x.providerKey='never-copy']){const bad=structuredClone(p);change(bad.snapshot.privateBroadcast);assert.throws(()=>new DuindorpProjection(configured).translate(bad));}
+ delete p.snapshot.privateBroadcast;assert.throws(()=>new DuindorpProjection(configured).translate(p));p.snapshot.programme.source='2d';assert.equal(new DuindorpProjection(configured).translate(p).programmeSource,'2d');
+});
+
+test('a source-only rehearsal catalog never changes approved game availability',()=>{
+ const receipt={resultProtocolVersion:1,supportedResultGames:V22_RESULT_GAMES.map(g=>g.id),nativeBuildSha256:'a'.repeat(64)},rehearsalMinigames=V22_RESULT_GAMES.map(g=>({id:g.id,label:g.id}));
+ const ready=nativeCapabilities(receipt,{rehearsalMinigames});assert.equal(ready.rehearsalMinigames.length,7);assert.deepEqual(ready.minigames,[]);
+ assert.deepEqual(nativeCapabilities({...receipt,simulated:true},{rehearsalMinigames}).rehearsalMinigames,[]);assert.deepEqual(nativeCapabilities({...receipt,resultProtocolVersion:0},{rehearsalMinigames}).rehearsalMinigames,[]);assert.deepEqual(nativeCapabilities({...receipt,nativeBuildSha256:null},{rehearsalMinigames}).rehearsalMinigames,[]);
 });

@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "file": "/tmp/v5-orphan-auth-cleanup-20261215.mjs",
+  "bytes": 888103,
+  "sha256": "6b1658e5aafe743e3fbd3e62675ff12761f421e1999b4c47c6f3e3544ccc1355",
+  "dependencies": "Locked dependencies bundled except optional pg-native",
+  "executedOnHost": false
+}

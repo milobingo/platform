@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "scope": "RSA/AES-GCM dry-run only; fictitious grants, no session created and no native payload written",
+  "passed": true,
+  "results": [
+    {
+      "scenario": "valid",
+      "passed": true,
+      "exitCode": 0
+    },
+    {
+      "scenario": "bad-tag",
+      "passed": true,
+      "exitCode": 1
+    },
+    {
+      "scenario": "bad-show",
+      "passed": true,
+      "exitCode": 1
+    },
+    {
+      "scenario": "bad-owner",
+      "passed": true,
+      "exitCode": 1
+    },
+    {
+      "scenario": "expired",
+      "passed": true,
+      "exitCode": 1
+    },
+    {
+      "scenario": "extra-role",
+      "passed": true,
+      "exitCode": 1
+    }
+  ],
+  "actualIpcUnbound": true,
+  "credentialsPrinted": false
+}

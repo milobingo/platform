@@ -83,4 +83,6 @@ jobs:
       - name: Install browser
         run: pnpm exec playwright install --with-deps chromium
       - name: Browser acceptance
-        run: pnpm test:browser
+        run: |
+          node --test tests/vlampie-v5-browser-attach.test.mjs
+          pnpm test:browser

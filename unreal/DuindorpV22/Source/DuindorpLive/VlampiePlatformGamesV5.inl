@@ -5,14 +5,30 @@
     FString PlatformResultTitle,PlatformResultRule,PlatformResultKind;
     int64 PlatformPrivateSequence=0;
     float PlatformResultTime=0,PlatformResultTotal=0;
-    bool PlatformResultLoaded=false,PlatformResultReleased=false,PlatformResultVisible=false;
+    bool PlatformResultLoaded=false,PlatformResultReleased=false,PlatformResultVisible=false,PlatformResultPreparing=false;
+    int64 PlatformGeometryBytes=0;uint32 PlatformGeometryCRC=0;int32 PlatformGeometryObjects=0;
+    FDict PlatformResultReceiptV5() const
+    {
+        FDict R=MakeShared<FJsonObject>();R->SetBoolField(TEXT("loaded"),PlatformResultLoaded);R->SetBoolField(TEXT("visible"),PlatformResultVisible);R->SetBoolField(TEXT("released"),PlatformResultReleased);R->SetNumberField(TEXT("frame"),Frame);R->SetNumberField(TEXT("frameCount"),Count);R->SetStringField(TEXT("gameCode"),PlatformResultKind);R->SetStringField(TEXT("presentationId"),PlatformPreparationId);R->SetStringField(TEXT("resultId"),PlatformResultId);R->SetStringField(TEXT("geometrySha256"),PlatformGeometryHash);R->SetStringField(TEXT("preparationHash"),PlatformPreparationHash);R->SetBoolField(TEXT("localAudio"),false);int32 Visible=0;for(auto M:Objects)if(M.IsValid()&&M->IsVisible())++Visible;R->SetNumberField(TEXT("visibleMeshes"),Visible);R->SetNumberField(TEXT("objectCount"),Objects.Num());return R;
+    }
     void ClearPlatformResultV5()
     {
         for(auto M:Objects)if(M.IsValid())M->DestroyComponent();Objects.Empty();
         Stream.Reset();Data.Empty();PlatformPrivateResult.Reset();PlatformResultId.Empty();PlatformPreparationId.Empty();
         PlatformPreparationHash.Empty();PlatformGeometryHash.Empty();PlatformResultKind.Empty();
-        PlatformResultLoaded=false;PlatformResultReleased=false;PlatformResultVisible=false;
+        PlatformResultLoaded=false;PlatformResultReleased=false;PlatformResultVisible=false;PlatformResultPreparing=false;
         PlatformResultTime=0;PlatformResultTotal=0;Frame=-1;
+    }
+    FString PlatformCanonicalResultHashV5(const FDict& R) const
+    {
+        FString Raw;auto Writer=TJsonWriterFactory<TCHAR,TCondensedJsonPrintPolicy<TCHAR>>::Create(&Raw);Writer->WriteObjectStart();
+        Writer->WriteValue(TEXT("mode"),FString(TEXT("native")));Writer->WriteValue(TEXT("version"),int32(1));
+        for(const TCHAR* K:{TEXT("id"),TEXT("profile"),TEXT("gameId"),TEXT("resultId")})Writer->WriteValue(K,R->GetStringField(K));
+        Writer->WriteValue(TEXT("roundIndex"),int32(R->GetNumberField(TEXT("roundIndex"))));Writer->WriteValue(TEXT("goalIndex"),int32(R->GetNumberField(TEXT("goalIndex"))));
+        for(const TCHAR* K:{TEXT("epoch"),TEXT("gameCode"),TEXT("winnerId")})Writer->WriteValue(K,R->GetStringField(K));
+        Writer->WriteValue(TEXT("seed"),int64(R->GetNumberField(TEXT("seed"))));Writer->WriteValue(TEXT("preparedAt"),int64(R->GetNumberField(TEXT("preparedAt"))));Writer->WriteValue(TEXT("durationSeconds"),int32(R->GetNumberField(TEXT("durationSeconds"))));
+        Writer->WriteArrayStart(TEXT("entrants"));for(const auto& V:R->GetArrayField(TEXT("entrants"))){const FDict E=V->AsObject();Writer->WriteObjectStart();for(const TCHAR* K:{TEXT("id"),TEXT("label"),TEXT("ticket")})Writer->WriteValue(K,E->GetStringField(K));Writer->WriteObjectEnd();}Writer->WriteArrayEnd();Writer->WriteObjectEnd();Writer->Close();
+        FTCHARToUTF8 Utf8(*Raw);TArray<uint8> Bytes;Bytes.Append(reinterpret_cast<const uint8*>(Utf8.Get()),Utf8.Length());return PlatformSHA256(Bytes);
     }
     bool PlatformGameCapacity(const FString& Game,int32 N) const
     {
@@ -55,6 +71,7 @@
         R->SetStringField(TEXT("presentationId"),(*Result)->GetStringField(TEXT("id")));R->SetStringField(TEXT("resultId"),(*Result)->GetStringField(TEXT("resultId")));
         R->SetStringField(TEXT("status"),Status);R->SetStringField(TEXT("preparationHash"),(*Artifact)->GetStringField(TEXT("preparationHash")));
         R->SetStringField(TEXT("geometrySha256"),(*Artifact)->GetStringField(TEXT("sha256")));R->SetNumberField(TEXT("frame"),0);
+        R->SetNumberField(TEXT("resultProtocolVersion"),1);R->SetStringField(TEXT("nativeBuildSha256"),PlatformNativeBuildHash);
         R->SetBoolField(TEXT("visible"),false);R->SetBoolField(TEXT("localAudio"),false);R->SetBoolField(TEXT("programmeConfirmed"),false);
         FString Raw;FJsonSerializer::Serialize(R.ToSharedRef(),TJsonWriterFactory<>::Create(&Raw));const FString Temp=PlatformDirectory/TEXT("private-result-response-v5.tmp");
         if(FFileHelper::SaveStringToFile(Raw,*Temp,FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM))IFileManager::Get().Move(*(PlatformDirectory/TEXT("private-result-response-v5.json")),*Temp,true);
@@ -68,37 +85,45 @@
         PlatformPrivateSequence=int64(Seq);
         const FDict* Result=nullptr;const FDict* Artifact=nullptr;
         if(!P->TryGetObjectField(TEXT("privateResult"),Result)||!Result||!Result->IsValid()||!P->TryGetObjectField(TEXT("artifact"),Artifact)||!Artifact||!Artifact->IsValid())return;
-        FString Id,Rid,Game,Epoch,WinnerId,Path,PreparationHash,GeometryHash,ResultShow,ResultProfile;double Round=-2,Goal=-1,Seed=-1,ByteCount=0,Crc=-1,Frames=0,Parts=0,Seconds=0,Total=0;
+        FString Id,Rid,Game,Epoch,WinnerId,Path,PreparationHash,GeometryHash,ResultShow,ResultProfile,ResultMode;double ResultVersion=0,Round=-2,Goal=-1,Seed=-1,PreparedAt=-1,ResultSeconds=0,ByteCount=0,Crc=-1,Frames=0,Parts=0,Seconds=0,Total=0;
         const TArray<TSharedPtr<FJsonValue>>* Entrants=nullptr;
-        bool Valid=(*Result)->TryGetStringField(TEXT("gameId"),ResultShow)&&ResultShow==P->GetStringField(TEXT("gameId"))&&(*Result)->TryGetStringField(TEXT("profile"),ResultProfile)&&ResultProfile==TEXT("duindorp-v22")&&(*Result)->TryGetStringField(TEXT("id"),Id)&&Id.Len()==36&&(*Result)->TryGetStringField(TEXT("resultId"),Rid)&&Rid.Len()==36&&
+        bool Valid=(*Result)->TryGetNumberField(TEXT("version"),ResultVersion)&&ResultVersion==1&&(*Result)->TryGetStringField(TEXT("mode"),ResultMode)&&ResultMode==TEXT("native")&&(*Result)->TryGetStringField(TEXT("gameId"),ResultShow)&&ResultShow==P->GetStringField(TEXT("gameId"))&&(*Result)->TryGetStringField(TEXT("profile"),ResultProfile)&&ResultProfile==TEXT("duindorp-v22")&&(*Result)->TryGetStringField(TEXT("id"),Id)&&Id.Len()==36&&(*Result)->TryGetStringField(TEXT("resultId"),Rid)&&Rid.Len()==36&&
             (*Result)->TryGetStringField(TEXT("gameCode"),Game)&&(*Result)->TryGetStringField(TEXT("epoch"),Epoch)&&Epoch==PlatformEpoch&&
             (*Result)->TryGetNumberField(TEXT("roundIndex"),Round)&&Round==PlatformRound&&(*Result)->TryGetNumberField(TEXT("goalIndex"),Goal)&&Goal==PlatformGoal&&
             (*Result)->TryGetNumberField(TEXT("seed"),Seed)&&Seed>=0&&Seed<=4294967295.&&Seed==FMath::FloorToDouble(Seed)&&
+            (*Result)->TryGetNumberField(TEXT("preparedAt"),PreparedAt)&&PreparedAt>=0&&PreparedAt<=9007199254740991.&&PreparedAt==FMath::FloorToDouble(PreparedAt)&&(*Result)->TryGetNumberField(TEXT("durationSeconds"),ResultSeconds)&&ResultSeconds==FMath::FloorToDouble(ResultSeconds)&&
             (*Result)->TryGetStringField(TEXT("winnerId"),WinnerId)&&(*Result)->TryGetArrayField(TEXT("entrants"),Entrants)&&Entrants&&PlatformGameCapacity(Game,Entrants->Num())&&
             (*Artifact)->TryGetStringField(TEXT("path"),Path)&&!FPaths::IsRelative(Path)&&(*Artifact)->TryGetStringField(TEXT("preparationHash"),PreparationHash)&&PreparationHash.Len()==64&&
-            (*Artifact)->TryGetStringField(TEXT("sha256"),GeometryHash)&&GeometryHash.Len()==64&&(*Artifact)->TryGetNumberField(TEXT("bytes"),ByteCount)&&ByteCount>=40&&ByteCount<=268435456.&&
-            (*Artifact)->TryGetNumberField(TEXT("crc32"),Crc)&&Crc>=0&&Crc<=4294967295.&&(*Artifact)->TryGetNumberField(TEXT("frameCount"),Frames)&&Frames>=1&&Frames<=3400&&Frames==FMath::FloorToDouble(Frames)&&
+            (*Artifact)->TryGetStringField(TEXT("sha256"),GeometryHash)&&GeometryHash.Len()==64&&(*Artifact)->TryGetNumberField(TEXT("bytes"),ByteCount)&&ByteCount>=40&&ByteCount<=268435456.&&ByteCount==FMath::FloorToDouble(ByteCount)&&
+            (*Artifact)->TryGetNumberField(TEXT("crc32"),Crc)&&Crc>=0&&Crc<=4294967295.&&Crc==FMath::FloorToDouble(Crc)&&(*Artifact)->TryGetNumberField(TEXT("frameCount"),Frames)&&Frames>=1&&Frames<=3400&&Frames==FMath::FloorToDouble(Frames)&&
             (*Artifact)->TryGetNumberField(TEXT("objectCount"),Parts)&&Parts>=1&&Parts<=4096&&Parts==FMath::FloorToDouble(Parts)&&
             (*Artifact)->TryGetNumberField(TEXT("durationSeconds"),Seconds)&&Seconds>=30&&Seconds<=90&&(*Artifact)->TryGetNumberField(TEXT("totalSeconds"),Total)&&Total==Seconds+22&&Frames==Total*30;
         FString Full=FPaths::ConvertRelativePathToFull(Path),PrivateRoot=FPaths::ConvertRelativePathToFull(PlatformDirectory)/TEXT("results/");
         FPaths::NormalizeFilename(Full);FPaths::CollapseRelativeDirectories(Full);FPaths::NormalizeFilename(PrivateRoot);
         const double Minimum=Game==TEXT("stack")||Game==TEXT("pusher")?60:Game==TEXT("plingo")||Game==TEXT("race")||Game==TEXT("case")?45:30;
         const double Maximum=Game==TEXT("wheel")||Game==TEXT("race")||Game==TEXT("midnight")?60:90;
-        Valid=Valid&&Seconds>=Minimum&&Seconds<=Maximum&&Full.StartsWith(PrivateRoot)&&FPaths::GetCleanFilename(Full)==TEXT("geometry.bin");
+        Valid=Valid&&Seconds==ResultSeconds&&Seconds>=Minimum&&Seconds<=Maximum&&Full.StartsWith(PrivateRoot)&&FPaths::GetCleanFilename(Full)==TEXT("geometry.bin");
         TSet<FString> Seen;int32 Winners=0;
         if(Valid)for(const auto& V:*Entrants){FDict E=V->AsObject();FString EId,Label,TicketText;
             if(!E||!E->TryGetStringField(TEXT("id"),EId)||EId.Len()!=36||Seen.Contains(EId)||!E->TryGetStringField(TEXT("label"),Label)||Label.IsEmpty()||Label.Len()>100||!E->TryGetStringField(TEXT("ticket"),TicketText)||TicketText.Len()>100){Valid=false;break;}
             Seen.Add(EId);if(EId==WinnerId)++Winners;}
         Valid=Valid&&Winners==1;
-        if(Valid&&PlatformPreparationId==Id){PlatformPrivateReplyV5(P,PlatformPreparationHash==PreparationHash&&PlatformResultLoaded?TEXT("loaded"):TEXT("failed"));return;}
+        if(Valid)Valid=PlatformCanonicalResultHashV5(*Result)==PreparationHash;
+        FString ArtifactWinner,OrderHash,OrderJson=TEXT("[");double ArtifactSeed=-1,WinnerIndex=-1;int32 CanonicalIndex=-1;
+        if(Valid)for(int32 I=0;I<Entrants->Num();++I){const FString EId=(*Entrants)[I]->AsObject()->GetStringField(TEXT("id"));if(I)OrderJson+=TEXT(",");OrderJson+=TEXT("\"")+EId+TEXT("\"");if(EId==WinnerId)CanonicalIndex=I;}
+        OrderJson+=TEXT("]");FTCHARToUTF8 OrderUtf8(*OrderJson);TArray<uint8> OrderBytes;OrderBytes.Append(reinterpret_cast<const uint8*>(OrderUtf8.Get()),OrderUtf8.Length());
+        Valid=Valid&&(*Artifact)->TryGetStringField(TEXT("winnerId"),ArtifactWinner)&&ArtifactWinner==WinnerId&&(*Artifact)->TryGetNumberField(TEXT("seed"),ArtifactSeed)&&ArtifactSeed==Seed&&(*Artifact)->TryGetNumberField(TEXT("winnerIndex"),WinnerIndex)&&WinnerIndex==CanonicalIndex&&(*Artifact)->TryGetStringField(TEXT("entrantOrderHash"),OrderHash)&&OrderHash==PlatformSHA256(OrderBytes);
+        if(Valid&&PlatformPreparationId==Id){PlatformPrivateReplyV5(P,PlatformPreparationHash==PreparationHash&&PlatformGeometryHash==GeometryHash&&PlatformGeometryBytes==int64(ByteCount)&&PlatformGeometryCRC==uint32(Crc)&&PlatformGeometryObjects==int32(Parts)&&Count==int32(Frames)&&PlatformResultLoaded?TEXT("loaded"):TEXT("failed"));return;}
         TArray<uint8> Geometry;
-        if(!Valid||IFileManager::Get().FileSize(*Full)!=int64(ByteCount)||!FFileHelper::LoadFileToArray(Geometry,*Full)||FCrc::MemCrc32(Geometry.GetData(),Geometry.Num())!=uint32(Crc)||!ValidatePlatformGeometryV5(Geometry,int32(Frames),int32(Parts)))
+        if(!Valid||IFileManager::Get().FileSize(*Full)!=int64(ByteCount)||!FFileHelper::LoadFileToArray(Geometry,*Full)||FCrc::MemCrc32(Geometry.GetData(),Geometry.Num())!=uint32(Crc)||PlatformSHA256(Geometry)!=GeometryHash||!ValidatePlatformGeometryV5(Geometry,int32(Frames),int32(Parts)))
         {PlatformPrivateReplyV5(P,TEXT("failed"));return;}
         ClearPlatformResultV5();Data=MoveTemp(Geometry);
-        if(!ReadObjectsData()||!Advance(0)){ClearPlatformResultV5();PlatformPrivateReplyV5(P,TEXT("failed"));return;}
+        PlatformResultPreparing=true;const bool Ready=ReadObjectsData()&&Advance(0);PlatformResultPreparing=false;
+        if(!Ready){ClearPlatformResultV5();PlatformPrivateReplyV5(P,TEXT("failed"));return;}
         // Advance(0) is checked but preparation cannot affect the programme camera or reveal the outcome.
         for(auto M:Objects)if(M.IsValid())M->SetVisibility(false);
         PlatformPrivateResult=*Result;PlatformPreparationId=Id;PlatformResultId=Rid;PlatformPreparationHash=PreparationHash;PlatformGeometryHash=GeometryHash;
+        PlatformGeometryBytes=int64(ByteCount);PlatformGeometryCRC=uint32(Crc);PlatformGeometryObjects=int32(Parts);
         PlatformResultKind=Game;PlatformResultLoaded=true;PlatformResultTotal=float(Total);PlatformResultTime=0;
         (*Artifact)->TryGetStringField(TEXT("title"),PlatformResultTitle);(*Artifact)->TryGetStringField(TEXT("rule"),PlatformResultRule);
         PlatformPrivateReplyV5(P,TEXT("loaded"));
@@ -122,10 +147,11 @@
         if(!SameWinner){for(auto M:Objects)if(M.IsValid())M->SetVisibility(false);PlatformResultVisible=false;return;}
         FString Id,Rid,Mode;if(!(*Cue)->TryGetStringField(TEXT("id"),Id)||Id!=PlatformPreparationId||!(*Cue)->TryGetStringField(TEXT("resultId"),Rid)||Rid!=PlatformResultId||!(*Cue)->TryGetStringField(TEXT("mode"),Mode)||(Mode!=TEXT("start")&&Mode!=TEXT("continue")&&Mode!=TEXT("restore")))return;
         const bool Hold=Lost||PlatformHold==TEXT("pause")||PlatformHold==TEXT("call")||PlatformHold==TEXT("bingo-window")||PlatformHold==TEXT("cancelled")||PlatformHold==TEXT("ended");
-        if(Mode==TEXT("restore")||(!PlatformResultReleased&&Mode==TEXT("continue")))PlatformResultTime=PlatformResultTotal-1.f/30.f;
+        const bool RestoreEnd=Mode==TEXT("restore")||(!PlatformResultReleased&&Mode==TEXT("continue"));
+        if(RestoreEnd)PlatformResultTime=PlatformResultTotal-1.f/30.f;
         PlatformResultReleased=true;
         if(!Hold)PlatformResultTime=FMath::Min(PlatformResultTotal-1.f/30.f,PlatformResultTime+Dt);
-        const int32 Target=FMath::Clamp(FMath::FloorToInt(PlatformResultTime*30),0,Count-1);
+        const int32 Target=RestoreEnd||PlatformResultTime>=PlatformResultTotal-1.f/30.f?Count-1:FMath::Clamp(FMath::FloorToInt(PlatformResultTime*30),0,Count-1);
         if(!PlatformResultVisible&&Frame>=0){for(auto M:Objects)if(M.IsValid())M->DestroyComponent();Objects.Empty();Frame=-1;if(!ReadObjectsData())return;}
         if(Target>=Frame&&!Advance(Target)){for(auto M:Objects)if(M.IsValid())M->SetVisibility(false);PlatformResultVisible=false;return;}
         PlatformResultVisible=true;

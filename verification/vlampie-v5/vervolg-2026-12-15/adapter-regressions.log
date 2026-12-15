@@ -1,0 +1,36 @@
+✔ canonical indices have one explicit boundary; goal change preserves the round register (3.190298ms)
+✔ reservation and unrelated/private values never enter the native projection (0.302018ms)
+✔ stale and foreign snapshots fail closed; altered commit content is rejected (0.698337ms)
+✔ pause, reconnect and restart restore without reveal or audio replay (0.452606ms)
+✔ real loopback sidecar → adapter → simulated native: 1,15,16,31 exactly once, N31 last (130.458226ms)
+✔ camera received and engine applied are separate; renderer never claims an OBS frame (27.230588ms)
+✔ real V22 rig catalog has bounded controls and no invented door or game authority (0.869854ms)
+✔ rig projection restores selected state without private context, action or effect replay (0.539727ms)
+✔ rig actions use authenticated command ACKs and repeated effect commands never execute twice (30.019989ms)
+✔ a queued momentary rig cue is not replayed by a cold or delayed connection (0.59913ms)
+✔ wrong native number stops further presentation; no new platform request on retry (9.226243ms)
+✔ file receiver uses the exact production IPC shape and waits for application evidence (39.249536ms)
+✔ fake receiver binds loopback and rejects browser/cookie or missing authentication (4.99866ms)
+✔ Milo legacy sidecar packet remains unchanged; only the explicit Vlampie profile passes (0.333412ms)
+✔ private winner envelope uses a dedicated request; generic poll, snapshot and recovery stay clean (0.559965ms)
+✔ private preparation is off for the first-ball rehearsal and cannot claim a native minigame (8.694887ms)
+✔ real V22 source guards local transports and keeps native application distinct from OBS proof (0.809981ms)
+✔ seven V22 artifact routes preserve the official winner and enforce every capacity (235.05634ms)
+✔ missing or altered complete V22 source never advertises native games (5.001103ms)
+✔ private geometry ACK precedes release; public reveal is once and restart restores an end still (84.850406ms)
+✔ pending private geometry keeps heartbeats alive and applies only after the actual artifact arrives (51.872553ms)
+✔ a wrong native geometry receipt cannot become an applied server presentation (56.134853ms)
+✔ prepared V5 presenter mouth follows only approved active program media and the current output meter (7.079442ms)
+✔ camera framing stays isolated in preview, is bounded and restores without a TAKE (46.745914ms)
+✔ native-reported protocol and functions bound capabilities across binary/adapter versions (0.381639ms)
+✔ a new adapter paired to a legacy native receipt never advertises framing support (15.03886ms)
+✔ native rig simulation also fails momentary actions closed during every canonical hold (1.962716ms)
+✔ native command deduplication rejects a repeated effect even before the adapter marks recovery (0.386044ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 869.70328

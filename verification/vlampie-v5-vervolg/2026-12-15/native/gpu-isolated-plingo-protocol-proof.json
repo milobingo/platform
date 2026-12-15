@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "profile": "duindorp-v22",
+  "isolatedFixture": true,
+  "simulatedEngine": false,
+  "officialServerResult": false,
+  "programmeConfirmed": false,
+  "localAudio": false,
+  "renderMode": "gpu",
+  "gpuFramesVerified": false,
+  "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+  "sourceFingerprint": "7593d922418a0ad84a0dd0ca879d6c2ccb38c22e658c15126ee5edb57a7f67f3",
+  "exporterSha256": "45b418f15c48163082bcfba0cc052a73a5a7c7f4288fcb09cfe672ab5f25f893",
+  "observations": [
+    {
+      "move": "grand-opening",
+      "prepareKeptProgramme": true,
+      "take": true,
+      "pause": true,
+      "resume": true,
+      "staleRejected": true,
+      "cancel": true
+    },
+    {
+      "move": "grand-intro",
+      "prepareKeptProgramme": true,
+      "take": true,
+      "pause": true,
+      "resume": true,
+      "staleRejected": true,
+      "cancel": true
+    },
+    {
+      "move": "grand-finale",
+      "prepareKeptProgramme": true,
+      "take": true,
+      "pause": true,
+      "resume": true,
+      "staleRejected": true,
+      "cancel": true
+    },
+    {
+      "gameCode": "plingo",
+      "scenario": "minimum",
+      "hidden": true,
+      "paused": true,
+      "duplicateNoReplay": true,
+      "wrongSeedRejected": true,
+      "wrongWinnerRejected": true,
+      "wrongHashRejected": true,
+      "lastFrame": 2009,
+      "frameCount": 2010,
+      "winnerId": "96bf16c4-c6a4-4f5a-9514-9852bd6ea33d",
+      "fullDuration": true,
+      "expectedFinalVisibleMeshes": 0,
+      "nativeResultState": {
+        "loaded": true,
+        "visible": true,
+        "released": true,
+        "frame": 2009,
+        "frameCount": 2010,
+        "gameCode": "plingo",
+        "presentationId": "01d1d4bf-6f67-42fc-87bf-40e181b3387a",
+        "resultId": "e76f7118-c598-49d7-bd5d-87dfa3804139",
+        "geometrySha256": "53dc3c371c32e9ac56354b7101e1421a8373071c1159ed78d790528a36527236",
+        "preparationHash": "0bbb3cce7df7c4bffebaa62d54f39f27f307705db6f66d45becf61bb13709939",
+        "localAudio": false,
+        "visibleMeshes": 0,
+        "objectCount": 343
+      }
+    },
+    {
+      "gameCode": "plingo",
+      "scenario": "maximum",
+      "hidden": true,
+      "paused": true,
+      "duplicateNoReplay": true,
+      "wrongSeedRejected": true,
+      "wrongWinnerRejected": true,
+      "wrongHashRejected": true,
+      "lastFrame": 3359,
+      "frameCount": 3360,
+      "winnerId": "d90c883a-d259-4446-9928-32ffe4086adc",
+      "fullDuration": true,
+      "expectedFinalVisibleMeshes": 0,
+      "nativeResultState": {
+        "loaded": true,
+        "visible": true,
+        "released": true,
+        "frame": 3359,
+        "frameCount": 3360,
+        "gameCode": "plingo",
+        "presentationId": "654c27e1-96ec-4aaf-98c0-28aabd0a091e",
+        "resultId": "12a21cd0-f8a4-441d-940f-7c5f2a8024d6",
+        "geometrySha256": "190ef519e310f346f065327e717059a4071b70bfc753b5b7660217510750c29f",
+        "preparationHash": "29495c1d55d9860d22e2ae31bb834a726434f4f56afb70bbc50a0c7569283cbf",
+        "localAudio": false,
+        "visibleMeshes": 0,
+        "objectCount": 355
+      }
+    }
+  ]
+}
