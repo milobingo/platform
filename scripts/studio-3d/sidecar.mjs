@@ -16,6 +16,31 @@ const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const ACTIONS = new Set(['poll', 'heartbeat', 'ack', 'presentation', 'presentation-ack']);
 const COMMANDS = new Set(['camera.prepare', 'camera.framing', 'camera.take', 'camera.move', 'camera.move.prepare', 'camera.move.take', 'camera.move.pause', 'camera.move.resume', 'camera.move.cancel', 'camera.reset', 'light.preset', 'light.intensity', 'light.pulse', 'light.mode', 'actor.action', 'actor.look', 'actor.expression', 'actor.caption', 'actor.stop', 'decor.visibility', 'guest.door', 'scene.cue', 'effect.play']);
 const problem = (message, status = 400) => Object.assign(new Error(message), { status });
+const ENGINE_ERROR_CODES = new Map([
+  [400, new Set(['engine_request', 'capabilities', 'build'])],
+  [401, new Set(['grant_required', 'grant_invalid', 'grant_expired'])],
+  [403, new Set(['origin', 'environment', 'role'])],
+  [409, new Set(['conflict', 'producer_control_changed', 'engine_busy', 'engine_sequence', 'applied_version', 'ack_binding', 'command_epoch', 'command_order', 'command_expired', 'command_claimed', 'command_unclaimed', 'ack_version', 'ack_final', 'transition_stale', 'native_pending', 'output_proof', 'studio_profile', 'native_instance_busy', 'native_request_inflight'])],
+  [503, new Set(['storage', 'studio_environment', 'studio_unavailable'])]
+]);
+
+/** Fixed diagnostics only: never forward a platform message, body or credential. */
+export function safeEngineErrorCode(value, status) {
+  const code = value?.code ?? value?.error?.code;
+  if (value?.code !== undefined && value?.error?.code !== undefined && value.code !== value.error.code) return 'upstream_unknown';
+  return typeof code === 'string' && ENGINE_ERROR_CODES.get(status)?.has(code) ? code : 'upstream_unknown';
+}
+export async function readEngineErrorCode(response) {
+  try {
+    let size = 0; const chunks = [];
+    for await (const chunk of response.body) {
+      size += chunk.length;
+      if (size > 4096) return 'upstream_unknown';
+      chunks.push(Buffer.from(chunk));
+    }
+    return safeEngineErrorCode(JSON.parse(Buffer.concat(chunks).toString('utf8')), response.status);
+  } catch { return 'upstream_unknown'; }
+}
 
 export function validateConfig(value) {
   if (!value || typeof value !== 'object') throw problem('A sidecar configuration is required.');
@@ -127,9 +152,9 @@ export async function startSidecar(rawConfig, { fetchImpl = fetch, grantToken: s
       if (request.headers.origin || request.headers.cookie || !equalSecret(request.headers.authorization, 'Bearer ' + localToken)) throw problem('Native authorization required.', 401);
       const input = await jsonBody(request);
       if (!UUID.test(input.nativeInstance || '')) throw problem('A native process identity is required.');
-      if (nativeInstance && nativeInstance !== input.nativeInstance && now() - nativeLastSeen < 10000) throw problem('Another native process currently owns this sidecar. Wait for its ten-second connection lease after stopping it.', 409);
+      if (nativeInstance && nativeInstance !== input.nativeInstance && now() - nativeLastSeen < 10000) throw Object.assign(problem('Another native process currently owns this sidecar. Wait for its ten-second connection lease after stopping it.', 409), { safeCode: 'native_instance_busy' });
       const body = nativeRequest(input, config);
-      if (pending) throw problem('A native request is still in flight.', 409);
+      if (pending) throw Object.assign(problem('A native request is still in flight.', 409), { safeCode: 'native_request_inflight' });
       nativeInstance = input.nativeInstance; nativeLastSeen = now();
       pending = true;
       try {
@@ -140,10 +165,13 @@ export async function startSidecar(rawConfig, { fetchImpl = fetch, grantToken: s
         try { await journal.writeFile(JSON.stringify({ engineId: config.engineId, gameId: config.gameId, generation: config.generation, sequence: remoteSequence })); await journal.sync(); } finally { await journal.close(); }
         await rename(temporaryJournal, config.sequenceFile);
         const upstream = await fetchImpl(config.origin + '/api/studio-3d/engine', { method: 'POST', redirect: 'error', headers: { Authorization: 'Bearer ' + grantToken, 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(6000) });
-        if (!upstream.ok) { await upstream.body?.cancel?.().catch(() => {}); throw problem(upstream.status === 401 || upstream.status === 403 ? 'Engine grant expired or revoked. Pair this show again.' : 'The platform did not confirm the native request.', upstream.status >= 400 && upstream.status <= 599 ? upstream.status : 502); }
+        if (!upstream.ok) {
+          const safeCode = await readEngineErrorCode(upstream);
+          throw Object.assign(problem(upstream.status === 401 || upstream.status === 403 ? 'Engine grant expired or revoked. Pair this show again.' : 'The platform did not confirm the native request.', upstream.status >= 400 && upstream.status <= 599 ? upstream.status : 502), { safeCode });
+        }
         reply(200, nativePacket(await limitedJson(upstream), config, { requestAction: body.action }));
       } finally { pending = false; }
-    } catch (error) { reply(error.status || 502, { error: error.status ? error.message : 'The platform connection is unavailable. The official show state is unchanged.' }); }
+    } catch (error) { reply(error.status || 502, { error: error.status ? error.message : 'The platform connection is unavailable. The official show state is unchanged.', ...(error.safeCode ? { code: error.safeCode } : {}) }); }
   });
   server.requestTimeout = 8000; server.headersTimeout = 5000;
   try { await new Promise((ok, reject) => { server.once('error', reject); server.listen(config.port, '127.0.0.1', ok); }); }

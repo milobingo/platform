@@ -4,7 +4,7 @@ import {randomUUID,createHash} from 'node:crypto';
 import {readFile,mkdir,open,rename,lstat,realpath} from 'node:fs/promises';
 import {resolve,dirname} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {readPrivateFile} from '../studio-3d/sidecar.mjs';
+import {readPrivateFile,readEngineErrorCode} from '../studio-3d/sidecar.mjs';
 import {NATIVE_CAMERAS,NATIVE_EXPRESSIONS,NATIVE_ACTIONS,NATIVE_LIGHTS,NATIVE_SCENES,NATIVE_EFFECTS,NATIVE_DECOR,NATIVE_MOVES,NATIVE_TYPES,validateNativeControl,validateNativeFraming,validateNativeMove,nativeRigSnapshot} from './native-controls.mjs';
 import {canonicalPrivateResult,resultFingerprint,verifiedResultSource,resultSourceCapabilities,loadResultArtifact,validateResultReceipt,privateResultPath} from './result-artifacts.mjs';
 import {verifyGeometrySource} from './geometry-worker.mjs';
@@ -155,7 +155,7 @@ export async function createAdapter(raw,{fetchImpl=fetch,nativeApply,nativePrepa
  let sequence=0,busy=false,stopped=false,waitingNative=false,nativeFailures=0,nextNativeAttemptAt=0,lastGrantExpiresAt=0,status={received:false,applied:false,programme:'2d-not-verified',error:null};
  const upstream=async(action,extra={})=>{
   const r=await fetchImpl(config.sidecarUrl,{method:'POST',redirect:'error',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action,...extra,engineId:config.engineId,nativeInstance,sequence:++sequence}),signal:AbortSignal.timeout(6000)});
-  if(!r.ok){await r.body?.cancel?.().catch(()=>{});fail('Authenticated studio connection was not confirmed ('+r.status+'). Pair/reconnect the same show.');}
+  if(!r.ok){const code=await readEngineErrorCode(r);throw Object.assign(new Error('Authenticated studio connection was not confirmed ('+r.status+', code='+code+', action='+action+'). Pair/reconnect the same show.'),{safeForLog:true,code,upstreamStatus:r.status,upstreamAction:action});}
   const text=await r.text();if(text.length>262144)fail('Oversized sidecar response.');return JSON.parse(text);
  };
  const persist=()=>{
