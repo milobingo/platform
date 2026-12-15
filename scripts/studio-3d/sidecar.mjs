@@ -2,14 +2,13 @@
 /** A narrow native-engine relay. It neither owns programme audio nor writes game state. */
 import { createServer } from 'node:http';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
-import { lstat, open, readFile, unlink, rename } from 'node:fs/promises';
+import { open, unlink, rename } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
+import {readPrivateFile} from './private-file.mjs';
+export {readPrivateFile};
 import {validateNativeControl,validateNativeMove} from '../vlampie-v5/native-controls.mjs';
 import {V22_RESULT_GAMES} from '../vlampie-v5/result-artifacts.mjs';
-const execFileAsync = promisify(execFile);
 
 const MAX_REQUEST = 64 * 1024;
 const MAX_RESPONSE = 256 * 1024;
@@ -17,18 +16,6 @@ const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const ACTIONS = new Set(['poll', 'heartbeat', 'ack', 'presentation', 'presentation-ack']);
 const COMMANDS = new Set(['camera.prepare', 'camera.framing', 'camera.take', 'camera.move', 'camera.move.prepare', 'camera.move.take', 'camera.move.pause', 'camera.move.resume', 'camera.move.cancel', 'camera.reset', 'light.preset', 'light.intensity', 'light.pulse', 'light.mode', 'actor.action', 'actor.look', 'actor.expression', 'actor.caption', 'actor.stop', 'decor.visibility', 'guest.door', 'scene.cue', 'effect.play']);
 const problem = (message, status = 400) => Object.assign(new Error(message), { status });
-
-export async function readPrivateFile(path) {
-  const entry = await lstat(path);
-  if (!entry.isFile() || (process.platform !== 'win32' && ((entry.mode & 0o077) || (process.getuid && entry.uid !== process.getuid())))) throw problem('Private configuration must be an owned regular file with mode 0600.', 500);
-  if (process.platform === 'win32') {
-    // Fail closed on broad Windows ACLs; the path is passed through the environment, never interpolated into PowerShell.
-    const script = '$ErrorActionPreference="Stop"; $acl=Get-Acl -LiteralPath $env:MILO_PRIVATE_FILE; $me=[System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value; foreach($r in $acl.Access){ if($r.AccessControlType -eq "Allow"){ $sid=$r.IdentityReference.Translate([System.Security.Principal.SecurityIdentifier]).Value; if($sid -ne $me -and $sid -ne "S-1-5-18" -and $sid -ne "S-1-5-32-544"){ exit 2 } } }; exit 0';
-    await execFileAsync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], { env: { ...process.env, MILO_PRIVATE_FILE: resolve(path) }, timeout: 5000 }).catch(() => { throw problem('Private configuration has a broad Windows ACL.', 500); });
-  }
-  if (entry.size > MAX_REQUEST) throw problem('Private configuration is too large.', 500);
-  return (await readFile(path, 'utf8')).trim();
-}
 
 export function validateConfig(value) {
   if (!value || typeof value !== 'object') throw problem('A sidecar configuration is required.');

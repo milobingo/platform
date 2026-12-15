@@ -3,7 +3,7 @@ import {constants} from 'node:fs';
 import {dirname,resolve} from 'node:path';
 import {randomUUID} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
-import {readPrivateFile} from '../studio-3d/sidecar.mjs';
+import {readPrivateFile} from '../studio-3d/private-file.mjs';
 import {receivedProgrammeProof} from './private-programme-contract.mjs';
 import {privateBrowserCdpEndpoint} from './private-browser-endpoint.mjs';
 
