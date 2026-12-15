@@ -23,6 +23,7 @@ checks.unshift('tests/check-vlampie-v5-panel-view.mjs','tests/check-vlampie-v5-c
 checks.unshift('tests/vlampie-v5-grand-moves.mjs');
 checks.unshift('tests/vlampie-v5-result-driver.mjs','tests/vlampie-v5-reused-fixture.test.mjs');
 checks.unshift('tests/vlampie-v5-original-games.test.mjs');
+checks.unshift('tests/vlampie-v5-clock-bounds.test.mjs');
 checks.unshift('tests/vlampie-v5-preflight.mjs');
 checks.unshift('tests/vlampie-v5-programme-calls.mjs');
 checks.unshift('tests/vlampie-v5-call-probe.mjs','tests/vlampie-v5-call-receiver.test.mjs','tests/vlampie-v5-fixture-lifetime.test.mjs','tests/vlampie-v5-private-grand-probe.test.mjs','tests/vlampie-v5-native-generic-receipt.test.mjs');

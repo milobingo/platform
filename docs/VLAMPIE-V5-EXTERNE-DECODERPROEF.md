@@ -142,3 +142,22 @@ proef. Deze korte onafhankelijke ontvangstproef gebruikt hetzelfde mediaprofiel
 en registreert de echte segmentduur. Zij herhaalt geen 150+50-kijkersbelasting
 en bewijst daarom geen gewijzigde maximale capaciteit of gelijk gebleven
 belastingscondities.
+
+
+Als UDP bereikbaar is, kan `private-clock-ntp.py` op beide eigen machines drie
+read-only NTPv4-replies van dezelfde vaste publieke tijdbron meten. Er wordt
+geen systeemklok ingesteld. Het bewijs bewaart de volledige 48-byte-pakketten,
+peer, versie, mode, leap, stratum, precision, originate-match en vier tijden.
+Ongeldige replies, Kiss-o'-Death, verkeerde oorsprong, klokstappen en ongeldige
+afstanden worden geweigerd. Node controleert de pakketvelden en berekeningen
+opnieuw met `private-clock-bounds.mjs`.
+
+De berekening gebruikt `offset=((T2−T1)+(T3−T4))/2` en
+`RTT=(T4−T1)−(T3−T2)`. De marge omvat halve RTT, root-delay/dispersion,
+tijdstempelprecisie en conservatieve drift. Bron-minus-dev volgt uit het
+verschil van beide offsetintervallen, zonder gunstige samples te middelen.
+Dit volgt [IETF RFC 5905, §§8–11.2](https://www.rfc-editor.org/rfc/rfc5905.html).
+De methode heet `bounded-ntp-common-source`; NTP is hier **niet geauthenticeerd**.
+De marge veronderstelt de juistheid van de gerapporteerde publieke tijdbron,
+niet een cryptografisch bewezen UTC-klok. Bij een ongeldige reply of geblokkeerde
+UDP blijft de eerdere conservatieve roundtripmethode gelden.

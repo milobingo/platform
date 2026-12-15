@@ -77,6 +77,8 @@ De [aanmaakcontrole](../verification/vlampie-v5/vervolg-2026-12-15/reused-fixtur
 
 Na deze aanmaak zijn ook de oorspronkelijke gegevens opnieuw live gecontroleerd: [verse readonly controle](../verification/vlampie-v5/vervolg-2026-12-15/original-games-after-r2.json), 17:37:45 UTC, productie 1/1 en staging 11/11 oorspronkelijke shows ongewijzigd. Staging telt precies drie nieuwe fixtures: legacy, R1 en R2. De checker leest alleen de vaste manifestpaden, toetst de centrale exacte game-/marker-/accountlijst en R2-bronhashes, en weigert onbekende extra shows. Beide databaseverbindingen gebruikten read-only repeatable-read en geverifieerde TLS 1.3; nul database- of hostbestandswijzigingen.
 
+Voor de volgende ontvangstproef is ook een [nieuwe read-only NTP-klokcontrole](../verification/vlampie-v5/vervolg-2026-12-15/ntp-clock-preflight.json) uitgevoerd op dev-VPS en RunPod. Zes protocolmatig gecontroleerde replies van dezelfde publieke tijdbron geven, inclusief rootafstand en driftmarge, een relatieve bron-minus-dev-grens van circa −37 tot +34 ms. De systeemklokken zijn niet gewijzigd. Deze ongeauthenticeerde NTP-meting wordt vlak vóór R2 opnieuw uitgevoerd; zij vervangt **niet achteraf** de brede klokmarge van de R1-decoderproef.
+
 ## Toegang, opruimen en hervatten
 
 De oude fixture `a85974aa-534f-4598-9509-1de85e7e272f` blijft gepauzeerd op 2D met haar oorspronkelijke bal 29. Iedere nieuwe actieve fixture krijgt eigen, intrekbare engine-, compositor-, output-, WHIP- en ontvangrechten. R2 hergebruikt geen R1-uitzendmachtiging. Alleen die beperkte rechten gaan versleuteld naar de GPU-machine. Eigenaar-/gezinscookies blijven op host of dev-VPS; providersleutels verlaten de beschermde host niet.
