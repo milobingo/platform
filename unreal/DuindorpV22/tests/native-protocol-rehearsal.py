@@ -39,6 +39,28 @@ def atomic(path, value):
     os.replace(temp, path)
 
 
+def wait_native_receipt(read_receipt, session, sequence, validate, timeout_seconds,
+                        clock=time.monotonic, sleep=time.sleep):
+    """Poll only until the original deadline, including its final bounded read."""
+    deadline = clock() + timeout_seconds
+    while clock() <= deadline:
+        try:
+            receipt = read_receipt()
+            if receipt.get('sessionId') == session and receipt.get('sequence') == sequence:
+                # Reading/parsing must also finish inside the original budget.
+                if clock() > deadline:
+                    break
+                validate(receipt)
+                return receipt
+        except (FileNotFoundError, json.JSONDecodeError):
+            pass
+        remaining = deadline - clock()
+        if remaining <= 0:
+            break
+        sleep(min(.025, remaining))
+    raise RuntimeError('No real native receipt; this is not a successful runtime test')
+
+
 def heartbeat_verified_end(packet, expected, clock=time.monotonic, sleep=time.sleep):
     """Keep the verified still valid for12s; never create a new command/cue."""
     expected = copy.deepcopy(expected)
@@ -51,18 +73,28 @@ def heartbeat_verified_end(packet, expected, clock=time.monotonic, sleep=time.sl
     started = clock()
     deadline = started + 12
     count = 0
+    last_verified = None
     while clock() < deadline:
         remaining = deadline - clock()
         if remaining <= 0:
+            break
+        if remaining < .025 and count:
+            # Do not create a new IPC intent in a sub-poll tail. The previous
+            # real ACK and its unchanged10s-valid packet still cover this tail.
+            sleep(remaining)
             break
         receipt = packet(commands=[], recovery=False, timeout_seconds=min(8, remaining))
         if receipt.get('resultState') != expected or receipt.get('commands') != [] or receipt.get('localAudio') is not False:
             raise RuntimeError('The verified end still or empty command contract changed')
         count += 1
+        last_verified = clock()
         if count > 256:
             raise RuntimeError('The bounded end heartbeat clock did not advance')
         sleep(min(.25, max(0, deadline - clock())))
+    if last_verified is None or last_verified - started < 10:
+        raise RuntimeError('The verified end window did not reach ten seconds')
     return {'version': 1, 'requestedSeconds': 12, 'observedSeconds': clock() - started,
+            'lastVerifiedSeconds': last_verified - started,
             'emptyHeartbeatCount': count, 'unchangedResultState': expected, 'commandsEmpty': True,
             'localAudio': False, 'officialServerResult': False, 'programmeConfirmed': False}
 
@@ -121,19 +153,13 @@ def main():
         if result_cue:
             p['resultPresentation'] = result_cue
         atomic(ipc / 'platform-v5.json', p)
-        deadline = time.monotonic() + timeout_seconds
-        while time.monotonic() < deadline:
-            try:
-                receipt = json.loads((ipc / 'response-v5.json').read_text())
-                if receipt.get('sessionId') == session and receipt.get('sequence') == sequence:
-                    assert receipt['status'] == 'applied', receipt
-                    assert receipt['drawn'] == [29] and receipt['localAudio'] is False
-                    assert receipt['programmeConfirmed'] is False and receipt['audioOwner'] == 'existing-output'
-                    return receipt
-            except (FileNotFoundError, json.JSONDecodeError):
-                pass
-            time.sleep(.025)
-        raise RuntimeError('No real native receipt; this is not a successful runtime test')
+        def validate(receipt):
+            assert receipt['status'] == 'applied', receipt
+            assert receipt['drawn'] == [29] and receipt['localAudio'] is False
+            assert receipt['programmeConfirmed'] is False and receipt['audioOwner'] == 'existing-output'
+        return wait_native_receipt(
+            lambda: json.loads((ipc / 'response-v5.json').read_text()),
+            session, sequence, validate, timeout_seconds)
     def maintain(seconds):
         until = time.monotonic() + seconds
         receipt = None

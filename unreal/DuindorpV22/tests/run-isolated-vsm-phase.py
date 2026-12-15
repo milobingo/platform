@@ -120,6 +120,45 @@ def save(path, value):
     with os.fdopen(fd, 'w') as stream:
         json.dump(value, stream, indent=2)
         stream.write('\n')
+        stream.flush()
+        os.fsync(stream.fileno())
+    fd = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def cvar_query_events(lines):
+    """Parse resolved query evidence before clipping its diagnostic log text."""
+    query = re.compile(r'r\.Shadow\.Virtual\.NonNanite\.IncludeInCoarsePages\s*=\s*"?([01])"?')
+    origin = re.compile(r'\bLastSetBy:\s*([A-Za-z0-9_]+)\b')
+    events = []
+    for line in lines:
+        match, last_set = query.search(line), origin.search(line)
+        if match is None or last_set is None or last_set.start() < match.end() or re.fullmatch(r'[\"\s]*', line[match.end():last_set.start()]) is None:
+            continue
+        events.append({'value': int(match.group(1)), 'lastSetBy': last_set.group(1),
+                       'lineLength': len(line), 'matchOffset': match.start(),
+                       'lineSha256': sha(line.encode()), 'diagnosticPrefix': line[:500]})
+    return events
+
+
+
+def confirmed_cvar_query(events, expected):
+    """Only the final resolved query can confirm this phase's actual setting."""
+    require(type(expected) is int and expected in (0, 1) and bool(events) and
+            events[-1]['value'] == expected,
+            'Actual process CVar value was not confirmed by the last read-only query')
+    return events[-1]
+
+
+def persist_measurements(runtime, measurements):
+    """Preserve actual observations durably before any late log interpretation."""
+    path = runtime / 'vsm-phase-measurements.json'
+    save(path, measurements)
+    return {'path': path.name, 'sha256': sha(path.read_bytes()), 'fsynced': True,
+            'observedSamples': len(measurements['samples']), 'reconstructed': False}
 
 
 def matching_process(pid, runtime):
@@ -167,6 +206,11 @@ def image(runtime, frame, destination):
     pixels = Image.frombytes('RGBA', (1280, 720), raw, 'raw', 'BGRA' if frame['pixelFormat'] == 'BGRA8' else 'RGBA')
     pixels.convert('RGB').save(destination, 'JPEG', quality=90)
     destination.chmod(0o600)
+    fd = os.open(destination, os.O_RDONLY | os.O_NOFOLLOW)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
     return {'path': destination.name, 'sequence': frame['sequence'], 'capturedAt': frame['capturedAt'],
             'metadataSha256': sha(before_bytes), 'rawSha256': sha(raw), 'imageSha256': sha(destination.read_bytes()),
             'localDiagnosticOnly': True, 'programmeReceived': False}
@@ -411,12 +455,22 @@ def execute(phase):
         cache_proof = json.loads((runtime / 'vsm-cache-proof.json').read_text())
         require(cache_proof.get('equal') is True and cache_proof.get('copySha256') == seed_hash and
                 cache_proof.get('sourceAfterSha256') == seed_hash, 'Per-phase cache copy differs from the original seed')
+        measurement_record = persist_measurements(runtime, {'version': 1, 'phase': phase,
+            'sourceSha256': sha(pathlib.Path(__file__).read_bytes()), 'nativeBuildSha256': BUILD,
+            'fixtureIndexSha256': INDEX, 'gameId': GAME, 'presentationId': PRESENTATION,
+            'caseFirstObservedAt': first_case, 'caseFirstEndAt': first_end,
+            'samples': samples, 'resources': resources, 'images': images,
+            'resultTransitions': transitions, 'imageSnapshotRaces': image_snapshot_races,
+            'uncountedStaleFrames': list(skipped_frames.values()),
+            'criteria': {'maximumCountedFrameAgeMs': 500, 'activeCaptureLossLimitMs': 5000,
+                         'fullGeometrySeconds': 82, 'postEndWarningWindowMs': 10000},
+            'reconstructed': False, 'api': False, 'whip': False, 'localAudio': False,
+            'officialServerResult': False, 'programmeReceived': False})
         log_lines = (runtime / 'native-vulkan.log').read_text(errors='replace').splitlines()
         warnings = [line[:500] for line in log_lines if 'Non-Nanite Marking Job Queue overflow' in line]
-        query = re.compile(r'r\.Shadow\.Virtual\.NonNanite\.IncludeInCoarsePages\s*=\s*"?([01])"?')
-        query_events = [line[:500] for line in log_lines if query.search(line)]
-        expected_cvar = '0' if phase == 'no-coarse' else '1'
-        require(any(query.search(line).group(1) == expected_cvar for line in query_events), 'Actual process CVar value was not confirmed by the identical read-only query')
+        query_events = cvar_query_events(log_lines)
+        expected_cvar = 0 if phase == 'no-coarse' else 1
+        resolved_cvar = confirmed_cvar_query(query_events, expected_cvar)
         proof = {'version': 1, 'mode': 'isolated-vsm-phase', 'phase': phase, 'nativeBuildSha256': BUILD,
                  'fixtureIndexSha256': INDEX, 'gameId': GAME, 'presentationId': PRESENTATION,
                  'geometrySha256': GEOMETRY, 'fullGeometrySeconds': 82, 'postEndWarningWindowMs': 10000,
@@ -425,7 +479,9 @@ def execute(phase):
                  'resourcePreflight': preflight,
                  'invalidFreshnessPollsSkipped': freshness_skipped, 'maximumCountedFrameAgeMs': 500,
                  'uncountedStaleFrames': list(skipped_frames.values()),
-                 'actualProcessCvarQueryEvents': query_events, 'expectedProcessCvarValue': int(expected_cvar),
+                 'actualProcessCvarQueryEvents': query_events, 'expectedProcessCvarValue': expected_cvar,
+                 'finalResolvedProcessCvarQuery': resolved_cvar,
+                 'durableMeasurementRecord': measurement_record,
                  'capture': capture_summary(case_samples), 'allCapture': capture_summary(samples),
                  'caseWindowFromStartAckSeconds': (case_samples[-1]['capturedAt'] - first_case) / 1000,
                  'caseWindowFromStartAckFpsLowerBound': len(case_samples) / ((case_samples[-1]['capturedAt'] - first_case) / 1000),
