@@ -97,17 +97,17 @@ export async function start({whipUrl,bearerToken,expectedGameId,expectedGenerati
 export function updateEpoch(epoch){if(!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(epoch||''))throw Error('De actuele spelperiode ontbreekt.');currentEpoch=epoch;}
 export async function setSource(next,requirement){
  if(!['2d','3d'].includes(next)||stopped)throw Error('Onbekende of gestopte bron.');
- const intent=sourceIntent=Symbol(),activeCapture=capture;
+ const intent=sourceIntent=Symbol(),activeCapture=capture;let expected;
  if(next==='3d'){
-  const expected=requirement||{epoch:currentEpoch,version:nativeMetadata?.appliedVersion,notBefore:Date.now()-1000};
+  expected=requirement||{epoch:currentEpoch,version:nativeMetadata?.appliedVersion,notBefore:Date.now()-1000};
   if(expected.epoch!==currentEpoch)throw Error('Het studioshot hoort bij een andere spelperiode.');
   await wait(()=>!stopped&&!!nativeFrame&&nativeFrameMeetsRequirement(nativeMetadata,expected),Math.max(1,Math.min(5000,(expected.expiresAt||Date.now()+5000)-Date.now())));
-  sourceRequirement=expected;
  }
  if(next==='2d'){
   try{await activeCapture.foregroundVideo?.();}catch(error){if(!stopped&&capture===activeCapture&&source==='3d')activeCapture.backgroundVideo?.();throw error;}
  }
  if(stopped||sourceIntent!==intent||capture!==activeCapture)throw Error('De bronkeuze is intussen gewijzigd.');
+ if(next==='3d')sourceRequirement=expected;
  source=next;render();if(next==='3d')activeCapture.backgroundVideo?.();return {source,at:state.lastDrawAt};
 }
 export async function sample(){const tracks=[];for(const row of (await pc?.getStats())?.values()||[])if(row.type==='outbound-rtp')tracks.push({kind:row.kind,bytesSent:row.bytesSent,framesEncoded:row.framesEncoded,framesPerSecond:row.framesPerSecond,frameWidth:row.frameWidth,frameHeight:row.frameHeight});return {...state,connectionState:pc?.connectionState,tracks};}
