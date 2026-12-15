@@ -2,7 +2,9 @@
 import hashlib
 import importlib.util
 import json
+import os
 import pathlib
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -11,6 +13,9 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location('vsm_ab', ROOT / 'unreal/DuindorpV22/tests/prepare-vsm-ab.py')
 MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
+CACHE_SPEC = importlib.util.spec_from_file_location('vsm_cache', ROOT / 'unreal/DuindorpV22/tests/seed-vsm-cache.py')
+CACHE = importlib.util.module_from_spec(CACHE_SPEC)
+CACHE_SPEC.loader.exec_module(CACHE)
 
 
 class PreparationTests(unittest.TestCase):
@@ -59,6 +64,31 @@ class PreparationTests(unittest.TestCase):
             MODULE.INDEX = hashlib.sha256(value).hexdigest()
             with self.assertRaises(ValueError):
                 MODULE.make_launchers(self.source, value)
+
+    def test_cache_manifest_proves_equal_bytes_and_detects_later_changes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = pathlib.Path(directory) / 'seed'
+            source.mkdir(mode=0o700)
+            path = source / 'entry'
+            path.write_bytes(b'local shader cache')
+            path.chmod(0o600)
+            copy = pathlib.Path(directory) / 'copy'
+            shutil.copytree(source, copy)
+            first = CACHE.cache_manifest(source, os.getuid())
+            self.assertEqual(first, CACHE.cache_manifest(copy, os.getuid()))
+            path.write_bytes(b'changed shader cache')
+            self.assertNotEqual(first['treeSha256'], CACHE.cache_manifest(source, os.getuid())['treeSha256'])
+
+    def test_private_permissions_do_not_make_a_symlink_a_valid_cache_entry(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = pathlib.Path(directory) / 'seed'
+            source.mkdir(mode=0o700)
+            path = source / 'entry'
+            path.write_bytes(b'cache')
+            path.chmod(0o600)
+            (source / 'alias').symlink_to(path)
+            with self.assertRaises(ValueError):
+                CACHE.cache_manifest(source, os.getuid())
 
 
 if __name__ == '__main__':
