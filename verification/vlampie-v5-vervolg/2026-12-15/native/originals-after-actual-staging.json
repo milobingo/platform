@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "at": 1797356048126,
+  "originalProject": "/workspace/Vlampie/DuindorpLiveV22/project",
+  "manifest": "/workspace/Vlampie/DuindorpLiveV22/SHA256-project.txt",
+  "manifestSha256": "34b6702b9c04d6c61d41ae3de24a3eb0e71f89c9ed1d78d83187cd6decbdfe0b",
+  "files": 490,
+  "mismatches": [],
+  "unchanged": true,
+  "oldBundleBinary": "/workspace/Vlampie/Codex-V5-Rehearsal-20261215/full-v22-773d0d76/Binaries/Linux/libUnrealEditor-DuindorpLive.so",
+  "oldBundleSha256": "773d0d7689819ba6d0485aacd1f5da65e254cf1ee692957c4b421515bd21f891",
+  "oldBundleUnchanged": true,
+  "currentModuleSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+  "afterActualStagingAndTwoNativeRestarts": true,
+  "originalFilesWritten": false
+}
