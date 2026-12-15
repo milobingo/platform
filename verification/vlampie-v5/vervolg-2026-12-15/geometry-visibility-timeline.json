@@ -1,0 +1,224 @@
+{
+  "syntheticFixture": true,
+  "officialServerResult": false,
+  "nativePlaybackVerified": false,
+  "sourceGeometryUnchanged": true,
+  "results": [
+    {
+      "gameCode": "plingo",
+      "scenario": "minimum",
+      "frameCount": 2010,
+      "samples": [
+        {
+          "frame": 0,
+          "timeSeconds": 0,
+          "visibleObjects": 0
+        },
+        {
+          "frame": 1005,
+          "timeSeconds": 33.5,
+          "visibleObjects": 118
+        },
+        {
+          "frame": 1740,
+          "timeSeconds": 58,
+          "visibleObjects": 169
+        },
+        {
+          "frame": 2009,
+          "timeSeconds": 66.96666666666667,
+          "visibleObjects": 0
+        }
+      ]
+    },
+    {
+      "gameCode": "plingo",
+      "scenario": "maximum",
+      "frameCount": 3360,
+      "samples": [
+        {
+          "frame": 0,
+          "timeSeconds": 0,
+          "visibleObjects": 0
+        },
+        {
+          "frame": 1680,
+          "timeSeconds": 56,
+          "visibleObjects": 118
+        },
+        {
+          "frame": 3090,
+          "timeSeconds": 103,
+          "visibleObjects": 188
+        },
+        {
+          "frame": 3359,
+          "timeSeconds": 111.96666666666667,
+          "visibleObjects": 0
+        }
+      ]
+    },
+    {
+      "gameCode": "race",
+      "scenario": "maximum",
+      "frameCount": 2460,
+      "samples": [
+        {
+          "frame": 0,
+          "timeSeconds": 0,
+          "visibleObjects": 0
+        },
+        {
+          "frame": 1230,
+          "timeSeconds": 41,
+          "visibleObjects": 205
+        },
+        {
+          "frame": 2190,
+          "timeSeconds": 73,
+          "visibleObjects": 287
+        },
+        {
+          "frame": 2459,
+          "timeSeconds": 81.96666666666667,
+          "visibleObjects": 0
+        }
+      ]
+    },
+    {
+      "gameCode": "stack",
+      "scenario": "maximum",
+      "frameCount": 3360,
+      "samples": [
+        {
+          "frame": 0,
+          "timeSeconds": 0,
+          "visibleObjects": 0
+        },
+        {
+          "frame": 1680,
+          "timeSeconds": 56,
+          "visibleObjects": 209
+        },
+        {
+          "frame": 3090,
+          "timeSeconds": 103,
+          "visibleObjects": 361
+        },
+        {
+          "frame": 3359,
+          "timeSeconds": 111.96666666666667,
+          "visibleObjects": 0
+        }
+      ]
+    },
+    {
+      "gameCode": "wheel",
+      "scenario": "maximum",
+      "frameCount": 2460,
+      "samples": [
+        {
+          "frame": 0,
+          "timeSeconds": 0,
+          "visibleObjects": 0
+        },
+        {
+          "frame": 1230,
+          "timeSeconds": 41,
+          "visibleObjects": 168
+        },
+        {
+          "frame": 2190,
+          "timeSeconds": 73,
+          "visibleObjects": 246
+        },
+        {
+          "frame": 2459,
+          "timeSeconds": 81.96666666666667,
+          "visibleObjects": 0
+        }
+      ]
+    },
+    {
+      "gameCode": "case",
+      "scenario": "maximum",
+      "frameCount": 3360,
+      "samples": [
+        {
+          "frame": 0,
+          "timeSeconds": 0,
+          "visibleObjects": 0
+        },
+        {
+          "frame": 1680,
+          "timeSeconds": 56,
+          "visibleObjects": 386
+        },
+        {
+          "frame": 3090,
+          "timeSeconds": 103,
+          "visibleObjects": 473
+        },
+        {
+          "frame": 3359,
+          "timeSeconds": 111.96666666666667,
+          "visibleObjects": 0
+        }
+      ]
+    },
+    {
+      "gameCode": "pusher",
+      "scenario": "maximum",
+      "frameCount": 3360,
+      "samples": [
+        {
+          "frame": 0,
+          "timeSeconds": 0,
+          "visibleObjects": 0
+        },
+        {
+          "frame": 1680,
+          "timeSeconds": 56,
+          "visibleObjects": 466
+        },
+        {
+          "frame": 3090,
+          "timeSeconds": 103,
+          "visibleObjects": 575
+        },
+        {
+          "frame": 3359,
+          "timeSeconds": 111.96666666666667,
+          "visibleObjects": 0
+        }
+      ]
+    },
+    {
+      "gameCode": "midnight",
+      "scenario": "maximum",
+      "frameCount": 2460,
+      "samples": [
+        {
+          "frame": 0,
+          "timeSeconds": 0,
+          "visibleObjects": 0
+        },
+        {
+          "frame": 1230,
+          "timeSeconds": 41,
+          "visibleObjects": 124
+        },
+        {
+          "frame": 2190,
+          "timeSeconds": 73,
+          "visibleObjects": 221
+        },
+        {
+          "frame": 2459,
+          "timeSeconds": 81.96666666666667,
+          "visibleObjects": 0
+        }
+      ]
+    }
+  ]
+}

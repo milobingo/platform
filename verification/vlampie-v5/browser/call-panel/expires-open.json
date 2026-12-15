@@ -1,0 +1,12 @@
+{
+  "mode": "expires-open",
+  "isolatedComponent": true,
+  "syntheticProbeButton": true,
+  "actualLiveCall": false,
+  "existingDeskDefault": true,
+  "disabled": true,
+  "inert": true,
+  "clicks": 1,
+  "errors": [],
+  "external": []
+}

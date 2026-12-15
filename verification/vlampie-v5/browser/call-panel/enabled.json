@@ -1,0 +1,12 @@
+{
+  "mode": "enabled",
+  "isolatedComponent": true,
+  "syntheticProbeButton": true,
+  "actualLiveCall": false,
+  "existingDeskDefault": true,
+  "disabled": false,
+  "inert": false,
+  "clicks": 1,
+  "errors": [],
+  "external": []
+}

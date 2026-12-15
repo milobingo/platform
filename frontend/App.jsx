@@ -23,7 +23,6 @@ import OrderAdministration from './OrderAdministration.jsx';
 import CommunicationWorkspace from './CommunicationWorkspace.jsx';
 import OpenAISettings from './OpenAISettings.jsx';
 import LiveKitSettings from './LiveKitSettings.jsx';
-import LiveCallDesk from './LiveCallDesk.jsx';
 import ResendSettings from './ResendSettings.jsx';
 import StartRulesAction from './StartRulesAction.jsx';
 import ShowPreparation,{PreparationStatus,PreparationStart} from './ShowPreparation.jsx';
@@ -42,6 +41,7 @@ import './show-duplicate.css';
 import ShowDesign from './ShowDesign.jsx';
 import Studio3DWorkspace from './Studio3DWorkspace.jsx';
 import VlampieV5Workspace from './VlampieV5Workspace.jsx';
+import VlampieV5CallPanel from './VlampieV5CallPanel.jsx';
 import {bindPrivateProgrammeCapture} from './vlampie-v5-programme-capture.js';
 import VlampieV5Prizes from './VlampieV5Prizes.jsx';
 import {vlampieV5Request} from './vlampie-v5-client.js';
@@ -91,7 +91,7 @@ export default function App(){const s=useSyncExternalStore(engine.subscribe,engi
   orders:<><p className="v5-capability-note">Bestellingen en betaalstatus zijn de bestaande administratie. De besloten proef verwerkt geen betalingen, uitgiftemail of terugbetalingen.</p><OrderAdministration key={'v5:'+s.game.id} s={s} engine={engine} scopeGameId={s.game.id}/></>,
   prizes:<>{s.game.technicalFixture?.tag==='vlampie-v5-rehearsal-v1'&&<VlampieV5Prizes gameId={s.game.id} engine={engine}/>} <Prizes s={s} run={run} choose={choose}/><PeopleAdministration key={'v5-prizes:'+s.game.id} initialTab="prizes" s={s} engine={engine} run={run}/><p className="v5-capability-note">Officiële prijsuitgifte en het verslag blijven in de deelnemersadministratie. Een winnaar wordt nooit in deze client gekozen.</p><a href={'/api/bingo/games/'+s.game.id+'/report'} target="_blank" rel="noopener noreferrer">Officieel showverslag openen</a></>,
   media:<ShowElements s={s} engine={engine} run={run}/>,show:<section className="v5-panel"><header><h2>{s.game.title}</h2><Badge tone={showMood(s.game)[1]}>{showMood(s.game)[0]}</Badge></header><p>{formatDate(s.game.date)} · {s.game.plan.blocks.filter(block=>block.type==='round').length} rondes · {s.game.plan.blocks.length} showmomenten · {s.game.books.length} boekjes</p><div className="v5-inline"><a href="#/shows" className="mf-btn secondary">Mijn shows</a><Button icon={Copy} onClick={()=>choose('duplicate',{source:s.game})}>Show dupliceren</Button><Button icon={Plus} onClick={()=>choose('new')}>Nieuwe show</Button><a href="#/settings" className="mf-btn secondary">Showinstellingen openen</a></div><p>Dit dossier deelt dezelfde deelnemers, spelregels en officiële spelstand met de bestaande regie. Een andere werkruimte openen verandert de programmabron niet.</p></section>,
-  calls:<section aria-label="Vlampie belbediening"><p className="v5-capability-note" role="status">Het bestaande LiveKit-belcontract blijft van toepassing. Externe oproepen staan voor deze besloten fixture uit. Je ziet dezelfde belbediening en actuele status; uitnodigen, verbinden en live zetten blijven vergrendeld.</p><fieldset disabled inert className="v5-existing-module"><legend className="mf-sr-only">Bestaande belbediening · externe oproepen gesloten</legend><LiveCallDesk s={s} engine={engine} run={run}/></fieldset></section>
+  calls:<VlampieV5CallPanel s={s} engine={engine} profile={v5Profile} run={run}/>
  }}/>}
  {section==='live3d'&&<Studio3DWorkspace s={s} engine={engine} onOutput={()=>run(windowOpen)}/>}
  {section==='live'&&<>{s.production==='vlampie'&&v5Profile?.available&&v5Profile.gameId===s.game.id&&<nav className="mf-regie-workspaces" aria-label="Regiewerkruimte"><a href={'#/live/'+s.game.id} aria-current="page"><Radio size={16}/>2D-regie</a><a href={'#/vlampie-v5/'+s.game.id}><Monitor size={16}/>Vlampie Studio V5</a><span>De programmabron blijft actief.</span></nav>}{s.production==='milo'&&<nav className="mf-regie-workspaces" aria-label="Regiewerkruimte"><a href={'#/live'+(!s.demo?'/'+s.game.id:'')} aria-current="page"><Radio size={16}/>2D-regie</a><a href={'#/live3d'+(!s.demo?'/'+s.game.id:'')}><Camera size={16}/>3D-regie</a><span>Werkruimte kiezen verandert de programmabron niet.</span></nav>}<RegieWorkspace s={s} run={run} engine={engine} onOutput={()=>run(windowOpen)} audience={<AudienceDock s={s} engine={engine} run={run}/>} showControls={<ShowControls s={s} engine={engine} run={run}/>}/>{!s.game.cancelledAt&&<ManualCueBank s={s} operator={engine} run={run} live/>}</>}

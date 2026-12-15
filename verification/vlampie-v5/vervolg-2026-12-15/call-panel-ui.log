@@ -1,0 +1,15 @@
+
+Running 10 tests using 1 worker
+
+  ✓   1 tests/browser/vlampie-v5-call-panel.spec.mjs:18:147 › V5 existing call panel is correctly bound: enabled (512ms)
+  ✓   2 tests/browser/vlampie-v5-call-panel.spec.mjs:18:147 › V5 existing call panel is correctly bound: old-fixture (306ms)
+  ✓   3 tests/browser/vlampie-v5-call-panel.spec.mjs:18:147 › V5 existing call panel is correctly bound: observer (266ms)
+  ✓   4 tests/browser/vlampie-v5-call-panel.spec.mjs:18:147 › V5 existing call panel is correctly bound: expired (260ms)
+  ✓   5 tests/browser/vlampie-v5-call-panel.spec.mjs:18:147 › V5 existing call panel is correctly bound: wrong-show (273ms)
+  ✓   6 tests/browser/vlampie-v5-call-panel.spec.mjs:18:147 › V5 existing call panel is correctly bound: external-disabled (284ms)
+  ✓   7 tests/browser/vlampie-v5-call-panel.spec.mjs:18:147 › V5 existing call panel is correctly bound: wrong-version (283ms)
+  ✓   8 tests/browser/vlampie-v5-call-panel.spec.mjs:18:147 › V5 existing call panel is correctly bound: wrong-producer (309ms)
+  ✓   9 tests/browser/vlampie-v5-call-panel.spec.mjs:18:147 › V5 existing call panel is correctly bound: expires-open (2.1s)
+  ✓  10 tests/browser/vlampie-v5-call-panel.spec.mjs:26:1 › App uses the bounded call panel around the existing desk (5ms)
+
+  10 passed (5.3s)

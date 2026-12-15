@@ -12,7 +12,7 @@ export class ProgramBroadcastController{
  subscribe=listener=>{this.listeners.add(listener);return()=>this.listeners.delete(listener);};
  getSnapshot=()=>this.state;
  update(patch){this.state={...this.state,...patch};for(const listener of this.listeners)listener();return this.state;}
- getInfo(){return {...this.state,observedAt:Date.now()};}
+ getInfo(){const video=this.video,audio=[...this.tracks.values()].filter(entry=>entry.track.kind==='audio');return {...this.state,observedAt:Date.now(),roomConnected:this.room?.state==='connected',decodedFrames:this.decodedFrames||0,lastDecodedFrameAt:this.lastDecodedFrameAt||null,audioPlaying:!!audio.length&&audio.every(({track,element})=>element.paused===false&&element.muted===false&&element.readyState>=2&&track.mediaStreamTrack?.readyState==='live')};}
  get remoteActive(){return this.state.castActive||this.state.airplayActive;}
  setCaptionPreference(){}
  applyCaptionPreference(){return false;}
@@ -20,6 +20,7 @@ export class ProgramBroadcastController{
  mount(container,{gameId,title='Milo & Friends live-uitzending',config={}}={}){
   this.unmount();this.container=container;this.gameId=gameId;this.title=title;this.config=config;this.update({...idle(),framePresent:true,phase:config.state==='ended'?'ended':'waiting'});
   const video=this.document.createElement('video');video.autoplay=true;video.playsInline=true;video.muted=true;video.setAttribute('aria-label',title);video.className='fam-program-video';this.video=video;container.append(video);
+  this.decodedFrames=0;this.lastDecodedFrameAt=null;const decoded=(_time,metadata)=>{if(this.video!==video||!this.container)return;this.decodedFrames=Math.max(this.decodedFrames+1,Number.isSafeInteger(metadata?.presentedFrames)?metadata.presentedFrames:0);this.lastDecodedFrameAt=Date.now();this.decodedCallback=video.requestVideoFrameCallback?.(decoded);};this.decodedCallback=video.requestVideoFrameCallback?.(decoded);
   const airplay=this.document.createElement('video');airplay.playsInline=true;airplay.preload='none';airplay.muted=true;airplay.setAttribute('x-webkit-airplay','allow');airplay.setAttribute('aria-hidden','true');airplay.className='fam-program-airplay-media';this.airplay=airplay;container.append(airplay);
   const bind=(target,name,fn)=>{target.addEventListener(name,fn);this.mediaHandlers.push(()=>target.removeEventListener(name,fn));};
   bind(video,'playing',()=>this.update({playing:true,ready:true,phase:this.state.suspended?'suspended':'live',error:''}));
@@ -151,6 +152,7 @@ export class ProgramBroadcastController{
   if(room)try{await room.disconnect();}catch{}
  }
  unmount(){
+  if(this.decodedCallback!==undefined)this.video?.cancelVideoFrameCallback?.(this.decodedCallback);this.decodedCallback=undefined;this.decodedFrames=0;this.lastDecodedFrameAt=null;
   this.generation++;this.connecting=false;this.cast?.dispose();this.cast=null;for(const remove of this.mediaHandlers)remove();this.mediaHandlers=[];
   void this.closeRoom();this.airplay?.pause();this.airplay?.remove();this.airplay=null;this.video?.remove();this.video=null;this.container=null;this.credentials=null;
  }

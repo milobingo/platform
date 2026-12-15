@@ -4,6 +4,7 @@ import {dirname,resolve} from 'node:path';
 import {randomUUID} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
 import {readPrivateFile} from '../studio-3d/sidecar.mjs';
+import {receivedProgrammeProof} from './private-programme-contract.mjs';
 
 const origin='https://milo-staging.dgwebservices.nl',uuid=value=>/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value||'');
 const fail=()=>{throw Error('De besloten uitzendconfiguratie of ontvangstcontrole is ongeldig.');};
@@ -14,13 +15,13 @@ export function privateProgrammeConfig(input,now=Date.now()){
  for(const key of ['nativeDirectory','workDirectory','grantTokenFile','publisherBundleFile','receiverBundleFile'])if(typeof input[key]!=='string'||!input[key].startsWith('/')||resolve(input[key])!==input[key])fail();
  if(typeof input.viewer.token!=='string'||typeof input.whip.bearerToken!=='string')fail();return input;
 }
-export async function readNativeFrame(directory,{now=Date.now(),binding}={}){
- const path=resolve(directory,'frame.json'),first=JSON.parse(await readFile(path,'utf8'));
+export async function readNativeFrame(directory,{now=Date.now(),binding,readMetadata=async path=>JSON.parse(await readFile(path,'utf8'))}={}){
+ const path=resolve(directory,'frame.json'),first=await readMetadata(path);
  if(!Number.isSafeInteger(first.sequence)||first.sequence<1||!Number.isInteger(first.slot)||first.slot<0||first.slot>2||first.width!==1280||first.height!==720||first.fps!==30||!['BGRA8','RGBA8'].includes(first.pixelFormat)||!Number.isSafeInteger(first.capturedAt)||first.capturedAt>now+200||now-first.capturedAt>1500)fail();
  if(!uuid(first.captureId)||!binding||first.gameId!==binding.gameId||first.engineId!==binding.engineId||first.environment!==origin||first.generation!==binding.generation||first.epoch!==binding.epoch||first.nativeBuildSha256!==binding.nativeBuildSha256||!Number.isSafeInteger(first.expiresAt)||first.expiresAt<=now||!Number.isSafeInteger(first.appliedVersion?.game)||!Number.isSafeInteger(first.appliedVersion?.studio))fail();
  const file=await open(resolve(directory,'frame-'+first.slot+'.'+(first.pixelFormat==='BGRA8'?'bgra':'rgba')),constants.O_RDONLY|constants.O_NOFOLLOW);
  let bytes;try{const info=await file.stat();if(!info.isFile()||info.size!==1280*720*4)fail();bytes=await file.readFile();}finally{await file.close();}
- const second=JSON.parse(await readFile(path,'utf8'));if(second.sequence!==first.sequence||second.slot!==first.slot)return null;
+ const second=await readMetadata(path);if(JSON.stringify(second)!==JSON.stringify(first))return null;
  return {metadata:first,bytes};
 }
 async function privateSave(path,value){const temp=path+'.'+randomUUID()+'.tmp';await writeFile(temp,JSON.stringify(value)+'\n',{mode:0o600,flag:'wx'});await rename(temp,path);}
@@ -29,7 +30,7 @@ export async function runPrivateProgramme(raw,{signal}={}){
  const config=privateProgrammeConfig(raw);await mkdir(config.workDirectory,{recursive:true,mode:0o700});
  if((await stat(config.workDirectory)).mode&0o077)fail();
  const lockPath=resolve(config.workDirectory,'publisher.lock'),lock=await open(lockPath,constants.O_CREAT|constants.O_EXCL|constants.O_WRONLY,0o600);await lock.writeFile(String(process.pid));
- let token;const journalPath=resolve(config.workDirectory,'compositor.json');let browser,publisher,receiver,currentEpoch;
+ let token;const journalPath=resolve(config.workDirectory,'compositor.json'),browserPath=resolve(config.workDirectory,'browser.json');let browser,browserServer,publisher,receiver,currentEpoch;
  let journal;
  const samples=[],send=async fields=>{journal.sequence++;await privateSave(journalPath,journal);const response=await fetch(origin+'/api/studio-3d/engine',{method:'POST',redirect:'error',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({engineId:config.engineId,sequence:journal.sequence,build:'vlampie-private-whip-rehearsal-v1',...fields}),signal:AbortSignal.timeout(6000)});if(!response.ok)fail();const packet=await response.json();if(packet.gameId!==config.gameId||packet.environment!==origin||packet.generation!==config.generation||packet.grant?.role!=='compositor')fail();if(fields.action==='ack'&&(packet.ack?.commandId!==fields.commandId||packet.ack?.claimId!==fields.claimId||packet.ack?.status!==fields.status))fail();return packet;};
  const observe=async()=>receiver.evaluate(async()=>{
@@ -39,17 +40,19 @@ export async function runPrivateProgramme(raw,{signal}={}){
   return {sample,source,width:video?.videoWidth||0,height:video?.videoHeight||0,videoTrackId:videoTrack?.id||null,audioTrackId:audioTrack?.id||null};
  });
  let latestSourceAt=0;
- const proofOf=observation=>{const s=observation.sample;for(const sample of s.timecodeSamples||[])latestSourceAt=Math.max(latestSourceAt,sample.sourceAtMs);if(Date.now()-latestSourceAt>2000||latestSourceAt>Date.now()+200)return null;if(observation.width!==1280||observation.height!==720||!observation.source||!s.connected||s.frames<1||Date.now()-s.lastFrameAt>1500||!observation.videoTrackId||!observation.audioTrackId)return null;return {kind:'private-whip-rehearsal',source:observation.source,scene:'Besloten programma · '+observation.source,videoActive:true,audioOwner:'existing-output',width:1280,height:720,fps:30,frameCounter:s.frames,receivedAt:s.lastFrameAt,videoTrackId:observation.videoTrackId,audioTrackId:observation.audioTrackId};};
+ const proofOf=(observation,requirement={})=>{const result=receivedProgrammeProof(observation,{latestSourceAt,...requirement});latestSourceAt=result.latestSourceAt;return result.proof;};
  try{
   token=await readPrivateFile(config.grantTokenFile);
   try{journal=JSON.parse(await readPrivateFile(journalPath));}catch(error){if(error.code!=='ENOENT')throw error;journal={gameId:config.gameId,generation:config.generation,engineId:config.engineId,sequence:0,commands:[],source:'2d'};}
   if(journal.gameId!==config.gameId||journal.generation!==config.generation||journal.engineId!==config.engineId)fail();
   const initial=await send({action:'poll'});currentEpoch=initial.snapshot?.epoch;if(!uuid(currentEpoch))fail();
   const {chromium}=await import('playwright-core').catch(()=>import('@playwright/test'));
-  browser=await chromium.launch({headless:true,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required','--disable-dev-shm-usage']});
+  browserServer=await chromium.launchServer({host:'127.0.0.1',headless:true,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required','--disable-dev-shm-usage']});
+  browser=await chromium.connect(browserServer.wsEndpoint());
+  await privateSave(browserPath,{version:1,gameId:config.gameId,generation:config.generation,wsEndpoint:browserServer.wsEndpoint(),expiresAt:config.expiresAt});
   const context=await browser.newContext({viewport:{width:1280,height:720}});publisher=await context.newPage();receiver=await context.newPage();
   const publisherBundle=await readFile(config.publisherBundleFile),receiverBundle=await readFile(config.receiverBundleFile);
-  await publisher.route(origin+'/__vlampie_private_capture__/latest',async route=>{try{const frame=await readNativeFrame(config.nativeDirectory,{binding:{gameId:config.gameId,engineId:config.nativeEngineId,generation:config.generation,epoch:currentEpoch,nativeBuildSha256:config.nativeBuildSha256}});if(!frame)return await route.fulfill({status:204});await route.fulfill({status:200,contentType:'application/octet-stream',headers:{'Cache-Control':'no-store','X-Frame-Sequence':String(frame.metadata.sequence),'X-Frame-At':String(frame.metadata.capturedAt),'X-Frame-Format':frame.metadata.pixelFormat,'X-Frame-Capture':frame.metadata.captureId},body:frame.bytes});}catch{await route.fulfill({status:204});}});
+  await publisher.route(origin+'/__vlampie_private_capture__/latest',async route=>{try{const frame=await readNativeFrame(config.nativeDirectory,{binding:{gameId:config.gameId,engineId:config.nativeEngineId,generation:config.generation,epoch:currentEpoch,nativeBuildSha256:config.nativeBuildSha256}});if(!frame)return await route.fulfill({status:204});await route.fulfill({status:200,contentType:'application/octet-stream',headers:{'Cache-Control':'no-store','X-Frame-Sequence':String(frame.metadata.sequence),'X-Frame-At':String(frame.metadata.capturedAt),'X-Frame-Format':frame.metadata.pixelFormat,'X-Frame-Capture':frame.metadata.captureId,'X-Frame-Epoch':frame.metadata.epoch,'X-Frame-Game-Version':String(frame.metadata.appliedVersion.game),'X-Frame-Studio-Version':String(frame.metadata.appliedVersion.studio)},body:frame.bytes});}catch{await route.fulfill({status:204});}});
   await publisher.route(origin+'/__vlampie_private_capture__/publisher.js',route=>route.fulfill({contentType:'text/javascript',body:publisherBundle}));
   await receiver.route(origin+'/__vlampie_private_receiver__',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><html><body><script type="module" src="/__vlampie_private_capture__/receiver.js"></script></body></html>'}));
   await receiver.route(origin+'/__vlampie_private_capture__/receiver.js',route=>route.fulfill({contentType:'text/javascript',body:receiverBundle}));
@@ -67,11 +70,12 @@ export async function runPrivateProgramme(raw,{signal}={}){
    const recorder=window.__v5Recorder=new MediaRecorder(recordingStream,{mimeType:'video/webm;codecs=vp8,opus',videoBitsPerSecond:1250000});
    window.__v5RecordingPending=Promise.resolve();recorder.ondataavailable=event=>{if(!event.data.size)return;window.__v5RecordingPending=window.__v5RecordingPending.then(async()=>{const bytes=new Uint8Array(await event.data.arrayBuffer());let binary='';for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));await window.__v5RecordingChunk(btoa(binary));});};recorder.start(1000);setTimeout(()=>{if(recorder.state!=='inactive')recorder.stop();},300000);
   });
-  if(journal.source==='3d'){await publisher.waitForFunction(async()=>((await window.vlampiePrivatePublisher.sample()).nativeFrames>0),null,{timeout:30000});await publisher.evaluate(()=>window.vlampiePrivatePublisher.setSource('3d'));}
+  await publisher.evaluate(epoch=>window.vlampiePrivatePublisher.updateEpoch(epoch),currentEpoch);
+  if(journal.source==='3d'){await publisher.waitForFunction(async()=>((await window.vlampiePrivatePublisher.sample()).nativeFrames>0),null,{timeout:30000});await publisher.evaluate(requirement=>window.vlampiePrivatePublisher.setSource('3d',requirement),{epoch:currentEpoch,version:initial.snapshot.version,notBefore:Date.now()-1000});}
   while(!signal?.aborted&&Date.now()<config.expiresAt){
    const observation=await observe(),proof=proofOf(observation),sourceState=await publisher.evaluate(()=>window.vlampiePrivatePublisher.sample());samples.push({at:Date.now(),...observation,sourceState});if(samples.length>3600)samples.shift();
    await privateSave(resolve(config.workDirectory,'latest-observation.json'),{at:Date.now(),...observation,sourceState});
-   const packet=await send({action:'poll',...(proof?{outputProof:proof}:{})});if(!uuid(packet.snapshot?.epoch))fail();currentEpoch=packet.snapshot.epoch;
+   const packet=await send({action:'poll',...(proof?{outputProof:proof}:{})});if(!uuid(packet.snapshot?.epoch))fail();currentEpoch=packet.snapshot.epoch;await publisher.evaluate(epoch=>window.vlampiePrivatePublisher.updateEpoch(epoch),currentEpoch);
    for(const command of packet.commands||[]){
     if(command.type!=='source.take'||command.gameId!==config.gameId||command.generation!==config.generation||command.expiresAt<=Date.now()||!['2d','3d'].includes(command.payload.source))fail();
     let entry=journal.commands.find(e=>e.id===command.id);
@@ -79,8 +83,8 @@ export async function runPrivateProgramme(raw,{signal}={}){
     entry={id:command.id,source:command.payload.source,claimId:randomUUID(),phase:'accepting',acknowledged:false};journal.commands.push(entry);journal.commands=journal.commands.slice(-32);await privateSave(journalPath,journal);
     await send({action:'ack',commandId:entry.id,claimId:entry.claimId,status:'accepted'});entry.phase='applying';await privateSave(journalPath,journal);
     let actual=null,error=null;try{
-     await publisher.evaluate(source=>window.vlampiePrivatePublisher.setSource(source),entry.source);
-     const end=Math.min(command.expiresAt,Date.now()+7000);while(Date.now()<end){const current=proofOf(await observe());if(current?.source===entry.source&&current.receivedAt>=command.createdAt){actual=current;break;}await new Promise(r=>setTimeout(r,100));}
+     await publisher.evaluate(({source,requirement})=>window.vlampiePrivatePublisher.setSource(source,requirement),{source:entry.source,requirement:{epoch:currentEpoch,version:command.version,notBefore:command.createdAt,expiresAt:command.expiresAt}});
+     const end=Math.min(command.expiresAt,Date.now()+7000);while(Date.now()<end){const current=proofOf(await observe(),{source:entry.source,notBefore:command.createdAt});if(current){actual=current;break;}await new Promise(r=>setTimeout(r,100));}
      if(!actual)throw Error('De echte ontvanger heeft het aangevraagde beeld nog niet bevestigd.');
     }catch{error='De besloten ontvanger bevestigt deze bron niet. Controleer beeld en herstel bewust.';await publisher.evaluate(source=>window.vlampiePrivatePublisher.setSource(source),journal.source).catch(()=>{});}
     entry.phase=actual?'applied':'failed';entry.proof=actual;await privateSave(journalPath,journal);
@@ -91,7 +95,7 @@ export async function runPrivateProgramme(raw,{signal}={}){
  }finally{
   await privateSave(resolve(config.workDirectory,'media-observations.json'),{version:1,gameId:config.gameId,route:'private-whip-rehearsal',physicalOBS:false,physicalCast:false,samples}).catch(()=>{});
   await receiver?.evaluate(async()=>{if(window.__v5Recorder?.state!=='inactive')await new Promise(resolve=>{window.__v5Recorder.addEventListener('stop',resolve,{once:true});window.__v5Recorder.stop();});await window.__v5RecordingPending;}).catch(()=>{});
-  await publisher?.evaluate(()=>window.vlampiePrivatePublisher?.stop()).catch(()=>{});await receiver?.evaluate(()=>window.miloMediaProbe?.disconnect()).catch(()=>{});await browser?.close();await lock.close();const {unlink}=await import('node:fs/promises');await unlink(lockPath).catch(()=>{});
+  await publisher?.evaluate(()=>window.vlampiePrivatePublisher?.stop()).catch(()=>{});await receiver?.evaluate(()=>window.miloMediaProbe?.disconnect()).catch(()=>{});await browser?.close();await browserServer?.close();await lock.close();const {unlink}=await import('node:fs/promises');await unlink(browserPath).catch(()=>{});await unlink(lockPath).catch(()=>{});
  }
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){const abort=new AbortController();for(const name of ['SIGINT','SIGTERM'])process.once(name,()=>abort.abort());try{await runPrivateProgramme(JSON.parse(await readPrivateFile(resolve(process.argv[2]))),{signal:abort.signal});}catch{process.stderr.write('Besloten uitzendproef gestopt. Controleer machtiging, native beeld en bestaande programmamix; de spelstand blijft behouden.\n');process.exitCode=1;}}

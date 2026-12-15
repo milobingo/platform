@@ -1,0 +1,15 @@
+✔ capture requires the actual output audio lease and server-only private broadcast scope (1.472665ms)
+✔ withdrawal or producer takeover stops only capture tracks, without constructing another mix (0.55677ms)
+✔ a permission change during asynchronous audio preparation cannot leak a capture (0.555378ms)
+✔ private publisher refuses production, other rooms, insecure media and expired permission (0.907465ms)
+✔ raw GPU feed requires a complete current frame, bounded slot and no symlink (28.199672ms)
+✔ TAKE waits for the current epoch, applied command version and a native capture after command creation (0.428221ms)
+✔ a late received frame with an old source timecode is not proof of the new TAKE (0.48525ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 36.786321

@@ -23,7 +23,8 @@ checks.unshift('tests/check-vlampie-v5-panel-view.mjs','tests/check-vlampie-v5-c
 checks.unshift('tests/vlampie-v5-grand-moves.mjs');
 checks.unshift('tests/vlampie-v5-result-driver.mjs');
 checks.unshift('tests/vlampie-v5-preflight.mjs');
-checks.unshift('tests/vlampie-v5-geometry-worker.test.mjs','tests/vlampie-v5-native-vervolg.test.mjs','tests/vlampie-v5-private-broadcast.mjs','tests/vlampie-v5-programme-capture.test.mjs','tests/vlampie-v5-private-receive-probe.test.mjs');
+checks.unshift('tests/vlampie-v5-programme-calls.mjs');
+checks.unshift('tests/vlampie-v5-geometry-worker.test.mjs','tests/vlampie-v5-native-vervolg.test.mjs','tests/vlampie-v5-private-broadcast.mjs','tests/vlampie-v5-programme-capture.test.mjs','tests/vlampie-v5-private-receive-probe.test.mjs','tests/vlampie-v5-native-receipt.test.mjs');
 await mkdir('verification/local-testlogs',{recursive:true});
 const results=[];
 for(const path of checks){

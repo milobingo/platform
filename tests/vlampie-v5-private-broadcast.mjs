@@ -5,7 +5,7 @@ import {mkdtemp,mkdir,writeFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {hostname} from 'node:os';
 import {spawnSync} from 'node:child_process';
-import {build} from 'esbuild';
+import {buildStagingV5Tools} from '../scripts/vlampie-v5/build-staging-tools.mjs';
 import {join} from 'node:path';
 import {createSqliteDatabase} from '../server/node-storage.js';
 import {BingoStore} from '../server/bingo-store.js';
@@ -67,10 +67,11 @@ test('only the separate private fixture receives a bounded revocable read-only o
  await assert.rejects(verifyObsAccess(request(),{...h.env,VLAMPIE_V5_BROADCAST_REHEARSAL:''}),{code:'vlampie_v5_private'});
 });
 test('the actual bundled broadcast helper has exactly one guarded entrypoint and cannot start the original CLI concurrently',async t=>{
- assert.notEqual(hostname(),'dg-nxttrack-01','The negative CLI probe belongs on the isolated development/CI host.');const directory=await mkdtemp(join(tmpdir(),'v5-broadcast-cli-test-'));t.after(()=>rm(directory,{recursive:true,force:true}));const bundle=join(directory,'staging-broadcast-fixture.mjs');
- await build({entryPoints:['scripts/vlampie-v5/staging-broadcast-fixture.mjs'],bundle:true,format:'esm',platform:'node',target:'node24',packages:'external',outfile:bundle,logLevel:'silent'});
- // Dependencies are resolved from the controlled checkout, without credentials.
- const child=spawnSync(process.execPath,['--experimental-loader',new URL('./fixtures/repo-loader.mjs',import.meta.url).pathname,bundle,'prepare'],{encoding:'utf8',timeout:10000,env:{PATH:process.env.PATH,CODEX_V5_CLI_NODE_MODULES:new URL('../node_modules',import.meta.url).pathname}});
+ assert.notEqual(hostname(),'dg-nxttrack-01','The negative CLI probe belongs on the isolated development/CI host.');const directory=await mkdtemp(join(tmpdir(),'v5-broadcast-cli-test-'));t.after(()=>rm(directory,{recursive:true,force:true}));const bundle=join(directory,'fixture.mjs');
+ await buildStagingV5Tools(directory);
+ // The installed bundle includes locked dependencies; no global packages,
+ // repository loader, owner session or provider credentials are available.
+ const child=spawnSync(process.execPath,[bundle,'prepare'],{encoding:'utf8',timeout:10000,env:{PATH:process.env.PATH}});
  assert.equal(child.status,1,child.stderr);assert.equal(child.stdout,'');const lines=child.stderr.split('\n').filter(line=>line.startsWith('{'));assert.equal(lines.length,1,child.stderr);assert.equal(JSON.parse(lines[0]).message,'De besloten V5-uitzendfixture is niet bevestigd.');
 });
 test('a serialized or browser-forged self-hosted call setting cannot activate the private in-process transport exception',()=>{

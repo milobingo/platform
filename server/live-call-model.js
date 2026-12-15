@@ -1,4 +1,4 @@
-import {livekitError,callIdentities} from './livekit.js';
+import {livekitError,callIdentities} from './live-call-identities.js';
 export const VLAMPIE_V5_CALL_PROFILE='vlampie-v5-prepared-v1';
 export const isPreparedVlampieCall=call=>call?.brandId==='vlampie'&&call.callProfile===VLAMPIE_V5_CALL_PROFILE&&call.mode==='prepared';
 export const LIVE_CALL_PHASES=Object.freeze(['preparing','ringing','backstage','staged','live','returning','returned','completed']);
@@ -21,7 +21,7 @@ export function transitionLiveCall(c,action,role,body={},now=Date.now()){
  if(action==='ring'){need(['host'],['preparing']);c.phase='ringing';c.ringUntil=now+90000;}
  else if(action==='answer'){
   need(['player'],['ringing']);if(c.ringUntil<=now)throw livekitError('Deze oproep is verlopen.');
-  if(body.checkpointId!==c.checkpoint.id||c.brandId!=='milo'&&(body.heardLastNumber!==c.checkpoint.lastNumber||body.cardsUpdated!==true||body.youtubeMuted!==true))throw livekitError('Hoor eerst het laatste getrokken nummer, werk de kaart bij en demp YouTube voordat je opneemt.');
+  if(body.checkpointId!==c.checkpoint.id||c.brandId!=='milo'&&(body.heardLastNumber!==c.checkpoint.lastNumber||body.cardsUpdated!==true||(isPreparedVlampieCall(c)&&c.privateProgramme===true?body.programmeSilenced!==true:body.youtubeMuted!==true)))throw livekitError(c.privateProgramme?'Hoor eerst het laatste getrokken nummer, werk de kaart bij en demp de uitzending voordat je opneemt.':'Hoor eerst het laatste getrokken nummer, werk de kaart bij en demp YouTube voordat je opneemt.');
   if(c.playerClientId&&c.playerClientId!==body.clientId)throw livekitError('Deze oproep is al op een ander apparaat opgenomen.');
   c.playerClientId=body.clientId;c.seen.player=now;c.phase='backstage';c.heardCheckpointAt=now;
  }
@@ -47,6 +47,7 @@ export function transitionLiveCall(c,action,role,body={},now=Date.now()){
  else if(action==='fail'){need(['host','player','output'],['preparing','ringing','backstage','staged','live']);returnLiveCall(c,'failed',clean(body.reason||'De verbinding is onderbroken.',200,'de foutmelding'),now);}
  else if(action==='player-returned'){
   need(['player'],['returning']);if(isPreparedVlampieCall(c)&&!c.resourcesClosed)throw livekitError('Wacht tot alle gespreksverbindingen veilig gesloten zijn.');if(c.brandId==='milo'){if(body.confirmed!==true||!c.resourcesClosed)throw livekitError('Wacht tot het gespreksgeluid veilig is afgesloten.');c.returnState.playerConfirmedAt=now;c.returnState.method='call-audio-closed';c.updatedAt=now;return c;}const info=body.playbackInfo||{},ready=body.youtubeReady===true||info.ready===true,audible=body.youtubeAudible===true||info.audible===true;
+  if(isPreparedVlampieCall(c)&&c.privateProgramme===true){if(body.checkpointId!==c.checkpoint.id||body.confirmed!==true||info.source!=='private-livekit-programme-and-parent-confirmation'||info.normalShowConfirmed!==true||!ready||!audible||info.framePresent!==true||info.roomConnected!==true||info.audioPlaying!==true||info.muted!==false||!(info.volume>0&&info.volume<=100)||!Number.isSafeInteger(info.decodedFrames)||info.decodedFrames<1||!Number.isSafeInteger(info.observedAt)||info.observedAt<c.endedAt||info.observedAt>now+2000||now-info.observedAt>5000||!Number.isSafeInteger(info.lastDecodedFrameAt)||info.lastDecodedFrameAt<c.endedAt||info.lastDecodedFrameAt>info.observedAt||info.observedAt-info.lastDecodedFrameAt>3000||info.simulated!==false)throw livekitError('Controleer nieuw ontvangen beeld én hoorbaar programma na het gesprek en bevestig dat je de normale show weer volgt.');c.returnState.playerConfirmedAt=now;c.returnState.method='private-livekit-playback-and-parent';return c;}
   if(body.checkpointId!==c.checkpoint.id||body.confirmed!==true||!ready||!audible)throw livekitError('Controleer dat de YouTube-uitzending weer zichtbaar en hoorbaar is.');
   const neverLeft=c.brandId==='milo'&&c.neverEnteredCall===true&&body.neverLeftViewing===true&&info.source==='never-left-viewing-and-parent-confirmation'&&info.neverLeftViewing===true&&info.heardLastNumber===c.checkpoint.lastNumber&&info.cardsUpdated===true&&info.apiAvailable===true&&info.playerState===1&&info.muted===false&&info.volume>0&&info.normalShowConfirmed===true&&info.observedAt>=c.endedAt&&info.observedAt<=now+5000&&now-info.observedAt<=15000;
   const measured=Number.isFinite(info.currentTime)&&Number.isFinite(info.duration)&&info.duration>0;
@@ -82,6 +83,6 @@ export function expireLiveCall(c,now=Date.now()){
 }
 export function publicLiveCall(c,role){
  if(!c||c.transport!=='livekit')return null;
- const fields=['id','callProfile','version','transport','gameId','brandId','entryId','profileId','name','characterId','characterName','realtimeVoice','speechEngine','phase','outcome','reason','createdAt','updatedAt','maxSeconds','ringUntil','liveUntil','muted','aiMuted','drawHeld','checkpoint','checks','returnState','media','completedAt','liveAt','endedAt','realtimeStatus','realtimeStopped','voiceLevel','source','cueId','mode','resumeTarget','liveAgreement','magicReadyAt','magic','neverEnteredCall','outroRequestedAt','heardCheckpointAt','sourceBlockId','preparedLines','mediaRevokedAt','emergencyRecovery'];
+ const fields=['id','callProfile','privateProgramme','version','transport','gameId','brandId','entryId','profileId','name','characterId','characterName','realtimeVoice','speechEngine','phase','outcome','reason','createdAt','updatedAt','maxSeconds','ringUntil','liveUntil','muted','aiMuted','drawHeld','checkpoint','checks','returnState','media','completedAt','liveAt','endedAt','realtimeStatus','realtimeStopped','voiceLevel','source','cueId','mode','resumeTarget','liveAgreement','magicReadyAt','magic','neverEnteredCall','outroRequestedAt','heardCheckpointAt','sourceBlockId','preparedLines','mediaRevokedAt','emergencyRecovery'];
  const out=Object.fromEntries(fields.filter(k=>c[k]!==undefined).map(k=>[k,structuredClone(c[k])])),context=structuredClone(c.activeContext||c.context);if(role!=='host'){delete context.note;if(out.returnState)delete out.returnState.note;}out.context=context;return {...out,...callIdentities(c)};
 }

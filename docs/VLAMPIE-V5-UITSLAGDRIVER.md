@@ -7,12 +7,11 @@ Dit gereedschap is uitsluitend voor de nieuwe, expliciet toegelaten stagingfixtu
 Vanuit de repository, met de vastgelegde Node 24- en esbuildversie:
 
 ```sh
-node_modules/.bin/esbuild scripts/vlampie-v5/staging-broadcast-fixture.mjs --bundle --platform=node --format=esm --target=node24 --packages=external --outfile=/tmp/staging-broadcast-fixture.mjs
-node_modules/.bin/esbuild scripts/vlampie-v5/staging-result-driver-cli.mjs --bundle --platform=node --format=esm --target=node24 --packages=external --outfile=/tmp/staging-result-driver-cli.mjs
+node scripts/vlampie-v5/build-staging-tools.mjs /private/v5-tools
 node --test tests/vlampie-v5-result-driver.mjs
 ```
 
-De bundels gebruiken geïnstalleerde, versiegebonden externe packages op de staginghost. De eigenaar controleert de bundelhash en bestaande deployprocedure vóór plaatsing. De gebundelde entrypointtest bewijst dat een import niet nogmaals de oorspronkelijke provisioning-CLI start.
+De bundels bevatten de vastgezette packages uit de lockfile; er is geen globale `node_modules` of repositoryloader op de staginghost nodig. Alleen de optionele, ongebruikte `pg-native`-driver blijft extern. `build.json` bevat beide bundelhashes. De eigenaar controleert de bundelhash en bestaande deployprocedure vóór plaatsing. De gebundelde entrypointtest bewijst dat een import niet nogmaals de oorspronkelijke provisioning-CLI start.
 
 ## Eerst echte regie laten publiceren
 

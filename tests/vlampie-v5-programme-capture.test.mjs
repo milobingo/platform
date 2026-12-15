@@ -5,6 +5,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {privateProgrammeBinding,bindPrivateProgrammeCapture} from '../frontend/vlampie-v5-programme-capture.js';
 import {privateProgrammeConfig,readNativeFrame} from '../scripts/vlampie-v5/private-programme.mjs';
+import {nativeFrameMeetsRequirement,receivedProgrammeProof,privatePublisherRun} from '../scripts/vlampie-v5/private-programme-contract.mjs';
 const id='10000000-0000-4000-8000-000000000001',now=Date.now();
 function engine(){return {isOutput:true,bridge:{active:true,audioReady:true,context:{state:'running'},targetGameId:id,id:'output',latest:{producer:{gameId:id,generation:2,until:now+10000},output:{id:'output',generation:2,until:now+10000,seq:4},snapshot:{vlampieV5:{privateBroadcast:{version:1,gameId:id,expiresAt:now+10000}}},routing:true,publishedAt:now}}};}
 test('capture requires the actual output audio lease and server-only private broadcast scope',()=>{
@@ -31,6 +32,21 @@ test('raw GPU feed requires a complete current frame, bounded slot and no symlin
  const directory=await mkdtemp(join(tmpdir(),'v5-native-frame-'));try{
   const binding={gameId:id,engineId:'10000000-0000-4000-8000-000000000003',generation:2,epoch:'10000000-0000-4000-8000-000000000004',nativeBuildSha256:'a'.repeat(64)},metadata={...binding,captureId:'10000000-0000-4000-8000-000000000005',environment:'https://milo-staging.dgwebservices.nl',expiresAt:now+10000,appliedVersion:{game:1,studio:1},sequence:1,slot:0,width:1280,height:720,fps:30,pixelFormat:'BGRA8',capturedAt:now};await writeFile(join(directory,'frame.json'),JSON.stringify(metadata));await writeFile(join(directory,'frame-0.bgra'),Buffer.alloc(1280*720*4));assert.equal((await readNativeFrame(directory,{now,binding})).bytes.length,1280*720*4);
   for(const change of [{slot:3},{width:640},{capturedAt:now-2000},{sequence:0},{generation:3},{gameId:'foreign'},{nativeBuildSha256:'b'.repeat(64)},{epoch:'foreign'}]){await writeFile(join(directory,'frame.json'),JSON.stringify({...metadata,...change}));await assert.rejects(readNativeFrame(directory,{now,binding}));}
+  let metadataReads=0;assert.equal(await readNativeFrame(directory,{now,binding,readMetadata:async()=>++metadataReads===1?metadata:{...metadata,captureId:'10000000-0000-4000-8000-000000000099'}}),null,'a restarted native process cannot race the double-read while reusing sequence and slot');
   await writeFile(join(directory,'frame.json'),JSON.stringify(metadata));await rm(join(directory,'frame-0.bgra'));await writeFile(join(directory,'elsewhere'),Buffer.alloc(1280*720*4));await symlink(join(directory,'elsewhere'),join(directory,'frame-0.bgra'));await assert.rejects(readNativeFrame(directory,{now,binding}));
  }finally{await rm(directory,{recursive:true,force:true});}
 });
+test('TAKE waits for the current epoch, applied command version and a native capture after command creation',()=>{
+ const epoch='10000000-0000-4000-8000-000000000004',required={epoch,version:{game:8,studio:12},notBefore:now-500},frame={epoch,appliedVersion:{game:8,studio:12},capturedAt:now-100};
+ assert.equal(nativeFrameMeetsRequirement(frame,required,{now}),true);
+ for(const change of [{epoch:'10000000-0000-4000-8000-000000000005'},{appliedVersion:{game:7,studio:12}},{appliedVersion:{game:8,studio:11}},{capturedAt:now-501},{capturedAt:now+201}])assert.equal(nativeFrameMeetsRequirement({...frame,...change},required,{now}),false);
+ assert.equal(nativeFrameMeetsRequirement({...frame,appliedVersion:{game:9,studio:13}},required,{now}),true);
+});
+test('a late received frame with an old source timecode is not proof of the new TAKE',()=>{
+ const observation={width:1280,height:720,source:'3d',videoTrackId:'video',audioTrackId:'audio',sample:{connected:true,frames:40,lastFrameAt:now,timecodeSamples:[{sourceAtMs:now-600,displayAtMs:now}]}};
+ assert.equal(receivedProgrammeProof(observation,{now,source:'3d',notBefore:now-500}).proof,null);
+ assert.equal(receivedProgrammeProof(observation,{now,source:'2d',notBefore:now-1000}).proof,null);
+ observation.sample.timecodeSamples=[{sourceAtMs:now-100,displayAtMs:now}];assert.equal(receivedProgrammeProof(observation,{now,source:'3d',notBefore:now-500}).proof.source,'3d');
+ observation.sample.timecodeSamples=[];assert.equal(receivedProgrammeProof(observation,{now,source:'3d',notBefore:now-500,latestSourceAt:now-600}).proof,null);
+});
+test('a publisher stop/restart invalidates all pending old native-loop work',()=>{const runs=privatePublisherRun(),first=runs.begin();assert.equal(runs.current(first),true);runs.invalidate();assert.equal(runs.current(first),false);const second=runs.begin();assert.equal(runs.current(first),false);assert.equal(runs.current(second),true);});

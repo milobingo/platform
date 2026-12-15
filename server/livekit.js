@@ -5,7 +5,8 @@ import {readPrivateSetting,writePrivateSetting,settingsReady,providerTestReceipt
 import {withProviderSettingsLock,assertProviderRotationAllowed} from './node-provider-settings.js';
 import {isPrivateVlampieV5Record,assertVlampieV5FixtureAccess} from './vlampie-v5-fixture.js';
 import {isVlampieV5BroadcastShow,vlampieV5Configuration} from './vlampie-v5-policy.js';
-export const livekitError=(message,status=409)=>Object.assign(new Error(message),{status,code:'livekit'});
+import {livekitError,callRooms,callIdentities} from './live-call-identities.js';
+export {livekitError,callRooms,callIdentities} from './live-call-identities.js';
 const encoder=new TextEncoder();
 const base64url=bytes=>btoa(String.fromCharCode(...new Uint8Array(bytes))).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');
 export async function livekitJwt(settings,claims,{ttl=120,now=Date.now()}={}){
@@ -110,8 +111,6 @@ async function manageNativeLivekitSettings(request,env,body,fetcher){
  if(failure)throw failure;
  return {...publicLivekit({native:true,mode,source:mode==='regie'?'regie':environmentManaged(env)&&mode!=='disabled'?'environment':'none',canManage:true,environmentConfigured:livekitConfigured({url:env.LIVEKIT_URL,apiKey:env.LIVEKIT_API_KEY,apiSecret:env.LIVEKIT_API_SECRET}),value:{...value,connectionTest},revision:result.revision}),saved:true,tested:connectionTest?.tested===true};
 }
-export function callRooms(call){return {backstage:'bs-'+call.id,live:'live-'+call.id};}
-export function callIdentities(call){return {participantIdentity:'guest-'+call.id,guestIdentity:'guest-'+call.id,outputIdentity:'output-'+call.id,hostIdentity:'host-'+call.id};}
 export async function closeLivekitRoom(settings,call,target,fetcher=fetch,now=Date.now()){
  const room=callRooms(call)[target],ids=callIdentities(call),identities=target==='backstage'?[ids.hostIdentity,ids.participantIdentity]:[ids.outputIdentity,ids.participantIdentity,ids.hostIdentity];
  for(const identity of identities)await roomService(settings,'RemoveParticipant',{room,identity,revoke_token_ts:Math.floor(now/1000)},fetcher,{ignoreMissing:true,now});
