@@ -70,6 +70,7 @@ class VerifiedEndHeartbeatTests(unittest.TestCase):
         self.assertFalse(report['officialServerResult'])
         self.assertFalse(report['programmeConfirmed'])
         self.assertEqual(report['unchangedResultState'], expected)
+        self.assertGreaterEqual(report['lastVerifiedSeconds'], 10)
         for call in calls:
             self.assertEqual(set(call), {'at', 'commands', 'recovery', 'timeout_seconds'})
             self.assertEqual(call['commands'], [])
@@ -94,6 +95,79 @@ class VerifiedEndHeartbeatTests(unittest.TestCase):
         self.assertEqual(timeouts, [8, 3.75])
         self.assertAlmostEqual(report['observedSeconds'], 12)
         self.assertEqual(report['emptyHeartbeatCount'], 2)
+
+    def test_sub_poll_tail_keeps_last_real_ack_without_a_new_ipc_intent(self):
+        clock = FakeClock()
+        expected = self.final()
+        calls = []
+
+        def packet(**kwargs):
+            calls.append({'at': clock.value, **kwargs})
+            elapsed = 8 if len(calls) == 1 else 3.49
+            self.assertLessEqual(elapsed, kwargs['timeout_seconds'])
+            clock.value += elapsed
+            return {'resultState': copy.deepcopy(expected), 'commands': [], 'localAudio': False}
+
+        report = MODULE.heartbeat_verified_end(
+            packet, expected, clock=clock.monotonic, sleep=clock.sleep)
+        self.assertEqual(len(calls), 2)
+        self.assertAlmostEqual(report['observedSeconds'], 12)
+        self.assertAlmostEqual(report['lastVerifiedSeconds'], 11.74)
+        self.assertAlmostEqual(clock.sleeps[-1], .01)
+
+    def test_short_budget_reads_real_ack_before_original_deadline(self):
+        clock = FakeClock()
+        started = clock.value
+        receipt = {'sessionId': 'same-session', 'sequence': 416, 'status': 'applied'}
+        reads, validated = [], []
+
+        def read():
+            reads.append(clock.value)
+            return receipt if clock.value - started >= .005 else {}
+
+        result = MODULE.wait_native_receipt(
+            read, 'same-session', 416, validated.append, .012,
+            clock=clock.monotonic, sleep=clock.sleep)
+        self.assertEqual(result, receipt)
+        self.assertEqual(validated, [receipt])
+        self.assertEqual(len(reads), 2)
+        self.assertAlmostEqual(clock.sleeps[0], .012)
+        self.assertLessEqual(clock.value, started + .012)
+
+    def test_ack_after_deadline_or_wrong_session_sequence_is_never_accepted(self):
+        for patch in [{'lateRead': True}, {'sessionId': 'old'}, {'sequence': 415}]:
+            clock = FakeClock()
+            started = clock.value
+            validated = []
+
+            def read():
+                if patch.get('lateRead'):
+                    clock.value = started + .013
+                return {'sessionId': patch.get('sessionId', 'same-session'),
+                        'sequence': patch.get('sequence', 416), 'status': 'applied'}
+
+            with self.subTest(patch=patch), self.assertRaisesRegex(RuntimeError, 'No real native receipt'):
+                MODULE.wait_native_receipt(
+                    read, 'same-session', 416, validated.append, .012,
+                    clock=clock.monotonic, sleep=clock.sleep)
+            self.assertEqual(validated, [])
+
+    def test_actual_receipt_validation_error_is_not_retried(self):
+        clock = FakeClock()
+        reads = []
+
+        def read():
+            reads.append(True)
+            return {'sessionId': 'same-session', 'sequence': 416, 'status': 'failed'}
+
+        def validate(receipt):
+            if receipt['status'] != 'applied':
+                raise ValueError('Native rejected the exact packet')
+
+        with self.assertRaisesRegex(ValueError, 'Native rejected'):
+            MODULE.wait_native_receipt(read, 'same-session', 416, validate, .012,
+                                       clock=clock.monotonic, sleep=clock.sleep)
+        self.assertEqual(len(reads), 1)
 
     def test_nonfinal_or_unreleased_input_is_rejected_before_any_packet(self):
         for patch in [{'frame': 2458}, {'frame': 0}, {'frame': True},
