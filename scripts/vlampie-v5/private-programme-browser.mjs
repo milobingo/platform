@@ -7,21 +7,32 @@ let capture,canvas,context,stream,pc,sessionUrl,timer,stopped=true,source='2d',n
 const seenCaptures=new Set();let captureId=null;
 const runs=privatePublisherRun();let starting=false;
 let currentEpoch=null,nativeMetadata=null,sourceRequirement=null;
-const state={frames:0,nativeFrames:0,lastNativeSequence:0,lastNativeAt:0,lastDrawAt:0,source:'2d',error:null};
+const state={frames:0,nativeFrames:0,nativeFetches:0,nativeEmpty:0,nativeFetchMs:0,nativeDecodeMs:0,lastNativeSequence:0,lastNativeAt:0,lastDrawAt:0,source:'2d',error:null};
 const wait=async(test,ms=12000)=>{const end=Date.now()+ms;while(Date.now()<end){if(test())return;await new Promise(r=>setTimeout(r,50));}throw Error('De begrensde uitzendcontrole is niet bevestigd.');};
 async function nativeLoop(run){
  while(!stopped&&runs.current(run)){
   const began=performance.now();
   try{
-   const response=await fetch('/__vlampie_private_capture__/latest',{cache:'no-store',signal:AbortSignal.timeout(1200)});
-   if(response.status===204){await new Promise(r=>setTimeout(r,20));continue;}
-   if(!response.ok)throw Error('Native frame is niet beschikbaar.');
-   const sequence=Number(response.headers.get('X-Frame-Sequence')),at=Number(response.headers.get('X-Frame-At')),format=response.headers.get('X-Frame-Format'),nextCapture=response.headers.get('X-Frame-Capture'),epoch=response.headers.get('X-Frame-Epoch'),appliedVersion={game:Number(response.headers.get('X-Frame-Game-Version')),studio:Number(response.headers.get('X-Frame-Studio-Version'))},raw=new Uint8ClampedArray(await response.arrayBuffer());
+   state.nativeFetches++;const response=await fetch('/__vlampie_private_capture__/latest',{cache:'no-store',signal:AbortSignal.timeout(1200)});
    if(stopped||!runs.current(run))return;
-   if(!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(nextCapture||'')||raw.length!==1280*720*4||!Number.isSafeInteger(sequence)||nextCapture===captureId&&sequence<=state.lastNativeSequence||!Number.isFinite(at)||Date.now()-at>2000||at>Date.now()+200)continue;
+   if(response.status===204){state.nativeEmpty++;await new Promise(r=>setTimeout(r,20));continue;}
+   if(!response.ok)throw Error('Native frame is niet beschikbaar.');
+   const sequence=Number(response.headers.get('X-Frame-Sequence')),at=Number(response.headers.get('X-Frame-At')),format=response.headers.get('X-Frame-Format'),encoding=response.headers.get('X-Frame-Encoding')||'raw',nextCapture=response.headers.get('X-Frame-Capture'),epoch=response.headers.get('X-Frame-Epoch'),appliedVersion={game:Number(response.headers.get('X-Frame-Game-Version')),studio:Number(response.headers.get('X-Frame-Studio-Version'))},raw=new Uint8ClampedArray(await response.arrayBuffer());
+   if(stopped||!runs.current(run))return;
+   if(!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(nextCapture||'')||!['raw','jpeg'].includes(encoding)||(encoding==='raw'?raw.length!==1280*720*4:raw.length<128||raw.length>1024*1024)||!Number.isSafeInteger(sequence)||nextCapture===captureId&&sequence<=state.lastNativeSequence||!Number.isFinite(at)||Date.now()-at>2000||at>Date.now()+200)continue;
    if(nextCapture!==captureId){if(seenCaptures.has(nextCapture)||seenCaptures.size>=16||at<state.lastNativeAt)continue;seenCaptures.add(nextCapture);captureId=nextCapture;state.lastNativeSequence=0;}
-   if(format==='BGRA8'){for(let i=0;i<raw.length;i+=4){const red=raw[i];raw[i]=raw[i+2];raw[i+2]=red;}}else if(format!=='RGBA8')throw Error('Onbekend native pixelformaat.');
-   nativeFrame??=document.createElement('canvas');nativeFrame.width=1280;nativeFrame.height=720;nativeFrame.getContext('2d').putImageData(new ImageData(raw,1280,720),0,0);
+   const decodeBegan=performance.now();state.nativeFetchMs+=decodeBegan-began;
+   if(encoding==='jpeg'){
+    const bitmap=await createImageBitmap(new Blob([raw],{type:'image/jpeg'}));
+    if(bitmap.width!==1280||bitmap.height!==720){bitmap.close();throw Error('Onbekende native beeldafmetingen.');}
+    if(stopped||!runs.current(run)){bitmap.close();return;}
+    nativeFrame?.close?.();nativeFrame=bitmap;
+   }else{
+    if(!(nativeFrame instanceof HTMLCanvasElement)){nativeFrame?.close?.();nativeFrame=document.createElement('canvas');nativeFrame.width=1280;nativeFrame.height=720;}
+    if(format==='BGRA8'){for(let i=0;i<raw.length;i+=4){const red=raw[i];raw[i]=raw[i+2];raw[i+2]=red;}}else if(format!=='RGBA8')throw Error('Onbekend native pixelformaat.');
+    nativeFrame.getContext('2d').putImageData(new ImageData(raw,1280,720),0,0);
+   }
+   state.nativeDecodeMs+=performance.now()-decodeBegan;
    nativeMetadata={epoch,appliedVersion,capturedAt:at};state.lastNativeSequence=sequence;state.lastNativeAt=at;state.nativeFrames++;
   }catch{if(runs.current(run))state.error='Native beeldverbinding onderbroken. Bevestig herstel of kies bewust 2D.';}
   await new Promise(r=>setTimeout(r,Math.max(1,33-(performance.now()-began))));
@@ -42,7 +53,7 @@ export async function start({whipUrl,bearerToken,expectedGameId,expectedGenerati
  if(!stopped||starting)throw Error('De bestaande publisher is al actief.');
  starting=true;const run=runs.begin();
  try{
- source='2d';nativeFrame=null;nativeMetadata=null;sourceRequirement=null;currentEpoch=null;captureId=null;seenCaptures.clear();Object.assign(state,{frames:0,nativeFrames:0,lastNativeSequence:0,lastNativeAt:0,lastDrawAt:0,source:'2d',error:null});
+ source='2d';nativeFrame?.close?.();nativeFrame=null;nativeMetadata=null;sourceRequirement=null;currentEpoch=null;captureId=null;seenCaptures.clear();Object.assign(state,{frames:0,nativeFrames:0,nativeFetches:0,nativeEmpty:0,nativeFetchMs:0,nativeDecodeMs:0,lastNativeSequence:0,lastNativeAt:0,lastDrawAt:0,source:'2d',error:null});
  capture=null;const readyUntil=Date.now()+30000;let captureError;
  // The operator enables the existing output route after its audio activation.
  // Retry only acquisition; no second WHIP publisher or audio owner is created.
@@ -57,7 +68,7 @@ export async function start({whipUrl,bearerToken,expectedGameId,expectedGenerati
  canvas=document.createElement('canvas');canvas.width=1280;canvas.height=720;canvas.dataset.vlampiePrivateProgramme='true';canvas.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;z-index:1000';document.body.append(canvas);context=canvas.getContext('2d');
  stream=new MediaStream([...canvas.captureStream(0).getVideoTracks(),...capture.stream.getAudioTracks()]);
  pc=new RTCPeerConnection({bundlePolicy:'max-bundle'});
- const v=pc.addTransceiver(stream.getVideoTracks()[0],{direction:'sendonly',sendEncodings:[{maxBitrate:1186000,maxFramerate:30}]}),a=pc.addTransceiver(stream.getAudioTracks()[0],{direction:'sendonly',sendEncodings:[{maxBitrate:64000}]});
+ const v=pc.addTransceiver(stream.getVideoTracks()[0],{direction:'sendonly',sendEncodings:[{maxBitrate:1186000,maxFramerate:30,scaleResolutionDownBy:1}]}),a=pc.addTransceiver(stream.getAudioTracks()[0],{direction:'sendonly',sendEncodings:[{maxBitrate:64000}]});
  const video=RTCRtpSender.getCapabilities('video').codecs.filter(c=>c.mimeType.toLowerCase()==='video/h264'),audio=RTCRtpSender.getCapabilities('audio').codecs.filter(c=>c.mimeType.toLowerCase()==='audio/opus');
  video.sort((a,b)=>Number(/profile-level-id=42/i.test(b.sdpFmtpLine||''))-Number(/profile-level-id=42/i.test(a.sdpFmtpLine||'')));if(!video.length||!audio.length)throw Error('H.264/Opus ontbreken.');v.setCodecPreferences(video);a.setCodecPreferences(audio);
  stopped=false;timer=setInterval(()=>{if(runs.current(run))render();},1000/30);void nativeLoop(run);render();
@@ -65,7 +76,9 @@ export async function start({whipUrl,bearerToken,expectedGameId,expectedGenerati
  const response=await fetch(whipUrl,{method:'POST',redirect:'error',headers:{'Content-Type':'application/sdp',...(bearerToken?{Authorization:'Bearer '+bearerToken}:{})},body:pc.localDescription.sdp,signal:AbortSignal.timeout(12000)});
  if(response.status!==201)throw Error('WHIP heeft de eigen uitzendbron geweigerd.');
  const location=response.headers.get('Location');if(location){const url=new URL(location,whipUrl);if(url.origin!==new URL(whipUrl).origin)throw Error('Onverwacht WHIP-beheeradres.');sessionUrl=url.href;}
- const sdp=await response.text();if(sdp.length>1000000)throw Error('Onverwacht groot SDP-antwoord.');await pc.setRemoteDescription({type:'answer',sdp});await wait(()=>pc.connectionState==='connected',15000);
+ const sdp=await response.text();if(sdp.length>1000000)throw Error('Onverwacht groot SDP-antwoord.');await pc.setRemoteDescription({type:'answer',sdp});
+ const parameters=v.sender.getParameters();parameters.degradationPreference='maintain-resolution';await v.sender.setParameters(parameters);
+ await wait(()=>pc.connectionState==='connected',15000);
  return {route:'private-whip-rehearsal',gameId:capture.gameId,generation:capture.generation};
  }catch(error){if(runs.current(run))await stop();throw error;}finally{starting=false;}
 }
@@ -85,8 +98,8 @@ export async function stop(){
  runs.invalidate();stopped=true;clearInterval(timer);
  // Capture resources before asynchronous DELETE: a new start must never be
  // closed by the previous stop's delayed network completion.
- const previous={pc,sessionUrl,stream,capture,canvas};pc=null;sessionUrl=null;stream=null;capture=null;canvas=null;context=null;
- previous.pc?.close();for(const track of previous.stream?.getTracks()||[])track.stop();for(const track of previous.capture?.stream?.getTracks()||[])track.stop();previous.canvas?.remove();
+ const previous={pc,sessionUrl,stream,capture,canvas,nativeFrame};pc=null;sessionUrl=null;stream=null;capture=null;canvas=null;nativeFrame=null;context=null;
+ previous.pc?.close();for(const track of previous.stream?.getTracks()||[])track.stop();for(const track of previous.capture?.stream?.getTracks()||[])track.stop();previous.canvas?.remove();previous.nativeFrame?.close?.();
  if(previous.sessionUrl)await fetch(previous.sessionUrl,{method:'DELETE',redirect:'error',signal:AbortSignal.timeout(5000)}).catch(()=>{});
 }
 window.vlampiePrivatePublisher={start,setSource,updateEpoch,sample,stop};
