@@ -6,6 +6,7 @@ invented. Analyse the same source-UTC window as the external AV measurement,
 after applying its separately measured clock offset.
 """
 import argparse
+import errno
 import hashlib
 import json
 import os
@@ -184,14 +185,38 @@ def directory(path):
 
 
 def read_owned(path):
-    info = path.lstat()
-    require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1 and info.st_uid == os.getuid() and
-            info.st_mode & 0o777 == 0o600 and 0 < info.st_size <= 65536, 'Unsafe private metadata file')
-    raw = path.read_bytes()
-    after = path.lstat()
-    if (info.st_ino, info.st_size, info.st_mtime_ns) != (after.st_ino, after.st_size, after.st_mtime_ns) or path.read_bytes() != raw:
-        raise OSError('Atomic metadata changed during observation')
-    return json.loads(raw), hashlib.sha256(raw).hexdigest()
+    directory(path.parent)
+    def secure(info):
+        require(stat.S_ISREG(info.st_mode) and info.st_uid == os.getuid() and
+                info.st_mode & 0o777 == 0o600 and info.st_nlink <= 1 and 0 < info.st_size <= 65536,
+                'Unsafe private metadata file')
+        if info.st_nlink == 0:
+            raise OSError('Atomic metadata inode was unlinked during observation')
+    before_path = path.lstat()
+    secure(before_path)
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    except OSError as error:
+        if error.errno == errno.ELOOP:
+            raise ValueError('Unsafe private metadata symlink') from error
+        raise
+    try:
+        before = os.fstat(fd)
+        secure(before)
+        if (before.st_dev, before.st_ino) != (before_path.st_dev, before_path.st_ino):
+            raise OSError('Atomic metadata was replaced before opening')
+        raw = os.read(fd, 65537)
+        after = os.fstat(fd)
+        secure(after)
+        after_path = path.lstat()
+        secure(after_path)
+        if ((before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns) !=
+                (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns) or
+                (before.st_dev, before.st_ino) != (after_path.st_dev, after_path.st_ino) or len(raw) != before.st_size):
+            raise OSError('Atomic metadata changed during observation')
+        return json.loads(raw), hashlib.sha256(raw).hexdigest()
+    finally:
+        os.close(fd)
 
 
 def collect(runtime, seconds):

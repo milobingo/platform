@@ -45,6 +45,11 @@ test('bundled duplicate operator does not execute its generic sampler dependency
  try{
   const manifest=await buildPrivateNativeTools(directory);assert.equal(manifest.sessionStarted,false);assert.equal(manifest.networkUsed,false);
   assert(manifest.files.some(file=>file.name==='observe-native-media.py'));
+  assert(manifest.files.some(file=>file.name==='observe-programme-origin.py'));
+  // A standalone /tmp bundle is intentionally shallower than a repo checkout.
+  // Its pinned adjacent companion must load without indexing a missing parent.
+  const imported=execFileSync('python3',['-B','-c',"import sys,json;sys.path.insert(0,sys.argv[1]);import private_native_targets as t;print(json.dumps([t.native_game(i) for i in sys.argv[2:]]))",directory,...Object.keys(PRIVATE_FIXTURE_TARGETS)],{encoding:'utf8'});
+  assert.deepEqual(JSON.parse(imported).map(item=>item.gameId),Object.keys(PRIVATE_FIXTURE_TARGETS));
   const duplicate=spawnSync(process.execPath,[join(directory,'duplicate-native-result.mjs'),'inspect','/tmp/not-an-allowed-fixture'],{encoding:'utf8'});
   assert.equal(duplicate.status,1);assert.equal(duplicate.stdout,'');
   assert.deepEqual(duplicate.stderr.trim().split('\n').map(line=>JSON.parse(line).code),['duplicate_operator_scope']);

@@ -1,11 +1,15 @@
-"""Pure source-observer vectors; no GPU, process, API, files or media are opened."""
+"""Schema and temporary metadata-file tests; no GPU, process, API or media."""
 import copy
 import hashlib
 import importlib.util
 import json
 import pathlib
+import os
 import sys
+import tempfile
+import types
 import unittest
+from unittest import mock
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 TOOLS = ROOT / 'unreal/DuindorpV22/tests'
@@ -262,6 +266,92 @@ class ProgrammeOriginPureTests(unittest.TestCase):
             rows[1]['metadata']['droppedFrames'] = 1
             with self.subTest(kind=kind), self.assertRaises(ValueError):
                 self.summary(events)
+
+    def private_metadata(self, directory, name='frame.json', value=b'{"sequence":1}\n'):
+        path = pathlib.Path(directory) / name
+        path.write_bytes(value)
+        path.chmod(0o600)
+        return path
+
+    def test_owned_fd_reader_hashes_exact_complete_bytes(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            path = self.private_metadata(temporary, value=b'{\n  "sequence": 1\n}\n')
+            parsed, digest = MODULE.read_owned(path)
+            self.assertEqual(parsed, {'sequence': 1})
+            self.assertEqual(digest, hashlib.sha256(path.read_bytes()).hexdigest())
+
+    def test_atomic_replace_after_open_is_uncounted_and_new_file_can_be_read(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            path = self.private_metadata(temporary)
+            replacement = self.private_metadata(temporary, 'replacement.json', b'{"sequence":2}\n')
+            saved_read = os.read
+
+            def replace_during_read(fd, maximum):
+                os.replace(replacement, path)
+                return saved_read(fd, maximum)
+
+            with mock.patch.object(MODULE.os, 'read', side_effect=replace_during_read):
+                with self.assertRaises(OSError):
+                    MODULE.read_owned(path)
+            self.assertEqual(MODULE.read_owned(path)[0], {'sequence': 2})
+
+    def test_enoent_and_replace_before_open_are_uncounted_read_races(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            missing = pathlib.Path(temporary) / 'missing.json'
+            with self.assertRaises(FileNotFoundError):
+                MODULE.read_owned(missing)
+            path = self.private_metadata(temporary)
+            replacement = self.private_metadata(temporary, 'replacement.json', b'{"sequence":2}\n')
+            saved_open = os.open
+
+            def replace_before_open(filename, flags, *args):
+                os.replace(replacement, path)
+                return saved_open(filename, flags, *args)
+
+            with mock.patch.object(MODULE.os, 'open', side_effect=replace_before_open):
+                with self.assertRaises(OSError):
+                    MODULE.read_owned(path)
+
+    def test_unsafe_permissions_symlinks_hardlinks_and_nonregular_are_fatal(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            path = self.private_metadata(temporary)
+            path.chmod(0o644)
+            with self.assertRaises(ValueError):
+                MODULE.read_owned(path)
+            path.chmod(0o600)
+            link = pathlib.Path(temporary) / 'symlink.json'
+            link.symlink_to(path)
+            with self.assertRaises(ValueError):
+                MODULE.read_owned(link)
+            hardlink = pathlib.Path(temporary) / 'hardlink.json'
+            os.link(path, hardlink)
+            with self.assertRaises(ValueError):
+                MODULE.read_owned(path)
+            hardlink.unlink()
+            directory = pathlib.Path(temporary) / 'directory.json'
+            directory.mkdir(mode=0o700)
+            with self.assertRaises(ValueError):
+                MODULE.read_owned(directory)
+            foreign = types.SimpleNamespace(st_mode=path.stat().st_mode, st_uid=os.getuid() + 1,
+                                            st_nlink=1, st_size=path.stat().st_size)
+            with mock.patch.object(MODULE.os, 'fstat', return_value=foreign):
+                with self.assertRaises(ValueError):
+                    MODULE.read_owned(path)
+
+    def test_symlink_race_at_open_is_fatal_instead_of_a_skipped_replace(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            path = self.private_metadata(temporary)
+            saved_open = os.open
+
+            def symlink_at_open(filename, flags, *args):
+                target = self.private_metadata(temporary, 'target.json')
+                path.unlink()
+                path.symlink_to(target)
+                return saved_open(filename, flags, *args)
+
+            with mock.patch.object(MODULE.os, 'open', side_effect=symlink_at_open):
+                with self.assertRaises(ValueError):
+                    MODULE.read_owned(path)
 
 
 if __name__ == '__main__':
