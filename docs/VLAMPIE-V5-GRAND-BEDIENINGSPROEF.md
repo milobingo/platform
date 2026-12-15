@@ -134,3 +134,19 @@ Combineer dit bewijs later met de bestaande echte GPU-capture, onafhankelijke
 WebRTC/HLS-decodering en bewuste 2D–3D–2D-bronwissel. Er is geen fysieke OBS-,
 Chromecast- of AirPlayclaim. De externe decoderproef krijgt voorrang zodra haar
 verse beperkte configuratie klaarstaat.
+
+Voor de korte finale is er één expliciete `quick-cancel`-route: voorbereiden,
+de toegepaste server-ACK afwachten, TAKE, de toegepaste ACK afwachten, twee
+seconden wachten en bewust Stop beweging. Alle drie POSTs blijven strikt aan
+dezelfde show, producer en move-ID gebonden. De totale actieroute heeft een
+grens van 18 seconden. De onafhankelijke native ontvangstcontrole wordt pas
+na het stoppen gekoppeld; een trage bestandskopie kan het annuleren daardoor
+niet tot het natuurlijke einde uitstellen. Ontbrekend direct nativebewijs
+blijft zichtbaar open en is geen toestemming om de opdrachten te herhalen.
+De oorspronkelijke onzekere intents blijven in hun eigen journal staan.
+
+Na een gewone toegepaste actie leest de controletool opnieuw de actuele
+serverstatus voordat die met de verse native receipt wordt vergeleken. Dit
+houdt de bestaande spel-, bron-, versie-, preview- en autorisatieguards in
+stand terwijl een oude eerste ACK-snapshot niet onterecht als actuele preview
+wordt gebruikt. Een nieuwe serverlezing verstuurt geen tweede UIactie.
