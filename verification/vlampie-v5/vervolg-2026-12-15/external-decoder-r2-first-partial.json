@@ -1,0 +1,225 @@
+{
+  "format": "vlampie-v5-external-decode-r2-partial-v1",
+  "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+  "generation": 2,
+  "startedAt": "2026-12-15T18:19:18.865Z",
+  "holdStartedAt": "2026-12-15T18:19:31.882Z",
+  "finishedAt": "2026-12-15T18:20:32.753Z",
+  "sourceAtTest": "2d",
+  "executed": true,
+  "playbackPassed": false,
+  "reason": "Positive PCM during measurement, but end sample age was 25.5s WebRTC and 22.2s HLS; strict 20s freshness gate failed. Later operator chime occurred after recording ended. No criterion changed.",
+  "profile": {
+    "width": 1280,
+    "height": 720,
+    "targetFps": 30,
+    "videoBps": 1186000,
+    "audioBps": 64000,
+    "referenceSegmentSeconds": 1
+  },
+  "clock": {
+    "method": "bounded-ntp-common-source",
+    "measuredAt": 1797358704524,
+    "sourceOffsetLowerMs": -35.44181886109276,
+    "sourceOffsetUpperMs": 35.220804838265614
+  },
+  "webrtc": {
+    "route": "webrtc",
+    "samples": 120,
+    "observedSeconds": 60.205,
+    "frames": 1688,
+    "decodedFps": 28.03753841043103,
+    "fullResolution": true,
+    "pcmSamples": 1204,
+    "positivePcmSamples": 1,
+    "audioRmsMax": 0.11341631156772465,
+    "recentPcmAtEnd": 25456,
+    "reconnects": 0,
+    "disconnects": 0,
+    "rtcFreezeCount": 0,
+    "rtcFreezeSeconds": 0,
+    "rtcPacketsLost": 0,
+    "droppedFrames": 23,
+    "frameGaps": [],
+    "frameGapMs": {
+      "samples": 0,
+      "p50": null,
+      "p95": null,
+      "max": null
+    },
+    "rawCrossHostTimecodeMs": {
+      "samples": 60,
+      "p50": 84,
+      "p95": 103,
+      "max": 109
+    },
+    "clockVerified": true,
+    "clockUncertaintyMs": 35.33131184967919,
+    "latencyMs": {
+      "samples": 60,
+      "p50": 83.88949298858643,
+      "p95": 102.88949298858643,
+      "max": 108.88949298858643
+    },
+    "latencyUpperBoundP95Ms": 138.22080483826562,
+    "hlsEvents": null,
+    "hlsPlayback": null,
+    "timeToFirstVideoMs": 627,
+    "timeToFirstAudioMs": 8098,
+    "playbackPassed": false,
+    "profile30fpsMeasured": true,
+    "receivedMediaBps": 126478.39880408604,
+    "latencyTargetPassed": true
+  },
+  "hls": {
+    "route": "hls",
+    "samples": 120,
+    "observedSeconds": 60.208,
+    "frames": 1795,
+    "decodedFps": 29.813313845336168,
+    "fullResolution": true,
+    "pcmSamples": 1204,
+    "positivePcmSamples": 3,
+    "audioRmsMax": 0.11368280472831817,
+    "recentPcmAtEnd": 22175,
+    "reconnects": 0,
+    "disconnects": 0,
+    "rtcFreezeCount": null,
+    "rtcFreezeSeconds": null,
+    "rtcPacketsLost": 0,
+    "droppedFrames": 11,
+    "frameGaps": [],
+    "frameGapMs": {
+      "samples": 0,
+      "p50": null,
+      "p95": null,
+      "max": null
+    },
+    "rawCrossHostTimecodeMs": {
+      "samples": 60,
+      "p50": 3436,
+      "p95": 3473,
+      "max": 3477
+    },
+    "clockVerified": true,
+    "clockUncertaintyMs": 35.33131184967919,
+    "latencyMs": {
+      "samples": 60,
+      "p50": 3435.8894929885864,
+      "p95": 3472.8894929885864,
+      "max": 3476.8894929885864
+    },
+    "latencyUpperBoundP95Ms": 3508.2208048382654,
+    "hlsEvents": {
+      "total": 0,
+      "retained": 0,
+      "limit": 32,
+      "events": []
+    },
+    "hlsPlayback": {
+      "currentTime": 75.273124,
+      "paused": false,
+      "readyState": 4,
+      "networkState": 2,
+      "playbackRate": 1,
+      "width": 1280,
+      "height": 720,
+      "buffered": [
+        {
+          "start": 4.074939,
+          "end": 76.066666
+        }
+      ],
+      "seekable": [
+        {
+          "start": 0,
+          "end": 76.08157687000458
+        }
+      ],
+      "forwardBufferSeconds": 0.7935420000000022,
+      "latencySeconds": 1.3372289198807437,
+      "targetLatencySeconds": 1,
+      "maxLatencySeconds": 4,
+      "liveSyncPosition": 75.08003491988075,
+      "lowLatencyMode": false,
+      "maxLiveSyncPlaybackRate": 1,
+      "liveSyncOnStallIncrease": 1
+    },
+    "timeToFirstVideoMs": 438,
+    "timeToFirstAudioMs": 10803,
+    "playbackPassed": false,
+    "profile30fpsMeasured": true,
+    "receivedMediaBps": null,
+    "latencyTargetPassed": true
+  },
+  "hlsHttp": {
+    "playlists": 61,
+    "segments": 61,
+    "bytes": 9549238,
+    "errors": 0,
+    "gaps": 0,
+    "segmentSeconds": {
+      "samples": 61,
+      "p50": 1,
+      "p95": 1,
+      "max": 1
+    },
+    "decoded": false
+  },
+  "reference": {
+    "document": "docs/LIVEKIT-FIREWALL-HERTEST-2026-11-22.md",
+    "baseline": "mixed-one-second-r4",
+    "segmentSeconds": 1,
+    "reportedNonfatalHitchMs": 842,
+    "capacityConditionsRepeated": false
+  },
+  "referenceSegmentMatched": true,
+  "network": {
+    "blockedRequests": 0,
+    "writeRequests": 0,
+    "cookieRequests": 0,
+    "hlsPlaylists": 73,
+    "hlsSegments": 72,
+    "httpErrors": []
+  },
+  "cookiesAbsent": true,
+  "hardware": {
+    "physicalOBS": false,
+    "physicalCast": false,
+    "physicalAirPlay": false,
+    "capacityTest": false
+  },
+  "artifacts": {
+    "webrtc.webm": {
+      "bytes": 8347370,
+      "sha256": "fd2b4ed4972db547bcecc5b2aa300dbc828e159c1a985714e23f1c6519650100",
+      "storage": "private local probe directory; bounded received-media recording"
+    },
+    "hls.webm": {
+      "bytes": 9801611,
+      "sha256": "4a00b7611c1864437839af25834359bc8c8615b19ad2e19ef2a9db17b74a1398",
+      "storage": "private local probe directory; bounded received-media recording"
+    },
+    "webrtc-start.png": {
+      "bytes": 800602,
+      "sha256": "a9d6964a32b08b82c49760721c6cd95abcaed3a475ab91a248613bf2f8bf01a5",
+      "storage": "private local probe directory; bounded received-media recording"
+    },
+    "webrtc-end.png": {
+      "bytes": 800719,
+      "sha256": "0f1420b3e3471ba84ae1fc291c6aedb5c17480b18051fbc8859b1e60c837a0f5",
+      "storage": "private local probe directory; bounded received-media recording"
+    },
+    "hls-start.png": {
+      "bytes": 802581,
+      "sha256": "5d4f3d4f62bb84ecf9b8a0aa906e9eaba4bac5da15fad34dbe34293a80ba148e",
+      "storage": "private local probe directory; bounded received-media recording"
+    },
+    "hls-end.png": {
+      "bytes": 798536,
+      "sha256": "9c825fbe710bf0992a3f00093cb8a32e7ce69924174d2702d8d9439b6e0e0469",
+      "storage": "private local probe directory; bounded received-media recording"
+    }
+  },
+  "privateRawReportSha256": "9b5e10a3fd16da39f2676acaeb3719f2b6ce83d0baad4f3140567a4c359639d2"
+}

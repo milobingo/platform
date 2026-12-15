@@ -1,4 +1,5 @@
 import {createHash,randomUUID} from 'node:crypto';
+import {PLINGO_REPEAT_PRIVATE_FIXTURE_GAME} from './private-fixture-targets.mjs';
 
 const ORIGIN='https://milo-staging.dgwebservices.nl';
 const SEQUENCE=Object.freeze(['plingo','race','stack','wheel','case','pusher','midnight']);
@@ -14,14 +15,14 @@ const sleepDefault=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 export function createV5ResultDriver({manifest,control,probes,read,write,now=Date.now,sleep=sleepDefault,log=()=>{}}){
  requireValue(manifest?.origin===ORIGIN&&manifest.mode==='private-broadcast'&&manifest.status==='ready'&&UUID.test(manifest.gameId)&&UUID.test(manifest.marker)&&manifest.accounts?.length===3);
  requireValue(control?.gameId===manifest.gameId&&UUID.test(control.regieId)&&UUID.test(control.instanceId)&&Number.isSafeInteger(control.generation)&&control.generation>=1&&probes?.length===3);
- const gameId=manifest.gameId,path='/api/bingo/games/'+gameId,studioPath='/api/studio-3d?game='+gameId,api=probes[0].api,binding={clientId:control.regieId,instanceId:control.instanceId,generation:control.generation};
+ const gameId=manifest.gameId,sequence=gameId===PLINGO_REPEAT_PRIVATE_FIXTURE_GAME?['plingo']:SEQUENCE,path='/api/bingo/games/'+gameId,studioPath='/api/studio-3d?game='+gameId,api=probes[0].api,binding={clientId:control.regieId,instanceId:control.instanceId,generation:control.generation};
  let journal;
  const persist=()=>write('result-driver',journal);
  const event=(action,fields={})=>log({version:1,gameId,action,...fields,credentialsPrinted:false,hiddenWinnerPrinted:false});
  async function initialize(){
   if(journal)return;
   try{journal=await read('result-driver');}catch(error){if(error.code!=='ENOENT')throw error;journal={version:1,gameId,marker:manifest.marker,generation:control.generation,regieId:control.regieId,instanceId:control.instanceId,cases:[],createdAt:now()};await persist();}
-  requireValue(journal.version===1&&journal.gameId===gameId&&journal.marker===manifest.marker&&journal.generation===control.generation&&journal.regieId===control.regieId&&journal.instanceId===control.instanceId&&Array.isArray(journal.cases)&&journal.cases.length<=7);
+  requireValue(journal.version===1&&journal.gameId===gameId&&journal.marker===manifest.marker&&journal.generation===control.generation&&journal.regieId===control.regieId&&journal.instanceId===control.instanceId&&Array.isArray(journal.cases)&&journal.cases.length<=sequence.length);
  }
  async function game(){
   const value=(await api(path)).game;
@@ -35,9 +36,9 @@ export function createV5ResultDriver({manifest,control,probes,read,write,now=Dat
  }
  async function current(){
   await initialize();const value=await game(),index=value.technicalFixture.resultRehearsalIndex;
-  requireValue(Number.isInteger(index)&&index>=0&&index<7&&value.settings.minigames?.length===1&&value.settings.minigames[0]===SEQUENCE[index]&&value.state.roundIndex===index,'driver_wrong_round');
-  let entry=journal.cases[index];if(!entry){requireValue(journal.cases.length===index&&journal.cases.every(prior=>prior.returned2DAt),'driver_previous_not_returned');entry={index,gameCode:SEQUENCE[index],epoch:value.state.epoch,requests:{},createdAt:now()};journal.cases.push(entry);await persist();}
-  requireValue(entry.index===index&&entry.gameCode===SEQUENCE[index]&&entry.epoch===value.state.epoch,'driver_epoch_changed');return {value,entry};
+  requireValue(Number.isInteger(index)&&index>=0&&index<sequence.length&&value.settings.minigames?.length===1&&value.settings.minigames[0]===sequence[index]&&value.state.roundIndex===index,'driver_wrong_round');
+  let entry=journal.cases[index];if(!entry){requireValue(journal.cases.length===index&&journal.cases.every(prior=>prior.returned2DAt),'driver_previous_not_returned');entry={index,gameCode:sequence[index],epoch:value.state.epoch,requests:{},createdAt:now()};journal.cases.push(entry);await persist();}
+  requireValue(entry.index===index&&entry.gameCode===sequence[index]&&entry.epoch===value.state.epoch,'driver_epoch_changed');return {value,entry};
  }
  async function request(entry,name,endpoint,body,header='X-Vlampie-Bingo',call=api){
   let record=entry.requests[name];if(!record){record={requestId:randomUUID(),path:endpoint,header,body:clone(body)};entry.requests[name]=record;await persist();}
@@ -122,7 +123,7 @@ export function createV5ResultDriver({manifest,control,probes,read,write,now=Dat
  async function return2d(){
   const {value,entry}=await current();canonical(value,entry,{released:true});requireValue(entry.nativeFinalAt,'driver_observe_first');
   await request(entry,'pause-result',path+'/pause',{paused:true});await source('2d',entry);const after=await game();requireValue(after.state.paused===true&&after.state.goalWon===true&&after.state.drawn.length===24&&!after.state.pending&&!after.state.callId&&!after.state.drawHold,'driver_return_unsafe');
-  entry.returned2DAt=now();await persist();event('returned-2d',{case:entry.index+1,gameCode:entry.gameCode,resultId:entry.resultId,paused:true,nextAction:entry.index<6?'seed-next':'all-seven-completed'});
+  entry.returned2DAt=now();await persist();event('returned-2d',{case:entry.index+1,gameCode:entry.gameCode,resultId:entry.resultId,paused:true,nextAction:entry.index<sequence.length-1?'seed-next':sequence.length===1?'single-plingo-completed':'all-seven-completed'});
  }
  async function inspect(){const {value,entry}=await current(),view=await studio();const report={case:entry.index+1,gameCode:entry.gameCode,resultId:entry.resultId||null,presentationId:entry.presentationId||null,paused:value.state.paused,goalWon:value.state.goalWon===true,phase:value.state.phase,programme:view.programme.source,outputStatus:view.programme.outputStatus,nativeStatus:view.resultPresentation?.nativeStatus||null,checkpoints:Object.fromEntries(['claimsCompletedAt','nativePreparedAt','source3DAt','releasedAt','nativeFinalAt','returned2DAt'].map(key=>[key,entry[key]||null]))};event('inspect',report);return report;}
  return {run:async action=>{requireValue(['inspect','claims','prepare','source3d','release','observe','return2d'].includes(action),'driver_action');return ({inspect,claims,prepare,source3d,release,observe,return2d})[action]();}};

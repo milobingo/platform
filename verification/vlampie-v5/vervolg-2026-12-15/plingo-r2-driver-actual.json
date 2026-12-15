@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+  "generation": 2,
+  "exportedAt": 1797360042103,
+  "executed": true,
+  "serverCanonical": true,
+  "realParticipants": 0,
+  "physicalOBS": false,
+  "physicalCast": false,
+  "physicalAirPlay": false,
+  "entry": {
+    "index": 0,
+    "gameCode": "plingo",
+    "epoch": "b10576b7-ad45-4edc-b8f6-b3c206af92f1",
+    "resultId": "5deb4330-c822-4c46-9cfd-53b4e73843d2",
+    "presentationId": "dfd326ef-c539-4ff8-9962-5542d8bc46d5",
+    "window": {
+      "id": "a5ad7f24-3a9c-4d8a-b312-2345a2e5d18a",
+      "startedAt": 1797359704561,
+      "endsAt": 1797359734561
+    },
+    "closedAt": 1797359734693,
+    "claimsCompletedAt": 1797359734747,
+    "nativePreparedAt": 1797359749915,
+    "source3DAt": 1797359762742,
+    "releasedAt": 1797359814417,
+    "unpausedAt": 1797359815194,
+    "officialResultHash": "c43f7d7e4ace587629ef235f68519e85b30f4ca3cc5e92c9d7157d6bc5ecde76",
+    "roundCardsHash": "1f20130b608ba1ce7c07074fccc111b7980ca8da9cd4b20d0839a726a1bf6d24",
+    "publicWinner": {
+      "name": "Proefkind B",
+      "ticket": "0003",
+      "bookId": "87cc5e8e-f8b8-45bf-85ff-9503e0488662"
+    },
+    "nativeAnimatedFrame": {
+      "capturedAt": 1797359837104,
+      "frame": 621,
+      "visibleMeshes": 117
+    },
+    "nativeFinal": {
+      "capturedAt": 1797359977085,
+      "receiptSha256": "77b21df39e4a94a8e16b0f317fa37be06116c1e66e301322ecb12544d2273031",
+      "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+      "sessionId": "eb600c69-d5a0-4b8e-8d1c-ed1ae56bc16d",
+      "sequence": 2375,
+      "frame": 2459,
+      "frameCount": 2460,
+      "geometrySha256": "d6079a93171106ad602fedaa5c839354e1f60ecc288a6c368a4dcc0621b0c82b",
+      "preparationHash": "457df6879584a213f018e4eab40f6d5676a11288ace1f0cbc90625e09e5046b7",
+      "visibleMeshes": 0
+    },
+    "nativeFinalAt": 1797359978770,
+    "returned2DAt": 1797359991101
+  },
+  "pauseProbe": {
+    "version": 1,
+    "gameCode": "plingo",
+    "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+    "releaseObservedAt": 1797359818991,
+    "plannedAt": 1797359833991,
+    "steps": [
+      {
+        "action": "pause",
+        "intentAt": 1797359834005,
+        "status": "uncertain",
+        "finishedAt": 1797359854055,
+        "exitCode": null
+      }
+    ],
+    "status": "uncertain",
+    "error": "case_pause_intent_uncertain"
+  },
+  "approval": false,
+  "approvalReason": "Separate native duplicate/restart, received-video winner review and complete acceptance gates remain required."
+}

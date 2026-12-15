@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+  "gameCode": "race",
+  "epoch": "9256f64f-2cef-49af-83cb-6a361e270785",
+  "executed": true,
+  "route": "Normal existing programme test-sound UI",
+  "newTestAck": {
+    "id": "c6287298-4458-4725-867e-0c6b9aa77a5f",
+    "status": "played",
+    "at": 1797360709866,
+    "error": ""
+  },
+  "programmeRouting": true,
+  "audioReady": true,
+  "receivedPCMStillSeparatelyRequired": true,
+  "realParticipants": 0
+}

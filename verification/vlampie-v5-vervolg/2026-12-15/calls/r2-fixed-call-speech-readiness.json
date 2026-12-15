@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "testOnly": true,
+  "realParticipants": 0,
+  "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+  "generation": 2,
+  "capturedAt": 1797359024179,
+  "method": "normal-existing-output-obsFetch-GET-show-audio",
+  "ordinaryRegieMetadata": {
+    "status": 403,
+    "code": "vlampie_v5_external_disabled",
+    "expectedPrivateProviderGuard": true,
+    "paidGenerationAttempted": false
+  },
+  "existingLimitedObsCapability": {
+    "status": 200,
+    "authorized": true,
+    "providerSession": false
+  },
+  "manifest": {
+    "policyVersion": "milo-dutch-bingo-v4-once",
+    "fingerprint": "8e3909571d5fdfa65027c727378f899285473e5596260467a651e031a501d18d",
+    "total": 105,
+    "ready": 0,
+    "complete": false
+  },
+  "fixedCallLines": [
+    {
+      "key": "82dbee80e2df478c37e419c87757ff62c70d5bdeb1fc34ba47a513aa6057ef02",
+      "clip": "82dbee80e2df478c37e419c87757ff62c70d5bdeb1fc34ba47a513aa6057ef02",
+      "characterId": "vlampie",
+      "callKey": "winnerGreeting",
+      "ready": false,
+      "durationMs": null
+    },
+    {
+      "key": "d24074da0a1e6ee96b0dbd2d781a46eb1e3a657932bdf37221f1731573139e2b",
+      "clip": "d24074da0a1e6ee96b0dbd2d781a46eb1e3a657932bdf37221f1731573139e2b",
+      "characterId": "vlampie",
+      "callKey": "winnerQuestion",
+      "ready": false,
+      "durationMs": null
+    },
+    {
+      "key": "210a22675ef9f77ec440c786ae41f7a2365ab7e48e31a82f91e0dcfdc4543593",
+      "clip": "210a22675ef9f77ec440c786ae41f7a2365ab7e48e31a82f91e0dcfdc4543593",
+      "characterId": "vlampie",
+      "callKey": "winnerThank",
+      "ready": false,
+      "durationMs": null
+    },
+    {
+      "key": "539366d4d68a7843df5f056bbeb13d5497f4d441ced08667d581ed03862a2264",
+      "clip": "539366d4d68a7843df5f056bbeb13d5497f4d441ced08667d581ed03862a2264",
+      "characterId": "vlampie",
+      "callKey": "greeting",
+      "ready": false,
+      "durationMs": null
+    },
+    {
+      "key": "dab7aa6fe22c3653d56036cb4b42dd0431927072334b03907340d0b5210bb6b3",
+      "clip": "dab7aa6fe22c3653d56036cb4b42dd0431927072334b03907340d0b5210bb6b3",
+      "characterId": "vlampie",
+      "callKey": "choice",
+      "ready": false,
+      "durationMs": null
+    },
+    {
+      "key": "f0f7b7847475239dfd23452cd7f8315b8122a7b6989d83537712fc0875e0cb0b",
+      "clip": "f0f7b7847475239dfd23452cd7f8315b8122a7b6989d83537712fc0875e0cb0b",
+      "characterId": "vlampie",
+      "callKey": "stars",
+      "ready": false,
+      "durationMs": null
+    },
+    {
+      "key": "dcbcc22a337dfa1afe47a30bc84fde9518a080a1394334d54eed06c63445958d",
+      "clip": "dcbcc22a337dfa1afe47a30bc84fde9518a080a1394334d54eed06c63445958d",
+      "characterId": "vlampie",
+      "callKey": "bubbles",
+      "ready": false,
+      "durationMs": null
+    },
+    {
+      "key": "69209e0bd076221eb1ba09c08e9e9389bce8634ba28a9f46ac334f7a1eda1a9c",
+      "clip": "69209e0bd076221eb1ba09c08e9e9389bce8634ba28a9f46ac334f7a1eda1a9c",
+      "characterId": "vlampie",
+      "callKey": "countdown",
+      "ready": false,
+      "durationMs": null
+    },
+    {
+      "key": "2b7da5a300edc1dd8809dff76516cae8cf405fbbabd5eff2cea5734d7a3231ba",
+      "clip": "2b7da5a300edc1dd8809dff76516cae8cf405fbbabd5eff2cea5734d7a3231ba",
+      "characterId": "vlampie",
+      "callKey": "thank",
+      "ready": false,
+      "durationMs": null
+    },
+    {
+      "key": "075b2b7f560af803ff768e49de2ab3ad481b4fc024ad8b83ae32b975adf737bc",
+      "clip": "075b2b7f560af803ff768e49de2ab3ad481b4fc024ad8b83ae32b975adf737bc",
+      "characterId": "vlampie",
+      "callKey": "fallback",
+      "ready": false,
+      "durationMs": null
+    }
+  ],
+  "expectedCount": 10,
+  "fixedCallReady": 0,
+  "missingCallLines": [
+    "winnerGreeting",
+    "winnerQuestion",
+    "winnerThank",
+    "greeting",
+    "choice",
+    "stars",
+    "bubbles",
+    "countdown",
+    "thank",
+    "fallback"
+  ],
+  "customBindings": [],
+  "cacheBytesRequested": false,
+  "preparedSpeechAvailable": false,
+  "liveSpeechTested": false,
+  "plannedAllowedTests": [
+    "actual-private-bidirectional-audio",
+    "normal-confirmed-programme-return",
+    "fictional-family-network-loss-and-safe-recovery"
+  ],
+  "openTests": [
+    "prepared-live-presenter-speech",
+    "prepared-choice-and-countdown",
+    "prepared-thank-and-fallback-speech"
+  ],
+  "actions": {
+    "providerRequests": 0,
+    "cacheWrites": 0,
+    "paidAI": 0,
+    "optIn": 0,
+    "callInvitations": 0,
+    "producerClaims": 0
+  },
+  "physicalOBS": false,
+  "physicalCast": false,
+  "physicalAirPlay": false,
+  "credentialsPrinted": false
+}

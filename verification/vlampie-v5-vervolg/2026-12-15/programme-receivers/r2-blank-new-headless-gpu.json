@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "environment": "RunPod private staging rehearsal",
+  "podId": "4gfnut4nr5l0xr",
+  "capturedAt": 1797360415046,
+  "officialDocumentation": "https://playwright.dev/docs/browsers#chromium-new-headless-mode",
+  "method": "One separate channel chromium/new headless blank probe using the existing full owned browser cache and exactly the same four GPU flags. SystemInfo CDP and WebGL2 only.",
+  "channel": "chromium",
+  "uid": 1000,
+  "blankPage": true,
+  "networkRequests": 0,
+  "flags": [
+    "--enable-gpu",
+    "--use-angle=vulkan",
+    "--enable-features=Vulkan",
+    "--disable-vulkan-surface"
+  ],
+  "browserVersion": "156.0.8078.4",
+  "devices": [
+    {
+      "vendorId": 65535,
+      "deviceId": 65535,
+      "vendorString": "Google Inc. (Google)",
+      "deviceString": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+      "driverVendor": "SwANGLE",
+      "driverVersion": "5.0.0"
+    }
+  ],
+  "featureStatus": {
+    "2d_canvas": "unavailable_software",
+    "direct_rendering_display_compositor": "disabled_off_ok",
+    "gpu_compositing": "disabled_software",
+    "multiple_raster_threads": "enabled_on",
+    "opengl": "disabled_off",
+    "rasterization": "disabled_software",
+    "raw_draw": "disabled_off_ok",
+    "skia_graphite": "disabled_off",
+    "trees_in_viz": "disabled_off",
+    "video_decode": "disabled_software",
+    "video_encode": "disabled_software",
+    "vulkan": "disabled_off",
+    "webgl": "unavailable_software",
+    "webgpu": "unavailable_software",
+    "webgpu_on_vk_via_gl_interop": "disabled_off",
+    "webnn": "unavailable_software"
+  },
+  "aux": {
+    "glRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+    "glVendor": "Google Inc. (Google)",
+    "displayType": "ANGLE_SWIFTSHADER",
+    "skiaBackendType": "None"
+  },
+  "webgl2": {
+    "context": true,
+    "vendor": "Google Inc. (Google)",
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+  },
+  "nvidiaDevice": false,
+  "hardwareWebGL2": false,
+  "working": false,
+  "seconds": 1.27,
+  "ownerOrProviderUsed": false,
+  "globalChanges": false,
+  "onlyOwnBrowser": true,
+  "execution": {
+    "exitCode": 0,
+    "podToolExitCode": 0,
+    "timedOut": false,
+    "stderrBytes": 0,
+    "ownBrowserCloseAwaited": true,
+    "maximumSeconds": 15
+  },
+  "privateDirectory": "/tmp/vlampie-v5-gpu-new-headless-1797360415046",
+  "scope": "headless-browser-gpu-only",
+  "nativeRendererModified": false,
+  "publisherModified": false,
+  "releaseApproval": false,
+  "physicalDevices": false,
+  "credentialsPrinted": false
+}

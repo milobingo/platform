@@ -1,0 +1,64 @@
+{
+  "format": "vlampie-v5-external-decode-r2-warmup-failed-v1",
+  "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+  "generation": 2,
+  "startedAt": "2026-12-15T18:24:40.090Z",
+  "finishedAt": "2026-12-15T18:25:10.044Z",
+  "sourceAtTest": "3d",
+  "executed": true,
+  "stage": "decoder-warmup",
+  "playbackPassed": false,
+  "error": {
+    "code": "probe_decoders_not_ready",
+    "credentialsPrinted": false
+  },
+  "reason": "Normal UI click exited0 but route action returned409 before a new test event; no PCM during warmup. Later root confirmed an actual played acknowledgement. Strict warmup gate stopped recording before Grand TAKE.",
+  "readiness": [
+    {
+      "route": "webrtc",
+      "connected": true,
+      "error": null,
+      "frames": 782,
+      "audioRmsMax": 0,
+      "videoDimensions": {
+        "width": 1280,
+        "height": 720
+      },
+      "observedAtMs": 1797359109666
+    },
+    {
+      "route": "hls",
+      "connected": true,
+      "error": null,
+      "frames": 826,
+      "audioRmsMax": 0,
+      "videoDimensions": {
+        "width": 1280,
+        "height": 720
+      },
+      "observedAtMs": 1797359109665
+    }
+  ],
+  "recordings": {},
+  "cleanup": {
+    "receivers": [
+      {
+        "route": "webrtc",
+        "disconnected": true
+      },
+      {
+        "route": "hls",
+        "disconnected": true
+      }
+    ],
+    "browserClosed": true,
+    "publisherTouched": false
+  },
+  "hardware": {
+    "physicalOBS": false,
+    "physicalCast": false,
+    "physicalAirPlay": false,
+    "capacityTest": false
+  },
+  "privateRawReportSha256": "9f53caeb140dadcb99d76eac4aa464456fbc39fb072700dba17c50b656bb1e23"
+}

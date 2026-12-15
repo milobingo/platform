@@ -71,6 +71,7 @@ jobs:
         run: |
           python3 -B tests/check-native-deployer.py
           python3 -B tests/test-vlampie-v5-repeat-config.py
+          python3 -B tests/test-vlampie-v5-plingo-repeat-config.py
       - name: Protected deployment and one-time handoff boundaries
         run: |
           python3 -B tests/check-protected-deployer.py

@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "kind": "synthetic cryptographic CLI validation on existing GPU host",
+  "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+  "sessionStarted": false,
+  "credentialsPrinted": false,
+  "actualServerGrantsUsed": false,
+  "checks": [
+    {
+      "gameId": "e3a59cb6-f6f5-4a92-aad8-24561316915c",
+      "test": "valid",
+      "accepted": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "gameId": "e3a59cb6-f6f5-4a92-aad8-24561316915c",
+      "test": "cross-show",
+      "accepted": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "gameId": "e3a59cb6-f6f5-4a92-aad8-24561316915c",
+      "test": "expired",
+      "accepted": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "gameId": "e3a59cb6-f6f5-4a92-aad8-24561316915c",
+      "test": "owner-cookie",
+      "accepted": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "gameId": "e3a59cb6-f6f5-4a92-aad8-24561316915c",
+      "test": "extra-role",
+      "accepted": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "gameId": "e3a59cb6-f6f5-4a92-aad8-24561316915c",
+      "test": "wrong-module",
+      "accepted": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+      "test": "valid",
+      "accepted": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+      "test": "cross-show",
+      "accepted": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+      "test": "expired",
+      "accepted": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+      "test": "owner-cookie",
+      "accepted": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+      "test": "extra-role",
+      "accepted": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+      "test": "wrong-module",
+      "accepted": false,
+      "expected": false,
+      "passed": true
+    }
+  ]
+}

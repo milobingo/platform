@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+  "generation": 2,
+  "startedAt": "2026-12-15T18:28:36.622Z",
+  "finishedAt": "2026-12-15T18:29:37.809Z",
+  "source": "3d",
+  "requestedSeconds": 60,
+  "executed": true,
+  "completed": false,
+  "playbackPassed": false,
+  "abortReason": "The external wrapper terminated a healthy receiver after one planned normal UI test-sound command lacked a new played ACK. This is a controller defect, not evidence of an app or media crash. The wrapper was corrected to keep later independently scheduled cues and the receiver alive.",
+  "stage": "measuring",
+  "holdStartedAt": "2026-12-15T18:28:56.925Z",
+  "rawReportSha256": "4c96e26b4615fe3960214132fa562964530b71cd5862e880fadd2939be1c4110",
+  "realParticipants": 0,
+  "publisher": false,
+  "physicalOBS": false,
+  "physicalCast": false,
+  "physicalAirPlay": false,
+  "routes": {
+    "webrtc": {
+      "sampleCount": 81,
+      "measuredSeconds": 40.628,
+      "decodedFrames": 1132,
+      "reconnects": 0,
+      "disconnects": 0,
+      "audioRmsMax": 0.11344637791032343,
+      "lastPositiveAudioAt": 1797359332671,
+      "width": 1280,
+      "height": 720,
+      "freezeCount": 0,
+      "hlsNonfatalErrors": []
+    },
+    "hls": {
+      "sampleCount": 81,
+      "measuredSeconds": 40.629,
+      "decodedFrames": 1218,
+      "reconnects": 0,
+      "disconnects": 0,
+      "audioRmsMax": 0.11341587877639167,
+      "lastPositiveAudioAt": 1797359337072,
+      "width": 1280,
+      "height": 720,
+      "freezeCount": null,
+      "hlsNonfatalErrors": [
+        {
+          "observedAtMs": 1797359319631,
+          "type": "mediaError",
+          "details": "bufferStalledError",
+          "fatal": false
+        },
+        {
+          "observedAtMs": 1797359321932,
+          "type": "mediaError",
+          "details": "bufferStalledError",
+          "fatal": false
+        },
+        {
+          "observedAtMs": 1797359332030,
+          "type": "mediaError",
+          "details": "bufferStalledError",
+          "fatal": false
+        }
+      ]
+    }
+  },
+  "artifacts": {
+    "webrtc.webm": {
+      "bytes": 6715679,
+      "sha256": "5afb8bc461fc0795ce89b1966dce2e0acae06776190e453a9e3257b42f159104"
+    },
+    "hls.webm": {
+      "bytes": 6690394,
+      "sha256": "1ca9cd7e2dac2a29e02454e39737f2251b74712aed7234db4adcd352a36e226e"
+    }
+  }
+}

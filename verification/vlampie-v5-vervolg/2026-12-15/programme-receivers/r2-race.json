@@ -1,0 +1,169 @@
+{
+  "version": 1,
+  "scope": "independent-receive-only-programme-recording",
+  "testOnly": true,
+  "realParticipants": 0,
+  "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+  "generation": 2,
+  "purpose": "result-race",
+  "operatorProvidedBinding": {
+    "resultId": "306ba50b-3cab-4b0e-89f1-44d622edf3ed",
+    "presentationId": "b8675324-4705-4279-9105-1fead8f0e3e7",
+    "nativeEndReportedAt": 1797360697441
+  },
+  "ready": {
+    "version": 1,
+    "purpose": "result-programme-receive",
+    "gameCode": "race",
+    "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+    "generation": 2,
+    "at": 1797360610367,
+    "decodedFrames": 4,
+    "lastDecodedFrameAt": 1797360610316,
+    "audioPlaying": true,
+    "roomConnected": true,
+    "recording": true,
+    "recordingStartedAt": 1797360610361,
+    "expiresAt": 1797360719077
+  },
+  "recording": {
+    "startedAt": 1797360610361,
+    "finishedAt": 1797360719282,
+    "failed": false,
+    "path": "/home/codex/repos/milobingo/.local/v5-calls-r2-private-20261215/result-race-1797360608186/received-programme-1797360609080.webm",
+    "bytes": 12278903,
+    "sha256": "461c4c93e511825beb2ae319d782da7822d7e2599925e33ec0277f26f12cf91f",
+    "format": "video/webm;codecs=vp8,opus",
+    "source": "Decoded received named programme tracks; separately encoded recording",
+    "physicalDevice": false
+  },
+  "recordingWallSeconds": 108.921,
+  "encodedDurationDecoded": false,
+  "lastPlayer": {
+    "phase": "live",
+    "roomConnected": true,
+    "audioPlaying": true,
+    "decodedFrames": 2433,
+    "lastDecodedFrameAt": 1797360719028
+  },
+  "observedDecodeWindow": {
+    "seconds": 108.712,
+    "frames": 2429,
+    "fps": 22.343439546692178,
+    "profile30fpsVerified": false
+  },
+  "receivedEndFrame": {
+    "at": 1797360704438,
+    "decodedFrames": 2090,
+    "lastDecodedFrameAt": 1797360704413,
+    "audioPlaying": true,
+    "roomConnected": true,
+    "width": 1280,
+    "height": 720,
+    "mediaTime": 94.208289,
+    "recordingState": "recording",
+    "path": "/home/codex/repos/milobingo/.local/v5-calls-r2-private-20261215/result-race-1797360608186/received-race-1797360704437.png",
+    "programmeOnly": true,
+    "officialWinnerVisualReview": false,
+    "repositoryImage": "verification/vlampie-v5-vervolg/2026-12-15/programme-receivers/r2-race-final.png",
+    "imageSha256": "b77dcfda1bc5d24b3043e0054ea3f7fac5c5d9d6c015000fd2e574f855dea3db",
+    "observedText": "Bingoballenrace | Proefkind B",
+    "observedSourceMarker": "V22 \u00b7 3D",
+    "observedLastNumber": 75,
+    "visuallyReviewed": true
+  },
+  "endImages": 28,
+  "audio": {
+    "source": "existing-independent-receiver-analyser",
+    "sampleCount": 91,
+    "positiveSamples": [
+      {
+        "capturedAt": 1797360709127,
+        "sampleAt": 1797360709126,
+        "kind": "programme",
+        "trackId": "c90d4c54-a69d-4e8a-a85a-4aa8deacf365",
+        "elementPlaying": true,
+        "readyState": "live",
+        "rms": 0.03645795384815897,
+        "tones": {
+          "997": 1.9712022901588288e-06,
+          "1433": 7.611427826810644e-07,
+          "1877": 3.448218493004993e-07
+        }
+      },
+      {
+        "capturedAt": 1797360709332,
+        "sampleAt": 1797360709331,
+        "kind": "programme",
+        "trackId": "c90d4c54-a69d-4e8a-a85a-4aa8deacf365",
+        "elementPlaying": true,
+        "readyState": "live",
+        "rms": 0.09183658037474336,
+        "tones": {
+          "997": 9.249448873891887e-06,
+          "1433": 2.5710095545788824e-06,
+          "1877": 1.4795319203208122e-06
+        }
+      },
+      {
+        "capturedAt": 1797360709538,
+        "sampleAt": 1797360709537,
+        "kind": "programme",
+        "trackId": "c90d4c54-a69d-4e8a-a85a-4aa8deacf365",
+        "elementPlaying": true,
+        "readyState": "live",
+        "rms": 0.09194890976692685,
+        "tones": {
+          "997": 1.5139239208121319e-05,
+          "1433": 6.769910089853203e-07,
+          "1877": 1.560419620552673e-06
+        }
+      },
+      {
+        "capturedAt": 1797360709762,
+        "sampleAt": 1797360709759,
+        "kind": "programme",
+        "trackId": "c90d4c54-a69d-4e8a-a85a-4aa8deacf365",
+        "elementPlaying": true,
+        "readyState": "live",
+        "rms": 0.08530315422015876,
+        "tones": {
+          "997": 8.718456007023694e-05,
+          "1433": 3.300376940808403e-05,
+          "1877": 2.4734193483324113e-05
+        }
+      }
+    ],
+    "positivePcmVerified": true,
+    "peakRms": 0.09194890976692685,
+    "normalTestSoundPlayedAck": {
+      "id": "c6287298-4458-4725-867e-0c6b9aa77a5f",
+      "at": 1797360709866,
+      "reportedBy": "ordinary UI test-sound handler via geometry operator"
+    },
+    "speechVerified": false,
+    "physicalListeningVerified": false
+  },
+  "network": {
+    "blocked": 0,
+    "writes": 0,
+    "cookies": 0
+  },
+  "cleanup": {
+    "receiverDisconnected": true,
+    "cookiesAbsent": true,
+    "ownBrowserClosed": true
+  },
+  "independentViewer": true,
+  "compositorAckSent": false,
+  "publisher": false,
+  "producerClaims": 0,
+  "callActions": 0,
+  "officialWinnerValidated": false,
+  "nativeEndFrameValidated": false,
+  "pauseValidated": false,
+  "physicalOBS": false,
+  "physicalCast": false,
+  "physicalAirPlay": false,
+  "credentialsPrinted": false
+}
