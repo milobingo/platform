@@ -1,0 +1,64 @@
+LogInit: Command Line: -VlampiePlatformV5 -VlampiePlatformProof -VlampiePlatformDirectory=/tmp/vlampie-v5-final-gpu-private-20261215/ipc -RenderOffScreen -vulkan -UseGlobalVulkanLoader -DDC=NoStores -DDC-ForceMemoryCache -nosound -NoSplash -Unattended -NoMessaging -notraceserver -traceautostart=0 -ResX=1280 -ResY=720 -ExecCmds="t.MaxFPS 30" -stdout -FullStdOutLogOutput -abslog=/tmp/vlampie-v5-final-gpu-private-20261215/native-vulkan-final-engine.log -game
+[2026.12.15-04.06.12:598][  0]LogVulkanRHI: Creating Vulkan Device using VkPhysicalDevice 0x0x3e59c530.
+[2026.12.15-04.06.12:603][  0]LogVulkanRHI: Display: - DeviceName: NVIDIA RTX PRO 4000 Blackwell
+[2026.12.15-04.06.12:603][  0]LogVulkanRHI: Display: - DeviceID=0x2c34 Type=VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU
+[2026.12.15-04.06.12:604][  0]LogVulkanRHI: Display:   + VK_EXT_descriptor_buffer
+[2026.12.15-04.06.12:623][  0]LogVulkanRHI: Display: Vulkan Physical Device Driver Properties:
+[2026.12.15-04.06.12:623][  0]LogVulkanRHI: Display: Device properties: Geometry 1 BufferAtomic64 1 ImageAtomic64 1
+[2026.12.15-04.06.13:736][  0]LogVulkanRHI: Display: * VK_EXT_descriptor_buffer
+[2026.12.15-04.06.13:736][  0]LogVulkanRHI: Display: 2 Device Memory Heaps:
+[2026.12.15-04.06.13:736][  0]LogVulkanRHI: Display:   0: Flags 0x1 - Size 25655508992 (24467.00 MB) - Used 0 (0.00%) - DeviceLocal - PrimaryHeap
+[2026.12.15-04.06.13:736][  0]LogVulkanRHI: Display: 5 Device Memory Types (Not unified):
+[2026.12.15-04.06.13:783][  0]LogVulkanRHI: Display: Vulkan Async Compute has been ENABLED.
+[2026.12.15-04.06.13:783][  0]LogVulkanRHI: Integrated GPU (iGPU): false
+[2026.12.15-04.12.09:637][  0]LogTemp: Display: V14 SIGN ONLINE | 96 bulbs | 8 circuits | SM_Studio_03_00 replaced
+[2026.12.15-04.12.09:642][  0]LogTemp: Display: V22 ONLINE | player ../../../../../Codex-V5-Rehearsal-20261215/full-v22-773d0d76/Saved/V22
+[2026.12.15-04.12.09:767][  0]RHIResources: Name: SlateOffScreenViewportTexture - Type: Texture - Size: 3.750000000 MB - Flags: Resident | RT - Owner: None
+[2026.12.15-04.38.14:887][322]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=1 game=156 studio=18 roundIndex=0 goalIndex=0 balls=1 last=29 source=2d audio=existing-output
+[2026.12.15-04.39.54:329][456]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=1 game=176 studio=18 roundIndex=0 goalIndex=0 balls=1 last=29 source=2d audio=existing-output
+[2026.12.15-04.39.57:959][560]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=7 game=177 studio=18 roundIndex=0 goalIndex=0 balls=1 last=29 source=2d audio=existing-output
+[2026.12.15-04.40.02:737][699]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=16 game=178 studio=18 roundIndex=0 goalIndex=0 balls=1 last=29 source=2d audio=existing-output
+[2026.12.15-04.40.07:976][852]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=26 game=179 studio=18 roundIndex=0 goalIndex=0 balls=1 last=29 source=2d audio=existing-output
+[2026.12.15-04.40.12:691][989]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=35 game=180 studio=18 roundIndex=0 goalIndex=0 balls=1 last=29 source=2d audio=existing-output
+[2026.12.15-04.40.18:134][148]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=45 game=181 studio=18 roundIndex=0 goalIndex=0 balls=1 last=29 source=2d audio=existing-output
+[2026.12.15-04.40.23:043][291]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=54 game=182 studio=18 roundIndex=0 goalIndex=0 balls=1 last=29 source=2d audio=existing-output
+[2026.12.15-04.40.26:608][394]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=60 game=182 studio=19 roundIndex=0 goalIndex=0 balls=1 last=29 source=2d audio=existing-output
+[2026.12.15-04.40.28:175][437]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=62 game=183 studio=20 roundIndex=0 goalIndex=0 balls=1 last=29 source=2d audio=existing-output
+[2026.12.15-04.40.29:782][481]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=64 game=183 studio=21 roundIndex=0 goalIndex=0 balls=1 last=29 source=2d audio=existing-output
+[2026.12.15-04.40.33:424][586]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=70 game=184 studio=21 roundIndex=0 goalIndex=0 balls=1 last=29 source=2d audio=existing-output
+[2026.12.15-04.40.38:062][721]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=79 game=185 studio=21 roundIndex=0 goalIndex=0 balls=1 last=29 source=2d audio=existing-output
+[2026.12.15-04.40.43:250][872]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=89 game=186 studio=21 roundIndex=0 goalIndex=0 balls=1 last=29 source=2d audio=existing-output
+[2026.12.15-04.40.48:262][ 17]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=98 game=187 studio=21 roundIndex=0 goalIndex=0 balls=1 last=29 source=2d audio=existing-output
+[2026.12.15-04.40.53:536][171]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=107 game=188 studio=21 roundIndex=0 goalIndex=0 balls=1 last=29 source=2d audio=existing-output
+[2026.12.15-04.40.58:193][306]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=116 game=189 studio=21 roundIndex=0 goalIndex=0 balls=1 last=29 source=2d audio=existing-output
+[2026.12.15-04.41.03:558][462]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=126 game=190 studio=21 roundIndex=0 goalIndex=0 balls=1 last=29 source=2d audio=existing-output
+[2026.12.15-04.41.08:181][596]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=135 game=191 studio=21 roundIndex=0 goalIndex=0 balls=1 last=29 source=2d audio=existing-output
+[2026.12.15-04.41.13:462][750]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=145 game=192 studio=21 roundIndex=0 goalIndex=0 balls=1 last=29 source=2d audio=existing-output
+[2026.12.15-04.41.18:234][889]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=154 game=193 studio=21 roundIndex=0 goalIndex=0 balls=1 last=29 source=2d audio=existing-output
+[2026.12.15-04.41.23:388][ 39]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=164 game=194 studio=21 roundIndex=0 goalIndex=0 balls=1 last=29 source=2d audio=existing-output
+[2026.12.15-04.41.28:969][202]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=175 game=195 studio=21 roundIndex=0 goalIndex=0 balls=1 last=29 source=2d audio=existing-output
+[2026.12.15-04.41.33:848][344]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=184 game=196 studio=21 roundIndex=0 goalIndex=0 balls=1 last=29 source=2d audio=existing-output
+[2026.12.15-04.41.38:750][487]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=193 game=197 studio=21 roundIndex=0 goalIndex=0 balls=1 last=29 source=2d audio=existing-output
+[2026.12.15-04.41.43:872][636]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=202 game=198 studio=21 roundIndex=0 goalIndex=0 balls=1 last=29 source=2d audio=existing-output
+[2026.12.15-04.41.48:618][774]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=211 game=199 studio=21 roundIndex=0 goalIndex=0 balls=1 last=29 source=2d audio=existing-output
+[2026.12.15-04.41.53:729][923]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=221 game=200 studio=21 roundIndex=0 goalIndex=0 balls=1 last=29 source=2d audio=existing-output
+[2026.12.15-04.41.59:167][ 82]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=231 game=201 studio=21 roundIndex=0 goalIndex=0 balls=1 last=29 source=2d audio=existing-output
+[2026.12.15-04.42.03:989][222]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=240 game=202 studio=21 roundIndex=0 goalIndex=0 balls=1 last=29 source=2d audio=existing-output
+[2026.12.15-04.42.08:795][362]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=249 game=203 studio=21 roundIndex=0 goalIndex=0 balls=1 last=29 source=2d audio=existing-output
+[2026.12.15-04.42.14:115][517]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=259 game=204 studio=21 roundIndex=0 goalIndex=0 balls=1 last=29 source=2d audio=existing-output
+[2026.12.15-04.42.18:650][649]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=267 game=205 studio=21 roundIndex=0 goalIndex=0 balls=1 last=29 source=2d audio=existing-output
+[2026.12.15-04.42.23:821][800]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=277 game=206 studio=21 roundIndex=0 goalIndex=0 balls=1 last=29 source=2d audio=existing-output
+[2026.12.15-04.42.28:992][951]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=287 game=207 studio=21 roundIndex=0 goalIndex=0 balls=1 last=29 source=2d audio=existing-output
+[2026.12.15-04.42.34:226][104]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=297 game=208 studio=21 roundIndex=0 goalIndex=0 balls=1 last=29 source=2d audio=existing-output
+[2026.12.15-04.42.39:186][248]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=306 game=209 studio=21 roundIndex=0 goalIndex=0 balls=1 last=29 source=2d audio=existing-output
+[2026.12.15-04.42.43:960][387]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=315 game=210 studio=21 roundIndex=0 goalIndex=0 balls=1 last=29 source=2d audio=existing-output
+[2026.12.15-04.43.16:390][328]LogVulkanRHI: Display: /******************************************* Device Memory ********************************************\
+[2026.12.15-04.43.16:390][328]LogVulkanRHI: Display: 2 Device Memory Heaps:
+[2026.12.15-04.43.16:390][328]LogVulkanRHI: Display:   0: Flags 0x1 - Size 25655508992 (24467.00 MB) - Used 523698176 (2.04%) - DeviceLocal - PrimaryHeap
+[2026.12.15-04.43.16:391][328]LogVulkanRHI: Display: 5 Device Memory Types (Not unified):
+[2026.12.15-04.43.16:391][328]LogVulkanRHI: Display: Device Memory: 66 allocations on 2 heaps
+[2026.12.15-04.43.16:393][328]LogVulkanRHI: Display: 		Device Heaps                       |    Memory       Reserved      FreeMem       TotalMem   |  Allocs     -         |  Allocs              | Flags | Type   
+[2026.12.15-04.43.16:393][328]LogVulkanRHI: Display: 		Device Heap 0                      |  499.44mb /   499.44mb /    23468.12mb /    24467.00mb |         63         63 |    126      0      0 | 00007 | VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT|VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT|VK_MEMORY_PROPERTY_HOST_COHERENT_BIT
+[2026.12.15-04.43.16:393][328]LogVulkanRHI: Display: 		Device Heap 1                      |   10.00mb /    10.00mb /    96489.11mb /    96509.11mb |          3          3 |      6      0      0 | 0000e | VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT|VK_MEMORY_PROPERTY_HOST_COHERENT_BIT|VK_MEMORY_PROPERTY_HOST_CACHED_BIT
+[2026.12.15-04.43.16:394][328]LogVulkanRHI: Display: 		Allocated Device Heap 0            |    0.00mb /     0.00mb /    24467.00mb /    24467.00mb |          0          0 |      0      0      0 | 00007 | VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT|VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT|VK_MEMORY_PROPERTY_HOST_COHERENT_BIT
+[2026.12.15-04.43.16:394][328]LogVulkanRHI: Display: 		Allocated Device Heap 1            |    0.00mb /     0.00mb /    96509.11mb /    96509.11mb |          0          0 |      0      0      0 | 0000e | VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT|VK_MEMORY_PROPERTY_HOST_COHERENT_BIT|VK_MEMORY_PROPERTY_HOST_CACHED_BIT

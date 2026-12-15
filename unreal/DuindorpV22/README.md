@@ -60,7 +60,9 @@ Dat is een **engine-status**, geen bewijs van een OBS-frame of tv-beeld.
 
 De gekoppelde modus omzeilt `v22.json`, `current.json`, lokale cues, media en
 lokale uitslagkeuze. Ook `Load`, `PlayAudio` en `StartTracks` hebben eigen guards.
-Film, proof en legacy-modi zijn niet tegelijk met platformmodus toegestaan.
+Film, `V13Proof` en `Legacy15` zijn niet tegelijk met platformmodus toegestaan.
+De aparte `VlampiePlatformProof`-vlag maakt uitsluitend diagnostische screenshots;
+zij is niet nodig voor gewone geïntegreerde weergave.
 De gewone standalone V22-repetitie blijft beschikbaar zonder platformflag.
 
 ## Rechten en herstel
@@ -99,8 +101,9 @@ volledige V22-installatie is hieronder afzonderlijk geregistreerd.
 De 22 bronbestanden zijn daadwerkelijk gecompileerd en gelinkt met Unreal
 5.9 Preview 2 CL60738873 en Clang 20.1.8 op de bestaande RunPod GPU-machine.
 [De buildreceipt](../../verification/vlampie-v5/2026-12-15/native-build-receipt.json)
-bevat het commando, de bronhashes en de SHA-256 van de echte native library.
-Alle gecompileerde bronhashes komen overeen met deze overlay.
+bevat het commando, de toenmalige bronhashes en de SHA-256 van die echte native
+library. De definitieve overlay met 23 bronbestanden en framing is verderop
+afzonderlijk geregistreerd.
 
 De geïsoleerde bron-/API-proef gebruikte de aanwezige V15-content als
 alleen-lezen referentie. Dat is geen vervanging voor het volledige V22-project.
@@ -173,13 +176,65 @@ en gelinkt met dezelfde UE 5.9 Preview 2. Het origineel is alleen gelezen.
 - [Vulkan-proef met deze complete kopie](../../verification/vlampie-v5/2026-12-15/native-full-v22-gpu.json):
   `vkCreateInstance` faalde vóór de spelmap op `VK_ERROR_INCOMPATIBLE_DRIVER` (-9).
 
-De succesvolle native proef gebruikte `-NullRHI`. Zij bewijst werkende echte
-actor-/bordtoepassing en transport, geen GPU-frames of OBS-/tv-beeld. De
-graphics-capabilityvlaggen en NVIDIA-librarymounts zijn aanwezig; kernelmodule,
-firmware en libraries melden allemaal 595.112.07. De diepere driverinitialisatie-
-oorzaak is nog open. Pod en systeemdrivers zijn behouden.
+Deze eerste volledige native proef gebruikte `-NullRHI` en bewees echte
+actor-/bordtoepassing en transport. De bovenstaande Vulkan-fout is het historische
+resultaat vóór het hieronder beschreven private runtimeherstel. Pod en
+systeemdrivers zijn behouden.
 
 Het complete Unreal-project heeft de eerder ontbrekende studio-Content opgelost.
 De aparte V22-geometrieproductie (`show/regie.py`, `show/media22.py` en de volledige
 bijbehorende generatoren) is ook hierin niet aanwezig. Native minigames blijven
 daarom expliciet niet beschikbaar; er wordt geen geladen spelbeeld geveinsd.
+
+## Afgeronde Vulkan- en stagingproef
+
+De definitieve build bevat 23 gecontroleerde bronbestanden en module-SHA256
+`773d0d7689819ba6d0485aacd1f5da65e254cf1ee692957c4b421515bd21f891`.
+Dezezelfde module draaide op de bestaande RTX PRO 4000 Blackwell met driver
+595.112.07, UE 5.9 Preview 2 CL60738873, Vulkan offscreen 1280×720 en `-nosound`.
+De [buildreceipt](../../verification/vlampie-v5/2026-12-15/native-framing-build-receipt.json)
+en [uiteindelijke GPU-proef](../../verification/vlampie-v5/2026-12-15/native-gpu-final-proof.json)
+leggen bron, omgeving, commando's en afzonderlijke bewijzen vast.
+
+Een dynamische loadertrace toonde de ontbrekende GLVND-dispatcher `libEGL.so.1`.
+De officiële Ubuntu Noble-pakketten `libegl1` en `libglvnd0`, beide versie
+1.7.0-1build1 amd64, zijn na controle van Release-handtekening, index en
+pakket-SHA256 uitsluitend in een eigen tijdelijke prefix uitgepakt. Alleen de
+procesgebonden `LD_LIBRARY_PATH` veranderde. `vkCreateInstance` ging van −9 naar 0;
+er is geen `apt install`, driverwijziging, globale loaderaanpassing of alias naar
+de NVIDIA-vendormodule uitgevoerd. De reproduceerbare scripts en manifesten staan
+in [runtime-deps](runtime-deps/README.md); de .debs staan niet in Git.
+
+De echte staging-API draaide commit
+`2b83ef64efcf3a0747b282c33805982738a27648`, release `49463839577-1`.
+De privéshow bleef steeds op officieel nummer 29, ronde-index 0, prijsstap 0,
+dezelfde epoch, pauze en 2D-programma. De eerste diagnostische screenshotreadback
+overschreed de wachttijd van acht seconden voor een volgende native receipt.
+De adapter stopte correct; er werd geen stabiele verbinding geveinsd. Na herstart
+van uitsluitend de reader bevestigde de warme engine 27 opeenvolgende polls in
+14 seconden en daarna de drie echte serveropdrachten `camera.framing`,
+`camera.prepare` en `camera.reset`. De bestaande serverregels zijn niet versoepeld.
+De capturevlag is diagnostisch; dit is geen OBS- of prestatietest.
+
+De volledige oorspronkelijke PNG's zijn apart geverifieerd op bestandsgrootte,
+1280×720, alle chunk-CRC's, IEND en SHA256 en visueel bekeken:
+
+- [Voor de framingproef](../../verification/vlampie-v5/2026-12-15/native-gpu-before-staging-framing.png):
+  echte studio met Vlampie, machine en publiek; nummer 29 in kop, desk en
+  75-ballenbord; status `Gepauzeerd`.
+- [Na de framingproef en reset](../../verification/vlampie-v5/2026-12-15/native-gpu-after-staging-framing.png):
+  dezelfde officiële stand en pauze in het herstelde wide-shot.
+
+Dit bewijst werkelijk gerenderde GPU-frames. Het bevestigt geen OBS-programma,
+hoorbare audio, WHIP, Chromecast of AirPlay. Voorbereiden heeft geen TAKE of
+bronwissel uitgevoerd; 2D bleef actief. Fysieke uitzendproeven blijven afzonderlijk.
+
+Na serverintrekking van de tijdelijke grant zijn alleen de eigen reader en
+Unreal-runtime gestopt. De tijdelijke RSA-sleutel, envelopes, grants en private
+configuraties zijn verwijderd. De [cleanupreceipt](../../verification/vlampie-v5/2026-12-15/native-final-cleanup-proof.json)
+bevestigt afwezige eigen processen, 40 exacte kopieën, dezelfde 23 bronbestanden
+en opnieuw 490 van 490 ongewijzigde originele projectbestanden. De geteste bundle
+blijft beschikbaar onder
+`/workspace/Vlampie/Codex-V5-Rehearsal-20261215/full-v22-773d0d76`, met verwijzing
+naar originele Content en zonder credentials. De pod en andere projecten zijn
+niet gestopt of gewijzigd.

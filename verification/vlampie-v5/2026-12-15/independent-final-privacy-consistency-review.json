@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "observedAt": "2026-12-15T04:47:01.294054+00:00",
+  "scope": "Final V5 docs/proofs/runtime dependencies including the six late native bridge files; complete for the reviewed handoff artifacts.",
+  "selectedFiles": 48,
+  "selectedPublicProofFiles": 39,
+  "selectedInputFingerprint": "a610667b65ecb7ed218d1c3fbd28a12e78f045283c74d03a054eaea6f849ef02",
+  "jsonParsed": 27,
+  "jsonlLinesParsed": 336,
+  "pngParsed": 6,
+  "relativeDocLinksChecked": 78,
+  "parseErrors": [],
+  "secretPatternFindings": [],
+  "nonemptySensitiveJsonStringFields": [],
+  "publicMetadataPatternMatches": [
+    {
+      "file": "verification/vlampie-v5/2026-12-15/native-vulkan-loader-private-deps.json",
+      "rule": "actual-email",
+      "count": 1,
+      "classification": "public Ubuntu archive signing identity"
+    }
+  ],
+  "brokenRelativeDocLinks": [],
+  "fourRuntimeDepsSourceHashes": [
+    {
+      "file": "dependency-manifest.json",
+      "matches": true
+    },
+    {
+      "file": "restore-private-glvnd.py",
+      "matches": true
+    },
+    {
+      "file": "start-private-vulkan.sh",
+      "matches": true
+    },
+    {
+      "file": "README.md",
+      "matches": true
+    }
+  ],
+  "nativePngProofs": [
+    {
+      "artifact": "verification/vlampie-v5/2026-12-15/native-gpu-before-staging-framing.png",
+      "sha256": "c0b52ab77d252da78f155cbb77d4d884b2357020da350dd2c1d96d20e59b347b",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "crcVerifiedChunks": 197,
+      "matchesVisualReceipt": true
+    },
+    {
+      "artifact": "verification/vlampie-v5/2026-12-15/native-gpu-after-staging-framing.png",
+      "sha256": "238277301d398398f5a3a3b9f0b22117a0c0234da89ab674cecf68114a19cdc4",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "crcVerifiedChunks": 195,
+      "matchesVisualReceipt": true
+    }
+  ],
+  "browserPngPrivacyVisuallyReviewed": 4,
+  "nativePngPrivacyVisuallyReviewed": 2,
+  "actualParticipantDataFound": false,
+  "consistency": {
+    "healthMatchesFinalWitness": true,
+    "successfulFinalDeploy": true,
+    "pausedControlMatchesRelease": true,
+    "sameOfficialBallPauseAnd2D": true,
+    "threeNativeCommandsApplied": true,
+    "engineGrantRevokedAndCleared": true,
+    "ownProcessesAndPrivateFilesCleaned": true,
+    "originalDataPreserved": true,
+    "nativeOriginalAndBundleHashesPreserved": true,
+    "noOBSOrAudioOrTVClaim": true,
+    "productionUnchanged": true
+  },
+  "passed": true,
+  "sourceMutations": false,
+  "hostAccess": false,
+  "databaseAccess": false,
+  "credentialsPrinted": false,
+  "completedAt": "2026-12-15T04:48:05.890460+00:00",
+  "lateBridgeSupplement": {
+    "files": [
+      {
+        "path": "verification/vlampie-v5/2026-12-15/native-gpu-final-proof.json",
+        "sha256": "9e12946f11a6f5484525f3137c1bd18c2e2e6ccd1c9e7f3732c1be1cba09d43a"
+      },
+      {
+        "path": "verification/vlampie-v5/2026-12-15/native-gpu-before-native-receipt.json",
+        "sha256": "589dea229bc16de457a6ab58a857c0545c3f0be45e49c6ff37b312af38608728"
+      },
+      {
+        "path": "verification/vlampie-v5/2026-12-15/native-gpu-after-native-receipt.json",
+        "sha256": "9404dc310134e35d1f9af283af5b16a7b8941426c1baff05dab00181bd4a6650"
+      },
+      {
+        "path": "verification/vlampie-v5/2026-12-15/native-gpu-final-reader.log",
+        "sha256": "83d1b014a56899d5f61573859d276c87c9e4ae0dc9099457f9260fce7d28cf01"
+      },
+      {
+        "path": "verification/vlampie-v5/2026-12-15/native-gpu-final-engine.log",
+        "sha256": "75322184fabe84614d703efd7653ac480c4006eaf7a21636dc1a192fb15ad778"
+      },
+      {
+        "path": "unreal/DuindorpV22/README.md",
+        "sha256": "d421f28a65ab70cf22f0570738ddba1d9e5c108309073848c72f1284390b4d04"
+      }
+    ],
+    "jsonParsed": 3,
+    "secretPatternFindings": [],
+    "nonemptySensitiveJsonStringFields": [],
+    "nativeObservationsChecked": 35,
+    "bindings": {
+      "sameDeployedCommitRelease": true,
+      "sameNativeBinary": true,
+      "sameScopedEngineAndEpoch": true,
+      "allObservedOfficialSnapshotsStayPaused29": true,
+      "finalSnapshotReceiptMatchesAfterArtifact": true,
+      "nativeControlIdsPayloadsAndAppliedMatchAPI": true,
+      "pngFramesMatchExistingVerifiedVisualReceipt": true,
+      "noNewAudioProgrammeTVOrPerformanceClaim": true,
+      "coldReadbackFailureAndReaderRecoveryExplicit": true,
+      "cleanupReferenceExists": true
+    },
+    "allV5DocAndNativeReadmeLinksChecked": 95,
+    "brokenDocLinks": [],
+    "passed": true
+  },
+  "reviewComplete": true,
+  "frozenForCommit": true
+}

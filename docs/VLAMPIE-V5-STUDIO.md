@@ -20,6 +20,8 @@ De echte native bron en reproductiestappen staan in
 De privébestanden staan buiten Unreal Content en browserassets. Er is geen
 openbare V22-beheerpoort. De bestaande tijdelijke grant bewaakt omgeving, show,
 engine en producer-generatie; de adapter houdt een eigen duurzaam ontvangstlog.
+Het veld `environment` in de engine-/sidecarbinding is de exacte HTTPS-origin
+`https://milo-staging.dgwebservices.nl`, niet het deploymentlabel `staging`.
 
 De gekoppelde speler heeft een aparte game-threadroute die de oorspronkelijke
 lokale bestanden, lokale cues, film/proof-playback en alle eigen audio omzeilt.
@@ -268,18 +270,46 @@ binary meldde zelf zijn functielijst en weigerde de lichtpuls tijdens pauze.
 Dit zijn daadwerkelijke game-thread-/componentmetingen onder NullRHI, zonder
 GPU-frame, geluid of uitzending. De eigen runtime is na deze proef gestopt.
 
-Een afzonderlijke Vulkan-start van precies die volledige kopie faalde vóór de
+Een eerste afzonderlijke Vulkan-start van precies die volledige kopie faalde vóór de
 spelmap met `vkCreateInstance`/`VK_ERROR_INCOMPATIBLE_DRIVER` (-9).
 [Het GPU-foutbewijs](../verification/vlampie-v5/2026-12-15/native-full-v22-gpu.json)
 legt vast dat graphics-capabilities, NVIDIA-mounts en renderdevice aanwezig zijn
-en kernel/libraries dezelfde versie 595.112.07 melden. De diepere oorzaak is
-nog niet vastgesteld; systeemdrivers en podconfiguratie zijn niet aangepast.
+en kernel/libraries dezelfde versie 595.112.07 melden. Systeemdrivers en
+podconfiguratie zijn niet aangepast.
 Een aanvullende minimale Vulkan-probe met expliciete loader/ICD, zonder
 impliciete lagen en met een eigen schone omgeving faalde identiek als root en
 als operator UID 1000. Daarmee zijn die eenvoudige gebruikers-/omgevings-
 varianten uitgesloten; het is nog geen verklaring of oplossing voor de driver.
 [Beide metingen](../verification/vlampie-v5/2026-12-15/native-vulkan-minimal-users.json)
 staan afzonderlijk geregistreerd.
+
+Een latere dynamische loadertrace vond de oorzaak: NVIDIA's ICD probeerde
+`libEGL.so.1` te laden, maar die GLVND-dispatcher ontbrak. Twee officiële Ubuntu
+Noble-pakketten zijn via hun ondertekende Release/index-keten en SHA256
+gecontroleerd en alleen in een eigen private map uitgepakt. Met uitsluitend een
+procesgebonden `LD_LIBRARY_PATH` slaagden zowel ICD-negotiatie als
+`vkCreateInstance`. De echte Vulkan-engine laadde vervolgens de volledige
+V22-spelmap en meldde ONLINE. Er is geen pakket globaal geïnstalleerd en het
+originele project is gelijk gebleven. Zie
+[loaderbewijs](../verification/vlampie-v5/2026-12-15/native-vulkan-loader-private-deps.json),
+[ONLINE vóór koppelen](../verification/vlampie-v5/2026-12-15/native-vulkan-online-before-grant.json)
+en [herstelhandleiding](../unreal/DuindorpV22/runtime-deps/README.md).
+
+De repo-launcher controleert alle 490 originele hashes, de eigen bronkopie en de
+module vóór starten. De positieve verify-only-proef en acht verwachte
+afwijzingen van onveilige of gewijzigde invoer zijn
+[afzonderlijk vastgelegd](../verification/vlampie-v5/2026-12-15/native-vulkan-runtime-handoff-guards-proof.json).
+Deze controles starten geen engine. ONLINE zonder showgrant bewijst nog geen
+toegepast officieel snapshot of vastgelegd GPU-frame; de laatste gekoppelde
+proef staat in [het overdrachtsrapport](VLAMPIE-V5-OVERDRACHT-2026-12-15.md).
+
+De daaropvolgende echte stagingkoppeling op eindrelease `2b83ef64` heeft
+inmiddels drie framing-/prepare-/resetopdrachten native toegepast, met behoud
+van uitsluitend 29, pauze en 2D. Het werkelijk vastgelegde 1280×720-Vulkan-frame
+toont die officiële bal op bord en desk en de status Gepauzeerd. De
+[PNG-review](../verification/vlampie-v5/2026-12-15/native-gpu-before-visual-review.json)
+bevestigt integriteit en visuele inhoud. Dit is bewijs van een native GPU-still,
+geen bewegende previewfeed, OBS-/WHIP-beeld, audio of televisie.
 
 
 ## Mondbeweging bij goedgekeurde programmamedia

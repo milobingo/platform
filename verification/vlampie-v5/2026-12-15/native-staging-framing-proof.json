@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "at": "2026-12-15T04:40:25.113Z",
+  "origin": "https://milo-staging.dgwebservices.nl",
+  "gameId": "a85974aa-534f-4598-9509-1de85e7e272f",
+  "actualStaging": true,
+  "nativeProcessMode": "Vulkan",
+  "gpuFramesVerified": false,
+  "audio": false,
+  "commands": [
+    {
+      "id": "19972b5e-803d-450f-886a-190d6254c137",
+      "type": "camera.framing",
+      "payload": {
+        "camera": "host",
+        "framing": {
+          "offset": {
+            "x": 50,
+            "y": -25,
+            "z": 80
+          },
+          "fov": 36
+        }
+      },
+      "status": "applied",
+      "error": null,
+      "preview": {
+        "camera": "host",
+        "framing": {
+          "offset": {
+            "x": 50,
+            "y": -25,
+            "z": 80
+          },
+          "fov": 36
+        }
+      },
+      "programme": "2d"
+    },
+    {
+      "id": "34692b8d-f941-4985-822b-e314c3ece346",
+      "type": "camera.prepare",
+      "payload": {
+        "camera": "ball",
+        "framing": {
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "fov": 45
+        }
+      },
+      "status": "applied",
+      "error": null,
+      "preview": {
+        "camera": "ball",
+        "framing": {
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "fov": 45
+        }
+      },
+      "programme": "2d"
+    },
+    {
+      "id": "554bbd5c-8317-4aad-a5de-606680af7e09",
+      "type": "camera.reset",
+      "payload": {},
+      "status": "applied",
+      "error": null,
+      "preview": {
+        "camera": "wide"
+      },
+      "programme": "2d"
+    }
+  ],
+  "sourceRevision": "2b83ef64efcf3a0747b282c33805982738a27648",
+  "programme": "2d",
+  "paused": true,
+  "drawn": [
+    29
+  ],
+  "appliedVersion": {
+    "game": 183,
+    "studio": 21
+  },
+  "ok": true
+}

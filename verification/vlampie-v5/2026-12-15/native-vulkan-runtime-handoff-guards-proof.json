@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "at": "2026-12-15T04:25:13.494629+00:00",
+  "cases": {
+    "valid": {
+      "exitCode": 0,
+      "stdout": "{\"version\": 1, \"at\": \"2026-12-15T04:25:13.144637+00:00\", \"directory\": \"/workspace/Vlampie/Codex-V5-Rehearsal-20261215/full-v22-773d0d76\", \"copiedFiles\": 40, \"copyMismatches\": [], \"originalFiles\": 490, \"originalMismatches\": [], \"binarySha256\": \"773d0d7689819ba6d0485aacd1f5da65e254cf1ee692957c4b421515bd21f891\", \"sourceCount\": 23, \"contentReference\": \"/workspace/Vlampie/Codex-V5-Rehearsal-20261215/full-v22-773d0d76/Content\", \"nativeStarted\": false, \"credentialsCopied\": false, \"success\": true}\n",
+      "stderr": ""
+    },
+    "traversalRestore": {
+      "exitCode": 1,
+      "stdout": "",
+      "stderr": "Run as uid 1000 with a new /tmp/vlampie-* directory\n"
+    },
+    "traversalRuntime": {
+      "exitCode": 1,
+      "stdout": "",
+      "stderr": ""
+    },
+    "mistypedVerify": {
+      "exitCode": 2,
+      "stdout": "",
+      "stderr": ""
+    },
+    "extraArgument": {
+      "exitCode": 2,
+      "stdout": "",
+      "stderr": ""
+    },
+    "missingDispatch": {
+      "exitCode": 1,
+      "stdout": "",
+      "stderr": "Private loader prefix has missing or unexpected entries\n"
+    },
+    "unexpectedLibrary": {
+      "exitCode": 1,
+      "stdout": "",
+      "stderr": "Private loader prefix has missing or unexpected entries\n"
+    },
+    "changedDispatch": {
+      "exitCode": 1,
+      "stdout": "",
+      "stderr": "Private library hash mismatch\n"
+    },
+    "unsafeLoaderPath": {
+      "exitCode": 1,
+      "stdout": "",
+      "stderr": "Private loader prefix has an unsafe path\n"
+    }
+  },
+  "success": true,
+  "runtimeDirectoryCreated": false,
+  "nativeStarted": false,
+  "originalProjectModified": false,
+  "sourceFiles": [
+    {
+      "path": "dependency-manifest.json",
+      "sha256": "4f7acbc0ac0c979648028066be834301bae20b29e7470cd93246528d4475312a"
+    },
+    {
+      "path": "restore-private-glvnd.py",
+      "sha256": "c891c8be54bc93de1dac18768c4b0c592d9726b21241baa725a86d077a1cb4d0"
+    },
+    {
+      "path": "start-private-vulkan.sh",
+      "sha256": "5ec6d51714bd5a1a39e433218c337e5b4f446c0471473bf98db30fe14fc640ad"
+    },
+    {
+      "path": "README.md",
+      "sha256": "a565176c7e879b0bebb2d628788649d02c5a3caf707e86e92f8ccdeccc326252"
+    }
+  ]
+}

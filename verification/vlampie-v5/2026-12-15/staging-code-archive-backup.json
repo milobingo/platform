@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "checkedAt": "2026-12-15T04:31:09.836901+00:00",
+  "status": "verified-local-backup-only",
+  "archiveSha256": "0cd284b3c8b5385d3a174f1f470a84fdb12151445b9faea94ce95d86ac1b354e",
+  "archiveBytes": 1435141169,
+  "regularFileBytesVerified": 1736664517,
+  "entriesVerified": 18484,
+  "counts": {
+    "file": 15106,
+    "directory": 3150,
+    "symlink": 228
+  },
+  "gzipVerified": true,
+  "everyRegularFileSha256Verified": true,
+  "numericOwnershipModesSymlinksVerified": true,
+  "hostUnchangedBeforeAfter": true,
+  "current": "5489c0ec9da7-49445097893-1",
+  "protectedCurrentAndThreeNewest": [
+    "5489c0ec9da7-49445097893-1",
+    "498ab1411bf5-47035686929-1",
+    "d7d14958afe1-45056211553-1",
+    "2224006eafe3-45052495636-1"
+  ],
+  "selected": [
+    "10a9c351fb9c-42074495308-1",
+    "985ed0d8aeac-42075923621-1",
+    "985ed0d8aeac-42076441650-1",
+    "16305c0d70ff-42154203480-1",
+    "f32a854b408e-42627937885-1",
+    "cb84f03d7c74-42635245053-1"
+  ],
+  "hostFileRemovals": 0,
+  "hostFileWrites": 0,
+  "databaseAccess": false,
+  "runtimeTargetsRead": false,
+  "rawCredentialsReturned": false,
+  "archiveStoredOffHost": true,
+  "privateArchiveFile": "/home/codex/repos/milobingo/.local/v5-staging-artifact-archive-20261215/six-old-staging-releases.tar.gz",
+  "fullEntryManifestsPublished": false
+}

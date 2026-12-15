@@ -1,0 +1,233 @@
+{
+  "version": 1,
+  "at": "2026-12-15T04:42:15.255Z",
+  "environment": {
+    "platform": "https://milo-staging.dgwebservices.nl",
+    "commit": "2b83ef64efcf3a0747b282c33805982738a27648",
+    "releaseId": "49463839577-1",
+    "podId": "4gfnut4nr5l0xr",
+    "gpu": "NVIDIA RTX PRO 4000 Blackwell 24GB",
+    "driver": "595.112.07",
+    "engine": "UE 5.9.0 Preview 2 CL60738873 ++UE5+Release-5.9"
+  },
+  "native": {
+    "binarySha256": "773d0d7689819ba6d0485aacd1f5da65e254cf1ee692957c4b421515bd21f891",
+    "sourceFiles": 23,
+    "originalFilesVerified": 490,
+    "renderMode": "Vulkan offscreen 1280x720",
+    "noSound": true,
+    "diagnosticScreenshotFlag": "VlampiePlatformProof",
+    "programmeSource": "2d",
+    "controlProtocolVersion": 2,
+    "supportedFunctions": [
+      "camera.prepare",
+      "camera.framing",
+      "camera.take",
+      "camera.reset",
+      "light.preset",
+      "light.intensity",
+      "light.pulse",
+      "light.mode",
+      "actor.action",
+      "actor.expression",
+      "actor.look",
+      "actor.caption",
+      "actor.stop",
+      "decor.visibility",
+      "effect.play",
+      "scene.cue"
+    ]
+  },
+  "dependencyFix": {
+    "evidence": "native-vulkan-loader-private-deps.json",
+    "reproSource": "unreal/DuindorpV22/runtime-deps/",
+    "packages": [
+      "libegl1 1.7.0-1build1 amd64",
+      "libglvnd0 1.7.0-1build1 amd64"
+    ],
+    "aptInstall": false,
+    "globalDriverChanges": false,
+    "privateProcessLdLibraryPathOnly": true
+  },
+  "firstColdCapture": {
+    "initialSnapshotApplied": true,
+    "game": 156,
+    "studio": 18,
+    "readerFailedClosedAfterMs": 8000,
+    "reason": "First diagnostic screenshot readback delayed a following native receipt; no steady receiver was claimed.",
+    "beforeFrameCaptured": true,
+    "readerRestartedWithSameGrant": true,
+    "noGameResume": true
+  },
+  "steadyReceiver": {
+    "observedReadyAt": "2026-12-15T04:40:08.526Z",
+    "observedReadyPolls": 27,
+    "observedReadyElapsedSeconds": 14,
+    "pollsAtAfterCapture": 261,
+    "allDrawnRemain29": true,
+    "allHoldsRemainPause": true,
+    "revealReplay": false
+  },
+  "controls": [
+    {
+      "at": "2026-12-15T04:40:26.816Z",
+      "id": "19972b5e-803d-450f-886a-190d6254c137",
+      "type": "camera.framing",
+      "payload": {
+        "camera": "host",
+        "framing": {
+          "offset": {
+            "x": 50,
+            "y": -25,
+            "z": 80
+          },
+          "fov": 36
+        }
+      },
+      "recovered": false,
+      "receipt": {
+        "id": "19972b5e-803d-450f-886a-190d6254c137",
+        "status": "applied",
+        "camera": "wide"
+      }
+    },
+    {
+      "at": "2026-12-15T04:40:28.554Z",
+      "id": "34692b8d-f941-4985-822b-e314c3ece346",
+      "type": "camera.prepare",
+      "payload": {
+        "camera": "ball",
+        "framing": {
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "fov": 45
+        }
+      },
+      "recovered": false,
+      "receipt": {
+        "id": "34692b8d-f941-4985-822b-e314c3ece346",
+        "status": "applied",
+        "camera": "wide"
+      }
+    },
+    {
+      "at": "2026-12-15T04:40:30.026Z",
+      "id": "554bbd5c-8317-4aad-a5de-606680af7e09",
+      "type": "camera.reset",
+      "payload": {},
+      "recovered": false,
+      "receipt": {
+        "id": "554bbd5c-8317-4aad-a5de-606680af7e09",
+        "status": "applied",
+        "camera": "wide"
+      }
+    }
+  ],
+  "after": {
+    "snapshot": {
+      "roundIndex": 0,
+      "goalIndex": 0,
+      "epoch": "1ed498d8-adff-4f11-80a4-028e671cdde9",
+      "version": {
+        "game": 204,
+        "studio": 21
+      },
+      "drawn": [
+        29
+      ],
+      "lastNumber": 29,
+      "phase": "running",
+      "hold": "pause",
+      "camera": "wide",
+      "framing": null,
+      "preview": "wide",
+      "previewFraming": null
+    },
+    "receipt": {
+      "status": "applied",
+      "commands": [],
+      "appliedVersion": {
+        "game": 204,
+        "studio": 21
+      },
+      "drawn": [
+        29
+      ],
+      "lastNumber": 29,
+      "programmeConfirmed": false,
+      "localAudio": false,
+      "audioOwner": "existing-output",
+      "controlProtocolVersion": 2,
+      "supportedFunctions": [
+        "camera.prepare",
+        "camera.framing",
+        "camera.take",
+        "camera.reset",
+        "light.preset",
+        "light.intensity",
+        "light.pulse",
+        "light.mode",
+        "actor.action",
+        "actor.expression",
+        "actor.look",
+        "actor.caption",
+        "actor.stop",
+        "decor.visibility",
+        "effect.play",
+        "scene.cue"
+      ],
+      "cameraState": {
+        "camera": "wide",
+        "fov": 64,
+        "position": {
+          "x": -1510,
+          "y": 31.860862731933594,
+          "z": 365
+        }
+      }
+    }
+  },
+  "frames": [
+    {
+      "path": "verification/vlampie-v5/2026-12-15/native-gpu-before-staging-framing.png",
+      "bytes": 1593550,
+      "sha256": "c0b52ab77d252da78f155cbb77d4d884b2357020da350dd2c1d96d20e59b347b",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "crcChunksVerified": 197,
+      "complete": true
+    },
+    {
+      "path": "verification/vlampie-v5/2026-12-15/native-gpu-after-staging-framing.png",
+      "bytes": 1576703,
+      "sha256": "238277301d398398f5a3a3b9f0b22117a0c0234da89ab674cecf68114a19cdc4",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "crcChunksVerified": 195,
+      "complete": true
+    }
+  ],
+  "visualReview": {
+    "assistantInspectedBothOriginalPngs": true,
+    "rootIndependentlyInspectedBothPngs": true,
+    "observed": "Full V22 studio with presenter, machine and audience; 29 in header, desk and board with 29 marked; Gepauzeerd shown.",
+    "frameProof": true,
+    "obsProgrammeProof": false,
+    "physicalTvProof": false,
+    "audioProof": false,
+    "performanceOrLatencyBenchmark": false
+  },
+  "cleanup": "native-final-cleanup-proof.json",
+  "open": [
+    "Physical OBS/WHIP and 2D–3D–2D programme rehearsal",
+    "Physical Chromecast/AirPlay and TV latency",
+    "Native minigame geometry generators remain absent; no minigame capability claimed"
+  ]
+}

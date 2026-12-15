@@ -1,0 +1,459 @@
+     91437:	
+     91437:	file=libm.so.6 [0];  needed by /usr/bin/python3 [0]
+     91437:	find library=libm.so.6 [0]; searching
+     91437:	 search path=/usr/lib/x86_64-linux-gnu/glibc-hwcaps/x86-64-v3:/usr/lib/x86_64-linux-gnu/glibc-hwcaps/x86-64-v2:/usr/lib/x86_64-linux-gnu		(system search path)
+     91437:	  trying file=/usr/lib/x86_64-linux-gnu/glibc-hwcaps/x86-64-v3/libm.so.6
+     91437:	  trying file=/usr/lib/x86_64-linux-gnu/glibc-hwcaps/x86-64-v2/libm.so.6
+     91437:	  trying file=/usr/lib/x86_64-linux-gnu/libm.so.6
+     91437:	
+     91437:	file=libm.so.6 [0];  generating link map
+     91437:	  dynamic: 0x00007a73b67ebc10  base: 0x00007a73b6704000   size: 0x00000000000e8018
+     91437:	    entry: 0x00007a73b6704000  phdr: 0x00007a73b6704040  phnum:                 11
+     91437:	
+     91437:	
+     91437:	file=libz.so.1 [0];  needed by /usr/bin/python3 [0]
+     91437:	find library=libz.so.1 [0]; searching
+     91437:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91437:	  trying file=/usr/lib/x86_64-linux-gnu/libz.so.1
+     91437:	
+     91437:	file=libz.so.1 [0];  generating link map
+     91437:	  dynamic: 0x00007a73b6702dd0  base: 0x00007a73b66e8000   size: 0x000000000001b098
+     91437:	    entry: 0x00007a73b66e8000  phdr: 0x00007a73b66e8040  phnum:                 11
+     91437:	
+     91437:	
+     91437:	file=libexpat.so.1 [0];  needed by /usr/bin/python3 [0]
+     91437:	find library=libexpat.so.1 [0]; searching
+     91437:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91437:	  trying file=/usr/lib/x86_64-linux-gnu/libexpat.so.1
+     91437:	
+     91437:	file=libexpat.so.1 [0];  generating link map
+     91437:	  dynamic: 0x00007a73b66e6dd0  base: 0x00007a73b66bc000   size: 0x000000000002b080
+     91437:	    entry: 0x00007a73b66bc000  phdr: 0x00007a73b66bc040  phnum:                 11
+     91437:	
+     91437:	
+     91437:	file=libc.so.6 [0];  needed by /usr/bin/python3 [0]
+     91437:	find library=libc.so.6 [0]; searching
+     91437:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91437:	  trying file=/usr/lib/x86_64-linux-gnu/libc.so.6
+     91437:	
+     91437:	file=libc.so.6 [0];  generating link map
+     91437:	  dynamic: 0x00007a73b66ac940  base: 0x00007a73b64aa000   size: 0x0000000000211d90
+     91437:	    entry: 0x00007a73b64d4390  phdr: 0x00007a73b64aa040  phnum:                 14
+     91437:	
+     91437:	
+     91437:	calling init: /lib64/ld-linux-x86-64.so.2
+     91437:	
+     91437:	
+     91437:	calling init: /usr/lib/x86_64-linux-gnu/libc.so.6
+     91437:	
+     91437:	
+     91437:	calling init: /usr/lib/x86_64-linux-gnu/libexpat.so.1
+     91437:	
+     91437:	
+     91437:	calling init: /usr/lib/x86_64-linux-gnu/libz.so.1
+     91437:	
+     91437:	
+     91437:	calling init: /usr/lib/x86_64-linux-gnu/libm.so.6
+     91437:	
+     91437:	
+     91437:	initialize program: /usr/bin/python3
+     91437:	
+     91437:	
+     91437:	transferring control: /usr/bin/python3
+     91437:	
+     91437:	
+     91437:	file=/usr/lib/python3.12/lib-dynload/_ctypes.cpython-312-x86_64-linux-gnu.so [0];  dynamically loaded by /usr/bin/python3 [0]
+     91437:	file=/usr/lib/python3.12/lib-dynload/_ctypes.cpython-312-x86_64-linux-gnu.so [0];  generating link map
+     91437:	  dynamic: 0x00007a73b61ddcf0  base: 0x00007a73b61bf000   size: 0x0000000000022350
+     91437:	    entry: 0x00007a73b61bf000  phdr: 0x00007a73b61bf040  phnum:                 11
+     91437:	
+     91437:	
+     91437:	file=libffi.so.8 [0];  needed by /usr/lib/python3.12/lib-dynload/_ctypes.cpython-312-x86_64-linux-gnu.so [0]
+     91437:	find library=libffi.so.8 [0]; searching
+     91437:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91437:	  trying file=/usr/lib/x86_64-linux-gnu/libffi.so.8
+     91437:	
+     91437:	file=libffi.so.8 [0];  generating link map
+     91437:	  dynamic: 0x00007a73b61bddb8  base: 0x00007a73b61b3000   size: 0x000000000000b610
+     91437:	    entry: 0x00007a73b61b3000  phdr: 0x00007a73b61b3040  phnum:                 11
+     91437:	
+     91437:	
+     91437:	calling init: /usr/lib/x86_64-linux-gnu/libffi.so.8
+     91437:	
+     91437:	
+     91437:	calling init: /usr/lib/python3.12/lib-dynload/_ctypes.cpython-312-x86_64-linux-gnu.so
+     91437:	
+     91437:	opening file=/usr/lib/python3.12/lib-dynload/_ctypes.cpython-312-x86_64-linux-gnu.so [0]; direct_opencount=1
+     91437:	
+     91437:	opening file= [0]; direct_opencount=2
+     91437:	
+     91437:	
+     91437:	file=/usr/lib/python3.12/lib-dynload/_json.cpython-312-x86_64-linux-gnu.so [0];  dynamically loaded by /usr/bin/python3 [0]
+     91437:	file=/usr/lib/python3.12/lib-dynload/_json.cpython-312-x86_64-linux-gnu.so [0];  generating link map
+     91437:	  dynamic: 0x00007a73b61b1de0  base: 0x00007a73b61a6000   size: 0x000000000000c7a0
+     91437:	    entry: 0x00007a73b61a6000  phdr: 0x00007a73b61a6040  phnum:                 11
+     91437:	
+     91437:	
+     91437:	calling init: /usr/lib/python3.12/lib-dynload/_json.cpython-312-x86_64-linux-gnu.so
+     91437:	
+     91437:	opening file=/usr/lib/python3.12/lib-dynload/_json.cpython-312-x86_64-linux-gnu.so [0]; direct_opencount=1
+     91437:	
+     91437:	
+     91437:	file=/usr/lib/x86_64-linux-gnu/libvulkan.so.1 [0];  dynamically loaded by /usr/lib/python3.12/lib-dynload/_ctypes.cpython-312-x86_64-linux-gnu.so [0]
+     91437:	file=/usr/lib/x86_64-linux-gnu/libvulkan.so.1 [0];  generating link map
+     91437:	  dynamic: 0x00007a73b61a4dd0  base: 0x00007a73b6128000   size: 0x000000000007d370
+     91437:	    entry: 0x00007a73b6128000  phdr: 0x00007a73b6128040  phnum:                 11
+     91437:	
+     91437:	
+     91437:	calling init: /usr/lib/x86_64-linux-gnu/libvulkan.so.1
+     91437:	
+     91437:	opening file=/usr/lib/x86_64-linux-gnu/libvulkan.so.1 [0]; direct_opencount=1
+     91437:	
+     91437:	
+     91437:	file=libGLX_nvidia.so.0 [0];  dynamically loaded by /usr/lib/x86_64-linux-gnu/libvulkan.so.1 [0]
+     91437:	find library=libGLX_nvidia.so.0 [0]; searching
+     91437:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91437:	  trying file=/usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.0
+     91437:	
+     91437:	file=libGLX_nvidia.so.0 [0];  generating link map
+     91437:	  dynamic: 0x00007a73b6120d28  base: 0x00007a73b5ffd000   size: 0x000000000012a578
+     91437:	    entry: 0x00007a73b604e660  phdr: 0x00007a73b5ffd040  phnum:                  9
+     91437:	
+     91437:	
+     91437:	file=libnvidia-glsi.so.595.112.07 [0];  needed by /usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.0 [0]
+     91437:	find library=libnvidia-glsi.so.595.112.07 [0]; searching
+     91437:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91437:	  trying file=/usr/lib/x86_64-linux-gnu/libnvidia-glsi.so.595.112.07
+     91437:	
+     91437:	file=libnvidia-glsi.so.595.112.07 [0];  generating link map
+     91437:	  dynamic: 0x00007a73b5ff3dc0  base: 0x00007a73b5f61000   size: 0x000000000009baf8
+     91437:	    entry: 0x00007a73b5f71790  phdr: 0x00007a73b5f61040  phnum:                  9
+     91437:	
+     91437:	
+     91437:	file=libnvidia-tls.so.595.112.07 [0];  needed by /usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.0 [0]
+     91437:	find library=libnvidia-tls.so.595.112.07 [0]; searching
+     91437:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91437:	  trying file=/usr/lib/x86_64-linux-gnu/libnvidia-tls.so.595.112.07
+     91437:	
+     91437:	file=libnvidia-tls.so.595.112.07 [0];  generating link map
+     91437:	  dynamic: 0x00007a73b5f5fe00  base: 0x00007a73b5f5b000   size: 0x0000000000005280
+     91437:	    entry: 0x00007a73b5f5c050  phdr: 0x00007a73b5f5b040  phnum:                 10
+     91437:	
+     91437:	
+     91437:	file=libnvidia-glcore.so.595.112.07 [0];  needed by /usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.0 [0]
+     91437:	find library=libnvidia-glcore.so.595.112.07 [0]; searching
+     91437:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91437:	  trying file=/usr/lib/x86_64-linux-gnu/libnvidia-glcore.so.595.112.07
+     91437:	
+     91437:	file=libnvidia-glcore.so.595.112.07 [0];  generating link map
+     91437:	  dynamic: 0x00007a73b5d9ed28  base: 0x00007a73b3800000   size: 0x0000000002620c50
+     91437:	    entry: 0x00007a73b3a71000  phdr: 0x00007a73b3800040  phnum:                  7
+     91437:	
+     91437:	
+     91437:	file=libX11.so.6 [0];  needed by /usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.0 [0]
+     91437:	find library=libX11.so.6 [0]; searching
+     91437:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91437:	  trying file=/usr/lib/x86_64-linux-gnu/libX11.so.6
+     91437:	
+     91437:	file=libX11.so.6 [0];  generating link map
+     91437:	  dynamic: 0x00007a73b37fbc30  base: 0x00007a73b36c3000   size: 0x000000000013cd28
+     91437:	    entry: 0x00007a73b36c3000  phdr: 0x00007a73b36c3040  phnum:                 11
+     91437:	
+     91437:	
+     91437:	file=libXext.so.6 [0];  needed by /usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.0 [0]
+     91437:	find library=libXext.so.6 [0]; searching
+     91437:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91437:	  trying file=/usr/lib/x86_64-linux-gnu/libXext.so.6
+     91437:	
+     91437:	file=libXext.so.6 [0];  generating link map
+     91437:	  dynamic: 0x00007a73b5f59db0  base: 0x00007a73b5f47000   size: 0x00000000000138c0
+     91437:	    entry: 0x00007a73b5f47000  phdr: 0x00007a73b5f47040  phnum:                 11
+     91437:	
+     91437:	
+     91437:	file=libdl.so.2 [0];  needed by /usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.0 [0]
+     91437:	find library=libdl.so.2 [0]; searching
+     91437:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91437:	  trying file=/usr/lib/x86_64-linux-gnu/libdl.so.2
+     91437:	
+     91437:	file=libdl.so.2 [0];  generating link map
+     91437:	  dynamic: 0x00007a73b5f45da8  base: 0x00007a73b5f42000   size: 0x0000000000004010
+     91437:	    entry: 0x00007a73b5f42000  phdr: 0x00007a73b5f42040  phnum:                 11
+     91437:	
+     91437:	
+     91437:	file=libpthread.so.0 [0];  needed by /usr/lib/x86_64-linux-gnu/libnvidia-glsi.so.595.112.07 [0]
+     91437:	find library=libpthread.so.0 [0]; searching
+     91437:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91437:	  trying file=/usr/lib/x86_64-linux-gnu/libpthread.so.0
+     91437:	
+     91437:	file=libpthread.so.0 [0];  generating link map
+     91437:	  dynamic: 0x00007a73b5f40da8  base: 0x00007a73b5f3d000   size: 0x0000000000004010
+     91437:	    entry: 0x00007a73b5f3d000  phdr: 0x00007a73b5f3d040  phnum:                 11
+     91437:	
+     91437:	
+     91437:	file=librt.so.1 [0];  needed by /usr/lib/x86_64-linux-gnu/libnvidia-glsi.so.595.112.07 [0]
+     91437:	find library=librt.so.1 [0]; searching
+     91437:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91437:	  trying file=/usr/lib/x86_64-linux-gnu/librt.so.1
+     91437:	
+     91437:	file=librt.so.1 [0];  generating link map
+     91437:	  dynamic: 0x00007a73b5f3bd38  base: 0x00007a73b5f38000   size: 0x0000000000004010
+     91437:	    entry: 0x00007a73b5f38000  phdr: 0x00007a73b5f38040  phnum:                 11
+     91437:	
+     91437:	
+     91437:	file=libnvidia-gpucomp.so.595.112.07 [0];  needed by /usr/lib/x86_64-linux-gnu/libnvidia-glcore.so.595.112.07 [0]
+     91437:	find library=libnvidia-gpucomp.so.595.112.07 [0]; searching
+     91437:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91437:	  trying file=/usr/lib/x86_64-linux-gnu/libnvidia-gpucomp.so.595.112.07
+     91437:	
+     91437:	file=libnvidia-gpucomp.so.595.112.07 [0];  generating link map
+     91437:	  dynamic: 0x00007a73b347acf0  base: 0x00007a73adc00000   size: 0x0000000005a65980
+     91437:	    entry: 0x00007a73adf14f70  phdr: 0x00007a73adc00040  phnum:                 10
+     91437:	
+     91437:	
+     91437:	file=libxcb.so.1 [0];  needed by /usr/lib/x86_64-linux-gnu/libX11.so.6 [0]
+     91437:	find library=libxcb.so.1 [0]; searching
+     91437:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91437:	  trying file=/usr/lib/x86_64-linux-gnu/libxcb.so.1
+     91437:	
+     91437:	file=libxcb.so.1 [0];  generating link map
+     91437:	  dynamic: 0x00007a73b5f36db8  base: 0x00007a73b5f0f000   size: 0x0000000000028288
+     91437:	    entry: 0x00007a73b5f0f000  phdr: 0x00007a73b5f0f040  phnum:                 11
+     91437:	
+     91437:	
+     91437:	file=libXau.so.6 [0];  needed by /usr/lib/x86_64-linux-gnu/libxcb.so.1 [0]
+     91437:	find library=libXau.so.6 [0]; searching
+     91437:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91437:	  trying file=/usr/lib/x86_64-linux-gnu/libXau.so.6
+     91437:	
+     91437:	file=libXau.so.6 [0];  generating link map
+     91437:	  dynamic: 0x00007a73b5f0ddf8  base: 0x00007a73b5f09000   size: 0x00000000000050f0
+     91437:	    entry: 0x00007a73b5f09000  phdr: 0x00007a73b5f09040  phnum:                 11
+     91437:	
+     91437:	
+     91437:	file=libXdmcp.so.6 [0];  needed by /usr/lib/x86_64-linux-gnu/libxcb.so.1 [0]
+     91437:	find library=libXdmcp.so.6 [0]; searching
+     91437:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91437:	  trying file=/usr/lib/x86_64-linux-gnu/libXdmcp.so.6
+     91437:	
+     91437:	file=libXdmcp.so.6 [0];  generating link map
+     91437:	  dynamic: 0x00007a73b5f07de8  base: 0x00007a73b5f01000   size: 0x0000000000007068
+     91437:	    entry: 0x00007a73b5f01000  phdr: 0x00007a73b5f01040  phnum:                 11
+     91437:	
+     91437:	
+     91437:	file=libbsd.so.0 [0];  needed by /usr/lib/x86_64-linux-gnu/libXdmcp.so.6 [0]
+     91437:	find library=libbsd.so.0 [0]; searching
+     91437:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91437:	  trying file=/usr/lib/x86_64-linux-gnu/libbsd.so.0
+     91437:	
+     91437:	file=libbsd.so.0 [0];  generating link map
+     91437:	  dynamic: 0x00007a73b5efea10  base: 0x00007a73b5eeb000   size: 0x00000000000150c0
+     91437:	    entry: 0x00007a73b5eeb000  phdr: 0x00007a73b5eeb040  phnum:                 11
+     91437:	
+     91437:	
+     91437:	file=libmd.so.0 [0];  needed by /usr/lib/x86_64-linux-gnu/libbsd.so.0 [0]
+     91437:	find library=libmd.so.0 [0]; searching
+     91437:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91437:	  trying file=/usr/lib/x86_64-linux-gnu/libmd.so.0
+     91437:	
+     91437:	file=libmd.so.0 [0];  generating link map
+     91437:	  dynamic: 0x00007a73b5ee9d68  base: 0x00007a73b5edc000   size: 0x000000000000e068
+     91437:	    entry: 0x00007a73b5edc000  phdr: 0x00007a73b5edc040  phnum:                 11
+     91437:	
+     91437:	activating NODELETE for /usr/lib/x86_64-linux-gnu/librt.so.1 [0]
+     91437:	
+     91437:	calling init: /usr/lib/x86_64-linux-gnu/libmd.so.0
+     91437:	
+     91437:	
+     91437:	calling init: /usr/lib/x86_64-linux-gnu/libbsd.so.0
+     91437:	
+     91437:	
+     91437:	calling init: /usr/lib/x86_64-linux-gnu/libXdmcp.so.6
+     91437:	
+     91437:	
+     91437:	calling init: /usr/lib/x86_64-linux-gnu/libXau.so.6
+     91437:	
+     91437:	
+     91437:	calling init: /usr/lib/x86_64-linux-gnu/libxcb.so.1
+     91437:	
+     91437:	
+     91437:	calling init: /usr/lib/x86_64-linux-gnu/libpthread.so.0
+     91437:	
+     91437:	
+     91437:	calling init: /usr/lib/x86_64-linux-gnu/librt.so.1
+     91437:	
+     91437:	
+     91437:	calling init: /usr/lib/x86_64-linux-gnu/libdl.so.2
+     91437:	
+     91437:	
+     91437:	calling init: /usr/lib/x86_64-linux-gnu/libnvidia-gpucomp.so.595.112.07
+     91437:	
+     91437:	
+     91437:	calling init: /usr/lib/x86_64-linux-gnu/libX11.so.6
+     91437:	
+     91437:	
+     91437:	calling init: /usr/lib/x86_64-linux-gnu/libXext.so.6
+     91437:	
+     91437:	
+     91437:	calling init: /usr/lib/x86_64-linux-gnu/libnvidia-tls.so.595.112.07
+     91437:	
+     91437:	
+     91437:	calling init: /usr/lib/x86_64-linux-gnu/libnvidia-glcore.so.595.112.07
+     91437:	
+     91437:	
+     91437:	calling init: /usr/lib/x86_64-linux-gnu/libnvidia-glsi.so.595.112.07
+     91437:	
+     91437:	
+     91437:	calling init: /usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.0
+     91437:	
+     91437:	opening file=/usr/lib/x86_64-linux-gnu/libc.so.6 [0]; direct_opencount=1
+     91437:	
+     91437:	
+     91437:	closing file=/usr/lib/x86_64-linux-gnu/libc.so.6; direct_opencount=0
+     91437:	/usr/lib/x86_64-linux-gnu/libnvidia-glcore.so.595.112.07: error: symbol lookup error: undefined symbol: ErrorF (fatal)
+     91437:	opening file= [0]; direct_opencount=3
+     91437:	
+     91437:	
+     91437:	closing file=; direct_opencount=2
+     91437:	opening file= [0]; direct_opencount=3
+     91437:	
+     91437:	
+     91437:	closing file=; direct_opencount=2
+     91437:	opening file=/usr/lib/x86_64-linux-gnu/libpthread.so.0 [0]; direct_opencount=1
+     91437:	
+     91437:	opening file= [0]; direct_opencount=3
+     91437:	
+     91437:	
+     91437:	closing file=; direct_opencount=2
+     91437:	opening file= [0]; direct_opencount=3
+     91437:	
+     91437:	
+     91437:	closing file=; direct_opencount=2
+     91437:	opening file= [0]; direct_opencount=3
+     91437:	
+     91437:	
+     91437:	closing file=; direct_opencount=2
+     91437:	opening file= [0]; direct_opencount=3
+     91437:	
+     91437:	
+     91437:	closing file=; direct_opencount=2
+     91437:	opening file=/usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.0 [0]; direct_opencount=1
+     91437:	
+     91437:	
+     91437:	file=libEGL.so.1 [0];  dynamically loaded by /usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.0 [0]
+     91437:	find library=libEGL.so.1 [0]; searching
+     91437:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91437:	  trying file=/usr/lib/x86_64-linux-gnu/libEGL.so.1
+     91437:	 search cache=/etc/ld.so.cache
+     91437:	 search path=/lib/x86_64-linux-gnu/glibc-hwcaps/x86-64-v3:/lib/x86_64-linux-gnu/glibc-hwcaps/x86-64-v2:/lib/x86_64-linux-gnu:/usr/lib/x86_64-linux-gnu:/lib/glibc-hwcaps/x86-64-v3:/lib/glibc-hwcaps/x86-64-v2:/lib:/usr/lib/glibc-hwcaps/x86-64-v3:/usr/lib/glibc-hwcaps/x86-64-v2:/usr/lib		(system search path)
+     91437:	  trying file=/lib/x86_64-linux-gnu/glibc-hwcaps/x86-64-v3/libEGL.so.1
+     91437:	  trying file=/lib/x86_64-linux-gnu/glibc-hwcaps/x86-64-v2/libEGL.so.1
+     91437:	  trying file=/lib/x86_64-linux-gnu/libEGL.so.1
+     91437:	  trying file=/usr/lib/x86_64-linux-gnu/libEGL.so.1
+     91437:	  trying file=/lib/glibc-hwcaps/x86-64-v3/libEGL.so.1
+     91437:	  trying file=/lib/glibc-hwcaps/x86-64-v2/libEGL.so.1
+     91437:	  trying file=/lib/libEGL.so.1
+     91437:	  trying file=/usr/lib/glibc-hwcaps/x86-64-v3/libEGL.so.1
+     91437:	  trying file=/usr/lib/glibc-hwcaps/x86-64-v2/libEGL.so.1
+     91437:	  trying file=/usr/lib/libEGL.so.1
+     91437:	
+     91437:	
+     91437:	file=libEGL.so.1 [0];  dynamically loaded by /usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.0 [0]
+     91437:	find library=libEGL.so.1 [0]; searching
+     91437:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91437:	  trying file=/usr/lib/x86_64-linux-gnu/libEGL.so.1
+     91437:	 search cache=/etc/ld.so.cache
+     91437:	 search path=/lib/x86_64-linux-gnu:/usr/lib/x86_64-linux-gnu:/lib:/usr/lib		(system search path)
+     91437:	  trying file=/lib/x86_64-linux-gnu/libEGL.so.1
+     91437:	  trying file=/usr/lib/x86_64-linux-gnu/libEGL.so.1
+     91437:	  trying file=/lib/libEGL.so.1
+     91437:	  trying file=/usr/lib/libEGL.so.1
+     91437:	
+     91437:	opening file=/usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.0 [0]; direct_opencount=2
+     91437:	
+     91437:	
+     91437:	file=libEGL.so.1 [0];  dynamically loaded by /usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.0 [0]
+     91437:	find library=libEGL.so.1 [0]; searching
+     91437:	 search path=/usr/lib/x86_64-linux-gnu		(system search path)
+     91437:	  trying file=/usr/lib/x86_64-linux-gnu/libEGL.so.1
+     91437:	 search cache=/etc/ld.so.cache
+     91437:	 search path=/lib/x86_64-linux-gnu:/usr/lib/x86_64-linux-gnu:/lib:/usr/lib		(system search path)
+     91437:	  trying file=/lib/x86_64-linux-gnu/libEGL.so.1
+     91437:	  trying file=/usr/lib/x86_64-linux-gnu/libEGL.so.1
+     91437:	  trying file=/lib/libEGL.so.1
+     91437:	  trying file=/usr/lib/libEGL.so.1
+     91437:	
+     91437:	
+     91437:	calling fini:  [0]
+     91437:	
+     91437:	
+     91437:	calling fini: /usr/lib/x86_64-linux-gnu/libz.so.1 [0]
+     91437:	
+     91437:	
+     91437:	calling fini: /usr/lib/x86_64-linux-gnu/libexpat.so.1 [0]
+     91437:	
+     91437:	
+     91437:	calling fini: /usr/lib/python3.12/lib-dynload/_ctypes.cpython-312-x86_64-linux-gnu.so [0]
+     91437:	
+     91437:	
+     91437:	calling fini: /usr/lib/x86_64-linux-gnu/libffi.so.8 [0]
+     91437:	
+     91437:	
+     91437:	calling fini: /usr/lib/python3.12/lib-dynload/_json.cpython-312-x86_64-linux-gnu.so [0]
+     91437:	
+     91437:	
+     91437:	calling fini: /usr/lib/x86_64-linux-gnu/libvulkan.so.1 [0]
+     91437:	
+     91437:	
+     91437:	calling fini: /usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.0 [0]
+     91437:	
+     91437:	
+     91437:	calling fini: /usr/lib/x86_64-linux-gnu/libnvidia-glsi.so.595.112.07 [0]
+     91437:	
+     91437:	
+     91437:	calling fini: /usr/lib/x86_64-linux-gnu/libnvidia-glcore.so.595.112.07 [0]
+     91437:	
+     91437:	
+     91437:	calling fini: /usr/lib/x86_64-linux-gnu/libnvidia-tls.so.595.112.07 [0]
+     91437:	
+     91437:	
+     91437:	calling fini: /usr/lib/x86_64-linux-gnu/libXext.so.6 [0]
+     91437:	
+     91437:	
+     91437:	calling fini: /usr/lib/x86_64-linux-gnu/libX11.so.6 [0]
+     91437:	
+     91437:	
+     91437:	calling fini: /usr/lib/x86_64-linux-gnu/libnvidia-gpucomp.so.595.112.07 [0]
+     91437:	
+     91437:	
+     91437:	calling fini: /usr/lib/x86_64-linux-gnu/libm.so.6 [0]
+     91437:	
+     91437:	
+     91437:	calling fini: /usr/lib/x86_64-linux-gnu/libdl.so.2 [0]
+     91437:	
+     91437:	
+     91437:	calling fini: /usr/lib/x86_64-linux-gnu/librt.so.1 [0]
+     91437:	
+     91437:	
+     91437:	calling fini: /usr/lib/x86_64-linux-gnu/libpthread.so.0 [0]
+     91437:	
+     91437:	
+     91437:	calling fini: /usr/lib/x86_64-linux-gnu/libxcb.so.1 [0]
+     91437:	
+     91437:	
+     91437:	calling fini: /usr/lib/x86_64-linux-gnu/libXau.so.6 [0]
+     91437:	
+     91437:	
+     91437:	calling fini: /usr/lib/x86_64-linux-gnu/libXdmcp.so.6 [0]
+     91437:	
+     91437:	
+     91437:	calling fini: /usr/lib/x86_64-linux-gnu/libbsd.so.0 [0]
+     91437:	
+     91437:	
+     91437:	calling fini: /usr/lib/x86_64-linux-gnu/libmd.so.0 [0]
+     91437:	
+     91437:	
+     91437:	calling fini: /usr/lib/x86_64-linux-gnu/libc.so.6 [0]
+     91437:	
+     91437:	
+     91437:	calling fini: /lib64/ld-linux-x86-64.so.2 [0]
+     91437:

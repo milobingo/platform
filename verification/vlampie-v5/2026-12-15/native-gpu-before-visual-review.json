@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "reviewedAt": "2026-12-15T04:43:20.829018+00:00",
+  "reviewer": "root-codex-visual-inspection",
+  "artifact": "verification/vlampie-v5/2026-12-15/native-gpu-before-staging-framing.png",
+  "sha256": "c0b52ab77d252da78f155cbb77d4d884b2357020da350dd2c1d96d20e59b347b",
+  "bytes": 1593550,
+  "dimensions": [
+    1280,
+    720
+  ],
+  "pngChunksCrcVerified": 197,
+  "completeIend": true,
+  "visuallyObserved": {
+    "nativeV22Studio": true,
+    "presenterAudienceMachine": true,
+    "lastBallOnHeaderAndDesk": 29,
+    "numberBoard29Highlighted": true,
+    "pausedLabel": "Gepauzeerd"
+  },
+  "obsOrWhipVerified": false,
+  "audioVerified": false,
+  "televisionVerified": false
+}

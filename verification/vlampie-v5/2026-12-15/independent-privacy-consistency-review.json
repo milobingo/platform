@@ -1,0 +1,179 @@
+{
+  "version": 1,
+  "observedAt": "2026-12-15T04:35:22.358931+00:00",
+  "scope": "current changed and untracked V5 evidence/docs plus four runtime-deps files only",
+  "finalReleaseCoverage": false,
+  "pendingCoverage": "Final staging/GPU/data-cleanup receipts arriving after this timestamp require their own follow-up check.",
+  "selectedFiles": 23,
+  "selectedPublicProofFiles": 14,
+  "jsonParsed": 10,
+  "jsonlLinesParsed": 336,
+  "parseErrors": [],
+  "nonemptySensitiveJsonStringFields": [],
+  "relativeDocLinksChecked": 55,
+  "brokenRelativeDocLinks": [],
+  "nativeRuntimeSourceHashes": [
+    {
+      "path": "unreal/DuindorpV22/runtime-deps/dependency-manifest.json",
+      "expectedSha256": "4f7acbc0ac0c979648028066be834301bae20b29e7470cd93246528d4475312a",
+      "actualSha256": "4f7acbc0ac0c979648028066be834301bae20b29e7470cd93246528d4475312a",
+      "matches": true
+    },
+    {
+      "path": "unreal/DuindorpV22/runtime-deps/restore-private-glvnd.py",
+      "expectedSha256": "c891c8be54bc93de1dac18768c4b0c592d9726b21241baa725a86d077a1cb4d0",
+      "actualSha256": "c891c8be54bc93de1dac18768c4b0c592d9726b21241baa725a86d077a1cb4d0",
+      "matches": true
+    },
+    {
+      "path": "unreal/DuindorpV22/runtime-deps/start-private-vulkan.sh",
+      "expectedSha256": "5ec6d51714bd5a1a39e433218c337e5b4f446c0471473bf98db30fe14fc640ad",
+      "actualSha256": "5ec6d51714bd5a1a39e433218c337e5b4f446c0471473bf98db30fe14fc640ad",
+      "matches": true
+    },
+    {
+      "path": "unreal/DuindorpV22/runtime-deps/README.md",
+      "expectedSha256": "a565176c7e879b0bebb2d628788649d02c5a3caf707e86e92f8ccdeccc326252",
+      "actualSha256": "a565176c7e879b0bebb2d628788649d02c5a3caf707e86e92f8ccdeccc326252",
+      "matches": true
+    }
+  ],
+  "allFourNativeRuntimeSourcesMatch": true,
+  "files": [
+    {
+      "path": "docs/VLAMPIE-V5-ACCEPTATIE.md",
+      "sha256": "ef3ee702499e063e802bb41f65faeb1aa8d5d6265933b4f89b7bbe5b6d36383f",
+      "bytes": 12300
+    },
+    {
+      "path": "docs/VLAMPIE-V5-CODEARCHIEF-HERSTEL.md",
+      "sha256": "fa7e0c887ce18bff4057f547ade774ed2593545b6dac3f32be5f5fc13d4a26c5",
+      "bytes": 3923
+    },
+    {
+      "path": "docs/VLAMPIE-V5-OVERDRACHT-2026-12-15.md",
+      "sha256": "426eec075c5018aa2a8ab5960fbb83e8baae7dde1c7e0ece59892001fd53addb",
+      "bytes": 17276
+    },
+    {
+      "path": "docs/VLAMPIE-V5-STUDIO.md",
+      "sha256": "06247724b4f25cf2653b50f6a3b6287ee90037d1c17f30118cf8f7fcb8b1a0fb",
+      "bytes": 19803
+    },
+    {
+      "path": "docs/VLAMPIE-V5.md",
+      "sha256": "e17af00939c76bc34253f8b057711ddc8f4731701abf2870f961835302dcc591",
+      "bytes": 13720
+    },
+    {
+      "path": "unreal/DuindorpV22/runtime-deps/README.md",
+      "sha256": "a565176c7e879b0bebb2d628788649d02c5a3caf707e86e92f8ccdeccc326252",
+      "bytes": 2226
+    },
+    {
+      "path": "unreal/DuindorpV22/runtime-deps/dependency-manifest.json",
+      "sha256": "4f7acbc0ac0c979648028066be834301bae20b29e7470cd93246528d4475312a",
+      "bytes": 1922
+    },
+    {
+      "path": "unreal/DuindorpV22/runtime-deps/restore-private-glvnd.py",
+      "sha256": "c891c8be54bc93de1dac18768c4b0c592d9726b21241baa725a86d077a1cb4d0",
+      "bytes": 1770
+    },
+    {
+      "path": "unreal/DuindorpV22/runtime-deps/start-private-vulkan.sh",
+      "sha256": "5ec6d51714bd5a1a39e433218c337e5b4f446c0471473bf98db30fe14fc640ad",
+      "bytes": 2485
+    },
+    {
+      "path": "verification/vlampie-v5/2026-12-15/deploy-attempt2-capacity-diagnosis.json",
+      "sha256": "9ca0792ba88e7ba8f2186ebb5b9164135e6c969979745a8b1eae03d9add4d94a",
+      "bytes": 769
+    },
+    {
+      "path": "verification/vlampie-v5/2026-12-15/deploy-attempt2-readonly-artifacts.jsonl",
+      "sha256": "d5aed087ea9ad52944fbefe48ee2d508a51dd4b2e6c5dee85530575a3bf65ab8",
+      "bytes": 3809
+    },
+    {
+      "path": "verification/vlampie-v5/2026-12-15/deploy-attempt2-readonly-monitor.jsonl",
+      "sha256": "7097d57068616abd2deaa1c3946ae021c6d3c1399a8a9e972bb47cf607572fc6",
+      "bytes": 47805
+    },
+    {
+      "path": "verification/vlampie-v5/2026-12-15/native-vulkan-loader-before.log",
+      "sha256": "366b6e10187ff1dd3e179cf8973b026159d347c2d2602e807a7a65352d52595c",
+      "bytes": 22733
+    },
+    {
+      "path": "verification/vlampie-v5/2026-12-15/native-vulkan-loader-private-deps.json",
+      "sha256": "0844cfb5eaf744a422883604c91c98692d41990ac906f7366edf5462bfa856c4",
+      "bytes": 5966
+    },
+    {
+      "path": "verification/vlampie-v5/2026-12-15/native-vulkan-loader-private-deps.log",
+      "sha256": "8298339c5a48cf3326e1924e60e21f49d45bfe9add33bada5e3f559132948892",
+      "bytes": 94780
+    },
+    {
+      "path": "verification/vlampie-v5/2026-12-15/native-vulkan-online-before-grant.json",
+      "sha256": "5a10acf7478a4f193cc212a4764e92450fdd1395933d02d2cf927c52778e4ca0",
+      "bytes": 1716
+    },
+    {
+      "path": "verification/vlampie-v5/2026-12-15/native-vulkan-private-deps-restart-proof.json",
+      "sha256": "52af6694feaaf9d0278b893801660dcb23a782068388a4b518d96ba45fe96c2f",
+      "bytes": 1471
+    },
+    {
+      "path": "verification/vlampie-v5/2026-12-15/native-vulkan-repo-runtime-repro-proof.json",
+      "sha256": "fffce287ff949141e3bcf53dc462012ef070395d2e88e196ed0dc6673e31d623",
+      "bytes": 1468
+    },
+    {
+      "path": "verification/vlampie-v5/2026-12-15/native-vulkan-runtime-handoff-guards-proof.json",
+      "sha256": "b1ab6025a3ddb5e9bb0135c841bd3a0a9eeaf250eae6bf3b4e8c8a9ac6a963c1",
+      "bytes": 2346
+    },
+    {
+      "path": "verification/vlampie-v5/2026-12-15/platform-ci-contract-groups.log",
+      "sha256": "7537fb1a59017d08c2e7dd216806a79bb31e096afc0eada274fe67ff51fe3bd3",
+      "bytes": 16305
+    },
+    {
+      "path": "verification/vlampie-v5/2026-12-15/platform-ci-final.json",
+      "sha256": "e00e2c6a4a1b00fca11af265d6349648a92559d9bf43f4cc6f4eb9c627de2aa8",
+      "bytes": 5991
+    },
+    {
+      "path": "verification/vlampie-v5/2026-12-15/staging-code-archive-backup.json",
+      "sha256": "9e678bb728166c5305aad845ba0168740c0c258f1c6929e79b02c96274a9bbf5",
+      "bytes": 1319
+    },
+    {
+      "path": "verification/vlampie-v5/2026-12-15/staging-code-archive-prune.json",
+      "sha256": "cee1a24140bb6124d4d7bc7e73ecd5484b0a0d4a05f367fb8a01ca4dbf04750e",
+      "bytes": 1038
+    }
+  ],
+  "databaseAccess": false,
+  "hostAccess": false,
+  "sourceMutations": false,
+  "rawCredentialsReturned": false,
+  "publicMetadataPatternMatches": [
+    {
+      "file": "verification/vlampie-v5/2026-12-15/native-vulkan-loader-private-deps.json",
+      "rule": "actual-email",
+      "count": 1,
+      "lines": [
+        45
+      ],
+      "classification": "Public Ubuntu archive signing identity in sourceVerification.gpgvStderr; not participant or account data",
+      "sensitive": false
+    }
+  ],
+  "secretPatternFindings": [],
+  "actualParticipantDataFindings": [],
+  "unresolvedFindings": [],
+  "coverageConclusion": "No privacy or link/source-hash inconsistency found within the stated intermediate scope."
+}

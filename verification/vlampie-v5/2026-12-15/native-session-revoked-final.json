@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "action": "close-session",
+  "closed": true,
+  "programme": "2d",
+  "engineCleared": true,
+  "credentialsPrinted": false,
+  "checkedAt": "2026-12-15T04:42:48.347273+00:00"
+}

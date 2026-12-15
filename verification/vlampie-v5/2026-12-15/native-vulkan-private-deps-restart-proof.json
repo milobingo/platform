@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "distro": "Ubuntu 24.04.3 LTS Noble amd64",
+  "restoreExit": 0,
+  "stdout": "{\"privatePrefix\": \"/tmp/vlampie-v5-restored-loader-proof-20261215/deps/usr/lib/x86_64-linux-gnu\", \"packageInstall\": false, \"systemChanges\": false}\n",
+  "stderr": "",
+  "manifest": [
+    {
+      "path": "HERSTART.md",
+      "sha256": "a0e5e76b3df2c829fe580c5dbe19943210ee568cfc09cf9a7bff35b463149445",
+      "bytes": 1656
+    },
+    {
+      "path": "Start-Vulkan.sh",
+      "sha256": "5bdc4c4ed5e3bd7ce514422c2897d557c7b2707b2b0839869c8536025211b6a9",
+      "bytes": 1141
+    },
+    {
+      "path": "runtime-deps/Restore-Private-GLVND.py",
+      "sha256": "3def636d80b30f6159603371c0be49a9a0903fa16e210b975f33ce669c3a729f",
+      "bytes": 1350
+    },
+    {
+      "path": "runtime-deps/minimal-vulkan.py",
+      "sha256": "5a99343d7feb49c33262bf64fcfc84d746b36d0b117b01df1e7a56c2d1aabe3c",
+      "bytes": 1425
+    },
+    {
+      "path": "runtime-deps/verified-private-deps-evidence.json",
+      "sha256": "93ffbac17457707f6454f94aa9cc729e4037fbfd82bac80201235fc2a7898436",
+      "bytes": 5965
+    },
+    {
+      "path": "runtime-deps/libglvnd0_1.7.0-1build1_amd64.deb",
+      "sha256": "33f5e07c74f73c2bfb44086ae0f9e6da52acd6c104d30ffe8fd768d8253d5e82",
+      "bytes": 69594
+    },
+    {
+      "path": "runtime-deps/libegl1_1.7.0-1build1_amd64.deb",
+      "sha256": "e549f7776216f7bd3b1c216729fb40a97a562e2eb7c563cde632b4931f9a4e57",
+      "bytes": 28670
+    }
+  ]
+}

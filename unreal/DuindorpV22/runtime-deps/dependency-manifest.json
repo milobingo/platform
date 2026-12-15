@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "distro": {
+    "id": "ubuntu",
+    "versionId": "24.04",
+    "codename": "noble",
+    "architecture": "amd64"
+  },
+  "runtime": {
+    "moduleSha256": "773d0d7689819ba6d0485aacd1f5da65e254cf1ee692957c4b421515bd21f891",
+    "engine": "/workspace/Vlampie/apps/UE_5.9.0-preview-2/Engine/Binaries/Linux/UnrealEditor",
+    "engineVersion": "5.9.0",
+    "changelist": 60738873
+  },
+  "packages": [
+    {
+      "package": "libegl1",
+      "version": "1.7.0-1build1",
+      "architecture": "amd64",
+      "url": "https://archive.ubuntu.com/ubuntu/pool/main/libg/libglvnd/libegl1_1.7.0-1build1_amd64.deb",
+      "sha256": "e549f7776216f7bd3b1c216729fb40a97a562e2eb7c563cde632b4931f9a4e57",
+      "bytes": 28670
+    },
+    {
+      "package": "libglvnd0",
+      "version": "1.7.0-1build1",
+      "architecture": "amd64",
+      "url": "https://archive.ubuntu.com/ubuntu/pool/main/libg/libglvnd/libglvnd0_1.7.0-1build1_amd64.deb",
+      "sha256": "33f5e07c74f73c2bfb44086ae0f9e6da52acd6c104d30ffe8fd768d8253d5e82",
+      "bytes": 69594
+    }
+  ],
+  "eglSha256": "875ecbb2a07d60e32216c9f102965abc1e9cc1da7789558e2e9b8b9c107e231d",
+  "libraries": {
+    "libEGL.so.1.1.0": {"sha256":"875ecbb2a07d60e32216c9f102965abc1e9cc1da7789558e2e9b8b9c107e231d"},
+    "libEGL.so.1": {"symlink":"libEGL.so.1.1.0"},
+    "libGLdispatch.so.0.0.0": {"sha256":"ca01a91104c8887b3d8e59499b58cbb8f604cc285666b50d9ec888eb0c915182"},
+    "libGLdispatch.so.0": {"symlink":"libGLdispatch.so.0.0.0"}
+  },
+  "sourceVerification": {
+    "signedReleaseSha256": "cdb2f31d809f589719a53c6ad15f255b27569c4059542ada282aaa21b8e164b0",
+    "signingKey": "F6ECB3762474EDA9D21B7022871920D1991BC93C",
+    "packagesUncompressedSha256": "8f6f71ae839c8cba390a7643fcbbdacddb0bc7d12c1583a2dd80a1f8443a30e5",
+    "packagesBytes": 7165069,
+    "evidence": "verification/vlampie-v5/2026-12-15/native-vulkan-loader-private-deps.json"
+  },
+  "globalInstall": false
+}
