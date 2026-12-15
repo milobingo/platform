@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "scope": "isolated offline VSM corrected-cold A1 attempt; incomplete post-end window",
+  "qualifiedPhase": false,
+  "reason": "The fixture writer completed normally; its final 10-second packet lifetime ended before 10 full seconds after the final receipt were observable",
+  "rendererCrash": false,
+  "fixtureProtocolPassed": true,
+  "programmeReceived": false,
+  "officialServerResult": false,
+  "localAudio": false,
+  "source": {
+    "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+    "operatorSha256": "42ea7b77a7f030d4374d91bc30c4d694f49f3da5e25cb9a6235fd78ae0b5d461",
+    "fixtureWriterSha256": "ed14222be0092a035e04b3d9e7943ffdcf355c46683bfc8b171d2bf2f9180aa6",
+    "planSha256": "e3596d4b488fabfe31e660ddc302d8ffa8e9a14abe87d0246401637226e5afba",
+    "cacheTreeSha256": "c7cb1a9b82101f903705890d7f0a740f3fb1f215fb2f121b508f27e9d38a9546"
+  },
+  "startAcknowledgedAt": 1797366471076,
+  "documentedEndReceiptAt": 1797366555658,
+  "protocolProofWrittenAt": 1797366555795,
+  "lastPacketIssuedAt": 1797366555632,
+  "lastPacketExpiresAt": 1797366565632,
+  "lastCompletedCapture": {
+    "version": 1,
+    "captureId": "01a27b63-c0f3-76e9-8e67-8b19eeacd100",
+    "sequence": 2919,
+    "slot": 0,
+    "file": "frame-0.bgra",
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "capturedAt": 1797366565570,
+    "writtenAt": 1797366565607,
+    "monotonicSeconds": 2479668.397047984,
+    "droppedFrames": 2,
+    "pixelFormat": "BGRA8",
+    "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+    "audio": false,
+    "gameId": "872ae65a-5e20-42f2-9ece-3dbe63e1101a",
+    "engineId": "304c13f7-ce5d-49a5-b773-6f74110d6411",
+    "environment": "staging",
+    "generation": 1,
+    "epoch": "e67aab85-e060-458b-bb7e-3864f55bf742",
+    "expiresAt": 1797366565632,
+    "appliedVersion": {
+      "game": 1,
+      "studio": 20
+    }
+  },
+  "postDocumentedEndCaptureMs": 9912,
+  "requiredPostEndWindowMs": 10000,
+  "actualQueryAndWarningEvents": [
+    {
+      "line": 2225,
+      "text": "[2026.12.15-20.27.44:763][  0]LogRenderer: Warning: [VSM] Non-Nanite Marking Job Queue overflow. Performance may be affected. This occurs when many non-nanite meshes cover a large area of the shadow map."
+    },
+    {
+      "line": 2372,
+      "text": "[2026.12.15-20.27.46:701][  0]r.Shadow.Virtual.NonNanite.IncludeInCoarsePages = \"1\"      LastSetBy: Constructor"
+    }
+  ],
+  "warningLogCountIsNotRecurrenceCount": true,
+  "imagesPreserved": 80,
+  "completedCadenceMetricsAvailable": false,
+  "cleanup": {
+    "ownNativeAlive": [],
+    "ownShaderWorkersAlive": [],
+    "sigterm": true,
+    "signalEscalation": false
+  },
+  "artifactHashes": {
+    "cacheProof": "4c2be31d766758530310eed5a8c65d4e659bfcc841679e4bc3fcf720df9c4a7b",
+    "startProof": "5504af71131de0abde82d7721f8c1cb9c821edccab3c4ee5ea89ad8c8069e7d7",
+    "protocolProof": "ab451d648092cd8b8776294382ac91c0d05c591aff04795bb45370c260c0faaa"
+  }
+}

@@ -410,3 +410,40 @@ geeft geen bewijs dat beeld of geluid door de programmaontvanger aankomt.
 Bereken voor een bewegingsproef de frameverschillen binnen hetzelfde
 capture-ID en hetzelfde werkelijke animatievenster. Een totaalgemiddelde
 inclusief koude start of een stilstaande eindfase is daarvoor niet geschikt.
+
+Voor de afzonderlijke R3-herhaling kan de read-only bronmeter gedurende
+maximaal vijf minuten echte voltooide native- en JPEG-metadata verzamelen:
+
+```bash
+python3 -B /tmp/vlampie-v5-staging-broadcast-20261215-r3/tools/observe-programme-origin.py \
+  --runtime /tmp/vlampie-v5-staging-broadcast-20261215-r3 --seconds 240
+```
+
+Start deze meter pas bij de echte R3-binding en vóór het officiële
+Plingo-moment. Hij leest uitsluitend eigen private metadata en de actuele
+native projectie; hij encodeert geen beelden en schrijft geen IPC of API.
+Een teller uit het ingestelde 30fps-profiel geldt niet als meting. De
+verzameling telt alleen daadwerkelijk waargenomen unieke voltooide frames
+van maximaal 500 ms oud. JPEG-herkomst wordt verbonden aan de hash van
+het werkelijk geobserveerde ruwe metadata-bestand. Geconfigureerde fps,
+enqueue-volgnummers, de programma-publicatie en externe ontvangst blijven
+afzonderlijke signalen.
+
+Leg de echte UTC-start en -eindtijd van het externe AV-meetvenster vast,
+inclusief de onafhankelijk gemeten klokoffset naar de Pod. Analyseer daarna
+hetzelfde bron-UTC-venster van minimaal zestig seconden:
+
+```bash
+python3 -B /tmp/vlampie-v5-staging-broadcast-20261215-r3/tools/observe-programme-origin.py \
+  --analyse-events /private/events.jsonl \
+  --window-start-ms <begin-in-bron-UTC-ms> --window-end-ms <einde-in-bron-UTC-ms>
+```
+
+`completed:true` betekent alleen dat de begrensde verzameling is geëindigd.
+Het analyserapport moet daarnaast voldoende dekking aan beide uiteinden,
+de werkelijke unieke framecadans en afzonderlijke aaneengesloten
+`moving`, `paused` en `end-still`-segmenten tonen. `unclassified` blijft
+onbekend; fase of ontbrekende frames worden niet ingevuld. Het rapport
+claimt nooit dat een ontvanger het programma heeft afgespeeld. Herstart,
+capture-/epochwissel, een andere showbinding of teruglopende broncounters
+maken een gecombineerd meetvenster ongeldig.

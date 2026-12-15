@@ -8,39 +8,40 @@
   "fixtureIndexSha256": "31c6b626749b2b2cfba114eac442af7df12157ab998bfb044280a485794063ed",
   "geometrySeconds": 82,
   "postEndWarningWindowMs": 10000,
+  "readOnlyConsoleQuery": "r.Shadow.Virtual.NonNanite.IncludeInCoarsePages",
   "podToolsPath": "/tmp/vlampie-v5-vsm-ab-tools-20261215",
   "phases": [
     {
       "label": "baseline1",
       "runtime": "/tmp/vlampie-v5-vsm-ab-baseline1-20261215",
       "candidate": false,
-      "launcherSha256": "e7b82fb46811572906675ad70ff12927e75f5bf892d9f9de78eeb0eda018c0dd"
+      "launcherSha256": "7c4c2b516ef4e412ac0332ee77d47509efb0631b4a886206492620064ef906b2"
     },
     {
       "label": "no-coarse",
       "runtime": "/tmp/vlampie-v5-vsm-ab-no-coarse-20261215",
       "candidate": true,
-      "launcherSha256": "1b9856e6945860fa23a5efa93d90715693856a47e5aa5c916b585e815926ffb7"
+      "launcherSha256": "0e8898a0209aa6a4318fec39b014bc492f23686c435500ce6cd993818880650d"
     },
     {
       "label": "baseline2",
       "runtime": "/tmp/vlampie-v5-vsm-ab-baseline2-20261215",
       "candidate": false,
-      "launcherSha256": "30fde8decc8c41b47177b54b23d5a9ee5a1a9a7c3e48c314fb35bd78940acec7"
+      "launcherSha256": "7a06c7f26c16d4766dd54edabded30bb75f4be1b29b3a29e80e5a0367d2e4ca3"
     }
   ],
   "files": [
     {
       "path": "Launch-baseline1.sh",
-      "sha256": "e7b82fb46811572906675ad70ff12927e75f5bf892d9f9de78eeb0eda018c0dd"
+      "sha256": "7c4c2b516ef4e412ac0332ee77d47509efb0631b4a886206492620064ef906b2"
     },
     {
       "path": "Launch-no-coarse.sh",
-      "sha256": "1b9856e6945860fa23a5efa93d90715693856a47e5aa5c916b585e815926ffb7"
+      "sha256": "0e8898a0209aa6a4318fec39b014bc492f23686c435500ce6cd993818880650d"
     },
     {
       "path": "Launch-baseline2.sh",
-      "sha256": "30fde8decc8c41b47177b54b23d5a9ee5a1a9a7c3e48c314fb35bd78940acec7"
+      "sha256": "7a06c7f26c16d4766dd54edabded30bb75f4be1b29b3a29e80e5a0367d2e4ca3"
     },
     {
       "path": "seed-vsm-cache.py",
@@ -48,7 +49,7 @@
     },
     {
       "path": "run-isolated-vsm-phase.py",
-      "sha256": "22b7bedeaf91a0e42cacf0a7d71dd78cbb77c1cdecde68bed61b7d1541d707a0"
+      "sha256": "42ea7b77a7f030d4374d91bc30c4d694f49f3da5e25cb9a6235fd78ae0b5d461"
     },
     {
       "path": "prepare-isolated-vsm-geometry.mjs",
@@ -56,7 +57,7 @@
     },
     {
       "path": "native-protocol-rehearsal.py",
-      "sha256": "d7bee5b0726e8ed0e8af8793a0d47b5fdc1ec548af2381eff828386de0421e13"
+      "sha256": "ed14222be0092a035e04b3d9e7943ffdcf355c46683bfc8b171d2bf2f9180aa6"
     },
     {
       "path": "runtime-deps/dependency-manifest.json",
@@ -74,27 +75,39 @@
   "officialServerResult": false,
   "programmeReceived": false,
   "candidateVerified": false,
-  "status": "prepared-not-executed",
-  "planSha256": "4d9fdec0e3a21c588b56e53dad7f6d029c1101d975539ca273e7254d6a067e75",
-  "pureTestsPassed": 12,
-  "independentPureTests": 7,
+  "status": "stopped-after-three-unqualified-baseline-attempts",
+  "planSha256": "e3596d4b488fabfe31e660ddc302d8ffa8e9a14abe87d0246401637226e5afba",
+  "pureTestsPassed": 23,
+  "independentPureTests": 9,
   "nodeSyntaxAndEslintPassed": true,
-  "rendererStarted": false,
+  "rendererStarted": true,
   "candidateApplied": false,
   "loopPrepared": true,
   "physicalProgrammeRehearsed": false,
+  "countedFrameAgeLimitMs": 500,
+  "unqualifiedFirstAttempt": "vsm-first-cold-attempt.json",
+  "coldStartupSecondsMaximum": 600,
+  "activeFreshCaptureGapMsMaximum": 5000,
   "resourceReservation": {
     "availableRamGiBAtLeast": 8,
     "freeVramGiBAtLeast": 4,
-    "concurrentOwnV5Renderers": 0
-  },
-  "estimateMinutes": {
-    "warm": 18,
-    "hardBoundLessThan": 50
+    "concurrentOwnV5Renderers": 1
   },
   "open": [
-    "Actual isolated A1/B/A2 execution and local image comparison",
-    "GPU pass timing",
-    "Separate authorised programme replay/decoder proof; no offline result is a programme source"
-  ]
+    "Complete separately authorised A1/B/A2 comparison",
+    "Exact cause of third asynchronous image-observation interruption",
+    "Actual candidate0 and repeat-baseline1 console query",
+    "Visual image comparison and GPU pass timing",
+    "Separate authorised received-programme regression"
+  ],
+  "qualifiedBaselinePhases": 0,
+  "candidateRun": false,
+  "repeatBaselineRun": false,
+  "furtherRuntimeAttemptsAuthorised": false,
+  "attempts": [
+    "vsm-first-cold-attempt.json",
+    "vsm-second-post-window-attempt.json",
+    "vsm-third-observer-attempt.json"
+  ],
+  "sourceCorrectionOfflineOnly": true
 }
