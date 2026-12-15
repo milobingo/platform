@@ -46,7 +46,10 @@ def main():
     parser.add_argument('--games', default='plingo')
     parser.add_argument('--full-duration', action='store_true')
     parser.add_argument('--render-mode', choices=['unknown', 'nullrhi', 'gpu'], default='unknown')
+    parser.add_argument('--startup-seconds', type=int, default=8)
     args = parser.parse_args()
+    if not 8 <= args.startup_seconds <= 600:
+        raise SystemExit('The isolated startup wait must be bounded between 8 and 600 seconds')
     root = pathlib.Path(args.runtime).resolve(strict=True)
     if not str(root).startswith('/tmp/vlampie-') or root.stat().st_mode & 0o077:
         raise SystemExit('An owned private rehearsal directory is required')
@@ -77,7 +80,7 @@ def main():
                 'audio': {'speaking': False, 'mouth': 0}, 'result': None}
     result_cue = None
     observations = []
-    def packet(commands=None, recovery=False):
+    def packet(commands=None, recovery=False, timeout_seconds=8):
         nonlocal sequence, revision
         sequence += 1
         revision += bool(commands)
@@ -89,7 +92,7 @@ def main():
         if result_cue:
             p['resultPresentation'] = result_cue
         atomic(ipc / 'platform-v5.json', p)
-        deadline = time.monotonic() + 8
+        deadline = time.monotonic() + timeout_seconds
         while time.monotonic() < deadline:
             try:
                 receipt = json.loads((ipc / 'response-v5.json').read_text())
@@ -111,7 +114,19 @@ def main():
         return receipt
     def command(kind, payload):
         return {'id': str(uuid.uuid4()), 'type': kind, 'payload': payload, 'recovered': False}
-    initial = packet(recovery=True)
+    # Only the empty initial snapshot may be retried while the isolated editor
+    # starts. No game preparation, command, reveal or live authority exists yet.
+    startup_deadline = time.monotonic() + args.startup_seconds
+    while True:
+        try:
+            remaining = startup_deadline - time.monotonic()
+            if remaining <= 0:
+                raise RuntimeError('The bounded isolated startup wait expired')
+            initial = packet(recovery=True, timeout_seconds=min(8, remaining))
+            break
+        except RuntimeError:
+            if time.monotonic() >= startup_deadline:
+                raise
     build = initial['nativeBuildSha256']
     assert len(build) == 64 and initial['controlProtocolVersion'] == 3
     # Preparation changes only metadata. A paused Grand pose is exactly stable.
