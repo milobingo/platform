@@ -27,7 +27,7 @@ class PreparationTests(unittest.TestCase):
         MODULE.INDEX = self.index
 
     def fixture(self, **changed):
-        value = {'isolatedFixture': True, 'officialServerResult': False, 'cases': [{'request': {'canonical': {'gameId': MODULE.FAKE_GAME}}}], **changed}
+        value = {'isolatedFixture': True, 'officialServerResult': False, 'cases': [{'request': {'canonical': {'gameId': MODULE.FAKE_GAME, 'gameCode': 'case', 'durationSeconds': 60}}, 'geometry': {'frameCount': 2460}}], **changed}
         data = json.dumps(value).encode()
         # A synthetic local protocol vector, never an actual fixture or GPU run.
         MODULE.INDEX = hashlib.sha256(data).hexdigest()
