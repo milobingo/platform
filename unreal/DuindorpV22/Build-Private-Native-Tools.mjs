@@ -23,7 +23,7 @@ export async function buildPrivateNativeTools(destination){
   await chmod(join(output,name),0o600);await record(name,source);
  }
  for(const [source,name]of[
-  ...['private_native_targets.py','private-jpeg-capture.py','observe-native-rehearsal.py','measure-private-capture.py','restart-private-native.py'].map(name=>['unreal/DuindorpV22/tests/'+name,name]),
+  ...['private_native_targets.py','private-jpeg-capture.py','observe-native-rehearsal.py','observe-native-media.py','measure-private-capture.py','restart-private-native.py'].map(name=>['unreal/DuindorpV22/tests/'+name,name]),
   ['scripts/vlampie-v5/private-native-targets.json','private-native-targets.json'],
   ['unreal/DuindorpV22/Start-Private-Rehearsal.sh','Start-Private-Rehearsal.sh'],
   ['unreal/DuindorpV22/runtime-deps/dependency-manifest.json','runtime-deps/dependency-manifest.json']

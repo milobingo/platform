@@ -391,3 +391,17 @@ module. Deze optie kan niet samen met `--reuse-runtime` worden gebruikt;
 herstel van een bestaande binding blijft een afzonderlijke gecontroleerde
 route. Alleen de eerder opgebouwde eigen private DDC mag naar
 de nieuwe private cache worden gekopieerd; globale caches blijven intact.
+
+De aanvullende read-only meter
+`python3 -B tests/observe-native-media.py --runtime <privé-runtime> --seconds 5400`
+vergelijkt iedere seconde de ruwe GPU-frameklok met de JPEG-frameklok en
+compressiemetingen. Hij accepteert uitsluitend de twee vaste runtimes,
+UID 1000, private metadata en de juiste show/engine/generatie/module.
+Verlopen of tijdens herstart achtergebleven frames worden niet doorgestuurd.
+De looptijd eindigt uiterlijk bij het verlopen van de bestaande machtiging;
+het log heeft een bovengrens van 8 MiB en blijft als 0600 in de eigen
+`native-media-observer/`. De meter opent geen netwerk, schrijft geen IPC en
+geeft geen bewijs dat beeld of geluid door de programmaontvanger aankomt.
+Bereken voor een bewegingsproef de frameverschillen binnen hetzelfde
+capture-ID en hetzelfde werkelijke animatievenster. Een totaalgemiddelde
+inclusief koude start of een stilstaande eindfase is daarvoor niet geschikt.
