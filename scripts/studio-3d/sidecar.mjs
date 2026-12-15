@@ -12,7 +12,7 @@ const execFileAsync = promisify(execFile);
 const MAX_REQUEST = 64 * 1024;
 const MAX_RESPONSE = 256 * 1024;
 const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
-const ACTIONS = new Set(['poll', 'heartbeat', 'ack']);
+const ACTIONS = new Set(['poll', 'heartbeat', 'ack', 'presentation', 'presentation-ack']);
 const COMMANDS = new Set(['camera.prepare', 'camera.take', 'camera.move', 'camera.reset', 'light.preset', 'light.intensity', 'light.pulse', 'light.mode', 'actor.action', 'actor.look', 'actor.expression', 'actor.caption', 'actor.stop', 'decor.visibility', 'guest.door', 'scene.cue', 'effect.play']);
 const problem = (message, status = 400) => Object.assign(new Error(message), { status });
 
@@ -57,8 +57,10 @@ function selected(value, keys) { return Object.fromEntries(keys.filter(key => Ob
 
 export function nativeRequest(value, config) {
   if (!value || typeof value !== 'object' || !ACTIONS.has(value.action) || value.engineId !== config.engineId || !Number.isSafeInteger(value.sequence) || value.sequence < 1) throw problem('Invalid native request.');
-  const allowed = value.action === 'heartbeat' ? ['build', 'capabilities', 'appliedVersion'] : value.action === 'ack' ? ['commandId', 'status', 'error', 'appliedVersion', 'observed'] : [];
+  const allowed = value.action === 'heartbeat' ? ['build', 'capabilities', 'appliedVersion'] : value.action === 'ack' ? ['commandId', 'status', 'error', 'appliedVersion', 'observed'] : value.action === 'presentation' ? ['resultId'] : value.action === 'presentation-ack' ? ['presentationId', 'resultId', 'status', 'error'] : [];
   if (value.action === 'ack' && (!UUID.test(value.commandId || '') || !['accepted', 'applied', 'failed'].includes(value.status) || value.proof)) throw problem('Invalid native acknowledgement.');
+  if (value.action === 'presentation' && !UUID.test(value.resultId || '')) throw problem('An official result identity is required.');
+  if (value.action === 'presentation-ack' && (!UUID.test(value.presentationId || '') || !UUID.test(value.resultId || '') || !['accepted', 'applied', 'failed'].includes(value.status) || value.proof || value.error !== undefined && (typeof value.error !== 'string' || value.error.length > 200))) throw problem('Invalid private presentation acknowledgement.');
   if (value.appliedVersion !== undefined && !validVersion(value.appliedVersion)) throw problem('Invalid applied version.');
   if (value.observed !== undefined && (!value.observed || Object.keys(value.observed).some(key => key !== 'camera') || typeof value.observed.camera !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,79}$/.test(value.observed.camera))) throw problem('Invalid native camera observation.');
   if (value.error !== undefined && (typeof value.error !== 'string' || value.error.length > 300)) throw problem('Invalid native error.');
@@ -67,11 +69,15 @@ export function nativeRequest(value, config) {
 }
 
 /** Explicit presentation projection; no producer sessions, call guests, claims or reserved numbers. */
-export function nativePacket(value, config) {
+export function nativePacket(value, config, { requestAction = 'poll' } = {}) {
   if (!value || value.version !== 1 || value.gameId !== config.gameId || value.environment !== config.environment || value.generation !== config.generation || !Number.isFinite(value.serverTime) || value.grant?.role !== 'engine' || value.grant.expiresAt <= value.serverTime) throw problem('The platform returned an invalid or expired engine binding.', 502);
   const input = value.snapshot;
   if (!input || input.schemaVersion !== 1 || input.gameId !== config.gameId || input.environment !== config.environment || input.generation !== config.generation || !validVersion(input.version) || !Array.isArray(input.drawn) || input.drawn.length > 75 || new Set(input.drawn).size !== input.drawn.length || input.drawn.some(n => !Number.isInteger(n) || n < 1 || n > 75) || input.lastNumber !== null && (!Number.isInteger(input.lastNumber) || !input.drawn.includes(input.lastNumber))) throw problem('The platform returned an invalid official-state snapshot.', 502);
   const snapshot = selected(input, ['schemaVersion', 'gameId', 'environment', 'generation', 'version', 'roundIndex', 'goalIndex', 'epoch', 'drawn', 'lastNumber', 'commitId', 'phase', 'hold', 'scene', 'pattern', 'replayEffects']);
+  if (input.profile !== undefined || input.brandId !== undefined) {
+    if (input.profile !== 'duindorp-v22' || input.brandId !== 'vlampie') throw problem('The platform returned an unsupported native studio profile.', 502);
+    snapshot.profile = input.profile; snapshot.brandId = input.brandId;
+  }
   snapshot.programme = selected(input.programme || {}, ['source', 'camera']);
   snapshot.preview = selected(input.preview || {}, ['camera']);
   if (input.result) snapshot.result = { ...selected(input.result, ['id', 'type', 'roundIndex', 'goalIndex', 'minigame', 'acknowledged', 'acknowledgedAt', 'presenting']), pattern: selected(input.result.pattern || {}, ['id', 'title']), prize: selected(input.result.prize || {}, ['title']), winner: selected(input.result.winner || {}, ['name', 'ticket']), entrants: (input.result.entrants || []).map(entry => selected(entry, ['name', 'ticket'])) };
@@ -84,7 +90,14 @@ export function nativePacket(value, config) {
     return selected(command, ['id', 'sequence', 'type', 'payload', 'gameId', 'generation', 'version', 'createdAt', 'expiresAt', 'cueId']);
   });
   if (commands.length > 64) throw problem('Too many queued native commands.', 502);
-  return { version: 1, gameId: config.gameId, environment: config.environment, generation: config.generation, serverTime: value.serverTime, snapshot, commands, grant: selected(value.grant, ['role', 'expiresAt']) };
+  let privatePresentation;
+  if (value.privatePresentation !== undefined) {
+    if (requestAction !== 'presentation') throw problem('Private outcomes are permitted only on the dedicated preparation request.', 502);
+    const p = value.privatePresentation;
+    if (snapshot.profile !== 'duindorp-v22' || !p || p.version !== 1 || p.profile !== 'duindorp-v22' || p.gameId !== config.gameId || !UUID.test(p.id || '') || !UUID.test(p.resultId || '') || p.roundIndex !== snapshot.roundIndex || p.goalIndex !== snapshot.goalIndex || p.epoch !== snapshot.epoch || !['native', 'announcement'].includes(p.mode) || !Number.isSafeInteger(p.seed) || p.seed < 0 || p.seed > 4294967295 || !Array.isArray(p.entrants) || p.entrants.length < 1 || p.entrants.length > 128 || p.entrants.some(e => !UUID.test(e?.id || '') || typeof e.label !== 'string' || e.label.length > 100 || typeof e.ticket !== 'string' || e.ticket.length > 100) || new Set(p.entrants.map(e => e.id)).size !== p.entrants.length || !p.entrants.some(e => e.id === p.winnerId)) throw problem('Invalid private Vlampie presentation binding.', 502);
+    privatePresentation = { ...selected(p, ['version', 'id', 'profile', 'gameId', 'resultId', 'roundIndex', 'goalIndex', 'epoch', 'gameCode', 'mode', 'fallbackReason', 'winnerId', 'seed', 'preparedAt']), entrants: p.entrants.map(e => selected(e, ['id', 'label', 'ticket'])) };
+  }
+  return { version: 1, gameId: config.gameId, environment: config.environment, generation: config.generation, serverTime: value.serverTime, snapshot, commands, grant: selected(value.grant, ['role', 'expiresAt']), ...(privatePresentation ? { privatePresentation } : {}) };
 }
 
 async function limitedJson(response) {
@@ -125,7 +138,7 @@ export async function startSidecar(rawConfig, { fetchImpl = fetch, grantToken: s
         await rename(temporaryJournal, config.sequenceFile);
         const upstream = await fetchImpl(config.origin + '/api/studio-3d/engine', { method: 'POST', redirect: 'error', headers: { Authorization: 'Bearer ' + grantToken, 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(6000) });
         if (!upstream.ok) { await upstream.body?.cancel?.().catch(() => {}); throw problem(upstream.status === 401 || upstream.status === 403 ? 'Engine grant expired or revoked. Pair this show again.' : 'The platform did not confirm the native request.', upstream.status >= 400 && upstream.status <= 599 ? upstream.status : 502); }
-        reply(200, nativePacket(await limitedJson(upstream), config));
+        reply(200, nativePacket(await limitedJson(upstream), config, { requestAction: body.action }));
       } finally { pending = false; }
     } catch (error) { reply(error.status || 502, { error: error.status ? error.message : 'The platform connection is unavailable. The official show state is unchanged.' }); }
   });

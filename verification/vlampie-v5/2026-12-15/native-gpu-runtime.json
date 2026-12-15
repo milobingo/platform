@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "at": "2026-12-15T01:36:02.240230+00:00",
+  "podId": "4gfnut4nr5l0xr",
+  "compiled": true,
+  "gpuFramesProduced": false,
+  "nativeGameReached": false,
+  "gpu": "NVIDIA RTX PRO 4000 Blackwell 24GB",
+  "kernelDriver": "595.112.07",
+  "systemVulkanLoader": "1.3.275",
+  "attempts": [
+    "system loader with existing NVIDIA ICD",
+    "existing private Vulkan loader with explicit NVIDIA ICD"
+  ],
+  "failure": "Vulkan ICD cannot create an instance; VK_ERROR_INCOMPATIBLE_DRIVER (-9); reproduced in a minimal root vkCreateInstance probe outside Unreal",
+  "systemFilesChanged": false,
+  "source2D": true,
+  "evidence": [
+    "[2026.12.15-01.33.25:829][  0]LogVulkanRHI: Display: Installed Vulkan Loader Path: /workspace/Vlampie/apps/vulkan",
+    "[2026.12.15-01.33.25:830][  0]LogVulkanRHI: Display: Installed Vulkan Loader instance version 127.1023.4095.",
+    "[2026.12.15-01.33.25:833][  0]LogVulkanRHI: Starting Vulkan Profile check for VP_UE_Vulkan_SM6:",
+    "[2026.12.15-01.33.27:489][  0]LogVulkanRHI: Error: vpCreateInstance(&ProfileInstanceCreateInfo, VULKAN_CPU_ALLOCATOR, &TempInstance) failed, VkResult=-9",
+    " with error VK_ERROR_INCOMPATIBLE_DRIVER",
+    "vpCreateInstance(&ProfileInstanceCreateInfo, VULKAN_CPU_ALLOCATOR, &TempInstance) failed, VkResult=-9",
+    " with error VK_ERROR_INCOMPATIBLE_DRIVER",
+    "vpCreateInstance(&ProfileInstanceCreateInfo, VULKAN_CPU_ALLOCATOR, &TempInstance) failed, VkResult=-9",
+    " with error VK_ERROR_INCOMPATIBLE_DRIVER",
+    "0x00007d0c84b0d36b libUnrealEditor-VulkanRHI.so!_ZN9VulkanRHI18VerifyVulkanResultE8VkResultPKcS2_j(+0x4fa)",
+    "0x00007d0c84b08e8c libUnrealEditor-VulkanRHI.so!UnknownFunction(0x308e8b)",
+    "vpCreateInstance(&ProfileInstanceCreateInfo, VULKAN_CPU_ALLOCATOR, &TempInstance) failed, VkResult=-9",
+    " with error VK_ERROR_INCOMPATIBLE_DRIVER",
+    "0x00007d0c84b0d36b libUnrealEditor-VulkanRHI.so!_ZN9VulkanRHI18VerifyVulkanResultE8VkResultPKcS2_j(+0x4fa)",
+    "0x00007d0c84b08e8c libUnrealEditor-VulkanRHI.so!UnknownFunction(0x308e8b)",
+    "0x00007d0c84b0d36b libUnrealEditor-VulkanRHI.so!_ZN9VulkanRHI18VerifyVulkanResultE8VkResultPKcS2_j(+0x4fa)",
+    "0x00007d0c84b08e8c libUnrealEditor-VulkanRHI.so!UnknownFunction(0x308e8b)"
+  ]
+}

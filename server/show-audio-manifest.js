@@ -7,13 +7,15 @@ import {showBrand} from './show-brands.js';
 import {MAGIC_CUES} from './magic-cues.js';
 import {CHARACTER_IDS} from './characters.js';
 import {LIVE_CALL_LINES} from '../public/live-call-script.js';
+import {vlampieV22Profile} from './vlampie-v5-minigames.js';
+import {assertVlampieV5FixtureAccess} from './vlampie-v5-fixture.js';
 
 const problem=(message,status=409,code='show_audio_unavailable')=>Object.assign(new Error(message),{status,code});
 const hash=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(value)))),byte=>byte.toString(16).padStart(2,'0')).join('');
 export const MAX_SHOW_AUDIO_ITEMS=3000;
 export function showCallPresenters(game){
- const plan=game.plan,presenters=new Set(),add=id=>{if(CHARACTER_IDS.includes(id))presenters.add(id);};
- add(plan.leadId||'milo');add(plan.cohostId);
+ const plan=game.plan,presenters=new Set(),v5=!!vlampieV22Profile(game),add=id=>{if(v5?id==='vlampie':CHARACTER_IDS.includes(id))presenters.add(id);};
+ add(plan.leadId||(v5?'vlampie':'milo'));add(plan.cohostId);
  for(const block of plan.blocks){add(block.speakerId);for(const turn of block.dialogue||[])add(turn.speakerId);}
  for(const cue of plan.manualCues||[])add(cue.speakerId);
  // Keep deliberately chosen presenters for the rest of this show, including
@@ -38,19 +40,17 @@ export function showAudioScripts(game){
  }
  for(const cue of plan.manualCues||[])add(cue.text,cue.speakerId||lead,'manual',cue.id);
  for(const speaker of roundSpeakers){for(const item of fixedSpeechFor(brand))add(item.text,speaker,item.id.startsWith('ball-')?'number':'fixed',item.id);if(brand==='milo'){for(const cue of MILO_BANTER)add(cue.text,speaker,'banter',cue.id);add(NUMBER_NINE_AUDIENCE.text,speaker,'banter',NUMBER_NINE_AUDIENCE.id);}}
- if(brand==='milo'){
-  for(const cue of MAGIC_CUES)add(cue.intro,'milo','magic',cue.id);
-  // Prepare only this show's chosen cast, including a deliberately scheduled
+ if(brand==='milo')for(const cue of MAGIC_CUES)add(cue.intro,'milo','magic',cue.id);
+ // Prepare only this show's chosen cast, including a deliberately scheduled
   // manual presenter. Other profiles remain available for an explicit change.
-  // These scripts never contain a child's name or information from backstage.
-  for(const speaker of showCallPresenters(game))for(const [key,text] of Object.entries(LIVE_CALL_LINES))add(text,speaker,'live-call',key);
- }
+ // These scripts never contain a child's name or information from backstage.
+ if(brand==='milo'||vlampieV22Profile(game))for(const speaker of showCallPresenters(game))for(const [key,text] of Object.entries(LIVE_CALL_LINES))add(text,speaker,'live-call',key);
  return scripts;
 }
 export async function buildShowAudioManifest(env,owner,gameId,{includeReadiness=true}={}){
  if(typeof gameId!=='string'||!gameId||gameId.length>100)throw problem('Kies eerst de juiste opgeslagen show.',400,'invalid_game');
  const row=await new BingoStore(env.DB).game(gameId);if(!row||row.owner_id!==owner)throw problem('Deze show hoort niet bij jouw regie.',403,'forbidden');
- const game=row.data;if(game.cancelledAt||game.status==='finished')throw problem('Deze show is beëindigd. De presentator blijft stil.',409,'show_cancelled');
+ const game=row.data;assertVlampieV5FixtureAccess(env,game,{user:owner,admin:true});if(game.cancelledAt||game.status==='finished')throw problem('Deze show is beëindigd. De presentator blijft stil.',409,'show_cancelled');
  const settings=await new CharacterSettingsStore(env.DB).read(owner),characters=new Map(settings.characters.map(character=>[character.id,character])),items=[],seen=new Map();
  for(const script of showAudioScripts(game)){
   const character=characters.get(script.characterId);if(!character)throw problem('Een spreker uit het draaiboek is niet beschikbaar.',400,'invalid_character');

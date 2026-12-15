@@ -1,0 +1,73 @@
+# Vlampie Studio V5 — besloten platformintegratie
+
+## Bron en afbakening
+
+Gebouwd op `ec67da38b45593809a6a1cf7644a522015c9fbb3`, dezelfde hoofdbranchcommit als de meegeleverde bronmatrix. De 258 pakketchecksums en vier oorspronkelijke prototypeproeven zijn gecontroleerd. De browserdemo is ontwerpbron; lokale loting, voorbeeldbetalingen, sleutelinvoer en browseropslag zijn geen platformautoriteit geworden.
+
+De branch is `codex/vlampie-studio-v5`. De werkkopie staat in `.local/vlampie-v5-platform`: de oorspronkelijke checkout bevatte 3.240 verwijderde tracked bestanden. Deze bestaande verwijderingen zijn niet hersteld of overschreven. Zie het releasebewijs onder `verification/vlampie-v5/2026-12-15` voor de werkelijk uitgerolde commit; een latere documentatiecommit kan daarvan verschillen.
+
+V5 staat standaard uit. De beschermde runtimeconfiguratie laat precies één fictieve Vlampie-show en proefregisseur op de bestaande staginghost toe. Productie kan deze proefconfiguratie niet activeren. Er zijn geen schemawijzigingen, tweede spelserver, tweede trekking, bankopdrachten of echte deelnemersberichten toegevoegd.
+
+## Operatorroute
+
+1. Meld aan als de toegelaten proefregisseur en open `/#/vlampie-v5/<show-ID>`. De normale dossiernavigatie toont V5 alleen als de server het exacte dossier toelaat.
+2. Controleer show, ronde, revisie, programmabron en bedienrecht. Openen, verversen en een tweede venster nemen de regie niet over. Gebruik **Regie verbinden**, of de expliciete overnamedialoog als een ander venster de regie heeft.
+3. Houd **2D** op programma. **Studio** en **Techniek** tonen alleen werkelijk gemelde capabilities. Een camerareferentie is geen live preview. Ontvangst, native toepassing en werkelijk OBS-beeld zijn afzonderlijke statussen.
+4. **Volgende bal** gebruikt de bestaande reserve/commit-route. Tijdens reserveren staat een nummerloze molen. Het bord en de officiële uitspraak volgen pas de bevestigde commit. Bij een onzekere aanvraag blijft dezelfde verzoekidentiteit bewaard.
+5. Gebruik **Draaiboek**, **Kaarten**, **Spelers**, **Bestellingen**, **Prijzen**, **Spellen**, **Publiek** en **Show** voor dezelfde bestaande administratie. De bestellijst blijft op het geopende dossier gericht. De besloten proef blokkeert verzendingen en echte betaal-/call-/uitzendacties.
+6. Bij een gelijkspel: bereid de officiële uitslag besloten voor. Kies een passend, ondersteund V22-spel of de gewone 2D-bekendmaking. Pas het gebonden onthullingsmoment maakt de uitslag publiek. Een engine-ACK is geen OBS-bewijs.
+7. **Media** slaat compatibele bestanden privé op, met een duurzame cuewachtrij. De huidige proef speelt bewust in de lokale preview; de UI claimt geen uitzendgeluid. Playing/ended volgen echte media-events. Een afgeronde cue speelt na herladen niet opnieuw.
+8. **Schermen** opent aangemelde, uitsluitend meelezende bord-, autocue-, tijdlijn- en techniekvensters. Ze krijgen geen eigen trekking, producent of audio-eigenaarschap.
+9. **Noodstop** stopt lokale presentatie en vraagt de bestaande serverpauze. **Herstel stand** synchroniseert en pauzeert; claims, uitslagen en gespreksblokkades blijven staan. **2D-regie** opent het bestaande dossier met dezelfde officiële stand.
+
+## Bestaande contracten en gerichte uitbreidingen
+
+| Onderdeel | Aansluiting |
+| --- | --- |
+| Aanmelding en rollen | Bestaande Supabase Auth `getUser`, private SQL-rol en eigenaarcontrole; geen rol uit browsermetadata |
+| Spel en administratie | Bestaande `BingoStore`, CAS, gezinsprojecties, kaartcodes, bestel- en prijsroutes |
+| V5-toegang | [Servercontract](VLAMPIE-V5-SERVER-CONTRACT.md), exact merk/show/owner/origin; verborgen fixture blijft ook bij uitgeschakelde vlag privé |
+| Studio | Bestaande studio-3D-grants en producer-generatie; [Duindorp-overlay](../unreal/DuindorpV22/README.md) en `scripts/vlampie-v5/adapter.mjs` |
+| Beslisspellen | Zeven expliciete V22-codes met capaciteit; geen finalist weggelaten; geen passend native spel geeft een gewone bekendmaking met dezelfde officiële winnaar |
+| Uitslag | Duurzame private voorbereiding in bestaande outputopslag; generieke output en herstel bevatten geen nog verborgen winnaar/seed |
+| Restitutie | Bestaande `orders/{id}/reconcile`, met afzonderlijk betaalbewijs. Start trekt uitgegeven kaarten in dezelfde spel-CAS in; een bevestigde restitutie heropent niet. Geen bankactie |
+| Media | Private, op hash vastgelegde assets in bestaande objectopslag, beperkte bestandstypen/grootte, leasegebonden cue/ACK; geen externe download-URL |
+| Ontwerp | Bestaande review/edit/merge/revisie/herstel; Vlampie-bronregels en rondes beschermd. Een lokale werkversie is herkenbaar lokaal, geen gegenereerd AI-antwoord |
+| Audio en gasten | Bestaande eigenaar, nummerbinding en privé/livegrenzen. Deze proef gebruikt lokale spraakstubs en fictieve gesprekken; betaalde sessies en echte oproepen blijven uit |
+
+## Installeren en terugzetten
+
+De bestaande beschermde stagingdeploy blijft leidend: exact groen CI-bewijs, vaste hoofdbranchbron, afzonderlijke buildgebruiker, root-only runtimebundel en verzegelde artifacts. De SHA-gepinde legacyhelper blijft byte-identiek. Alleen de beoordeelde beschermde broker accepteert aanvullend `VLAMPIE_V5_REHEARSAL`; productie-origin, jokertekens, extra velden, dubbele JSON-sleutels en niet-canonieke UUID's worden geweigerd.
+
+De eenmalige, herhaalbaar beschreven hoststappen:
+
+```bash
+# Lokaal: render naar een NIEUWE reviewmap, met geverifieerde UID/GID-metadata.
+python3 infra/protected/render-deployer.py --output /private/review \
+  --config-id staging-2026-11-11-v2 --config-id staging-vlampie-v5-2026-12-15 \
+  --accounts-json /private/verified-accounts.json
+
+# Op de bevestigde doelhost: de gebundelde helper gebruikt uitsluitend
+# de bestaande private stagingruntime, nooit secrets uit CLI-argumenten.
+sudo /opt/node-v24.18.0-linux-x64/bin/node /opt/milobingo-media-tools/vlampie-v5-staging-fixture-20261215.mjs prepare
+# Kopieer de beoordeelde bestanden naar de genoemde root-only reviewmap.
+# De installer weigert beschrijfbare ouders, symlinks, hardlinks of afwijkende pins.
+# Na review van de gegenereerde brokerbestanden:
+sudo python3 -I /etc/dg-sites/milobingo-staging/v5-review-20261215/install-config.py /etc/dg-sites/milobingo-staging/v5-review-20261215
+# Eerst de nieuwe code uitrollen; daarna pas de verborgen DB-fixture maken.
+sudo /opt/node-v24.18.0-linux-x64/bin/node /opt/milobingo-media-tools/vlampie-v5-staging-fixture-20261215.mjs create
+```
+
+`prepare` maakt alleen drie bevestigde `.invalid` proefaccounts, zonder e-mail; de show bestaat dan nog niet. Het root-only manifest staat in `/var/lib/milobingo-v5-rehearsal/fixture.json`. Gebruik het nooit als publiek downloadbestand. `create` controleert eerst de exacte fictieve Auth-identiteiten en zet uitsluitend hun rollen via de bestaande serversecret/API; de appdatabase behoudt SELECT-only toegang tot de rollentabel. Daarna maakt één speltransactie vier rondeboekjes voor twee fictieve kindprofielen, zonder bestelling of verkochte kaarten. Identieke herhaling bewaart kaartidentiteiten. `rehearse` accepteert uitsluitend deze lege conceptfixture, bevestigt één willekeurige officiële bal via HTTPS en laat haar gepauzeerd achter. Het kan geen vaste reeks in een echte server invoeren. `session` bereidt alleen de beperkte enginekoppeling en private browserproefsessie voor. `maintain` houdt diezelfde ongewijzigde, gepauzeerde sessie maximaal tien minuten in leven; bij verlopen recht, nieuwe producent of hervatte show stopt het zonder overname.
+
+Rollback: bevestig dat 2D nog de programmabron is, trek de enginegrant in via Techniek, zet V5 uit via een **nieuwe** verzegelde runtimebundel of rol met de bestaande wrapper terug naar de vorige release/configuratie. Hergebruik of wijzig een bestaande config-ID niet. De oorspronkelijke brokerbestanden staan root-only onder `/etc/dg-sites/milobingo-staging/v5-broker-backup-20261215`. De installer herstart geen app en verandert geen productie- of andere projectconfiguratie. Verwijder geen bestaande shows op grond van een titel of algemene testvlag.
+
+## Verificatie en nog vereiste apparatuur
+
+De [acceptatiematrix](VLAMPIE-V5-ACCEPTATIE.md) onderscheidt code-/browserproeven, echte staging-HTTP, native compilatie en fysieke uitvoer. De vaste reeks `1,15,16,31` wordt uitsluitend in geïsoleerde tests gezaaid; N31 is de laatste bal. Spraakstubs en gesimuleerde ontvangers zijn geen hoorbare OBS- of tv-repetitie.
+
+Voor de volledige native decorproef is het volledige Duindorp Live V22-project met bijbehorende Content nodig. Op de beschikbare GPU-machine staat Unreal 5.9 Preview 2 (`CL60738873`); de volledige gevonden contentprojecten zijn V15 of ouder. De meegeleverde V22-C++-bron wordt in een eigen map gebouwd. Alle 21 V22-bronbestanden zijn op deze engine gecompileerd en gelinkt; de receipt legt bron- en binaryhash vast. De aanwezige Vulkan-driver weigert momenteel de GPU-initialisatie. Dit vervangt geen beoordeling van een volledig V22-decor, native camerabeeld, fysiek OBS, Chromecast of AirPlay.
+
+De eerdere HLS-hapering staat in [het bestaande meetrapport](LIVEKIT-FIREWALL-HERTEST-2026-11-22.md): één niet-fatale `bufferStalledError`, circa 842 ms extra vertraging. Zonder actieve V22-programmabron en echte uitzendcomputer wordt geen nieuwe 2D–V22–2D HLS-meting geclaimd. Daarvoor moet dezelfde 720p-meetroute opnieuw draaien.
+
+Twee volledige besloten repetities, waarvan één zonder ontwikkelaar, en een afzonderlijk besluit over productie blijven vereiste operationele bewijzen. Dit document verleent geen toestemming voor een echte uitzending, incasso, e-mail, push of betaalde AI-sessie.

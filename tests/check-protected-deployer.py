@@ -160,6 +160,38 @@ class ProtectedConfiguration(unittest.TestCase):
         result = self.read()
         self.assertFalse(any(key in result['runtime'] for key in ['OPENAI_API_KEY', 'LIVEKIT_URL', 'MAIL_MODE']))
 
+    def test_v5_rehearsal_is_one_private_staging_show(self):
+        config = {'version': 1, 'enabled': True,
+            'environment': 'https://milo-staging.dgwebservices.nl',
+            'gameId': 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+            'ownerId': 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'profile': 'duindorp-v22'}
+        self.values['VLAMPIE_V5_REHEARSAL'] = json.dumps(config)
+        self.write()
+        self.assertEqual(json.loads(self.read()['runtime']['VLAMPIE_V5_REHEARSAL']), config)
+        config['enabled'] = False
+        self.values['VLAMPIE_V5_REHEARSAL'] = json.dumps(config)
+        self.write()
+        self.assertFalse(json.loads(self.read()['runtime']['VLAMPIE_V5_REHEARSAL'])['enabled'])
+
+    def test_v5_rehearsal_rejects_production_duplicates_and_ambiguous_scope(self):
+        config = {'version': 1, 'enabled': True,
+            'environment': 'https://milo-staging.dgwebservices.nl',
+            'gameId': 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+            'ownerId': 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'profile': 'duindorp-v22'}
+        invalid = [json.dumps({**config, 'ownerId': '*'}),
+            json.dumps({**config, 'environment': 'https://milo.dgwebservices.nl'}),
+            json.dumps({**config, 'profile': 'milo-grand-v2'}),
+            json.dumps({**config, 'enabled': 'true'}),
+            json.dumps({**config, 'extra': True}),
+            json.dumps(config)[:-1] + ',"enabled":false}',
+            '\n' + json.dumps(config), 'x' * 4097]
+        for raw in invalid:
+            with self.subTest(raw=raw[:60]), self.assertRaises(ValueError):
+                deploy.rehearsal_configuration({**runtime(), 'VLAMPIE_V5_REHEARSAL': raw})
+        with self.assertRaises(ValueError):
+            deploy.rehearsal_configuration({'APP_URL': 'https://milo.dgwebservices.nl',
+                'VLAMPIE_V5_REHEARSAL': json.dumps(config)})
+
     def test_bundle_forbids_derived_values_injections_admin_and_mail_policy(self):
         for key in [*deploy.DERIVED_KEYS, 'GITHUB_TOKEN', 'MIGRATION_DATABASE_URL', 'NODE_OPTIONS',
                     'MAIL_MODE', 'MAIL_ENVIRONMENT', 'SEND_EMAIL_HOOK_SECRET', 'RESEND_API_KEY']:

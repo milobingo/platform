@@ -1,0 +1,28 @@
+{
+  "writes": [
+    {
+      "path": "/api/bingo/games/43ff3a66-88d3-48cb-b9f1-12d7cc3e17ef/delivery",
+      "body": {
+        "resultId": "official-result",
+        "awardId": "consolation-one",
+        "delivered": true,
+        "requestId": "482a8359-d4a8-4982-bffc-dc72aad963fd"
+      }
+    },
+    {
+      "path": "/api/bingo/games/43ff3a66-88d3-48cb-b9f1-12d7cc3e17ef/delivery",
+      "body": {
+        "resultId": "official-result",
+        "delivered": true,
+        "requestId": "7861daec-e8db-4c6a-aae6-c3f874fb69df"
+      }
+    }
+  ],
+  "errors": [],
+  "external": [],
+  "realOrderHandler": true,
+  "realDeliveryHandler": true,
+  "isolatedSQLite": true,
+  "actualBank": false,
+  "actualMail": false
+}

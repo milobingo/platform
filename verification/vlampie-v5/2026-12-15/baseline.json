@@ -1,0 +1,17 @@
+{
+  "sourceCommit": "ec67da38b45593809a6a1cf7644a522015c9fbb3",
+  "runtime": "v24.22.1",
+  "groups": 146,
+  "initialPassed": 144,
+  "initialEnvironmentFailures": [
+    "check-deploy-database",
+    "check-restore-relation-grants"
+  ],
+  "recheckedWith": "MILO_TEST_POSTGRES_CONTAINER=milobingo-v5-checks-20261215b; pinned postgres:17-alpine CI image",
+  "recheckTestsPassed": 16,
+  "recheckTestsFailed": 0,
+  "effectiveAllGroupsPassed": true,
+  "prototypeChecksumFiles": 258,
+  "prototypeChecksPassed": 4,
+  "productionChanged": false
+}

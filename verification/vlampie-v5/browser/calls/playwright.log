@@ -1,0 +1,14 @@
+
+Running 6 tests using 1 worker
+
+(node:3590216) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1/6] tests/browser/family-calls.spec.mjs:36:30 › Milo family 320px: saved preflight, explicit parent live agreement, unchanged video and one magic choice
+[2/6] tests/browser/family-calls.spec.mjs:36:30 › Milo family 390px: saved preflight, explicit parent live agreement, unchanged video and one magic choice
+[3/6] tests/browser/family-calls.spec.mjs:43:1 › Milo mobile: refusal leaves video untouched and the hold stays until safe regie closure
+[4/6] tests/browser/family-calls.spec.mjs:47:1 › Milo mobile: unanswered timeout keeps viewing untouched without a return form or automatic draw release
+[5/6] tests/browser/family-calls.spec.mjs:51:1 › Milo mobile: private disconnect and reload keep the hold and original video settings with no checklist
+[6/6] tests/browser/family-calls.spec.mjs:55:1 › scoped Vlampie prepared call: explicit family agreement, one magic choice and strict YouTube return remain in the legacy screen
+  6 passed (8.7s)

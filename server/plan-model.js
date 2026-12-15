@@ -72,7 +72,7 @@ export function normalizeStudio3DCue(value){
  if(value.transitionMs!==undefined)result.transitionMs=number(value.transitionMs,0,5000,'de 3D-overgangstijd');
  return result;
 }
-export function normalizePlan(input){
+export function normalizePlan(input,{studioProfile=null}={}){
  if(!input||input.version!==1)throw new Error('De showvoorbereiding heeft een onbekend formaat.');
  const patterns=list(input.patterns,80,'Patronen').map(p=>{
   if(!p||typeof p.freeCenter!=='boolean'||!['fixed','rows','doubleRows'].includes(p.variant))throw new Error('Het patroon is ongeldig.');
@@ -86,7 +86,7 @@ export function normalizePlan(input){
  const blocks=list(input.blocks,100,'De tijdlijn').map(b=>{
   if(!b||!Object.hasOwn(BLOCK_TYPES,b.type))throw new Error('De tijdlijn bevat een onbekend showblok.');
   const out={id:b.id,type:b.type,title:text(b.title,60,'Bloktitel')};
-  if(b.studio3d!==undefined){if(input.leadId==='vlampie'||input.studioId&&input.studioId!=='sterrenplein')throw new Error('De 3D-regiewerkruimte hoort bij Milo & Friends.');out.studio3d=normalizeStudio3DCue(b.studio3d);}
+  if(b.studio3d!==undefined){if((input.leadId==='vlampie'||input.studioId&&input.studioId!=='sterrenplein')&&!(studioProfile==='duindorp-v22'&&input.leadId==='vlampie'))throw new Error('De 3D-regiewerkruimte hoort bij Milo & Friends of de toegelaten Vlampie-proefshow.');out.studio3d=normalizeStudio3DCue(b.studio3d);}
   if(b.operatorNotes!==undefined)out.operatorNotes=text(b.operatorNotes,10000,'Regienotities');
   if(b.speakerId!==undefined){if(!ALL_CHARACTER_IDS.includes(b.speakerId))throw new Error('Kies een bestaand sprekend personage.');out.speakerId=b.speakerId;}
   if(b.camera!==undefined){if(!CAMERA_IDS.includes(b.camera))throw new Error('Kies een beschikbare camera.');out.camera=b.camera;}

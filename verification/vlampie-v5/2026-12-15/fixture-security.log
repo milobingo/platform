@@ -1,0 +1,14 @@
+✔ root fixture creates only fictitious confirmed staging accounts, no mail or broadcast; retry preserves cards and existing show bytes (37.774546ms)
+✔ fixture access requires exact environment gate and operator or explicit fictitious family; disabled or damaged fixture never opens (12.208202ms)
+✔ lost Auth response recovers the journaled fictitious account without creating a duplicate or sending mail (3.99689ms)
+✔ empty transaction receipt cannot mark fixture ready; a retry creates one complete set and rejects damaged account mappings (16.7968ms)
+✔ family feed, cached unchanged response, direct game, chat and lists do not reveal or mutate private fixture to ordinary users (29.045699ms)
+✔ bounded staging keeper renews only the same unexpired paused fixture control and never takes over or publishes (0.78059ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 105.054496

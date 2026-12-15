@@ -1,0 +1,150 @@
+#!/usr/bin/env node
+/** Duindorp V22 is a read-only renderer. Never call Studio22.prepare(ball) here. */
+import {randomUUID} from 'node:crypto';
+import {readFile,mkdir,open,rename,lstat} from 'node:fs/promises';
+import {resolve,dirname} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {readPrivateFile} from '../studio-3d/sidecar.mjs';
+
+export const PROFILE='duindorp-v22';
+const UUID=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
+const CAMERAS=['wide','host','ball','board','prize','crowd','game'];
+const TYPES=new Set(['camera.prepare','camera.take','camera.reset']);
+const fail=message=>{throw Object.assign(new Error(message),{safeForLog:true});};
+const version=v=>v&&Number.isSafeInteger(v.game)&&v.game>=0&&Number.isSafeInteger(v.studio)&&v.studio>=0;
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const selected=(value,keys)=>Object.fromEntries(keys.filter(k=>Object.hasOwn(value||{},k)).map(k=>[k,value[k]]));
+export const DUINDORP_CAPABILITIES=Object.freeze({
+ cameras:CAMERAS.map(id=>({id,label:{wide:'Studio totaal',host:'Vlampie',ball:'Bingomolen',board:'Nummerbord',prize:'Prijzentafel',crowd:'Publiek',game:'Speltafel'}[id]})),
+ functions:[...TYPES].map(id=>({id,label:id})),moves:[],lights:[],actions:[],actors:[{id:'vlampie',label:'Vlampie'}],expressions:[],decor:[],scenes:[],effects:[],minigames:[],preview:{kind:'none'},programme:{kind:'none'}
+});
+export function binding(value){
+ if(!value||!UUID.test(value.gameId||'')||!UUID.test(value.engineId||'')||!Number.isSafeInteger(value.generation)||value.generation<1)fail('Invalid show/engine/generation binding.');
+ const environment=new URL(value.environment);if(environment.origin!==value.environment||environment.username||environment.password||!(environment.protocol==='https:'||environment.protocol==='http:'&&['127.0.0.1','[::1]'].includes(environment.hostname)))fail('Invalid platform environment.');
+ return {gameId:value.gameId,engineId:value.engineId,generation:value.generation,environment:value.environment};
+}
+export function validateAdapterConfig(raw){
+ const bound=binding(raw),sidecar=new URL(raw.sidecarUrl||'http://127.0.0.1:17858/bridge');
+ if(sidecar.protocol!=='http:'||sidecar.hostname!=='127.0.0.1'||sidecar.pathname!=='/bridge'||sidecar.search||sidecar.hash||sidecar.username||sidecar.password)fail('Use the existing authenticated sidecar on 127.0.0.1/bridge.');
+ if(!raw.localTokenFile||!raw.journalFile||!raw.nativeDirectory)fail('Private token, journal and native directory paths are required.');
+ return {...bound,allowPrivatePreparation:raw.allowPrivatePreparation===true,sidecarUrl:sidecar.href,localTokenFile:resolve(raw.localTokenFile),journalFile:resolve(raw.journalFile),nativeDirectory:resolve(raw.nativeDirectory),pollMs:Math.max(100,Math.min(1000,Number(raw.pollMs)||250)),nativeTimeoutMs:Math.max(500,Math.min(10000,Number(raw.nativeTimeoutMs)||8000))};
+}
+async function atomicJson(path,value){
+ await mkdir(dirname(path),{recursive:true,mode:0o700});
+ const temp=path+'.tmp-'+randomUUID(),file=await open(temp,'wx',0o600);
+ try{await file.writeFile(JSON.stringify(value));await file.sync();}finally{await file.close();}
+ await rename(temp,path);
+}
+export async function assertPrivateDirectory(path){
+ await mkdir(path,{recursive:true,mode:0o700});const st=await lstat(path);
+ if(!st.isDirectory()||st.isSymbolicLink()||process.platform!=='win32'&&((st.mode&0o077)||process.getuid&&st.uid!==process.getuid()))fail('Native directory must be an owned private directory (0700).');
+ // Windows ACL validation reuses the established private-file check via a temporary owned file.
+ const probe=resolve(path,'.acl-check-'+randomUUID()),handle=await open(probe,'wx',0o600);await handle.writeFile('private');await handle.close();
+ try{await readPrivateFile(probe);}finally{const {unlink}=await import('node:fs/promises');await unlink(probe);}
+}
+export class DuindorpProjection {
+ constructor(config,{journal=null,now=Date.now}={}){
+  this.binding=binding(config);this.now=now;this.sessionId=randomUUID();this.sequence=0;this.last=null;this.lastAt=0;this.journal=journal||{version:1,binding:this.binding,commits:{},commands:{}};
+  if(this.journal.version!==1||!same(this.journal.binding,this.binding)||!this.journal.commits||!this.journal.commands)fail('The presentation journal belongs to another pairing.');
+ }
+ translate(packet){
+  const b=this.binding,s=packet?.snapshot,now=this.now();
+  if(packet?.version!==1||!s||packet.gameId!==b.gameId||packet.environment!==b.environment||packet.generation!==b.generation||packet.grant?.role!=='engine'||packet.grant.expiresAt<=now||packet.serverTime<now-10000||packet.serverTime>now+10000)fail('Expired, delayed or wrong platform binding.');
+  if(s.schemaVersion!==1||s.profile!==PROFILE||s.brandId!=='vlampie'||s.gameId!==b.gameId||s.environment!==b.environment||s.generation!==b.generation||!version(s.version)||s.replayEffects!==false||s.programme?.source!=='2d')fail('Only the authorized read-only Vlampie rehearsal with 2D programme is supported.');
+  if(!Number.isInteger(s.roundIndex)||s.roundIndex< -1||s.roundIndex>127||!Number.isInteger(s.goalIndex)||s.goalIndex<0||s.goalIndex>127||typeof s.epoch!=='string'||s.epoch.length>100)fail('Invalid canonical round/goal/epoch.');
+  if(!Array.isArray(s.drawn)||s.drawn.length>75||new Set(s.drawn).size!==s.drawn.length||s.drawn.some(n=>!Number.isInteger(n)||n<1||n>75)||s.lastNumber!==(s.drawn.at(-1)??null)||s.commitId!==null&&(!UUID.test(s.commitId||'')||!s.lastNumber))fail('Invalid confirmed number register.');
+  if(!['standby','drawing','spin','checking','winner','minigame','pause','call','end'].includes(s.scene)||s.hold!==null&&!['call','bingo-window','result','minigame','pause','cancelled','ended'].includes(s.hold))fail('Invalid canonical scene/hold.');
+  if(s.pattern&&(!Array.isArray(s.pattern.cells)||s.pattern.cells.length>25||s.pattern.cells.some(n=>!Number.isInteger(n)||n<0||n>24)))fail('Invalid canonical pattern.');
+  if(s.roundIndex===-1&&(s.drawn.length||s.lastNumber!==null||s.commitId!==null))fail('A lobby cannot contain an active round register.');
+  if(this.last&&(s.version.game<this.last.version.game||s.version.studio<this.last.version.studio))fail('Stale platform revision.');
+  const boundary=!this.last||this.last.epoch!==s.epoch||this.last.roundIndex!==s.roundIndex;
+  const recovery=boundary||now-this.lastAt>2500;
+  if(!boundary&&(!this.last.drawn.every((n,i)=>s.drawn[i]===n)||s.drawn.length<this.last.drawn.length))fail('Confirmed numbers cannot be replaced within one epoch.');
+  if(!boundary&&s.drawn.length>this.last.drawn.length&&!s.commitId)fail('A new confirmed number requires its official commit identity.');
+  let reveal=null;
+  if(s.commitId){
+   const identity={roundIndex:s.roundIndex,number:s.lastNumber},seen=this.journal.commits[s.commitId];
+   if(seen&&!same(seen,identity))fail('An official commit ID changed content.');
+   if(!seen&&!recovery&&!s.hold&&s.scene!=='spin'&&s.drawn.length===this.last.drawn.length+1)reveal={commitId:s.commitId,number:s.lastNumber};
+   this.journal.commits[s.commitId]=identity;
+  }
+  const commands=(packet.commands||[]).map(c=>{
+   if(!UUID.test(c?.id||'')||c.gameId!==b.gameId||c.generation!==b.generation||!Number.isSafeInteger(c.sequence)||!version(c.version)||c.expiresAt<=now||!TYPES.has(c.type))fail('Unsupported or stale native command.');
+   const p=c.payload||{},keys=c.type==='camera.prepare'?['camera']:c.type==='camera.take'?['camera','transition','durationMs']:[];
+   if(Object.keys(p).some(k=>!keys.includes(k))||c.type!=='camera.reset'&&!CAMERAS.includes(p.camera)||c.type==='camera.take'&&(!['cut','blend'].includes(p.transition)||!Number.isInteger(p.durationMs)||p.durationMs<0||p.durationMs>5000))fail('Invalid camera command.');
+   const content=JSON.stringify(selected(c,['type','payload','gameId','generation','version','sequence'])),seen=this.journal.commands[c.id];
+   if(seen&&seen.content!==content)fail('A native command ID changed content.');
+   return {...selected(c,['id','type','payload','sequence']),recovered:!!seen,previousStatus:seen?.status||null};
+  });
+  if(commands.length>64)fail('Too many queued native commands.');
+  const snapshot={roundIndex:s.roundIndex,round:s.roundIndex<0?null:s.roundIndex+1,goalIndex:s.goalIndex,goal:s.goalIndex+1,epoch:s.epoch,version:s.version,drawn:[...s.drawn],lastNumber:s.lastNumber,commitId:s.commitId,phase:String(s.phase).slice(0,40),hold:s.hold===null?null:String(s.hold).slice(0,40),scene:String(s.scene).slice(0,40),camera:CAMERAS.includes(s.programme.camera)?s.programme.camera:'wide',preview:CAMERAS.includes(s.preview?.camera)?s.preview.camera:null,pattern:s.pattern?selected(s.pattern,['id','title','cells','variant','freeCenter']):null,audio:{owner:'existing-output',speaking:!s.hold&&s.audio?.speaking===true,mouth:!s.hold&&s.audio?.speaking===true?Math.max(0,Math.min(1,Number(s.audio?.mouth)||0)):0}};
+  this.last={version:{...s.version},epoch:s.epoch,roundIndex:s.roundIndex,drawn:[...s.drawn]};this.lastAt=now;
+  return {version:1,profile:PROFILE,brandId:'vlampie',...b,sessionId:this.sessionId,sequence:++this.sequence,issuedAt:now,expiresAt:now+10000,recovery,replayAudio:false,programmeSource:'2d',snapshot,reveal,commands};
+ }
+}
+export function validateNativeReceipt(receipt,presentation){
+ if(!receipt||receipt.version!==1||receipt.profile!==PROFILE||receipt.gameId!==presentation.gameId||receipt.environment!==presentation.environment||receipt.generation!==presentation.generation||receipt.sessionId!==presentation.sessionId||receipt.sequence!==presentation.sequence||receipt.status!=='applied'||receipt.lastNumber!==presentation.snapshot.lastNumber||!same(receipt.drawn,presentation.snapshot.drawn)||!same(receipt.appliedVersion,presentation.snapshot.version)||receipt.programmeConfirmed!==false||receipt.audioOwner!=='existing-output'||receipt.localAudio!==false)fail('Native application differs from the official projection. Presentation stopped; preserve 2D and use pause/recovery.');
+ for(const c of presentation.commands){const r=receipt.commands?.find(r=>r.id===c.id);if(!r||!['applied','failed'].includes(r.status)||r.status==='applied'&&!CAMERAS.includes(r.camera))fail('Native command application was not confirmed.');}
+ return receipt;
+}
+export async function fileNativeReceiver(directory,{timeoutMs=5000,now=Date.now}={}){
+ await assertPrivateDirectory(directory);
+ return async presentation=>{
+  await atomicJson(resolve(directory,'binding-v5.json'),{version:1,profile:PROFILE,...selected(presentation,['gameId','environment','engineId','generation'])});
+  await atomicJson(resolve(directory,'platform-v5.json'),presentation);
+  const until=now()+timeoutMs;
+  while(now()<until){
+   let r;try{r=JSON.parse(await readFile(resolve(directory,'response-v5.json'),'utf8'));}catch(error){if(error.code!=='ENOENT'&&!(error instanceof SyntaxError))throw error;}
+   if(r?.sessionId===presentation.sessionId&&r.sequence===presentation.sequence){if(r.status==='failed')fail('Native renderer rejected the projection. Keep 2D active and inspect the private runtime.');return validateNativeReceipt(r,presentation);}
+   await new Promise(ok=>setTimeout(ok,35));
+  }
+  fail('No native application receipt. The engine is not proved active; keep 2D and reconnect.');
+ };
+}
+export async function createAdapter(raw,{fetchImpl=fetch,nativeApply,now=Date.now}={}){
+ const config=validateAdapterConfig(raw),token=await readPrivateFile(config.localTokenFile);
+ if(!/^[!-~]{24,4096}$/.test(token))fail('Invalid private sidecar token.');
+ let saved;try{saved=JSON.parse(await readPrivateFile(config.journalFile));}catch(e){if(e.code!=='ENOENT')throw e;}
+ const projection=new DuindorpProjection(config,{journal:saved,now}),apply=nativeApply||await fileNativeReceiver(config.nativeDirectory,{timeoutMs:config.nativeTimeoutMs,now}),nativeInstance=randomUUID();
+ let sequence=0,busy=false,stopped=false,status={received:false,applied:false,programme:'2d-not-verified',error:null};
+ const upstream=async(action,extra={})=>{
+  const r=await fetchImpl(config.sidecarUrl,{method:'POST',redirect:'error',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action,...extra,engineId:config.engineId,nativeInstance,sequence:++sequence}),signal:AbortSignal.timeout(6000)});
+  if(!r.ok){await r.body?.cancel?.().catch(()=>{});fail('Authenticated studio connection was not confirmed ('+r.status+'). Pair/reconnect the same show.');}
+  const text=await r.text();if(text.length>262144)fail('Oversized sidecar response.');return JSON.parse(text);
+ };
+ const persist=()=>{
+  projection.journal.commits=Object.fromEntries(Object.entries(projection.journal.commits).slice(-300));
+  projection.journal.commands=Object.fromEntries(Object.entries(projection.journal.commands).slice(-32));
+  return atomicJson(config.journalFile,projection.journal);
+ };
+ return {config,get status(){return {...status};},async prepareResult(resultId){
+  if(!config.allowPrivatePreparation)fail('Private result preparation is disabled for the first-ball rehearsal.');
+  if(!UUID.test(resultId||'')||busy||stopped)fail('Cannot prepare a result during another native action or after connection loss.');
+  busy=true;try{
+   const packet=await upstream('presentation',{resultId}),p=packet.privatePresentation;
+   if(!p||p.version!==1||p.profile!==PROFILE||p.gameId!==config.gameId||p.resultId!==resultId||!UUID.test(p.id||'')||!Array.isArray(p.entrants)||!p.entrants.some(e=>e.id===p.winnerId)||!projection.last||p.roundIndex!==projection.last.roundIndex||p.epoch!==projection.last.epoch)fail('Private result does not match the currently applied canonical round.');
+   await upstream('presentation-ack',{presentationId:p.id,resultId,status:'accepted'});
+   // This source-only first-ball receiver has no verified native minigame renderer.
+   // Do not leak or play the hidden outcome, and do not claim a metadata-only load as applied.
+   await upstream('presentation-ack',{presentationId:p.id,resultId,status:'failed',error:'native_game_unavailable_use_official_2d_announcement'});
+   return {id:p.id,resultId,status:'fallback-2d',mode:'announcement',reason:p.fallbackReason||'native_game_unavailable'};
+  }finally{busy=false;}
+ },async step(){
+  if(stopped)fail('Presentation is stopped. Reconnect after checking the cause.');if(busy)fail('A native application is already in flight.');busy=true;
+  try{
+   const declaredCapabilities=status.applied?DUINDORP_CAPABILITIES:{...DUINDORP_CAPABILITIES,cameras:[],functions:[],actors:[]};
+   const packet=await upstream('heartbeat',{build:status.applied?(status.simulated?'Duindorp-V22-SIMULATED-receiver':'Duindorp-V22-platform-native-applied'):'Duindorp-V22-adapter-native-unconfirmed',capabilities:declaredCapabilities,...(status.appliedVersion?{appliedVersion:status.appliedVersion}:{})});
+   const p=projection.translate(packet);status={received:true,applied:false,programme:'2d-not-verified',lastNumber:p.snapshot.lastNumber,error:null};
+   // Journal before native delivery. A restart restores state; it never replays uncertain effects.
+   for(const c of p.commands){const old=projection.journal.commands[c.id];if(old?.status==='applied')continue;projection.journal.commands[c.id]={content:JSON.stringify(selected((packet.commands||[]).find(x=>x.id===c.id),['type','payload','gameId','generation','version','sequence'])),status:'pending'};await upstream('ack',{commandId:c.id,status:'accepted'});}
+   await persist();
+   const receipt=validateNativeReceipt(await apply(p),p);
+   for(const c of p.commands){const r=receipt.commands.find(x=>x.id===c.id);projection.journal.commands[c.id].status=r.status;await persist();await upstream('ack',{commandId:c.id,status:r.status,appliedVersion:p.snapshot.version,...(r.status==='applied'?{observed:{camera:r.camera}}:{error:'Native camera action was not applied.'})});}
+   status={...status,applied:true,simulated:receipt.simulated===true,appliedVersion:p.snapshot.version};return {presentation:p,receipt,status:{...status}};
+  }catch(error){stopped=true;status={...status,applied:false,error:error.message};throw error;}finally{busy=false;}
+ }};
+}
+if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
+ try{if(process.argv.length!==3)fail('Usage: node scripts/vlampie-v5/adapter.mjs /private/adapter.json');const config=JSON.parse(await readPrivateFile(resolve(process.argv[2]))),adapter=await createAdapter(config);let stop=false;for(const s of ['SIGINT','SIGTERM'])process.once(s,()=>{stop=true;});while(!stop){await adapter.step();await new Promise(ok=>setTimeout(ok,adapter.config.pollMs));}}
+ catch(error){process.stderr.write((error.safeForLog?error.message:'Duindorp renderer stopped. Check show binding, private runtime and native receipt.')+' Keep the existing 2D output. No game state was changed.\n');process.exitCode=1;}
+}

@@ -110,3 +110,15 @@ test('Milo native programme waits for heard-ball/card confirmation and verified 
   assert(f.events.indexOf('youtube:suspend')<f.events.indexOf('server:answer'));assert(f.events.indexOf('server:answer')<f.events.indexOf('media:connect:backstage'));assert.equal(f.actions.some(action=>action.action==='resume-draw'),false);
  }finally{await f.controller.dispose();}
 });
+
+test('scoped prepared Vlampie supports live agreement and one magic choice while retaining the strict YouTube return proof',async()=>{
+ const game={id:'game-1',brandId:'vlampie',callProfile:'vlampie-v5-prepared-v1',status:'running',books:[{profileId:'sophie',admitted:true,accountId:'parent'}],production:{participation:[{profileId:'sophie',callConsentEnabled:true}]}},f=fixture({game});try{
+  assert.equal(f.controller.isMilo(),false);await f.controller.heartbeatPresence();assert.equal(f.requests.length,1);assert.equal(f.requests[0].body.kind,'presence');assert.match(f.requests[0].body.technicalContext,/^[a-f0-9-]{36}$/);
+  const profile={brandId:'vlampie',callProfile:'vlampie-v5-prepared-v1',mode:'prepared'};await f.set('ringing',profile);await f.controller.answer({heard:true,cardsUpdated:true});assert.equal(f.actions[0].youtubeMuted,true);assert.match(f.actions[0].technicalContext,/^[a-f0-9-]{36}$/);await f.controller.agreeLive({agreed:true});assert.equal(f.actions.at(-1).action,'agree-live');
+  await f.set('live',{...profile,magicReadyAt:1});await f.controller.chooseMagic('stars');assert.equal(f.actions.at(-1).action,'magic-choice');const requestId=f.actions.at(-1).requestId;await f.controller.chooseMagic('stars');assert.equal(f.actions.at(-1).requestId,requestId);
+  await f.set('returning',profile);f.clear();await assert.rejects(f.controller.confirmReturn({heardNormalShow:false}),/Bevestig/);assert.equal(f.actions.length,0);f.video.info={framePresent:true,ready:false};await assert.rejects(f.controller.confirmReturn({heardNormalShow:true}),/terugkeercue/);await f.controller.confirmReturn({heardNormalShow:true,heardCurrentCue:true});assert.equal(f.actions.at(-1).playbackInfo.source,'current-cue-and-parent-confirmation');assert.equal(f.actions.at(-1).checkpointId,checkpoint.id);
+ }finally{await f.controller.dispose();}
+});
+test('ordinary Vlampie retains the existing legacy call restrictions and sends no prepared presence',async()=>{
+ const f=fixture({game:{id:'game-1',brandId:'vlampie',status:'running'}});try{await f.controller.heartbeatPresence();assert.equal(f.requests.length,0);await f.set('backstage',{brandId:'vlampie'});await assert.rejects(f.controller.agreeLive({agreed:true}),/niet beschikbaar/);assert.equal(f.actions.length,0);}finally{await f.controller.dispose();}
+});

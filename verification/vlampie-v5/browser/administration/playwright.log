@@ -1,0 +1,13 @@
+
+Running 5 tests using 1 worker
+
+(node:3795234) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1/5] tests/browser/vlampie-v5-admin-actions.spec.mjs:21:41 › milo fulfilled order starts a confirmed refund through the existing API without financial reconciliation being pre-opened
+[2/5] tests/browser/vlampie-v5-admin-actions.spec.mjs:21:41 › vlampie fulfilled order starts a confirmed refund through the existing API without financial reconciliation being pre-opened
+[3/5] tests/browser/vlampie-v5-admin-actions.spec.mjs:24:1 › running show keeps refund disabled and the existing server guard rejects a forged direct attempt
+[4/5] tests/browser/vlampie-v5-admin-actions.spec.mjs:27:1 › canonical main and consolation prizes have independent delivery controls and unreleased awards cannot be delivered from the screen
+[5/5] tests/browser/vlampie-v5.spec.mjs:101:1 › V5 audience exposes the actual shared call desk while the closed fixture keeps all provider actions disabled
+  5 passed (10.2s)

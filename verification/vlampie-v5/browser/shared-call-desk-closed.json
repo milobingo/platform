@@ -1,0 +1,75 @@
+{
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "browser": "156.0.8078.4",
+  "realApp": true,
+  "realStudioEngine": true,
+  "realHashRouter": true,
+  "realBingoHandler": true,
+  "realV5Gate": true,
+  "realProducerHandler": true,
+  "isolatedSQLite": true,
+  "actual2DRenderer": true,
+  "actualNextEntry": false,
+  "actualV22": false,
+  "actualOBS": false,
+  "actualCast": false,
+  "externalProviderCalls": false,
+  "requests": [
+    {
+      "path": "/api/bingo/games",
+      "method": "GET"
+    },
+    {
+      "path": "/api/characters",
+      "method": "GET"
+    },
+    {
+      "path": "/api/openai/status",
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/d3e235e8-a7d2-4a31-89d4-7906ebd06d8f",
+      "method": "GET"
+    },
+    {
+      "path": "/api/vlampie-v5?game=d3e235e8-a7d2-4a31-89d4-7906ebd06d8f&regieId=094f1cc8-4185-4aeb-af65-78a12698e3c4",
+      "method": "GET"
+    },
+    {
+      "path": "/api/vlampie-v5?game=d3e235e8-a7d2-4a31-89d4-7906ebd06d8f&regieId=094f1cc8-4185-4aeb-af65-78a12698e3c4",
+      "method": "GET"
+    },
+    {
+      "path": "/api/live-calls?role=host&clientId=094f1cc8-4185-4aeb-af65-78a12698e3c4&gameId=d3e235e8-a7d2-4a31-89d4-7906ebd06d8f",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/d3e235e8-a7d2-4a31-89d4-7906ebd06d8f/chat",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/families",
+      "method": "GET"
+    },
+    {
+      "path": "/api/livekit/settings",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/d3e235e8-a7d2-4a31-89d4-7906ebd06d8f/chat/stream?after=0",
+      "method": "GET"
+    }
+  ],
+  "writes": [],
+  "unexpected": [],
+  "external": [],
+  "errors": [],
+  "screenshots": []
+}

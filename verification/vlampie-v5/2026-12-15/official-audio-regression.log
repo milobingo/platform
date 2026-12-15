@@ -1,0 +1,22 @@
+✔ all 75 official clips say their exact Dutch number once and have a new cache policy (0.802009ms)
+✔ only a server commit binds the board, caption and one exact prepared Dutch fragment (8.055593ms)
+✔ two director requests and later tabs reserve one persisted announcement, preserving the official game (68.703246ms)
+✔ a claim window is announced once per server window without resetting its end or official ball (63.293833ms)
+✔ OBS atomically records first playback before sound and rejects replay after refresh or a second output tab (9.106797ms)
+▶ OBS refuses stale numbers, wrong epochs, paused games and revoked output leases
+  ✔ stale-number (4.825225ms)
+  ✔ stale-epoch (4.685342ms)
+  ✔ paused (7.246163ms)
+  ✔ expired-output (3.897752ms)
+✔ OBS refuses stale numbers, wrong epochs, paused games and revoked output leases (21.687761ms)
+✔ a BINGO window playback also survives output refresh without repeating or extending its timer (5.011102ms)
+✔ presentation emergency recovery logs one authorized step and never clears actual game holds or starts a ball (16.8006ms)
+✔ presenter mouth opens clearly on measured speech, closes on silence and never animates another speaker (0.508664ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 198.345929

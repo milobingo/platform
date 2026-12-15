@@ -6,6 +6,7 @@ import {normalizeShowTime} from './show-time.js';
 import {projectedGameRules} from './game-rules.js';
 import {STANDARD_MILO_PROFILE,STANDARD_DRAW_RESERVATION_MS,standardMiloPlan,isStandardMiloGame,resetDrawClock,drawDueAt} from './standard-show.js';
 import {addMissingRandomCalls} from './call-rundown.js';
+import {vlampieV22Profile,VLAMPIE_V22_GAMES,vlampieV22Eligible} from './vlampie-v5-minigames.js';
 
 export const MINIGAMES=Object.freeze([
  {id:'wheel',name:'Vlampie’s Vuurrad',kind:'wheel',description:'Het rad versnelt, de lampen jagen rond en de laatste tik beslist.'},
@@ -25,10 +26,11 @@ export const MINIGAMES=Object.freeze([
  {id:'potion',name:'De Bruisende Toverdrank',kind:'potion',brands:['milo'],description:'Milo mengt sterrenstof en maanlicht. Eén toverflesje onthult de officieel vastgelegde winnaar in een gouden fontein.'},
  {id:'butterfly',name:'De Keuze van de Sterrenvlinder',kind:'butterfly',brands:['milo'],description:'Milo’s sterrenvlinder vliegt langs de finalisten en brengt de gouden envelop naar de vastgelegde winnaar.'},
 ]);
-export function minigamesForBrand(identity='vlampie'){const id=brandId(identity);return MINIGAMES.filter(game=>!game.brands||game.brands.includes(id));}
+export function minigamesForBrand(identity='vlampie'){if(vlampieV22Profile(identity))return [...VLAMPIE_V22_GAMES];const id=brandId(identity);return MINIGAMES.filter(game=>!game.brands||game.brands.includes(id));}
 // Old saved selections remain untouched. Only the next reveal's eligible pool
 // is filtered, so obsolete/foreign IDs can never pick a different production.
-export function enabledMinigameIds(game){
+export function enabledMinigameIds(game,{entrantCount=null}={}){
+ if(vlampieV22Profile(game))return vlampieV22Eligible(game,entrantCount).map(entry=>entry.id);
  const allowed=minigamesForBrand(game).map(g=>g.id),selected=Array.isArray(game?.settings?.minigames)?game.settings.minigames:allowed;
  const enabled=[...new Set(selected.filter(id=>allowed.includes(id)))];return enabled.length?enabled:allowed;
 }
@@ -56,8 +58,8 @@ export function gameSettings(input={},identity='vlampie'){
 }
 // Printed cards always have a free centre. Validate that effective rule before
 // accepting a draft, printing books, publishing rules or starting an old show.
-export function normalizeBingoPlan(input){
- let plan;try{plan=normalizePlan(input);}catch(error){throw new BingoError(error.message,400,'invalid_plan');}
+export function normalizeBingoPlan(input,identity=null){
+ let plan;try{plan=normalizePlan(input,{studioProfile:vlampieV22Profile(identity)});}catch(error){throw new BingoError(error.message,400,'invalid_plan');}
  plan.patterns.forEach(pattern=>{pattern.freeCenter=true;if(!pattern.cells.some(cell=>cell!==12))throw new BingoError(`Patroon “${pattern.title||pattern.id}” moet minstens één echt getal buiten het vrije middenvak bevatten.`,400,'invalid_pattern');});
  plan.blocks.filter(block=>block.type==='round').forEach(block=>block.newBoard=true);
  const issues=planIssues(plan);if(issues.length)throw new BingoError(issues[0],400,'invalid_plan');return plan;
@@ -75,7 +77,7 @@ export function cardSignature(card){return Array.from({length:5},(_,col)=>card.f
 export function generateBooks(game,count,requestId,now=Date.now(),print={}){
  const prior=game.batches.find(b=>b.requestId===requestId);if(prior)return prior;
  if(game.status!=='draft')throw new BingoError('Genereer boekjes vóór de show wordt gestart.');
- normalizeBingoPlan(game.plan);
+ normalizeBingoPlan(game.plan,game);
  const mode=bingoPrintMode(print?.mode);
  count=integer(count,1,150,'Aantal boekjes per PDF');const rounds=game.plan.blocks.filter(b=>b.type==='round').length;
  if((game.books.length+count)*rounds>4000||game.books.length+count>9999)throw new BingoError('Dit spel ondersteunt maximaal 4.000 rondekaarten en 9.999 lotnummers.');
@@ -104,7 +106,7 @@ export function activateBlock(game,index,goalIndex=0,now=Date.now()){
  if(game.state.window?.status==='open'||game.state.phase==='result'||game.results.some(result=>!result.acknowledged))throw new BingoError('Rond het meldvenster en de uitslag eerst af.',409);
  const b=game.plan.blocks[integer(index,0,game.plan.blocks.length-1,'Showblok')],roundIndex=game.plan.blocks.slice(0,index+1).filter(block=>block.type==='round').length-1;
  if(b.type==='round'){
-  assertDrawAvailable(game);normalizeBingoPlan(game.plan);goalIndex=integer(goalIndex,0,b.goals.length-1,'Patroon');
+  assertDrawAvailable(game);normalizeBingoPlan(game.plan,game);goalIndex=integer(goalIndex,0,b.goals.length-1,'Patroon');
   if(roundIndex<game.state.roundIndex||roundIndex===game.state.roundIndex&&goalIndex<game.state.goalIndex)throw new BingoError('Rondes en prijsstappen uit het verleden zijn alleen terug te kijken.',409,'goal_final');
   if(savedGoalResult(game,roundIndex,goalIndex))throw new BingoError('Deze prijsstap is definitief afgerond en kan niet opnieuw worden geopend.',409,'goal_final');
  }
@@ -138,8 +140,15 @@ export function assertBookAccountLimit(game,accountId,bookId=null,{additional=1}
  if(bookId&&game.books.some(book=>book.id===bookId&&book.accountId===accountId&&!book.revokedAt))return;
  if(game.books.filter(book=>book.accountId===accountId&&!book.revokedAt).length+additional>150)throw new BingoError('Een gezinsaccount kan maximaal 150 bingoboekjes voor deze show koppelen. Vraag de organisatie om hulp.',409,'book_limit');
 }
+// Read-time eligibility also covers historical refunds whose cards predate
+// atomic revocation. Keep this pure and client-safe: do not repair stored cards
+// or rewrite official results while checking access.
+export function bookCanParticipate(game,book){
+ if(!book?.admitted||book.revokedAt)return false;
+ return !(game.orders||[]).some(order=>(book.orderId&&order.id===book.orderId||Array.isArray(order.bookIds)&&order.bookIds.includes(book.id))&&order.refund?.state);
+}
 export function assertOwnedBook(game,accountId,bookId){
- const book=game.books.find(book=>book.id===bookId&&book.accountId===accountId&&book.admitted&&!book.revokedAt);
+ const book=game.books.find(book=>book.id===bookId&&book.accountId===accountId&&bookCanParticipate(game,book));
  if(!book)throw new BingoError('Dit boekje hoort niet bij jouw account of deze show.',403,'book_forbidden');return book;
 }
 export function assertDrawAvailable(game){if(game.state.drawHold||game.state.callId)throw new BingoError('De trekking is geblokkeerd voor een belmoment. Bevestig eerst de terugkeer en hervat de trekking vanuit de belregie.',409,'call_draw_hold');}
@@ -183,7 +192,7 @@ export function checkAccount(family,game,now=Date.now()){
 export function beginBingo(game,family,accountId,requestId,now=Date.now()){
  checkAccount(family,game,now);if((game.emptyAnnouncements?.[accountId]?.until||0)>now)throw new BingoError('Je hebt meerdere meldingen zonder boekje gedaan. Wacht even of vraag de host om hulp.',429,'empty_cooldown');const s=game.state;
  if(game.status!=='running'||!activeGoal(game)||!['running','window'].includes(s.phase)||s.goalWon)throw new BingoError('Je kunt nu geen bingo melden.',409);
- if(!game.books.some(b=>b.accountId===accountId&&b.admitted&&!b.revokedAt))throw new BingoError('Koppel eerst een boekje voor deze show.');
+ if(!game.books.some(b=>b.accountId===accountId&&bookCanParticipate(game,b)))throw new BingoError('Koppel eerst een boekje voor deze show.');
  if(s.window?.status==='open'&&now>=s.window.endsAt)throw new BingoError('Het meldvenster is gesloten.',409,'closed');
  if(s.window?.status!=='open'){assertWindowCapacity(game);const previousWindowId=s.window?.id||null,previousSequence=s.windowSequence||0;s.windowSequence=previousSequence+1;s.window={id:crypto.randomUUID(),previousWindowId,previousSequence,status:'open',startedAt:now,endsAt:now+game.settings.claimSeconds*1000,frozenAt:s.drawn.length,epoch:s.epoch,announcements:[],claims:[]};}
  s.phase='window';let a=s.window.announcements.find(a=>a.accountId===accountId);if(!a){a={id:requestId,accountId,name:family.profiles[0]?.name||'Een deelnemer',at:now};s.window.announcements.push(a);}return a;
@@ -193,7 +202,7 @@ export function claimBook(game,family,accountId,bookId,now=Date.now()){
  const w=game.state.window;if(!w||w.status!=='open'||now>=w.endsAt)throw new BingoError('Het meldvenster is gesloten.',409,'closed');
  const prior=w.claims.find(c=>c.bookId===bookId);if(prior){if(prior.accountId!==accountId)throw new BingoError('Dit boekje hoort niet bij jouw account.',403);return prior;}
  checkAccount(family,game,now);if(!w.announcements.some(a=>a.accountId===accountId))throw new BingoError('Bevestig eerst: Heb je echt BINGO?!');
- const goal=activeGoal(game);normalizeBingoPlan(game.plan);const raw=completionIndex(book.cards[game.state.roundIndex],goal.pattern,game.state.drawn),completeAt=raw===null?null:Math.max(raw,game.state.goalOpenedAt);
+ const goal=activeGoal(game);normalizeBingoPlan(game.plan,game);const raw=completionIndex(book.cards[game.state.roundIndex],goal.pattern,game.state.drawn),completeAt=raw===null?null:Math.max(raw,game.state.goalOpenedAt);
  const status=completeAt===null?'false':w.frozenAt-completeAt>game.settings.retroBalls?'late':'valid';
  const claim={id:crypto.randomUUID(),bookId,accountId,profileId:book.profileId,name:book.name,ticket:book.ticket,at:now,status,completeAt};w.claims.push(claim);
  if(status==='false'){family.falseCounts[game.id]=(family.falseCounts[game.id]||0)+1;family.cooldowns[game.id]=now+game.settings.cooldownSeconds*1000;if(family.falseCounts[game.id]>=game.settings.falseLimit)(family.blockedGames??={})[game.id]=true;}
@@ -205,8 +214,8 @@ export function settleWindow(game,now=Date.now()){
  if(!valid.length){s.phase='running';if(isStandardMiloGame(game))s.pending=null;resetDrawClock(game,now);return {empty:true};}
  const prior=savedGoalResult(game);if(prior){s.resultId=prior.acknowledged?null:prior.id;s.goalWon=true;s.phase=prior.acknowledged?'running':'result';return prior;}
  const first=Math.min(...valid.map(c=>c.completeAt)),entrants=valid.filter(c=>c.completeAt===first),winner=entrants[randomIndex(entrants.length)],goal=activeGoal(game);
- const pool=enabledMinigameIds(game);
- const result={id:crypto.randomUUID(),type:'bingo',goalKey:goalIdentity(game),roundId:goal.round.id,goalId:goal.id,epoch:s.epoch,roundIndex:s.roundIndex,goalIndex:s.goalIndex,pattern:goal.pattern,prize:goal.prize,completeAt:first,winner:{...winner},entrants:entrants.map(c=>({...c})),minigame:entrants.length>1?pool[randomIndex(pool.length)]:null,createdAt:now,acknowledged:false};
+ const pool=enabledMinigameIds(game,{entrantCount:entrants.length}),profile=vlampieV22Profile(game);
+ const result={id:crypto.randomUUID(),type:'bingo',goalKey:goalIdentity(game),roundId:goal.round.id,goalId:goal.id,epoch:s.epoch,roundIndex:s.roundIndex,goalIndex:s.goalIndex,pattern:goal.pattern,prize:goal.prize,completeAt:first,winner:{...winner},entrants:entrants.map(c=>({...c})),minigame:entrants.length>1&&pool.length?pool[randomIndex(pool.length)]:null,...(profile?{presentationProfile:profile,...(entrants.length>1&&!pool.length?{presentationFallback:{mode:'announcement',reason:'capacity-or-selection'}}:{})}:{}),createdAt:now,acknowledged:false};
  // A consolation never joins the main draw or changes its saved winner. One
  // child can have several books, but receives at most one consolation here.
  result.consolations=[];
@@ -225,7 +234,7 @@ export function settleWindow(game,now=Date.now()){
 export function familyDefault(email=''){return {email,profiles:[],blocked:false,blockedGames:{},falseCounts:{},cooldowns:{},ops:[]};}
 export function playerGame(game,accountId){
  const {settings,plan,state}=game,goal=activeGoal(game),window=state.window;
-  return {id:game.id,brandId:brandId(game),title:game.title,date:game.date,status:game.status,cancelledAt:game.cancelledAt||null,...(brandId(game)==='milo'&&game.programBroadcast?.version===1?{programBroadcast:{enabled:game.programBroadcast.enabled===true,state:game.programBroadcast.status||'prepared'}}:{}),settings,rounds:plan.blocks.filter(b=>b.type==='round').map(b=>({id:b.id,title:b.title})),revision:game.revision,showRules:brandId(game)==='milo'?[...projectedGameRules(game).rules,...(game.presentationSnapshot?.rules||[]).filter(rule=>!rule.id?.startsWith('core-'))]:game.presentationSnapshot?.rules||[],rulesPublication:projectedGameRules(game),production:playerProduction(game,accountId),state:{epoch:state.epoch,claimContext:claimContext(game),history:(state.history||[]).filter(entry=>Number.isInteger(entry.roundIndex)&&entry.roundIndex>=0).map(entry=>({roundIndex:entry.roundIndex,drawn:[...new Set((entry.drawn||[]).filter(number=>Number.isInteger(number)&&number>=1&&number<=75))],closedAt:entry.closedAt})),phase:state.phase,paused:state.paused,drawHold:state.drawHold?{id:state.drawHold.id,reason:'Belmoment: de trekking wacht op bevestigde terugkeer.',checkpoint:state.drawHold.checkpoint}:null,roundIndex:state.roundIndex,goalIndex:state.goalIndex,drawn:state.drawn,goal:goal?{pattern:goal.pattern,prize:{...goal.prize,image:goal.prize.image?`/api/bingo/prize-image?game=${game.id}&id=${goal.prize.image.split('/').at(-1)}`:''},round:goal.round.title,step:state.goalIndex+1,total:goal.round.goals.length,next:game.plan.patterns.find(p=>p.id===goal.round.goals[state.goalIndex+1]?.patternId)?.title||''}:null,window:window?{id:window.id,status:window.status,startedAt:window.startedAt,endsAt:window.endsAt,frozenAt:window.frozenAt,announced:window.announcements.some(a=>a.accountId===accountId),announcementStatus:window.announcements.find(a=>a.accountId===accountId)?.status||null,claims:window.claims.filter(c=>c.accountId===accountId).map(({operation,...claim})=>claim)}:null},books:game.books.filter(b=>b.accountId===accountId).map(({token,...b})=>b),results:game.results.filter(r=>r.acknowledged).map(r=>{
+  return {id:game.id,brandId:brandId(game),...(vlampieV22Profile(game)?{callProfile:'vlampie-v5-prepared-v1'}:{}),title:game.title,date:game.date,status:game.status,cancelledAt:game.cancelledAt||null,...(brandId(game)==='milo'&&game.programBroadcast?.version===1?{programBroadcast:{enabled:game.programBroadcast.enabled===true,state:game.programBroadcast.status||'prepared'}}:{}),settings,rounds:plan.blocks.filter(b=>b.type==='round').map(b=>({id:b.id,title:b.title})),revision:game.revision,showRules:brandId(game)==='milo'?[...projectedGameRules(game).rules,...(game.presentationSnapshot?.rules||[]).filter(rule=>!rule.id?.startsWith('core-'))]:game.presentationSnapshot?.rules||[],rulesPublication:projectedGameRules(game),production:playerProduction(game,accountId),state:{epoch:state.epoch,claimContext:claimContext(game),history:(state.history||[]).filter(entry=>Number.isInteger(entry.roundIndex)&&entry.roundIndex>=0).map(entry=>({roundIndex:entry.roundIndex,drawn:[...new Set((entry.drawn||[]).filter(number=>Number.isInteger(number)&&number>=1&&number<=75))],closedAt:entry.closedAt})),phase:state.phase,paused:state.paused,drawHold:state.drawHold?{id:state.drawHold.id,reason:'Belmoment: de trekking wacht op bevestigde terugkeer.',checkpoint:state.drawHold.checkpoint}:null,roundIndex:state.roundIndex,goalIndex:state.goalIndex,drawn:state.drawn,goal:goal?{pattern:goal.pattern,prize:{...goal.prize,image:goal.prize.image?`/api/bingo/prize-image?game=${game.id}&id=${goal.prize.image.split('/').at(-1)}`:''},round:goal.round.title,step:state.goalIndex+1,total:goal.round.goals.length,next:game.plan.patterns.find(p=>p.id===goal.round.goals[state.goalIndex+1]?.patternId)?.title||''}:null,window:window?{id:window.id,status:window.status,startedAt:window.startedAt,endsAt:window.endsAt,frozenAt:window.frozenAt,announced:window.announcements.some(a=>a.accountId===accountId),announcementStatus:window.announcements.find(a=>a.accountId===accountId)?.status||null,claims:window.claims.filter(c=>c.accountId===accountId).map(({operation,...claim})=>claim)}:null},books:game.books.filter(b=>b.accountId===accountId).map(({token,...b})=>({...b,admitted:bookCanParticipate(game,b)})),results:game.results.filter(r=>r.acknowledged).map(r=>{
  const prize=p=>({title:p.title,description:p.description,image:p.image?`/api/bingo/prize-image?game=${game.id}&id=${p.image.split('/').at(-1)}`:''});
  const entrant=e=>({name:e.name,ticket:e.ticket,...(e.accountId===accountId?{bookId:e.bookId}:{}),entrantId:`${r.id}:${r.entrants.findIndex(candidate=>candidate.bookId===e.bookId)}`});
  return {id:r.id,type:r.type,roundIndex:r.roundIndex,goalIndex:r.goalIndex,pattern:r.pattern?{id:r.pattern.id,title:r.pattern.title,cells:r.pattern.cells,freeCenter:true,variant:r.pattern.variant}:undefined,completeAt:r.completeAt,minigame:r.minigame,createdAt:r.createdAt,acknowledged:true,acknowledgedAt:r.acknowledgedAt,delivered:!!r.delivered,deliveredAt:r.deliveredAt??null,consolations:(r.consolations||[]).map(a=>({id:a.id,...(a.accountId===accountId?{bookId:a.bookId}:{}),name:a.name,ticket:a.ticket,completeAt:a.completeAt,prize:prize(a.prize),delivered:!!a.delivered,deliveredAt:a.deliveredAt??null,mine:a.accountId===accountId})),winner:entrant(r.winner),entrants:r.entrants.map(entrant),prize:prize(r.prize),mine:r.winner.accountId===accountId};

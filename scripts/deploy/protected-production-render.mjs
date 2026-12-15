@@ -15,7 +15,7 @@ const STAGING_GATE_CLI=String.raw`if(process.argv[1] && import.meta.url===pathTo
 }`;
 export const PROTECTED_PRODUCTION_TEMPLATE_PINS=Object.freeze({
  'infra/protected/deploy-entry.py':'4427faff605c20987979b25907c10ada0fc06182c543fd81eb3e0e595dd3fb52',
- 'infra/protected/deploy-helper.py':'4afcc454f95efb00e44991b587fbccbf539dcc63385e741f4e9adce5fabaac48',
+ 'infra/protected/deploy-helper.py':'d6ce4b52d6bdd4a4835995311e6c0f9bc0d51d1d499260624551aeb717cd6e99',
  'infra/protected/extract-source.py':'f3c014830bd6134cbbd2561a79163267509a270cab42f916f55a9b5373532e72',
  'infra/protected/lock-guardian.py':'5d5bbdc90bbb9ab6ea57514bcfd313de7f478323a6e36cd85a1f403730077c36',
  'infra/protected/release-gate.mjs':'537ed06a96d51c06ae25b99f4d0a62e67b3b117f49c3c3eed8ccfc7bcfccaf2e',

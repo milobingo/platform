@@ -1,4 +1,6 @@
 import {livekitError,callIdentities} from './livekit.js';
+export const VLAMPIE_V5_CALL_PROFILE='vlampie-v5-prepared-v1';
+export const isPreparedVlampieCall=call=>call?.brandId==='vlampie'&&call.callProfile===VLAMPIE_V5_CALL_PROFILE&&call.mode==='prepared';
 export const LIVE_CALL_PHASES=Object.freeze(['preparing','ringing','backstage','staged','live','returning','returned','completed']);
 export const liveCallActive=c=>!!c&&c.transport==='livekit'&&c.phase!=='completed';
 const clean=(value,max,label,{empty=true}={})=>{if(typeof value!=='string'||value.length>max||!empty&&!value.trim())throw livekitError('Controleer '+label+'.',400);return value.trim();};
@@ -14,7 +16,7 @@ export function returnLiveCall(c,outcome='ended',reason='',now=Date.now()){
  c.phase='returning';c.voiceLevel=0;c.outcome=outcome;c.reason=reason;c.endedAt=now;c.updatedAt=now;c.drawHeld=true;c.returnState={playerConfirmedAt:null,hostConfirmedAt:null,method:null,note:'',...(c.brandId==='milo'?{}:{cue:{id:cueId,lastNumber:c.checkpoint.lastNumber,text:`Terug bij de show, controlewoord ${cueCode}. Het laatste officiële nummer is ${c.checkpoint.lastNumber??'nog niet getrokken'}.`}})};return c;
 }
 export function transitionLiveCall(c,action,role,body={},now=Date.now()){
- if(c.brandId!=='milo'&&['agree-live','magic-ready','magic-choice','magic-played','thank'].includes(action))throw livekitError('Deze belstap hoort bij Milo.');
+ if(c.brandId!=='milo'&&!isPreparedVlampieCall(c)&&['agree-live','magic-ready','magic-choice','magic-played','thank'].includes(action))throw livekitError('Deze belstap hoort bij Milo.');
  const need=(roles,phases)=>{if(!roles.includes(role)||!phases.includes(c.phase))throw livekitError('Deze belstap kan nu niet.');};
  if(action==='ring'){need(['host'],['preparing']);c.phase='ringing';c.ringUntil=now+90000;}
  else if(action==='answer'){
@@ -33,7 +35,7 @@ export function transitionLiveCall(c,action,role,body={},now=Date.now()){
  else if(action==='magic-choice'){need(['host','player'],['live']);if(!c.magicReadyAt||!['stars','bubbles'].includes(body.choice))throw livekitError('Wacht op de begroeting en kies sterren of bellen.');if(!c.magic)c.magic={id:crypto.randomUUID(),choice:body.choice,chosenAt:now,effectId:'call-'+body.choice};}
  else if(action==='magic-played'){need(['output'],['live']);if(!c.magic||body.magicId!==c.magic.id||body.effectId!==c.magic.effectId||!c.magic.effectClaim)throw livekitError('Deze toverkeuze hoort niet bij dit gesprek.');c.magic.playedAt??=now;}
  else if(action==='go-live'){
-  need(['host'],['staged']);if(c.brandId==='milo'&&!c.liveAgreement?.agreedAt)throw livekitError('Het gezin moet eerst afzonderlijk toestemming voor live in de uitzending geven.');if(body.contextConfirmed!==true||!c.checks.soundChecked||!c.checks.explanationGiven||!c.media.host.connected||!c.media.player.connected||c.mediaRevokedAt)throw livekitError('Controleer de gastkaart en de verbinding vóór Live met de presentator.');
+  need(['host'],['staged']);if((c.brandId==='milo'||isPreparedVlampieCall(c))&&!c.liveAgreement?.agreedAt)throw livekitError('Het gezin moet eerst afzonderlijk toestemming voor live in de uitzending geven.');if(body.contextConfirmed!==true||!c.checks.soundChecked||!c.checks.explanationGiven||!c.media.host.connected||!c.media.player.connected||c.mediaRevokedAt)throw livekitError('Controleer de gastkaart en de verbinding vóór Live met de presentator.');
   c.phase='live';c.voiceLevel=0;c.liveAt=now;c.liveUntil=now+c.maxSeconds*1000;c.activeContext=structuredClone(c.context);c.media.host={connected:false,micReady:false};c.media.player={connected:false,micReady:false};c.media.output={connected:false,audioReady:false};
  }
  else if(action==='mute'){need(['host'],['live']);c.muted=body.muted===true;}
@@ -44,7 +46,7 @@ export function transitionLiveCall(c,action,role,body={},now=Date.now()){
  else if(action==='cancel'){need(['host','player'],['preparing','ringing','backstage','staged','live']);returnLiveCall(c,'cancelled','Het belmoment is geannuleerd. De trekking blijft geblokkeerd.',now);}
  else if(action==='fail'){need(['host','player','output'],['preparing','ringing','backstage','staged','live']);returnLiveCall(c,'failed',clean(body.reason||'De verbinding is onderbroken.',200,'de foutmelding'),now);}
  else if(action==='player-returned'){
-  need(['player'],['returning']);if(c.brandId==='milo'){if(body.confirmed!==true||!c.resourcesClosed)throw livekitError('Wacht tot het gespreksgeluid veilig is afgesloten.');c.returnState.playerConfirmedAt=now;c.returnState.method='call-audio-closed';c.updatedAt=now;return c;}const info=body.playbackInfo||{},ready=body.youtubeReady===true||info.ready===true,audible=body.youtubeAudible===true||info.audible===true;
+  need(['player'],['returning']);if(isPreparedVlampieCall(c)&&!c.resourcesClosed)throw livekitError('Wacht tot alle gespreksverbindingen veilig gesloten zijn.');if(c.brandId==='milo'){if(body.confirmed!==true||!c.resourcesClosed)throw livekitError('Wacht tot het gespreksgeluid veilig is afgesloten.');c.returnState.playerConfirmedAt=now;c.returnState.method='call-audio-closed';c.updatedAt=now;return c;}const info=body.playbackInfo||{},ready=body.youtubeReady===true||info.ready===true,audible=body.youtubeAudible===true||info.audible===true;
   if(body.checkpointId!==c.checkpoint.id||body.confirmed!==true||!ready||!audible)throw livekitError('Controleer dat de YouTube-uitzending weer zichtbaar en hoorbaar is.');
   const neverLeft=c.brandId==='milo'&&c.neverEnteredCall===true&&body.neverLeftViewing===true&&info.source==='never-left-viewing-and-parent-confirmation'&&info.neverLeftViewing===true&&info.heardLastNumber===c.checkpoint.lastNumber&&info.cardsUpdated===true&&info.apiAvailable===true&&info.playerState===1&&info.muted===false&&info.volume>0&&info.normalShowConfirmed===true&&info.observedAt>=c.endedAt&&info.observedAt<=now+5000&&now-info.observedAt<=15000;
   const measured=Number.isFinite(info.currentTime)&&Number.isFinite(info.duration)&&info.duration>0;
@@ -55,7 +57,7 @@ export function transitionLiveCall(c,action,role,body={},now=Date.now()){
   c.returnState.playerConfirmedAt=now;c.returnState.method=neverLeft?'player-never-left':livePoint?'player-live-seek':'player-current-cue';
  }
  else if(action==='confirm-return'){
-  need(['host'],['returning']);if(body.confirmed!==true)throw livekitError('Bevestig de terugkeer naar de uitzending.');
+  need(['host'],['returning']);if(isPreparedVlampieCall(c)&&!c.resourcesClosed)throw livekitError('Wacht tot alle gespreksverbindingen veilig gesloten zijn.');if(body.confirmed!==true)throw livekitError('Bevestig de terugkeer naar de uitzending.');
   if(c.brandId==='milo'){if(!c.resourcesClosed)throw livekitError('Wacht tot alle gespreksverbindingen veilig gesloten zijn.');c.returnState.method='host-audio-closed';}else if(!c.returnState.playerConfirmedAt){if(body.manual!==true||typeof body.note!=='string'||body.note.trim().length<10||body.note.length>300)throw livekitError('Wacht op bevestiging van de deelnemer, of noteer hoe je de terugkeer handmatig hebt gecontroleerd.');c.returnState.method='host-manual';c.returnState.note=body.note.trim();}
   c.returnState.hostConfirmedAt=now;c.phase='returned';
  }
@@ -80,6 +82,6 @@ export function expireLiveCall(c,now=Date.now()){
 }
 export function publicLiveCall(c,role){
  if(!c||c.transport!=='livekit')return null;
- const fields=['id','version','transport','gameId','brandId','entryId','profileId','name','characterId','characterName','realtimeVoice','speechEngine','phase','outcome','reason','createdAt','updatedAt','maxSeconds','ringUntil','liveUntil','muted','aiMuted','drawHeld','checkpoint','checks','returnState','media','completedAt','liveAt','endedAt','realtimeStatus','realtimeStopped','voiceLevel','source','cueId','mode','resumeTarget','liveAgreement','magicReadyAt','magic','neverEnteredCall','outroRequestedAt','heardCheckpointAt','sourceBlockId','preparedLines','mediaRevokedAt','emergencyRecovery'];
+ const fields=['id','callProfile','version','transport','gameId','brandId','entryId','profileId','name','characterId','characterName','realtimeVoice','speechEngine','phase','outcome','reason','createdAt','updatedAt','maxSeconds','ringUntil','liveUntil','muted','aiMuted','drawHeld','checkpoint','checks','returnState','media','completedAt','liveAt','endedAt','realtimeStatus','realtimeStopped','voiceLevel','source','cueId','mode','resumeTarget','liveAgreement','magicReadyAt','magic','neverEnteredCall','outroRequestedAt','heardCheckpointAt','sourceBlockId','preparedLines','mediaRevokedAt','emergencyRecovery'];
  const out=Object.fromEntries(fields.filter(k=>c[k]!==undefined).map(k=>[k,structuredClone(c[k])])),context=structuredClone(c.activeContext||c.context);if(role!=='host'){delete context.note;if(out.returnState)delete out.returnState.note;}out.context=context;return {...out,...callIdentities(c)};
 }

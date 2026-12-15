@@ -1,0 +1,50 @@
+✔ new random order references preserve legacy numbers and remain stable on a repeated creation (77.968251ms)
+✔ concurrent orders in different shows retry a forced random reference collision (108.177571ms)
+✔ exhausted random reference collisions leave the existing order and all books unchanged (21.718075ms)
+✔ one explicit manual payment confirmation derives all facts from the order and records the host once (75.671763ms)
+✔ manual payment stays confirmed after issuance failure and recovers without another confirmation (36.156467ms)
+✔ optional queue-injected order unit checks the real execution clock after the deadline and leaves the game unchanged (280.924427ms)
+✔ optional queue-injected production unit uses the execution clock after a real cooldown and records that fresh time (293.71467ms)
+▶ order mail rejects lease or uncertain-guarantee expiry between claim and offering before any adapter contact
+  ✔ lease (16.549895ms)
+  ✔ guarantee (16.779191ms)
+✔ order mail rejects lease or uncertain-guarantee expiry between claim and offering before any adapter contact (34.872253ms)
+✔ ORD-01 published participation rules lock order quantity while sales settings remain editable (14.945285ms)
+✔ ORD-02 issued order books cannot be transferred by generic book administration or downloaded after revocation (33.656509ms)
+✔ ORD-03 cancelling a reported payment preserves a visible unresolved reconciliation instead of forgetting the report (27.770157ms)
+✔ ORD-03 payment evidence is exact, globally unique across shows and a late closed payment creates a refund case without books (70.480471ms)
+✔ ORD-01 deadline equality closes ordering and controlled rescheduling preserves issued numbers while refreshing PDF identity (43.896976ms)
+✔ orders are future-show specific, owner scoped, server priced and permanently idempotent (34.336871ms)
+✔ family mode on a platform organizer shows only own orders and never host-only details (36.69221ms)
+✔ payment mail has a trusted recipient, escaped content and real provider acceptance semantics (24.393245ms)
+✔ approval is explicit and permanently one-time; stored sheets render in both colors (1805.164955ms)
+✔ fulfillment choices are required and server stored; unpaid choices never create cards, codes, jobs or PDFs (53.87478ms)
+✔ saving a bunq share normalizes without sending; explicit concurrent sends use stored price and recipient (94.185574ms)
+✔ mail retry rejects legacy unnormalized or foreign payment links before provider contact without changing the saved link (22.154057ms)
+✔ ready-mail retries never contact the provider for fulfilled paid orders with revoked or incomplete sheets (42.350316ms)
+✔ QR registration cannot assign an unpaid historical order batch even when its code is known (18.403319ms)
+✔ generation failing after a partial in-memory set keeps payment/audit committed and retries exactly once (80.328375ms)
+✔ paid partial stored batches resume with existing numbers and legacy paid downloads stay private (146.353212ms)
+✔ paid sheets can only be assigned to their owner’s children, including via existing QR registration (58.0319ms)
+✔ active order snapshots lock title, date, rounds and brand; cancellation preserves history (20.084736ms)
+✔ failed mail retries freeze body and key, and require a gateway acceptance receipt (21.073573ms)
+✔ expired sending leases after a worker crash preserve uncertainty and stop beyond the adapter guarantee (17.548356ms)
+✔ outbox lease prevents parallel sends and payment-link replacement while sending (15.71514ms)
+✔ a manually generated batch cannot capture fulfillment or replace existing ownership (25.32884ms)
+✔ missing delivery configuration preserves the requested order and ready sheets with failed mail states (80.0716ms)
+✔ uncertain mail cannot cross delivery identities or invent an idempotency guarantee (24.0358ms)
+✔ an explicit gateway rejection can retry without claiming any guaranteed idempotency window (16.178792ms)
+✔ reading legacy settings preserves stored data and invalidated published rules refuse a silent rewrite (33.675857ms)
+✔ native session dispatch injects delivery and protects the complete order and cached PDF flow (120.022517ms)
+✔ an explicit payment-link replacement archives accepted evidence once and keeps private history out of order projections (24.809491ms)
+✔ replacing an uncertain payment mail preserves its frozen attempt and alerts only the owning admin (26.408132ms)
+✔ an expired sending lease is archived as uncertain while retaining its original receipt metadata (19.710457ms)
+✔ the payment version limit rejects before any mutation and still permits an unchanged final-version retry (96.2923ms)
+ℹ tests 41
+ℹ suites 0
+ℹ pass 41
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4102.735797

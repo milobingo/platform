@@ -12,5 +12,6 @@ export function sameOfficialBall(a,b){return !!a&&!!b&&officialBallKey(a)===offi
 export function officialVoiceMatches(command,snapshot){
  if(!command?.officialBall)return true;
  const ball=command.officialBall;
- return sameOfficialBall(ball,snapshot?.officialBall)&&snapshot.gameId===ball.gameId&&snapshot.lastNumber===ball.number&&snapshot.drawn?.[ball.index-1]===ball.number&&command.text===bingoNumberText(ball.number,'milo')&&command.preparedOnly===true&&ball.policyVersion===SPEECH_POLICY_VERSION;
+ const brand=(snapshot?.brandId??snapshot?.production)==='vlampie'?'vlampie':'milo';
+ return sameOfficialBall(ball,snapshot?.officialBall)&&snapshot.gameId===ball.gameId&&snapshot.lastNumber===ball.number&&snapshot.drawn?.[ball.index-1]===ball.number&&command.text===bingoNumberText(ball.number,brand)&&command.preparedOnly===true&&ball.policyVersion===SPEECH_POLICY_VERSION;
 }

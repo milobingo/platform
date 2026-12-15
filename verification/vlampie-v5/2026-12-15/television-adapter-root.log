@@ -1,0 +1,14 @@
+✔ V5 television profile is exact, private and default off; status never probes real providers (50.76527ms)
+✔ V5 WHIP preparation reuses one ingress and two tabs cannot duplicate it; game and output state remain intact (26.452391ms)
+✔ only the authorized fictitious viewer receives short subscribe-only programme grants (16.367657ms)
+✔ V5 HLS/cast adapter selects only programme AV, reuses one encoder and keeps every fixture playlist and segment private (32.919798ms)
+✔ uncertain provider application retains its lease and a deliberate retry reconciles without a second source or encoder (24.277921ms)
+✔ revoked V5 gate rejects in-flight confirmation and ordinary Vlampie/Milo retain existing policies (15.333675ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 171.696102

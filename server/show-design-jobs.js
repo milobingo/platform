@@ -15,7 +15,7 @@ export async function runDesignJobs(env,owner,{fetcher=fetch,maxJobs=3}={}){
    const now=Date.now();let changed=false;
    for(const batch of data.batches)for(const candidate of batch.candidates)if(['writing','validating'].includes(candidate.status)&&candidate.lease?.until<=now){candidate.status='failed';candidate.error={code:'interrupted',message:'Het schrijven werd onderbroken. Een eventueel laat antwoord wordt genegeerd. Probeer alleen dit voorstel opnieuw.'};candidate.lease=null;if(candidate.proposal)abandonDesignRewrite(candidate);touchBatch(batch);changed=true;}
    if(data.batches.some(b=>b.candidates.some(c=>['writing','validating'].includes(c.status)&&c.lease?.until>now)))return changed?null:{noWrite:true,value:null};
-   const batch=data.batches.find(b=>!b.cancelledAt&&b.candidates.some(c=>c.status==='waiting'));
+   const batch=data.batches.find(b=>b.options?.profile!=='duindorp-v22'&&!b.cancelledAt&&b.candidates.some(c=>c.status==='waiting'));
    if(!batch)return changed?null:{noWrite:true,value:null};const candidate=batch.candidates.find(c=>c.status==='waiting');
    if(candidate.attempt>=4){candidate.status='failed';candidate.error={code:'attempt_limit',message:'Dit voorstel heeft het maximum van vier schrijfpogingen bereikt. Bewaar de bestaande versie of maak later een nieuwe reeks.'};if(candidate.proposal)abandonDesignRewrite(candidate);touchBatch(batch);return null;}
    const day=new Date().toISOString().slice(0,10);if(data.usage.day!==day)data.usage={day,requests:0};

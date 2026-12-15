@@ -1,0 +1,12 @@
+{
+  "environment": "https://milo-staging.dgwebservices.nl",
+  "gameId": "00000000-0000-4000-8000-000000000001",
+  "engineId": "00000000-0000-4000-8000-000000000002",
+  "generation": 1,
+  "sidecarUrl": "http://127.0.0.1:17858/bridge",
+  "localTokenFile": "/private/vlampie-sidecar-local-token.txt",
+  "journalFile": "/private/vlampie-adapter-journal.json",
+  "nativeDirectory": "/private/vlampie-native",
+  "pollMs": 250,
+  "nativeTimeoutMs": 8000
+}

@@ -1,0 +1,18 @@
+✔ local role choice operates durable real bingo APIs with separate family ownership (1154.204421ms)
+✔ forged Sites headers and legacy sessions never grant an identity (19.654226ms)
+✔ local mode fails closed outside explicit loopback development and rejects tampered cookies (28.809464ms)
+✔ mutation CSRF and return paths are checked before state changes (26.20431ms)
+✔ Supabase verifies identity and private SQL roles override all email and metadata claims (29.923995ms)
+✔ hosted production and staging use empty persisted records even when demo hints are supplied (58.037958ms)
+✔ standalone proxy origin requires the fixed listener and exact public host and protocol (20.953183ms)
+✔ OTP is issued and verified by Supabase and OAuth callbacks keep cookies and safe redirects (24.578739ms)
+✔ unconfigured remote auth gives a configuration error and websocket upgrades are explicit (37.354769ms)
+✔ configured provider handlers use the Node fetch adapter while live verification stays explicit (48.0446ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1453.979352

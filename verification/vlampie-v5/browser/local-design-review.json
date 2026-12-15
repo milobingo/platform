@@ -1,0 +1,246 @@
+{
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "browser": "156.0.8078.4",
+  "realApp": true,
+  "realStudioEngine": true,
+  "realHashRouter": true,
+  "realBingoHandler": true,
+  "realV5Gate": true,
+  "realProducerHandler": true,
+  "isolatedSQLite": true,
+  "actual2DRenderer": true,
+  "actualNextEntry": false,
+  "actualV22": false,
+  "actualOBS": false,
+  "actualCast": false,
+  "externalProviderCalls": false,
+  "requests": [
+    {
+      "path": "/api/bingo/games",
+      "method": "GET"
+    },
+    {
+      "path": "/api/characters",
+      "method": "GET"
+    },
+    {
+      "path": "/api/openai/status",
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/3c7e3586-322f-40b9-8eda-d4ac630a1c1d",
+      "method": "GET"
+    },
+    {
+      "path": "/api/vlampie-v5?game=3c7e3586-322f-40b9-8eda-d4ac630a1c1d&regieId=c96a1d1b-6f6b-4c32-b9dd-298a6fb680ee",
+      "method": "GET"
+    },
+    {
+      "path": "/api/vlampie-v5?game=3c7e3586-322f-40b9-8eda-d4ac630a1c1d&regieId=c96a1d1b-6f6b-4c32-b9dd-298a6fb680ee",
+      "method": "GET"
+    },
+    {
+      "path": "/api/live-calls?role=host&clientId=c96a1d1b-6f6b-4c32-b9dd-298a6fb680ee&gameId=3c7e3586-322f-40b9-8eda-d4ac630a1c1d",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/3c7e3586-322f-40b9-8eda-d4ac630a1c1d/chat",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/3c7e3586-322f-40b9-8eda-d4ac630a1c1d/chat/stream?after=0",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/3c7e3586-322f-40b9-8eda-d4ac630a1c1d/heartbeat",
+      "method": "POST"
+    },
+    {
+      "path": "/api/output",
+      "method": "GET"
+    },
+    {
+      "path": "/api/output",
+      "method": "POST"
+    },
+    {
+      "path": "/api/output",
+      "method": "POST"
+    },
+    {
+      "path": "/api/bingo/games/3c7e3586-322f-40b9-8eda-d4ac630a1c1d",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/3c7e3586-322f-40b9-8eda-d4ac630a1c1d/chat/stream?after=0",
+      "method": "GET"
+    },
+    {
+      "path": "/api/output",
+      "method": "POST"
+    },
+    {
+      "path": "/api/vlampie-v5?game=3c7e3586-322f-40b9-8eda-d4ac630a1c1d&regieId=c96a1d1b-6f6b-4c32-b9dd-298a6fb680ee",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/3c7e3586-322f-40b9-8eda-d4ac630a1c1d/chat/stream?after=0",
+      "method": "GET"
+    },
+    {
+      "path": "/api/output",
+      "method": "POST"
+    },
+    {
+      "path": "/api/bingo/games/3c7e3586-322f-40b9-8eda-d4ac630a1c1d/chat/stream?after=0",
+      "method": "GET"
+    },
+    {
+      "path": "/api/vlampie-v5?game=3c7e3586-322f-40b9-8eda-d4ac630a1c1d&regieId=c96a1d1b-6f6b-4c32-b9dd-298a6fb680ee",
+      "method": "GET"
+    },
+    {
+      "path": "/api/show-design?sourceGameId=3c7e3586-322f-40b9-8eda-d4ac630a1c1d",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/3c7e3586-322f-40b9-8eda-d4ac630a1c1d/chat/stream?after=0",
+      "method": "GET"
+    },
+    {
+      "path": "/api/show-design",
+      "method": "POST"
+    },
+    {
+      "path": "/api/show-design?batchId=b6bbff58-d24e-4704-b9f3-c37f4f6e0275",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/3c7e3586-322f-40b9-8eda-d4ac630a1c1d/chat/stream?after=0",
+      "method": "GET"
+    },
+    {
+      "path": "/api/output",
+      "method": "POST"
+    },
+    {
+      "path": "/api/bingo/games/3c7e3586-322f-40b9-8eda-d4ac630a1c1d/chat/stream?after=0",
+      "method": "GET"
+    },
+    {
+      "path": "/api/live-calls?role=host&clientId=c96a1d1b-6f6b-4c32-b9dd-298a6fb680ee&gameId=3c7e3586-322f-40b9-8eda-d4ac630a1c1d",
+      "method": "GET"
+    },
+    {
+      "path": "/api/output",
+      "method": "POST"
+    },
+    {
+      "path": "/api/bingo/games/3c7e3586-322f-40b9-8eda-d4ac630a1c1d/chat/stream?after=0",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/3c7e3586-322f-40b9-8eda-d4ac630a1c1d/chat/stream?after=0",
+      "method": "GET"
+    },
+    {
+      "path": "/api/output",
+      "method": "POST"
+    },
+    {
+      "path": "/api/bingo/games/3c7e3586-322f-40b9-8eda-d4ac630a1c1d/chat/stream?after=0",
+      "method": "GET"
+    },
+    {
+      "path": "/api/show-design",
+      "method": "POST"
+    },
+    {
+      "path": "/api/show-design?batchId=b6bbff58-d24e-4704-b9f3-c37f4f6e0275",
+      "method": "GET"
+    },
+    {
+      "path": "/api/show-design?batchId=b6bbff58-d24e-4704-b9f3-c37f4f6e0275",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/3c7e3586-322f-40b9-8eda-d4ac630a1c1d/chat/stream?after=0",
+      "method": "GET"
+    }
+  ],
+  "writes": [
+    {
+      "path": "/api/bingo/games/3c7e3586-322f-40b9-8eda-d4ac630a1c1d/heartbeat",
+      "body": {
+        "requestId": "f0fa6abc-a1a9-44a1-83bd-866b86b4b570"
+      }
+    },
+    {
+      "path": "/api/output",
+      "body": {
+        "action": "producer-claim"
+      }
+    },
+    {
+      "path": "/api/output",
+      "body": {
+        "action": "publish"
+      }
+    },
+    {
+      "path": "/api/output",
+      "body": {
+        "action": "publish"
+      }
+    },
+    {
+      "path": "/api/output",
+      "body": {
+        "action": "publish"
+      }
+    },
+    {
+      "path": "/api/show-design",
+      "body": {
+        "action": "create-local",
+        "requestId": "20897c4b-bb23-4b9d-8a3a-91780cbd9172"
+      }
+    },
+    {
+      "path": "/api/output",
+      "body": {
+        "action": "publish"
+      }
+    },
+    {
+      "path": "/api/output",
+      "body": {
+        "action": "publish"
+      }
+    },
+    {
+      "path": "/api/output",
+      "body": {
+        "action": "publish"
+      }
+    },
+    {
+      "path": "/api/show-design",
+      "body": {
+        "action": "merge-preview",
+        "requestId": "6c73797f-9430-4675-ba2d-0836f6f4faed"
+      }
+    }
+  ],
+  "unexpected": [],
+  "external": [],
+  "errors": [],
+  "screenshots": []
+}

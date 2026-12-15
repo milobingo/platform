@@ -1,0 +1,24 @@
+✔ database preflight binds API and TLS database to the explicitly confirmed project (1.803265ms)
+✔ audit verifies the actual TLS peer for direct and pooled connections independently of the backend hop (208.068197ms)
+✔ Storage audit recognizes only the bounded legacy HTTP400 bucket-not-found envelope (170.668191ms)
+✔ apply fails before any connection when backup, scratch restore or reviewed manifest is missing (4.585596ms)
+✔ encrypted backups roundtrip binary data, hide plaintext, reject tampering and use private file permissions (33.59414ms)
+✔ CLI failures do not echo malformed secret values (65.957746ms)
+✔ backup capacity uses measured available filesystem bytes and database size (0.60034ms)
+✔ v70 upgrade pins both reviewed manifests and keeps the historical source migration byte-identical (1.787042ms)
+✔ v70 isolated PostgreSQL upgrade proves actual encrypted restore before DDL, rejects unmanaged additions, preserves data and is idempotent (2645.798813ms)
+✔ real PostgreSQL preflight refuses unmanaged data, atomically bootstraps, tracks checksums and detects rights/schema drift (1489.096673ms)
+✔ real pg_dump backup is encrypted and restored with matching data checksums before receiving a proof (5102.508167ms)
+✔ relation ACL provenance survives authenticated encrypted sidecar persistence; legacy v1 remains readable (19.32724ms)
+✔ encrypted ACL metadata rejects duplicate grants, injected privileges, extra fields and invalid PUBLIC grant options (21.869908ms)
+✔ relation grant restoration rejects non-loopback, overridden and mismatched scratch targets before DDL (1.009907ms)
+✔ extra, missing or changed effective privileges are refused rather than normalized away (0.497718ms)
+✔ actual PostgreSQL restores a non-owner grantor, refuses drift and persists a complete verified encrypted backup (1156.503583ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9846.524513
