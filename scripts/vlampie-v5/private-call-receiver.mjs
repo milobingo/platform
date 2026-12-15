@@ -3,9 +3,11 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import {resolve,dirname,join} from 'node:path';
 import {privateBrowserCdpEndpoint} from './private-browser-endpoint.mjs';
 import {HARNESS_BROWSER_SIGNAL_OPTIONS} from '../load/browser-runtime.mjs';
+import {createHash} from 'node:crypto';
 
 const ORIGIN='https://milo-staging.dgwebservices.nl',GAME='e3a59cb6-f6f5-4a92-aad8-24561316915c',ROOM='programme-'+GAME,UUID=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const TRACKS={video:'synthesized-camera',audio:'synthesized-microphone'},FORMAT='vlampie-v5-call-receiver-v1';
+const MAX_RECORDING=20*1024*1024;
 const fail=code=>{throw Object.assign(Error(code),{safeCode:code});};
 const only=(value,keys)=>value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).every(key=>keys.includes(key));
 const validPath=value=>typeof value==='string'&&value.startsWith('/')&&resolve(value)===value&&!value.includes('\0');
@@ -15,7 +17,7 @@ const part=value=>{try{return JSON.parse(Buffer.from(value,'base64url').toString
 /** A server signature is verified by LiveKit itself, never invented locally.
  * These checks additionally reject a broader token before it reaches a browser. */
 export function privateCallReceiverConfig(raw,{now=Date.now()}={}){
- if(!only(raw,['format','origin','ready','testOnly','realParticipants','gameId','generation','fixtureMarker','viewerAccountId','expiresAt','workDirectory','metricsFile','viewer'])||raw.format!==FORMAT||raw.origin!==ORIGIN||raw.ready!==true||raw.testOnly!==true||raw.realParticipants!==0||raw.gameId!==GAME||!Number.isSafeInteger(raw.generation)||raw.generation<1||!UUID.test(raw.fixtureMarker||'')||!UUID.test(raw.viewerAccountId||'')||!Number.isSafeInteger(raw.expiresAt)||raw.expiresAt<=now+10000||raw.expiresAt>now+600000||!validPath(raw.workDirectory)||!validPath(raw.metricsFile)||dirname(raw.metricsFile)!==raw.workDirectory)fail('call_receiver_scope');
+ if(!only(raw,['format','origin','ready','testOnly','realParticipants','gameId','generation','fixtureMarker','viewerAccountId','expiresAt','workDirectory','metricsFile','viewer'])||raw.format!==FORMAT||raw.origin!==ORIGIN||raw.ready!==true||raw.testOnly!==true||raw.realParticipants!==0||raw.gameId!==GAME||!Number.isSafeInteger(raw.generation)||raw.generation<1||!UUID.test(raw.fixtureMarker||'')||!UUID.test(raw.viewerAccountId||'')||!Number.isSafeInteger(raw.expiresAt)||raw.expiresAt<=now+10000||raw.expiresAt>now+110000||!validPath(raw.workDirectory)||!validPath(raw.metricsFile)||dirname(raw.metricsFile)!==raw.workDirectory)fail('call_receiver_scope');
  const viewer=raw.viewer;if(!only(viewer,['url','token','room','identity','expiresAt','publisherIdentity','programTrackNames'])||viewer.url!==ORIGIN.replace('https:','wss:')||viewer.room!==ROOM||viewer.publisherIdentity!==ROOM||!only(viewer.programTrackNames,['video','audio'])||viewer.programTrackNames.video!==TRACKS.video||viewer.programTrackNames.audio!==TRACKS.audio||typeof viewer.token!=='string'||viewer.token.length>6000||!/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{43}$/.test(viewer.token))fail('call_receiver_credential_scope');
  const [head,payload]=viewer.token.split('.'),header=part(head),claims=part(payload),video=claims.video;
  if(!only(header,['alg','typ'])||header.alg!=='HS256'||header.typ!=='JWT'||!only(claims,['iss','iat','nbf','exp','sub','video'])||typeof claims.iss!=='string'||!claims.iss||!/^viewer-[a-f0-9]{32}$/.test(claims.sub||'')||viewer.identity!==claims.sub||!Number.isSafeInteger(claims.exp)||!Number.isSafeInteger(claims.nbf)||claims.nbf*1000>now+1000||claims.exp*1000<=now+10000||claims.exp*1000>now+125000||raw.expiresAt>claims.exp*1000||!Number.isSafeInteger(viewer.expiresAt)||viewer.expiresAt<raw.expiresAt||viewer.expiresAt>now+125000||!only(video,['room','roomJoin','canSubscribe','canPublish','canPublishData','canPublishSources','canUpdateOwnMetadata'])||video.room!==ROOM||video.roomJoin!==true||video.canSubscribe!==true||video.canPublish!==false||video.canPublishData!==false||video.canUpdateOwnMetadata!==false||!Array.isArray(video.canPublishSources)||video.canPublishSources.length)fail('call_receiver_read_only_grants');
@@ -31,10 +33,37 @@ async function privateFile(path){const st=await lstat(path);if(!st.isFile()||st.
 async function privateDirectory(path){try{await mkdir(path,{mode:0o700});}catch(error){if(error.code!=='EEXIST')throw error;}const st=await lstat(path);if(!st.isDirectory()||st.isSymbolicLink()||st.uid!==process.getuid()||(st.mode&0o777)!==0o700||await realpath(path)!==path)fail('call_receiver_private_directory');}
 async function save(path,value){try{await privateFile(path);}catch(error){if(error.code!=='ENOENT')throw error;}const tmp=path+'.'+process.pid+'.tmp';await writeFile(tmp,JSON.stringify(value)+'\n',{mode:0o600,flag:'wx'});await rename(tmp,path);}
 
+export function privateCallRecordingChunkSize(base64,previousBytes){
+ if(typeof base64!=='string'||base64.length<4||base64.length>4*1024*1024||base64.length%4||!/^[A-Za-z0-9+/]+={0,2}$/.test(base64)||!Number.isSafeInteger(previousBytes)||previousBytes<0)fail('call_receiver_recording_chunk');
+ const bytes=Buffer.from(base64,'base64');if(previousBytes+bytes.length>MAX_RECORDING)fail('call_receiver_recording_bound');return bytes;
+}
+async function startRecording(page,path){
+ const file=await open(path,'wx',0o600),hash=createHash('sha256');let bytes=0,chain=Promise.resolve(),failure=null;
+ await page.exposeBinding('__v5CallReceiverChunk',async({page:from},base64)=>{
+  if(from!==page)fail('call_receiver_recording_page');
+  const task=chain.then(async()=>{const chunk=privateCallRecordingChunkSize(base64,bytes);await file.writeFile(chunk);bytes+=chunk.length;hash.update(chunk);});chain=task.catch(error=>{failure=error;});return task;
+ });
+ try{await page.evaluate(()=>{
+  const receiver=window.privateCallReceiver,info=receiver.getInfo(),entries=[...receiver.tracks.values()];
+  if(!info.roomConnected||!info.audioPlaying||!info.decodedFrames)throw Error('Decoded programme not playing.');
+  const source=kind=>entries.find(entry=>entry.track.kind===kind)?.track.mediaStreamTrack;
+  if(!source('video')||!source('audio')||source('video').readyState!=='live'||source('audio').readyState!=='live')throw Error('Received programme tracks missing.');
+  const mimeType='video/webm;codecs=vp8,opus';if(!MediaRecorder.isTypeSupported(mimeType))throw Error('Received programme encoder missing.');
+  const stream=new MediaStream([source('video').clone(),source('audio').clone()]);
+  const recorder=new MediaRecorder(stream,{mimeType,videoBitsPerSecond:1000000,audioBitsPerSecond:64000}),state=window.__privateCallRecording={stream,recorder,pending:Promise.resolve(),failure:false,startedAt:Date.now()};
+  recorder.addEventListener('error',()=>{state.failure=true;});
+  recorder.ondataavailable=event=>{if(!event.data.size)return;state.pending=state.pending.then(async()=>{const data=new Uint8Array(await event.data.arrayBuffer());let binary='';for(let i=0;i<data.length;i+=8192)binary+=String.fromCharCode(...data.subarray(i,i+8192));await window.__v5CallReceiverChunk(btoa(binary));}).catch(()=>{state.failure=true;if(recorder.state!=='inactive')recorder.stop();});};recorder.start(1000);
+ });}catch(error){await file.close();throw error;}
+ return async()=>{
+  let state;try{state=await page.evaluate(async()=>{const state=window.__privateCallRecording;if(state.recorder.state!=='inactive')await new Promise(resolve=>{state.recorder.addEventListener('stop',resolve,{once:true});state.recorder.stop();});await state.pending;for(const track of state.stream.getTracks())track.stop();return {startedAt:state.startedAt,finishedAt:Date.now(),failed:state.failure};});await chain;await file.sync();}finally{await file.close();}
+  if(failure||state.failed)fail('call_receiver_recording_failed');return {...state,path,bytes,sha256:hash.digest('hex'),format:'video/webm;codecs=vp8,opus',source:'Decoded received named programme tracks; separately encoded recording',physicalDevice:false};
+ };
+}
+
 /** One extra, ordinary subscribe-only browser on the dev VPS. There is no
  * tunnel, account session, provider API, token renewal, or compositor ACK. */
 export async function keepPrivateCallReceiver(raw,{signal}={}){
- const config=privateCallReceiverConfig(raw);await privateDirectory(config.workDirectory);const lockPath=join(config.workDirectory,'receiver.lock'),lock=await open(lockPath,'wx',0o600);let server,browser,context,page;
+ const config=privateCallReceiverConfig(raw);await privateDirectory(config.workDirectory);const lockPath=join(config.workDirectory,'receiver.lock'),lock=await open(lockPath,'wx',0o600);let server,browser,context,page,stopRecording;
  const report={version:1,gameId:config.gameId,generation:config.generation,startedAt:Date.now(),publisher:false,ownerSession:false,tokenRenewal:false,compositorAcks:false,physicalOBS:false,realParticipants:0,samples:0,network:{blocked:0,writes:0,cookies:0},cleanup:{}};
  try{
   const [{build},{chromium}]=await Promise.all([import('esbuild'),import('playwright-core').catch(()=>import('@playwright/test'))]);
@@ -50,11 +79,14 @@ export async function keepPrivateCallReceiver(raw,{signal}={}){
    if(!browser.isConnected()||page.isClosed())fail('call_receiver_browser_lost');
    const value=await page.evaluate(async()=>{const receiver=window.privateCallReceiver;if(receiver.getInfo().roomConnected&&!receiver.getInfo().audioPlaying)await receiver.activateAudio().catch(()=>{});return {sample:await window.vlampiePrivateCallProbe.sample(),player:receiver.getInfo()};});
    if(value.sample.role!=='receiver'||value.sample.gameId!==config.gameId)fail('call_receiver_binding');
-   await save(config.metricsFile,{version:1,gameId:config.gameId,generation:config.generation,capturedAt:Date.now(),sample:value.sample,player:value.player,source:'external-livekit-receiver',obsHardware:false});report.samples++;report.lastPlayer={phase:value.player.phase,roomConnected:value.player.roomConnected,audioPlaying:value.player.audioPlaying,decodedFrames:value.player.decodedFrames,lastDecodedFrameAt:value.player.lastDecodedFrameAt};await delay(200);
+   await save(config.metricsFile,{version:1,gameId:config.gameId,generation:config.generation,capturedAt:Date.now(),sample:value.sample,player:value.player,source:'external-livekit-receiver',obsHardware:false});report.samples++;report.lastPlayer={phase:value.player.phase,roomConnected:value.player.roomConnected,audioPlaying:value.player.audioPlaying,decodedFrames:value.player.decodedFrames,lastDecodedFrameAt:value.player.lastDecodedFrameAt};
+   if(!stopRecording&&value.player.roomConnected&&value.player.audioPlaying&&value.player.decodedFrames>0)stopRecording=await startRecording(page,join(config.workDirectory,'received-programme-'+report.startedAt+'.webm'));
+   await delay(200);
   }
   report.stoppedBecause=signal?.aborted?'operator-stop':'limited-token-expiry';
  }catch(error){report.error={code:/^call_receiver_[a-z_]+$/.test(error.safeCode||'')?error.safeCode:'call_receiver_runtime_failed',credentialsPrinted:false};throw Object.assign(Error(report.error.code),{safeCode:report.error.code});}
  finally{
+  if(stopRecording)try{report.recording=await stopRecording();}catch{report.recording={failed:true,source:'received-programme',physicalDevice:false};}else report.recording={started:false,reason:'named-tracks-not-decoded'};
   if(page)await page.evaluate(async()=>{await window.vlampiePrivateCallProbe?.dispose();window.privateCallReceiver?.dispose();}).catch(()=>{});report.cleanup.receiverDisconnected=!!page;report.cleanup.cookiesAbsent=context?(await context.cookies().catch(()=>[])).length===0:true;
   await context?.close().catch(()=>{});await browser?.close().catch(()=>{});await server?.close().catch(()=>{});report.cleanup.ownBrowserClosed=!!server;await unlink(join(config.workDirectory,'browser.json')).catch(()=>{});await unlink(config.metricsFile).catch(()=>{});report.finishedAt=Date.now();await save(join(config.workDirectory,'report.json'),report);await lock.close();await unlink(lockPath).catch(()=>{});
  }
