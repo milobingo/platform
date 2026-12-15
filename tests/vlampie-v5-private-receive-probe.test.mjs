@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {validatePrivateReceiveConfig,privateReceiveURLAllowed,summarizePrivateDecode,sanitizePrivateReceiveReport,followPrivateHls,PRIVATE_RECEIVE_ORIGIN,PRIVATE_RECEIVE_GAME} from '../scripts/vlampie-v5/private-receive-probe.mjs';
+import {validatePrivateReceiveConfig,privateReceiveURLAllowed,summarizePrivateDecode,sanitizePrivateReceiveReport,followPrivateHls,privateReceiveProgress,PRIVATE_RECEIVE_ORIGIN,PRIVATE_RECEIVE_GAME} from '../scripts/vlampie-v5/private-receive-probe.mjs';
 
 const now=Date.now(),encode=value=>Buffer.from(JSON.stringify(value)).toString('base64url'),account='f9ac0e4b-4e4f-4b33-8ec9-1ff0a78f7394',receiver='10000000-0000-4000-8000-000000000002',generation='a'.repeat(32),room='programme-'+PRIVATE_RECEIVE_GAME;
 function fixture(){
@@ -43,3 +43,5 @@ test('reports remove bearer credentials and do not claim a verified clock withou
  assert.throws(()=>validatePrivateReceiveConfig({...raw,clock:{method:'pretend-ntp',measuredAt:now,sourceOffsetLowerMs:-5,sourceOffsetUpperMs:5}},{now}));
 });
 test('second fixed fixture requires its own marker, token room and HLS capability',()=>{const f=fixture(),gameId='c71bcd73-bc2b-4e05-b98a-34fc8b844a40',marker='3b70dfde-5f99-4001-a3eb-9bc5b91137d6',claims=structuredClone(f.claims);claims.video.room='programme-'+gameId;const raw=tokenWith(f,claims);raw.gameId=gameId;raw.fixtureMarker=marker;raw.viewer.publisherIdentity='programme-'+gameId;raw.hls.url=PRIVATE_RECEIVE_ORIGIN+'/api/broadcast/hls/'+encode({...f.cap,g:gameId})+'.'+'h'.repeat(43)+'/live.m3u8';assert.equal(validatePrivateReceiveConfig(raw,{now}).gameId,gameId);assert.throws(()=>validatePrivateReceiveConfig({...raw,fixtureMarker:f.raw.fixtureMarker},{now}));assert.throws(()=>validatePrivateReceiveConfig({...raw,viewer:{...raw.viewer,token:f.raw.viewer.token}},{now}));});
+
+test('private progress reports the actual hold timing without copying credentials, URLs or media samples',()=>{const r={gameId:PRIVATE_RECEIVE_GAME,generation:2,stage:'measuring',startedAt:new Date(now-10000).toISOString(),holdStartedAt:new Date(now-5000).toISOString(),viewer:{token:'never-copy'},hls:{url:'never-copy'},samples:{webrtc:[{secret:'never-copy'}]}},p=privateReceiveProgress(r,{now});assert.equal(p.elapsedHoldMs,5000);assert.equal(p.credentialsIncluded,false);assert.equal(JSON.stringify(p).includes('never-copy'),false);assert.equal(p.holdStartedAt,r.holdStartedAt);assert.throws(()=>privateReceiveProgress({...r,stage:'https://never-copy'},{now}));assert.throws(()=>privateReceiveProgress({...r,gameId:'never-copy'},{now}));});

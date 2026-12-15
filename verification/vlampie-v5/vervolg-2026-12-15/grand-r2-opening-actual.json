@@ -1,0 +1,3109 @@
+{
+  "version": 1,
+  "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+  "generation": 2,
+  "fixtureMarker": "3b70dfde-5f99-4001-a3eb-9bc5b91137d6",
+  "releaseSha": "3f7f023eee1fdaa0ca93bb0d7f6d84cca6318555",
+  "scope": "actual normal UI Grand opening on 3D source; independent native acknowledgements",
+  "status": "passed-native-and-server",
+  "programmeRecordingProven": false,
+  "recordingReason": "Concurrent independent decoder failed audio warmup and ended before TAKE; no moving programme recording claim",
+  "moves": {
+    "grand-opening": {
+      "moveId": "f408286e-d84c-4f61-b30e-da64b1eeac82",
+      "preparedAt": 1797359108903,
+      "durationMs": 30000,
+      "takeAt": 1797359112644,
+      "pauseAt": 1797359119597,
+      "resumeAt": 1797359126647,
+      "cancelAt": 1797359133202
+    }
+  },
+  "events": [
+    {
+      "action": "inspect",
+      "at": 1797359105161,
+      "state": {
+        "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+        "ownerId": "23258f80-b4b4-490b-84a3-81cf5ae0416e",
+        "fixtureMarker": "3b70dfde-5f99-4001-a3eb-9bc5b91137d6",
+        "releaseSha": "3f7f023eee1fdaa0ca93bb0d7f6d84cca6318555",
+        "capturedAt": 1797359105156,
+        "generation": 2,
+        "clientId": "45bbc06a-151b-46e7-a1d5-87193ae3eece",
+        "instanceId": "867f5d53-aadf-41f2-9ff5-d60ebfd09945",
+        "controlled": true,
+        "controlUntil": 1797359117370,
+        "producerUntil": 1797359119964,
+        "privateExpiresAt": 1797375271978,
+        "epoch": "b10576b7-ad45-4edc-b8f6-b3c206af92f1",
+        "drawn": [
+          5,
+          19,
+          36,
+          46,
+          71,
+          2,
+          20,
+          42,
+          59,
+          75,
+          3,
+          22,
+          47,
+          68,
+          4,
+          30,
+          34,
+          60,
+          64,
+          1,
+          25,
+          31,
+          54,
+          65
+        ],
+        "roundIndex": 0,
+        "goalIndex": 0,
+        "blockIndex": 3,
+        "phase": "running",
+        "paused": false,
+        "autoDraw": false,
+        "pending": false,
+        "hold": false,
+        "callId": null,
+        "windowOpen": false,
+        "resultOpen": false,
+        "native": {
+          "connected": true,
+          "build": "Duindorp-V22-platform-native-applied",
+          "lastSeen": 1797359104368,
+          "appliedVersion": {
+            "game": 204,
+            "studio": 4
+          }
+        },
+        "supportedMoves": [
+          "grand-opening",
+          "grand-intro",
+          "grand-finale"
+        ],
+        "supportedFunctions": [
+          "camera.prepare",
+          "camera.framing",
+          "camera.take",
+          "camera.reset",
+          "camera.move.prepare",
+          "camera.move.take",
+          "camera.move.pause",
+          "camera.move.resume",
+          "camera.move.cancel",
+          "light.preset",
+          "light.intensity",
+          "light.pulse",
+          "light.mode",
+          "actor.action",
+          "actor.expression",
+          "actor.look",
+          "actor.caption",
+          "actor.stop",
+          "decor.visibility",
+          "effect.play",
+          "scene.cue"
+        ],
+        "programme": {
+          "source": "3d",
+          "camera": "host",
+          "confirmedAt": 1797358906437,
+          "outputStatus": "verified",
+          "transition": {
+            "id": "5eac4380-090c-4c74-bd21-15c5b4ef3737",
+            "status": "confirmed"
+          }
+        },
+        "nativeCamera": "host",
+        "previewMove": null,
+        "cameraMove": null,
+        "commands": [
+          {
+            "id": "19f4003a-53fe-4aa5-b996-d2145ee93875",
+            "sequence": 1,
+            "type": "camera.take",
+            "payload": {
+              "camera": "host",
+              "transition": "cut",
+              "durationMs": 0
+            },
+            "status": "applied",
+            "createdAt": 1797358904169,
+            "expiresAt": 1797358924169
+          },
+          {
+            "id": "816c1824-547c-4a3a-a39e-08bcb10d430c",
+            "sequence": 2,
+            "type": "source.take",
+            "payload": {
+              "source": "3d",
+              "camera": "host",
+              "transition": "cut",
+              "durationMs": 0
+            },
+            "status": "applied",
+            "createdAt": 1797358904169,
+            "expiresAt": 1797358924169
+          }
+        ]
+      },
+      "actualDeployedUI": true,
+      "nativeApplied": {
+        "game": 204,
+        "studio": 4
+      },
+      "directNative": {
+        "passed": true,
+        "receiptSha256": "d3dea343d309bf49bb71e77c1eebca06624345c80b6e3a2a2882dad79bf7c242",
+        "capturedAt": 1797359104617,
+        "sourceModifiedAt": 1797359104527,
+        "engineId": "54fc1acc-f81b-4fbc-93ae-fb29d1f37f30",
+        "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+        "sequence": 1059,
+        "appliedVersion": {
+          "game": 204,
+          "studio": 4
+        },
+        "programmeSource": "3d",
+        "cameraMove": {
+          "id": "",
+          "move": "",
+          "status": "cancelled",
+          "positionMs": 0,
+          "durationMs": 0,
+          "previewMove": "",
+          "previewMoveId": ""
+        },
+        "cameraState": {
+          "camera": "host",
+          "fov": 20,
+          "position": {
+            "x": -732,
+            "y": -76,
+            "z": 223
+          }
+        },
+        "commandReceiptPresent": false,
+        "serverPauseReason": null,
+        "nativePauseReasonAvailable": false,
+        "programmeConfirmed": false
+      },
+      "programmeProofSeparate": true
+    },
+    {
+      "action": "prepare",
+      "move": "grand-opening",
+      "moveId": "f408286e-d84c-4f61-b30e-da64b1eeac82",
+      "startedAt": 1797359105493,
+      "finishedAt": 1797359109104,
+      "before": {
+        "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+        "ownerId": "23258f80-b4b4-490b-84a3-81cf5ae0416e",
+        "fixtureMarker": "3b70dfde-5f99-4001-a3eb-9bc5b91137d6",
+        "releaseSha": "3f7f023eee1fdaa0ca93bb0d7f6d84cca6318555",
+        "capturedAt": 1797359105488,
+        "generation": 2,
+        "clientId": "45bbc06a-151b-46e7-a1d5-87193ae3eece",
+        "instanceId": "867f5d53-aadf-41f2-9ff5-d60ebfd09945",
+        "controlled": true,
+        "controlUntil": 1797359117370,
+        "producerUntil": 1797359119964,
+        "privateExpiresAt": 1797375271978,
+        "epoch": "b10576b7-ad45-4edc-b8f6-b3c206af92f1",
+        "drawn": [
+          5,
+          19,
+          36,
+          46,
+          71,
+          2,
+          20,
+          42,
+          59,
+          75,
+          3,
+          22,
+          47,
+          68,
+          4,
+          30,
+          34,
+          60,
+          64,
+          1,
+          25,
+          31,
+          54,
+          65
+        ],
+        "roundIndex": 0,
+        "goalIndex": 0,
+        "blockIndex": 3,
+        "phase": "running",
+        "paused": false,
+        "autoDraw": false,
+        "pending": false,
+        "hold": false,
+        "callId": null,
+        "windowOpen": false,
+        "resultOpen": false,
+        "native": {
+          "connected": true,
+          "build": "Duindorp-V22-platform-native-applied",
+          "lastSeen": 1797359105232,
+          "appliedVersion": {
+            "game": 204,
+            "studio": 4
+          }
+        },
+        "supportedMoves": [
+          "grand-opening",
+          "grand-intro",
+          "grand-finale"
+        ],
+        "supportedFunctions": [
+          "camera.prepare",
+          "camera.framing",
+          "camera.take",
+          "camera.reset",
+          "camera.move.prepare",
+          "camera.move.take",
+          "camera.move.pause",
+          "camera.move.resume",
+          "camera.move.cancel",
+          "light.preset",
+          "light.intensity",
+          "light.pulse",
+          "light.mode",
+          "actor.action",
+          "actor.expression",
+          "actor.look",
+          "actor.caption",
+          "actor.stop",
+          "decor.visibility",
+          "effect.play",
+          "scene.cue"
+        ],
+        "programme": {
+          "source": "3d",
+          "camera": "host",
+          "confirmedAt": 1797358906437,
+          "outputStatus": "verified",
+          "transition": {
+            "id": "5eac4380-090c-4c74-bd21-15c5b4ef3737",
+            "status": "confirmed"
+          }
+        },
+        "nativeCamera": "host",
+        "previewMove": null,
+        "cameraMove": null,
+        "commands": [
+          {
+            "id": "19f4003a-53fe-4aa5-b996-d2145ee93875",
+            "sequence": 1,
+            "type": "camera.take",
+            "payload": {
+              "camera": "host",
+              "transition": "cut",
+              "durationMs": 0
+            },
+            "status": "applied",
+            "createdAt": 1797358904169,
+            "expiresAt": 1797358924169
+          },
+          {
+            "id": "816c1824-547c-4a3a-a39e-08bcb10d430c",
+            "sequence": 2,
+            "type": "source.take",
+            "payload": {
+              "source": "3d",
+              "camera": "host",
+              "transition": "cut",
+              "durationMs": 0
+            },
+            "status": "applied",
+            "createdAt": 1797358904169,
+            "expiresAt": 1797358924169
+          }
+        ]
+      },
+      "after": {
+        "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+        "ownerId": "23258f80-b4b4-490b-84a3-81cf5ae0416e",
+        "fixtureMarker": "3b70dfde-5f99-4001-a3eb-9bc5b91137d6",
+        "releaseSha": "3f7f023eee1fdaa0ca93bb0d7f6d84cca6318555",
+        "capturedAt": 1797359108900,
+        "generation": 2,
+        "clientId": "45bbc06a-151b-46e7-a1d5-87193ae3eece",
+        "instanceId": "867f5d53-aadf-41f2-9ff5-d60ebfd09945",
+        "controlled": true,
+        "controlUntil": 1797359122471,
+        "producerUntil": 1797359123341,
+        "privateExpiresAt": 1797375271978,
+        "epoch": "b10576b7-ad45-4edc-b8f6-b3c206af92f1",
+        "drawn": [
+          5,
+          19,
+          36,
+          46,
+          71,
+          2,
+          20,
+          42,
+          59,
+          75,
+          3,
+          22,
+          47,
+          68,
+          4,
+          30,
+          34,
+          60,
+          64,
+          1,
+          25,
+          31,
+          54,
+          65
+        ],
+        "roundIndex": 0,
+        "goalIndex": 0,
+        "blockIndex": 3,
+        "phase": "running",
+        "paused": false,
+        "autoDraw": false,
+        "pending": false,
+        "hold": false,
+        "callId": null,
+        "windowOpen": false,
+        "resultOpen": false,
+        "native": {
+          "connected": true,
+          "build": "Duindorp-V22-platform-native-applied",
+          "lastSeen": 1797359108158,
+          "appliedVersion": {
+            "game": 204,
+            "studio": 5
+          }
+        },
+        "supportedMoves": [
+          "grand-opening",
+          "grand-intro",
+          "grand-finale"
+        ],
+        "supportedFunctions": [
+          "camera.prepare",
+          "camera.framing",
+          "camera.take",
+          "camera.reset",
+          "camera.move.prepare",
+          "camera.move.take",
+          "camera.move.pause",
+          "camera.move.resume",
+          "camera.move.cancel",
+          "light.preset",
+          "light.intensity",
+          "light.pulse",
+          "light.mode",
+          "actor.action",
+          "actor.expression",
+          "actor.look",
+          "actor.caption",
+          "actor.stop",
+          "decor.visibility",
+          "effect.play",
+          "scene.cue"
+        ],
+        "programme": {
+          "source": "3d",
+          "camera": "host",
+          "confirmedAt": 1797358906437,
+          "outputStatus": "verified",
+          "transition": {
+            "id": "5eac4380-090c-4c74-bd21-15c5b4ef3737",
+            "status": "confirmed"
+          }
+        },
+        "nativeCamera": "host",
+        "previewMove": {
+          "id": "f408286e-d84c-4f61-b30e-da64b1eeac82",
+          "move": "grand-opening",
+          "positionMs": 0,
+          "durationMs": 30000
+        },
+        "cameraMove": null,
+        "commands": [
+          {
+            "id": "f81a08f3-0cf6-4461-8988-802fc1005bcd",
+            "sequence": 3,
+            "type": "camera.move.prepare",
+            "payload": {
+              "move": "grand-opening",
+              "moveId": "f408286e-d84c-4f61-b30e-da64b1eeac82"
+            },
+            "status": "applied",
+            "createdAt": 1797359106847,
+            "expiresAt": 1797359126847
+          }
+        ]
+      },
+      "serverVerdict": {
+        "passed": true,
+        "programmeUnchanged": true,
+        "nativeCameraUnchanged": true,
+        "firstNativeObservation": false,
+        "physicalPoseEqualityClaimed": false,
+        "clockUnchanged": true,
+        "officialGameUnchanged": true
+      },
+      "nativeAck": {
+        "commandId": "f81a08f3-0cf6-4461-8988-802fc1005bcd",
+        "status": "applied",
+        "sequence": 3,
+        "appliedVersion": {
+          "game": 204,
+          "studio": 5
+        }
+      },
+      "directNative": {
+        "passed": true,
+        "receiptSha256": "96ba1ff6b6305c879ee9236a0cbe6eceb3f4dec734dbe018bcfd61b2cdc95f0c",
+        "capturedAt": 1797359108337,
+        "sourceModifiedAt": 1797359108328,
+        "engineId": "54fc1acc-f81b-4fbc-93ae-fb29d1f37f30",
+        "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+        "sequence": 1064,
+        "appliedVersion": {
+          "game": 205,
+          "studio": 5
+        },
+        "programmeSource": "3d",
+        "cameraMove": {
+          "id": "",
+          "move": "",
+          "status": "cancelled",
+          "positionMs": 0,
+          "durationMs": 0,
+          "previewMove": "grand-opening",
+          "previewMoveId": "f408286e-d84c-4f61-b30e-da64b1eeac82"
+        },
+        "cameraState": {
+          "camera": "host",
+          "fov": 20,
+          "position": {
+            "x": -732,
+            "y": -76,
+            "z": 223
+          }
+        },
+        "commandReceiptPresent": false,
+        "serverPauseReason": null,
+        "nativePauseReasonAvailable": false,
+        "programmeConfirmed": false
+      },
+      "screenshotSha256": "0021f87fc0ce2531eeec98268589b609c38f80bfe3b1c33cfcded1475556a69b",
+      "programmeProofSeparate": true,
+      "physicalOBS": false,
+      "simulatedEvents": false
+    },
+    {
+      "action": "take",
+      "move": "grand-opening",
+      "moveId": "f408286e-d84c-4f61-b30e-da64b1eeac82",
+      "startedAt": 1797359109347,
+      "finishedAt": 1797359112948,
+      "before": {
+        "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+        "ownerId": "23258f80-b4b4-490b-84a3-81cf5ae0416e",
+        "fixtureMarker": "3b70dfde-5f99-4001-a3eb-9bc5b91137d6",
+        "releaseSha": "3f7f023eee1fdaa0ca93bb0d7f6d84cca6318555",
+        "capturedAt": 1797359109344,
+        "generation": 2,
+        "clientId": "45bbc06a-151b-46e7-a1d5-87193ae3eece",
+        "instanceId": "867f5d53-aadf-41f2-9ff5-d60ebfd09945",
+        "controlled": true,
+        "controlUntil": 1797359122471,
+        "producerUntil": 1797359123341,
+        "privateExpiresAt": 1797375271978,
+        "epoch": "b10576b7-ad45-4edc-b8f6-b3c206af92f1",
+        "drawn": [
+          5,
+          19,
+          36,
+          46,
+          71,
+          2,
+          20,
+          42,
+          59,
+          75,
+          3,
+          22,
+          47,
+          68,
+          4,
+          30,
+          34,
+          60,
+          64,
+          1,
+          25,
+          31,
+          54,
+          65
+        ],
+        "roundIndex": 0,
+        "goalIndex": 0,
+        "blockIndex": 3,
+        "phase": "running",
+        "paused": false,
+        "autoDraw": false,
+        "pending": false,
+        "hold": false,
+        "callId": null,
+        "windowOpen": false,
+        "resultOpen": false,
+        "native": {
+          "connected": true,
+          "build": "Duindorp-V22-platform-native-applied",
+          "lastSeen": 1797359108855,
+          "appliedVersion": {
+            "game": 205,
+            "studio": 5
+          }
+        },
+        "supportedMoves": [
+          "grand-opening",
+          "grand-intro",
+          "grand-finale"
+        ],
+        "supportedFunctions": [
+          "camera.prepare",
+          "camera.framing",
+          "camera.take",
+          "camera.reset",
+          "camera.move.prepare",
+          "camera.move.take",
+          "camera.move.pause",
+          "camera.move.resume",
+          "camera.move.cancel",
+          "light.preset",
+          "light.intensity",
+          "light.pulse",
+          "light.mode",
+          "actor.action",
+          "actor.expression",
+          "actor.look",
+          "actor.caption",
+          "actor.stop",
+          "decor.visibility",
+          "effect.play",
+          "scene.cue"
+        ],
+        "programme": {
+          "source": "3d",
+          "camera": "host",
+          "confirmedAt": 1797358906437,
+          "outputStatus": "verified",
+          "transition": {
+            "id": "5eac4380-090c-4c74-bd21-15c5b4ef3737",
+            "status": "confirmed"
+          }
+        },
+        "nativeCamera": "host",
+        "previewMove": {
+          "id": "f408286e-d84c-4f61-b30e-da64b1eeac82",
+          "move": "grand-opening",
+          "positionMs": 0,
+          "durationMs": 30000
+        },
+        "cameraMove": null,
+        "commands": [
+          {
+            "id": "f81a08f3-0cf6-4461-8988-802fc1005bcd",
+            "sequence": 3,
+            "type": "camera.move.prepare",
+            "payload": {
+              "move": "grand-opening",
+              "moveId": "f408286e-d84c-4f61-b30e-da64b1eeac82"
+            },
+            "status": "applied",
+            "createdAt": 1797359106847,
+            "expiresAt": 1797359126847
+          }
+        ]
+      },
+      "after": {
+        "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+        "ownerId": "23258f80-b4b4-490b-84a3-81cf5ae0416e",
+        "fixtureMarker": "3b70dfde-5f99-4001-a3eb-9bc5b91137d6",
+        "releaseSha": "3f7f023eee1fdaa0ca93bb0d7f6d84cca6318555",
+        "capturedAt": 1797359112641,
+        "generation": 2,
+        "clientId": "45bbc06a-151b-46e7-a1d5-87193ae3eece",
+        "instanceId": "867f5d53-aadf-41f2-9ff5-d60ebfd09945",
+        "controlled": true,
+        "controlUntil": 1797359127514,
+        "producerUntil": 1797359126831,
+        "privateExpiresAt": 1797375271978,
+        "epoch": "b10576b7-ad45-4edc-b8f6-b3c206af92f1",
+        "drawn": [
+          5,
+          19,
+          36,
+          46,
+          71,
+          2,
+          20,
+          42,
+          59,
+          75,
+          3,
+          22,
+          47,
+          68,
+          4,
+          30,
+          34,
+          60,
+          64,
+          1,
+          25,
+          31,
+          54,
+          65
+        ],
+        "roundIndex": 0,
+        "goalIndex": 0,
+        "blockIndex": 3,
+        "phase": "running",
+        "paused": false,
+        "autoDraw": false,
+        "pending": false,
+        "hold": false,
+        "callId": null,
+        "windowOpen": false,
+        "resultOpen": false,
+        "native": {
+          "connected": true,
+          "build": "Duindorp-V22-platform-native-applied",
+          "lastSeen": 1797359112007,
+          "appliedVersion": {
+            "game": 205,
+            "studio": 6
+          }
+        },
+        "supportedMoves": [
+          "grand-opening",
+          "grand-intro",
+          "grand-finale"
+        ],
+        "supportedFunctions": [
+          "camera.prepare",
+          "camera.framing",
+          "camera.take",
+          "camera.reset",
+          "camera.move.prepare",
+          "camera.move.take",
+          "camera.move.pause",
+          "camera.move.resume",
+          "camera.move.cancel",
+          "light.preset",
+          "light.intensity",
+          "light.pulse",
+          "light.mode",
+          "actor.action",
+          "actor.expression",
+          "actor.look",
+          "actor.caption",
+          "actor.stop",
+          "decor.visibility",
+          "effect.play",
+          "scene.cue"
+        ],
+        "programme": {
+          "source": "3d",
+          "camera": "host",
+          "confirmedAt": 1797358906437,
+          "outputStatus": "verified",
+          "transition": {
+            "id": "5eac4380-090c-4c74-bd21-15c5b4ef3737",
+            "status": "confirmed"
+          }
+        },
+        "nativeCamera": "host",
+        "previewMove": null,
+        "cameraMove": {
+          "id": "f408286e-d84c-4f61-b30e-da64b1eeac82",
+          "move": "grand-opening",
+          "status": "running",
+          "positionMs": 1757,
+          "durationMs": 30000
+        },
+        "commands": [
+          {
+            "id": "f81a08f3-0cf6-4461-8988-802fc1005bcd",
+            "sequence": 3,
+            "type": "camera.move.prepare",
+            "payload": {
+              "move": "grand-opening",
+              "moveId": "f408286e-d84c-4f61-b30e-da64b1eeac82"
+            },
+            "status": "applied",
+            "createdAt": 1797359106847,
+            "expiresAt": 1797359126847
+          },
+          {
+            "id": "0649a807-f477-46cf-8f28-25db0cac2099",
+            "sequence": 4,
+            "type": "camera.move.take",
+            "payload": {
+              "moveId": "f408286e-d84c-4f61-b30e-da64b1eeac82",
+              "move": "grand-opening",
+              "durationMs": 30000
+            },
+            "status": "applied",
+            "createdAt": 1797359109856,
+            "expiresAt": 1797359129856
+          }
+        ]
+      },
+      "serverVerdict": {
+        "passed": true,
+        "expectedStatus": "running",
+        "actualStatus": "running",
+        "sameMoveId": true,
+        "officialGameUnchanged": true,
+        "programmeUnchanged": true,
+        "positionPreserved": true
+      },
+      "nativeAck": {
+        "commandId": "0649a807-f477-46cf-8f28-25db0cac2099",
+        "status": "applied",
+        "sequence": 4,
+        "appliedVersion": {
+          "game": 205,
+          "studio": 6
+        }
+      },
+      "directNative": {
+        "passed": true,
+        "receiptSha256": "c52c0635559bee6d221ddf8d561d9dae0fd51f23490ea3735e89729605d7ea18",
+        "capturedAt": 1797359112125,
+        "sourceModifiedAt": 1797359111664,
+        "engineId": "54fc1acc-f81b-4fbc-93ae-fb29d1f37f30",
+        "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+        "sequence": 1068,
+        "appliedVersion": {
+          "game": 205,
+          "studio": 6
+        },
+        "programmeSource": "3d",
+        "cameraMove": {
+          "id": "f408286e-d84c-4f61-b30e-da64b1eeac82",
+          "move": "grand-opening",
+          "status": "running",
+          "positionMs": 732,
+          "durationMs": 30000,
+          "previewMove": "",
+          "previewMoveId": ""
+        },
+        "cameraState": {
+          "camera": "host",
+          "fov": 52,
+          "position": {
+            "x": -212,
+            "y": -307.7655613029456,
+            "z": 360
+          }
+        },
+        "commandReceiptPresent": false,
+        "serverPauseReason": null,
+        "nativePauseReasonAvailable": false,
+        "programmeConfirmed": false
+      },
+      "screenshotSha256": "963a68dc035c891fda9995cb5ac88d5996611e8c0369b0d029fe891af7559f6c",
+      "programmeProofSeparate": true,
+      "physicalOBS": false,
+      "simulatedEvents": false
+    },
+    {
+      "action": "clock",
+      "at": 1797359116066,
+      "before": {
+        "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+        "ownerId": "23258f80-b4b4-490b-84a3-81cf5ae0416e",
+        "fixtureMarker": "3b70dfde-5f99-4001-a3eb-9bc5b91137d6",
+        "releaseSha": "3f7f023eee1fdaa0ca93bb0d7f6d84cca6318555",
+        "capturedAt": 1797359113167,
+        "generation": 2,
+        "clientId": "45bbc06a-151b-46e7-a1d5-87193ae3eece",
+        "instanceId": "867f5d53-aadf-41f2-9ff5-d60ebfd09945",
+        "controlled": true,
+        "controlUntil": 1797359127514,
+        "producerUntil": 1797359127812,
+        "privateExpiresAt": 1797375271978,
+        "epoch": "b10576b7-ad45-4edc-b8f6-b3c206af92f1",
+        "drawn": [
+          5,
+          19,
+          36,
+          46,
+          71,
+          2,
+          20,
+          42,
+          59,
+          75,
+          3,
+          22,
+          47,
+          68,
+          4,
+          30,
+          34,
+          60,
+          64,
+          1,
+          25,
+          31,
+          54,
+          65
+        ],
+        "roundIndex": 0,
+        "goalIndex": 0,
+        "blockIndex": 3,
+        "phase": "running",
+        "paused": false,
+        "autoDraw": false,
+        "pending": false,
+        "hold": false,
+        "callId": null,
+        "windowOpen": false,
+        "resultOpen": false,
+        "native": {
+          "connected": true,
+          "build": "Duindorp-V22-platform-native-applied",
+          "lastSeen": 1797359112654,
+          "appliedVersion": {
+            "game": 205,
+            "studio": 6
+          }
+        },
+        "supportedMoves": [
+          "grand-opening",
+          "grand-intro",
+          "grand-finale"
+        ],
+        "supportedFunctions": [
+          "camera.prepare",
+          "camera.framing",
+          "camera.take",
+          "camera.reset",
+          "camera.move.prepare",
+          "camera.move.take",
+          "camera.move.pause",
+          "camera.move.resume",
+          "camera.move.cancel",
+          "light.preset",
+          "light.intensity",
+          "light.pulse",
+          "light.mode",
+          "actor.action",
+          "actor.expression",
+          "actor.look",
+          "actor.caption",
+          "actor.stop",
+          "decor.visibility",
+          "effect.play",
+          "scene.cue"
+        ],
+        "programme": {
+          "source": "3d",
+          "camera": "host",
+          "confirmedAt": 1797358906437,
+          "outputStatus": "verified",
+          "transition": {
+            "id": "5eac4380-090c-4c74-bd21-15c5b4ef3737",
+            "status": "confirmed"
+          }
+        },
+        "nativeCamera": "host",
+        "previewMove": null,
+        "cameraMove": {
+          "id": "f408286e-d84c-4f61-b30e-da64b1eeac82",
+          "move": "grand-opening",
+          "status": "running",
+          "positionMs": 2284,
+          "durationMs": 30000
+        },
+        "commands": [
+          {
+            "id": "f81a08f3-0cf6-4461-8988-802fc1005bcd",
+            "sequence": 3,
+            "type": "camera.move.prepare",
+            "payload": {
+              "move": "grand-opening",
+              "moveId": "f408286e-d84c-4f61-b30e-da64b1eeac82"
+            },
+            "status": "applied",
+            "createdAt": 1797359106847,
+            "expiresAt": 1797359126847
+          },
+          {
+            "id": "0649a807-f477-46cf-8f28-25db0cac2099",
+            "sequence": 4,
+            "type": "camera.move.take",
+            "payload": {
+              "moveId": "f408286e-d84c-4f61-b30e-da64b1eeac82",
+              "move": "grand-opening",
+              "durationMs": 30000
+            },
+            "status": "applied",
+            "createdAt": 1797359109856,
+            "expiresAt": 1797359129856
+          }
+        ]
+      },
+      "after": {
+        "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+        "ownerId": "23258f80-b4b4-490b-84a3-81cf5ae0416e",
+        "fixtureMarker": "3b70dfde-5f99-4001-a3eb-9bc5b91137d6",
+        "releaseSha": "3f7f023eee1fdaa0ca93bb0d7f6d84cca6318555",
+        "capturedAt": 1797359114857,
+        "generation": 2,
+        "clientId": "45bbc06a-151b-46e7-a1d5-87193ae3eece",
+        "instanceId": "867f5d53-aadf-41f2-9ff5-d60ebfd09945",
+        "controlled": true,
+        "controlUntil": 1797359127514,
+        "producerUntil": 1797359128653,
+        "privateExpiresAt": 1797375271978,
+        "epoch": "b10576b7-ad45-4edc-b8f6-b3c206af92f1",
+        "drawn": [
+          5,
+          19,
+          36,
+          46,
+          71,
+          2,
+          20,
+          42,
+          59,
+          75,
+          3,
+          22,
+          47,
+          68,
+          4,
+          30,
+          34,
+          60,
+          64,
+          1,
+          25,
+          31,
+          54,
+          65
+        ],
+        "roundIndex": 0,
+        "goalIndex": 0,
+        "blockIndex": 3,
+        "phase": "running",
+        "paused": false,
+        "autoDraw": false,
+        "pending": false,
+        "hold": false,
+        "callId": null,
+        "windowOpen": false,
+        "resultOpen": false,
+        "native": {
+          "connected": true,
+          "build": "Duindorp-V22-platform-native-applied",
+          "lastSeen": 1797359114452,
+          "appliedVersion": {
+            "game": 206,
+            "studio": 6
+          }
+        },
+        "supportedMoves": [
+          "grand-opening",
+          "grand-intro",
+          "grand-finale"
+        ],
+        "supportedFunctions": [
+          "camera.prepare",
+          "camera.framing",
+          "camera.take",
+          "camera.reset",
+          "camera.move.prepare",
+          "camera.move.take",
+          "camera.move.pause",
+          "camera.move.resume",
+          "camera.move.cancel",
+          "light.preset",
+          "light.intensity",
+          "light.pulse",
+          "light.mode",
+          "actor.action",
+          "actor.expression",
+          "actor.look",
+          "actor.caption",
+          "actor.stop",
+          "decor.visibility",
+          "effect.play",
+          "scene.cue"
+        ],
+        "programme": {
+          "source": "3d",
+          "camera": "host",
+          "confirmedAt": 1797358906437,
+          "outputStatus": "verified",
+          "transition": {
+            "id": "5eac4380-090c-4c74-bd21-15c5b4ef3737",
+            "status": "confirmed"
+          }
+        },
+        "nativeCamera": "host",
+        "previewMove": null,
+        "cameraMove": {
+          "id": "f408286e-d84c-4f61-b30e-da64b1eeac82",
+          "move": "grand-opening",
+          "status": "running",
+          "positionMs": 3974,
+          "durationMs": 30000
+        },
+        "commands": [
+          {
+            "id": "f81a08f3-0cf6-4461-8988-802fc1005bcd",
+            "sequence": 3,
+            "type": "camera.move.prepare",
+            "payload": {
+              "move": "grand-opening",
+              "moveId": "f408286e-d84c-4f61-b30e-da64b1eeac82"
+            },
+            "status": "applied",
+            "createdAt": 1797359106847,
+            "expiresAt": 1797359126847
+          },
+          {
+            "id": "0649a807-f477-46cf-8f28-25db0cac2099",
+            "sequence": 4,
+            "type": "camera.move.take",
+            "payload": {
+              "moveId": "f408286e-d84c-4f61-b30e-da64b1eeac82",
+              "move": "grand-opening",
+              "durationMs": 30000
+            },
+            "status": "applied",
+            "createdAt": 1797359109856,
+            "expiresAt": 1797359129856
+          }
+        ]
+      },
+      "serverVerdict": {
+        "passed": true,
+        "positionDeltaMs": 1690,
+        "elapsedMs": 1690,
+        "paused": false
+      },
+      "directNative": {
+        "before": {
+          "passed": true,
+          "receiptSha256": "c52c0635559bee6d221ddf8d561d9dae0fd51f23490ea3735e89729605d7ea18",
+          "capturedAt": 1797359112125,
+          "sourceModifiedAt": 1797359111664,
+          "engineId": "54fc1acc-f81b-4fbc-93ae-fb29d1f37f30",
+          "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+          "sequence": 1068,
+          "appliedVersion": {
+            "game": 205,
+            "studio": 6
+          },
+          "programmeSource": "3d",
+          "cameraMove": {
+            "id": "f408286e-d84c-4f61-b30e-da64b1eeac82",
+            "move": "grand-opening",
+            "status": "running",
+            "positionMs": 732,
+            "durationMs": 30000,
+            "previewMove": "",
+            "previewMoveId": ""
+          },
+          "cameraState": {
+            "camera": "host",
+            "fov": 52,
+            "position": {
+              "x": -212,
+              "y": -307.7655613029456,
+              "z": 360
+            }
+          },
+          "commandReceiptPresent": false,
+          "serverPauseReason": null,
+          "nativePauseReasonAvailable": false,
+          "programmeConfirmed": false
+        },
+        "after": {
+          "passed": true,
+          "receiptSha256": "c92988d69c9ac4ab369f096c1c7c6fbbe45a5632875ba8800af8039390e26aab",
+          "capturedAt": 1797359115614,
+          "sourceModifiedAt": 1797359115165,
+          "engineId": "54fc1acc-f81b-4fbc-93ae-fb29d1f37f30",
+          "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+          "sequence": 1074,
+          "appliedVersion": {
+            "game": 206,
+            "studio": 6
+          },
+          "programmeSource": "3d",
+          "cameraMove": {
+            "id": "f408286e-d84c-4f61-b30e-da64b1eeac82",
+            "move": "grand-opening",
+            "status": "running",
+            "positionMs": 4248,
+            "durationMs": 30000,
+            "previewMove": "",
+            "previewMoveId": ""
+          },
+          "cameraState": {
+            "camera": "host",
+            "fov": 46,
+            "position": {
+              "x": -1288,
+              "y": -198.34401559829712,
+              "z": 322.92798805236816
+            }
+          },
+          "commandReceiptPresent": false,
+          "serverPauseReason": null,
+          "nativePauseReasonAvailable": false,
+          "programmeConfirmed": false
+        }
+      },
+      "nativeClock": {
+        "passed": true,
+        "positionDeltaMs": 3516,
+        "elapsedMs": 3501,
+        "paused": false,
+        "method": "separate-native-receipt-source-times",
+        "serverPauseReason": null,
+        "nativePauseReasonAvailable": false
+      },
+      "nativeAckSeparate": true
+    },
+    {
+      "action": "pause",
+      "move": "grand-opening",
+      "moveId": "f408286e-d84c-4f61-b30e-da64b1eeac82",
+      "startedAt": 1797359116388,
+      "finishedAt": 1797359119786,
+      "before": {
+        "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+        "ownerId": "23258f80-b4b4-490b-84a3-81cf5ae0416e",
+        "fixtureMarker": "3b70dfde-5f99-4001-a3eb-9bc5b91137d6",
+        "releaseSha": "3f7f023eee1fdaa0ca93bb0d7f6d84cca6318555",
+        "capturedAt": 1797359116383,
+        "generation": 2,
+        "clientId": "45bbc06a-151b-46e7-a1d5-87193ae3eece",
+        "instanceId": "867f5d53-aadf-41f2-9ff5-d60ebfd09945",
+        "controlled": true,
+        "controlUntil": 1797359127514,
+        "producerUntil": 1797359130719,
+        "privateExpiresAt": 1797375271978,
+        "epoch": "b10576b7-ad45-4edc-b8f6-b3c206af92f1",
+        "drawn": [
+          5,
+          19,
+          36,
+          46,
+          71,
+          2,
+          20,
+          42,
+          59,
+          75,
+          3,
+          22,
+          47,
+          68,
+          4,
+          30,
+          34,
+          60,
+          64,
+          1,
+          25,
+          31,
+          54,
+          65
+        ],
+        "roundIndex": 0,
+        "goalIndex": 0,
+        "blockIndex": 3,
+        "phase": "running",
+        "paused": false,
+        "autoDraw": false,
+        "pending": false,
+        "hold": false,
+        "callId": null,
+        "windowOpen": false,
+        "resultOpen": false,
+        "native": {
+          "connected": true,
+          "build": "Duindorp-V22-platform-native-applied",
+          "lastSeen": 1797359115528,
+          "appliedVersion": {
+            "game": 206,
+            "studio": 6
+          }
+        },
+        "supportedMoves": [
+          "grand-opening",
+          "grand-intro",
+          "grand-finale"
+        ],
+        "supportedFunctions": [
+          "camera.prepare",
+          "camera.framing",
+          "camera.take",
+          "camera.reset",
+          "camera.move.prepare",
+          "camera.move.take",
+          "camera.move.pause",
+          "camera.move.resume",
+          "camera.move.cancel",
+          "light.preset",
+          "light.intensity",
+          "light.pulse",
+          "light.mode",
+          "actor.action",
+          "actor.expression",
+          "actor.look",
+          "actor.caption",
+          "actor.stop",
+          "decor.visibility",
+          "effect.play",
+          "scene.cue"
+        ],
+        "programme": {
+          "source": "3d",
+          "camera": "host",
+          "confirmedAt": 1797358906437,
+          "outputStatus": "verified",
+          "transition": {
+            "id": "5eac4380-090c-4c74-bd21-15c5b4ef3737",
+            "status": "confirmed"
+          }
+        },
+        "nativeCamera": "host",
+        "previewMove": null,
+        "cameraMove": {
+          "id": "f408286e-d84c-4f61-b30e-da64b1eeac82",
+          "move": "grand-opening",
+          "status": "running",
+          "positionMs": 5500,
+          "durationMs": 30000
+        },
+        "commands": [
+          {
+            "id": "f81a08f3-0cf6-4461-8988-802fc1005bcd",
+            "sequence": 3,
+            "type": "camera.move.prepare",
+            "payload": {
+              "move": "grand-opening",
+              "moveId": "f408286e-d84c-4f61-b30e-da64b1eeac82"
+            },
+            "status": "applied",
+            "createdAt": 1797359106847,
+            "expiresAt": 1797359126847
+          },
+          {
+            "id": "0649a807-f477-46cf-8f28-25db0cac2099",
+            "sequence": 4,
+            "type": "camera.move.take",
+            "payload": {
+              "moveId": "f408286e-d84c-4f61-b30e-da64b1eeac82",
+              "move": "grand-opening",
+              "durationMs": 30000
+            },
+            "status": "applied",
+            "createdAt": 1797359109856,
+            "expiresAt": 1797359129856
+          }
+        ]
+      },
+      "after": {
+        "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+        "ownerId": "23258f80-b4b4-490b-84a3-81cf5ae0416e",
+        "fixtureMarker": "3b70dfde-5f99-4001-a3eb-9bc5b91137d6",
+        "releaseSha": "3f7f023eee1fdaa0ca93bb0d7f6d84cca6318555",
+        "capturedAt": 1797359119594,
+        "generation": 2,
+        "clientId": "45bbc06a-151b-46e7-a1d5-87193ae3eece",
+        "instanceId": "867f5d53-aadf-41f2-9ff5-d60ebfd09945",
+        "controlled": true,
+        "controlUntil": 1797359132581,
+        "producerUntil": 1797359134330,
+        "privateExpiresAt": 1797375271978,
+        "epoch": "b10576b7-ad45-4edc-b8f6-b3c206af92f1",
+        "drawn": [
+          5,
+          19,
+          36,
+          46,
+          71,
+          2,
+          20,
+          42,
+          59,
+          75,
+          3,
+          22,
+          47,
+          68,
+          4,
+          30,
+          34,
+          60,
+          64,
+          1,
+          25,
+          31,
+          54,
+          65
+        ],
+        "roundIndex": 0,
+        "goalIndex": 0,
+        "blockIndex": 3,
+        "phase": "running",
+        "paused": false,
+        "autoDraw": false,
+        "pending": false,
+        "hold": false,
+        "callId": null,
+        "windowOpen": false,
+        "resultOpen": false,
+        "native": {
+          "connected": true,
+          "build": "Duindorp-V22-platform-native-applied",
+          "lastSeen": 1797359118868,
+          "appliedVersion": {
+            "game": 207,
+            "studio": 7
+          }
+        },
+        "supportedMoves": [
+          "grand-opening",
+          "grand-intro",
+          "grand-finale"
+        ],
+        "supportedFunctions": [
+          "camera.prepare",
+          "camera.framing",
+          "camera.take",
+          "camera.reset",
+          "camera.move.prepare",
+          "camera.move.take",
+          "camera.move.pause",
+          "camera.move.resume",
+          "camera.move.cancel",
+          "light.preset",
+          "light.intensity",
+          "light.pulse",
+          "light.mode",
+          "actor.action",
+          "actor.expression",
+          "actor.look",
+          "actor.caption",
+          "actor.stop",
+          "decor.visibility",
+          "effect.play",
+          "scene.cue"
+        ],
+        "programme": {
+          "source": "3d",
+          "camera": "host",
+          "confirmedAt": 1797358906437,
+          "outputStatus": "verified",
+          "transition": {
+            "id": "5eac4380-090c-4c74-bd21-15c5b4ef3737",
+            "status": "confirmed"
+          }
+        },
+        "nativeCamera": "host",
+        "previewMove": null,
+        "cameraMove": {
+          "id": "f408286e-d84c-4f61-b30e-da64b1eeac82",
+          "move": "grand-opening",
+          "status": "paused",
+          "positionMs": 7022,
+          "durationMs": 30000,
+          "pauseReason": "operator"
+        },
+        "commands": [
+          {
+            "id": "f81a08f3-0cf6-4461-8988-802fc1005bcd",
+            "sequence": 3,
+            "type": "camera.move.prepare",
+            "payload": {
+              "move": "grand-opening",
+              "moveId": "f408286e-d84c-4f61-b30e-da64b1eeac82"
+            },
+            "status": "applied",
+            "createdAt": 1797359106847,
+            "expiresAt": 1797359126847
+          },
+          {
+            "id": "0649a807-f477-46cf-8f28-25db0cac2099",
+            "sequence": 4,
+            "type": "camera.move.take",
+            "payload": {
+              "moveId": "f408286e-d84c-4f61-b30e-da64b1eeac82",
+              "move": "grand-opening",
+              "durationMs": 30000
+            },
+            "status": "applied",
+            "createdAt": 1797359109856,
+            "expiresAt": 1797359129856
+          },
+          {
+            "id": "8a74896c-d198-4264-a718-d9178d833523",
+            "sequence": 5,
+            "type": "camera.move.pause",
+            "payload": {
+              "moveId": "f408286e-d84c-4f61-b30e-da64b1eeac82"
+            },
+            "status": "applied",
+            "createdAt": 1797359116794,
+            "expiresAt": 1797359136794
+          }
+        ]
+      },
+      "serverVerdict": {
+        "passed": true,
+        "expectedStatus": "paused",
+        "actualStatus": "paused",
+        "sameMoveId": true,
+        "officialGameUnchanged": true,
+        "programmeUnchanged": true,
+        "positionPreserved": true
+      },
+      "nativeAck": {
+        "commandId": "8a74896c-d198-4264-a718-d9178d833523",
+        "status": "applied",
+        "sequence": 5,
+        "appliedVersion": {
+          "game": 207,
+          "studio": 7
+        }
+      },
+      "directNative": {
+        "passed": true,
+        "receiptSha256": "a4847e6c8b58000ce23d2e65369cf14366dc8b5d09a74276da4493b9ba8c8efe",
+        "capturedAt": 1797359119020,
+        "sourceModifiedAt": 1797359118498,
+        "engineId": "54fc1acc-f81b-4fbc-93ae-fb29d1f37f30",
+        "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+        "sequence": 1078,
+        "appliedVersion": {
+          "game": 207,
+          "studio": 7
+        },
+        "programmeSource": "3d",
+        "cameraMove": {
+          "id": "f408286e-d84c-4f61-b30e-da64b1eeac82",
+          "move": "grand-opening",
+          "status": "paused",
+          "positionMs": 7022,
+          "durationMs": 30000,
+          "previewMove": "",
+          "previewMoveId": ""
+        },
+        "cameraState": {
+          "camera": "host",
+          "fov": 46,
+          "position": {
+            "x": -1288,
+            "y": -67.96600770950317,
+            "z": 422.79199409484863
+          }
+        },
+        "commandReceiptPresent": false,
+        "serverPauseReason": "operator",
+        "nativePauseReasonAvailable": false,
+        "programmeConfirmed": false
+      },
+      "screenshotSha256": "be7a5129e4a997b64728d4b1186be8fad02375288172132d0990c4f407d192dc",
+      "programmeProofSeparate": true,
+      "physicalOBS": false,
+      "simulatedEvents": false
+    },
+    {
+      "action": "paused-clock",
+      "at": 1797359122734,
+      "before": {
+        "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+        "ownerId": "23258f80-b4b4-490b-84a3-81cf5ae0416e",
+        "fixtureMarker": "3b70dfde-5f99-4001-a3eb-9bc5b91137d6",
+        "releaseSha": "3f7f023eee1fdaa0ca93bb0d7f6d84cca6318555",
+        "capturedAt": 1797359120045,
+        "generation": 2,
+        "clientId": "45bbc06a-151b-46e7-a1d5-87193ae3eece",
+        "instanceId": "867f5d53-aadf-41f2-9ff5-d60ebfd09945",
+        "controlled": true,
+        "controlUntil": 1797359132581,
+        "producerUntil": 1797359134330,
+        "privateExpiresAt": 1797375271978,
+        "epoch": "b10576b7-ad45-4edc-b8f6-b3c206af92f1",
+        "drawn": [
+          5,
+          19,
+          36,
+          46,
+          71,
+          2,
+          20,
+          42,
+          59,
+          75,
+          3,
+          22,
+          47,
+          68,
+          4,
+          30,
+          34,
+          60,
+          64,
+          1,
+          25,
+          31,
+          54,
+          65
+        ],
+        "roundIndex": 0,
+        "goalIndex": 0,
+        "blockIndex": 3,
+        "phase": "running",
+        "paused": false,
+        "autoDraw": false,
+        "pending": false,
+        "hold": false,
+        "callId": null,
+        "windowOpen": false,
+        "resultOpen": false,
+        "native": {
+          "connected": true,
+          "build": "Duindorp-V22-platform-native-applied",
+          "lastSeen": 1797359118868,
+          "appliedVersion": {
+            "game": 207,
+            "studio": 7
+          }
+        },
+        "supportedMoves": [
+          "grand-opening",
+          "grand-intro",
+          "grand-finale"
+        ],
+        "supportedFunctions": [
+          "camera.prepare",
+          "camera.framing",
+          "camera.take",
+          "camera.reset",
+          "camera.move.prepare",
+          "camera.move.take",
+          "camera.move.pause",
+          "camera.move.resume",
+          "camera.move.cancel",
+          "light.preset",
+          "light.intensity",
+          "light.pulse",
+          "light.mode",
+          "actor.action",
+          "actor.expression",
+          "actor.look",
+          "actor.caption",
+          "actor.stop",
+          "decor.visibility",
+          "effect.play",
+          "scene.cue"
+        ],
+        "programme": {
+          "source": "3d",
+          "camera": "host",
+          "confirmedAt": 1797358906437,
+          "outputStatus": "verified",
+          "transition": {
+            "id": "5eac4380-090c-4c74-bd21-15c5b4ef3737",
+            "status": "confirmed"
+          }
+        },
+        "nativeCamera": "host",
+        "previewMove": null,
+        "cameraMove": {
+          "id": "f408286e-d84c-4f61-b30e-da64b1eeac82",
+          "move": "grand-opening",
+          "status": "paused",
+          "positionMs": 7022,
+          "durationMs": 30000,
+          "pauseReason": "operator"
+        },
+        "commands": [
+          {
+            "id": "f81a08f3-0cf6-4461-8988-802fc1005bcd",
+            "sequence": 3,
+            "type": "camera.move.prepare",
+            "payload": {
+              "move": "grand-opening",
+              "moveId": "f408286e-d84c-4f61-b30e-da64b1eeac82"
+            },
+            "status": "applied",
+            "createdAt": 1797359106847,
+            "expiresAt": 1797359126847
+          },
+          {
+            "id": "0649a807-f477-46cf-8f28-25db0cac2099",
+            "sequence": 4,
+            "type": "camera.move.take",
+            "payload": {
+              "moveId": "f408286e-d84c-4f61-b30e-da64b1eeac82",
+              "move": "grand-opening",
+              "durationMs": 30000
+            },
+            "status": "applied",
+            "createdAt": 1797359109856,
+            "expiresAt": 1797359129856
+          },
+          {
+            "id": "8a74896c-d198-4264-a718-d9178d833523",
+            "sequence": 5,
+            "type": "camera.move.pause",
+            "payload": {
+              "moveId": "f408286e-d84c-4f61-b30e-da64b1eeac82"
+            },
+            "status": "applied",
+            "createdAt": 1797359116794,
+            "expiresAt": 1797359136794
+          }
+        ]
+      },
+      "after": {
+        "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+        "ownerId": "23258f80-b4b4-490b-84a3-81cf5ae0416e",
+        "fixtureMarker": "3b70dfde-5f99-4001-a3eb-9bc5b91137d6",
+        "releaseSha": "3f7f023eee1fdaa0ca93bb0d7f6d84cca6318555",
+        "capturedAt": 1797359121727,
+        "generation": 2,
+        "clientId": "45bbc06a-151b-46e7-a1d5-87193ae3eece",
+        "instanceId": "867f5d53-aadf-41f2-9ff5-d60ebfd09945",
+        "controlled": true,
+        "controlUntil": 1797359132581,
+        "producerUntil": 1797359135980,
+        "privateExpiresAt": 1797375271978,
+        "epoch": "b10576b7-ad45-4edc-b8f6-b3c206af92f1",
+        "drawn": [
+          5,
+          19,
+          36,
+          46,
+          71,
+          2,
+          20,
+          42,
+          59,
+          75,
+          3,
+          22,
+          47,
+          68,
+          4,
+          30,
+          34,
+          60,
+          64,
+          1,
+          25,
+          31,
+          54,
+          65
+        ],
+        "roundIndex": 0,
+        "goalIndex": 0,
+        "blockIndex": 3,
+        "phase": "running",
+        "paused": false,
+        "autoDraw": false,
+        "pending": false,
+        "hold": false,
+        "callId": null,
+        "windowOpen": false,
+        "resultOpen": false,
+        "native": {
+          "connected": true,
+          "build": "Duindorp-V22-platform-native-applied",
+          "lastSeen": 1797359121318,
+          "appliedVersion": {
+            "game": 207,
+            "studio": 7
+          }
+        },
+        "supportedMoves": [
+          "grand-opening",
+          "grand-intro",
+          "grand-finale"
+        ],
+        "supportedFunctions": [
+          "camera.prepare",
+          "camera.framing",
+          "camera.take",
+          "camera.reset",
+          "camera.move.prepare",
+          "camera.move.take",
+          "camera.move.pause",
+          "camera.move.resume",
+          "camera.move.cancel",
+          "light.preset",
+          "light.intensity",
+          "light.pulse",
+          "light.mode",
+          "actor.action",
+          "actor.expression",
+          "actor.look",
+          "actor.caption",
+          "actor.stop",
+          "decor.visibility",
+          "effect.play",
+          "scene.cue"
+        ],
+        "programme": {
+          "source": "3d",
+          "camera": "host",
+          "confirmedAt": 1797358906437,
+          "outputStatus": "verified",
+          "transition": {
+            "id": "5eac4380-090c-4c74-bd21-15c5b4ef3737",
+            "status": "confirmed"
+          }
+        },
+        "nativeCamera": "host",
+        "previewMove": null,
+        "cameraMove": {
+          "id": "f408286e-d84c-4f61-b30e-da64b1eeac82",
+          "move": "grand-opening",
+          "status": "paused",
+          "positionMs": 7022,
+          "durationMs": 30000,
+          "pauseReason": "operator"
+        },
+        "commands": [
+          {
+            "id": "f81a08f3-0cf6-4461-8988-802fc1005bcd",
+            "sequence": 3,
+            "type": "camera.move.prepare",
+            "payload": {
+              "move": "grand-opening",
+              "moveId": "f408286e-d84c-4f61-b30e-da64b1eeac82"
+            },
+            "status": "applied",
+            "createdAt": 1797359106847,
+            "expiresAt": 1797359126847
+          },
+          {
+            "id": "0649a807-f477-46cf-8f28-25db0cac2099",
+            "sequence": 4,
+            "type": "camera.move.take",
+            "payload": {
+              "moveId": "f408286e-d84c-4f61-b30e-da64b1eeac82",
+              "move": "grand-opening",
+              "durationMs": 30000
+            },
+            "status": "applied",
+            "createdAt": 1797359109856,
+            "expiresAt": 1797359129856
+          },
+          {
+            "id": "8a74896c-d198-4264-a718-d9178d833523",
+            "sequence": 5,
+            "type": "camera.move.pause",
+            "payload": {
+              "moveId": "f408286e-d84c-4f61-b30e-da64b1eeac82"
+            },
+            "status": "applied",
+            "createdAt": 1797359116794,
+            "expiresAt": 1797359136794
+          }
+        ]
+      },
+      "serverVerdict": {
+        "passed": true,
+        "positionDeltaMs": 0,
+        "elapsedMs": 1682,
+        "paused": true
+      },
+      "directNative": {
+        "before": {
+          "passed": true,
+          "receiptSha256": "a4847e6c8b58000ce23d2e65369cf14366dc8b5d09a74276da4493b9ba8c8efe",
+          "capturedAt": 1797359119020,
+          "sourceModifiedAt": 1797359118498,
+          "engineId": "54fc1acc-f81b-4fbc-93ae-fb29d1f37f30",
+          "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+          "sequence": 1078,
+          "appliedVersion": {
+            "game": 207,
+            "studio": 7
+          },
+          "programmeSource": "3d",
+          "cameraMove": {
+            "id": "f408286e-d84c-4f61-b30e-da64b1eeac82",
+            "move": "grand-opening",
+            "status": "paused",
+            "positionMs": 7022,
+            "durationMs": 30000,
+            "previewMove": "",
+            "previewMoveId": ""
+          },
+          "cameraState": {
+            "camera": "host",
+            "fov": 46,
+            "position": {
+              "x": -1288,
+              "y": -67.96600770950317,
+              "z": 422.79199409484863
+            }
+          },
+          "commandReceiptPresent": false,
+          "serverPauseReason": "operator",
+          "nativePauseReasonAvailable": false,
+          "programmeConfirmed": false
+        },
+        "after": {
+          "passed": true,
+          "receiptSha256": "436e0a757d618a2fe64b23db83afec7e26ba1c377a55327ac59c0acbd8b89afb",
+          "capturedAt": 1797359122281,
+          "sourceModifiedAt": 1797359122001,
+          "engineId": "54fc1acc-f81b-4fbc-93ae-fb29d1f37f30",
+          "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+          "sequence": 1083,
+          "appliedVersion": {
+            "game": 207,
+            "studio": 7
+          },
+          "programmeSource": "3d",
+          "cameraMove": {
+            "id": "f408286e-d84c-4f61-b30e-da64b1eeac82",
+            "move": "grand-opening",
+            "status": "paused",
+            "positionMs": 7022,
+            "durationMs": 30000,
+            "previewMove": "",
+            "previewMoveId": ""
+          },
+          "cameraState": {
+            "camera": "host",
+            "fov": 46,
+            "position": {
+              "x": -1288,
+              "y": -67.96600770950317,
+              "z": 422.79199409484863
+            }
+          },
+          "commandReceiptPresent": false,
+          "serverPauseReason": "operator",
+          "nativePauseReasonAvailable": false,
+          "programmeConfirmed": false
+        }
+      },
+      "nativeClock": {
+        "passed": true,
+        "positionDeltaMs": 0,
+        "elapsedMs": 3503,
+        "paused": true,
+        "method": "separate-native-receipt-source-times",
+        "serverPauseReason": "operator",
+        "nativePauseReasonAvailable": false
+      },
+      "nativeAckSeparate": true
+    },
+    {
+      "action": "resume",
+      "move": "grand-opening",
+      "moveId": "f408286e-d84c-4f61-b30e-da64b1eeac82",
+      "startedAt": 1797359122961,
+      "finishedAt": 1797359126861,
+      "before": {
+        "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+        "ownerId": "23258f80-b4b4-490b-84a3-81cf5ae0416e",
+        "fixtureMarker": "3b70dfde-5f99-4001-a3eb-9bc5b91137d6",
+        "releaseSha": "3f7f023eee1fdaa0ca93bb0d7f6d84cca6318555",
+        "capturedAt": 1797359122957,
+        "generation": 2,
+        "clientId": "45bbc06a-151b-46e7-a1d5-87193ae3eece",
+        "instanceId": "867f5d53-aadf-41f2-9ff5-d60ebfd09945",
+        "controlled": true,
+        "controlUntil": 1797359137627,
+        "producerUntil": 1797359137030,
+        "privateExpiresAt": 1797375271978,
+        "epoch": "b10576b7-ad45-4edc-b8f6-b3c206af92f1",
+        "drawn": [
+          5,
+          19,
+          36,
+          46,
+          71,
+          2,
+          20,
+          42,
+          59,
+          75,
+          3,
+          22,
+          47,
+          68,
+          4,
+          30,
+          34,
+          60,
+          64,
+          1,
+          25,
+          31,
+          54,
+          65
+        ],
+        "roundIndex": 0,
+        "goalIndex": 0,
+        "blockIndex": 3,
+        "phase": "running",
+        "paused": false,
+        "autoDraw": false,
+        "pending": false,
+        "hold": false,
+        "callId": null,
+        "windowOpen": false,
+        "resultOpen": false,
+        "native": {
+          "connected": true,
+          "build": "Duindorp-V22-platform-native-applied",
+          "lastSeen": 1797359122503,
+          "appliedVersion": {
+            "game": 207,
+            "studio": 7
+          }
+        },
+        "supportedMoves": [
+          "grand-opening",
+          "grand-intro",
+          "grand-finale"
+        ],
+        "supportedFunctions": [
+          "camera.prepare",
+          "camera.framing",
+          "camera.take",
+          "camera.reset",
+          "camera.move.prepare",
+          "camera.move.take",
+          "camera.move.pause",
+          "camera.move.resume",
+          "camera.move.cancel",
+          "light.preset",
+          "light.intensity",
+          "light.pulse",
+          "light.mode",
+          "actor.action",
+          "actor.expression",
+          "actor.look",
+          "actor.caption",
+          "actor.stop",
+          "decor.visibility",
+          "effect.play",
+          "scene.cue"
+        ],
+        "programme": {
+          "source": "3d",
+          "camera": "host",
+          "confirmedAt": 1797358906437,
+          "outputStatus": "verified",
+          "transition": {
+            "id": "5eac4380-090c-4c74-bd21-15c5b4ef3737",
+            "status": "confirmed"
+          }
+        },
+        "nativeCamera": "host",
+        "previewMove": null,
+        "cameraMove": {
+          "id": "f408286e-d84c-4f61-b30e-da64b1eeac82",
+          "move": "grand-opening",
+          "status": "paused",
+          "positionMs": 7022,
+          "durationMs": 30000,
+          "pauseReason": "operator"
+        },
+        "commands": [
+          {
+            "id": "f81a08f3-0cf6-4461-8988-802fc1005bcd",
+            "sequence": 3,
+            "type": "camera.move.prepare",
+            "payload": {
+              "move": "grand-opening",
+              "moveId": "f408286e-d84c-4f61-b30e-da64b1eeac82"
+            },
+            "status": "applied",
+            "createdAt": 1797359106847,
+            "expiresAt": 1797359126847
+          },
+          {
+            "id": "0649a807-f477-46cf-8f28-25db0cac2099",
+            "sequence": 4,
+            "type": "camera.move.take",
+            "payload": {
+              "moveId": "f408286e-d84c-4f61-b30e-da64b1eeac82",
+              "move": "grand-opening",
+              "durationMs": 30000
+            },
+            "status": "applied",
+            "createdAt": 1797359109856,
+            "expiresAt": 1797359129856
+          },
+          {
+            "id": "8a74896c-d198-4264-a718-d9178d833523",
+            "sequence": 5,
+            "type": "camera.move.pause",
+            "payload": {
+              "moveId": "f408286e-d84c-4f61-b30e-da64b1eeac82"
+            },
+            "status": "applied",
+            "createdAt": 1797359116794,
+            "expiresAt": 1797359136794
+          }
+        ]
+      },
+      "after": {
+        "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+        "ownerId": "23258f80-b4b4-490b-84a3-81cf5ae0416e",
+        "fixtureMarker": "3b70dfde-5f99-4001-a3eb-9bc5b91137d6",
+        "releaseSha": "3f7f023eee1fdaa0ca93bb0d7f6d84cca6318555",
+        "capturedAt": 1797359126645,
+        "generation": 2,
+        "clientId": "45bbc06a-151b-46e7-a1d5-87193ae3eece",
+        "instanceId": "867f5d53-aadf-41f2-9ff5-d60ebfd09945",
+        "controlled": true,
+        "controlUntil": 1797359137627,
+        "producerUntil": 1797359140871,
+        "privateExpiresAt": 1797375271978,
+        "epoch": "b10576b7-ad45-4edc-b8f6-b3c206af92f1",
+        "drawn": [
+          5,
+          19,
+          36,
+          46,
+          71,
+          2,
+          20,
+          42,
+          59,
+          75,
+          3,
+          22,
+          47,
+          68,
+          4,
+          30,
+          34,
+          60,
+          64,
+          1,
+          25,
+          31,
+          54,
+          65
+        ],
+        "roundIndex": 0,
+        "goalIndex": 0,
+        "blockIndex": 3,
+        "phase": "running",
+        "paused": false,
+        "autoDraw": false,
+        "pending": false,
+        "hold": false,
+        "callId": null,
+        "windowOpen": false,
+        "resultOpen": false,
+        "native": {
+          "connected": true,
+          "build": "Duindorp-V22-platform-native-applied",
+          "lastSeen": 1797359126260,
+          "appliedVersion": {
+            "game": 208,
+            "studio": 8
+          }
+        },
+        "supportedMoves": [
+          "grand-opening",
+          "grand-intro",
+          "grand-finale"
+        ],
+        "supportedFunctions": [
+          "camera.prepare",
+          "camera.framing",
+          "camera.take",
+          "camera.reset",
+          "camera.move.prepare",
+          "camera.move.take",
+          "camera.move.pause",
+          "camera.move.resume",
+          "camera.move.cancel",
+          "light.preset",
+          "light.intensity",
+          "light.pulse",
+          "light.mode",
+          "actor.action",
+          "actor.expression",
+          "actor.look",
+          "actor.caption",
+          "actor.stop",
+          "decor.visibility",
+          "effect.play",
+          "scene.cue"
+        ],
+        "programme": {
+          "source": "3d",
+          "camera": "host",
+          "confirmedAt": 1797358906437,
+          "outputStatus": "verified",
+          "transition": {
+            "id": "5eac4380-090c-4c74-bd21-15c5b4ef3737",
+            "status": "confirmed"
+          }
+        },
+        "nativeCamera": "host",
+        "previewMove": null,
+        "cameraMove": {
+          "id": "f408286e-d84c-4f61-b30e-da64b1eeac82",
+          "move": "grand-opening",
+          "status": "running",
+          "positionMs": 7386,
+          "durationMs": 30000
+        },
+        "commands": [
+          {
+            "id": "f81a08f3-0cf6-4461-8988-802fc1005bcd",
+            "sequence": 3,
+            "type": "camera.move.prepare",
+            "payload": {
+              "move": "grand-opening",
+              "moveId": "f408286e-d84c-4f61-b30e-da64b1eeac82"
+            },
+            "status": "applied",
+            "createdAt": 1797359106847,
+            "expiresAt": 1797359126847
+          },
+          {
+            "id": "0649a807-f477-46cf-8f28-25db0cac2099",
+            "sequence": 4,
+            "type": "camera.move.take",
+            "payload": {
+              "moveId": "f408286e-d84c-4f61-b30e-da64b1eeac82",
+              "move": "grand-opening",
+              "durationMs": 30000
+            },
+            "status": "applied",
+            "createdAt": 1797359109856,
+            "expiresAt": 1797359129856
+          },
+          {
+            "id": "8a74896c-d198-4264-a718-d9178d833523",
+            "sequence": 5,
+            "type": "camera.move.pause",
+            "payload": {
+              "moveId": "f408286e-d84c-4f61-b30e-da64b1eeac82"
+            },
+            "status": "applied",
+            "createdAt": 1797359116794,
+            "expiresAt": 1797359136794
+          },
+          {
+            "id": "50ef5fde-e9a8-4922-b697-b21b27016630",
+            "sequence": 6,
+            "type": "camera.move.resume",
+            "payload": {
+              "moveId": "f408286e-d84c-4f61-b30e-da64b1eeac82"
+            },
+            "status": "applied",
+            "createdAt": 1797359124423,
+            "expiresAt": 1797359144423
+          }
+        ]
+      },
+      "serverVerdict": {
+        "passed": true,
+        "expectedStatus": "running",
+        "actualStatus": "running",
+        "sameMoveId": true,
+        "officialGameUnchanged": true,
+        "programmeUnchanged": true,
+        "positionPreserved": true
+      },
+      "nativeAck": {
+        "commandId": "50ef5fde-e9a8-4922-b697-b21b27016630",
+        "status": "applied",
+        "sequence": 6,
+        "appliedVersion": {
+          "game": 208,
+          "studio": 8
+        }
+      },
+      "directNative": {
+        "passed": true,
+        "receiptSha256": "4cab0c375a0245fa8e2e480165a7fa25301437b623454d728b1217d7e867ed4b",
+        "capturedAt": 1797359126077,
+        "sourceModifiedAt": 1797359125675,
+        "engineId": "54fc1acc-f81b-4fbc-93ae-fb29d1f37f30",
+        "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+        "sequence": 1087,
+        "appliedVersion": {
+          "game": 208,
+          "studio": 8
+        },
+        "programmeSource": "3d",
+        "cameraMove": {
+          "id": "f408286e-d84c-4f61-b30e-da64b1eeac82",
+          "move": "grand-opening",
+          "status": "running",
+          "positionMs": 7024,
+          "durationMs": 30000,
+          "previewMove": "",
+          "previewMoveId": ""
+        },
+        "cameraState": {
+          "camera": "host",
+          "fov": 46,
+          "position": {
+            "x": -1288,
+            "y": -67.87199211120605,
+            "z": 422.86400604248047
+          }
+        },
+        "commandReceiptPresent": true,
+        "serverPauseReason": null,
+        "nativePauseReasonAvailable": false,
+        "programmeConfirmed": false
+      },
+      "screenshotSha256": "16741af4a3be362b264b830c58bfd8d6a8ff6b74d0c74f800e79cb332f4486bf",
+      "programmeProofSeparate": true,
+      "physicalOBS": false,
+      "simulatedEvents": false
+    },
+    {
+      "action": "clock",
+      "at": 1797359129862,
+      "before": {
+        "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+        "ownerId": "23258f80-b4b4-490b-84a3-81cf5ae0416e",
+        "fixtureMarker": "3b70dfde-5f99-4001-a3eb-9bc5b91137d6",
+        "releaseSha": "3f7f023eee1fdaa0ca93bb0d7f6d84cca6318555",
+        "capturedAt": 1797359127165,
+        "generation": 2,
+        "clientId": "45bbc06a-151b-46e7-a1d5-87193ae3eece",
+        "instanceId": "867f5d53-aadf-41f2-9ff5-d60ebfd09945",
+        "controlled": true,
+        "controlUntil": 1797359137627,
+        "producerUntil": 1797359140871,
+        "privateExpiresAt": 1797375271978,
+        "epoch": "b10576b7-ad45-4edc-b8f6-b3c206af92f1",
+        "drawn": [
+          5,
+          19,
+          36,
+          46,
+          71,
+          2,
+          20,
+          42,
+          59,
+          75,
+          3,
+          22,
+          47,
+          68,
+          4,
+          30,
+          34,
+          60,
+          64,
+          1,
+          25,
+          31,
+          54,
+          65
+        ],
+        "roundIndex": 0,
+        "goalIndex": 0,
+        "blockIndex": 3,
+        "phase": "running",
+        "paused": false,
+        "autoDraw": false,
+        "pending": false,
+        "hold": false,
+        "callId": null,
+        "windowOpen": false,
+        "resultOpen": false,
+        "native": {
+          "connected": true,
+          "build": "Duindorp-V22-platform-native-applied",
+          "lastSeen": 1797359126729,
+          "appliedVersion": {
+            "game": 208,
+            "studio": 8
+          }
+        },
+        "supportedMoves": [
+          "grand-opening",
+          "grand-intro",
+          "grand-finale"
+        ],
+        "supportedFunctions": [
+          "camera.prepare",
+          "camera.framing",
+          "camera.take",
+          "camera.reset",
+          "camera.move.prepare",
+          "camera.move.take",
+          "camera.move.pause",
+          "camera.move.resume",
+          "camera.move.cancel",
+          "light.preset",
+          "light.intensity",
+          "light.pulse",
+          "light.mode",
+          "actor.action",
+          "actor.expression",
+          "actor.look",
+          "actor.caption",
+          "actor.stop",
+          "decor.visibility",
+          "effect.play",
+          "scene.cue"
+        ],
+        "programme": {
+          "source": "3d",
+          "camera": "host",
+          "confirmedAt": 1797358906437,
+          "outputStatus": "verified",
+          "transition": {
+            "id": "5eac4380-090c-4c74-bd21-15c5b4ef3737",
+            "status": "confirmed"
+          }
+        },
+        "nativeCamera": "host",
+        "previewMove": null,
+        "cameraMove": {
+          "id": "f408286e-d84c-4f61-b30e-da64b1eeac82",
+          "move": "grand-opening",
+          "status": "running",
+          "positionMs": 7908,
+          "durationMs": 30000
+        },
+        "commands": [
+          {
+            "id": "f81a08f3-0cf6-4461-8988-802fc1005bcd",
+            "sequence": 3,
+            "type": "camera.move.prepare",
+            "payload": {
+              "move": "grand-opening",
+              "moveId": "f408286e-d84c-4f61-b30e-da64b1eeac82"
+            },
+            "status": "applied",
+            "createdAt": 1797359106847,
+            "expiresAt": 1797359126847
+          },
+          {
+            "id": "0649a807-f477-46cf-8f28-25db0cac2099",
+            "sequence": 4,
+            "type": "camera.move.take",
+            "payload": {
+              "moveId": "f408286e-d84c-4f61-b30e-da64b1eeac82",
+              "move": "grand-opening",
+              "durationMs": 30000
+            },
+            "status": "applied",
+            "createdAt": 1797359109856,
+            "expiresAt": 1797359129856
+          },
+          {
+            "id": "8a74896c-d198-4264-a718-d9178d833523",
+            "sequence": 5,
+            "type": "camera.move.pause",
+            "payload": {
+              "moveId": "f408286e-d84c-4f61-b30e-da64b1eeac82"
+            },
+            "status": "applied",
+            "createdAt": 1797359116794,
+            "expiresAt": 1797359136794
+          },
+          {
+            "id": "50ef5fde-e9a8-4922-b697-b21b27016630",
+            "sequence": 6,
+            "type": "camera.move.resume",
+            "payload": {
+              "moveId": "f408286e-d84c-4f61-b30e-da64b1eeac82"
+            },
+            "status": "applied",
+            "createdAt": 1797359124423,
+            "expiresAt": 1797359144423
+          }
+        ]
+      },
+      "after": {
+        "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+        "ownerId": "23258f80-b4b4-490b-84a3-81cf5ae0416e",
+        "fixtureMarker": "3b70dfde-5f99-4001-a3eb-9bc5b91137d6",
+        "releaseSha": "3f7f023eee1fdaa0ca93bb0d7f6d84cca6318555",
+        "capturedAt": 1797359128855,
+        "generation": 2,
+        "clientId": "45bbc06a-151b-46e7-a1d5-87193ae3eece",
+        "instanceId": "867f5d53-aadf-41f2-9ff5-d60ebfd09945",
+        "controlled": true,
+        "controlUntil": 1797359142663,
+        "producerUntil": 1797359142972,
+        "privateExpiresAt": 1797375271978,
+        "epoch": "b10576b7-ad45-4edc-b8f6-b3c206af92f1",
+        "drawn": [
+          5,
+          19,
+          36,
+          46,
+          71,
+          2,
+          20,
+          42,
+          59,
+          75,
+          3,
+          22,
+          47,
+          68,
+          4,
+          30,
+          34,
+          60,
+          64,
+          1,
+          25,
+          31,
+          54,
+          65
+        ],
+        "roundIndex": 0,
+        "goalIndex": 0,
+        "blockIndex": 3,
+        "phase": "running",
+        "paused": false,
+        "autoDraw": false,
+        "pending": false,
+        "hold": false,
+        "callId": null,
+        "windowOpen": false,
+        "resultOpen": false,
+        "native": {
+          "connected": true,
+          "build": "Duindorp-V22-platform-native-applied",
+          "lastSeen": 1797359128513,
+          "appliedVersion": {
+            "game": 209,
+            "studio": 8
+          }
+        },
+        "supportedMoves": [
+          "grand-opening",
+          "grand-intro",
+          "grand-finale"
+        ],
+        "supportedFunctions": [
+          "camera.prepare",
+          "camera.framing",
+          "camera.take",
+          "camera.reset",
+          "camera.move.prepare",
+          "camera.move.take",
+          "camera.move.pause",
+          "camera.move.resume",
+          "camera.move.cancel",
+          "light.preset",
+          "light.intensity",
+          "light.pulse",
+          "light.mode",
+          "actor.action",
+          "actor.expression",
+          "actor.look",
+          "actor.caption",
+          "actor.stop",
+          "decor.visibility",
+          "effect.play",
+          "scene.cue"
+        ],
+        "programme": {
+          "source": "3d",
+          "camera": "host",
+          "confirmedAt": 1797358906437,
+          "outputStatus": "verified",
+          "transition": {
+            "id": "5eac4380-090c-4c74-bd21-15c5b4ef3737",
+            "status": "confirmed"
+          }
+        },
+        "nativeCamera": "host",
+        "previewMove": null,
+        "cameraMove": {
+          "id": "f408286e-d84c-4f61-b30e-da64b1eeac82",
+          "move": "grand-opening",
+          "status": "running",
+          "positionMs": 9597,
+          "durationMs": 30000
+        },
+        "commands": [
+          {
+            "id": "f81a08f3-0cf6-4461-8988-802fc1005bcd",
+            "sequence": 3,
+            "type": "camera.move.prepare",
+            "payload": {
+              "move": "grand-opening",
+              "moveId": "f408286e-d84c-4f61-b30e-da64b1eeac82"
+            },
+            "status": "applied",
+            "createdAt": 1797359106847,
+            "expiresAt": 1797359126847
+          },
+          {
+            "id": "0649a807-f477-46cf-8f28-25db0cac2099",
+            "sequence": 4,
+            "type": "camera.move.take",
+            "payload": {
+              "moveId": "f408286e-d84c-4f61-b30e-da64b1eeac82",
+              "move": "grand-opening",
+              "durationMs": 30000
+            },
+            "status": "applied",
+            "createdAt": 1797359109856,
+            "expiresAt": 1797359129856
+          },
+          {
+            "id": "8a74896c-d198-4264-a718-d9178d833523",
+            "sequence": 5,
+            "type": "camera.move.pause",
+            "payload": {
+              "moveId": "f408286e-d84c-4f61-b30e-da64b1eeac82"
+            },
+            "status": "applied",
+            "createdAt": 1797359116794,
+            "expiresAt": 1797359136794
+          },
+          {
+            "id": "50ef5fde-e9a8-4922-b697-b21b27016630",
+            "sequence": 6,
+            "type": "camera.move.resume",
+            "payload": {
+              "moveId": "f408286e-d84c-4f61-b30e-da64b1eeac82"
+            },
+            "status": "applied",
+            "createdAt": 1797359124423,
+            "expiresAt": 1797359144423
+          }
+        ]
+      },
+      "serverVerdict": {
+        "passed": true,
+        "positionDeltaMs": 1689,
+        "elapsedMs": 1690,
+        "paused": false
+      },
+      "directNative": {
+        "before": {
+          "passed": true,
+          "receiptSha256": "4cab0c375a0245fa8e2e480165a7fa25301437b623454d728b1217d7e867ed4b",
+          "capturedAt": 1797359126077,
+          "sourceModifiedAt": 1797359125675,
+          "engineId": "54fc1acc-f81b-4fbc-93ae-fb29d1f37f30",
+          "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+          "sequence": 1087,
+          "appliedVersion": {
+            "game": 208,
+            "studio": 8
+          },
+          "programmeSource": "3d",
+          "cameraMove": {
+            "id": "f408286e-d84c-4f61-b30e-da64b1eeac82",
+            "move": "grand-opening",
+            "status": "running",
+            "positionMs": 7024,
+            "durationMs": 30000,
+            "previewMove": "",
+            "previewMoveId": ""
+          },
+          "cameraState": {
+            "camera": "host",
+            "fov": 46,
+            "position": {
+              "x": -1288,
+              "y": -67.87199211120605,
+              "z": 422.86400604248047
+            }
+          },
+          "commandReceiptPresent": false,
+          "serverPauseReason": null,
+          "nativePauseReasonAvailable": false,
+          "programmeConfirmed": false
+        },
+        "after": {
+          "passed": true,
+          "receiptSha256": "34505389155240687d4d1548aeda1981e996a6b1c3976a7562e7c59f085128c3",
+          "capturedAt": 1797359129381,
+          "sourceModifiedAt": 1797359128675,
+          "engineId": "54fc1acc-f81b-4fbc-93ae-fb29d1f37f30",
+          "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+          "sequence": 1090,
+          "appliedVersion": {
+            "game": 209,
+            "studio": 8
+          },
+          "programmeSource": "3d",
+          "cameraMove": {
+            "id": "f408286e-d84c-4f61-b30e-da64b1eeac82",
+            "move": "grand-opening",
+            "status": "running",
+            "positionMs": 9383,
+            "durationMs": 30000,
+            "previewMove": "",
+            "previewMoveId": ""
+          },
+          "cameraState": {
+            "camera": "host",
+            "fov": 64,
+            "position": {
+              "x": -1510,
+              "y": -277.02003479003906,
+              "z": 572.7650260925293
+            }
+          },
+          "commandReceiptPresent": false,
+          "serverPauseReason": null,
+          "nativePauseReasonAvailable": false,
+          "programmeConfirmed": false
+        }
+      },
+      "nativeClock": {
+        "passed": true,
+        "positionDeltaMs": 2359,
+        "elapsedMs": 3000,
+        "paused": false,
+        "method": "separate-native-receipt-source-times",
+        "serverPauseReason": null,
+        "nativePauseReasonAvailable": false
+      },
+      "nativeAckSeparate": true
+    },
+    {
+      "action": "cancel",
+      "move": "grand-opening",
+      "moveId": "f408286e-d84c-4f61-b30e-da64b1eeac82",
+      "startedAt": 1797359130081,
+      "finishedAt": 1797359133385,
+      "before": {
+        "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+        "ownerId": "23258f80-b4b4-490b-84a3-81cf5ae0416e",
+        "fixtureMarker": "3b70dfde-5f99-4001-a3eb-9bc5b91137d6",
+        "releaseSha": "3f7f023eee1fdaa0ca93bb0d7f6d84cca6318555",
+        "capturedAt": 1797359130076,
+        "generation": 2,
+        "clientId": "45bbc06a-151b-46e7-a1d5-87193ae3eece",
+        "instanceId": "867f5d53-aadf-41f2-9ff5-d60ebfd09945",
+        "controlled": true,
+        "controlUntil": 1797359142663,
+        "producerUntil": 1797359144468,
+        "privateExpiresAt": 1797375271978,
+        "epoch": "b10576b7-ad45-4edc-b8f6-b3c206af92f1",
+        "drawn": [
+          5,
+          19,
+          36,
+          46,
+          71,
+          2,
+          20,
+          42,
+          59,
+          75,
+          3,
+          22,
+          47,
+          68,
+          4,
+          30,
+          34,
+          60,
+          64,
+          1,
+          25,
+          31,
+          54,
+          65
+        ],
+        "roundIndex": 0,
+        "goalIndex": 0,
+        "blockIndex": 3,
+        "phase": "running",
+        "paused": false,
+        "autoDraw": false,
+        "pending": false,
+        "hold": false,
+        "callId": null,
+        "windowOpen": false,
+        "resultOpen": false,
+        "native": {
+          "connected": true,
+          "build": "Duindorp-V22-platform-native-applied",
+          "lastSeen": 1797359129862,
+          "appliedVersion": {
+            "game": 209,
+            "studio": 8
+          }
+        },
+        "supportedMoves": [
+          "grand-opening",
+          "grand-intro",
+          "grand-finale"
+        ],
+        "supportedFunctions": [
+          "camera.prepare",
+          "camera.framing",
+          "camera.take",
+          "camera.reset",
+          "camera.move.prepare",
+          "camera.move.take",
+          "camera.move.pause",
+          "camera.move.resume",
+          "camera.move.cancel",
+          "light.preset",
+          "light.intensity",
+          "light.pulse",
+          "light.mode",
+          "actor.action",
+          "actor.expression",
+          "actor.look",
+          "actor.caption",
+          "actor.stop",
+          "decor.visibility",
+          "effect.play",
+          "scene.cue"
+        ],
+        "programme": {
+          "source": "3d",
+          "camera": "host",
+          "confirmedAt": 1797358906437,
+          "outputStatus": "verified",
+          "transition": {
+            "id": "5eac4380-090c-4c74-bd21-15c5b4ef3737",
+            "status": "confirmed"
+          }
+        },
+        "nativeCamera": "host",
+        "previewMove": null,
+        "cameraMove": {
+          "id": "f408286e-d84c-4f61-b30e-da64b1eeac82",
+          "move": "grand-opening",
+          "status": "running",
+          "positionMs": 10817,
+          "durationMs": 30000
+        },
+        "commands": [
+          {
+            "id": "f81a08f3-0cf6-4461-8988-802fc1005bcd",
+            "sequence": 3,
+            "type": "camera.move.prepare",
+            "payload": {
+              "move": "grand-opening",
+              "moveId": "f408286e-d84c-4f61-b30e-da64b1eeac82"
+            },
+            "status": "applied",
+            "createdAt": 1797359106847,
+            "expiresAt": 1797359126847
+          },
+          {
+            "id": "0649a807-f477-46cf-8f28-25db0cac2099",
+            "sequence": 4,
+            "type": "camera.move.take",
+            "payload": {
+              "moveId": "f408286e-d84c-4f61-b30e-da64b1eeac82",
+              "move": "grand-opening",
+              "durationMs": 30000
+            },
+            "status": "applied",
+            "createdAt": 1797359109856,
+            "expiresAt": 1797359129856
+          },
+          {
+            "id": "8a74896c-d198-4264-a718-d9178d833523",
+            "sequence": 5,
+            "type": "camera.move.pause",
+            "payload": {
+              "moveId": "f408286e-d84c-4f61-b30e-da64b1eeac82"
+            },
+            "status": "applied",
+            "createdAt": 1797359116794,
+            "expiresAt": 1797359136794
+          },
+          {
+            "id": "50ef5fde-e9a8-4922-b697-b21b27016630",
+            "sequence": 6,
+            "type": "camera.move.resume",
+            "payload": {
+              "moveId": "f408286e-d84c-4f61-b30e-da64b1eeac82"
+            },
+            "status": "applied",
+            "createdAt": 1797359124423,
+            "expiresAt": 1797359144423
+          }
+        ]
+      },
+      "after": {
+        "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+        "ownerId": "23258f80-b4b4-490b-84a3-81cf5ae0416e",
+        "fixtureMarker": "3b70dfde-5f99-4001-a3eb-9bc5b91137d6",
+        "releaseSha": "3f7f023eee1fdaa0ca93bb0d7f6d84cca6318555",
+        "capturedAt": 1797359133199,
+        "generation": 2,
+        "clientId": "45bbc06a-151b-46e7-a1d5-87193ae3eece",
+        "instanceId": "867f5d53-aadf-41f2-9ff5-d60ebfd09945",
+        "controlled": true,
+        "controlUntil": 1797359147677,
+        "producerUntil": 1797359146758,
+        "privateExpiresAt": 1797375271978,
+        "epoch": "b10576b7-ad45-4edc-b8f6-b3c206af92f1",
+        "drawn": [
+          5,
+          19,
+          36,
+          46,
+          71,
+          2,
+          20,
+          42,
+          59,
+          75,
+          3,
+          22,
+          47,
+          68,
+          4,
+          30,
+          34,
+          60,
+          64,
+          1,
+          25,
+          31,
+          54,
+          65
+        ],
+        "roundIndex": 0,
+        "goalIndex": 0,
+        "blockIndex": 3,
+        "phase": "running",
+        "paused": false,
+        "autoDraw": false,
+        "pending": false,
+        "hold": false,
+        "callId": null,
+        "windowOpen": false,
+        "resultOpen": false,
+        "native": {
+          "connected": true,
+          "build": "Duindorp-V22-platform-native-applied",
+          "lastSeen": 1797359132746,
+          "appliedVersion": {
+            "game": 209,
+            "studio": 9
+          }
+        },
+        "supportedMoves": [
+          "grand-opening",
+          "grand-intro",
+          "grand-finale"
+        ],
+        "supportedFunctions": [
+          "camera.prepare",
+          "camera.framing",
+          "camera.take",
+          "camera.reset",
+          "camera.move.prepare",
+          "camera.move.take",
+          "camera.move.pause",
+          "camera.move.resume",
+          "camera.move.cancel",
+          "light.preset",
+          "light.intensity",
+          "light.pulse",
+          "light.mode",
+          "actor.action",
+          "actor.expression",
+          "actor.look",
+          "actor.caption",
+          "actor.stop",
+          "decor.visibility",
+          "effect.play",
+          "scene.cue"
+        ],
+        "programme": {
+          "source": "3d",
+          "camera": "host",
+          "confirmedAt": 1797358906437,
+          "outputStatus": "verified",
+          "transition": {
+            "id": "5eac4380-090c-4c74-bd21-15c5b4ef3737",
+            "status": "confirmed"
+          }
+        },
+        "nativeCamera": "host",
+        "previewMove": null,
+        "cameraMove": {
+          "id": "f408286e-d84c-4f61-b30e-da64b1eeac82",
+          "move": "grand-opening",
+          "status": "cancelled",
+          "positionMs": 12204,
+          "durationMs": 30000
+        },
+        "commands": [
+          {
+            "id": "f81a08f3-0cf6-4461-8988-802fc1005bcd",
+            "sequence": 3,
+            "type": "camera.move.prepare",
+            "payload": {
+              "move": "grand-opening",
+              "moveId": "f408286e-d84c-4f61-b30e-da64b1eeac82"
+            },
+            "status": "applied",
+            "createdAt": 1797359106847,
+            "expiresAt": 1797359126847
+          },
+          {
+            "id": "0649a807-f477-46cf-8f28-25db0cac2099",
+            "sequence": 4,
+            "type": "camera.move.take",
+            "payload": {
+              "moveId": "f408286e-d84c-4f61-b30e-da64b1eeac82",
+              "move": "grand-opening",
+              "durationMs": 30000
+            },
+            "status": "applied",
+            "createdAt": 1797359109856,
+            "expiresAt": 1797359129856
+          },
+          {
+            "id": "8a74896c-d198-4264-a718-d9178d833523",
+            "sequence": 5,
+            "type": "camera.move.pause",
+            "payload": {
+              "moveId": "f408286e-d84c-4f61-b30e-da64b1eeac82"
+            },
+            "status": "applied",
+            "createdAt": 1797359116794,
+            "expiresAt": 1797359136794
+          },
+          {
+            "id": "50ef5fde-e9a8-4922-b697-b21b27016630",
+            "sequence": 6,
+            "type": "camera.move.resume",
+            "payload": {
+              "moveId": "f408286e-d84c-4f61-b30e-da64b1eeac82"
+            },
+            "status": "applied",
+            "createdAt": 1797359124423,
+            "expiresAt": 1797359144423
+          },
+          {
+            "id": "6add44c5-97b0-42bd-8796-ededd333bde6",
+            "sequence": 7,
+            "type": "camera.move.cancel",
+            "payload": {
+              "moveId": "f408286e-d84c-4f61-b30e-da64b1eeac82"
+            },
+            "status": "applied",
+            "createdAt": 1797359130384,
+            "expiresAt": 1797359150384
+          }
+        ]
+      },
+      "serverVerdict": {
+        "passed": true,
+        "expectedStatus": "cancelled",
+        "actualStatus": "cancelled",
+        "sameMoveId": true,
+        "officialGameUnchanged": true,
+        "programmeUnchanged": true,
+        "positionPreserved": true
+      },
+      "nativeAck": {
+        "commandId": "6add44c5-97b0-42bd-8796-ededd333bde6",
+        "status": "applied",
+        "sequence": 7,
+        "appliedVersion": {
+          "game": 209,
+          "studio": 9
+        }
+      },
+      "directNative": {
+        "passed": true,
+        "receiptSha256": "9c0877359ff3bfaf97946332b370c42e83107e616961b86dfe20c7d07322ef77",
+        "capturedAt": 1797359132781,
+        "sourceModifiedAt": 1797359132377,
+        "engineId": "54fc1acc-f81b-4fbc-93ae-fb29d1f37f30",
+        "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+        "sequence": 1094,
+        "appliedVersion": {
+          "game": 209,
+          "studio": 9
+        },
+        "programmeSource": "3d",
+        "cameraMove": {
+          "id": "f408286e-d84c-4f61-b30e-da64b1eeac82",
+          "move": "grand-opening",
+          "status": "cancelled",
+          "positionMs": 12204,
+          "durationMs": 30000,
+          "previewMove": "",
+          "previewMoveId": ""
+        },
+        "cameraState": {
+          "camera": "host",
+          "fov": 20,
+          "position": {
+            "x": -732,
+            "y": -76,
+            "z": 223
+          }
+        },
+        "commandReceiptPresent": false,
+        "serverPauseReason": null,
+        "nativePauseReasonAvailable": false,
+        "programmeConfirmed": false
+      },
+      "screenshotSha256": "a802243c3dd93bba64971fa1a385591c0f84dec975ad3019c595dac86ddbd09d",
+      "programmeProofSeparate": true,
+      "physicalOBS": false,
+      "simulatedEvents": false
+    }
+  ],
+  "privateJournalSha256": "ec73304c4fabf3195017510a13eadccf5a223ae6e5a430d363b876353dadb2d2",
+  "leaseClaims": 0,
+  "newDraws": 0,
+  "credentialsIncluded": false
+}
