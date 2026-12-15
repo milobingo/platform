@@ -2,6 +2,7 @@ import {BingoStore} from './bingo-store.js';
 import {playerGame,settleWindow} from './bingo-model.js';
 import {playerIdentity,digest,refreshAges} from './player-identity.js';
 import {brandId} from './show-brands.js';
+import {assertVlampieV5FixtureAccess} from './vlampie-v5-fixture.js';
 
 // Bounded, role-specific projections. Neither a supplied account id nor a
 // client-selected cache key can select somebody else's family variant.
@@ -17,9 +18,11 @@ export async function handleLiveFeed(request,env){
   if(!identity.user)return json({error:{code:'sign_in',message:'Log eerst in.'}},401);
   const scope=await digest(JSON.stringify(['family-feed-v1',identity.user,match[1]]));
   const id=match[1],store=new BingoStore(env.DB);let cache=caches.get(env.DB);if(!cache){cache=new Map();caches.set(env.DB,cache);}
-  const readMeta=()=>env.DB.prepare("SELECT revision,json_extract(document,'$.brandId') AS brand_id,json_extract(document,'$.state.window.status') AS window_status,json_extract(document,'$.state.window.endsAt') AS window_ends_at FROM bingo_games WHERE id = ?").bind(id).first();
+  const readMeta=()=>env.DB.prepare("SELECT revision,json_extract(document,'$.brandId') AS brand_id,json_extract(document,'$.technicalFixture.tag') AS fixture_tag,json_extract(document,'$.state.window.status') AS window_status,json_extract(document,'$.state.window.endsAt') AS window_ends_at FROM bingo_games WHERE id = ?").bind(id).first();
   let meta=await readMeta();
   if(!meta)return json({error:{code:'not_found',message:'Deze show bestaat niet.'}},404);
+  // Authorize before a cache hit, unchanged response or automatic settlement.
+  if(meta.fixture_tag){const row=await store.game(id);assertVlampieV5FixtureAccess(env,row?.data,identity);}
   const expectedBrand=url.searchParams.get('brand');
   if(!expectedBrand||expectedBrand!==brandId(meta.brand_id))return json({error:{code:'brand',message:'De livefeed hoort bij een andere showwereld.'}},403);
   if(meta.window_status==='open'&&Date.now()>=Number(meta.window_ends_at)){await store.mutate(id,{},game=>settleWindow(game,Date.now()));meta=await readMeta();if(expectedBrand!==brandId(meta.brand_id))return json({error:{code:'brand',message:'De showwereld is veranderd.'}},403);}

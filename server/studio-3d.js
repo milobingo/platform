@@ -1,5 +1,7 @@
 import {platformIdentity} from './player-identity.js';
 import {brandId} from './show-brands.js';
+import {isVlampieV5Show,VLAMPIE_V5_PROFILE} from './vlampie-v5-policy.js';
+import {prepareVlampieV5Result,fallbackVlampieV5Presentation,privateVlampieV5Presentation,acknowledgeVlampieV5Presentation} from './vlampie-v5-results.js';
 import {initialStudioShow,studioShow,studioEnvironment,studioOnline,studioProblem,studioHash,studioLog,studioGrant,studioTokenBinding,verifyStudioGrant,validateStudioCapabilities,validateStudioCommand,studioStatus,studio3dProjection,studioVersion,validStudioUuid} from './studio-3d-model.js';
 
 const json=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'}});
@@ -10,7 +12,10 @@ async function readGame(env,id,owner){
  const row=await env.DB.prepare('SELECT owner_id,revision,document FROM bingo_games WHERE id = ?').bind(id).first();
  if(!row||row.owner_id!==owner)throw studioProblem('Deze show is niet beschikbaar voor deze regie.',403,'game_forbidden');
  const game=JSON.parse(row.document);game.revision=row.revision;
- if(brandId(game)!=='milo')throw studioProblem('De Grand Studio hoort bij Milo. De andere showomgeving blijft apart.',403,'brand_forbidden');
+ if(brandId(game)!=='milo'){
+  if(!isVlampieV5Show(env,game,owner))throw studioProblem('Deze studio is niet beschikbaar voor deze show.',403,'brand_forbidden');
+  game.studioProfile=VLAMPIE_V5_PROFILE;
+ }
  return {row,game};
 }
 function sameOrigin(request,write){
@@ -76,6 +81,7 @@ function stopPendingPresentation(show,now){
 }
 function requireEngine(show,now,generation){if(!studioOnline(show.engine,now)||show.grants?.engine?.generation!==generation||show.grants.engine.expiresAt<=now||!show.engine.capabilities)throw studioProblem('Unreal is niet verbonden. Blijf in 2D of koppel de studio opnieuw.',409,'engine_offline');}
 function takeSource(show,game,state,body,now,{cueId=null}={}){
+ if(game.studioProfile===VLAMPIE_V5_PROFILE&&body.source!=='2d')throw studioProblem('De besloten V5-proef houdt de bestaande 2D-uitgang op programma. Unreal kijkt alleen mee.',409,'vlampie_v5_programme_2d');
  if(!['2d','3d'].includes(body.source)||!['cut','blend'].includes(body.transition)||!Number.isInteger(body.durationMs)||body.durationMs<0||body.durationMs>5000)throw studioProblem('Kies een geldige uitzendbron en overgang.',400,'source_payload');
  if(!studioOnline(show.compositor,now)||show.grants?.compositor?.generation!==state.producer.generation||show.grants.compositor.expiresAt<=now)throw studioProblem('De OBS-bronbediening is niet verbonden. De huidige uitzendbron blijft actief.',409,'compositor_offline');
  if(show.programme.transition&&!['confirmed','failed'].includes(show.programme.transition.status)&&show.programme.transition.expiresAt>now)throw studioProblem('Wacht tot de vorige bronwissel is bevestigd of mislukt.',409,'transition_busy');
@@ -101,7 +107,7 @@ function automaticCueCommands(show,game,state,now,{recovering=false}={}){
  if(recovering||!Object.hasOwn(show,'lastCueKey')){show.lastCueKey=key;return;}
  if(show.lastCueKey===key)return;show.lastCueKey=key;
  const cue=block?.studio3d;if(!cue)return;
- show.revision++;const actor=show.engine.capabilities.actors.find(entry=>entry.id==='milo')?.id||null;
+ show.revision++;const actor=show.engine.capabilities.actors.find(entry=>entry.id===(game.studioProfile===VLAMPIE_V5_PROFILE?'vlampie':'milo'))?.id||null;
  const configured=[];
  if(cue.camera)configured.push(['camera.take',{camera:cue.camera,transition:cue.transition||'cut',durationMs:cue.transitionMs||0}]);
  if(cue.light)configured.push(['light.preset',{preset:cue.light}]);
@@ -137,6 +143,12 @@ export async function handleStudio3D(request,env={}){
      const created=studioGrant(user,gameId,state.producer.generation,body.role,environment,now);show.grants[body.role]=created.grant;show[body.role]=null;result={token:created.token,expiresAt:created.grant.expiresAt,role:body.role};studioLog(show,'connection','pair',body.role,'',now);
     }else if(body.action==='revoke'){
      if(!['engine','compositor'].includes(body.role))throw studioProblem('Kies een geldige koppeling.',400,'grant_role');delete show.grants[body.role];show[body.role]=null;studioLog(show,'connection','revoke',body.role,'',now);
+    }else if(body.action==='prepare-result'){
+     if(game.studioProfile!==VLAMPIE_V5_PROFILE)throw studioProblem('Deze uitslagvoorbereiding hoort bij de besloten Vlampie-proef.',403,'studio_profile');
+     const prep=prepareVlampieV5Result(game,show,body.resultId,now);result={presentationId:prep.id,resultId:prep.resultId};studioLog(show,'show','result.prepare','prepared','',now);
+    }else if(body.action==='fallback-result'){
+     if(game.studioProfile!==VLAMPIE_V5_PROFILE)throw studioProblem('Deze uitslagvoorbereiding hoort bij de besloten Vlampie-proef.',403,'studio_profile');
+     const prep=fallbackVlampieV5Presentation(game,show,body.resultId,body.presentationId);result={presentationId:prep.id,resultId:prep.resultId};studioLog(show,'show','result.fallback','prepared','',now);
     }else if(body.action==='source-take')result=takeSource(show,game,state,body,now);
     else if(body.action==='command'){
      requireEngine(show,now,state.producer.generation);const payload=validateStudioCommand(body.type,body.payload,show.engine.capabilities);
@@ -214,7 +226,7 @@ export async function handleStudio3DEngine(request,env={}){
   if(!env.DB?.prepare)throw studioProblem('De studio-opslag is niet beschikbaar.',503,'storage');
   const authorization=request.headers.get('authorization')||'';if(!authorization.startsWith('Bearer '))throw studioProblem('Koppel de studio eerst met deze show.',401,'grant_required');
   const token=authorization.slice(7),binding=studioTokenBinding(token),body=await readBody(request);
-  if(!validStudioUuid(body.engineId)||!Number.isSafeInteger(body.sequence)||body.sequence<1||!['poll','heartbeat','ack'].includes(body.action))throw studioProblem('De studio-aanvraag heeft geen geldige identiteit of volgorde.',400,'engine_request');
+  if(!validStudioUuid(body.engineId)||!Number.isSafeInteger(body.sequence)||body.sequence<1||!['poll','heartbeat','ack','presentation','presentation-ack'].includes(body.action))throw studioProblem('De studio-aanvraag heeft geen geldige identiteit of volgorde.',400,'engine_request');
   for(let attempt=0;attempt<8;attempt++){
    const {row:gameRow,game}=await readGame(env,binding.g,binding.o),row=await env.DB.prepare('SELECT * FROM studio_outputs WHERE owner_id = ?').bind(binding.o).first();if(!row)throw studioProblem('De studiokoppeling is niet meer beschikbaar.',401,'grant_expired');
    const state=JSON.parse(row.document),show=studioShow(state,game.id),now=Date.now(),grant=verifyStudioGrant(token,show,state,environment,now),peer=show[grant.role],recovering=grant.role==='engine'&&!studioOnline(peer,now);
@@ -229,7 +241,7 @@ export async function handleStudio3DEngine(request,env={}){
    for(const entry of show.commands||[])if(!['applied','failed'].includes(entry.status)&&(entry.epoch!==(game.state.epoch||'')||entry.roundIndex!==game.state.roundIndex)){entry.status='failed';entry.error='De officiële spelronde is veranderd.';if(entry.transitionId&&entry.transitionId===show.programme.transition?.id){show.programme.transition.status='failed';show.programme.transition.error=entry.error;}}
    show[grant.role]={...(peer||{}),id:body.engineId,lastSeen:now,lastSequence:body.sequence};
    if(body.build!==undefined){if(typeof body.build!=='string'||body.build.length>160||/[\p{Cc}]/u.test(body.build))throw studioProblem('De buildidentiteit is ongeldig.',400,'build');show[grant.role].build=body.build;}
-   if(body.capabilities!==undefined){if(grant.role!=='engine')throw studioProblem('Alleen Unreal meldt de studiofuncties.',403,'role');show.engine.capabilities=validateStudioCapabilities(body.capabilities,environment);}
+   if(body.capabilities!==undefined){if(grant.role!=='engine')throw studioProblem('Alleen Unreal meldt de studiofuncties.',403,'role');const capabilities=validateStudioCapabilities(body.capabilities,environment);if(game.studioProfile===VLAMPIE_V5_PROFILE&&capabilities.actors.some(actor=>actor.id==='milo'))throw studioProblem('Koppel de Duindorp V22-build met Vlampie aan deze besloten proefshow.',409,'studio_profile');show.engine.capabilities=capabilities;}
    if(body.appliedVersion!==undefined){if(!validVersion(body.appliedVersion)||body.appliedVersion.game>(game.revision||1)||body.appliedVersion.studio>show.revision)throw studioProblem('De toegepaste versie is onbekend.',409,'applied_version');const previous=peer?.appliedVersion;if(previous&&(body.appliedVersion.game<previous.game||body.appliedVersion.studio<previous.studio))throw studioProblem('De toegepaste versie loopt achteruit.',409,'applied_version');show[grant.role].appliedVersion={...body.appliedVersion};}
    if(body.outputProof!==undefined){
     const proof=body.outputProof;if(grant.role!=='compositor')throw studioProblem('Alleen de OBS-koppeling kan uitvoer waarnemen.',403,'role');
@@ -237,12 +249,18 @@ export async function handleStudio3DEngine(request,env={}){
     show.compositor.outputProof={kind:proof.kind,source:proof.source,scene:proof.scene,videoActive:proof.videoActive,audioOwner:proof.audioOwner,at:now};
    }
    if(body.action==='ack')confirmCommand(show,game,state,body,grant,now);
+   let privatePresentation=null;
+   if(['presentation','presentation-ack'].includes(body.action)){
+    if(game.studioProfile!==VLAMPIE_V5_PROFILE||grant.role!=='engine')throw studioProblem('Alleen de gekoppelde Duindorp-studio kan deze private voorbereiding ophalen.',403,'studio_profile');
+    if(body.action==='presentation')privatePresentation=privateVlampieV5Presentation(game,show,body.resultId);
+    else acknowledgeVlampieV5Presentation(game,show,body,now);
+   }
    // A compositor poll cannot consume the native cue-entry baseline.
    if(grant.role==='engine')automaticCueCommands(show,game,state,now,{recovering});
    if(await writeState(env,binding.o,row,state,gameRow,game.id)){
     const transition=show.programme.transition,snapshot=studio3dProjection(game,state,show,environment),commands=game.cancelledAt||game.status==='finished'||show.commands.some(entry=>entry.role===grant.role&&entry.status==='accepted'&&entry.expiresAt>now)?[]:show.commands.filter(entry=>entry.role===grant.role&&entry.generation===grant.generation&&entry.expiresAt>now&&entry.status==='queued'&&(!entry.transitionId||transition?.id===entry.transitionId&&transition.status!=='failed')&&(grant.role!=='compositor'||['applied','not-required'].includes(transition?.nativeStatus))).slice(0,1).map(({id,sequence,type,payload,gameId,generation,version,createdAt,expiresAt,cueId})=>({id,sequence,type,payload,gameId,generation,version,createdAt,expiresAt,...(cueId?{cueId}:{})}));
     const confirmed=body.action==='ack'?show.commands.find(entry=>entry.id===body.commandId):null;
-    return json({version:1,gameId:game.id,environment,generation:grant.generation,serverTime:now,snapshot,commands,grant:{role:grant.role,expiresAt:grant.expiresAt},...(confirmed?{ack:{commandId:confirmed.id,status:confirmed.status,...(grant.role==='compositor'?{claimId:confirmed.claimId}:{})}}:{})});
+    return json({version:1,gameId:game.id,environment,generation:grant.generation,serverTime:now,snapshot,commands,grant:{role:grant.role,expiresAt:grant.expiresAt},...(privatePresentation?{privatePresentation}:{}),...(body.action==='presentation-ack'?{presentationAck:{presentationId:body.presentationId,resultId:body.resultId,status:body.status}}:{}),...(confirmed?{ack:{commandId:confirmed.id,status:confirmed.status,...(grant.role==='compositor'?{claimId:confirmed.claimId}:{})}}:{})});
    }
   }
   throw studioProblem('De studio wordt tegelijk bijgewerkt. Probeer opnieuw.',409,'conflict');

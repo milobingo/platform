@@ -164,6 +164,33 @@ def load_legacy(policy):
     return module
 
 
+def rehearsal_configuration(values):
+    """One private staging show; never accepted by a production runtime bundle."""
+    key = 'VLAMPIE_V5_REHEARSAL'
+    if key not in values:
+        return None
+    origin = 'https://milo-staging.dgwebservices.nl'
+    raw = values[key]
+    require(values.get('APP_URL') == origin and isinstance(raw, str)
+            and len(raw) <= 4096 and not any(c in raw for c in '\x00\r\n'),
+            'V5 rehearsal requires the fixed staging origin and private JSON')
+    try:
+        config = json.loads(raw, object_pairs_hook=unique_object)
+    except (ValueError, TypeError):
+        raise Refused('Invalid private V5 rehearsal configuration') from None
+    require(isinstance(config, dict) and set(config) == {
+        'version', 'enabled', 'environment', 'gameId', 'ownerId', 'profile'},
+        'V5 rehearsal accepts one explicit owner and show')
+    require(type(config['version']) is int and config['version'] == 1
+            and type(config['enabled']) is bool and config['environment'] == origin
+            and config['profile'] == 'duindorp-v22')
+    for field in ('gameId', 'ownerId'):
+        require(isinstance(config[field], str) and re.fullmatch(
+            r'[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}', config[field]),
+            'V5 rehearsal requires canonical UUIDs')
+    return json.dumps(config, separators=(',', ':'), sort_keys=True)
+
+
 def read_bundle(config_id, sha, run, legacy, policy):
     require(re.fullmatch(CONFIG_RE, config_id) and config_id in policy['allowedConfigIds'])
     root = trusted_path(CONFIG_ROOT / config_id, directory=True)
@@ -171,11 +198,16 @@ def read_bundle(config_id, sha, run, legacy, policy):
     path = root / 'runtime.json'
     values = read_json(path)
     allowed = set(legacy.RUNTIME_KEYS) - set(DERIVED_KEYS)
+    allowed.add('VLAMPIE_V5_REHEARSAL')
     require(isinstance(values, dict) and set(values) <= allowed,
             'Bundle accepts only runtime infrastructure and compatible provider fallbacks')
     forced = {'NODE_ENV': 'production', 'HOSTNAME': '127.0.0.1', 'MILO_LOCAL_AUTH': 'false',
               'PORT': str(PORT), 'RELEASE_SHA': sha, 'RELEASE_ID': run, 'CONFIG_VERSION': config_id}
-    runtime = legacy.runtime_values({**values, **forced}, sha, run, PORT)
+    rehearsal = rehearsal_configuration(values)
+    infrastructure = {key: value for key, value in values.items() if key != 'VLAMPIE_V5_REHEARSAL'}
+    runtime = legacy.runtime_values({**infrastructure, **forced}, sha, run, PORT)
+    if rehearsal is not None:
+        runtime['VLAMPIE_V5_REHEARSAL'] = rehearsal
     # Providers and delivery modes are editable encrypted settings. This fixed
     # environment gate keeps staging allowlists mandatory without freezing mode.
     runtime['MAIL_ENVIRONMENT'] = 'staging'

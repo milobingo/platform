@@ -7,6 +7,7 @@ import {buildShowAudioManifest,scopedShowAudioManifest} from './show-audio-manif
 import {SPEECH_POLICY_VERSION} from '../public/bingo-speech.js';
 import {withProviderSettingsLock} from './node-provider-settings.js';
 import {assertProviderSettingsLease} from './secrets.js';
+import {isPrivateVlampieV5Record} from './vlampie-v5-fixture.js';
 
 const LIFETIME=7*24*60*60*1000;
 const uuid=value=>typeof value==='string'&&/^[a-f0-9-]{36}$/.test(value);
@@ -32,8 +33,9 @@ async function outputRow(env,owner){return env.DB.prepare('SELECT * FROM studio_
 async function assertOwner(env,owner,gameId){
  const role=await env.DB.prepare('SELECT role FROM app_user_roles WHERE user_id = ?').bind(owner).first();
  if(role?.role!=='regie')throw problem('De OBS-link is niet meer beschikbaar.',401,'obs_invalid');
- const game=await env.DB.prepare('SELECT owner_id FROM bingo_games WHERE id = ?').bind(gameId).first();
+ const game=await env.DB.prepare('SELECT owner_id,document FROM bingo_games WHERE id = ?').bind(gameId).first();
  if(!game||game.owner_id!==owner)throw problem('De OBS-link is niet meer beschikbaar.',401,'obs_invalid');
+ if(isPrivateVlampieV5Record(JSON.parse(game.document)))throw problem('De besloten V5-proef heeft geen openbare OBS-link.',403,'vlampie_v5_private');
 }
 function status(access,requestedGameId=null){return {configured:!!access&&access.expiresAt>Date.now(),gameId:requestedGameId||access?.gameId||null,requestedGameId,activeGameId:access?.gameId||null,currentAccessId:access?.id||null,expiresAt:access?.expiresAt||null,expired:!!access&&access.expiresAt<=Date.now()};}
 

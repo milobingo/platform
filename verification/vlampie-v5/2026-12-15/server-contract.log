@@ -1,0 +1,17 @@
+✔ V5 is default off and admits exactly one private Vlampie owner/show/environment; production is always refused (28.360259ms)
+✔ official API reserve/commit sequence 1,15,16,31 gives four unique balls and four one-time audio permissions; reserve is never shared (625.519052ms)
+✔ connection loss after reservation recovers the same private token; later commits, delayed requests and old round cannot draw again (12.73873ms)
+✔ V5 explicit operator takeover holds the same game and invalidates the old tab and machine grant; missing gate still refuses Vlampie takeover (12.084116ms)
+✔ V5 studio has native receipt/application separately while programme stays 2D; wrong owner/show/profile and revoked machine fail (11.983257ms)
+✔ all official holds and lost control prevent drawing, and a prepared Vlampie voice cannot play a Milo number script (13.990503ms)
+✔ a delayed official number cannot start speaking during a later claim window, result or minigame (12.61503ms)
+✔ external provider, communication, commerce and public broadcast operations are denied for the rehearsal even through old routes (5.472271ms)
+✔ the real Node dispatcher verifies Auth and private SQL role before opening V5; forged browser roles cannot open it or reach a provider (8.287224ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 736.348721

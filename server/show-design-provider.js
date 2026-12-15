@@ -4,6 +4,7 @@ import {SHOW_DESIGN_PROMPT,SHOW_DESIGN_PROMPT_VERSION,SHOW_DESIGN_DIRECTION_POLI
 export const DESIGN_OUTPUT_TOKENS=12000;
 export const DESIGN_REQUEST_TIMEOUT_MS=120000;
 export async function generateDesignProposal({briefing,options,catalog,direction,feedback='',source=null,slotId=null,repairCode=null,key,signal,fetcher=fetch}){
+ if(options?.profile==='duindorp-v22')throw designError('vlampie_v5_external_disabled','Betaalde AI-aanvragen staan uit voor de besloten Vlampie-proef.',403);
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(new DOMException('Ontwerptijd verstreken','TimeoutError')),DESIGN_REQUEST_TIMEOUT_MS);timer.unref?.();
  const combined=signal?AbortSignal.any([signal,controller.signal]):controller.signal;
  try{

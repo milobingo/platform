@@ -1,5 +1,6 @@
 import {playerIdentity} from './player-identity.js';
 import {ChatStore} from './chat-store.js';
+import {isPrivateVlampieV5Record,canAccessVlampieV5Fixture} from './vlampie-v5-fixture.js';
 const headers={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'};
 const json=(data,status=200)=>Response.json(data,{status,headers});
 class ChatError extends Error { constructor(message,status=400,code='invalid'){super(message);this.status=status;this.code=code;} }
@@ -86,7 +87,10 @@ export async function handleChat(request,env={}) {
  if(!env.DB?.prepare||!env.DB?.batch)return json({error:{code:'unavailable',message:'De chat is tijdelijk niet beschikbaar.'}},503);
  try {
   if(!match)fail('Deze chatfunctie bestaat niet.',404,'not_found');
-  const gameId=match[1],action=match[2]||'',store=new ChatStore(env.DB);await store.open(gameId);
+  const gameId=match[1],action=match[2]||'',store=new ChatStore(env.DB);
+  const fixtureRow=await env.DB.prepare('SELECT document FROM bingo_games WHERE id = ?').bind(gameId).first();
+  if(fixtureRow){const game=JSON.parse(fixtureRow.document);if(isPrivateVlampieV5Record(game)&&!canAccessVlampieV5Fixture(env,game,identity))fail('Deze show bestaat niet.',404,'not_found');}
+  await store.open(gameId);
   if(request.method==='GET') {
    const after=cursorOf(url.searchParams.get('after')??(action==='stream'?request.headers.get('Last-Event-ID'):null));
    let context=await connected(store,gameId,identity,{after,content:action!=='members',books:action==='members'});

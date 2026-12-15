@@ -1,6 +1,7 @@
 import {BingoStore} from './bingo-store.js';
 import {projectedGameRules} from './game-rules.js';
 import {automaticRules,patternRequirement} from './standard-show.js';
+import {isPrivateVlampieV5Record} from './vlampie-v5-fixture.js';
 const escape=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function patternOverview(contract){
  if(!contract?.rounds)return '';
@@ -21,6 +22,7 @@ export async function handlePublicRules(request,env){
  try{
   if(!/^[a-f0-9-]{36}$/.test(id))throw Object.assign(new Error('Kies eerst een show in de familieplek.'),{status:400});
   const row=await new BingoStore(env.DB).game(id);
+  if(isPrivateVlampieV5Record(row?.data))throw Object.assign(new Error('Deze show bestaat niet.'),{status:404});
   if(!row?.data||!row.data.rulesPublication&&!automaticRules(row.data))throw Object.assign(new Error('Voor deze show zijn nog geen bindende regels gepubliceerd.'),{status:404});
   const rules=projectedGameRules(row.data);
   data={gameId:id,title:row.data.title,brandId:row.data.brandId,...rules};

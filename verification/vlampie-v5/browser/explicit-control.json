@@ -1,0 +1,182 @@
+{
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "browser": "156.0.8078.4",
+  "realApp": true,
+  "realStudioEngine": true,
+  "realHashRouter": true,
+  "realBingoHandler": true,
+  "realV5Gate": true,
+  "realProducerHandler": true,
+  "isolatedSQLite": true,
+  "actual2DRenderer": true,
+  "actualNextEntry": false,
+  "actualV22": false,
+  "actualOBS": false,
+  "actualCast": false,
+  "externalProviderCalls": false,
+  "requests": [
+    {
+      "path": "/api/bingo/games",
+      "method": "GET"
+    },
+    {
+      "path": "/api/characters",
+      "method": "GET"
+    },
+    {
+      "path": "/api/openai/status",
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/e3b177d9-c425-4ec0-8ba3-e92bffb2ed9c",
+      "method": "GET"
+    },
+    {
+      "path": "/api/vlampie-v5?game=e3b177d9-c425-4ec0-8ba3-e92bffb2ed9c&regieId=f904e890-dc9f-47d7-be7b-43d9bc85b98e",
+      "method": "GET"
+    },
+    {
+      "path": "/api/vlampie-v5?game=e3b177d9-c425-4ec0-8ba3-e92bffb2ed9c&regieId=f904e890-dc9f-47d7-be7b-43d9bc85b98e",
+      "method": "GET"
+    },
+    {
+      "path": "/api/live-calls?role=host&clientId=f904e890-dc9f-47d7-be7b-43d9bc85b98e&gameId=e3b177d9-c425-4ec0-8ba3-e92bffb2ed9c",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/e3b177d9-c425-4ec0-8ba3-e92bffb2ed9c/chat",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/e3b177d9-c425-4ec0-8ba3-e92bffb2ed9c",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/e3b177d9-c425-4ec0-8ba3-e92bffb2ed9c/heartbeat",
+      "method": "POST"
+    },
+    {
+      "path": "/api/bingo/games/e3b177d9-c425-4ec0-8ba3-e92bffb2ed9c/chat/stream?after=0",
+      "method": "GET"
+    },
+    {
+      "path": "/api/output",
+      "method": "GET"
+    },
+    {
+      "path": "/api/output",
+      "method": "POST"
+    },
+    {
+      "path": "/api/output",
+      "method": "POST"
+    },
+    {
+      "path": "/api/bingo/games/e3b177d9-c425-4ec0-8ba3-e92bffb2ed9c",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/e3b177d9-c425-4ec0-8ba3-e92bffb2ed9c/chat/stream?after=0",
+      "method": "GET"
+    },
+    {
+      "path": "/api/output",
+      "method": "POST"
+    },
+    {
+      "path": "/api/vlampie-v5?game=e3b177d9-c425-4ec0-8ba3-e92bffb2ed9c&regieId=f904e890-dc9f-47d7-be7b-43d9bc85b98e",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/e3b177d9-c425-4ec0-8ba3-e92bffb2ed9c/chat/stream?after=0",
+      "method": "GET"
+    },
+    {
+      "path": "/api/output",
+      "method": "POST"
+    },
+    {
+      "path": "/api/bingo/games/e3b177d9-c425-4ec0-8ba3-e92bffb2ed9c/chat/stream?after=0",
+      "method": "GET"
+    },
+    {
+      "path": "/api/vlampie-v5?game=e3b177d9-c425-4ec0-8ba3-e92bffb2ed9c&regieId=f904e890-dc9f-47d7-be7b-43d9bc85b98e",
+      "method": "GET"
+    },
+    {
+      "path": "/api/output",
+      "method": "POST"
+    },
+    {
+      "path": "/api/bingo/games/e3b177d9-c425-4ec0-8ba3-e92bffb2ed9c",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/e3b177d9-c425-4ec0-8ba3-e92bffb2ed9c/chat/stream?after=0",
+      "method": "GET"
+    },
+    {
+      "path": "/api/output",
+      "method": "POST"
+    },
+    {
+      "path": "/api/vlampie-v5?game=e3b177d9-c425-4ec0-8ba3-e92bffb2ed9c&regieId=f904e890-dc9f-47d7-be7b-43d9bc85b98e",
+      "method": "GET"
+    }
+  ],
+  "writes": [
+    {
+      "path": "/api/bingo/games/e3b177d9-c425-4ec0-8ba3-e92bffb2ed9c/heartbeat",
+      "body": {
+        "requestId": "c7b554cf-4769-44ef-928e-b85f36a6ccd9"
+      }
+    },
+    {
+      "path": "/api/output",
+      "body": {
+        "action": "producer-claim"
+      }
+    },
+    {
+      "path": "/api/output",
+      "body": {
+        "action": "publish"
+      }
+    },
+    {
+      "path": "/api/output",
+      "body": {
+        "action": "publish"
+      }
+    },
+    {
+      "path": "/api/output",
+      "body": {
+        "action": "publish"
+      }
+    },
+    {
+      "path": "/api/output",
+      "body": {
+        "action": "publish"
+      }
+    },
+    {
+      "path": "/api/output",
+      "body": {
+        "action": "publish"
+      }
+    }
+  ],
+  "unexpected": [],
+  "external": [],
+  "errors": [],
+  "screenshots": []
+}

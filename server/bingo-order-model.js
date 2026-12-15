@@ -53,6 +53,7 @@ export function assertOrderBookIntegrity(game,book,{accountId=null,download=fals
   return book;
  }
  const order=(game.orders||[]).find(o=>o.id===book.orderId);
+ if(order?.refund?.state)throw new BingoError('Deze bestelling heeft een terugbetalingsroute. De bladen geven geen speel- of downloadrecht.',409,'order_refund');
  if(!order||order.show?.id!==game.id||order.show?.brandId!==brandId(game)||order.status!=='fulfilled'||!orderPaymentVerified(order)||order.bookIds?.length!==order.quantity||new Set(order.bookIds).size!==order.quantity||order.accountId!==book.accountId||!order.bookIds?.includes(book.id))throw new BingoError('De bestelling en dit blad moeten door de organisatie worden gecontroleerd.',409,'order_book_relation');
  if(!['assigned','paid-ready'].includes(book.issueStatus))throw new BingoError('De uitgiftestatus van dit bestelblad moet worden gecontroleerd.',409,'order_book_issue_state');
  if(download&&order.bookIds.some(id=>{const other=game.books.find(candidate=>candidate.id===id);return !other||other.revokedAt||other.accountId!==order.accountId||other.orderId!==order.id||!['assigned','paid-ready'].includes(other.issueStatus)||other.profileId&&!other.admitted;}))throw new BingoError('De volledige set bladen van deze bestelling is nog niet beschikbaar. Vraag de organisatie om hulp.',409,'order_issuance_incomplete');
@@ -155,7 +156,14 @@ export function reconcileOrderPayment(game,order,{operation,evidence,hostId,reas
   if(order.payment?.state==='verified'||order.paymentVerifiedAt)throw new BingoError('Een bevestigde betaling vraagt uitgifte of aantoonbare terugbetaling.',409,'refund_required');
   entry.reason=cleanText(reason,300,'gecontroleerde toelichting');order.reconciliation={state:'resolved',reason:'manually_verified_unpaid',resolvedAt:now,resolvedBy:hostId};
  }else if(operation==='refund-start'){
+  if(order.refund?.state==='verified')return order;
+  if(game.status==='running')throw new BingoError('Behandel deze terugbetaling na de lopende show. De officiële spelstand blijft behouden.',409,'refund_show_running');
   if(order.payment?.state!=='verified')throw new BingoError('Verifieer eerst de ontvangen betaling voordat je een terugbetaling registreert.',409);
+  // The financial record and revocation commit through the same game CAS.
+  // Keep the cards, owner, codes and original payment for audit/reprints; a
+  // refunded order can never issue a second set or regain participation.
+  for(const book of game.books.filter(book=>book.orderId===order.id||order.bookIds?.includes(book.id))){book.revokedAt??=now;book.revokedReason='Bestelling in terugbetalingsroute';book.admitted=false;}
+  order.status='cancelled';order.refundClosedAt??=now;
   order.refund={...order.refund,state:'processing',amountCents:order.payment.amountCents,currency:'EUR',startedAt:now};order.reconciliation={state:'processing',reason:'refund_in_progress',openedAt:now};
  }else if(operation==='refund-failed'){
   if(!['processing','failed'].includes(order.refund?.state))throw new BingoError('Er is geen lopende terugbetaling.',409);

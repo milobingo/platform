@@ -1,0 +1,40 @@
+✔ one show uses existing producer lease; opening workspace neither claims control nor changes programme (57.44264ms)
+✔ running game requires same active game controller and does not change any draw state (26.857712ms)
+✔ projection explicitly selects official board and never exposes reservation, deck, family, order or voice data (25.609436ms)
+✔ pair grants are once-only, hash-only in persistence, environment/show/generation limited and read-only to bingo (29.022376ms)
+✔ revoked and expired grants fail; a grant cannot be shared by two machines or stale sequences (26.840137ms)
+✔ typed catalog refuses draw/undo/reset/game mutation, unknown capabilities, arbitrary payloads, private URLs and wrong roles (29.663763ms)
+✔ camera preview changes only after native applied ACK; native ACK is separate from broadcast source (27.23979ms)
+✔ command receipt makes double-click and concurrent two-tab requests enqueue at most once (20.340226ms)
+✔ source TAKE waits for native then actual compositor proof; failure keeps previous proven programme (52.547819ms)
+✔ 2D–3D–2D keeps game rows, all hold causes and audio owner intact (60.908364ms)
+✔ expired commands and old generations cannot acknowledge or replay; recovery snapshot restores board without effects (27.799776ms)
+✔ wrong show, stale ACK version and wrong engine cannot mutate studio (27.451234ms)
+✔ paused/call/window/result/minigame and cancelled snapshots restore neutral mouth without leaking pending ball (0.621951ms)
+✔ same-origin owner authorization and strict bounded bodies are enforced (19.552877ms)
+✔ capability list validation is strict and reports only actual declared functions (0.553075ms)
+✔ all four rounds and ten canonical prize steps project matching pattern without changing cards or drawn history (17.694868ms)
+✔ OBS heartbeat reports actual mismatch separately and never silently switches the selected source (26.670523ms)
+✔ durable cue entry queues declared native actions once and restoration cannot replay them (31.914076ms)
+✔ stale engine generation is not advertised as connected and cannot receive new commands (25.17886ms)
+✔ native applied light and actor pose restore durably, temporary pulses do not reappear (48.799044ms)
+✔ Node dispatch uses actual role lookup for host and only the limited bearer route bypasses cookie authentication (205.984395ms)
+✔ canonical announced result restores public winner/minigame without replay or private participant identifiers (34.855705ms)
+✔ real existing bingo reserve/commit API reveals one official ball once and enforces the same fifteen-second and hold guards (167.355811ms)
+✔ explicit game-control takeover immediately invalidates old native and compositor authority before output claim (36.173269ms)
+✔ matching controller with expired game/output lease can still restore a snapshot without releasing holds (31.855105ms)
+✔ automatic light allows a manual preset until the next official cue, including preparation with no active cue (37.854243ms)
+✔ native mouth follows the same-show active output voice meter and becomes neutral on stale or foreign audio (0.860681ms)
+✔ long Grand routes have time for native completion while short actions and expired ACKs stay bounded (40.824922ms)
+✔ explicit actor stop preempts an accepted motion and pending source transition without changing game or confirmed programme (61.295119ms)
+✔ changed cues and reconnect snapshots discard old automatic actions instead of replaying them (49.901378ms)
+✔ 3D cannot be disabled while an OBS source transition is in flight (46.850357ms)
+✔ one compositor claim owns a TAKE even when another process copied its machine identity (30.001821ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1336.188571

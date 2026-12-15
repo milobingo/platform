@@ -6,6 +6,7 @@ import {normalizeShowTime} from './show-time.js';
 import {projectedGameRules} from './game-rules.js';
 import {STANDARD_MILO_PROFILE,STANDARD_DRAW_RESERVATION_MS,standardMiloPlan,isStandardMiloGame,resetDrawClock,drawDueAt} from './standard-show.js';
 import {addMissingRandomCalls} from './call-rundown.js';
+import {vlampieV22Profile,VLAMPIE_V22_GAMES,vlampieV22Eligible} from './vlampie-v5-minigames.js';
 
 export const MINIGAMES=Object.freeze([
  {id:'wheel',name:'Vlampie’s Vuurrad',kind:'wheel',description:'Het rad versnelt, de lampen jagen rond en de laatste tik beslist.'},
@@ -25,10 +26,11 @@ export const MINIGAMES=Object.freeze([
  {id:'potion',name:'De Bruisende Toverdrank',kind:'potion',brands:['milo'],description:'Milo mengt sterrenstof en maanlicht. Eén toverflesje onthult de officieel vastgelegde winnaar in een gouden fontein.'},
  {id:'butterfly',name:'De Keuze van de Sterrenvlinder',kind:'butterfly',brands:['milo'],description:'Milo’s sterrenvlinder vliegt langs de finalisten en brengt de gouden envelop naar de vastgelegde winnaar.'},
 ]);
-export function minigamesForBrand(identity='vlampie'){const id=brandId(identity);return MINIGAMES.filter(game=>!game.brands||game.brands.includes(id));}
+export function minigamesForBrand(identity='vlampie'){if(vlampieV22Profile(identity))return [...VLAMPIE_V22_GAMES];const id=brandId(identity);return MINIGAMES.filter(game=>!game.brands||game.brands.includes(id));}
 // Old saved selections remain untouched. Only the next reveal's eligible pool
 // is filtered, so obsolete/foreign IDs can never pick a different production.
-export function enabledMinigameIds(game){
+export function enabledMinigameIds(game,{entrantCount=null}={}){
+ if(vlampieV22Profile(game))return vlampieV22Eligible(game,entrantCount).map(entry=>entry.id);
  const allowed=minigamesForBrand(game).map(g=>g.id),selected=Array.isArray(game?.settings?.minigames)?game.settings.minigames:allowed;
  const enabled=[...new Set(selected.filter(id=>allowed.includes(id)))];return enabled.length?enabled:allowed;
 }
@@ -56,8 +58,8 @@ export function gameSettings(input={},identity='vlampie'){
 }
 // Printed cards always have a free centre. Validate that effective rule before
 // accepting a draft, printing books, publishing rules or starting an old show.
-export function normalizeBingoPlan(input){
- let plan;try{plan=normalizePlan(input);}catch(error){throw new BingoError(error.message,400,'invalid_plan');}
+export function normalizeBingoPlan(input,identity=null){
+ let plan;try{plan=normalizePlan(input,{studioProfile:vlampieV22Profile(identity)});}catch(error){throw new BingoError(error.message,400,'invalid_plan');}
  plan.patterns.forEach(pattern=>{pattern.freeCenter=true;if(!pattern.cells.some(cell=>cell!==12))throw new BingoError(`Patroon “${pattern.title||pattern.id}” moet minstens één echt getal buiten het vrije middenvak bevatten.`,400,'invalid_pattern');});
  plan.blocks.filter(block=>block.type==='round').forEach(block=>block.newBoard=true);
  const issues=planIssues(plan);if(issues.length)throw new BingoError(issues[0],400,'invalid_plan');return plan;
@@ -75,7 +77,7 @@ export function cardSignature(card){return Array.from({length:5},(_,col)=>card.f
 export function generateBooks(game,count,requestId,now=Date.now(),print={}){
  const prior=game.batches.find(b=>b.requestId===requestId);if(prior)return prior;
  if(game.status!=='draft')throw new BingoError('Genereer boekjes vóór de show wordt gestart.');
- normalizeBingoPlan(game.plan);
+ normalizeBingoPlan(game.plan,game);
  const mode=bingoPrintMode(print?.mode);
  count=integer(count,1,150,'Aantal boekjes per PDF');const rounds=game.plan.blocks.filter(b=>b.type==='round').length;
  if((game.books.length+count)*rounds>4000||game.books.length+count>9999)throw new BingoError('Dit spel ondersteunt maximaal 4.000 rondekaarten en 9.999 lotnummers.');
@@ -104,7 +106,7 @@ export function activateBlock(game,index,goalIndex=0,now=Date.now()){
  if(game.state.window?.status==='open'||game.state.phase==='result'||game.results.some(result=>!result.acknowledged))throw new BingoError('Rond het meldvenster en de uitslag eerst af.',409);
  const b=game.plan.blocks[integer(index,0,game.plan.blocks.length-1,'Showblok')],roundIndex=game.plan.blocks.slice(0,index+1).filter(block=>block.type==='round').length-1;
  if(b.type==='round'){
-  assertDrawAvailable(game);normalizeBingoPlan(game.plan);goalIndex=integer(goalIndex,0,b.goals.length-1,'Patroon');
+  assertDrawAvailable(game);normalizeBingoPlan(game.plan,game);goalIndex=integer(goalIndex,0,b.goals.length-1,'Patroon');
   if(roundIndex<game.state.roundIndex||roundIndex===game.state.roundIndex&&goalIndex<game.state.goalIndex)throw new BingoError('Rondes en prijsstappen uit het verleden zijn alleen terug te kijken.',409,'goal_final');
   if(savedGoalResult(game,roundIndex,goalIndex))throw new BingoError('Deze prijsstap is definitief afgerond en kan niet opnieuw worden geopend.',409,'goal_final');
  }
@@ -193,7 +195,7 @@ export function claimBook(game,family,accountId,bookId,now=Date.now()){
  const w=game.state.window;if(!w||w.status!=='open'||now>=w.endsAt)throw new BingoError('Het meldvenster is gesloten.',409,'closed');
  const prior=w.claims.find(c=>c.bookId===bookId);if(prior){if(prior.accountId!==accountId)throw new BingoError('Dit boekje hoort niet bij jouw account.',403);return prior;}
  checkAccount(family,game,now);if(!w.announcements.some(a=>a.accountId===accountId))throw new BingoError('Bevestig eerst: Heb je echt BINGO?!');
- const goal=activeGoal(game);normalizeBingoPlan(game.plan);const raw=completionIndex(book.cards[game.state.roundIndex],goal.pattern,game.state.drawn),completeAt=raw===null?null:Math.max(raw,game.state.goalOpenedAt);
+ const goal=activeGoal(game);normalizeBingoPlan(game.plan,game);const raw=completionIndex(book.cards[game.state.roundIndex],goal.pattern,game.state.drawn),completeAt=raw===null?null:Math.max(raw,game.state.goalOpenedAt);
  const status=completeAt===null?'false':w.frozenAt-completeAt>game.settings.retroBalls?'late':'valid';
  const claim={id:crypto.randomUUID(),bookId,accountId,profileId:book.profileId,name:book.name,ticket:book.ticket,at:now,status,completeAt};w.claims.push(claim);
  if(status==='false'){family.falseCounts[game.id]=(family.falseCounts[game.id]||0)+1;family.cooldowns[game.id]=now+game.settings.cooldownSeconds*1000;if(family.falseCounts[game.id]>=game.settings.falseLimit)(family.blockedGames??={})[game.id]=true;}
@@ -205,8 +207,8 @@ export function settleWindow(game,now=Date.now()){
  if(!valid.length){s.phase='running';if(isStandardMiloGame(game))s.pending=null;resetDrawClock(game,now);return {empty:true};}
  const prior=savedGoalResult(game);if(prior){s.resultId=prior.acknowledged?null:prior.id;s.goalWon=true;s.phase=prior.acknowledged?'running':'result';return prior;}
  const first=Math.min(...valid.map(c=>c.completeAt)),entrants=valid.filter(c=>c.completeAt===first),winner=entrants[randomIndex(entrants.length)],goal=activeGoal(game);
- const pool=enabledMinigameIds(game);
- const result={id:crypto.randomUUID(),type:'bingo',goalKey:goalIdentity(game),roundId:goal.round.id,goalId:goal.id,epoch:s.epoch,roundIndex:s.roundIndex,goalIndex:s.goalIndex,pattern:goal.pattern,prize:goal.prize,completeAt:first,winner:{...winner},entrants:entrants.map(c=>({...c})),minigame:entrants.length>1?pool[randomIndex(pool.length)]:null,createdAt:now,acknowledged:false};
+ const pool=enabledMinigameIds(game,{entrantCount:entrants.length}),profile=vlampieV22Profile(game);
+ const result={id:crypto.randomUUID(),type:'bingo',goalKey:goalIdentity(game),roundId:goal.round.id,goalId:goal.id,epoch:s.epoch,roundIndex:s.roundIndex,goalIndex:s.goalIndex,pattern:goal.pattern,prize:goal.prize,completeAt:first,winner:{...winner},entrants:entrants.map(c=>({...c})),minigame:entrants.length>1&&pool.length?pool[randomIndex(pool.length)]:null,...(profile?{presentationProfile:profile,...(entrants.length>1&&!pool.length?{presentationFallback:{mode:'announcement',reason:'capacity-or-selection'}}:{})}:{}),createdAt:now,acknowledged:false};
  // A consolation never joins the main draw or changes its saved winner. One
  // child can have several books, but receives at most one consolation here.
  result.consolations=[];

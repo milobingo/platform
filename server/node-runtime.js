@@ -23,6 +23,8 @@ import {assertProviderSettingsLease} from './secrets.js';
 import {handleObsRequest,handleObsAccess} from './node-obs-access.js';
 import {handleProgramBroadcast,handleProgramHls} from './program-broadcast.js';
 import {handleStudio3D,handleStudio3DEngine} from './studio-3d.js';
+import {handleVlampieV5,assertVlampieV5ExternalRequest} from './vlampie-v5.js';
+import {handleVlampieV5Media} from './vlampie-v5-media.js';
 
 const json=(message,status=503,code='unavailable')=>Response.json({error:{code,message}},{status});
 const authPaths=new Set(['/api/auth/session','/api/player/request-code','/api/player/verify-code','/api/player/logout']);
@@ -93,6 +95,7 @@ export async function dispatchNodeRequest(request,{env,authClientFactory,provide
   let providerAction;
   if(cleanRequest.method==='POST'&&(path==='/api/calls'||path.startsWith('/api/live-calls')||path.startsWith('/api/livekit/')||['/api/openai/settings','/api/openai/live-preview','/api/resend/settings'].includes(path))){const buffered=await bufferedProviderRequest(cleanRequest);cleanRequest=buffered.request;providerAction=buffered.action;}
   const verifiedEnv={...env,AUTH_IDENTITY:context.identity,OPENAI_ENV_ONLY:true,NATIVE_PROVIDER_SETTINGS:true,MAIL_PROVIDER_FETCH:providerFetch,ORDER_MAIL_DELIVERY:env.ORDER_MAIL_DELIVERY||createOrderMailDelivery(env)};
+  await assertVlampieV5ExternalRequest(cleanRequest,verifiedEnv);
   const providerOperation=handler=>withProviderSettingsLock(verifiedEnv,async locked=>{
    // A request may wait behind a provider operation. Recheck Auth and the
    // private role AFTER admission, before any provider or credential write.
@@ -124,6 +127,8 @@ export async function dispatchNodeRequest(request,{env,authClientFactory,provide
   else if(path.startsWith('/api/player/'))response=await handlePlayerAuth(cleanRequest,verifiedEnv);
   else if(path==='/api/output')response=await handleOutput(cleanRequest,verifiedEnv);
   else if(path==='/api/studio-3d')response=await handleStudio3D(cleanRequest,verifiedEnv);
+  else if(path==='/api/vlampie-v5')response=await handleVlampieV5(cleanRequest,verifiedEnv);
+  else if(path==='/api/vlampie-v5/media'||path.startsWith('/api/vlampie-v5/media/'))response=await handleVlampieV5Media(cleanRequest,verifiedEnv);
   else if(path.startsWith('/api/broadcast/'))response=cleanRequest.method==='POST'&&path.endsWith('/control')?await providerOperation((locked,guardedFetch)=>handleProgramBroadcast(cleanRequest,locked,guardedFetch)):await handleProgramBroadcast(cleanRequest,verifiedEnv,providerFetch);
   else if(path.startsWith('/api/live-calls'))response=cleanRequest.method==='POST'&&(['/api/live-calls/token','/api/live-calls/realtime'].includes(path)||path==='/api/live-calls'&&providerAction==='prepare')?await providerOperation((locked,guardedFetch)=>handleLiveCalls(cleanRequest,locked,guardedFetch)):await handleLiveCalls(cleanRequest,verifiedEnv,providerFetch);
   else if(path.startsWith('/api/livekit/'))response=cleanRequest.method==='POST'?await providerOperation((locked,guardedFetch)=>handleLiveKit(cleanRequest,locked,guardedFetch)):await handleLiveKit(cleanRequest,verifiedEnv,providerFetch);

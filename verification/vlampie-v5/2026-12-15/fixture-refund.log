@@ -1,0 +1,14 @@
+✔ milo: refund withdraws issued card atomically, preserves identity, cannot reprint/claim/reissue, and verified retry never reopens refund (50.9111ms)
+✔ vlampie: refund withdraws issued card atomically, preserves identity, cannot reprint/claim/reissue, and verified retry never reopens refund (46.416262ms)
+✔ refund does not mutate an active game or its existing card; legacy unsafe refund state fails integrity checks (3.424688ms)
+✔ root fixture creates only fictitious confirmed staging accounts, no mail or broadcast; retry preserves cards and existing show bytes (39.879168ms)
+✔ fixture access requires exact environment gate and operator or explicit fictitious family; disabled or damaged fixture never opens (11.745418ms)
+✔ family feed, cached unchanged response, direct game, chat and lists do not reveal or mutate private fixture to ordinary users (30.090316ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 364.271466

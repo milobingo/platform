@@ -1,0 +1,20 @@
+✔ only the protected V5 marker enables the seven V22 codes and exact finalist capacities; all other brand catalogs stay unchanged (2.787406ms)
+✔ official claim window retains early/late/false decisions, two distinct same-name finalists and one consolation; reload never rerolls (80.437589ms)
+✔ private preparation is durable across two tabs and repeated requests; temporary entrant IDs, winner and seed never enter generic outputs (37.094863ms)
+✔ native application needs a separate receipt before release; explicit finish publishes the same canonical winner once and sends no mail (114.755259ms)
+▶ each of the five new codes has a tested ordinary announcement fallback; unavailable engines and oversized groups never drop a finalist
+  ✔ race (44.051316ms)
+  ✔ stack (37.816361ms)
+  ✔ case (29.229333ms)
+  ✔ pusher (28.380618ms)
+  ✔ midnight (30.197722ms)
+✔ each of the five new codes has a tested ordinary announcement fallback; unavailable engines and oversized groups never drop a finalist (182.07384ms)
+✔ failed native preparation can be explicitly changed to 2D without reroll; trusted profile permits per-cue metadata only for that game (33.076615ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 455.941318

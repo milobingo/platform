@@ -1,0 +1,27 @@
+✔ server compiles four canonical rounds, ten goals, two safe calls, free center, 15 seconds and finale exit (11.560351ms)
+✔ briefing/catalogue/output validation rejects unavailable guests, injection fields, secret inputs and changed rules (0.981157ms)
+✔ strict Responses request sends only scrubbed creative slots/catalogue, stores no response and handles refusal/truncation (24.078778ms)
+✔ authorization, missing central key and cross-owner reads cannot create, reveal or spend (29.6908ms)
+✔ double click and refresh share one durable batch; three complete proposals stay distinct and encrypted (180.586302ms)
+✔ manual scene editing survives scene rewrite, rejected suggestion and reload; stale revisions conflict (456.218691ms)
+✔ a failed proposal gets at most one automatic validation repair; ready siblings remain usable (106.373144ms)
+✔ choose creates one isolated editable draft with no books, media, participants or running-show mutation (204.006139ms)
+✔ source draft revision/canonical binding is checked and variants/new sets keep old history (866.4653ms)
+✔ cancellation invalidates a late provider result and does not replay a paid task after lease expiry (30.046953ms)
+✔ daily cost reservation and candidate attempt limits stop before a provider request (194.856572ms)
+✔ provider limits and access errors are concrete and never expose provider payloads or keys (3.239561ms)
+✔ explicit scene merge previews only selected presentation text, uses draft CAS and preserves official structure/history (318.442578ms)
+✔ only an imported chosen proposal contributes prepared call clips; dedup preserves both block bindings (176.134485ms)
+✔ cancelled and timed-out scene rewrites preserve the complete old revision and allow immediate import without a paid retry (470.370297ms)
+✔ restore an applied merge uses the same draft CAS, preserves history and refuses later manual changes (452.150133ms)
+✔ the real-provider schema fixes missing slots and role-speaker errors without relaxing domain validation (3.428684ms)
+✔ creative directions stay subordinate to explicit briefing wishes without changing the fixed schema (1.56148ms)
+✔ actual provider rule-misstatements remain editorial only; critical speech is canonical and preview matches executable cards (3.111574ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3540.776616

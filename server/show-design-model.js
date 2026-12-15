@@ -6,6 +6,7 @@ import {standardMiloPlan,STANDARD_MILO_PROFILE,standardMiloDiffers} from './stan
 import {normalizePlan} from './plan-model.js';
 import {normalizeBingoPlan,makeGame} from './bingo-model.js';
 import {bingoWindowText,FIXED_SHOW_SPEECH} from '../public/bingo-speech.js';
+import {vlampieV22Profile} from './vlampie-v5-minigames.js';
 
 export const DESIGN_VERSION='milo-design-v1';
 export const DESIGN_MODEL='gpt-4.1-2025-04-14';
@@ -35,11 +36,22 @@ export function normalizeDesignBriefing(briefing,input={}){
  if(input.assetIds!==undefined&&(!Array.isArray(input.assetIds)||input.assetIds.length>20||new Set(input.assetIds).size!==input.assetIds.length||input.assetIds.some(id=>!MAGIC_CUES.some(c=>c.id===id)&&!SHOW_CUES.some(c=>c.id===id))))throw designError('invalid_asset','Kies alleen bestaande showelementen of magiemomenten.');options.assetIds=[...(input.assetIds||[])];
  return {briefing,options};
 }
-export function designCatalog(){
+export function normalizeVlampieV5DesignBriefing(briefing,input,game){
+ if(!vlampieV22Profile(game))throw designError('source_profile','Kies het toegelaten Vlampie-concept.',403);
+ const normalized=normalizeDesignBriefing(briefing,{...input,leadId:'milo',guestIds:[],winnerCalls:[false,false,false,false],magicCount:0,assetIds:[]});
+ return {...normalized,options:{...normalized.options,leadId:'vlampie',profile:'duindorp-v22',sourceGameId:game.id,sourceOwnerId:game.ownerId,sourceMarker:structuredClone(game.vlampieV5),sourcePlan:structuredClone(game.plan),sourceRevision:game.preparationRevision||0}};
+}
+const v5Options=options=>options?.profile==='duindorp-v22'&&vlampieV22Profile({id:options.sourceGameId,ownerId:options.sourceOwnerId,brandId:'vlampie',vlampieV5:options.sourceMarker})==='duindorp-v22';
+export function designCatalog(options=null){
+ if(v5Options(options)){
+  const rounds=options.sourcePlan.blocks.filter(block=>block.type==='round'),data={version:'vlampie-design-local-v1',profile:'duindorp-v22',characters:[{id:'vlampie',name:CHARACTERS.vlampie.name,persona:CHARACTERS.vlampie.persona.slice(0,500)}],magic:[],showCues:[],cameras:[...CAMERA_IDS],format:{sourceGameId:options.sourceGameId,rounds:rounds.length,goals:rounds.map(round=>round.goals.length),intervalSeconds:rounds.map(round=>round.interval),freeCenter:true,newBoardPerRound:true,randomCalls:0,protectedSource:true}};
+  return {...data,version:digest(data),localOnly:true,warnings:['Dit is een lokale werkversie; er is geen AI-aanvraag verstuurd.','Rondes, patronen, prijzen, speluitleg, tijdlijn en instellingen uit de bron blijven behouden.']};
+ }
  const data={version:DESIGN_VERSION,characters:CHARACTER_IDS.map(id=>({id,name:CHARACTERS[id].name,persona:CHARACTERS[id].persona.slice(0,500)})),magic:MAGIC_CUES.map(({id,title,duration})=>({id,title,duration})),showCues:SHOW_CUES.map(({id,title,duration})=>({id,title,duration})),cameras:[...CAMERA_IDS],format:{rounds:4,goals:[3,3,3,1],intervalSeconds:15,freeCenter:true,newBoardPerRound:true,randomCalls:2,randomAfterRounds:[1,3],winnerCalls:'Per ronde, uitsluitend na definitieve vollekaartwinst; finale keert terug naar afsluiting.'}};
  return {...data,version:digest(data),warnings:['Prijsnamen en persoonlijke winnaarsgegevens komen uitsluitend uit bevestigde spelgegevens.','De duur van bingo, meldvensters en gesprekken kan variëren.']};
 }
 export function designSlots(options){
+ if(v5Options(options))return options.sourcePlan.blocks.filter(block=>['welcome','story','finale'].includes(block.type)).map(block=>({id:'source-'+block.id,role:block.type,title:block.title,purpose:'Bewerk uitsluitend de presentatietekst en regienotitie van deze bestaande scène. Verander geen spelregels, timing, acteurs, camera of prijzen.'}));
  const slots=[{id:'welcome',role:'welcome',title:'Welkom',purpose:'Open het verhaal met een helder doel en een volledig warm welkomstwoord.'},{id:'explanation',role:'explanation',title:'Zo speel je mee',purpose:'Korte creatieve inleiding; de server voegt daarna de bindende speluitleg toe.'},{id:'before-round-1',role:'story',title:'Op naar ronde 1',purpose:'Bouw verwachting voor de eerste ronde, zonder een getal of prijs te noemen.'},{id:'after-round-1',role:'story',title:'Overgang na ronde 1',purpose:'Verbind de eerste ronde met het verhaal; geen uitslag verzinnen.'},{id:'random-1',role:'random-call',title:'Magisch belletje 1',purpose:'Geef precies drie spreekbeurten, elk maximaal vijfhonderd tekens: begroeting, een keuze tussen sterren en bubbels, warme afsluiting. Geef antwoordruimte als regienotitie. Eén fallback van maximaal vijfhonderd tekens bij weigering, geen gehoor of uitval.'},{id:'before-round-2',role:'story',title:'Op naar ronde 2',purpose:'Zet het verhaal voort en geef een korte publieksopdracht.'},{id:'after-round-2',role:'story',title:'Overgang na ronde 2',purpose:'Laat het centrale motief terugkeren en verbind met de volgende ronde.'},{id:'before-round-3',role:'story',title:'Op naar ronde 3',purpose:'Verhoog de vrolijke verwachting zonder spelregels te veranderen.'},{id:'after-round-3',role:'story',title:'Overgang na ronde 3',purpose:'Werk toe naar een tweede interactief belmoment en de finale.'},{id:'random-2',role:'random-call',title:'Magisch belletje 2',purpose:'Ander kort gesprekje in precies drie spreekbeurten van elk maximaal vijfhonderd tekens: begroeting, keuze tussen sterren en bubbels, afsluiting. Geef antwoordruimte als regienotitie. Eén volledig uitgesproken fallback van maximaal vijfhonderd tekens bij geen gesprek.'},{id:'before-round-4',role:'story',title:'Op naar de finaleronde',purpose:'Bereid het publiek op de laatste volle kaart voor; geen extra prijsstappen.'},{id:'closing',role:'finale',title:'Groot slot',purpose:'Los het centrale verhaal warm op, bedank iedereen en sluit de show volledig af.'}];
  for(let i=0;i<options.magicCount;i++)slots.push({id:`magic-${i+1}`,role:'magic',title:`Magiemoment ${i+1}`,purpose:'Schrijf een volledige speelse introductie en afronding bij één werkelijk beschikbaar magisch effect; alleen Milo voert de truc uit.'});
  if(options.guestIds.length)slots.push({id:'guest',role:'guest',title:'De gast komt langs',purpose:'Volledige dialoog met afzonderlijke spreekbeurten van hoofdhost en gekozen gast; geef antwoordruimte.'});
@@ -113,6 +125,7 @@ const canonicalControlSpeech=()=>({
 const join=turns=>turns.map(t=>t.text).join('\n\n');
 const canonicalExplanation='We spelen vier rondes, met voor elke ronde de bijbehorende nieuwe kaart en een leeg ballenbord. Het middenvak is vrij. In ronde één, twee en drie spelen we eerst voor vier hoeken. Daarna moeten de bovenste én de onderste rij allebei vol zijn. Eén volle rij is dan geen bingo. Daarna spelen we voor de volle kaart. In de finaleronde telt alleen de volle kaart. Binnen een ronde blijven de getrokken nummers staan wanneer het patroon verandert. Er komt iedere vijftien seconden een officieel nummer, behalve tijdens een pauze, bingocontrole of belmoment. Heb je het getoonde patroon compleet? Meld bingo via de app. De spelserver controleert alle meldingen volgens de officiële spelregels. Wacht de bevestigde uitslag af.';
 export function compileDesignProposal(proposal,options){
+ if(v5Options(options))return compileVlampieV5DesignProposal(proposal,options);
  const controls=canonicalControlSpeech();
  proposal={...proposal,scenes:proposal.scenes.map(scene=>{const control=controls[scene.slotId];if(!control)return scene;return {...scene,condition:control.condition,serverControlled:true,serverTextVersion:DESIGN_CONTROL_SPEECH_VERSION,editorialSpeakerTurns:structuredClone(scene.editorialSpeakerTurns||scene.speakerTurns),speakerTurns:[{speakerId:options.leadId,text:control.text}],fallbackTurns:[]};})};
  const base=standardMiloPlan(),prefix=proposal.scenes[0].id.replace(/-welcome$/,''),rounds=base.blocks.filter(b=>b.type==='round').map((round,i)=>({...round,id:`${prefix}-round-${i+1}`,callFullCardWinner:options.winnerCalls[i],goals:round.goals.map((g,j)=>({...g,id:`${prefix}-goal-${i+1}-${j+1}`,prizeId:''}))}));
@@ -134,8 +147,22 @@ export function compileDesignProposal(proposal,options){
  return {...proposal,plan,duration:{fixedSeconds,totalRange:null,explanation:'Vaste presentatie geschat uit spreektempo en cue-duur; bingo, meldvensters en gesprekken variëren.'},warnings:[...warnings,'Koppel in de bestaande editor de echte prijzen aan alle tien prijsstappen; het model doet geen prijstoezeggingen.',...(options.targetMinutes&&options.targetMinutes<75?['De gewenste totale duur is ambitieus: vier bingorondes en meldvensters kunnen langer duren.']:[])]};
 }
 export function makeDesignGame(proposal,options,{owner,origin,id,date,now=Date.now()}){
+ if(v5Options(options))throw designError('v5_merge_only','Neem geselecteerde scènes over in het toegelaten Vlampie-concept. Deze besloten proef maakt geen tweede show.',409);
  // Missing prizes remain an honest startcheck issue. makeGame validates domain
  // structure with a temporary price, then the persisted draft keeps no fiction.
  const plan=structuredClone(proposal.plan),validation=structuredClone(plan);validation.prizes=[{id:'verification-only',title:'Nog te koppelen prijs',description:'',image:''}];for(const round of validation.blocks.filter(b=>b.type==='round'))for(const goal of round.goals)goal.prizeId='verification-only';
  const game=makeGame({brandId:'milo',title:proposal.title,date:date||new Date(now+86400000).toISOString(),timeZone:'Europe/Amsterdam',roundCount:4,plan:validation,settings:{mode:'auto',rulesProfile:STANDARD_MILO_PROFILE}},owner,origin,now);game.id=id;game.plan=plan;game.designOrigin={version:DESIGN_VERSION};if(standardMiloDiffers(game)||game.status!=='draft'||game.books.length)throw designError('protected_rules','Het concept kon niet veilig worden samengesteld.');return game;
+}
+
+function compileVlampieV5DesignProposal(proposal,options){
+ const base=structuredClone(options.sourcePlan),original=structuredClone(base);
+ for(const scene of proposal.scenes){const block=base.blocks.find(block=>'source-'+block.id===scene.slotId);if(!block||!['welcome','story','finale'].includes(block.type)||scene.role!==block.type||scene.speakerTurns.some(turn=>turn.speakerId!=='vlampie'))throw designError('protected_structure','Deze scène past niet bij de bestaande Vlampie-bron.');block.text=join(scene.speakerTurns);block.operatorNotes=scene.operatorNotes;}
+ const plan=normalizePlan(base,{studioProfile:'duindorp-v22'}),protectedBlock=block=>{const copy=structuredClone(block);if(['welcome','story','finale'].includes(copy.type)){delete copy.text;delete copy.operatorNotes;}return copy;};
+ if(JSON.stringify(plan.patterns)!==JSON.stringify(original.patterns)||JSON.stringify(plan.prizes)!==JSON.stringify(original.prizes)||JSON.stringify(plan.blocks.map(protectedBlock))!==JSON.stringify(original.blocks.map(protectedBlock)))throw designError('protected_structure','Het voorstel zou beschermde broninstellingen veranderen.',409);
+ return {...proposal,plan,profile:'duindorp-v22',localOnly:true,duration:{fixedSeconds:null,totalRange:null,explanation:'De bestaande timing uit het brondraaiboek blijft behouden.'},warnings:['Lokale werkversie op basis van bestaande scènes. Er is geen AI-aanvraag uitgevoerd.','Neem alleen expliciet gekozen scènes over; regels, rondes, prijzen, camera’s en timing blijven behouden.']};
+}
+export function localVlampieV5DesignProposal(options,{idPrefix='local-vlampie'}={}){
+ if(!v5Options(options))throw designError('source_profile','Kies het toegelaten Vlampie-concept.',403);
+ const raw={title:options.sourcePlan.title||'Vlampie · lokale werkversie',logline:'Lokale werkversie van de bestaande Vlampie-presentatie.',storyForm:'Bestaande showopzet',tone:options.tone||'Warm en feestelijk',productionNotes:['Geen AI-aanvraag uitgevoerd. Bewerk en beoordeel de teksten vóór overname.'],scenes:designSlots(options).map(slot=>{const block=options.sourcePlan.blocks.find(block=>'source-'+block.id===slot.id),source=block.text?.trim()||'Welkom bij Vlampie! Wat fijn dat jullie er zijn.',turns=[];for(let start=0;start<source.length;start+=3900)turns.push({speakerId:'vlampie',text:source.slice(start,start+3900)});return {slotId:slot.id,title:slot.title,purpose:slot.purpose,speakerTurns:turns,operatorNotes:block.operatorNotes?.slice(0,1600)||'',cameraId:CAMERA_IDS.includes(block.camera)?block.camera:null,cueId:null,durationEstimate:Math.min(300,Math.max(1,Number(block.duration)||30)),fallbackTurns:[]};})};
+ return compileDesignProposal(validateDesignProposal(raw,options,{idPrefix}),options);
 }

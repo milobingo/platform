@@ -1,0 +1,11 @@
+✔ root fixture creates only fictitious confirmed staging accounts, no mail or broadcast; retry preserves cards and existing show bytes (37.924652ms)
+✔ fixture access requires exact environment gate and operator or explicit fictitious family; disabled or damaged fixture never opens (11.974054ms)
+✔ family feed, cached unchanged response, direct game, chat and lists do not reveal or mutate private fixture to ordinary users (28.017698ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 374.266908

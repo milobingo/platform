@@ -142,9 +142,9 @@ export class StudioEngine{
    const response=await jsonFetch('/api/bingo/games/'+gameId+'/audio-cue',{cueId:'official-ball',commitId:ball.commitId,expectedEpoch:ball.epoch,regieId:this.clientId,requestId:crypto.randomUUID()},'POST',{'X-Vlampie-Bingo':'1'},{timeoutMs:5000});
    if(this.disposed||gameId!==this.game.id||revision!==(this.stopRevision||0)||flow!==this.director.flow)return;
    if(response.game)this.acceptGame(response.game);
-   if(!sameOfficialBall(ball,officialBallBinding(this.game))||!sameOfficialBall(ball,response.officialBall)||response.text!==bingoNumberText(ball.number))throw Error('De bevestigde bal en het nummerfragment komen niet overeen. De trekking blijft stil; herlaad de spelstand.');
+   if(!sameOfficialBall(ball,officialBallBinding(this.game))||!sameOfficialBall(ball,response.officialBall)||response.text!==bingoNumberText(ball.number,this.production==='vlampie'?'vlampie':'milo'))throw Error('De bevestigde bal en het nummerfragment komen niet overeen. De trekking blijft stil; herlaad de spelstand.');
    if(!response.claimed){this.director.narrationHold=false;return;}
-   this.speak(response.text,this.director.config.speakerId||this.hostId,'ai',true,{preparedOnly:true,officialBall:ball});
+   this.speak(response.text,this.director.config.speakerId||this.hostId,this.vlampieV5Active&&this.production==='vlampie'?'browser':'ai',true,{preparedOnly:true,officialBall:ball});
   }catch(error){if(gameId===this.game.id&&flow===this.director.flow){this.director.narrationHold=false;this.director.pause();this.fail(error.message||'De officiële nummeruitspraak is niet bevestigd. Herlaad de spelstand voordat je hervat.');}}
   finally{this.officialAnnouncement=null;this.emit();}
  }
@@ -271,7 +271,7 @@ export class StudioEngine{
  async load(){this.loading=true;this.emit();const r=await Promise.allSettled([bingoApi('/games'),jsonFetch('/api/characters'),apiJSON('status'),jsonFetch('/api/auth/session')]);
   this.localPreviewAvailable=r[3].status==='fulfilled'&&r[3].value.localAvailable===true;
   if(this.demo&&this.localPreviewAvailable){this.game=rehearsal(this.production);this.hostId=this.game.plan.leadId||(this.production==='vlampie'?'vlampie':'milo');this.speakerId=this.hostId;this.syncGame();}
-  if(r[0].status==='fulfilled'){this.error='';this.gamesLoadError='';this.games=r[0].value.games;const linkedId=String(location.hash||'').match(/^#\/(?:live|live3d)\/([a-f0-9-]{36})$/)?.[1],found=this.games.find(g=>g.id===linkedId)||this.games.filter(g=>(g.brandId||'vlampie')===this.production).sort((a,b)=>(a.status==='running'?-1:0)-(b.status==='running'?-1:0))[0];if(found){try{await this.selectGame(found.id);}catch(e){this.gamesLoadError=this.error=e.message;}}}
+  if(r[0].status==='fulfilled'){this.error='';this.gamesLoadError='';this.games=r[0].value.games;const linkedId=String(location.hash||'').match(/^#\/(?:live|live3d|vlampie-v5)\/([a-f0-9-]{36})(?:\/screen\/(?:cue|timeline|board|tech))?$/)?.[1],found=this.games.find(g=>g.id===linkedId)||this.games.filter(g=>(g.brandId||'vlampie')===this.production).sort((a,b)=>(a.status==='running'?-1:0)-(b.status==='running'?-1:0))[0];if(found){try{await this.selectGame(found.id);}catch(e){this.gamesLoadError=this.error=e.message;}}}
   else this.gamesLoadError=this.error=r[0].reason.message;
   if(r[1].status==='fulfilled'){this.characters=r[1].value.characters;this.characterRevision=r[1].value.revision;this.settingsReady=true;}else this.settingsError=r[1].reason.message;
   if(r[2].status==='fulfilled'){this.apiStatus=r[2].value;if(this.apiStatus.configured)this.voiceMode='ai';}this.loading=false;this.emit();
@@ -281,7 +281,7 @@ export class StudioEngine{
  async selectGame(id){this.assertGameSwitchAvailable();await this.flushPreparation();this.serverStatusVerified=false;const token=this.selectionToken=(this.selectionToken||0)+1;if(await this.stop()===false)throw Error('De huidige show kon niet veilig worden gepauzeerd.');const r=await bingoApi('/games/'+id);if(token!==this.selectionToken)return;this.acceptGame(r.game,true);this.demo=false;this.production=this.game.brandId==='vlampie'?'vlampie':'milo';this.hostId=this.game.plan.leadId||(this.production==='vlampie'?'vlampie':'milo');this.speakerId=this.hostId;this.selectedCharacter=this.hostId;this.restorePreparationBackup();this.syncGame();this.emit();}
  async openRehearsal(){if(!this.localPreviewAvailable)throw Error('Maak of open een show om de regie te gebruiken.');this.assertGameSwitchAvailable();await this.flushPreparation();if(!this.demo&&this.game.status==='running'&&!this.game.state.paused)throw Error('Pauzeer eerst de opgeslagen show voordat je de oefenstudio opent.');await this.stop();this.demo=true;this.voiceMode='browser';this.game=rehearsal(this.production);this.dirty=false;this.preparationAutosave.reset(this.game.preparationRevision);this._preparationFingerprint=preparationFingerprint(this.game);this.serverStatusVerified=false;this.hostId=this.game.plan.leadId||(this.production==='vlampie'?'vlampie':'milo');this.speakerId=this.hostId;this.guestId=null;this.magic=null;this.camera='wide';this.syncGame();this.notify('Oefenstudio geopend. Bellen en foutgevallen zijn hier een simulatie zonder providerverbinding.');}
  async productionSwitch(id){this.assertGameSwitchAvailable();await this.flushPreparation();if(await this.stop()===false)throw Error('De huidige show kon niet veilig worden gepauzeerd.');this.production=id;localStorage.setItem('mf-production',id);this.hostId=id==='vlampie'?'vlampie':'milo';this.speakerId=this.hostId;this.selectedCharacter=this.hostId;this.guestId=null;this.cohostId=null;this.magic=null;this.camera='wide';const found=this.games.find(g=>(g.brandId||'vlampie')===id);if(found)await this.selectGame(found.id);else {this.demo=true;this.game=this.localPreviewAvailable?rehearsal(id):emptyStudioGame(id);this.dirty=false;this.preparationAutosave.reset(this.game.preparationRevision);this._preparationFingerprint=preparationFingerprint(this.game);this.serverStatusVerified=false;this.hostId=this.game.plan.leadId||(id==='vlampie'?'vlampie':'milo');this.speakerId=this.hostId;this.selectedCharacter=this.hostId;this.syncGame();this.emit();}}
- acceptGame(game,select=false){if(!game)return false;if(!select&&(game.id!==this.game.id||Number(game.revision||0)<Number(this.game.revision||0)))return false;this.serverGameTitle=game.title;this.serverGameTitleId=game.id;const local=!select&&this.dirty?preparationFields(this.game):null;this.game={...game,...(local||{}),settings:{...game.settings,...(local?.settings||{})}};if(!select&&!local&&this.preparationAutosave&&!this.preparationAutosave.state.dirty){this.preparationAutosave.revision=game.preparationRevision||0;this._preparationFingerprint=preparationFingerprint(this.game);}if(select){this.dirty=false;this.preparationAutosave?.reset(game.preparationRevision);this._preparationFingerprint=preparationFingerprint(this.game);this.localDrawNextAt=0;this.autoDrawBlocked=true;}this.serverTimeOffset=Number.isFinite(game.serverTime)?game.serverTime-Date.now():this.serverTimeOffset||0;this.serverCheckedAt=Date.now();this.serverStatusVerified=true;if(this.game.cancelledAt)this.haltCancelledGame();return true;}
+ acceptGame(game,select=false){if(!game)return false;if(select&&game.id!==this.vlampieV5GameId){this.vlampieV5Active=false;this.vlampieV5Intents?.clear();}if(!select&&(game.id!==this.game.id||Number(game.revision||0)<Number(this.game.revision||0)))return false;this.serverGameTitle=game.title;this.serverGameTitleId=game.id;const local=!select&&this.dirty?preparationFields(this.game):null;this.game={...game,...(local||{}),settings:{...game.settings,...(local?.settings||{})}};if(!select&&!local&&this.preparationAutosave&&!this.preparationAutosave.state.dirty){this.preparationAutosave.revision=game.preparationRevision||0;this._preparationFingerprint=preparationFingerprint(this.game);}if(select){this.dirty=false;this.preparationAutosave?.reset(game.preparationRevision);this._preparationFingerprint=preparationFingerprint(this.game);this.localDrawNextAt=0;this.autoDrawBlocked=true;}this.serverTimeOffset=Number.isFinite(game.serverTime)?game.serverTime-Date.now():this.serverTimeOffset||0;this.serverCheckedAt=Date.now();this.serverStatusVerified=true;if(this.game.cancelledAt)this.haltCancelledGame();return true;}
  haltCancelledGame(){
   const key=this.game.id+':'+this.game.cancelledAt;if(!this.game.cancelledAt||this.cancelledGameKey===key)return;this.cancelledGameKey=key;
   if(this.dirty||this.preparationAutosave?.state.dirty)this.storePreparationBackup();this.preparationAutosave?.dispose();
@@ -306,7 +306,15 @@ export class StudioEngine{
   operation.finally(()=>{if(this.cancelRequest===operation){this.cancelRequest=null;this.cancelling=false;this.emit();}}).catch(()=>{});return operation;
  }
  syncGame(){if(!this.director)return;void this.announceServerWindow();this.director.callCueHold=!!this.showCallCues?.held;this.director.drawBlocked=!!this.game.cancelledAt||!!this.game.state.drawHold||!!this.liveCalls?.drawHeld||this.director.callCueHold;if(globalThis.document?.body)document.body.dataset.brand=this.production;const presentation=showPresentation(this.game);this.director.configure({drawCadence:isStandardMiloGame(this.game)?'official':undefined,rules:presentation.rules,transition:presentation.profile.transition,transitionMs:presentation.profile.transitionMs});this.cohostId=this.game.plan.cohostId||null;this.director.brandId=this.production;this.director.theme=this.production==='vlampie'?this.theme:'magico';this.director.drawn=[...this.game.state.drawn];this.director.number=this.game.state.lastCommit?.number??null;this.director.configure({title:this.game.title,brandId:this.production,speakerId:this.speakerId});}
- async post(action,body={}){const id=this.game.id,r=await bingoApi('/games/'+id+(action?'/'+action:''),{method:'POST',body:{...body,regieId:this.clientId}});if(r.game&&id===this.game.id)this.acceptGame(r.game);return r;}
+ async post(action,body={}){
+  const id=this.game.id,v5=this.vlampieV5Active&&this.production==='vlampie'&&['reserve','commit'].includes(action);
+  // bingoApi already reuses one ID for transport retries. Keep that identity
+  // after an exhausted retry too, without exposing a reservation in snapshots.
+  const key=v5?JSON.stringify([id,this.game.state.epoch,this.game.state.drawn.length,action,body.token||null]):null;
+  if(v5){this.vlampieV5Intents??=new Map();if(!this.vlampieV5Intents.has(key))this.vlampieV5Intents.set(key,crypto.randomUUID());body={...body,requestId:this.vlampieV5Intents.get(key)};}
+  const r=await bingoApi('/games/'+id+(action?'/'+action:''),{method:'POST',body:{...body,regieId:this.clientId}});
+  if(v5)this.vlampieV5Intents.delete(key);if(r.game&&id===this.game.id)this.acceptGame(r.game);return r;
+ }
  async createShow(title,date,brand=this.production,source=null){this.assertGameSwitchAvailable();await this.flushPreparation();const prepared=source?preparation({...source,title,date,brandId:brand}):null;return this.task(async()=>{if(await this.stop()===false)throw Error('De huidige show kon niet veilig worden gepauzeerd.');const roundCount=prepared?.roundCount||4,r=await bingoApi('/games',{method:'POST',body:{title,date,timeZone:'Europe/Amsterdam',brandId:brand,roundCount,...(prepared||{})}});const game=r.game;this.acceptGame(game,true);this.demo=false;this.production=brand;this.dirty=false;this.games=[{...game,bookCount:0,roundCount},...this.games];this.hostId=game.plan.leadId||(brand==='vlampie'?'vlampie':'milo');this.speakerId=this.hostId;this.syncGame();},'Je nieuwe show is opgeslagen.');}
  duplicateShow(sourceId,title,date,options={}){
   const current=sourceId===this.game.id,demo=current&&this.demo,source=current?this.game:this.games.find(game=>game.id===sourceId),timeZone=source?.timeZone||'Europe/Amsterdam';
@@ -443,7 +451,9 @@ export class StudioEngine{
   if(this.liveCalls?.onAir)throw Error('De live presentator voert nu het gesprek. Rond dit eerst af.');if(!text?.trim())return;assertSpeechText(text);this.stopSpeech({replacement:true});this.optionalSpeech=options.optional||null;this.speakerId=id;this.caption=text;this.voicePhase='loading';this.currentSpeech={text,id,mode,planned,options};const token=this.speechToken;
   // Manual announcements hold the timeline, including a spin that has no own speech.
   this.director.narrationHold=!planned;this.emit();const c=this.characters.find(c=>c.id===id)||CHARACTERS[id]||CHARACTERS.milo;
-  if(!this.demo&&this.game.status==='running'&&mode!=='ai'){this.speechFailed('De browserstem is alleen voor repetities. Kies de eigen personagestem voor de echte show.');return;}
+  const v5LocalVoice=this.vlampieV5Active&&this.production==='vlampie'&&!this.outputRouting;
+  if(this.vlampieV5Active&&this.production==='vlampie'){if(this.outputRouting){this.speechFailed('De besloten V5-proef gebruikt alleen een lokale repetitiestem. Laat de bestaande uitzendmix ongewijzigd en voer de fysieke audioproef afzonderlijk uit.');return;}mode='browser';}
+  if(!this.demo&&this.game.status==='running'&&mode!=='ai'&&!v5LocalVoice){this.speechFailed('De browserstem is alleen voor repetities. Kies de eigen personagestem voor de echte show.');return;}
   if(mode==='ai'){if(!this.apiStatus?.configured){this.speechFailed('Stel eerst de centrale OpenAI-koppeling in bij Instellingen → AI & stemmen.');return;}this.voice.speak(text,c.speed,{characterId:id,preparedOnly:!!options.preparedOnly||!this.demo&&this.production==='milo'&&planned,...(!this.demo?{gameId:this.game.id}:{brandId:this.production}),...(options.officialBall?{officialBall:options.officialBall}:{}),...(options.bingoWindow?{bingoWindow:options.bingoWindow}:{})});}
   else {
    if(!globalThis.speechSynthesis){this.speechFailed('Deze browser heeft geen oefenstem. Stel de globale OpenAI-koppeling in.');return;}
@@ -477,7 +487,7 @@ export class StudioEngine{
  }
  magicMoment(id){return this.showCues.magic(id);}
  async demoBingo(){if(!this.demo)throw Error('Echte spelers melden via de familie-app.');const b=this.game.books.find(b=>b.accountId);const f=this.demoFamily??=familyDefault();f.profiles=[{name:b.name}];beginBingo(this.game,f,b.accountId,crypto.randomUUID());claimBook(this.game,f,b.accountId,b.id);this.director.externalHold=true;this.notify('Oefenmelding ontvangen; de serverregels bepalen of de kaart compleet is.');}
- async resultNext({manual=false}={}){
+ async resultNext({manual=false,v5PresentationId,revealConfirmed=false,fallbackConfirmed=false}={}){
   if(this.resultBusy||!this.game.state.resultId)return;const gameId=this.game.id,stopRevision=this.stopRevision||0,r=this.game.results.find(r=>r.id===this.game.state.resultId);if(!r)return;this.resultBusy=true;
   const current=()=>{if(this.disposed||gameId!==this.game.id||this.game.cancelledAt||this.game.status!=='running'||stopRevision!==(this.stopRevision||0))throw Error('De uitslag hoort niet meer bij deze actieve show.');};
   const quiet=()=>{if(this.voicePhase!=='idle'||this.showRuntime?.holding||this.showCues?.holding||this.liveCalls?.onAir)throw Error('Rond eerst de actieve uitspraak, het beslisspel, showmoment of gesprek af.');};
@@ -491,7 +501,7 @@ export class StudioEngine{
    }
    let applied=!r.acknowledged;
    if(this.demo){r.acknowledged=true;this.game.state.resultId=null;this.game.state.phase=r.type==='bingo'?'running':r.returnPhase||'interlude';ensureWinnerCallCue(this.game,r);}
-   else {const result=await this.post('finish-result',{resultId:r.id});applied=result.applied!==false;}
+   else {const result=await this.post('finish-result',{resultId:r.id,...(this.vlampieV5Active&&this.production==='vlampie'&&v5PresentationId?{v5PresentationId,revealConfirmed,fallbackConfirmed}:{})});applied=result.applied!==false;}
    if(manual)current();
    if(gameId!==this.game.id||stopRevision!==(this.stopRevision||0))return;
    // A valid bingo invalidates the unfinished visual draw, not its authoritative committed history.
@@ -507,6 +517,7 @@ export class StudioEngine{
     if(cue)globalThis.dispatchEvent?.(new CustomEvent('milo:select-manual-cue',{detail:{gameId,cueId:cue.id}}));
     return {manualCueId:cue?.id||null};
    }
+   if(applied&&this.vlampieV5Active&&this.production==='vlampie'){this.director.lastWinner=r.winner.name;this.director.setScene?.('winner','portrait',true);}
    if(applied&&!this.showCallCues?.announce(this.game.results.find(item=>item.id===r.id)||r)){this.speak(this.production==='milo'?winnerAnnouncementText(this.game.results.find(item=>item.id===r.id)||r):'Bingo bevestigd! Gefeliciteerd '+r.winner.name+'! Een groot applaus voor jou.',this.hostId,this.voiceMode,false,{preparedOnly:false});this.motion='cheer';this.audio.cue('win');}this.emit();
   }finally{this.resultBusy=false;}
  }
@@ -528,7 +539,7 @@ export class StudioEngine{
   if(e.type==='motion')this.motion=e.motion;
   if(e.type==='sound'){this.audio.cue(e.cue);this.bridge?.cue(e.cue);}
   if(e.type==='numberfinished')void this.optionalNumberComment(e);
-  if(e.type==='speech'){if(e.officialBall&&this.production==='milo'&&!this.demo)void this.speakOfficialBall(e.officialBall);else{this.director.narrationHold=false;this.speak(e.text,this.director.config.speakerId||this.hostId,this.voiceMode,true);}}
+  if(e.type==='speech'){if(e.officialBall&&(this.production==='milo'||this.vlampieV5Active&&this.production==='vlampie')&&!this.demo)void this.speakOfficialBall(e.officialBall);else{this.director.narrationHold=false;this.speak(e.text,this.director.config.speakerId||this.hostId,this.voiceMode,true);}}
   if(e.type==='show-cue'){if(e.action==='start')this.showCues.startRundown(e);else this.showCues.reset();}
   if(e.type==='cast-cue'){if(e.action==='start'){if(e.guestId)this.guestId=e.guestId;if(e.magicId){this.magic={id:e.magicId,startedAt:Date.now(),playing:true,elapsed:0,duration:e.duration};const sound=getMagicCue(e.magicId)?.sound||'prize';this.audio.cue(sound);this.bridge?.cue(sound);}}else {this.magic=null;this.guestId=null;this.speakerId=e.returnSpeakerId||this.hostId;}}
   if(e.type==='cast-speaker'){this.speakerId=e.characterId;this.motion=e.animation;}
