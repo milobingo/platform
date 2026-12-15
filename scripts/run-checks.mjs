@@ -28,6 +28,7 @@ checks.unshift('tests/vlampie-v5-call-probe.mjs','tests/vlampie-v5-call-receiver
 checks.unshift('tests/vlampie-v5-orphan-auth-cleanup.test.mjs');
 checks.unshift('tests/vlampie-v5-geometry-worker.test.mjs','tests/vlampie-v5-native-vervolg.test.mjs','tests/vlampie-v5-private-broadcast.mjs','tests/vlampie-v5-programme-capture.test.mjs','tests/vlampie-v5-programme-bundle.test.mjs','tests/vlampie-v5-private-receive-probe.test.mjs','tests/vlampie-v5-native-receipt.test.mjs');
 checks.unshift('tests/vlampie-v5-programme-transport.test.mjs');
+checks.unshift('tests/vlampie-v5-native-prefetch.test.mjs','tests/vlampie-v5-native-prefetch-browser.test.mjs');
 checks.unshift('tests/vlampie-v5-native-duplicate-operator.test.mjs');
 checks.unshift('tests/vlampie-v5-duplicate-result-probe.test.mjs');
 await mkdir('verification/local-testlogs',{recursive:true});

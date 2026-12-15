@@ -25,6 +25,7 @@ test('actual decode counters and PCM determine playback; RTP or an old audio pea
  const samples=Array.from({length:61},(_,i)=>sample(i)),clock={method:'bounded-utc-roundtrip',measuredAt:start,sourceOffsetLowerMs:-5,sourceOffsetUpperMs:5};
  const good=summarizePrivateDecode(samples,{route:'webrtc',clock,requiredSeconds:60});assert.equal(good.playbackPassed,true);assert.equal(good.decodedFps,30);assert.equal(good.latencyTargetPassed,true);assert.equal(good.latencyUpperBoundP95Ms,80);
  const noClock=summarizePrivateDecode(samples,{route:'webrtc',requiredSeconds:60});assert.equal(noClock.clockVerified,false);assert.equal(noClock.latencyTargetPassed,false);assert.equal(noClock.latencyMs,null);
+ const coarse=summarizePrivateDecode(samples,{route:'webrtc',clock:{...clock,sourceOffsetLowerMs:-265,sourceOffsetUpperMs:1193},requiredSeconds:60});assert.equal(coarse.clockVerified,true);assert.equal(coarse.clockUncertaintyMs,729);assert.equal(coarse.latencyTargetPassed,false);assert.equal(coarse.latencyUpperBoundP95Ms,1268);
  const stale=samples.map(s=>({...s,lastAudioAt:start,audioRmsLatest:0}));assert.equal(summarizePrivateDecode(stale,{route:'hls',requiredSeconds:60}).playbackPassed,false);
  const rtpOnly=samples.map(s=>({...s,frames:0}));assert.equal(summarizePrivateDecode(rtpOnly,{route:'webrtc',requiredSeconds:60}).playbackPassed,false);
  const small=samples.map(s=>({...s,videoDimensions:{width:480,height:270}}));assert.equal(summarizePrivateDecode(small,{route:'webrtc',requiredSeconds:60}).playbackPassed,false);

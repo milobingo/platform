@@ -51,7 +51,7 @@ export async function runPrivateProgramme(raw,{signal}={}){
   if(journal.gameId!==config.gameId||journal.generation!==config.generation||journal.engineId!==config.engineId)fail();
   const initial=await send({action:'poll'});currentEpoch=initial.snapshot?.epoch;if(!uuid(currentEpoch))fail();
   const {chromium}=await import('playwright-core').catch(()=>import('@playwright/test'));
-  browserServer=await chromium.launchServer({host:'127.0.0.1',headless:true,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required','--disable-dev-shm-usage','--remote-debugging-address=127.0.0.1','--remote-debugging-port=0']});
+  browserServer=await chromium.launchServer({host:'127.0.0.1',headless:true,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required','--disable-dev-shm-usage','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows','--remote-debugging-address=127.0.0.1','--remote-debugging-port=0']});
   browser=await chromium.connect(browserServer.wsEndpoint());
   const cdpEndpoint=await privateBrowserCdpEndpoint(browserServer);
   await privateSave(browserPath,{version:1,gameId:config.gameId,generation:config.generation,wsEndpoint:browserServer.wsEndpoint(),cdpEndpoint,expiresAt:config.expiresAt});

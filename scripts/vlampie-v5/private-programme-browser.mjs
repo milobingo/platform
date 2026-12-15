@@ -1,42 +1,53 @@
 import {drawFrameTime} from '../load/timecode.mjs';
 import {nativeFrameMeetsRequirement,privatePublisherRun} from './private-programme-contract.mjs';
+import {runNativeFramePrefetch} from './private-native-prefetch.mjs';
 
 // Loaded only inside the existing, show-authorised /uitzending document.
 // The native frame endpoint is fulfilled by the local private test runner.
-let capture,canvas,context,stream,pc,sessionUrl,timer,stopped=true,source='2d',nativeFrame=null;
+let capture,canvas,context,stream,pc,sessionUrl,timer,nativeAbort,stopped=true,source='2d',nativeFrame=null;
 const seenCaptures=new Set();let captureId=null;
 const runs=privatePublisherRun();let starting=false;
 let currentEpoch=null,nativeMetadata=null,sourceRequirement=null;
 const state={frames:0,nativeFrames:0,nativeFetches:0,nativeEmpty:0,nativeFetchMs:0,nativeDecodeMs:0,lastNativeSequence:0,lastNativeAt:0,lastDrawAt:0,source:'2d',error:null};
 const wait=async(test,ms=12000)=>{const end=Date.now()+ms;while(Date.now()<end){if(test())return;await new Promise(r=>setTimeout(r,50));}throw Error('De begrensde uitzendcontrole is niet bevestigd.');};
 async function nativeLoop(run){
- while(!stopped&&runs.current(run)){
-  const began=performance.now();
-  try{
-   state.nativeFetches++;const response=await fetch('/__vlampie_private_capture__/latest',{cache:'no-store',signal:AbortSignal.timeout(1200)});
-   if(stopped||!runs.current(run))return;
-   if(response.status===204){state.nativeEmpty++;await new Promise(r=>setTimeout(r,20));continue;}
+ const abort=new AbortController();nativeAbort=abort;const current=()=>!stopped&&runs.current(run);
+ await runNativeFramePrefetch({current,cancel:()=>abort.abort(),
+  read:async()=>{
+   const began=performance.now();state.nativeFetches++;
+   const response=await fetch('/__vlampie_private_capture__/latest',{cache:'no-store',signal:AbortSignal.any([abort.signal,AbortSignal.timeout(1200)])});
+   if(!current())return null;
+   if(response.status===204){state.nativeEmpty++;return null;}
    if(!response.ok)throw Error('Native frame is niet beschikbaar.');
-   const sequence=Number(response.headers.get('X-Frame-Sequence')),at=Number(response.headers.get('X-Frame-At')),format=response.headers.get('X-Frame-Format'),encoding=response.headers.get('X-Frame-Encoding')||'raw',nextCapture=response.headers.get('X-Frame-Capture'),epoch=response.headers.get('X-Frame-Epoch'),appliedVersion={game:Number(response.headers.get('X-Frame-Game-Version')),studio:Number(response.headers.get('X-Frame-Studio-Version'))},raw=new Uint8ClampedArray(await response.arrayBuffer());
-   if(stopped||!runs.current(run))return;
-   if(!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(nextCapture||'')||!['raw','jpeg'].includes(encoding)||(encoding==='raw'?raw.length!==1280*720*4:raw.length<128||raw.length>1024*1024)||!Number.isSafeInteger(sequence)||nextCapture===captureId&&sequence<=state.lastNativeSequence||!Number.isFinite(at)||Date.now()-at>2000||at>Date.now()+200)continue;
-   if(nextCapture!==captureId){if(seenCaptures.has(nextCapture)||seenCaptures.size>=16||at<state.lastNativeAt)continue;seenCaptures.add(nextCapture);captureId=nextCapture;state.lastNativeSequence=0;}
-   const decodeBegan=performance.now();state.nativeFetchMs+=decodeBegan-began;
+   const value={sequence:Number(response.headers.get('X-Frame-Sequence')),at:Number(response.headers.get('X-Frame-At')),format:response.headers.get('X-Frame-Format'),encoding:response.headers.get('X-Frame-Encoding')||'raw',nextCapture:response.headers.get('X-Frame-Capture'),epoch:response.headers.get('X-Frame-Epoch'),appliedVersion:{game:Number(response.headers.get('X-Frame-Game-Version')),studio:Number(response.headers.get('X-Frame-Studio-Version'))},raw:new Uint8ClampedArray(await response.arrayBuffer())};
+   if(!current())return null;
+   state.nativeFetchMs+=performance.now()-began;return value;
+  },
+  apply:async({sequence,at,format,encoding,nextCapture,epoch,appliedVersion,raw})=>{
+   if(!current())return;
+   if(!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(nextCapture||'')||!['raw','jpeg'].includes(encoding)||(encoding==='raw'?raw.length!==1280*720*4:raw.length<128||raw.length>1024*1024)||!Number.isSafeInteger(sequence)||nextCapture===captureId&&sequence<=state.lastNativeSequence||!Number.isFinite(at)||Date.now()-at>2000||at>Date.now()+200)return;
+   if(nextCapture!==captureId){if(seenCaptures.has(nextCapture)||seenCaptures.size>=16||at<state.lastNativeAt)return;seenCaptures.add(nextCapture);captureId=nextCapture;state.lastNativeSequence=0;}
+   const decodeBegan=performance.now();
    if(encoding==='jpeg'){
     const bitmap=await createImageBitmap(new Blob([raw],{type:'image/jpeg'}));
     if(bitmap.width!==1280||bitmap.height!==720){bitmap.close();throw Error('Onbekende native beeldafmetingen.');}
-    if(stopped||!runs.current(run)){bitmap.close();return;}
+    if(!current()){bitmap.close();return;}
+    // Decode may outlive freshness or a show-epoch update. Keep the confirmed
+    // frame rather than briefly displaying stale presentation state.
+    if(Date.now()-at>1500||currentEpoch&&epoch!==currentEpoch){bitmap.close();return;}
     nativeFrame?.close?.();nativeFrame=bitmap;
    }else{
+    if(Date.now()-at>1500||currentEpoch&&epoch!==currentEpoch)return;
     if(!(nativeFrame instanceof HTMLCanvasElement)){nativeFrame?.close?.();nativeFrame=document.createElement('canvas');nativeFrame.width=1280;nativeFrame.height=720;}
     if(format==='BGRA8'){for(let i=0;i<raw.length;i+=4){const red=raw[i];raw[i]=raw[i+2];raw[i+2]=red;}}else if(format!=='RGBA8')throw Error('Onbekend native pixelformaat.');
     nativeFrame.getContext('2d').putImageData(new ImageData(raw,1280,720),0,0);
    }
    state.nativeDecodeMs+=performance.now()-decodeBegan;
    nativeMetadata={epoch,appliedVersion,capturedAt:at};state.lastNativeSequence=sequence;state.lastNativeAt=at;state.nativeFrames++;
-  }catch{if(runs.current(run))state.error='Native beeldverbinding onderbroken. Bevestig herstel of kies bewust 2D.';}
-  await new Promise(r=>setTimeout(r,Math.max(1,33-(performance.now()-began))));
- }
+  },
+  onError:()=>{if(current())state.error='Native beeldverbinding onderbroken. Bevestig herstel of kies bewust 2D.';}
+ });
+ if(nativeAbort===abort)nativeAbort=null;
 }
 function render(){
  if(stopped)return;
@@ -95,7 +106,7 @@ export async function setSource(next,requirement){
 }
 export async function sample(){const tracks=[];for(const row of (await pc?.getStats())?.values()||[])if(row.type==='outbound-rtp')tracks.push({kind:row.kind,bytesSent:row.bytesSent,framesEncoded:row.framesEncoded,framesPerSecond:row.framesPerSecond,frameWidth:row.frameWidth,frameHeight:row.frameHeight});return {...state,connectionState:pc?.connectionState,tracks};}
 export async function stop(){
- runs.invalidate();stopped=true;clearInterval(timer);
+ runs.invalidate();stopped=true;nativeAbort?.abort();nativeAbort=null;clearInterval(timer);
  // Capture resources before asynchronous DELETE: a new start must never be
  // closed by the previous stop's delayed network completion.
  const previous={pc,sessionUrl,stream,capture,canvas,nativeFrame};pc=null;sessionUrl=null;stream=null;capture=null;canvas=null;nativeFrame=null;context=null;
