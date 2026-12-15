@@ -3,13 +3,25 @@
 `scripts/vlampie-v5/private-receive-probe.mjs` is een afzonderlijke technische
 ontvanger. Hij publiceert geen beeld, audio, data, uitslag of spelhandeling en
 laadt geen gebruikerssessie. Hij start alleen na een expliciete private
-configuratie met `ready:true`. Alleen de twee exacte show-/markerparen uit
+configuratie met `ready:true`. Alleen de drie exacte show-/markerparen uit
 `scripts/vlampie-v5/private-fixture-targets.mjs` zijn toegestaan op
 `https://milo-staging.dgwebservices.nl`: R1 `e3a59cb6-f6f5-4a92-aad8-24561316915c`
-en de aparte R2 `c71bcd73-bc2b-4e05-b98a-34fc8b844a40`. De ontvangermachtiging
+en de aparte R2 `c71bcd73-bc2b-4e05-b98a-34fc8b844a40`, plus de afzonderlijke
+Plingo-herhaalfixture R3 `02704d1c-297c-473c-8765-0315e8a56f3d` met marker
+`c75ab121-9c3e-4c85-9d8a-7e7dc119ddc5`. De ontvangermachtiging
 moet voor de gekozen show zijn uitgegeven. Productie, verwisselde markers en
 andere shows worden afgewezen. Dit is geen capaciteitsproef en geen fysieke OBS-, Chromecast- of
 AirPlay-meting.
+
+R3 heeft één nieuwe Plingo-vollekaartronde en vier nieuwe codes, met dezelfde
+fictieve accounts en kindprofielen. R1 en R2 blijven inclusief hun uitslagen en
+kaarten aan de bewaarde hashes gebonden. De private hostroot is
+`/var/lib/milobingo-v5-private-broadcast-r3`, de GPU-runtime
+`/tmp/vlampie-v5-staging-broadcast-20261215-r3` en het beschermde configuratie-ID
+`staging-vlampie-v5-broadcast-r3-2026-12-15`. Dit pakket is verzegeld maar op dit
+controlepunt nog niet als stagingconfiguratie gedeployd. Een toegelaten target
+of voorbereide ontvangerconfiguratie bewijst geen uitgevoerde R3-mediaproef.
+Zie [de afzonderlijke Plingo-herhaalproef](VLAMPIE-V5-PLINGO-HERHAALPROEF.md).
 
 ## Voorwaarden
 

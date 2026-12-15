@@ -1,7 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
-import {privateCallConfig,privateCallAudioVerdict,syntheticCallWav,privateCallStudioReady} from '../scripts/vlampie-v5/private-call-probe.mjs';
+import {mkdtemp,readFile,readdir,stat,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {privateCallConfig,privateCallAudioVerdict,syntheticCallWav,privateCallStudioReady,assertPrivateCallMeasurement} from '../scripts/vlampie-v5/private-call-probe.mjs';
 import {installPrivateCallBrowser} from '../scripts/vlampie-v5/private-call-browser.mjs';
 import {privateFixtureTarget,SECOND_PRIVATE_FIXTURE_GAME} from '../scripts/vlampie-v5/private-fixture-targets.mjs';
 const now=1800000000000,gameId='e3a59cb6-f6f5-4a92-aad8-24561316915c',marker=privateFixtureTarget(gameId).marker;
@@ -21,6 +24,34 @@ test('audio isolation verdict requires actual playback, measurement duration, ad
  assert.equal(privateCallAudioVerdict(samples(),{present:[1433],absent:[997,1877],requireVideo:true}).passed,true);
  for(const data of [samples({}),samples({1433:.1,997:.02}),samples({1433:.1},{track:{elementPlaying:false}}),samples({1433:.1},{track:{readyState:'ended'}}),samples({1433:.1},{video:{frames:100}}),samples().slice(0,3)])assert.equal(privateCallAudioVerdict(data,{present:[1433],absent:[997,1877],requireVideo:true}).passed,false);
  assert.equal(privateCallAudioVerdict(samples({}, {track:{rms:0}}),{requireVideo:true,requireEnergy:true}).passed,false);assert.equal(privateCallAudioVerdict(samples({}, {track:{rms:.05}}),{requireVideo:true,requireEnergy:true}).passed,true);
+});
+test('a real failed tone verdict remains failed and retains the private samples on disk before the assertion escapes',async()=>{
+ const directory=await mkdtemp(join(tmpdir(),'vlampie-call-measurement-'));
+ try{
+  const config={...input(),workDirectory:directory},journal={version:1,gameId,generation:config.generation,fixtureMarker:marker,calls:[{callId:crypto.randomUUID(),stages:{privateMeasuredAt:now-1}}],events:[]};
+  const received={host:samples({1433:.1}),a:samples({}),b:samples({}),programme:samples({})};
+  const report={programme:privateCallAudioVerdict(received.programme,{present:[1433],absent:[997,1877],requireVideo:true}),family:privateCallAudioVerdict(received.a,{absent:[997,1433,1877]}),samples:received,presenterMuted:true};
+  assert.equal(report.programme.passed,false,'a playable but silent programme must not pass');assert.equal(report.family.passed,true);
+  await assert.rejects(assertPrivateCallMeasurement(config,journal,{action:'live-muted',report},{now}),error=>error.safeCode==='call_probe_live_track_isolation_failed');
+  const path=join(directory,'call-probe.json'),saved=JSON.parse(await readFile(path,'utf8')),event=saved.events.at(-1);
+  assert.equal(event.type,'live-muted');assert.equal(event.status,'failed');assert.equal(event.passed,false);assert.equal(event.actionCompleted,false);assert.equal(event.failureCode,'call_probe_live_track_isolation_failed');assert.deepEqual(event.report.samples,received);assert.equal(event.report.programme.amplitudes[1433],0);
+  assert.equal(saved.calls[0].stages.liveMutedMeasuredAt,undefined,'saving evidence must not complete a failed stage');assert.equal((await stat(path)).mode&0o777,0o600);assert.deepEqual(await readdir(directory),['call-probe.json']);
+ }finally{await rm(directory,{recursive:true,force:true});}
+});
+test('every measured action stores verdicts once, and interrupted measurements retain their partial samples without a success grant',async()=>{
+ const directory=await mkdtemp(join(tmpdir(),'vlampie-call-measurement-'));
+ try{
+  const config={...input(),workDirectory:directory},journal={version:1,gameId,generation:config.generation,fixtureMarker:marker,calls:[],events:[]},received={programme:samples({}),host:samples({}),a:samples({}),b:samples({})},good=privateCallAudioVerdict(samples({}));
+  for(const action of ['baseline','private','live','live-muted','return']){
+   const event=await assertPrivateCallMeasurement(config,journal,{action,report:{programme:good,host:good,family:good,a:good,b:good,samples:received}},{now});
+   assert.equal(event.status,'measured');assert.equal(event.passed,true);assert.equal(event.actionCompleted,false);assert.equal(event.failureCode,null);
+   const saved=JSON.parse(await readFile(join(directory,'call-probe.json'),'utf8'));assert.deepEqual(saved.events.at(-1).report.samples,received);assert.equal(saved.events.filter(e=>e.type===action).length,1);
+  }
+  const partial={host:received.host.slice(0,2),a:[],b:[],programme:[]};
+  await assert.rejects(assertPrivateCallMeasurement(config,journal,{action:'live-muted',report:{samples:partial,interrupted:true},failureCode:'call_probe_actual_receiver_missing'},{now}),error=>error.safeCode==='call_probe_actual_receiver_missing');
+  const saved=JSON.parse(await readFile(join(directory,'call-probe.json'),'utf8'));assert.equal(saved.events.at(-1).status,'failed');assert.deepEqual(saved.events.at(-1).report.samples,partial);
+  await assert.rejects(assertPrivateCallMeasurement(config,{...journal,generation:config.generation+1},{action:'private',report:{samples:partial}},{now}),error=>error.safeCode==='call_probe_measurement_binding');assert.equal(JSON.parse(await readFile(join(directory,'call-probe.json'),'utf8')).events.length,6);
+ }finally{await rm(directory,{recursive:true,force:true});}
 });
 test('safe call preflight uses the real GET studio status shape and requires fresh separate programme receipt',()=>{
  const config=privateCallConfig(input(),{now}),studio={version:1,gameId,generation:4,producer:{generation:4,until:now+10000},programme:{source:'2d',outputStatus:'verified'},compositor:{connected:true,outputProof:{kind:'private-whip-rehearsal',source:'2d',at:now,audioOwner:'existing-output'}}};assert.equal(privateCallStudioReady(studio,config,{now}),true);

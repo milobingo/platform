@@ -10,9 +10,9 @@ const stopTrack=track=>{try{track?.stop?.();}catch{}};
 const rawTrack=track=>track?.mediaStreamTrack||track;
 
 export class LiveKitMedia{
- constructor({role,api,getCall=()=>api?.call,getGameId,onRemoteTrack=noop,onState=noop,onFailure=noop,loadSDK=loadClient,audioParent,heartbeatMs=3000,setInterval:interval=(...args)=>globalThis.setInterval(...args),clearInterval:clear=timer=>globalThis.clearInterval(timer)}={}){
+ constructor({role,api,getCall=()=>api?.call,getGameId,onRemoteTrack=noop,onState=noop,onFailure=noop,loadSDK=loadClient,audioParent,createAudioElement=()=>globalThis.document?.createElement('audio'),Stream=globalThis.MediaStream,heartbeatMs=3000,setInterval:interval=(...args)=>globalThis.setInterval(...args),clearInterval:clear=timer=>globalThis.clearInterval(timer)}={}){
   if(!['host','player','output'].includes(role))throw mediaError('Ongeldige rol voor de audioverbinding.');
-  Object.assign(this,{role,api,getCall,getGameId,onRemoteTrack,onState,onFailure,loadSDK,audioParent,heartbeatMs,interval,clear});this.epoch=0;this.disposed=false;this.room=null;this.sdk=null;this.session=null;this.remoteTracks=new Map();this.localMic=null;this.presenter=null;this.handlers=[];this.elements=new Set();this.listeners=new Set();this.state=Object.freeze({phase:'disconnected',target:null,connected:false,micReady:false,micPublished:false,micMuted:true,remoteCount:0,audioReady:false,error:'',simulated:false});
+  Object.assign(this,{role,api,getCall,getGameId,onRemoteTrack,onState,onFailure,loadSDK,audioParent,createAudioElement,Stream,heartbeatMs,interval,clear});this.epoch=0;this.disposed=false;this.room=null;this.sdk=null;this.session=null;this.remoteTracks=new Map();this.localMic=null;this.presenter=null;this.handlers=[];this.elements=new Set();this.listeners=new Set();this.state=Object.freeze({phase:'disconnected',target:null,connected:false,micReady:false,micPublished:false,micMuted:true,remoteCount:0,audioReady:false,error:'',simulated:false});
  }
  subscribe=listener=>{this.listeners.add(listener);return()=>this.listeners.delete(listener);};
  getState=()=>this.state;
@@ -104,13 +104,29 @@ export class LiveKitMedia{
   const raw=rawTrack(track),key=publication?.trackSid||track.sid||raw?.id;if(!raw||!key||this.remoteTracks.has(key))return;
   const target=this.session.target,identity=participant.identity,meta={track:raw,sdkTrack:track,publication,identity,target,kind:identity===this.session.outputIdentity?'presenter':'participant',removed:false,elements:[]};
   this.remoteTracks.set(key,meta);
-  if(this.role==='output'&&target==='live')try{this.onRemoteTrack(raw,meta);}catch(error){this.fail(error);return;}
+  if(this.role==='output'&&target==='live')try{this.startOutputDecoder(key,meta);}catch(error){this.fail(error);return;}
   else{
    const element=track.attach?.();if(element){element.autoplay=true;element.playsInline=true;element.dataset&&(element.dataset.livekitAudio=target);element.setAttribute?.('aria-label',target==='backstage'?'Privégesprek met de regie':'Rechtstreeks studiogeluid');const parent=this.audioParent||globalThis.document?.body;parent?.appendChild?.(element);meta.elements.push(element);this.elements.add(element);void Promise.resolve(element.play?.()).then(()=>{if(this.remoteTracks.get(key)!==meta||!this.sessionValid())return;meta.playbackReady=true;this.emit({audioReady:this.playbackReady()});void this.heartbeat().catch(noop);}).catch(()=>{if(this.remoteTracks.get(key)===meta){meta.playbackReady=false;this.emit({audioReady:false});}});}
   }
   this.emit();
  }
- removeRemote(key){const entry=this.remoteTracks.get(key);if(!entry)return;this.remoteTracks.delete(key);if(this.role==='output'&&entry.target==='live')try{this.onRemoteTrack(entry.track,{...entry,removed:true});}catch{}for(const element of entry.elements){try{element.pause?.();element.srcObject=null;element.remove?.();}catch{}this.elements.delete(element);}try{entry.sdkTrack.detach?.();}catch{}this.emit(this.role==='output'?{}:{audioReady:this.playbackReady()});}
+ startOutputDecoder(key,meta){
+  // Chromium receives RTP without pulling decoded PCM when a remote raw track
+  // has only Web Audio consumers. Keep one silent decoder alive for this exact
+  // authorised live guest; the explicit programme mixer stays the audible path.
+  // SDK.attach() can unmute an audio element, so it must not own this element.
+  if(this.role!=='output'||meta.target!=='live'||!this.sessionValid()||!this.session.allowed.has(meta.identity)||meta.identity!==this.session.participantIdentity)throw mediaError('Deze audiotrack hoort niet bij de gekozen live deelnemer.','livekit_scope');
+  const element=this.createAudioElement(),parent=this.audioParent||globalThis.document?.body,epoch=this.epoch,room=this.room;
+  if(!element||!this.Stream||!parent?.appendChild)throw mediaError('Het live-geluid kan niet veilig worden voorbereid.','livekit_decoder');
+  element.muted=true;element.defaultMuted=true;element.volume=0;element.autoplay=true;element.playsInline=true;element.hidden=true;element.setAttribute?.('aria-hidden','true');if(element.dataset)element.dataset.livekitAudio='live-decoder';
+  meta.elements.push(element);this.elements.add(element);element.srcObject=new this.Stream([meta.track]);parent.appendChild(element);
+  void Promise.resolve(element.play()).then(()=>{
+   if(!this.current(epoch,room)||!this.sessionValid()||this.remoteTracks.get(key)!==meta)return;
+   if(element.muted!==true||element.volume!==0||element.paused!==false||meta.track.readyState==='ended')throw mediaError('Het live-geluid is niet veilig geactiveerd.','livekit_decoder');
+   meta.playbackReady=true;meta.forwarded=true;this.onRemoteTrack(meta.track,meta);
+  }).catch(()=>{if(this.current(epoch,room)&&this.remoteTracks.get(key)===meta)this.fail(mediaError('Het geluid van de deelnemer kon niet worden afgespeeld. Controleer de verbinding; de trekking blijft geblokkeerd.','livekit_decoder'),epoch);});
+ }
+ removeRemote(key){const entry=this.remoteTracks.get(key);if(!entry)return;this.remoteTracks.delete(key);if(this.role==='output'&&entry.target==='live'&&entry.forwarded)try{this.onRemoteTrack(entry.track,{...entry,removed:true});}catch{}for(const element of entry.elements){try{element.pause?.();element.srcObject=null;element.remove?.();}catch{}this.elements.delete(element);}try{entry.sdkTrack.detach?.();}catch{}this.emit(this.role==='output'?{}:{audioReady:this.playbackReady()});}
  clearRemote(){for(const key of [...this.remoteTracks.keys()])this.removeRemote(key);}
  async setMuted(muted){
   if(this.role==='output')throw mediaError('De regie dempt de deelnemer via de server. Het uitzendvenster heeft geen eigen microfoon.');

@@ -25,6 +25,25 @@ Bij iedere herstart van de WHIP-publisher kunnen track-ID's veranderen. Stop en 
 
 Sluit af met bevestigd 2D-programma, handmatige pauze en afgeronde retourcontrole, en voer `fixture-r2.mjs close-broadcast` uit. Bewaar beide technische shows en alle officiële resultaten. Stop alleen de eigen processen. Voor terugrollen kan de beschermde workflow een eerdere exact geverifieerde release/configuratie activeren; herschrijf geen verzegeld pakket en zet geen privileges of databaseresultaten terug met handmatige edits.
 
+### Afzonderlijke Plingo-herhaling R3
+
+R3 is uitsluitend de vaste show `02704d1c-297c-473c-8765-0315e8a56f3d`, marker
+`c75ab121-9c3e-4c85-9d8a-7e7dc119ddc5`. Deze heeft één nieuwe Plingo-vollekaartronde
+en vier nieuwe codes, met dezelfde fictieve accounts en kindprofielen. R1 en R2
+blijven volledig bewaard: hun show-, uitslag- en kaarthashes worden opnieuw
+gecontroleerd; een gewijzigde bron wordt geweigerd. R3 staat eveneens in de
+onveranderlijke targetmap, maar krijgt daarmee geen runtime- of apprechten.
+
+Gebruik uitsluitend `/var/lib/milobingo-v5-private-broadcast-r3`, configuratie-ID
+`staging-vlampie-v5-broadcast-r3-2026-12-15` en GPU-runtime
+`/tmp/vlampie-v5-staging-broadcast-20261215-r3`. De bundelentries zijn
+`fixture-r3.mjs` en `result-r3.mjs`; Auth-aanmaak en `seed-next` zijn voor R3
+verboden. De configuratie is verzegeld, maar op dit controlepunt nog niet als
+stagingconfiguratie gedeployd. R3-UI-, Grand- en AV-proeven zijn daarom nog open.
+De precieze inspectie, hashreview en uitvoering staan in
+[de Plingo-herhaalproef](VLAMPIE-V5-PLINGO-HERHAALPROEF.md). Bestaande R2-bewijzen
+worden hierdoor niet vervangen of opnieuw als R3-bewijs aangemerkt.
+
 ## Beschermde configuratie en toegang
 
 Naast de bestaande `VLAMPIE_V5_REHEARSAL` staat één aparte, rootbeheerde `VLAMPIE_V5_BROADCAST_REHEARSAL`. Exacte velden:

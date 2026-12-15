@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "scope": "R3 private native preparation only",
+  "gameId": "02704d1c-297c-473c-8765-0315e8a56f3d",
+  "runtime": "/tmp/vlampie-v5-staging-broadcast-20261215-r3",
+  "preparedAt": 1797367872794,
+  "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+  "toolManifestSha256": "3cb4c4b8da05536647eb45039bde899ac8b7bf03e2c6db6e625b243291d7fcb2",
+  "toolFilesVerified": 24,
+  "sourceObserverSha256": "2deb33bd3dfdb9bc39f5786f668608fdacb9eca976f2df4a7a499e6952ebb0a1",
+  "sourceObserverPureTestsPassed": 13,
+  "privateCacheBytes": 224626162,
+  "privateCacheFiles": 1848,
+  "sourceCacheBeforeAndAfterAndCopySha256": "c7cb1a9b82101f903705890d7f0a740f3fb1f215fb2f121b508f27e9d38a9546",
+  "privateIpcAndCaptureEmpty": true,
+  "credentialsImported": false,
+  "sessionStarted": false,
+  "gpuFlagsChanged": false,
+  "baselineVsm": true,
+  "capabilityApprovalGranted": false,
+  "programmeReceived": false,
+  "requiresFreshScopedGrantsAndExplicitRuntimeStart": true
+}

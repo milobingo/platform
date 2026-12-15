@@ -172,6 +172,29 @@ def image(runtime, frame, destination):
             'localDiagnosticOnly': True, 'programmeReceived': False}
 
 
+def collect_image_future(job, images, snapshot_races, observed_at, wait=False):
+    """Consume once, including expected ring-snapshot races; never mask receipts."""
+    future = job['future']
+    if future is None or not wait and not future.done():
+        return
+    # Release the completed job before result() can raise. Otherwise an outer
+    # snapshot-race catch could encounter this same failed future every poll
+    # and never reach the native receipt or end-window checks again.
+    job['future'] = None
+    try:
+        item = future.result()
+    except (FileNotFoundError, json.JSONDecodeError) as error:
+        race = type(error).__name__
+    else:
+        if item is not None:
+            images.append(item)
+            return
+        race = 'SnapshotChanged'
+    require(len(snapshot_races) < 2048, 'Too many image snapshot races; preserve failure')
+    snapshot_races.append({'observedAt': observed_at, 'kind': race,
+                           'imageCounted': False, 'programmeReceived': False})
+
+
 def resource(pid):
     base = pathlib.Path('/proc') / str(pid)
     try:
@@ -273,7 +296,8 @@ def execute(phase):
     log_fd = os.open(log_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
     native = driver = None
     samples, resources, images, transitions = [], [], [], []
-    image_future = resource_future = None
+    image_job, image_snapshot_races = {'future': None}, []
+    resource_future = None
     started = time.monotonic()
     try:
         with os.fdopen(log_fd, 'wb') as log:
@@ -330,13 +354,9 @@ def execute(phase):
                             # Atomic metadata proves the slot completed; preserve actual observed metadata.
                             if (runtime / 'capture/frame.json').read_bytes() == frame_bytes:
                                 samples.append(frame)
-                        if image_future and image_future.done():
-                            item = image_future.result()
-                            if item:
-                                images.append(item)
-                            image_future = None
-                        if now >= next_image and image_future is None and len(images) < 720:
-                            image_future = pool.submit(image, runtime, frame, runtime / 'images' / ('frame-' + str(frame['sequence']) + '.jpg'))
+                        collect_image_future(image_job, images, image_snapshot_races, now)
+                        if now >= next_image and image_job['future'] is None and len(images) < 720:
+                            image_job['future'] = pool.submit(image, runtime, frame, runtime / 'images' / ('frame-' + str(frame['sequence']) + '.jpg'))
                             next_image = now + 1000
                         receipt_bytes = (runtime / 'ipc/response-v5.json').read_bytes()
                         response = json.loads(receipt_bytes)
@@ -381,11 +401,11 @@ def execute(phase):
                 require(first_end is not None, 'Complete Case animation did not reach its actual last frame')
                 require(driver.wait(timeout=15) == 0, 'Offline protocol failed after capture')
                 driver_log.close()
-                for future, values in [(image_future, images), (resource_future, resources)]:
-                    if future:
-                        item = future.result()
-                        if item:
-                            values.append(item)
+                collect_image_future(image_job, images, image_snapshot_races, int(time.time() * 1000), wait=True)
+                if resource_future:
+                    item = resource_future.result()
+                    if item:
+                        resources.append(item)
         case_samples = [frame for frame in samples if frame['capturedAt'] >= first_case]
         require(case_samples[-1]['capturedAt'] - first_case >= 90000, 'Full82-second case and warning window were not captured')
         cache_proof = json.loads((runtime / 'vsm-cache-proof.json').read_text())
@@ -410,6 +430,7 @@ def execute(phase):
                  'caseWindowFromStartAckSeconds': (case_samples[-1]['capturedAt'] - first_case) / 1000,
                  'caseWindowFromStartAckFpsLowerBound': len(case_samples) / ((case_samples[-1]['capturedAt'] - first_case) / 1000),
                  'resultTransitions': transitions, 'resources': resources, 'images': images,
+                 'imageSnapshotRaces': image_snapshot_races,
                  'warningLog': 'native-vulkan.log', 'firstPerTypeWarningLogEvents': warnings,
                  'warningLogCountIsNotRecurrenceCount': True, 'warningsSuppressed': False, 'api': False, 'whip': False,
                  'localAudio': False, 'officialServerResult': False, 'programmeReceived': False, 'candidateVerified': False}

@@ -1,6 +1,15 @@
 # Besloten V5-belproef met echte browsers en synthetische technische audio
 
-De tools accepteren uitsluitend de twee vaste stagingfixtures in `scripts/vlampie-v5/private-fixture-targets.mjs`: de eerste proef `e3a59cb6-f6f5-4a92-aad8-24561316915c` en de afzonderlijke herkansing `c71bcd73-bc2b-4e05-b98a-34fc8b844a40`. Iedere show moet bij zijn eigen vastgelegde marker horen. Beide gebruiken dezelfde fictieve eigenaar en twee vastgelegde account-/profiel-ID's. De eigenlijke gebruikersroutes blijven in gebruik: toestemming in de gezinsapp, echte microfoon- en LiveKit-preflight, dezelfde regie, privéruimte, bewuste live-overgang en gecontroleerde terugkeer. De toonbestanden vertegenwoordigen volwassen technische testclients. Er worden geen echte deelnemers gebeld, AI-sessies gestart of mails/pushberichten verstuurd.
+De tools accepteren uitsluitend de drie vaste stagingfixtures in `scripts/vlampie-v5/private-fixture-targets.mjs`: de eerste proef `e3a59cb6-f6f5-4a92-aad8-24561316915c`, de afzonderlijke herkansing `c71bcd73-bc2b-4e05-b98a-34fc8b844a40` en Plingo-herhaalfixture R3 `02704d1c-297c-473c-8765-0315e8a56f3d` met marker `c75ab121-9c3e-4c85-9d8a-7e7dc119ddc5`. Iedere show moet bij zijn eigen vastgelegde marker horen. Alle drie gebruiken dezelfde fictieve eigenaar en twee vastgelegde account-/profiel-ID's. De eigenlijke gebruikersroutes blijven in gebruik: toestemming in de gezinsapp, echte microfoon- en LiveKit-preflight, dezelfde regie, privéruimte, bewuste live-overgang en gecontroleerde terugkeer. De toonbestanden vertegenwoordigen volwassen technische testclients. Er worden geen echte deelnemers gebeld, AI-sessies gestart of mails/pushberichten verstuurd.
+
+R3 heeft één nieuwe Plingo-vollekaartronde en vier nieuwe codes; de eerdere
+show-, uitslag- en kaarthashes van R1 en R2 blijven behouden. De private hostroot
+is `/var/lib/milobingo-v5-private-broadcast-r3`, de GPU-runtime
+`/tmp/vlampie-v5-staging-broadcast-20261215-r3` en het beschermde configuratie-ID
+`staging-vlampie-v5-broadcast-r3-2026-12-15`. Het pakket is verzegeld maar op dit
+controlepunt nog niet als stagingconfiguratie gedeployd. De targetguard en
+voorbereide helpers bewijzen geen R3-belproef; de bestaande R2-privé-/retourbewijzen
+blijven afzonderlijk gelden. Zie [de Plingo-herhaalproef](VLAMPIE-V5-PLINGO-HERHAALPROEF.md).
 
 De opdracht is gereed als reproduceerbaar gereedschap. Alleen daadwerkelijk opgeslagen stagingmetingen mogen als uitgevoerde mediaproef worden gerapporteerd. De lokale tests van validators, de numerieke analyser en gesimuleerde DOM-tracks zijn geen staging-, WSS-, OBS- of hardwarebewijs.
 

@@ -23,7 +23,7 @@ export async function buildPrivateNativeTools(destination){
   await chmod(join(output,name),0o600);await record(name,source);
  }
  for(const [source,name]of[
-  ...['private_native_targets.py','private-jpeg-capture.py','observe-native-rehearsal.py','observe-native-media.py','measure-private-capture.py','restart-private-native.py'].map(name=>['unreal/DuindorpV22/tests/'+name,name]),
+  ...['private_native_targets.py','private-jpeg-capture.py','observe-native-rehearsal.py','observe-native-media.py','observe-programme-origin.py','measure-private-capture.py','restart-private-native.py'].map(name=>['unreal/DuindorpV22/tests/'+name,name]),
   ...['studio-3d/sidecar.mjs','studio-3d/private-file.mjs','vlampie-v5/adapter.mjs','vlampie-v5/native-controls.mjs','vlampie-v5/result-artifacts.mjs','vlampie-v5/geometry-worker.mjs','vlampie-v5/geometry-sandbox.py','vlampie-v5/duplicate-result-probe.mjs','vlampie-v5/private-fixture-targets.mjs','vlampie-v5/vendor/duindorp-v22-20261215/source-v22.json'].map(name=>['scripts/'+name,'scripts/'+name]),
   ['scripts/vlampie-v5/private-native-targets.json','private-native-targets.json'],
   ['unreal/DuindorpV22/Start-Private-Rehearsal.sh','Start-Private-Rehearsal.sh'],

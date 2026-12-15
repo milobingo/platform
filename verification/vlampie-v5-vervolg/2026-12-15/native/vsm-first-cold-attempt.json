@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "scope": "isolated offline VSM initial cold attempt",
+  "qualifiedPhase": false,
+  "reason": "First completed cold GPU readback exceeded the unchanged 500 ms counted-frame limit",
+  "maximumCountedFrameAgeMs": 500,
+  "rawCapture": {
+    "version": 1,
+    "captureId": "01a27b5b-8cba-7ec3-8c27-c46124822b3f",
+    "sequence": 1,
+    "slot": 1,
+    "file": "frame-1.bgra",
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "capturedAt": 1797365927238,
+    "writtenAt": 1797365929311,
+    "monotonicSeconds": 2479030.065640522,
+    "droppedFrames": 0,
+    "pixelFormat": "BGRA8",
+    "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+    "audio": false,
+    "gameId": "872ae65a-5e20-42f2-9ece-3dbe63e1101a",
+    "engineId": "304c13f7-ce5d-49a5-b773-6f74110d6411",
+    "environment": "staging",
+    "generation": 1,
+    "epoch": "e67aab85-e060-458b-bb7e-3864f55bf742",
+    "expiresAt": 1797365933622,
+    "appliedVersion": {
+      "game": 1,
+      "studio": 1
+    }
+  },
+  "firstReadbackDelayMs": 2073,
+  "actualConsoleQuery": [
+    {
+      "line": 2374,
+      "text": "[2026.12.15-20.18.49:241][  0]r.Shadow.Virtual.NonNanite.IncludeInCoarsePages = \"1\"      LastSetBy: Constructor"
+    }
+  ],
+  "caseLoaded": false,
+  "caseReleased": false,
+  "ownNativeStopped": true,
+  "ownOperatorStopped": true,
+  "programmeReceived": false,
+  "officialServerResult": false,
+  "localAudio": false,
+  "archives": [
+    {
+      "from": "/tmp/vlampie-v5-vsm-ab-baseline1-20261215",
+      "to": "/tmp/vlampie-v5-vsm-ab-baseline1-failed-cold-1797365706040"
+    },
+    {
+      "from": "/tmp/vlampie-v5-vsm-ab-tools-20261215",
+      "to": "/tmp/vlampie-v5-vsm-ab-tools-failed-cold-20261215"
+    }
+  ],
+  "oldToolsPlanSha256": "ab49e8f25675e000b90761900e7c6cb34f406f414792866684c654a6dfa6ebae",
+  "pinnedToolMismatches": [],
+  "oldShaderWorkers": [],
+  "seedTreeSha256": "c7cb1a9b82101f903705890d7f0a740f3fb1f215fb2f121b508f27e9d38a9546"
+}

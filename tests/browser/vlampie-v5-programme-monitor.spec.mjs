@@ -111,3 +111,16 @@ test('workspace keeps the server pause state when the existing pause action is r
  expect(await page.evaluate(()=>__sourceActions)).toEqual([{action:'official-pause',paused:true}]);
  h.proof.actualBrowserVideoDecode=false;h.proof.syntheticServerResponses=true;h.proof.actualWorkspace=true;await h.finish('official-pause-rejected');
 });
+
+for(const width of [320,390,1920])test('idle and error monitor content remains readable without overlapping controls or labels at '+width+'px',async({page},info)=>{
+ await page.setViewportSize({width,height:width===1920?1080:844});const h=await componentFixture(page,info,{fixture:{monitorPair:true}});
+ const readable=async()=>{
+  const layout=await monitor(page).evaluate(node=>{const box=e=>{const r=e.getBoundingClientRect();return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height};},status=node.querySelector('.v5-programme-receiver-status'),content=[...status.querySelectorAll('strong,button,small')].map(box),label=box(node.querySelector('.v5-programme-receiver-label')),bounds=box(node);return {viewport:innerWidth,scrollWidth:document.documentElement.scrollWidth,bounds,content,label};});
+  expect(layout.scrollWidth).toBeLessThanOrEqual(layout.viewport+1);expect(layout.content.length).toBeGreaterThanOrEqual(2);
+  for(const item of layout.content){expect(item.width).toBeGreaterThan(0);expect(item.left).toBeGreaterThanOrEqual(layout.bounds.left);expect(item.right).toBeLessThanOrEqual(layout.bounds.right);expect(item.top).toBeGreaterThanOrEqual(layout.bounds.top);expect(item.bottom).toBeLessThanOrEqual(layout.label.top-1);}
+  for(let i=1;i<layout.content.length;i++)expect(layout.content[i].top).toBeGreaterThanOrEqual(layout.content[i-1].bottom);
+  await expect(page.getByRole('button',{name:await monitor(page).getAttribute('data-phase')==='idle'?'Open stille programmamonitor':'Opnieuw verbinden',exact:true})).toBeInViewport();return layout;
+ };
+ h.proof.idleLayout=await readable();await page.screenshot({path:(await mkdir(evidence,{recursive:true}),evidence+'/readable-idle-'+width+'.png'),fullPage:true});
+ await page.evaluate(()=>{__monitorControl.credentials={room:'SYNTHETIC-INVALID-ROOM'};});await page.getByRole('button',{name:'Open stille programmamonitor',exact:true}).click();await expect(monitor(page)).toHaveAttribute('data-phase','disconnected');await expect(monitor(page).locator('small')).toContainText('De server heeft geen passende programme-room verstrekt.');h.proof.errorLayout=await readable();expect(await page.evaluate(()=>__monitorProof.rooms.length)).toBe(0);h.proof.actualBrowserVideoDecode=false;h.proof.syntheticError=true;await h.finish('readable-error-'+width);
+});
