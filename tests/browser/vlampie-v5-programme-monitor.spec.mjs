@@ -30,6 +30,21 @@ async function componentFixture(page,info,{name='programme-monitor',fixture={}}=
 }
 const monitor=page=>page.locator('.v5-programme-receiver');
 const emit=(page,fields)=>page.evaluate(fields=>window.__monitorControl.emit(fields),fields);
+async function containedReceiver(page){
+ const layout=await monitor(page).evaluate(node=>{const box=e=>{const r=e.getBoundingClientRect();return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height};},ancestors=[];for(let parent=node.parentElement;parent;parent=parent.parentElement)ancestors.push({tag:parent.tagName,className:parent.className,bounds:box(parent)});return {receiver:box(node),ancestors,label:box(node.querySelector('.v5-programme-receiver-label')),content:[...node.querySelectorAll('.v5-programme-receiver-status strong,.v5-programme-receiver-status button,.v5-programme-receiver-status small')].map(box)};});
+ expect(layout.ancestors.some(a=>a.className.includes('v5-monitor program'))).toBe(true);
+ expect(layout.ancestors.some(a=>a.className.includes('v5-monitors'))).toBe(true);
+ expect(layout.ancestors.some(a=>a.className.includes('v5-workspace'))).toBe(true);
+ for(const ancestor of layout.ancestors)for(const item of [layout.receiver,layout.label,...layout.content]){
+  expect(item.left,ancestor.tag+' '+ancestor.className+' left').toBeGreaterThanOrEqual(ancestor.bounds.left-1);
+  expect(item.right,ancestor.tag+' '+ancestor.className+' right').toBeLessThanOrEqual(ancestor.bounds.right+1);
+  expect(item.top,ancestor.tag+' '+ancestor.className+' top').toBeGreaterThanOrEqual(ancestor.bounds.top-1);
+  expect(item.bottom,ancestor.tag+' '+ancestor.className+' bottom').toBeLessThanOrEqual(ancestor.bounds.bottom+1);
+ }
+ for(const item of layout.content)expect(item.bottom).toBeLessThanOrEqual(layout.label.top-1);
+ return layout;
+}
+
 
 test('stille monitor connects only after a click and decodes only the exact programme publisher/video, without microphone or audio',async({page},info)=>{
  await page.setViewportSize({width:390,height:844});const h=await componentFixture(page,info);
@@ -40,7 +55,7 @@ test('stille monitor connects only after a click and decodes only the exact prog
  await emit(page,{identity:'programme-'+show,kind:'video',name:'programme-video'});await expect(monitor(page)).toHaveAttribute('data-phase','waiting');
  await page.evaluate(()=>__monitorControl.startFrames());await expect(monitor(page)).toHaveAttribute('data-phase','live');
  const decoded=await page.locator('video').evaluate(video=>({muted:video.muted,volume:video.volume,width:video.videoWidth,height:video.videoHeight,audio:video.srcObject.getAudioTracks().length,frames:video.getVideoPlaybackQuality().totalVideoFrames}));
- expect(decoded).toMatchObject({muted:true,width:1280,height:720,audio:0});expect(decoded.frames).toBeGreaterThan(0);
+ expect(decoded).toMatchObject({muted:true,width:1280,height:720,audio:0});expect(decoded.frames).toBeGreaterThan(0);const liveBounds=await monitor(page).boundingBox();expect(liveBounds.width/liveBounds.height).toBeCloseTo(16/9,2);
  const proof=await page.evaluate(()=>__monitorProof);expect(proof.permissionRequests).toBe(0);expect(proof.audioContexts).toBe(0);expect(proof.rooms[0].connections[0].options).toEqual({autoSubscribe:false});expect(proof.subscriptions.filter(p=>p.value).every(p=>p.identity==='programme-'+show&&p.kind==='video'&&p.name==='programme-video')).toBe(true);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);await h.finish('decoded-synthetic-390');
  await page.evaluate(()=>{__monitorControl.stopFrames();__monitorControl.unmount();});await expect(page.locator('video')).toHaveCount(0);expect(await page.evaluate(()=>__monitorProof.rooms[0].disconnects)).toBeGreaterThanOrEqual(1);expect(await page.evaluate(()=>__monitorProof.requests[0].aborted)).toBe(true);expect(await page.evaluate(()=>__monitorProof.tracks.at(-1).detached)).toBe(1);
@@ -116,11 +131,25 @@ for(const width of [320,390,1920])test('idle and error monitor content remains r
  await page.setViewportSize({width,height:width===1920?1080:844});const h=await componentFixture(page,info,{fixture:{monitorPair:true}});
  const readable=async()=>{
   const layout=await monitor(page).evaluate(node=>{const box=e=>{const r=e.getBoundingClientRect();return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height};},status=node.querySelector('.v5-programme-receiver-status'),content=[...status.querySelectorAll('strong,button,small')].map(box),label=box(node.querySelector('.v5-programme-receiver-label')),bounds=box(node);return {viewport:innerWidth,scrollWidth:document.documentElement.scrollWidth,bounds,content,label};});
-  expect(layout.scrollWidth).toBeLessThanOrEqual(layout.viewport+1);expect(layout.content.length).toBeGreaterThanOrEqual(2);
+  expect(layout.scrollWidth).toBeLessThanOrEqual(layout.viewport+1);expect(layout.content.length).toBeGreaterThanOrEqual(2);layout.containment=await containedReceiver(page);
   for(const item of layout.content){expect(item.width).toBeGreaterThan(0);expect(item.left).toBeGreaterThanOrEqual(layout.bounds.left);expect(item.right).toBeLessThanOrEqual(layout.bounds.right);expect(item.top).toBeGreaterThanOrEqual(layout.bounds.top);expect(item.bottom).toBeLessThanOrEqual(layout.label.top-1);}
   for(let i=1;i<layout.content.length;i++)expect(layout.content[i].top).toBeGreaterThanOrEqual(layout.content[i-1].bottom);
   await expect(page.getByRole('button',{name:await monitor(page).getAttribute('data-phase')==='idle'?'Open stille programmamonitor':'Opnieuw verbinden',exact:true})).toBeInViewport();return layout;
  };
  h.proof.idleLayout=await readable();await page.screenshot({path:(await mkdir(evidence,{recursive:true}),evidence+'/readable-idle-'+width+'.png'),fullPage:true});
  await page.evaluate(()=>{__monitorControl.credentials={room:'SYNTHETIC-INVALID-ROOM'};});await page.getByRole('button',{name:'Open stille programmamonitor',exact:true}).click();await expect(monitor(page)).toHaveAttribute('data-phase','disconnected');await expect(monitor(page).locator('small')).toContainText('De server heeft geen passende programme-room verstrekt.');h.proof.errorLayout=await readable();expect(await page.evaluate(()=>__monitorProof.rooms.length)).toBe(0);h.proof.actualBrowserVideoDecode=false;h.proof.syntheticError=true;await h.finish('readable-error-'+width);
+});
+
+
+test('320px monitor with 26px app insets stays inside every ancestor in idle and error phases',async({page},info)=>{
+ await page.setViewportSize({width:320,height:844});const h=await componentFixture(page,info,{fixture:{monitorPair:true}});
+ // Reproduce the real app's inset card, rather than a full-viewport receiver.
+ await page.locator('main.v5-workspace').evaluate(node=>{node.style.marginInline='26px';node.style.padding='0';node.style.maxWidth='none';});
+ const card=page.locator('.v5-monitor.program');expect((await card.boundingBox()).width).toBeLessThan(270);
+ h.proof.appInsetsPx=26;h.proof.idleContainment=await containedReceiver(page);
+ await expect(page.getByRole('button',{name:'Open stille programmamonitor',exact:true})).toBeVisible();
+ await page.evaluate(()=>{__monitorControl.credentials={room:'SYNTHETIC-INVALID-ROOM'};});await page.getByRole('button',{name:'Open stille programmamonitor',exact:true}).click();
+ await expect(monitor(page)).toHaveAttribute('data-phase','disconnected');await expect(monitor(page).locator('small')).toContainText('De server heeft geen passende programme-room verstrekt.');
+ h.proof.errorContainment=await containedReceiver(page);expect(await page.evaluate(()=>__monitorProof.rooms.length)).toBe(0);h.proof.actualBrowserVideoDecode=false;h.proof.syntheticError=true;
+ await h.finish('contained-app-insets26-320');
 });

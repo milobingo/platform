@@ -8,6 +8,7 @@ an immutable root-only bundle and bounded isolated builds. Legacy files and
 existing releases are neither rewritten nor pruned.
 """
 import contextlib
+from enum import Enum
 import fcntl
 import grp
 import hashlib
@@ -58,6 +59,11 @@ class Refused(ValueError):
 
 class LockBusy(Refused):
     pass
+
+
+class BundleValidation(Enum):
+    ACTIVE = 'active'
+    HISTORICAL_INTEGRITY = 'historical-integrity'
 
 
 def require(condition, message='Protected Milo deployment boundary refused'):
@@ -191,8 +197,9 @@ def rehearsal_configuration(values):
     return json.dumps(config, separators=(',', ':'), sort_keys=True)
 
 
-def broadcast_rehearsal_configuration(values):
+def broadcast_rehearsal_configuration(values, *, validation=BundleValidation.ACTIVE):
     """Separate expiring staging-only fixture, never upgrade the original."""
+    require(type(validation) is BundleValidation, 'Invalid bundle validation purpose')
     key = 'VLAMPIE_V5_BROADCAST_REHEARSAL'
     if key not in values:
         return None
@@ -209,7 +216,9 @@ def broadcast_rehearsal_configuration(values):
     require(type(config['version']) is int and config['version'] == 1
             and type(config['enabled']) is bool and config['environment'] == origin
             and config['profile'] == 'duindorp-v22'
-            and type(config['expiresAt']) is int and config['expiresAt'] > int(time.time() * 1000))
+            and type(config['expiresAt']) is int and 0 < config['expiresAt'] <= 9007199254740991)
+    if validation is BundleValidation.ACTIVE:
+        require(config['expiresAt'] > int(time.time() * 1000), 'Private broadcast rehearsal expired')
     for field in ('gameId', 'ownerId', 'marker'):
         require(isinstance(config[field], str) and re.fullmatch(
             r'[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}', config[field]))
@@ -219,7 +228,8 @@ def broadcast_rehearsal_configuration(values):
     return json.dumps(config, separators=(',', ':'), sort_keys=True)
 
 
-def read_bundle(config_id, sha, run, legacy, policy):
+def read_bundle(config_id, sha, run, legacy, policy, *, validation=BundleValidation.ACTIVE):
+    require(type(validation) is BundleValidation, 'Invalid bundle validation purpose')
     require(re.fullmatch(CONFIG_RE, config_id) and config_id in policy['allowedConfigIds'])
     root = trusted_path(CONFIG_ROOT / config_id, directory=True)
     require(not root.stat().st_mode & 0o077, 'Configuration directory must be root-only')
@@ -233,7 +243,7 @@ def read_bundle(config_id, sha, run, legacy, policy):
     forced = {'NODE_ENV': 'production', 'HOSTNAME': '127.0.0.1', 'MILO_LOCAL_AUTH': 'false',
               'PORT': str(PORT), 'RELEASE_SHA': sha, 'RELEASE_ID': run, 'CONFIG_VERSION': config_id}
     rehearsal = rehearsal_configuration(values)
-    broadcast_rehearsal = broadcast_rehearsal_configuration(values)
+    broadcast_rehearsal = broadcast_rehearsal_configuration(values, validation=validation)
     infrastructure = {key: value for key, value in values.items() if key not in {
         'VLAMPIE_V5_REHEARSAL', 'VLAMPIE_V5_BROADCAST_REHEARSAL'}}
     runtime = legacy.runtime_values({**infrastructure, **forced}, sha, run, PORT)
@@ -487,7 +497,15 @@ def deploy_release(legacy, profile, policy, sha, run, config_id, token):
             require(info['format'] == 1 and info['configId'] == value['configVersion'])
             require(all(isinstance(info[k], str) and re.fullmatch('[a-f0-9]{64}', info[k])
                     for k in ['bundleSha256', 'runtimeSha256', 'brokerSha256']))
-            saved = read_bundle(info['configId'], value['sha'], value['id'], legacy, policy)
+            # An old immutable CURRENT may outlive its private rehearsal. Its
+            # expiry is still enforced by the app; verifying its sealed bytes
+            # must not block replacing it with an ordinary staging release.
+            # The new candidate remains subject to ACTIVE checks here as well
+            # as before the build, so expiry during a build cannot activate it.
+            validation = (BundleValidation.ACTIVE if name == sha[:12] + '-' + run
+                          else BundleValidation.HISTORICAL_INTEGRITY)
+            saved = read_bundle(info['configId'], value['sha'], value['id'], legacy, policy,
+                                validation=validation)
             require(saved['sha256'] == info['bundleSha256'], 'Immutable configuration changed')
             runtime_path = legacy.RUNTIME_ROOT / (name + '.env')
             trusted_path(runtime_path)

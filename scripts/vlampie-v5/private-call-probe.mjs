@@ -3,6 +3,7 @@ import {resolve,dirname} from 'node:path';
 import {installPrivateCallBrowser} from './private-call-browser.mjs';
 import {privateBrowserCdpEndpoint,loopbackCdpEndpoint} from './private-browser-endpoint.mjs';
 import {PRIVATE_FIXTURE_ORIGIN as ORIGIN,PRIVATE_FIXTURE_OWNER as OWNER,privateFixtureBinding,privateFixtureTarget} from './private-fixture-targets.mjs';
+import {PRIVATE_2D_CALL_PROFILE,private2dCallScope} from './private-programme-contract.mjs';
 
 const UUID=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const requireValue=(condition,code)=>{if(!condition)throw Object.assign(Error(code),{safeCode:code});};
@@ -12,6 +13,7 @@ export function privateCallConfig(raw,{now=Date.now()}={}){
  requireValue(raw?.version===1&&raw.origin===ORIGIN&&raw.ownerId===OWNER&&privateFixtureBinding(raw.gameId,raw.fixtureMarker,raw.ownerId)&&Number.isSafeInteger(raw.generation)&&raw.generation>0&&Number.isSafeInteger(raw.expiresAt)&&raw.expiresAt>now&&raw.expiresAt<=now+3600000,'call_probe_scope');
  for(const key of ['workDirectory','regieBrowserFile','receiverMetricsFile'])requireValue(typeof raw[key]==='string'&&raw[key].startsWith('/')&&resolve(raw[key])===raw[key],'call_probe_private_path');
  const target=privateFixtureTarget(raw.gameId);
+ requireValue(raw.profile===undefined&&!private2dCallScope({...raw,profile:PRIVATE_2D_CALL_PROFILE})||private2dCallScope(raw),'call_probe_profile');
  requireValue(Array.isArray(raw.families)&&raw.families.length===2&&new Set(raw.families.map(f=>f.accountId)).size===2&&raw.families.every((f,i)=>UUID.test(f.accountId||'')&&UUID.test(f.profileId||'')&&f.accountId===target.accounts[i+1].id&&f.profileId===target.accounts[i+1].profileId&&f.name===target.accounts[i+1].name&&typeof f.storageStateFile==='string'&&f.storageStateFile.startsWith('/')&&resolve(f.storageStateFile)===f.storageStateFile),'call_probe_fictitious_accounts');
  return {...raw,families:raw.families.map((f,i)=>({...f,tone:i?1877:1433})),tones:{host:997,a:1433,b:1877}};
 }
@@ -28,7 +30,7 @@ async function save(path,value,{durable=false}={}){try{await privateRead(path);}
 function endpoint(value,config,{host=false}={}){requireValue(value?.version===1&&value.gameId===config.gameId&&value.expiresAt>Date.now()&&value.expiresAt<=config.expiresAt+3600000&&(!host||value.origin===config.origin),'call_probe_browser_binding');return loopbackCdpEndpoint(value.cdpEndpoint);}
 async function attach(path,config,{host=false}={}){const {chromium}=await browserClient();return chromium.connectOverCDP(endpoint(await privateRead(path),config,{host}));}
 function pageFor(browser,kind,config){const pages=browser.contexts().flatMap(c=>c.pages()),page=pages.find(page=>{const url=new URL(page.url());return url.origin===config.origin&&(kind==='host'?url.hash==='#/vlampie-v5/'+config.gameId:kind==='receiver'?url.pathname==='/__vlampie_private_receiver__':url.pathname==='/spelen'&&url.searchParams.get('spel')===config.gameId);});requireValue(page,'call_probe_real_page');return page;}
-async function install(page,config,role){await page.evaluate(installPrivateCallBrowser,{gameId:config.gameId,generation:config.generation,fixtureMarker:config.fixtureMarker,role});}
+async function install(page,config,role){await page.evaluate(installPrivateCallBrowser,{gameId:config.gameId,generation:config.generation,fixtureMarker:config.fixtureMarker,role,callOnly2d:private2dCallScope(config)});}
 async function snapshot(page){return page.evaluate(()=>window.vlampiePrivateCallProbe.snapshot());}
 async function poll(fn,{seconds=20,code='call_probe_not_ready'}={}){const end=Date.now()+seconds*1000;while(Date.now()<end){const result=await fn();if(result)return result;await delay(200);}throw Object.assign(Error(code),{safeCode:code});}
 function maxTone(samples,frequency){return Math.max(0,...samples.flatMap(sample=>(sample?.tracks||[]).filter(track=>track.elementPlaying&&track.readyState==='live').map(track=>track.tones?.[frequency]||0)));}
@@ -58,6 +60,13 @@ export async function assertPrivateCallMeasurement(raw,journal,{action,report,fa
 export function privateCallStudioReady(studio,config,{now=Date.now()}={}){
  // GET returns studioStatus directly; only POST wraps that view in `state`.
  return studio?.version===1&&studio.gameId===config.gameId&&studio.producer?.generation===config.generation&&studio.producer.until>now&&studio.programme?.source==='2d'&&studio.programme.outputStatus==='verified'&&studio.compositor?.connected===true&&studio.compositor.outputProof?.kind==='private-whip-rehearsal'&&studio.compositor.outputProof.source==='2d'&&studio.compositor.outputProof.audioOwner==='existing-output'&&studio.compositor.outputProof.at>now-5000&&studio.compositor.outputProof.at<=now+500;
+}
+export function privateCallPauseSafe(state,config,{release=false}={}){
+ if(!state?.paused||state.pending||state.windowOpen||state.resultOpen)return false;
+ if(!private2dCallScope(config))return !release||state.goalWon===true;
+ if(state.status!=='running'||state.phase!=='running'||state.autoDraw!==false||state.goalWon!==false||!Array.isArray(state.drawn)||state.drawn.length!==0||state.mediaHold||state.claimsPresent)return false;
+ if(release)return !!state.holdId&&state.holdId===state.call?.id&&state.call.phase==='returned'&&state.call.resourcesClosed===true;
+ return !state.holdId||state.holdId===state.call?.id;
 }
 /** One ordinary fresh viewer grant, requested by the existing fictitious A
  * account. This cannot prepare a publisher or renew any producer/engine lease. */
@@ -108,7 +117,7 @@ export async function runPrivateCallAction(raw,action){
  const hostBrowser=await attach(config.regieBrowserFile,config,{host:true}),familyBrowsers=[];
  try{
   const host=pageFor(hostBrowser,'host',config);await install(host,config,'host');const families=[];for(let i=0;i<2;i++){const browser=await attach(config.workDirectory+'/family-'+i+'-browser.json',config);familyBrowsers.push(browser);const page=pageFor(browser,'family',config);await install(page,config,'family');families.push(page);}
-  const initial=await snapshot(host);requireValue(initial.paused&&!initial.pending&&!initial.windowOpen&&!initial.resultOpen,'call_probe_safe_pause');
+  const initial=await snapshot(host);requireValue(privateCallPauseSafe(initial,config),'call_probe_safe_pause');
   const studio=await host.evaluate(async gameId=>{const response=await fetch('/api/studio-3d?game='+gameId);if(!response.ok)throw Error('Studio niet bevestigd.');return response.json();},config.gameId);
   requireValue(privateCallStudioReady(studio,config),'call_probe_safe_verified_2d');
   const journalPath=config.workDirectory+'/call-probe.json';let journal;try{journal=await privateRead(journalPath);}catch(error){if(error.code!=='ENOENT')throw error;journal={version:1,gameId:config.gameId,generation:config.generation,fixtureMarker:config.fixtureMarker,initialDrawn:initial.drawn,initialEpoch:initial.epoch,calls:[],events:[]};}
@@ -155,7 +164,7 @@ export async function runPrivateCallAction(raw,action){
     await measured(report);await familyAction('confirm-return',entry);report.normalShowConfirmedBySyntheticFamily=true;requireValue((await snapshot(host)).holdId===entry.callId,'call_probe_hold_released_early');entry.stages.returnMeasuredAt=Date.now();
    }
    else if(action==='confirm-return'){requireValue(entry.stages.returnMeasuredAt,'call_probe_measure_return_first');await hostAction('confirm-return',entry);requireValue((await snapshot(host)).holdId===entry.callId,'call_probe_hold_released_early');report={callId:entry.callId,phase:'returned',holdPreserved:true};}
-   else if(action==='release-hold'){requireValue(entry.stages.returnMeasuredAt&&initial.goalWon,'call_probe_measure_return_first');await hostAction('release-hold',entry);const state=await snapshot(host);requireValue(state.paused&&!state.holdId&&state.call.phase==='completed'&&JSON.stringify(state.drawn)===JSON.stringify(journal.initialDrawn),'call_probe_unsafe_resume');report={callId:entry.callId,completed:true,explicitResumeOnly:true,drawnUnchanged:true,manualPausePreserved:true};entry.stages.completedAt=Date.now();}
+   else if(action==='release-hold'){requireValue(entry.stages.returnMeasuredAt&&privateCallPauseSafe(initial,config,{release:true}),'call_probe_measure_return_first');await hostAction('release-hold',entry);const state=await snapshot(host);requireValue(state.paused&&!state.holdId&&state.call.phase==='completed'&&JSON.stringify(state.drawn)===JSON.stringify(journal.initialDrawn),'call_probe_unsafe_resume');report={callId:entry.callId,completed:true,explicitResumeOnly:true,drawnUnchanged:true,manualPausePreserved:true};entry.stages.completedAt=Date.now();}
   }
   const after=await snapshot(host);requireValue(after.paused&&JSON.stringify(after.drawn)===JSON.stringify(journal.initialDrawn),'call_probe_game_changed');if(measurementEvent){measurementEvent.status='completed';measurementEvent.actionCompleted=true;measurementEvent.completedAt=Date.now();await save(journalPath,journal,{durable:true});}else await record(action,{report});return {version:1,gameId:config.gameId,generation:config.generation,action,passed:true,report,actualStagingMedia:['baseline','private','live','live-muted','return'].includes(action),physicalOBS:false,physicalCast:false,noOpenAI:true,credentialsPrinted:false};
  }finally{for(const browser of familyBrowsers)await browser.close().catch(()=>{});await hostBrowser.close().catch(()=>{});await (await import('node:fs/promises')).rmdir(lock).catch(()=>{});}

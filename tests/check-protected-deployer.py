@@ -41,6 +41,7 @@ guardian = module('milo_protected_guardian', 'infra/protected/lock-guardian.py')
 renderer = module('milo_protected_renderer', 'infra/protected/render-deployer.py')
 SHA, OTHER, RUN, CONFIG = 'a' * 40, 'b' * 40, '42051941726-1', 'protected-test-1'
 TOKEN = 'github-fixture-not-a-credential'
+BUNDLE_TEST_TIME = 1797300000
 
 
 def legacy_module():
@@ -55,6 +56,14 @@ def runtime():
         'SUPABASE_DB_CA_BASE64': base64.b64encode(ca.encode()).decode(),
         'DATABASE_URL': 'postgresql://milo_staging_runtime:fixture@db.lfsdgxcpdyghidzkzzvn.supabase.co:5432/postgres?sslmode=verify-full',
         'SUPABASE_SECRET_KEY': 'sb_secret_fixture', 'VLAMPIE_SETTINGS_KEY': 'c' * 64}
+
+
+def broadcast_fixture(expires_at):
+    return {'version': 1, 'enabled': True,
+        'environment': 'https://milo-staging.dgwebservices.nl',
+        'gameId': 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+        'ownerId': 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'profile': 'duindorp-v22',
+        'marker': 'dddddddd-dddd-4ddd-8ddd-dddddddddddd', 'expiresAt': expires_at}
 
 
 def safe_fixture_path(path, directory=False):
@@ -220,6 +229,41 @@ class ProtectedConfiguration(unittest.TestCase):
             self.write()
             with self.subTest(key=key), self.assertRaises(ValueError):
                 self.read()
+
+    def test_only_typed_historical_integrity_allows_an_expired_bounded_rehearsal(self):
+        self.values['VLAMPIE_V5_BROADCAST_REHEARSAL'] = json.dumps(broadcast_fixture(BUNDLE_TEST_TIME * 1000))
+        self.write()
+        with patch.object(deploy.time, 'time', return_value=BUNDLE_TEST_TIME + 1):
+            with self.assertRaisesRegex(ValueError, 'expired'):
+                self.read()
+            saved = deploy.read_bundle(CONFIG, SHA, RUN, self.legacy, self.policy,
+                validation=deploy.BundleValidation.HISTORICAL_INTEGRITY)
+            self.assertEqual(json.loads(saved['runtime']['VLAMPIE_V5_BROADCAST_REHEARSAL'])['expiresAt'],
+                BUNDLE_TEST_TIME * 1000)
+            self.assertEqual(saved['sha256'], hashlib.sha256(self.path.read_bytes()).hexdigest())
+            for value in [True, False, None, 'active', 'historical-integrity', 1]:
+                with self.subTest(value=value), self.assertRaisesRegex(ValueError, 'validation purpose'):
+                    deploy.read_bundle(CONFIG, SHA, RUN, self.legacy, self.policy, validation=value)
+
+    def test_historical_mode_retains_scope_schema_and_private_file_boundaries(self):
+        historic = deploy.BundleValidation.HISTORICAL_INTEGRITY
+        for change in [{'expiresAt': 0}, {'expiresAt': -1}, {'expiresAt': True},
+                {'expiresAt': 1.0}, {'expiresAt': 9007199254740992}, {'marker': '*'},
+                {'environment': 'https://milo.dgwebservices.nl'}, {'profile': 'other'},
+                {'version': True}, {'extra': True}]:
+            values = {**runtime(), 'VLAMPIE_V5_BROADCAST_REHEARSAL':
+                json.dumps({**broadcast_fixture(BUNDLE_TEST_TIME * 1000), **change})}
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                deploy.broadcast_rehearsal_configuration(values, validation=historic)
+        self.values['VLAMPIE_V5_BROADCAST_REHEARSAL'] = json.dumps(broadcast_fixture(BUNDLE_TEST_TIME * 1000))
+        self.write()
+        self.policy['allowedConfigIds'] = []
+        with self.assertRaises(ValueError):
+            deploy.read_bundle(CONFIG, SHA, RUN, self.legacy, self.policy, validation=historic)
+        self.policy['allowedConfigIds'] = [CONFIG]
+        self.path.chmod(0o644)
+        with self.assertRaises(ValueError):
+            deploy.read_bundle(CONFIG, SHA, RUN, self.legacy, self.policy, validation=historic)
 
     def test_wrong_project_tls_partial_livekit_and_unknown_config_fail_closed(self):
         for changed in [{'APP_URL': 'https://attacker.example'}, {'VLAMPIE_SETTINGS_KEY': ''},
@@ -684,13 +728,13 @@ class ReleaseSimulation(unittest.TestCase):
         if self.audit_failure:
             raise deploy.Refused('synthetic read-only audit failure')
 
-    def candidate(self, run=RUN):
+    def candidate(self, run=RUN, config_id=CONFIG):
         legacy = legacy_module()
         original_activate, original_private = legacy.activate, legacy.private_file
         account = SimpleNamespace(pw_uid=os.getuid(), pw_gid=os.getgid())
         def activate(root, name, **options):
             return original_activate(root, name,
-                check=lambda meta: meta['sha'] == OTHER or not self.candidate_failure,
+                check=lambda meta: meta['id'] != run or not self.candidate_failure,
                 operate=options['operate'], attempts=1, pause=lambda _seconds: None)
         def private_file(path, body):
             mode = path.parent.stat().st_mode & 0o777
@@ -718,7 +762,82 @@ class ReleaseSimulation(unittest.TestCase):
             stack.enter_context(patch.object(deploy, 'runtime_audit', side_effect=self.audit))
             stack.enter_context(patch.object(deploy, 'service', side_effect=lambda action:
                 self.events.append(('service', action, os.readlink(self.site / 'current')))))
-            return deploy.deploy_release(legacy, self.profile, self.policy, SHA, run, CONFIG, TOKEN)
+            return deploy.deploy_release(legacy, self.profile, self.policy, SHA, run, config_id, TOKEN)
+
+    def expired_rehearsal_current(self):
+        self.configfile.write_text(json.dumps({**runtime(),
+            'VLAMPIE_V5_BROADCAST_REHEARSAL': json.dumps(broadcast_fixture(BUNDLE_TEST_TIME * 1000 + 1000))}))
+        with patch.object(deploy.time, 'time', return_value=BUNDLE_TEST_TIME):
+            self.candidate()
+        self.oldname = SHA[:12] + '-' + RUN
+        next_id = 'normal-after-expired-rehearsal'
+        normal = self.configroot / next_id
+        normal.mkdir(mode=0o700)
+        path = normal / 'runtime.json'
+        path.write_text(json.dumps(runtime()))
+        path.chmod(0o600)
+        self.policy['allowedConfigIds'].append(next_id)
+        return next_id
+
+    def test_expired_current_can_be_verified_and_replaced_without_reviving_the_fixture(self):
+        next_id = self.expired_rehearsal_current()
+        oldenv = (self.site / 'current/.runtime.env').read_bytes()
+        with patch.object(deploy.time, 'time', return_value=BUNDLE_TEST_TIME + 2):
+            result = self.candidate(run='42051941727-1', config_id=next_id)
+        self.assertEqual(result['status'], 'passed')
+        self.assertEqual(os.readlink(self.site / 'current'), 'releases/' + SHA[:12] + '-42051941727-1')
+        self.assertNotIn('VLAMPIE_V5_BROADCAST_REHEARSAL', (self.site / 'current/.runtime.env').read_text())
+        self.assertEqual((self.site / 'releases' / self.oldname / '.runtime.env').read_bytes(), oldenv)
+        self.assertIn(str(BUNDLE_TEST_TIME * 1000 + 1000), oldenv.decode())
+
+    def test_historical_bundle_and_runtime_tampering_still_block_activation(self):
+        next_id = self.expired_rehearsal_current()
+        original = self.configfile.read_bytes()
+        self.configfile.write_text(json.dumps({**json.loads(original), 'OPENAI_TEXT_MODEL': 'changed'}))
+        with patch.object(deploy.time, 'time', return_value=BUNDLE_TEST_TIME + 2), \
+                self.assertRaisesRegex(ValueError, 'Immutable configuration changed'):
+            self.candidate(run='42051941727-1', config_id=next_id)
+        self.assertEqual(os.readlink(self.site / 'current'), 'releases/' + self.oldname)
+        self.configfile.write_bytes(original)
+        env = self.private / (self.oldname + '.env')
+        env.write_text(env.read_text() + 'OPENAI_TEXT_MODEL="changed"\n')
+        with patch.object(deploy.time, 'time', return_value=BUNDLE_TEST_TIME + 2), \
+                self.assertRaisesRegex(ValueError, 'Sealed runtime changed'):
+            self.candidate(run='42051941728-1', config_id=next_id)
+        self.assertEqual(os.readlink(self.site / 'current'), 'releases/' + self.oldname)
+
+    def test_failed_ordinary_candidate_can_rollback_without_extending_old_rehearsal(self):
+        next_id = self.expired_rehearsal_current()
+        oldenv = (self.site / 'current/.runtime.env').read_bytes()
+        self.events.clear()
+        self.candidate_failure = True
+        with patch.object(deploy.time, 'time', return_value=BUNDLE_TEST_TIME + 2), \
+                self.assertRaisesRegex(ValueError, 'prior healthy Milo release restored'):
+            self.candidate(run='42051941727-1', config_id=next_id)
+        self.assertEqual(os.readlink(self.site / 'current'), 'releases/' + self.oldname)
+        self.assertEqual((self.site / 'current/.runtime.env').read_bytes(), oldenv)
+        self.assertEqual([event[2] for event in self.events if event[0] == 'service'],
+            ['releases/' + SHA[:12] + '-42051941727-1', 'releases/' + self.oldname])
+
+    def test_new_rehearsal_expired_before_or_during_build_cannot_activate(self):
+        self.configfile.write_text(json.dumps({**runtime(),
+            'VLAMPIE_V5_BROADCAST_REHEARSAL': json.dumps(broadcast_fixture(BUNDLE_TEST_TIME * 1000 + 1000))}))
+        with patch.object(deploy.time, 'time', return_value=BUNDLE_TEST_TIME + 2), \
+                self.assertRaisesRegex(ValueError, 'expired'):
+            self.candidate()
+        self.assertEqual(self.events, [])
+        now = [BUNDLE_TEST_TIME]
+        build = self.build_fixture
+        def finish_after_expiry(*args):
+            build(*args)
+            if args[4] == 'build':
+                now[0] = BUNDLE_TEST_TIME + 2
+        with patch.object(deploy.time, 'time', side_effect=lambda: now[0]), \
+                patch.object(self, 'build_fixture', side_effect=finish_after_expiry), \
+                self.assertRaisesRegex(ValueError, 'expired'):
+            self.candidate()
+        self.assertEqual(os.readlink(self.site / 'current'), 'releases/' + self.oldname)
+        self.assertFalse(any(event[0] == 'service' for event in self.events))
 
     def tearDown(self):
         # Sealed fixture directories are readonly just like real artifacts.
