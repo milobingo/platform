@@ -38,6 +38,34 @@ def atomic(path, value):
         json.dump(value, stream, ensure_ascii=False, separators=(',', ':'))
     os.replace(temp, path)
 
+
+def heartbeat_verified_end(packet, expected, clock=time.monotonic, sleep=time.sleep):
+    """Keep the verified still valid for12s; never create a new command/cue."""
+    expected = copy.deepcopy(expected)
+    if not (expected.get('loaded') is True and expected.get('released') is True and
+            expected.get('visible') is True and expected.get('localAudio') is False and
+            type(expected.get('frameCount')) is int and expected['frameCount'] > 0 and
+            type(expected.get('frame')) is int and
+            expected.get('frame') == expected['frameCount'] - 1):
+        raise ValueError('Only an already verified final still can be heartbeated')
+    started = clock()
+    deadline = started + 12
+    count = 0
+    while clock() < deadline:
+        remaining = deadline - clock()
+        if remaining <= 0:
+            break
+        receipt = packet(commands=[], recovery=False, timeout_seconds=min(8, remaining))
+        if receipt.get('resultState') != expected or receipt.get('commands') != [] or receipt.get('localAudio') is not False:
+            raise RuntimeError('The verified end still or empty command contract changed')
+        count += 1
+        if count > 256:
+            raise RuntimeError('The bounded end heartbeat clock did not advance')
+        sleep(min(.25, max(0, deadline - clock())))
+    return {'version': 1, 'requestedSeconds': 12, 'observedSeconds': clock() - started,
+            'emptyHeartbeatCount': count, 'unchangedResultState': expected, 'commandsEmpty': True,
+            'localAudio': False, 'officialServerResult': False, 'programmeConfirmed': False}
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--isolated-fixture', action='store_true', required=True)
@@ -255,11 +283,14 @@ def main():
         expected_final_visible = final_visible_meshes(raw)
         assert ended['resultState']['visible'] is True
         assert ended['resultState']['visibleMeshes'] == expected_final_visible
+        end_heartbeat = heartbeat_verified_end(packet, ended['resultState']) if args.wait_fresh_capture else None
         observations.append({'gameCode': case['gameCode'], 'scenario': case['scenario'], 'hidden': True, 'paused': True,
                              'duplicateNoReplay': True, 'wrongSeedRejected': True, 'wrongWinnerRejected': True, 'wrongHashRejected': True,
                              'lastFrame': ended['resultState']['frame'], 'frameCount': case['geometry']['frameCount'],
                              'winnerId': p['winnerId'], 'fullDuration': args.full_duration,
                              'expectedFinalVisibleMeshes': expected_final_visible, 'nativeResultState': ended['resultState']})
+        if end_heartbeat:
+            observations[-1]['postEndEmptyHeartbeat'] = end_heartbeat
         print(json.dumps(observations[-1]), flush=True)
     proof = {'version': 1, 'profile': 'duindorp-v22', 'isolatedFixture': True, 'simulatedEngine': False,
              'officialServerResult': False, 'programmeConfirmed': False, 'localAudio': False, 'renderMode': args.render_mode,
