@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "executedAt": "2026-12-15T20:12:37.466642+00:00",
+  "sourceCommit": "2d2684e",
+  "fixtureBundleSha256": "fe97b1b9252b3e823982d83446e447d9c59624f7573496635954c758c0bc4560",
+  "inspect": {
+    "version": 1,
+    "action": "inspect-reuse",
+    "eligible": true,
+    "gameId": "02704d1c-297c-473c-8765-0315e8a56f3d",
+    "previousGameId": "e3a59cb6-f6f5-4a92-aad8-24561316915c",
+    "targetExists": false,
+    "existingAuthAccounts": 3,
+    "existingProfiles": 2,
+    "newBooks": 4,
+    "preservedGameSha256": "02b18f7bbdd16ddcfd04cf9689e662cda543627f02e30a40367e9cfc0bb2eaaf",
+    "preservedResultSha256": "a3814a7f6bc0509de4c826ccf0ce465cbe1b9e052d6440d0ce78004dc79a45ef",
+    "preservedGames": [
+      {
+        "gameId": "e3a59cb6-f6f5-4a92-aad8-24561316915c",
+        "marker": "0f2f2fa8-ca4c-4ab4-9603-7d35d907f201",
+        "gameSha256": "02b18f7bbdd16ddcfd04cf9689e662cda543627f02e30a40367e9cfc0bb2eaaf",
+        "resultsSha256": "338d250f2a1808cf0bfe8710d17efecfb6fffc0112f73ee37233bdcc25884ac4",
+        "booksSha256": "6ef002e367fc5e62c95f422ba3580f883fd6160c8d6a8e7f141f89c036ac8f5b"
+      },
+      {
+        "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+        "marker": "3b70dfde-5f99-4001-a3eb-9bc5b91137d6",
+        "gameSha256": "7d6ca47935b9e3c8018398aa5f69a0b8f80c428b752be59e70553f16c8301c9f",
+        "resultsSha256": "eac94d65b1e0b585339a35a0b0937a605836bc2107235723183b77b9a0a498a4",
+        "booksSha256": "b7ea0aa0e84b3701e2001804c099b1b540170c207ce445532a437dbec6260ab9"
+      }
+    ],
+    "databaseWrites": 0,
+    "manifestWrites": 0,
+    "credentialsPrinted": false,
+    "authWrites": 0,
+    "familyWrites": 0,
+    "roleWrites": 0,
+    "priorGameWrites": 0
+  },
+  "create": {
+    "version": 1,
+    "action": "create-reuse",
+    "created": true,
+    "gameId": "02704d1c-297c-473c-8765-0315e8a56f3d",
+    "previousGameId": "e3a59cb6-f6f5-4a92-aad8-24561316915c",
+    "newBooks": 4,
+    "newAuthAccounts": 0,
+    "existingProfiles": 2,
+    "preservedGameSha256": "02b18f7bbdd16ddcfd04cf9689e662cda543627f02e30a40367e9cfc0bb2eaaf",
+    "preservedResultSha256": "a3814a7f6bc0509de4c826ccf0ce465cbe1b9e052d6440d0ce78004dc79a45ef",
+    "officialResultCreated": false,
+    "winnerChosen": false,
+    "credentialsPrinted": false,
+    "authWrites": 0,
+    "familyWrites": 0,
+    "roleWrites": 0,
+    "priorGameWrites": 0
+  },
+  "seed": {
+    "version": 1,
+    "action": "seed-plingo",
+    "gameId": "02704d1c-297c-473c-8765-0315e8a56f3d",
+    "seeded": true,
+    "index": 0,
+    "gameCode": "plingo",
+    "officialResultCreated": false,
+    "winnerChosen": false,
+    "fictitiousOnly": true,
+    "credentialsPrinted": false
+  },
+  "realParticipants": 0,
+  "runtimesStarted": 0,
+  "stagingServiceChanged": false,
+  "productionChanged": false
+}

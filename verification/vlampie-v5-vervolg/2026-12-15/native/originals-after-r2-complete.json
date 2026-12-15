@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "checkedAt": 1797365485244,
+  "originalFiles": 490,
+  "originalBytes": 148338449,
+  "mismatches": [],
+  "manifestSha256": "34b6702b9c04d6c61d41ae3de24a3eb0e71f89c9ed1d78d83187cd6decbdfe0b",
+  "frozenNativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+  "preservedPriorBuildSha256": "773d0d7689819ba6d0485aacd1f5da65e254cf1ee692957c4b421515bd21f891",
+  "runtimeProcessesStopped": true,
+  "originalsChanged": false
+}
