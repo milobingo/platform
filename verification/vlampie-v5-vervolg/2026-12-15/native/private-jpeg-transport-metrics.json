@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "observedAt": 1797352716770,
+  "scope": "private JPEG transport; no programme confirmation",
+  "sourceSha256": "962e703e622db23107881fec3c92d99ba62a4f067bc5d890451aa14a097856ce",
+  "metrics": {
+    "version": 1,
+    "startedAt": 1797352296647,
+    "at": 1797352716211,
+    "maxFps": 30,
+    "encodedFrames": 12540,
+    "compressorDroppedFrames": 42,
+    "metadataReadRetries": 24,
+    "invalidSourcePolls": 15,
+    "encodeMs": {
+      "p50": 9.624381782487035,
+      "p95": 10.785026010125875,
+      "max": 15.998024959117174
+    },
+    "jpegBytesMean": 250401.7958984375,
+    "captureId": "01a27a57-ffa3-76f3-a142-950696a35fe7",
+    "sourceSequence": 31125,
+    "gameId": "e3a59cb6-f6f5-4a92-aad8-24561316915c",
+    "engineId": "d07c08f7-d037-4308-83ca-f0c984cfface",
+    "generation": 1,
+    "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+    "network": false,
+    "audio": false
+  }
+}

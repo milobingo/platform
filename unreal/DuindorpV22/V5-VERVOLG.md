@@ -85,6 +85,20 @@ producer-generatie, modus `private-rehearsal` en verloop. De gewone V5-proef hou
 haar 2D-afscherming. Ook in de besloten proef blijft de bestaande platformmix de
 enige audio-eigenaar. Native start nooit TTS, muziek of een gesprek.
 
+De eerste echte Plingo-proef vond een integratiefout: het serverenvelope had
+nog ruim drie uur geldigheid, terwijl de native guard maximaal twee uur
+accepteert. De 3D-projectie werd daarom afgewezen en de laatste geldige
+capture verliep. De adapter beperkt het doorgestuurde verloop nu tot de
+bestaande native pakketduur van hoogstens tien seconden, nooit langer dan
+het echte serverenvelope of de grant. De C++-beveiliging is behouden.
+De officiële uitslag en het journal zijn behouden; na herstel verscheen
+correct de eindstill op frame 2459 van 2460. De oorspronkelijke animatie
+was niet door native bevestigd. Die eerste proef bewijst dus geen
+animatie of duplicaat van een geaccepteerde startcue. Het afzonderlijke
+[feitelijke herstelbewijs](../../verification/vlampie-v5-vervolg/2026-12-15/native/plingo-actual-expiry-recovery.json)
+legt deze beperking vast. Een nieuwe, expliciete repetitie is nodig om
+de ontbrekende animatieproef af te ronden.
+
 ## Herhalen
 
 Bouw eerst de ongewijzigde engine met de nieuwe projectkopie via
@@ -137,8 +151,14 @@ De eerste capturepoging leverde geen frames. De procesgebonden 8bit- en
 resolutieconfiguratie leverde daarna echte, correct gebonden BGRA8-frames. Een
 [kort aflopend meetvenster](../../verification/vlampie-v5-vervolg/2026-12-15/native/capture-isolated-short-window.json)
 bewees nog geen stabiele 30 fps. Die kwalificatie vereist een langer venster
-met doorlopend geldige stagingmachtiging. Officiële serveruitslagen,
-programmabevestiging, WHIP, HLS en fysieke OBS/tv-proeven blijven afzonderlijk.
+met doorlopend geldige stagingmachtiging. Die langere
+[native capturemeting](../../verification/vlampie-v5-vervolg/2026-12-15/native/capture-actual-qualification.json)
+is inmiddels werkelijk uitgevoerd op de beschermde stagingfixture: 119,975
+seconden, 3.597 waargenomen voltooide frames, 29,973 fps als ondergrens, twee
+drops, p95-frameafstand 36 ms. Zij bewijst native GPU-capture; officiële
+serveruitslagen, programmabevestiging, WHIP, HLS en fysieke OBS/tv-proeven blijven
+afzonderlijk. De hoge not-ready-teller in die eerste meting omvat de lange
+ongebonden wachttijd en is geen uitvalpercentage van het meetvenster.
 
 ## Echte stagingruntime aansluiten
 
@@ -223,8 +243,70 @@ noodfallback wanneer deze private graph niet kan worden aangemaakt.
 Een tweede read-only meting wacht op uitsluitend deze echte stagingbinding,
 laat 30 seconden opwarmen en meet vervolgens 120 seconden capturemetadata. Zij
 schrijft `capture-actual-qualification.json`; voor die meting wordt geen
-fictieve payload geplaatst. Houd de 30fps-kwalificatie open tot dit verslag en
-de werkelijke mediaontvangst beschikbaar zijn.
+fictieve payload geplaatst. Het resultaat hierboven is uitsluitend de native
+cadans; mediaontvangst en belasting met de actieve encoder worden apart gemeten.
+De herhaalbare read-only meter `tests/measure-private-capture.py` gebruikt
+`--runtime <privé-runtime> --seconds 120 --warmup 30 --output <nieuw-bestand.json>`.
+Hij telt fouten vóór en tijdens de meting apart, behoudt eerdere bewijzen en
+weigert een procesherstart binnen één doorlopend meetvenster.
+
+De ruwe frames blijven het native bewijs. Een eerste browsertransport via CDP
+met telkens 3,7 MB rawdata bleek traag ondanks de gemeten native 30fps. Daarom
+kan `tests/private-jpeg-capture.py --runtime <privé-runtime> --quality 85 --fps 30`
+in dezelfde private omgeving een aparte `capture-jpeg/` leveren. Op de echte
+GPU-machine is bestaande Pillow 11.0.0 met libjpeg-turbo gebruikt; er zijn geen
+globale pakketten, enginebestanden of C++-modules aangepast. De helper leest
+uitsluitend deze gebonden stagingfixture, controleert de echte native receipt,
+leest rawmetadata vóór en na de pixels, codeert maximaal één actuele frame en
+houdt geen wachtrij. Dezelfde native sequence bepaalt een van drie JPEG-slots.
+Alle oorspronkelijke binding en tijden blijven behouden; `encodedAt`, `bytes`,
+`encoding:jpeg`, `mediaType:image/jpeg`, `jpegQuality` en de SHA-256 van de
+oorspronkelijke metadatabytes zijn aanvullend. Alleen het eigen JPEG-cachepad
+wordt beschreven. Er is geen netwerk- of audio-uitvoer. De browser moet ook de
+JPEG-metadata tweemaal lezen en mag een verouderde foto niet als nieuwe frame
+bevestigen. `metrics.json` scheidt encodeertijd, overslagen en bronproblemen.
+
+De JPEG-helper accepteert uitsluitend kwaliteit 65, 75 of 85 (standaard 85).
+Na een echte 2D/manual-pause-check is alleen deze helper op kwaliteit 65
+herstart. Het native proces, zijn capture-ID, de sidecar, spelstand en
+audiobron bleven gelijk. Op die studiocamera werd de gemiddelde JPEG ongeveer
+149 kB tegenover ongeveer 250 kB bij kwaliteit 85. Deze transportoptimalisatie
+is geen bewijs voor een ontvangen 30fps-programmabeeld; dat wordt apart aan
+de LiveKit-ontvanger gemeten. Het checkpoint staat in
+`verification/vlampie-v5-vervolg/2026-12-15/native/actual-tool-lifecycle-checkpoint.json`.
+
+Voor een officiële duplicaatproef moet de adapter vóór de eerste werkelijk
+afgespeelde resultcue expliciet `allowDuplicateResultProbe:true` en het exacte
+private requestpad hebben. Een gecontroleerde adapterherstart bewaart het
+journal, wacht de bestaande sidecarlease van tien seconden af en verandert
+geen native proces. De adapter legt de oorspronkelijke geaccepteerde
+`mode:start`-cue en canonical/artifact-hashes vast. Een herstelde eindstill
+met `mode:restore` telt niet als duplicaatproef.
+
+`tests/duplicate-native-result.mjs inspect <generic-receipt.json>` controleert
+de officiële winnaar, complete artifactintegriteit, het feitelijk bereikte
+eindframe, exact dezelfde sessie/capture-ID, 2D-programma en handmatige pauze.
+`request` schrijft uitsluitend één mode-0600 intentbestand; de adapter blijft
+de enige schrijver van native pakketvolgorde en showcues. Een onzeker of
+mislukt antwoord wordt nooit automatisch herhaald. `proof` accepteert alleen
+het duurzaam toegepaste intent met exact hergebruikte startcue en onveranderd
+eindframe. Een vorig request kan alleen na een exact overeenkomend toegepast
+antwoord worden gearchiveerd voor de volgende aparte resultaatproef. Deze
+hulpmiddelen genereren geen nieuwe uitslag, spelcommando of audio.
+
+De aanvullende `tests/observe-native-rehearsal.py --runtime <privé-runtime>`
+leest alleen de bestaande echte projectie, native receipt en capturemetadata.
+Een eigen mode-0700 `native-observer/` bewaart mode-0600 JSONL-events bij een
+overgang en eenmaal per seconde tijdens een resultaat. De controle bindt
+show, engine, generatie, epoch, sessie, volgnummer, toegepaste versie en de
+vastgezette modulehash; de native bron is maximaal twee seconden oud en de
+bijbehorende GPU-capture maximaal 250 ms. Hidden load, echte pauze en een
+nieuwe capture-ID na herstart blijven daardoor afzonderlijk controleerbaar.
+`receiptFileSha256` betreft de exacte ontvangen bestandsbytes. Deze observer
+is geen generieke ACK-pomp en de hash heet bewust anders dan de JavaScript-
+canonieke `receiptSha256`. Het log bevat geen deelnemernamen, tickets,
+providerkeys of tokens en claimt nooit programmaontvangst. Hij maakt geen
+netwerkverbinding en schrijft geen native IPC of officiële spelstatus.
 
 `Import-Private-Staging-Grants.mjs` verwerkt het afzonderlijke tijdelijke
 RSA-3072/OAEP-SHA256 + AES-256-GCM-transport. Het envelope heeft uitsluitend
