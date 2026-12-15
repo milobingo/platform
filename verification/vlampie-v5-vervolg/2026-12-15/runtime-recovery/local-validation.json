@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "measuredAt": "2026-12-15T16:09:49.490889+00:00",
+  "baseAppCommit": "7b8d0ee7423c110f353c0fe479222ee0c76fae3e",
+  "applicationChanged": false,
+  "nativeBuildChanged": false,
+  "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+  "localNodeTests": {
+    "passed": 68,
+    "failed": 0,
+    "skipped": 0,
+    "groups": [
+      "adapter",
+      "call-probe",
+      "call-receiver",
+      "fixture-lifetime",
+      "private-grand-probe",
+      "native-generic-receipt",
+      "native-result-receipt"
+    ]
+  },
+  "eslint": "passed",
+  "launcherBashSyntax": "passed",
+  "realStagingMediaTested": false,
+  "actualUnrealRestartTested": false,
+  "physicalOBS": false,
+  "physicalCast": false,
+  "sourceSha256": {
+    "scripts/vlampie-v5/adapter.mjs": "b8323ee2b7f585dc5f204565217345feaca7839433b9fa58b4e93fbdc0c78883",
+    "scripts/vlampie-v5/private-native-receipt.mjs": "e945ac9696c218ea3f07dc87fb90b86242846cc38999c2cbf286fce423380cc1",
+    "scripts/vlampie-v5/private-grand-probe.mjs": "b66a1d66e5d4644cca1d72b16484be20237bfca9e6bc5705c3d6896ddaffa568",
+    "scripts/vlampie-v5/private-call-probe.mjs": "87053bbc8c0865869e05e90be1bbd7d1df15a81f634d0a1852db5c2ce90b252b",
+    "scripts/vlampie-v5/private-call-receiver.mjs": "cbf8ea6dbfbd9de741f3f61756fbaa88e0608fab91c7014de4ef80d7c9b03aae",
+    "scripts/vlampie-v5/staging-fixture.mjs": "82f2d843c5450b838a523b807f20d2dc39d96897ae3b7cb5c3b8939aa13124f9",
+    "scripts/vlampie-v5/private-regie-session.mjs": "ef8c8c40c1feec9b05446ca5781f5b51c806d510ae6a3cb2c6a566f3290d06b0",
+    "unreal/DuindorpV22/Start-Private-Rehearsal.sh": "a6a189c8cef91bacfc4e37e4cf24a0b92fa323d169cefb2807a3cedb76e05270",
+    "unreal/DuindorpV22/tests/sample-native-receipt.mjs": "8aeac5ba23159cdddc6623f2459df4aa665db03663ffd26a1ad2d885ae120f31"
+  }
+}

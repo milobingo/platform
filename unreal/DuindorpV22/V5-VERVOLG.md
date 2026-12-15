@@ -186,6 +186,40 @@ vrijgegeven resultaat op 3D door en start geen sessie, show of uitspraak. Nieuwe
 epochs vereisen de overeenkomstige actuele receiptconfiguratie. WHIP-ontvangst,
 programma-TAKE en kijkerbeeld blijven afzonderlijke controles.
 
+Voor Grand-bediening en verborgen voorbereiding gebruikt de generieke read-only
+sampler `tests/sample-native-receipt.mjs receipt.json` dezelfde configuratie.
+Die controleert tweemaal het actuele projectiebestand, de echte native sessie,
+sequence, toegepaste versies, epoch, modulehash en maximaal twee seconden oude
+bronbestanden. Het onveranderde receipt krijgt een hash en oorspronkelijke
+bron-/projectietijden in het envelope. Anders dan de resultaatsampler vereist
+hij geen vrijgegeven uitslag of actieve 3D-programmabron. Ook een Grand-ACK is
+geen bewijs dat OBS of een kijker de camera al ontving. Het bestand op de
+GPU-machine is `tools/sample-native-receipt.mjs`; uitvoeren als UID 1000 start
+geen proces, sessie of spelactie en schrijft niets naar IPC.
+
+De huidige koude UE-start duurt ongeveer zes minuten. De
+[startupanalyse](../../verification/vlampie-v5-vervolg/2026-12-15/native/startup-timeline.json)
+scheidt shaderinitialisatie, opnieuw gecompileerde engine-materialen, asset-
+en distancefieldopbouw. In deze UE 5.9-versie bestaat `NoStores` niet als graph;
+de gecontroleerde launcher viel daardoor terug op een geheugencache. Een
+afzonderlijke FileSystem-cache kan bij een geplande herstart uitsluitend onder
+de private runtime worden beproefd via het nieuwe `[DerivedDataCacheGraphs]`-
+contract en `-DDC-NoDefaultGraph`. De bestaande `-DDC-ForceMemoryCache` is in de
+enginebron uitsluitend een fallback wanneer alle graphs mislukken. Een cache-
+optimalisatie is pas bewezen na een echte herstart, gecontroleerde cachehits
+en gemeten starttijd; de warme stagingruntime wordt daarvoor niet tussentijds
+onderbroken.
+
+De launcher kan voor een later, bewust gepland herstel `--reuse-runtime`
+meekrijgen, samen met `--private-broadcast`. Die optie bewaart IPC, resultaten
+en capturegeschiedenis, controleert de bestaande echte stagingbinding en
+weigert zolang een proces met precies die native IPC-directory nog actief is.
+Hij stopt zelf geen proces. `--private-file-cache` kiest uitsluitend een
+mode-0700 `ddc/` onder diezelfde runtime. De twee opties samen maken een
+geplande herstart herhaalbaar; `native-start-<tijd>.json` legt de werkelijk
+gekozen cacheargumenten vast. Een geheugencache blijft alleen de expliciete
+noodfallback wanneer deze private graph niet kan worden aangemaakt.
+
 Een tweede read-only meting wacht op uitsluitend deze echte stagingbinding,
 laat 30 seconden opwarmen en meet vervolgens 120 seconden capturemetadata. Zij
 schrijft `capture-actual-qualification.json`; voor die meting wordt geen

@@ -35,7 +35,7 @@ Maak een eigen configuratiebestand met modus `0600`. Alle bestanden blijven eige
 }
 ```
 
-Stel de actuele echte generatie in en kies `expiresAt` hoogstens één uur vooruit en binnen de bestaande machtigingen. De voorbeeldwaarden met haakjes, generatie `1` en verloop `0` geven geen toegang. Maak gezinsstatussen uitsluitend via de bestaande `auth-browsers`-helper. Houd eigenaarssessies en gezinscookies op de ontwikkel-VPS. Kopieer deze nooit naar de GPU-machine.
+Stel de actuele echte generatie in en kies `expiresAt` hoogstens één uur vooruit en binnen de bestaande machtigingen. Alleen de afzonderlijke regiebrowser en lokale Auth-cookie-export van deze exacte nieuwe fixture kunnen voor de koude Unreal-herstarts maximaal twee uur blijven bestaan. Dit wijzigt geen Auth-JWT, serververval, producerlease of enginegrant. Normale serververificatie en SSR-refresh blijven bepalend; de oude fixture behoudt dertig minuten. De voorbeeldwaarden met haakjes, generatie `1` en verloop `0` geven geen toegang. Maak gezinsstatussen uitsluitend via de bestaande `auth-browsers`-helper. Houd eigenaarssessies en gezinscookies op de ontwikkel-VPS. Kopieer deze nooit naar de GPU-machine.
 
 Bouw en controleer vanuit de lockfileomgeving:
 
@@ -47,19 +47,35 @@ node /private/v5-call-probe.mjs clients /private/call-config.json
 
 Laat `clients` op de ontwikkel-VPS actief. Deze opent echte desktop- en mobiele gezinsweergaven, controleert hun eigen account en gekoppelde boekje en schrijft alleen private browserendpoints. Een herstart gebruikt een nieuwe werkmap; bestaande toonbestanden of actieve locks worden niet overschreven.
 
-Op de GPU-machine draait een afzonderlijke, alleen lezende observer. Neem dezelfde niet-geheime fixturebinding over in diens configuratie, laat de cookiepaden verwijzen naar ongebruikte eigen paden en voeg toe:
+Voor de belproef draait op de ontwikkel-VPS één extra gewone LiveKit-kijker. De bestaande ontvanger op de GPU-machine blijft eigenaar van zijn eigen native/compositor-ontvangstbewijs. Er is geen tunnel of nieuwe netwerkroute nodig en geen eigenaarssessie gaat naar de GPU-machine. De kijker gebruikt de bestaande `ProgramBroadcastController`, dezelfde twee serverbenoemde programmatracks en een vooraf via de normale serverroute uitgegeven kijkertoken. Hij publiceert geen track of data, voert geen compositor-ACK uit en kan geen token maken of vernieuwen.
+
+Maak een afzonderlijke configuratie met modus `0600`; `workDirectory` bestaat met modus `0700`. Neem de gewone volledige kijkertokenresponse over als `viewer` en vul uitsluitend het fictieve kijkersaccount in. Gebruik `expiresAt = min(exp uit JWT × 1000, nu + 110.000)`. Het credential mag maximaal 125 seconden geldig zijn; het proces is aanvullend op maximaal tien minuten begrensd en stopt altijd uiterlijk op zijn ingestelde tokenverloop.
 
 ```json
-{"observerBrowserFile":"/tmp/vlampie-v5-browser-20261215/run/browser.json"}
+{
+  "format": "vlampie-v5-call-receiver-v1",
+  "origin": "https://milo-staging.dgwebservices.nl",
+  "ready": true,
+  "testOnly": true,
+  "realParticipants": 0,
+  "gameId": "e3a59cb6-f6f5-4a92-aad8-24561316915c",
+  "generation": 1,
+  "fixtureMarker": "<marker uit eigen rootjournal>",
+  "viewerAccountId": "<fictief kijkersaccount>",
+  "expiresAt": 0,
+  "workDirectory": "/private/v5-call-receiver",
+  "metricsFile": "/private/v5-call-receiver/metrics.json",
+  "viewer": "<volledige normale kijkertokenresponse als object>"
+}
 ```
 
 ```sh
-node /private/v5-call-probe.mjs observe /private/observer-config.json
+node scripts/vlampie-v5/private-call-receiver.mjs /private/receiver-config.json
 ```
 
-De observer koppelt uitsluitend aan het bestaande lokale private-programmabrowserendpoint. De regie-, programma- en gezinshelpers gebruiken Chromium met `--remote-debugging-address=127.0.0.1 --remote-debugging-port=0`. De private `browser.json` bevat `cdpEndpoint`, uitsluitend een eigen loopbackadres met de werkelijk toegewezen poort. De helper leest die poort uit `DevToolsActivePort` binnen de eigen afgeschermde Chromium-tempmap, met begrensde controles. De proef verbindt via CDP: een tweede gewone Playwright-WebSocketverbinding krijgt een lege, geïsoleerde context en kan deze bestaande documenten niet observeren. Een ontbrekend CDP-veld wordt geweigerd. De echte lokale Chromium-regressie bevestigt dat het sluiten van de CDP-observer de oorspronkelijke pagina en eigenaar niet sluit.
+De kijker schrijft werkelijke afspelende programmatracks, hun RMS en spectrum en de gedecodeerde videovoortgang iedere 200 ms rechtstreeks naar het lokale meetbestand. Wijs `receiverMetricsFile` van de belproef naar deze `metrics.json`; bestanden ouder dan twee seconden worden geweigerd. Hij controleert het ontvangstrecht, de exacte room en tracknamen en blokkeert cookies, publicatierechten, HTTP-schrijfacties, andere showrooms, HLS en andere servicepaden. Er is geen fysieke OBS-claim. Bij afloop wordt alleen zijn eigen browser gesloten en het actuele meetbestand verwijderd. Vraag voor een volgende meetfase via de gewone toegestane route een nieuw kort kijkertoken aan en start opnieuw; bijvoorbeeld één vers token voor A en één voor B. Een verlopen ontvanger mag nooit als actuele ontvangst gelden.
 
-De observer leest de echte externe LiveKit-ontvanger, meet bestaande ontvangen audiotracks en videovoortgang en schrijft `receiverMetricsFile` atomair, modus `0600`. Hij publiceert niets en verandert geen bron, geluid of game. Spiegel uitsluitend dit meetbestand via de reeds geautoriseerde private verbinding naar het gelijknamige pad op de ontwikkel-VPS. Een bestand ouder dan twee seconden wordt geweigerd. Behoud de endpoints en tokens op loopback; print ze niet in logs of rapporten.
+De regie-, programma- en gezinshelpers gebruiken Chromium met `--remote-debugging-address=127.0.0.1 --remote-debugging-port=0`. De private `browser.json` bevat `cdpEndpoint`, uitsluitend een eigen loopbackadres met de werkelijk toegewezen poort. De helper leest die poort uit `DevToolsActivePort` binnen de eigen afgeschermde Chromium-tempmap, met begrensde controles. De proef verbindt via CDP: een tweede gewone Playwright-WebSocketverbinding krijgt een lege, geïsoleerde context en kan deze bestaande documenten niet observeren. Een ontbrekend CDP-veld wordt geweigerd. De echte lokale Chromium-regressie bevestigt dat het sluiten van de CDP-observer de oorspronkelijke pagina en eigenaar niet sluit.
 
 ## Uitvoeren per veilige checkpoint
 
@@ -84,6 +100,8 @@ node /private/v5-call-probe.mjs release-hold /private/call-config.json
 ```
 
 Herhaal daarna vanaf `prepare-b` dezelfde reeks. Er is hoogstens één voorbereidingspoging per vast gezin in het journal; opnieuw uitvoeren kiest geen ander profiel. `private` vereist dat de regie de geselecteerde gezinstoon ontvangt en het gezin de regietoon ontvangt, terwijl de werkelijke programmaontvanger beide tonen mist. Pas na die meting wordt `stage` toegestaan. `live` vereist de gekozen gezinstoon in de werkelijke programmaontvanger, afwezigheid van de regietoon en van de andere familie en geen eigen toon in het retourgeluid van de beller. De tweede beller mag nooit de eerste gezinstoon meekrijgen.
+
+Wanneer de vaste belspraak ontbreekt, is uitsluitend voor A één begrensde technische poging toegestaan: vervang `live` door `live-muted`. Het meetjournal legt die poging vóór de eerste serveractie vast. De helper voert alleen de gewone `go-live` uit en daarna één gewone `ai-mute {muted:true}` als de livefase werkelijk bevestigd is. Hij verandert geen poll-, gereedheids-, audio- of fallbackregel. Alleen acht seconden echte livefase met op iedere meting `aiMuted=true`, behouden belblokkade en juiste ontvangen spectra gelden als gedempte transportproef. Bij een gewone cachefout die de oproep afsluit wordt niet opnieuw geprobeerd. Presentatortekst, naamuitspraak, keuze en afsluitspraak blijven expliciet open; gebruik daarna de gewone `finish` indien nog nodig en de gemeten retourroute. B doorloopt uitsluitend privé → `finish` → retour en krijgt geen geforceerde livepoging.
 
 `choice` gebruikt de normale gezinskeuze voor sterren en wacht op de bestaande voorbereide begroeting. `thank` wacht op de voorbereide afsluiting en gesloten resources. Ontbrekende clips of mislukte media houden die controle open. `finish` of `cancel` kan als bewuste gewone veilige afsluiting worden uitgevoerd; dat bewijst geen geslaagde voorbereide afsluittekst.
 

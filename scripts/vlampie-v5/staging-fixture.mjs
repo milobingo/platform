@@ -16,6 +16,15 @@ const origin='https://milo-staging.dgwebservices.nl';
 let root='/var/lib/milobingo-v5-rehearsal';
 let manifestPath=root+'/fixture.json';
 const fail=()=>{throw Error('Besloten V5-fixture geweigerd; controleer host, omgeving en privémanifest.');};
+/** Local fixture export/cleanup lifetime only. This does not change Auth JWT
+ * expiry, producer leases, grants, or the server's refresh validation. */
+export function v5FixtureExportSeconds(manifest){
+ const privateFixture=manifest?.version===1&&manifest.origin===origin&&manifest.mode==='private-broadcast'&&manifest.gameId==='e3a59cb6-f6f5-4a92-aad8-24561316915c'&&manifest.accounts?.length===3&&manifest.accounts[0].id==='23258f80-b4b4-490b-84a3-81cf5ae0416e'&&manifest.accounts.every((account,index)=>account.email==='vlampie-v5-'+['regie','gezin-a','gezin-b'][index]+'-e3a59cb6@example.invalid'&&account.role===(index===0?'regie':'player'));
+ return privateFixture?7200:1800;
+}
+export function assertV5FixtureControlAge(manifest,control,now=Date.now()){
+ if(control?.gameId!==manifest.gameId||!Number.isSafeInteger(control.createdAt)||control.createdAt>now||now-control.createdAt>v5FixtureExportSeconds(manifest)*1000)fail();
+}
 export function validateV5FixtureTarget(env){
  const project='lfsdgxcpdyghidzkzzvn';
  if(process.getuid?.()!==0||hostname()!=='dg-nxttrack-01'||!Object.values(networkInterfaces()).flat().some(x=>x?.address==='128.140.93.95')||env.NODE_ENV!=='production'||env.APP_URL!==origin||env.MAIL_ENVIRONMENT!=='staging'||env.MILO_LOCAL_AUTH!=='false'||env.SUPABASE_URL!==`https://${project}.supabase.co`||env.SUPABASE_STORAGE_BUCKET!=='milo-staging')fail();
@@ -189,7 +198,7 @@ async function authenticatedProbe(env,manifest,control={},{accountIndex=0}={}){
  if(![0,1,2].includes(accountIndex))fail();const jar=new Map(),account=manifest.accounts[accountIndex];
  const client=createServerClient(env.SUPABASE_URL,env.SUPABASE_PUBLISHABLE_KEY,{auth:{flowType:'pkce',autoRefreshToken:false,detectSessionInUrl:false,persistSession:true},cookieOptions:{httpOnly:true,secure:true,sameSite:'lax',path:'/'},cookies:{getAll:()=>[...jar].map(([name,value])=>({name,value})),setAll:values=>{for(const value of values)jar.set(value.name,value.value);}}});
  const signed=await client.auth.signInWithPassword({email:account.email,password:account.password});if(signed.error||signed.data.user?.id!==account.id)fail();
- await privateWrite(root+(accountIndex?'/browser-state-gezin-'+accountIndex+'.json':'/browser-state.json'),{cookies:[...jar].map(([name,value])=>({name,value,domain:'milo-staging.dgwebservices.nl',path:'/',httpOnly:true,secure:true,sameSite:'Lax',expires:Math.floor(Date.now()/1000)+1800})),origins:[]});
+ await privateWrite(root+(accountIndex?'/browser-state-gezin-'+accountIndex+'.json':'/browser-state.json'),{cookies:[...jar].map(([name,value])=>({name,value,domain:'milo-staging.dgwebservices.nl',path:'/',httpOnly:true,secure:true,sameSite:'Lax',expires:Math.floor(Date.now()/1000)+v5FixtureExportSeconds(manifest)})),origins:[]});
  const cookie=[...jar].map(([name,value])=>name+'='+encodeURIComponent(value)).join('; ');
  const regieId=control.regieId||crypto.randomUUID(),instanceId=control.instanceId||crypto.randomUUID();
  const api=async(path,body,header='X-Vlampie-Bingo')=>{
@@ -363,7 +372,7 @@ export async function main(argv=process.argv.slice(2),{privateBroadcast=false,pr
   }
   if(['maintain','close-session','close-broadcast'].includes(argv[0])){
    const control=JSON.parse(await privateRead(root+'/control-session.json'));
-   if(control.gameId!==manifest.gameId||!Number.isSafeInteger(control.createdAt)||control.createdAt>Date.now()||Date.now()-control.createdAt>1800000)fail();
+   assertV5FixtureControlAge(manifest,control);
    const probe=await authenticatedProbe(env,manifest,control);
    if(argv[0]==='close-session'||argv[0]==='close-broadcast'){
     if(argv[0]==='close-broadcast'){
