@@ -8,6 +8,7 @@ import {createHash,X509Certificate} from 'node:crypto';
 import {hostname,networkInterfaces} from 'node:os';
 import {dirname} from 'node:path';
 import {PRESERVATION_BROADCAST_MANIFESTS,validatePreservationManifests,preservationFixtureRowMatches,preservedFixtureSourcesMatch} from './original-games-contract.mjs';
+import {CALL_AUDIO_PRIVATE_FIXTURE_GAME,PRIVATE_FIXTURE_OWNER} from './private-fixture-targets.mjs';
 
 const root='/var/lib/milobingo-v5-rehearsal',snapshotRoot='/var/lib/milobingo-media/production-setup';
 const targets={production:{site:'milobingo-production',project:'msupvdycmtbycaonqgan',origin:'https://milo.dgwebservices.nl',originalRows:1},staging:{site:'milobingo-staging',project:'lfsdgxcpdyghidzkzzvn',origin:'https://milo-staging.dgwebservices.nl',originalRows:11}};
@@ -40,16 +41,26 @@ async function inspect(environment,target,manifest){
  try{
   const db=await pool.connect();try{
    await db.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');requireValue((await db.query('SHOW transaction_read_only')).rows[0].transaction_read_only==='on');
-   const rows=(await db.query('SELECT id,owner_id,revision,document,updated_at FROM bingo_games ORDER BY id')).rows,ssl=(await db.query('SELECT ssl,version FROM pg_stat_ssl WHERE pid=pg_backend_pid()')).rows[0];requireValue(ssl?.ssl===true);await db.query('COMMIT');
+   const rows=(await db.query('SELECT id,owner_id,revision,document,updated_at FROM bingo_games ORDER BY id')).rows,ssl=(await db.query('SELECT ssl,version FROM pg_stat_ssl WHERE pid=pg_backend_pid()')).rows[0];requireValue(ssl?.ssl===true);
+   let callOnlyOrderCount;
+   if(environment==='staging'&&manifest.some(value=>value.status==='ready'&&value.gameId===CALL_AUDIO_PRIVATE_FIXTURE_GAME)){
+    // Orders live in the game document and are absent before the first order.
+    // Keep this separate from the byte-preservation SELECT above: enriching its
+    // rows would invalidate every original baseline hash. Both reads use the
+    // same REPEATABLE READ / READ ONLY transaction.
+    const orders=(await db.query("SELECT id,owner_id,CASE WHEN NOT (document::jsonb ? 'orders') THEN 0 WHEN jsonb_typeof(document::jsonb->'orders') = 'array' THEN jsonb_array_length(document::jsonb->'orders') ELSE NULL END AS order_count FROM bingo_games WHERE id = $1 AND owner_id = $2",[CALL_AUDIO_PRIVATE_FIXTURE_GAME,PRIVATE_FIXTURE_OWNER])).rows;
+    requireValue(orders.length===1&&orders[0].id===CALL_AUDIO_PRIVATE_FIXTURE_GAME&&orders[0].owner_id===PRIVATE_FIXTURE_OWNER&&Number.isSafeInteger(orders[0].order_count)&&orders[0].order_count===0);callOnlyOrderCount=orders[0].order_count;
+   }
+   await db.query('COMMIT');
    const current=rows.map(row=>({id:row.id,sha256:hash(JSON.stringify(row))})).sort((a,b)=>a.id.localeCompare(b.id)),currentMap=new Map(current.map(row=>[row.id,row.sha256])),snapshotMap=new Map(snapshot.map(row=>[row.id,row.sha256])),baselineIds=new Set(baseline.map(row=>row.id));
    const unchanged=baseline.filter(row=>currentMap.get(row.id)===row.sha256),newRows=rows.filter(row=>!baselineIds.has(row.id)),originalSnapshotMatches=baseline.every(row=>snapshotMap.get(row.id)===row.sha256);
    let exactFixture=environment==='production'?newRows.length===0:false;
    if(environment==='staging'){
     const expected=manifest.filter(value=>value.status==='ready');
-    exactFixture=newRows.length===expected.length&&newRows.every(row=>preservationFixtureRowMatches(row,expected))&&preservedFixtureSourcesMatch(newRows,expected);
+    exactFixture=newRows.length===expected.length&&newRows.every(row=>preservationFixtureRowMatches(row,expected,{orderCount:row.id===CALL_AUDIO_PRIVATE_FIXTURE_GAME?callOnlyOrderCount:undefined}))&&preservedFixtureSourcesMatch(newRows,expected);
    }
    const originalCurrent=baseline.map(row=>({id:row.id,sha256:currentMap.get(row.id)||null}));
-   return {originalRows:baseline.length,unchangedOriginalRows:unchanged.length,missingOrChangedOriginalRows:baseline.length-unchanged.length,currentRows:rows.length,newRows:newRows.length,newRowsMatchExpectedFixture:exactFixture,originalBaselineMatchesSavedSnapshot:originalSnapshotMatches,baselineSha256:hash(JSON.stringify(baseline)),currentOriginalRowsSha256:hash(JSON.stringify(originalCurrent)),tls:{ssl:true,version:ssl.version},passed:unchanged.length===baseline.length&&originalSnapshotMatches&&exactFixture};
+   return {originalRows:baseline.length,unchangedOriginalRows:unchanged.length,missingOrChangedOriginalRows:baseline.length-unchanged.length,currentRows:rows.length,newRows:newRows.length,newRowsMatchExpectedFixture:exactFixture,originalBaselineMatchesSavedSnapshot:originalSnapshotMatches,baselineSha256:hash(JSON.stringify(baseline)),currentOriginalRowsSha256:hash(JSON.stringify(originalCurrent)),...(callOnlyOrderCount===undefined?{}:{callOnlyOrderCount}),tls:{ssl:true,version:ssl.version},passed:unchanged.length===baseline.length&&originalSnapshotMatches&&exactFixture};
   }finally{db.release();}
  }finally{await pool.end();}
 }
