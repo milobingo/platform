@@ -240,6 +240,20 @@ geplande herstart herhaalbaar; `native-start-<tijd>.json` legt de werkelijk
 gekozen cacheargumenten vast. Een geheugencache blijft alleen de expliciete
 noodfallback wanneer deze private graph niet kan worden aangemaakt.
 
+`tests/restart-private-native.py --runtime <privé-runtime> --expected-pid <pid>`
+automatiseert alleen een bewust aangevraagde UE-herstart op het officiële
+eindframe, na bevestigde 2D-uitvoer en handmatige pauze. Hij controleert het
+exacte eigen proces, de module, show, engine, generatie, epoch, sessie,
+spelstand, uitslag en verse capture. De oude drie rawslots en metadata worden
+privé bewaard. Alleen dat native proces ontvangt SIGTERM; de adapter,
+sidecar, worker, programmabron en spelserver blijven ongemoeid. De launcher
+gebruikt de private FileSystem-cache. De supervisor wacht maximaal tien
+minuten op dezelfde officiële eindstill met een nieuwe capture-ID en dezelfde
+adapter-sessie; een nieuwe startcue of veranderde spelstand telt niet als
+herstel. Een gemiste proef wordt als mislukt vastgelegd, zonder winst,
+showstatus of autorisatie aan te passen. De bijbehorende gerichte guards zijn
+te controleren met `python3 -B -m unittest discover -s unreal/DuindorpV22/tests -p test_restart_private_native.py`.
+
 Een tweede read-only meting wacht op uitsluitend deze echte stagingbinding,
 laat 30 seconden opwarmen en meet vervolgens 120 seconden capturemetadata. Zij
 schrijft `capture-actual-qualification.json`; voor die meting wordt geen
