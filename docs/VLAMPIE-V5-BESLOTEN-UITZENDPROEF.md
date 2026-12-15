@@ -2,6 +2,29 @@
 
 Deze route is uitsluitend voor de expliciet toegelaten stagingfixture. Zij is geen productievrijgave. De oorspronkelijke V5-regieproef blijft op 2D; gewone Milo-shows en Vlampies eigen shows krijgen geen extra rechten.
 
+## Herhaling met behoud van eerdere uitslagen
+
+De eerste Plingo-proef leverde een officieel resultaat op, maar geen geslaagde eerste animatie. Verwijder dat resultaat niet en maak de prijsstap niet opnieuw open. De herhaling gebruikt een tweede, vast toegelaten technisch dossier:
+
+| Onderdeel | Eerste uitzendproef | Herhaalproef R2 |
+| --- | --- | --- |
+| Show | `e3a59cb6-f6f5-4a92-aad8-24561316915c` | `c71bcd73-bc2b-4e05-b98a-34fc8b844a40` |
+| Rootmap op staging | `/var/lib/milobingo-v5-private-broadcast` | `/var/lib/milobingo-v5-private-broadcast-r2` |
+| Beschermd configuratiepakket | `staging-vlampie-v5-broadcast-2026-12-15` | `staging-vlampie-v5-broadcast-r2-2026-12-15` |
+| GPU-runtime | `/tmp/vlampie-v5-staging-broadcast-20261215` | `/tmp/vlampie-v5-staging-broadcast-20261215-r2` |
+
+De onveranderlijke doelmap in `scripts/vlampie-v5/private-fixture-targets.mjs` bevat de exacte markers, eigenaar en drie fictieve accounts. Dit geeft zelf geen apprechten. Serverconfiguratie, normale aanmelding en bestaande leases blijven verplicht.
+
+Bundel met `build-staging-tools.mjs`. De nieuwe wrapper `fixture-r2.mjs` heeft `inspect-reuse` voor een read-only geschiktheidscontrole en `create-reuse` voor de afzonderlijke aanmaak. Die tweede actie schrijft uitsluitend één nieuwe show en vier unieke boekcodes. Zij hergebruikt de drie bestaande logins en twee bestaande kindprofielen, zonder Auth-aanroep, nieuwe toestemming of wijzigingen aan families, rollen, eerdere uitslagen en kaarten. De oude show moet veilig gepauzeerd op 2D staan, zonder open resultaat of gesprek. Revisiecontroles voorkomen aanmaak bij een gelijktijdige wijziging. Op R2 zijn de oude acties `prepare`, `create`, `bind-legacy-auth` en `prepare-families` geweigerd.
+
+Na een geslaagde, gecontroleerde aanmaak kan root `install-repeat-staging-config.py` uitvoeren op de bevestigde host. Deze installer maakt alleen het nieuwe verzegelde pakket en voegt dat exacte configuratie-ID aan het bestaande beleid toe. De broker, sudoers, oude configuratie, providers en productie blijven behouden. De eerdere vervaltijd wordt nooit verlengd. `--verify-only` controleert de installatie zonder wijziging. Gebruik daarna de bestaande beschermde stagingworkflow met een exacte `main`-commit waarvoor CI is geslaagd.
+
+Gebruik voor de nieuwe proef verse showgebonden grants en een leeg compositorjournal; kopieer geen oude sessiebinding of resultaatjournal. Alleen de eigen warme Unreal-cache mag naar de nieuwe runtime. `seed-plingo` maakt het technische beginpunt zonder resultaat. Verbind de echte regie via de UI en laat `adopt-broadcast` uitsluitend die bestaande controle overnemen in de private toolbestanden. Start het echte uitzendvenster, bevestig de bestaande audioroute zodra dat verbonden is en meet ontvangen beeld en testgeluid vóór de eerste officiële resultaatvrijgave.
+
+Bij iedere herstart van de WHIP-publisher kunnen track-ID's veranderen. Stop en start de eigen tv-feed via de normale bediening voordat een nieuwe HLS-proef begint; een bestaande playlist is geen bewijs dat de nieuwe tracks zijn aangesloten. Gebruik verse korte ontvangertokens. Bewaar vóór en na een publisherherstart afzonderlijke opnamen: een recorder met gekloonde oude tracks bewijst geen ononderbroken opname van de nieuwe tracks.
+
+Sluit af met bevestigd 2D-programma, handmatige pauze en afgeronde retourcontrole, en voer `fixture-r2.mjs close-broadcast` uit. Bewaar beide technische shows en alle officiële resultaten. Stop alleen de eigen processen. Voor terugrollen kan de beschermde workflow een eerdere exact geverifieerde release/configuratie activeren; herschrijf geen verzegeld pakket en zet geen privileges of databaseresultaten terug met handmatige edits.
+
 ## Beschermde configuratie en toegang
 
 Naast de bestaande `VLAMPIE_V5_REHEARSAL` staat één aparte, rootbeheerde `VLAMPIE_V5_BROADCAST_REHEARSAL`. Exacte velden:
