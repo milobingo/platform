@@ -7,7 +7,7 @@ import {handleBingo} from '../server/bingo.js';
 import {handleLiveFeed} from '../server/live-feed.js';
 import {handleChat} from '../server/chat.js';
 import {isVlampieV5Fixture,canAccessVlampieV5Fixture,assertVlampieV5FixtureAccess} from '../server/vlampie-v5-fixture.js';
-import {provisionV5Fixture} from '../scripts/vlampie-v5/staging-fixture.mjs';
+import {provisionV5Fixture,maintainV5FixtureSession,ensureV5FixtureRoles} from '../scripts/vlampie-v5/staging-fixture.mjs';
 
 const origin='https://milo-staging.dgwebservices.nl';
 async function fixture(t){
@@ -39,6 +39,34 @@ test('fixture access requires exact environment gate and operator or explicit fi
  assert.throws(()=>assertVlampieV5FixtureAccess(h.env,{...h.game,technicalFixture:{...h.game.technicalFixture,ownerId:crypto.randomUUID()}},host),{status:404});
 });
 
+test('lost Auth response recovers the journaled fictitious account without creating a duplicate or sending mail',async t=>{
+ const DB=createSqliteDatabase(':memory:');t.after(()=>DB.close());const manifest={version:1,origin,gameId:crypto.randomUUID(),marker:crypto.randomUUID(),accounts:[],status:'pending'},saved=[];let created=0,first=true,user;
+ const env={SUPABASE_URL:'https://lfsdgxcpdyghidzkzzvn.supabase.co',SUPABASE_SECRET_KEY:'test-private',SUPABASE_PUBLISHABLE_KEY:'test-public'};
+ const fetcher=async(url,request)=>{
+  const body=JSON.parse(request.body);
+  if(url.endsWith('/token?grant_type=password')){assert.equal(body.password,manifest.pendingAccount.password);return Response.json({user});}
+  assert(url.endsWith('/admin/users'));assert(saved.at(-1).pendingAccount);created++;
+  user={id:crypto.randomUUID(),email:body.email,user_metadata:body.user_metadata};
+  if(first){first=false;throw Error('Simulated lost response after Auth committed.');}
+  return Response.json(user);
+ };
+ const options={DB,manifest,save:async value=>saved.push(structuredClone(value)),fetcher,createGame:false};
+ await assert.rejects(provisionV5Fixture(env,options));assert.equal(manifest.accounts.length,0);assert(manifest.pendingAccount);
+ const expectedId=user.id,password=manifest.pendingAccount.password;await provisionV5Fixture(env,options);
+ assert.equal(created,3);assert.equal(manifest.accounts.length,3);assert.equal(manifest.accounts[0].id,expectedId);assert.equal(manifest.accounts[0].password,password);assert.equal(manifest.pendingAccount,undefined);assert.equal((await DB.prepare('SELECT COUNT(*) AS count FROM bingo_games').first()).count,0);
+});
+
+test('empty transaction receipt cannot mark fixture ready; a retry creates one complete set and rejects damaged account mappings',async t=>{
+ const DB=createSqliteDatabase(':memory:');t.after(()=>DB.close());
+ const manifest={gameId:crypto.randomUUID(),marker:crypto.randomUUID(),accounts:[0,1,2].map((n)=>({id:crypto.randomUUID(),email:'fictief-'+n+'@example.invalid',role:n===0?'regie':'player',password:'test-only-not-used'}))};
+ const options={DB,manifest,save:async()=>{},fetcher:()=>{throw Error('No Auth needed.');}},batch=DB.batch;
+ DB.batch=async statements=>statements.map(()=>({success:true,results:[],meta:{changes:0}}));
+ await assert.rejects(provisionV5Fixture({},options));assert.equal((await DB.prepare('SELECT COUNT(*) AS count FROM bingo_games').first()).count,0);assert.equal((await DB.prepare('SELECT COUNT(*) AS count FROM bingo_families').first()).count,0);
+ DB.batch=batch;await provisionV5Fixture({},options);assert.equal((await DB.prepare('SELECT COUNT(*) AS count FROM bingo_games').first()).count,1);
+ await DB.prepare('UPDATE bingo_families SET document = ? WHERE account_id = ?').bind(JSON.stringify({profiles:[]}),manifest.accounts[1].id).run();
+ await assert.rejects(provisionV5Fixture({},options));assert.equal((await DB.prepare('SELECT COUNT(*) AS count FROM bingo_codes').first()).count,4);
+});
+
 test('family feed, cached unchanged response, direct game, chat and lists do not reveal or mutate private fixture to ordinary users',async t=>{
  const h=await fixture(t),store=new BingoStore(h.DB),familyId=h.game.rehearsalAccounts[0],familyEnv={...h.env,AUTH_IDENTITY:{user:familyId,admin:false}},alien={...h.env,AUTH_IDENTITY:{user:crypto.randomUUID(),admin:false}};
  const feed='/api/bingo/games/'+h.game.id+'/live?brand=vlampie';
@@ -52,4 +80,23 @@ test('family feed, cached unchanged response, direct game, chat and lists do not
   const list=await (await handleBingo(request('/api/bingo/games'),env)).json();assert(!list.games.some(x=>x.id===h.game.id));
  }
  assert.equal((await store.game(h.game.id)).document,before);assert.equal((await h.DB.prepare('SELECT COUNT(*) AS count FROM bingo_chat_rooms WHERE game_id = ?').bind(h.game.id).first()).count,0);
+});
+
+
+test('bounded staging keeper renews only the same unexpired paused fixture control and never takes over or publishes',async()=>{
+ let clock=1000;const control={gameId:crypto.randomUUID(),regieId:crypto.randomUUID(),instanceId:crypto.randomUUID(),generation:3},writes=[];
+ const game={id:control.gameId,status:'running',state:{paused:true,control:{id:control.regieId,until:100000}}},producer={id:control.regieId,instanceId:control.instanceId,generation:3,gameId:control.gameId,until:100000};
+ const api=async(path,body)=>{if(body){writes.push({path,body});assert(!body.takeover);return {state:{producer}};}return path==='/api/output'?{state:{producer}}:{game};};
+ const result=await maintainV5FixtureSession(api,control,{durationMs:8000,now:()=>clock,sleep:async ms=>{clock+=ms;}});assert.equal(result.renewals,2);assert.equal(writes.length,4);assert(writes.every(x=>x.path.endsWith('/heartbeat')||x.body.action==='producer-claim'));
+ for(const field of ['expired','generation','other-producer','unpaused']){writes.length=0;clock=1000;producer.until=100000;producer.generation=3;producer.id=control.regieId;game.state.paused=true;if(field==='expired')producer.until=999;if(field==='generation')producer.generation=4;if(field==='other-producer')producer.id=crypto.randomUUID();if(field==='unpaused')game.state.paused=false;await assert.rejects(maintainV5FixtureSession(api,control,{durationMs:4000,now:()=>clock,sleep:async ms=>{clock+=ms;}}));assert.equal(writes.length,0);}
+});
+
+
+test('least-privilege fixture bootstrap verifies exact fictional Auth metadata and never widens app role grants',async t=>{
+ const DB=createSqliteDatabase(':memory:');t.after(()=>DB.close());const gameId=crypto.randomUUID(),manifest={gameId,marker:crypto.randomUUID(),accounts:['regie','gezin-a','gezin-b'].map((name,index)=>({id:crypto.randomUUID(),email:'vlampie-v5-'+name+'-'+gameId.slice(0,8)+'@example.invalid',role:index===0?'regie':'player'}))};
+ let requests=0,damaged=false;const env={SUPABASE_URL:'https://test.invalid',SUPABASE_SECRET_KEY:'test-private'};
+ const fetcher=async(url,request)=>{requests++;if(request.method==='POST'){for(const account of JSON.parse(request.body))await DB.prepare('INSERT INTO app_user_roles (user_id,role) VALUES (?,?)').bind(account.user_id,account.role).run();return new Response(null,{status:201});}const account=manifest.accounts.find(a=>url.endsWith('/'+a.id));return Response.json({id:account.id,email:account.email,user_metadata:{testOnly:!damaged,rehearsal:'vlampie-v5-rehearsal-v1',fixtureId:gameId}});};
+ damaged=true;await assert.rejects(ensureV5FixtureRoles(env,{DB,manifest,fetcher}));assert.equal((await DB.prepare('SELECT COUNT(*) AS count FROM app_user_roles').first()).count,0);
+ damaged=false;assert.deepEqual(await ensureV5FixtureRoles(env,{DB,manifest,fetcher}),{verified:3,created:3});const before=requests;assert.deepEqual(await ensureV5FixtureRoles(env,{DB,manifest,fetcher}),{verified:3,created:0});assert.equal(requests,before);
+ const batch=DB.batch;DB.batch=async statements=>{assert.equal(statements.length,7);return batch(statements);};await provisionV5Fixture(env,{DB,manifest,save:async()=>{},fetcher:()=>{throw Error('Auth creation forbidden.');}});assert.equal((await new BingoStore(DB).game(gameId)).data.ownerId,manifest.accounts[0].id);
 });

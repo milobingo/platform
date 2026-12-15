@@ -1,0 +1,28 @@
+{
+  "errors": [],
+  "external": [],
+  "unexpected": [],
+  "actions": [
+    {
+      "checkpointId": "2c2b540e-15d1-4180-9d0d-342b92faa662",
+      "heardLastNumber": 27,
+      "technicalContext": "c1fba5ab-be76-4bfe-8c64-0adc1006fdf9",
+      "action": "answer",
+      "requestId": "32913c80-277f-4097-ae0b-dcce74e6c765",
+      "role": "player",
+      "clientId": "d56f5c1f-2c27-4411-ad35-b59f04881b84",
+      "gameId": "fictional-call-game",
+      "callId": "0ed9ff39-d770-458a-8781-2cd0b36f3bd4"
+    }
+  ],
+  "participation": [],
+  "simulatedMedia": true,
+  "actualCloud": false,
+  "actualYouTube": false,
+  "actualMicrophone": false,
+  "actualOBS": false,
+  "observedAt": "2026-12-15T01:35:50.422Z",
+  "mediaEvents": [
+    "synthetic:disconnect"
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "at": "2026-12-15T01:28:25.335189+00:00",
+  "at": "2026-12-15T01:44:25.344944+00:00",
   "podId": "4gfnut4nr5l0xr",
   "engineBuild": {
     "MajorVersion": 5,
@@ -19,8 +19,8 @@
   "runtimeTested": false,
   "nativeBinary": {
     "path": "/tmp/vlampie-v5-rehearsal-20261215/Binaries/Linux/libUnrealEditor-DuindorpLive.so",
-    "bytes": 623920,
-    "sha256": "b0034038a56c73b8c65bc48b3163cda84406221fc53c375e63f8d66306c86965"
+    "bytes": 623936,
+    "sha256": "4f1cd818680a791519e8a39598e0f00b34f388808e3ff6cd644792e5098fe300"
   },
   "source": [
     {
@@ -45,7 +45,7 @@
     },
     {
       "path": "Source/DuindorpLive/V13Regie.cpp",
-      "sha256": "0b5b748ae6ac9749a8fe34087261ad08b9825c89659b1b2ee277d3f1ea4dfc64"
+      "sha256": "3628380a6ed1c7599bf300410f771b71aab1483a5afdd3f7e24464a7ced8a7f3"
     },
     {
       "path": "Source/DuindorpLive/V13Regie.h",
@@ -97,7 +97,7 @@
     },
     {
       "path": "Source/DuindorpLive/VlampiePlatformV5.inl",
-      "sha256": "9d75e1523c3cbd484304b80be56c0fd32eb0997708ceb9a938384ea24f52e0f0"
+      "sha256": "7a0ed06704efa87571911d8068d7bfb8f1163c610e5e1d41a9e9f06c03cbf6cc"
     },
     {
       "path": "Source/DuindorpLive.Target.cs",
@@ -125,4 +125,3 @@
     "No OBS/WHIP/TV evidence from compilation"
   ]
 }
-

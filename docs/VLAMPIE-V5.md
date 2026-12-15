@@ -50,13 +50,15 @@ python3 infra/protected/render-deployer.py --output /private/review \
 # Op de bevestigde doelhost: de gebundelde helper gebruikt uitsluitend
 # de bestaande private stagingruntime, nooit secrets uit CLI-argumenten.
 sudo /opt/node-v24.18.0-linux-x64/bin/node /opt/milobingo-media-tools/vlampie-v5-staging-fixture-20261215.mjs prepare
+# Kopieer de beoordeelde bestanden naar de genoemde root-only reviewmap.
+# De installer weigert beschrijfbare ouders, symlinks, hardlinks of afwijkende pins.
 # Na review van de gegenereerde brokerbestanden:
-sudo python3 -I scripts/vlampie-v5/install-staging-config.py /tmp/vlampie-v5-protected-review-20261215
+sudo python3 -I /etc/dg-sites/milobingo-staging/v5-review-20261215/install-config.py /etc/dg-sites/milobingo-staging/v5-review-20261215
 # Eerst de nieuwe code uitrollen; daarna pas de verborgen DB-fixture maken.
 sudo /opt/node-v24.18.0-linux-x64/bin/node /opt/milobingo-media-tools/vlampie-v5-staging-fixture-20261215.mjs create
 ```
 
-`prepare` maakt alleen drie bevestigde `.invalid` proefaccounts, zonder e-mail; de show bestaat dan nog niet. Het root-only manifest staat in `/var/lib/milobingo-v5-rehearsal/fixture.json`. Gebruik het nooit als publiek downloadbestand. `create` maakt vier rondeboekjes voor twee fictieve kindprofielen, zonder bestelling of verkochte kaarten. Identieke herhaling bewaart kaartidentiteiten. `rehearse` accepteert uitsluitend deze lege conceptfixture, bevestigt één willekeurige officiële bal via HTTPS en laat haar gepauzeerd achter. Het kan geen vaste reeks in een echte server invoeren. `session` bereidt alleen de beperkte enginekoppeling en private browserproefsessie voor.
+`prepare` maakt alleen drie bevestigde `.invalid` proefaccounts, zonder e-mail; de show bestaat dan nog niet. Het root-only manifest staat in `/var/lib/milobingo-v5-rehearsal/fixture.json`. Gebruik het nooit als publiek downloadbestand. `create` controleert eerst de exacte fictieve Auth-identiteiten en zet uitsluitend hun rollen via de bestaande serversecret/API; de appdatabase behoudt SELECT-only toegang tot de rollentabel. Daarna maakt één speltransactie vier rondeboekjes voor twee fictieve kindprofielen, zonder bestelling of verkochte kaarten. Identieke herhaling bewaart kaartidentiteiten. `rehearse` accepteert uitsluitend deze lege conceptfixture, bevestigt één willekeurige officiële bal via HTTPS en laat haar gepauzeerd achter. Het kan geen vaste reeks in een echte server invoeren. `session` bereidt alleen de beperkte enginekoppeling en private browserproefsessie voor. `maintain` houdt diezelfde ongewijzigde, gepauzeerde sessie maximaal tien minuten in leven; bij verlopen recht, nieuwe producent of hervatte show stopt het zonder overname.
 
 Rollback: bevestig dat 2D nog de programmabron is, trek de enginegrant in via Techniek, zet V5 uit via een **nieuwe** verzegelde runtimebundel of rol met de bestaande wrapper terug naar de vorige release/configuratie. Hergebruik of wijzig een bestaande config-ID niet. De oorspronkelijke brokerbestanden staan root-only onder `/etc/dg-sites/milobingo-staging/v5-broker-backup-20261215`. De installer herstart geen app en verandert geen productie- of andere projectconfiguratie. Verwijder geen bestaande shows op grond van een titel of algemene testvlag.
 
@@ -64,7 +66,7 @@ Rollback: bevestig dat 2D nog de programmabron is, trek de enginegrant in via Te
 
 De [acceptatiematrix](VLAMPIE-V5-ACCEPTATIE.md) onderscheidt code-/browserproeven, echte staging-HTTP, native compilatie en fysieke uitvoer. De vaste reeks `1,15,16,31` wordt uitsluitend in geïsoleerde tests gezaaid; N31 is de laatste bal. Spraakstubs en gesimuleerde ontvangers zijn geen hoorbare OBS- of tv-repetitie.
 
-Voor de volledige native decorproef is het volledige Duindorp Live V22-project met bijbehorende Content nodig. Op de beschikbare GPU-machine staat Unreal 5.9 Preview 2 (`CL60738873`); de volledige gevonden contentprojecten zijn V15 of ouder. De meegeleverde V22-C++-bron wordt in een eigen map gebouwd. Dit vervangt geen beoordeling van een volledig V22-decor, native camerabeeld, fysiek OBS, Chromecast of AirPlay.
+Voor de volledige native decorproef is het volledige Duindorp Live V22-project met bijbehorende Content nodig. Op de beschikbare GPU-machine staat Unreal 5.9 Preview 2 (`CL60738873`); de volledige gevonden contentprojecten zijn V15 of ouder. De meegeleverde V22-C++-bron wordt in een eigen map gebouwd. Alle 21 V22-bronbestanden zijn op deze engine gecompileerd en gelinkt; de receipt legt bron- en binaryhash vast. De aanwezige Vulkan-driver weigert momenteel de GPU-initialisatie. Dit vervangt geen beoordeling van een volledig V22-decor, native camerabeeld, fysiek OBS, Chromecast of AirPlay.
 
 De eerdere HLS-hapering staat in [het bestaande meetrapport](LIVEKIT-FIREWALL-HERTEST-2026-11-22.md): één niet-fatale `bufferStalledError`, circa 842 ms extra vertraging. Zonder actieve V22-programmabron en echte uitzendcomputer wordt geen nieuwe 2D–V22–2D HLS-meting geclaimd. Daarvoor moet dezelfde 720p-meetroute opnieuw draaien.
 

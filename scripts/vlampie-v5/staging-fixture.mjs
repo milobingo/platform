@@ -44,39 +44,78 @@ export function makeV5Fixture({gameId,marker,accounts},now=Date.now()){
  const families=accounts.slice(1).map((a,i)=>{const family=familyDefault(a.email),profile={id:crypto.randomUUID(),name:'Proefkind '+(i===0?'A':'B'),age:9};family.profiles.push(profile);for(const book of game.books.slice(i*2,i*2+2)){book.accountId=a.id;book.profileId=profile.id;book.name=profile.name;book.age=profile.age;}return {accountId:a.id,family};});
  if(!isVlampieV5Fixture(game))fail();return {game,families};
 }
+// app_user_roles is SELECT-only for the runtime database account. Provision
+// only the three root-journaled Auth fixtures through the existing service API;
+// do not broaden database grants or add a privileged application endpoint.
+export async function ensureV5FixtureRoles(env,{DB,manifest,fetcher=fetch}){
+ if(manifest.accounts.length!==3||new Set(manifest.accounts.map(a=>a.id)).size!==3)fail();
+ const missing=[];
+ for(const [index,account] of manifest.accounts.entries()){
+  const expectedEmail='vlampie-v5-'+['regie','gezin-a','gezin-b'][index]+'-'+manifest.gameId.slice(0,8)+'@example.invalid';
+  if(account.email!==expectedEmail||account.role!==(index===0?'regie':'player')||!/^[a-f0-9-]{36}$/.test(account.id))fail();
+  const prior=await DB.prepare('SELECT role FROM app_user_roles WHERE user_id = ?').bind(account.id).first();
+  if(prior){if(prior.role!==account.role)fail();continue;}
+  const response=await fetcher(env.SUPABASE_URL+'/auth/v1/admin/users/'+account.id,{headers:{apikey:env.SUPABASE_SECRET_KEY,Authorization:'Bearer '+env.SUPABASE_SECRET_KEY},signal:AbortSignal.timeout(20000)});
+  if(!response.ok)fail();const user=await response.json();
+  if(user.id!==account.id||user.email!==expectedEmail||user.user_metadata?.testOnly!==true||user.user_metadata?.rehearsal!==VLAMPIE_V5_FIXTURE_TAG||user.user_metadata?.fixtureId!==manifest.gameId)fail();
+  missing.push({user_id:account.id,role:account.role});
+ }
+ if(missing.length){
+  const response=await fetcher(env.SUPABASE_URL+'/rest/v1/app_user_roles?on_conflict=user_id',{method:'POST',headers:{apikey:env.SUPABASE_SECRET_KEY,Authorization:'Bearer '+env.SUPABASE_SECRET_KEY,'Content-Type':'application/json',Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify(missing),signal:AbortSignal.timeout(20000)});if(!response.ok)fail();
+ }
+ for(const account of manifest.accounts){const row=await DB.prepare('SELECT role FROM app_user_roles WHERE user_id = ?').bind(account.id).first();if(row?.role!==account.role)fail();}
+ return {verified:3,created:missing.length};
+}
 export async function provisionV5Fixture(env,{DB,manifest,save,fetcher=fetch,createGame=true}){
  // The only external service here is the existing staging Auth service. Admin
  // creation confirms .invalid test accounts directly and sends no email.
  const auth=async body=>{const response=await fetcher(env.SUPABASE_URL+'/auth/v1/admin/users',{method:'POST',headers:{apikey:env.SUPABASE_SECRET_KEY,Authorization:'Bearer '+env.SUPABASE_SECRET_KEY,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(20000)});if(!response.ok)fail();const user=await response.json();if(!/^[a-f0-9-]{36}$/.test(user.id))fail();return user;};
  for(let index=manifest.accounts.length;index<3;index++){
-  const role=index===0?'regie':'player',email='vlampie-v5-'+['regie','gezin-a','gezin-b'][index]+'-'+manifest.gameId.slice(0,8)+'@example.invalid',password=crypto.randomUUID()+crypto.randomUUID();
-  const user=await auth({email,password,email_confirm:true,user_metadata:{testOnly:true,rehearsal:VLAMPIE_V5_FIXTURE_TAG}});
-  manifest.accounts.push({id:user.id,email,password,role});await save(manifest);
+  const role=index===0?'regie':'player',email='vlampie-v5-'+['regie','gezin-a','gezin-b'][index]+'-'+manifest.gameId.slice(0,8)+'@example.invalid';
+  let pending=manifest.pendingAccount,user=null;
+  if(pending){
+   if(pending.index!==index||pending.email!==email||pending.role!==role||typeof pending.password!=='string'||pending.password.length<32)fail();
+   // A previous admin response/save may have been lost. Recover only with the
+   // already-journaled password and exact fixture metadata, never by email alone.
+   const response=await fetcher(env.SUPABASE_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:env.SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},body:JSON.stringify({email,password:pending.password}),signal:AbortSignal.timeout(20000)});
+   if(response.ok){const data=await response.json(),candidate=data.user;if(candidate?.email!==email||candidate.user_metadata?.testOnly!==true||candidate.user_metadata?.rehearsal!==VLAMPIE_V5_FIXTURE_TAG||candidate.user_metadata?.fixtureId!==manifest.gameId||!/^[a-f0-9-]{36}$/.test(candidate.id))fail();user=candidate;}
+   else if(![400,401].includes(response.status))fail();
+  }else{pending={index,email,role,password:crypto.randomUUID()+crypto.randomUUID()};manifest.pendingAccount=pending;await save(manifest);}
+  user??=await auth({email,password:pending.password,email_confirm:true,user_metadata:{testOnly:true,rehearsal:VLAMPIE_V5_FIXTURE_TAG,fixtureId:manifest.gameId}});
+  manifest.accounts.push({id:user.id,email,password:pending.password,role});delete manifest.pendingAccount;await save(manifest);
  }
  if(!createGame)return {...manifest,status:'prepared'};
  const store=new BingoStore(DB),existing=await store.game(manifest.gameId);
- if(existing){if(!isVlampieV5Fixture(existing.data)||existing.data.technicalFixture.marker!==manifest.marker||existing.owner_id!==manifest.accounts[0].id)fail();for(const book of existing.data.books){const code=await DB.prepare('SELECT game_id FROM bingo_codes WHERE code = ?').bind(book.code).first();if(code?.game_id!==manifest.gameId)fail();}return {...manifest,status:'ready'};}
- for(const account of manifest.accounts){const prior=await DB.prepare('SELECT role FROM app_user_roles WHERE user_id = ?').bind(account.id).first();if(prior&&prior.role!==account.role)fail();}
+ const verify=async row=>{
+  if(!isVlampieV5Fixture(row?.data)||row.data.technicalFixture.marker!==manifest.marker||row.owner_id!==manifest.accounts[0].id)fail();
+  for(const account of manifest.accounts){const role=await DB.prepare('SELECT role FROM app_user_roles WHERE user_id = ?').bind(account.id).first();if(role?.role!==account.role)fail();}
+  for(const account of manifest.accounts.slice(1)){const family=await DB.prepare('SELECT document FROM bingo_families WHERE account_id = ?').bind(account.id).first();if(!family)fail();const profiles=JSON.parse(family.document).profiles;if(!row.data.books.some(book=>book.accountId===account.id&&profiles.some(profile=>profile.id===book.profileId)))fail();}
+  for(const book of row.data.books){const code=await DB.prepare('SELECT game_id FROM bingo_codes WHERE code = ?').bind(book.code).first();if(code?.game_id!==manifest.gameId)fail();}
+ };
+ if(existing){await verify(existing);return {...manifest,status:'ready'};}
+ const missingRoles=[];for(const account of manifest.accounts){const prior=await DB.prepare('SELECT role FROM app_user_roles WHERE user_id = ?').bind(account.id).first();if(prior&&prior.role!==account.role)fail();if(!prior)missingRoles.push(account);}
  const {game,families}=makeV5Fixture(manifest);
  for(const entry of families)if(await DB.prepare('SELECT account_id FROM bingo_families WHERE account_id = ?').bind(entry.accountId).first())fail();
  // One existing storage transaction creates roles, families, show and unique
  // codes together. A failed insert cannot leave a half-created fixture.
  game.revision=1;
- await DB.batch([
-  ...manifest.accounts.map(account=>DB.prepare('INSERT INTO app_user_roles (user_id,role) VALUES (?,?) ON CONFLICT(user_id) DO NOTHING').bind(account.id,account.role)),
+ const batch=await DB.batch([
+  ...missingRoles.map(account=>DB.prepare('INSERT INTO app_user_roles (user_id,role) VALUES (?,?) ON CONFLICT(user_id) DO NOTHING').bind(account.id,account.role)),
   ...families.map(entry=>DB.prepare('INSERT INTO bingo_families (account_id,revision,document) VALUES (?,1,?)').bind(entry.accountId,JSON.stringify(entry.family))),
   DB.prepare('INSERT INTO bingo_games (id,owner_id,revision,document,updated_at) VALUES (?,?,1,?,?)').bind(game.id,game.ownerId,store.serialize(game),Date.now()),
   ...game.books.map(book=>DB.prepare('INSERT INTO bingo_codes (code,game_id) VALUES (?,?)').bind(book.code,game.id)),
  ]);
+ if(batch.length!==7+missingRoles.length||batch.some(result=>result.success===false))fail();
+ await verify(await store.game(manifest.gameId));
  return {...manifest,status:'ready'};
 }
-async function authenticatedProbe(env,manifest){
+async function authenticatedProbe(env,manifest,control={}){
  const jar=new Map(),account=manifest.accounts[0];
  const client=createServerClient(env.SUPABASE_URL,env.SUPABASE_PUBLISHABLE_KEY,{auth:{flowType:'pkce',autoRefreshToken:false,detectSessionInUrl:false,persistSession:true},cookieOptions:{httpOnly:true,secure:true,sameSite:'lax',path:'/'},cookies:{getAll:()=>[...jar].map(([name,value])=>({name,value})),setAll:values=>{for(const value of values)jar.set(value.name,value.value);}}});
  const signed=await client.auth.signInWithPassword({email:account.email,password:account.password});if(signed.error||signed.data.user?.id!==account.id)fail();
  await privateWrite(root+'/browser-state.json',{cookies:[...jar].map(([name,value])=>({name,value,domain:'milo-staging.dgwebservices.nl',path:'/',httpOnly:true,secure:true,sameSite:'Lax',expires:Math.floor(Date.now()/1000)+1800})),origins:[]});
  const cookie=[...jar].map(([name,value])=>name+'='+encodeURIComponent(value)).join('; ');
- const regieId=crypto.randomUUID(),instanceId=crypto.randomUUID();
+ const regieId=control.regieId||crypto.randomUUID(),instanceId=control.instanceId||crypto.randomUUID();
  const api=async(path,body,header='X-Vlampie-Bingo')=>{
   if(!path.startsWith('/api/'))fail();const response=await fetch(origin+path,{method:body?'POST':'GET',headers:{Origin:origin,Cookie:cookie,'Content-Type':'application/json',[header]:'1'},...(body?{body:JSON.stringify({regieId,requestId:crypto.randomUUID(),...body})}:{}),signal:AbortSignal.timeout(20000)});
   const data=await response.json();if(!response.ok)throw Object.assign(Error('Stagingproef niet bevestigd.'),{safeStatus:response.status,safeCode:data.error?.code});return data;
@@ -86,8 +125,22 @@ async function authenticatedProbe(env,manifest){
  const initial=(await api(path)).game;
  return {api,path,regieId,instanceId,initial,session};
 }
+// This bounded keeper renews an existing paused rehearsal lease only. It never
+// claims expired control, takes over another producer, publishes or draws.
+export async function maintainV5FixtureSession(api,{gameId,regieId,instanceId,generation},{durationMs=600000,now=Date.now,sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))}={}){
+ const started=now();let renewals=0;
+ while(now()-started<durationMs){
+  const game=(await api('/api/bingo/games/'+gameId)).game,current=await api('/api/output'),producer=current.state?.producer;
+  if(game.id!==gameId||game.status!=='running'||game.state.paused!==true||game.state.control?.id!==regieId||game.state.control.until<=now()||producer?.id!==regieId||producer.instanceId!==instanceId||producer.generation!==generation||producer.gameId!==gameId||producer.until<=now())fail();
+  await api('/api/bingo/games/'+gameId+'/heartbeat',{});
+  const result=await api('/api/output',{action:'producer-claim',clientId:regieId,instanceId,gameId,expectedGeneration:generation},'X-Vlampie-Output');
+  if(result.state?.producer?.generation!==generation)fail();
+  renewals++;await sleep(4000);
+ }
+ return {renewals};
+}
 export async function main(argv=process.argv.slice(2)){
- if(argv.length!==1||!['prepare','create','inspect','session','rehearse'].includes(argv[0]))fail();
+ if(argv.length!==1||!['prepare','create','inspect','session','rehearse','maintain'].includes(argv[0]))fail();
  const env=await runtime();await mkdir(root,{mode:0o700,recursive:true});
  for(let at=root;;at=dirname(at)){const info=await lstat(at);if(!info.isDirectory()||info.uid!==0||(info.mode&0o022)||await realpath(at)!==at)fail();if(at==='/')break;}
  if((await lstat(root)).mode&0o077)fail();
@@ -95,9 +148,17 @@ export async function main(argv=process.argv.slice(2)){
  if(manifest.version!==1||manifest.origin!==origin||!Array.isArray(manifest.accounts)||manifest.accounts.length>3)fail();
  const DB=await createPostgresDatabase(env.DATABASE_URL,{caBase64:env.SUPABASE_DB_CA_BASE64});
  try{
+  if(argv[0]==='create')await ensureV5FixtureRoles(env,{DB,manifest});
   if(['prepare','create'].includes(argv[0])){manifest=await provisionV5Fixture(env,{DB,manifest,save:value=>privateWrite(manifestPath,value),createGame:argv[0]==='create'});await privateWrite(manifestPath,manifest);}
   if(manifest.status==='prepared'){console.log(JSON.stringify({version:1,status:'prepared',gameId:manifest.gameId,ownerId:manifest.accounts[0].id,fictitiousAccounts:manifest.accounts.length,privateManifest:manifestPath,databaseShowsCreated:0,credentialsPrinted:false}));return;}
   const row=await new BingoStore(DB).game(manifest.gameId);if(!isVlampieV5Fixture(row?.data)||row.data.technicalFixture.marker!==manifest.marker)fail();
+  if(argv[0]==='maintain'){
+   const control=JSON.parse(await privateRead(root+'/control-session.json'));
+   if(control.gameId!==manifest.gameId||!Number.isSafeInteger(control.createdAt)||control.createdAt>Date.now()||Date.now()-control.createdAt>1800000)fail();
+   const probe=await authenticatedProbe(env,manifest,control);
+   console.log(JSON.stringify({version:1,action:'maintain',gameId:manifest.gameId,durationSeconds:600,automaticTakeover:false,credentialsPrinted:false}));
+   const result=await maintainV5FixtureSession(probe.api,control);console.log(JSON.stringify({version:1,action:'maintain-complete',...result,credentialsPrinted:false}));return;
+  }
   if(['session','rehearse'].includes(argv[0])){
    const probe=await authenticatedProbe(env,manifest),{api,path,regieId,instanceId}=probe;
    const v5=await api('/api/vlampie-v5?game='+manifest.gameId+'&regieId='+regieId);if(v5.studio?.programme?.source!=='2d')fail();
@@ -122,6 +183,7 @@ export async function main(argv=process.argv.slice(2)){
    const studioBody={clientId:regieId,instanceId,generation};
    await api('/api/studio-3d?game='+manifest.gameId,{...studioBody,action:'configure',enabled:true},'X-Milo-Studio-3D');
    const pair=await api('/api/studio-3d?game='+manifest.gameId,{...studioBody,action:'pair',role:'engine'},'X-Milo-Studio-3D');if(!pair.token)fail();
+   await privateWrite(root+'/control-session.json',{gameId:manifest.gameId,regieId,instanceId,generation,createdAt:Date.now()});
    await privateWrite(root+'/engine-session.json',{origin,gameId:manifest.gameId,engineId:crypto.randomUUID(),generation,grant:pair.token});
    console.log(JSON.stringify({version:1,action:argv[0],authenticatedRole:sessionRole(probe.session),gameId:manifest.gameId,officialBall,drawn:state.state.drawn,paused:state.state.paused,programme:'2d',engineGrantPrivateFile:root+'/engine-session.json',browserStatePrivateFile:root+'/browser-state.json',credentialsPrinted:false}));return;
   }
@@ -129,4 +191,4 @@ export async function main(argv=process.argv.slice(2)){
  }finally{await DB.close();}
 }
 const sessionRole=session=>session.role==='regie'?'regie':null;
-if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url)main().catch(()=>{console.error('De besloten V5-fixture is niet bevestigd. Geen privégegevens afgedrukt.');process.exitCode=1;});
+if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url)main().catch(error=>{console.error(JSON.stringify({message:'De besloten V5-fixture is niet bevestigd.',...(Number.isInteger(error.safeStatus)?{status:error.safeStatus}:{}),...(typeof error.safeCode==='string'&&/^[a-z0-9_]{1,60}$/.test(error.safeCode)?{code:error.safeCode}:{}),credentialsPrinted:false}));process.exitCode=1;});

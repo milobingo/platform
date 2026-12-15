@@ -1,0 +1,68 @@
+{
+  "errors": [],
+  "external": [],
+  "unexpected": [],
+  "actions": [
+    {
+      "checkpointId": "6722ee04-589a-4a6e-a46f-7d83ebb7757b",
+      "heardLastNumber": 27,
+      "technicalContext": "aa96da17-1aa5-4bb9-a4ba-af37305a18d0",
+      "action": "answer",
+      "requestId": "5ca5d40c-1d98-42b7-8d38-3f7476fdbef5",
+      "role": "player",
+      "clientId": "7830d432-b11e-4fcd-beb8-59a3e3b5ccb5",
+      "gameId": "fictional-call-game",
+      "callId": "bb299c25-789e-42e4-819f-746784efc4a7"
+    },
+    {
+      "agreed": true,
+      "action": "agree-live",
+      "requestId": "e5baf582-6ab3-4294-94ef-008a52d7212e",
+      "role": "player",
+      "clientId": "7830d432-b11e-4fcd-beb8-59a3e3b5ccb5",
+      "gameId": "fictional-call-game",
+      "callId": "bb299c25-789e-42e4-819f-746784efc4a7"
+    },
+    {
+      "choice": "stars",
+      "requestId": "3a1fa540-7807-4c5f-b788-7689d76c9ee0",
+      "action": "magic-choice",
+      "role": "player",
+      "clientId": "7830d432-b11e-4fcd-beb8-59a3e3b5ccb5",
+      "gameId": "fictional-call-game",
+      "callId": "bb299c25-789e-42e4-819f-746784efc4a7"
+    },
+    {
+      "action": "withdraw-consent",
+      "requestId": "bc92a577-59bf-4026-a02c-36cb5b8fd337",
+      "role": "player",
+      "clientId": "7830d432-b11e-4fcd-beb8-59a3e3b5ccb5",
+      "gameId": "fictional-call-game",
+      "callId": "bb299c25-789e-42e4-819f-746784efc4a7"
+    }
+  ],
+  "participation": [
+    {
+      "kind": "presence",
+      "profileId": "noor",
+      "visible": true,
+      "technicalContext": "aa96da17-1aa5-4bb9-a4ba-af37305a18d0",
+      "requestId": "c8f63cda-406f-4e4c-9796-ebe78d490809"
+    }
+  ],
+  "simulatedMedia": true,
+  "actualCloud": false,
+  "actualYouTube": false,
+  "actualMicrophone": false,
+  "actualOBS": false,
+  "observedAt": "2026-12-15T01:35:47.500Z",
+  "mediaEvents": [
+    "synthetic:disconnect",
+    "synthetic:disconnect",
+    "synthetic:connect:backstage",
+    "synthetic:disconnect",
+    "synthetic:connect:live",
+    "synthetic:disconnect",
+    "synthetic:disconnect"
+  ]
+}

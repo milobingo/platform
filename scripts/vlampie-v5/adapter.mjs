@@ -10,7 +10,7 @@ export const PROFILE='duindorp-v22';
 const UUID=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const CAMERAS=['wide','host','ball','board','prize','crowd','game'];
 const TYPES=new Set(['camera.prepare','camera.take','camera.reset']);
-const fail=message=>{throw new Error(message);};
+const fail=message=>{throw Object.assign(new Error(message),{safeForLog:true});};
 const version=v=>v&&Number.isSafeInteger(v.game)&&v.game>=0&&Number.isSafeInteger(v.studio)&&v.studio>=0;
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const selected=(value,keys)=>Object.fromEntries(keys.filter(k=>Object.hasOwn(value||{},k)).map(k=>[k,value[k]]));
@@ -146,5 +146,5 @@ export async function createAdapter(raw,{fetchImpl=fetch,nativeApply,now=Date.no
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
  try{if(process.argv.length!==3)fail('Usage: node scripts/vlampie-v5/adapter.mjs /private/adapter.json');const config=JSON.parse(await readPrivateFile(resolve(process.argv[2]))),adapter=await createAdapter(config);let stop=false;for(const s of ['SIGINT','SIGTERM'])process.once(s,()=>{stop=true;});while(!stop){await adapter.step();await new Promise(ok=>setTimeout(ok,adapter.config.pollMs));}}
- catch{process.stderr.write('Duindorp renderer stopped. Check show binding, private runtime and native receipt; keep the existing 2D output. No game state was changed.\n');process.exitCode=1;}
+ catch(error){process.stderr.write((error.safeForLog?error.message:'Duindorp renderer stopped. Check show binding, private runtime and native receipt.')+' Keep the existing 2D output. No game state was changed.\n');process.exitCode=1;}
 }

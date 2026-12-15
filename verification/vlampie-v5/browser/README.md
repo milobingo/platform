@@ -4,7 +4,7 @@ Uitgevoerd op 15 december 2026 in werkboom `codex/vlampie-studio-v5`, begonnen v
 
 ## Resultaat
 
-Acht Playwright-proeven geslaagd in 46,1 seconden, met Chromium 156.0.8078.4. De bron was bevroren tijdens de definitieve run. De drie screenshots tonen de daadwerkelijke App, navigatie, StudioEngine en bestaande 2D-renderer op 1920, 1024 en 390 pixels breed. De JSON-bestanden beschrijven de gebruikte componenten en de verzoeken naar de geïsoleerde proefomgeving.
+Acht Playwright-proeven opnieuw geslaagd in 44,5 seconden na de gerichte security- en belcontractcorrecties vanaf checkpoint `231d849`, met Chromium 156.0.8078.4. De bron was bevroren tijdens de definitieve run. De drie screenshots tonen de daadwerkelijke App, navigatie, StudioEngine en bestaande 2D-renderer op 1920, 1024 en 390 pixels breed. De JSON-bestanden beschrijven de gebruikte componenten en de verzoeken naar de geïsoleerde proefomgeving.
 
 | Proef | Resultaat |
 | --- | --- |
@@ -26,4 +26,4 @@ De browserproef bundelt de echte frontendcomponenten met esbuild en handelt deze
 
 De proef gebruikt een expliciete fictieve `AUTH_IDENTITY` voor de handleraanroep. Dit is geen bewijs van een echte Supabase-aanmelding. De productie-Next-entry, GPU-machine, native V22-studio, fysieke OBS-installatie, hoorbare luidsprekeruitvoer, Chromecast en AirPlay zijn niet gebruikt. De referentiebeelden bij V22-camera's zijn gelabelde stills; het weergegeven 2D-programma gebruikt de bestaande renderer. De gemeten WAV-gebeurtenissen bewijzen browserdecodering, een lopende afspeelklok en server-ACK, geen fysieke hoorbaarheid of tv-weergave.
 
-Gerichte aanvullende controles: acht V5 client/engine-contracttests en de bestaande 73 engine-regressies geslaagd. Bestaande officiële-audio-, werkruimtenavigatie-, regiewerkruimte-, ontwerpclient- en draaiboekcontroles zijn afzonderlijk uitgevoerd. De volledige kwaliteitsrunner en besloten stagingrepetitie vallen onder het bovenliggende opleverrapport.
+Gerichte aanvullende controles: acht V5 client/engine-contracttests en de bestaande 73 engine-regressies geslaagd. Na het checkpoint slagen bovendien zeven nieuwe deelname-/legacyrefund-proeven, drie restitutierechtenproeven, zeventien spelers-belcontrollerproeven, dertien FamilyExtras-proeven, dertien officiële-audioproeven, acht LiveKit-proeven, twaalf broadcastproeven en de call-cuegroep (31 geslaagd, één bestaande skip). De prepared Vlampie-handlergroep slaagt in zes proeven met expliciete providerstubs. De afzonderlijke gezinsbrowsergroep slaagt in zes proeven; zie `calls/README.md`. Bestaande officiële-audio-, werkruimtenavigatie-, regiewerkruimte-, ontwerpclient- en draaiboekcontroles zijn afzonderlijk uitgevoerd. De volledige kwaliteitsrunner en besloten stagingrepetitie vallen onder het bovenliggende opleverrapport.

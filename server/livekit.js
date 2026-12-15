@@ -1,3 +1,4 @@
+import {bookCanParticipate} from './bingo-model.js';
 import {playerIdentity} from './player-identity.js';
 import {BingoStore} from './bingo-store.js';
 import {readPrivateSetting,writePrivateSetting,settingsReady,providerTestReceipt} from './secrets.js';
@@ -131,7 +132,7 @@ export async function handleLiveKit(request,env,fetcher=fetch){
   if(!env.DB)throw livekitError('De spelserver is niet beschikbaar.',503);
   const store=new BingoStore(env.DB),row=await store.game(body.gameId);if(!row)throw livekitError('Kies eerst een show.',404);
   const family=await store.family(identity.user,identity.email),profile=family.data.profiles.find(p=>p.id===body.profileId);
-  if(!profile||!row.data.books.some(b=>b.accountId===identity.user&&b.profileId===profile.id&&b.admitted&&!b.revokedAt))throw livekitError('Koppel eerst een geldig boekje aan deze speler.',403);
+  if(!profile||!row.data.books.some(b=>b.accountId===identity.user&&b.profileId===profile.id&&bookCanParticipate(row.data,b)))throw livekitError('Koppel eerst een geldig boekje aan deze speler.',403);
   const settings=(await livekitSettings(env)).value;if(!livekitConfigured(settings))throw livekitError('De host heeft LiveKit Cloud nog niet gekoppeld. Er is geen echte verbindingsproef gestart.',503);
   const now=Date.now();await store.mutate(row.data.id,{},g=>{const checks=g.livekitPreflights??={},old=checks[identity.user]||{at:0,count:0};if(old.at>now-20000||old.count>=30)throw livekitError('Wacht even voordat je de verbinding opnieuw test.',429);checks[identity.user]={at:now,count:old.count+1};});
   const id=crypto.randomUUID(),room='check-'+id,participant='check-'+crypto.randomUUID();

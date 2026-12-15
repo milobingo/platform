@@ -1,0 +1,18 @@
+{
+  "writes": [
+    {
+      "path": "/api/bingo/games/92e694df-0a42-41a2-9b0d-cd029fe074ec/orders/cc8e06e3-f3ea-409a-a5f2-aff56a1f7925/reconcile",
+      "body": {
+        "requestId": "782abf04-810d-42f2-85d7-8fc1adc2d247",
+        "operation": "refund-start"
+      }
+    }
+  ],
+  "errors": [],
+  "external": [],
+  "realOrderHandler": true,
+  "realDeliveryHandler": true,
+  "isolatedSQLite": true,
+  "actualBank": false,
+  "actualMail": false
+}

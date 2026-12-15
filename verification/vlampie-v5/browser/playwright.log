@@ -1,7 +1,7 @@
 
 Running 8 tests using 1 worker
 
-(node:3362008) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:3604614) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
 
 
@@ -13,4 +13,4 @@ Running 8 tests using 1 worker
 [6/8] tests/browser/vlampie-v5.spec.mjs:73:1 › V5 dossier panels, scoped orders and private read screens reuse one official show
 [7/8] tests/browser/vlampie-v5.spec.mjs:84:1 › private V5 WAV upload, durable queue and actual browser playback ACK survive reload without replay
 [8/8] tests/browser/vlampie-v5.spec.mjs:94:1 › a scoped Vlampie concept makes one local work version and reuses review and selective merge without an AI request
-  8 passed (46.1s)
+  8 passed (44.5s)

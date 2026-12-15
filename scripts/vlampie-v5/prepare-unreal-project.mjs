@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /** Prepare a fresh full V22 project; never patch a user's working Unreal project in place. */
 import {readFile,mkdir,cp,readdir,lstat,writeFile} from 'node:fs/promises';
-import {resolve,dirname,relative,isAbsolute} from 'node:path';
+import {resolve,dirname,relative} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
 const overlay=resolve(dirname(fileURLToPath(import.meta.url)),'../../unreal/DuindorpV22');
@@ -15,6 +15,11 @@ export async function prepareUnrealProject({source,target,engine}){
  const project=JSON.parse(await readFile(resolve(source,'DuindorpLive.uproject'),'utf8'));
  if(!project.Modules?.some(x=>x.Name==='DuindorpLive'))throw Error('The complete DuindorpLive project is required.');
  for(const name of ['Source/DuindorpLive/V22Speler.inl','Content/V22/strand.dlv','Content/V14/Sign.dlb','Config/DefaultEngine.ini']){const st=await lstat(resolve(source,name));if(!st.isFile()||st.size<1)throw Error('Full V22 source/content is incomplete: '+name);}
+ const expected=JSON.parse(await readFile(resolve(overlay,'Original-Source-SHA256.json'),'utf8'));
+ for(const entry of expected.files){
+  const path=resolve(source,'Source',entry.path),st=await lstat(path);
+  if(!st.isFile()||st.isSymbolicLink()||createHash('sha256').update(await readFile(path)).digest('hex')!==entry.sha256)throw Error('The full V22 source differs from the supplied reference: '+entry.path+'. Rebase the overlay explicitly before building.');
+ }
  const originals=await files(resolve(source,'Source'));const originalSource=await Promise.all(originals.map(async path=>({path:relative(source,path).replaceAll('\\','/'),sha256:createHash('sha256').update(await readFile(path)).digest('hex')})));
  await mkdir(target,{recursive:false});
  for(const name of ['DuindorpLive.uproject','Config','Content','Source'])await cp(resolve(source,name),resolve(target,name),{recursive:true,dereference:false,errorOnExist:true,force:false});

@@ -93,3 +93,18 @@ Die bewijst transport, privacy, volgorde en foutafhandeling. Hij bewijst geen
 Unreal-compilatie, echte actorbinding, geluid, OBS, WHIP, telefoon of televisie.
 Een eventuele build op V15-referentiecontent is alleen een bron-/API-proef en
 maakt de ontbrekende volledige V22-installatie niet compleet.
+
+## Uitgevoerde bronbuild op 15 december 2026
+
+De 21 bronbestanden zijn daadwerkelijk gecompileerd en gelinkt met Unreal
+5.9 Preview 2 CL60738873 en Clang 20.1.8 op de bestaande RunPod GPU-machine.
+[De buildreceipt](../../verification/vlampie-v5/2026-12-15/native-build-receipt.json)
+bevat het commando, de bronhashes en de SHA-256 van de echte native library.
+Alle gecompileerde bronhashes komen overeen met deze overlay.
+
+De geïsoleerde bron-/API-proef gebruikte de aanwezige V15-content als
+alleen-lezen referentie. Dat is geen vervanging voor het volledige V22-project.
+De oorspronkelijke NFS-schrijfquota blokkeerde een shared-PCH; de geslaagde
+herhaling gebruikte uitsluitend eigen `/tmp`-scratch en `-NoPCH`. Bestaande
+projecten, enginebestanden, bronnen en content zijn niet aangepast.
+Het runtime- en uitzendbewijs wordt afzonderlijk geregistreerd.

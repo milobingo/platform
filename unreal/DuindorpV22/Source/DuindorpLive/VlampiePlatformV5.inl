@@ -198,7 +198,7 @@
         const float DrawT=Spin?FMath::Min(3.499f,float(Now-PlatformSpinAt)):RevealT;
         FDict MouthMeta=MakeShared<FJsonObject>();float Open=0;
         const FDict* Audio=nullptr;bool Speaking=false;double Value=0;
-        if(!Held&&PlatformSnapshot&&PlatformSnapshot->TryGetObjectField(TEXT("audio"),Audio)&&Audio&&Audio->IsValid()&&(*Audio)->TryGetBoolField(TEXT("speaking"),Speaking)&&Speaking&&(*Audio)->TryGetNumberField(TEXT("mouth"),Value))Open=FMath::Clamp(float(Value),0.f,1.f);
+        if(!Held&&Now-PlatformReceived<=1.5&&PlatformSnapshot&&PlatformSnapshot->TryGetObjectField(TEXT("audio"),Audio)&&Audio&&Audio->IsValid()&&(*Audio)->TryGetBoolField(TEXT("speaking"),Speaking)&&Speaking&&(*Audio)->TryGetNumberField(TEXT("mouth"),Value))Open=FMath::Clamp(float(Value),0.f,1.f);
         TArray<TSharedPtr<FJsonValue>> Row;for(float V:{0.f,Open,0.f,0.f,0.f,0.f})Row.Add(MakeShared<FJsonValueNumber>(V));
         TArray<TSharedPtr<FJsonValue>> Rows;Rows.Add(MakeShared<FJsonValueArray>(Row));MouthMeta->SetArrayField(TEXT("visemes"),Rows);
         Host.Cue(Held?TEXT("hold"):Spin?TEXT("ball"):TEXT("idle"),0,0,MouthMeta);

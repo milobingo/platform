@@ -1,0 +1,76 @@
+{
+  "errors": [],
+  "external": [],
+  "unexpected": [],
+  "actions": [
+    {
+      "checkpointId": "3d987e9f-8526-4389-958e-9682def029ee",
+      "heardLastNumber": 27,
+      "cardsUpdated": true,
+      "youtubeMuted": true,
+      "technicalContext": "00da2918-ca8a-4c0f-8cd3-a8ea3d571fc5",
+      "action": "answer",
+      "requestId": "37edb0c8-a36c-4a9a-bd57-a21953a4eed0",
+      "role": "player",
+      "clientId": "a78a5cf9-be51-472b-84fb-814ca79c7b58",
+      "gameId": "fictional-call-game",
+      "callId": "551561b2-5d3d-4ad7-9582-46f7fe706b30"
+    },
+    {
+      "agreed": true,
+      "action": "agree-live",
+      "requestId": "0a458b9f-eb63-460c-a0ff-1b101337cad9",
+      "role": "player",
+      "clientId": "a78a5cf9-be51-472b-84fb-814ca79c7b58",
+      "gameId": "fictional-call-game",
+      "callId": "551561b2-5d3d-4ad7-9582-46f7fe706b30"
+    },
+    {
+      "choice": "stars",
+      "requestId": "ebb442f5-cbd4-44a0-a23c-f5980fc4bb27",
+      "action": "magic-choice",
+      "role": "player",
+      "clientId": "a78a5cf9-be51-472b-84fb-814ca79c7b58",
+      "gameId": "fictional-call-game",
+      "callId": "551561b2-5d3d-4ad7-9582-46f7fe706b30"
+    },
+    {
+      "reason": "De deelnemer heeft het gesprek beëindigd.",
+      "action": "cancel",
+      "requestId": "99353e71-cd49-4608-bb49-71a6345d2f40",
+      "role": "player",
+      "clientId": "a78a5cf9-be51-472b-84fb-814ca79c7b58",
+      "gameId": "fictional-call-game",
+      "callId": "551561b2-5d3d-4ad7-9582-46f7fe706b30"
+    }
+  ],
+  "participation": [
+    {
+      "kind": "presence",
+      "profileId": "noor",
+      "visible": true,
+      "technicalContext": "00da2918-ca8a-4c0f-8cd3-a8ea3d571fc5",
+      "requestId": "39a42696-2d85-41c2-94e2-3d4fdc9bba54"
+    }
+  ],
+  "simulatedMedia": true,
+  "actualCloud": false,
+  "actualYouTube": false,
+  "actualMicrophone": false,
+  "actualOBS": false,
+  "observedAt": "2026-12-15T01:35:51.728Z",
+  "mediaEvents": [
+    "synthetic:disconnect",
+    "youtube:suspend",
+    "synthetic:disconnect",
+    "youtube:suspend",
+    "synthetic:connect:backstage",
+    "synthetic:disconnect",
+    "youtube:suspend",
+    "synthetic:connect:live",
+    "synthetic:disconnect",
+    "synthetic:disconnect",
+    "youtube:restore",
+    "youtube:restore"
+  ]
+}

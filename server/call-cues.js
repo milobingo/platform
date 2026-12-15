@@ -1,3 +1,4 @@
+import {bookCanParticipate} from './bingo-model.js';
 import {LIVE_CALL_LINES} from '../public/live-call-script.js';
 import {FIXED_SHOW_SPEECH} from '../public/bingo-speech.js';
 export const CALL_PRESENCE_MS=45000;
@@ -37,7 +38,7 @@ export function ensureWinnerCallCue(game,result,now=Date.now()){
 export function assertCallCueProgress(game){if(game.brandId==='milo'&&(game.callCues||[]).some(c=>c.source!=='manual'&&!(c.source==='random'&&c.status==='deferred')&&openCallCue(c)))failure('Rond eerst de geplande belkaart af of sla dit belmoment bewust over.','call_cue_open');}
 export function callEntryAvailability(game,entry,now=Date.now(),{blockedAccounts=new Set()}={}){
  if(!entry||!entry.child)return {available:false,reason:'Geen deelnemend kind.'};
- if(blockedAccounts.has(entry.accountId)||!game.books.some(b=>b.accountId===entry.accountId&&b.profileId===entry.profileId&&b.admitted&&!b.revokedAt))return {available:false,reason:'Geen geldig deelnemend boekje.'};
+ if(blockedAccounts.has(entry.accountId)||!game.books.some(b=>b.accountId===entry.accountId&&b.profileId===entry.profileId&&bookCanParticipate(game,b)))return {available:false,reason:'Geen geldig deelnemend boekje.'};
  if(!game.production?.calls?.enabled||entry.callConsentEnabled!==true||!entry.callConsentAt||entry.parentConsent!==true)return {available:false,reason:'Geen actuele beltoestemming voor dit kind en deze show.'};
  if(!entry.callPresenceAt||entry.callPresenceAt>now+5000||now-entry.callPresenceAt>CALL_PRESENCE_MS)return {available:false,reason:'De familieapp van dit kind is niet bereikbaar.'};
  if(entry.micChecked!==true||entry.headphones!==true||entry.connectionChecked!==true||!entry.technicalReadyAt||entry.technicalGameId&&entry.technicalGameId!==game.id||entry.technicalContext&&entry.technicalContext!==entry.callPresenceContext)return {available:false,reason:'Microfoon, koptelefoon of verbinding moeten opnieuw worden gecontroleerd.'};

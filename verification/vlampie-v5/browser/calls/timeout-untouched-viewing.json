@@ -1,0 +1,17 @@
+{
+  "errors": [],
+  "external": [],
+  "unexpected": [],
+  "actions": [],
+  "participation": [],
+  "simulatedMedia": true,
+  "actualCloud": false,
+  "actualYouTube": false,
+  "actualMicrophone": false,
+  "actualOBS": false,
+  "observedAt": "2026-12-15T01:35:49.197Z",
+  "mediaEvents": [
+    "synthetic:disconnect",
+    "synthetic:disconnect"
+  ]
+}

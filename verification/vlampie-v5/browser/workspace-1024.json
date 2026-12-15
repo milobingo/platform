@@ -35,115 +35,71 @@
       "method": "GET"
     },
     {
-      "path": "/api/bingo/games/25438666-b44a-48c4-a349-a42be9151623",
+      "path": "/api/bingo/games/807a44b6-09c2-40d6-9979-a9e18b7de646",
       "method": "GET"
     },
     {
-      "path": "/api/vlampie-v5?game=25438666-b44a-48c4-a349-a42be9151623&regieId=37db57c8-9e75-4f34-b259-12cc73bb0d7d",
+      "path": "/api/vlampie-v5?game=807a44b6-09c2-40d6-9979-a9e18b7de646&regieId=b5b572a3-4dc3-4138-bc8f-ec5718bb8acc",
       "method": "GET"
     },
     {
-      "path": "/api/vlampie-v5?game=25438666-b44a-48c4-a349-a42be9151623&regieId=37db57c8-9e75-4f34-b259-12cc73bb0d7d",
+      "path": "/api/vlampie-v5?game=807a44b6-09c2-40d6-9979-a9e18b7de646&regieId=b5b572a3-4dc3-4138-bc8f-ec5718bb8acc",
       "method": "GET"
     },
     {
-      "path": "/api/live-calls?role=host&clientId=37db57c8-9e75-4f34-b259-12cc73bb0d7d&gameId=25438666-b44a-48c4-a349-a42be9151623",
+      "path": "/api/live-calls?role=host&clientId=b5b572a3-4dc3-4138-bc8f-ec5718bb8acc&gameId=807a44b6-09c2-40d6-9979-a9e18b7de646",
       "method": "GET"
     },
     {
-      "path": "/api/bingo/games/25438666-b44a-48c4-a349-a42be9151623/chat",
+      "path": "/api/bingo/games/807a44b6-09c2-40d6-9979-a9e18b7de646/chat",
       "method": "GET"
     },
     {
-      "path": "/api/bingo/games/25438666-b44a-48c4-a349-a42be9151623/chat/stream?after=0",
+      "path": "/api/bingo/games/807a44b6-09c2-40d6-9979-a9e18b7de646/chat/stream?after=0",
       "method": "GET"
     },
     {
-      "path": "/api/bingo/games/25438666-b44a-48c4-a349-a42be9151623/chat/stream?after=0",
+      "path": "/api/bingo/games/807a44b6-09c2-40d6-9979-a9e18b7de646/chat/stream?after=0",
       "method": "GET"
     },
     {
-      "path": "/api/bingo/games/25438666-b44a-48c4-a349-a42be9151623/chat/stream?after=0",
+      "path": "/api/bingo/games/807a44b6-09c2-40d6-9979-a9e18b7de646/chat/stream?after=0",
       "method": "GET"
     },
     {
-      "path": "/api/bingo/games/25438666-b44a-48c4-a349-a42be9151623/chat/stream?after=0",
+      "path": "/api/bingo/games/807a44b6-09c2-40d6-9979-a9e18b7de646/chat/stream?after=0",
       "method": "GET"
     },
     {
-      "path": "/api/vlampie-v5?game=25438666-b44a-48c4-a349-a42be9151623&regieId=37db57c8-9e75-4f34-b259-12cc73bb0d7d",
+      "path": "/api/vlampie-v5?game=807a44b6-09c2-40d6-9979-a9e18b7de646&regieId=b5b572a3-4dc3-4138-bc8f-ec5718bb8acc",
       "method": "GET"
     },
     {
-      "path": "/api/bingo/games/25438666-b44a-48c4-a349-a42be9151623/chat/stream?after=0",
+      "path": "/api/bingo/games/807a44b6-09c2-40d6-9979-a9e18b7de646/chat/stream?after=0",
       "method": "GET"
     },
     {
-      "path": "/api/bingo/games/25438666-b44a-48c4-a349-a42be9151623/chat/stream?after=0",
+      "path": "/api/bingo/games/807a44b6-09c2-40d6-9979-a9e18b7de646/chat/stream?after=0",
       "method": "GET"
     },
     {
-      "path": "/api/bingo/games/25438666-b44a-48c4-a349-a42be9151623/chat/stream?after=0",
+      "path": "/api/bingo/games/807a44b6-09c2-40d6-9979-a9e18b7de646/chat/stream?after=0",
       "method": "GET"
     },
     {
-      "path": "/api/live-calls?role=host&clientId=37db57c8-9e75-4f34-b259-12cc73bb0d7d&gameId=25438666-b44a-48c4-a349-a42be9151623",
+      "path": "/api/live-calls?role=host&clientId=b5b572a3-4dc3-4138-bc8f-ec5718bb8acc&gameId=807a44b6-09c2-40d6-9979-a9e18b7de646",
       "method": "GET"
     },
     {
-      "path": "/api/bingo/games/25438666-b44a-48c4-a349-a42be9151623/chat/stream?after=0",
+      "path": "/api/bingo/games/807a44b6-09c2-40d6-9979-a9e18b7de646/chat/stream?after=0",
       "method": "GET"
     },
     {
-      "path": "/api/bingo/games/25438666-b44a-48c4-a349-a42be9151623/chat/stream?after=0",
+      "path": "/api/bingo/games/807a44b6-09c2-40d6-9979-a9e18b7de646/chat/stream?after=0",
       "method": "GET"
     },
     {
-      "path": "/api/bingo/games/25438666-b44a-48c4-a349-a42be9151623/chat/stream?after=0",
-      "method": "GET"
-    },
-    {
-      "path": "/api/bingo/games",
-      "method": "GET"
-    },
-    {
-      "path": "/api/characters",
-      "method": "GET"
-    },
-    {
-      "path": "/api/openai/status",
-      "method": "GET"
-    },
-    {
-      "path": "/api/auth/session",
-      "method": "GET"
-    },
-    {
-      "path": "/api/bingo/games/25438666-b44a-48c4-a349-a42be9151623",
-      "method": "GET"
-    },
-    {
-      "path": "/api/vlampie-v5?game=25438666-b44a-48c4-a349-a42be9151623&regieId=f300bb7a-ee88-40cb-b3f6-40ab1562d1ab",
-      "method": "GET"
-    },
-    {
-      "path": "/api/vlampie-v5?game=25438666-b44a-48c4-a349-a42be9151623&regieId=f300bb7a-ee88-40cb-b3f6-40ab1562d1ab",
-      "method": "GET"
-    },
-    {
-      "path": "/api/live-calls?role=host&clientId=f300bb7a-ee88-40cb-b3f6-40ab1562d1ab&gameId=25438666-b44a-48c4-a349-a42be9151623",
-      "method": "GET"
-    },
-    {
-      "path": "/api/bingo/games/25438666-b44a-48c4-a349-a42be9151623/chat",
-      "method": "GET"
-    },
-    {
-      "path": "/api/bingo/games/25438666-b44a-48c4-a349-a42be9151623/chat/stream?after=0",
-      "method": "GET"
-    },
-    {
-      "path": "/api/bingo/games/25438666-b44a-48c4-a349-a42be9151623/chat/stream?after=0",
+      "path": "/api/bingo/games/807a44b6-09c2-40d6-9979-a9e18b7de646/chat/stream?after=0",
       "method": "GET"
     },
     {
@@ -163,63 +119,119 @@
       "method": "GET"
     },
     {
-      "path": "/api/bingo/games/25438666-b44a-48c4-a349-a42be9151623/chat/stream?after=0",
+      "path": "/api/bingo/games/807a44b6-09c2-40d6-9979-a9e18b7de646",
       "method": "GET"
     },
     {
-      "path": "/api/bingo/games/25438666-b44a-48c4-a349-a42be9151623",
+      "path": "/api/vlampie-v5?game=807a44b6-09c2-40d6-9979-a9e18b7de646&regieId=c3352734-3076-49cd-8dcb-207632ba43b1",
       "method": "GET"
     },
     {
-      "path": "/api/vlampie-v5?game=25438666-b44a-48c4-a349-a42be9151623&regieId=685d7d93-64bb-4339-8089-539216b68f5b",
+      "path": "/api/vlampie-v5?game=807a44b6-09c2-40d6-9979-a9e18b7de646&regieId=c3352734-3076-49cd-8dcb-207632ba43b1",
       "method": "GET"
     },
     {
-      "path": "/api/vlampie-v5?game=25438666-b44a-48c4-a349-a42be9151623&regieId=685d7d93-64bb-4339-8089-539216b68f5b",
+      "path": "/api/live-calls?role=host&clientId=c3352734-3076-49cd-8dcb-207632ba43b1&gameId=807a44b6-09c2-40d6-9979-a9e18b7de646",
       "method": "GET"
     },
     {
-      "path": "/api/bingo/games/25438666-b44a-48c4-a349-a42be9151623/chat/stream?after=0",
+      "path": "/api/bingo/games/807a44b6-09c2-40d6-9979-a9e18b7de646/chat",
       "method": "GET"
     },
     {
-      "path": "/api/vlampie-v5?game=25438666-b44a-48c4-a349-a42be9151623&regieId=f300bb7a-ee88-40cb-b3f6-40ab1562d1ab",
+      "path": "/api/bingo/games/807a44b6-09c2-40d6-9979-a9e18b7de646/chat/stream?after=0",
       "method": "GET"
     },
     {
-      "path": "/api/bingo/games/25438666-b44a-48c4-a349-a42be9151623/chat/stream?after=0",
+      "path": "/api/bingo/games/807a44b6-09c2-40d6-9979-a9e18b7de646/chat/stream?after=0",
       "method": "GET"
     },
     {
-      "path": "/api/live-calls?role=host&clientId=f300bb7a-ee88-40cb-b3f6-40ab1562d1ab&gameId=25438666-b44a-48c4-a349-a42be9151623",
+      "path": "/api/bingo/games",
       "method": "GET"
     },
     {
-      "path": "/api/bingo/games/25438666-b44a-48c4-a349-a42be9151623/chat/stream?after=0",
+      "path": "/api/characters",
       "method": "GET"
     },
     {
-      "path": "/api/bingo/games/25438666-b44a-48c4-a349-a42be9151623/chat/stream?after=0",
+      "path": "/api/openai/status",
       "method": "GET"
     },
     {
-      "path": "/api/bingo/games/25438666-b44a-48c4-a349-a42be9151623/chat/stream?after=0",
+      "path": "/api/auth/session",
       "method": "GET"
     },
     {
-      "path": "/api/bingo/games/25438666-b44a-48c4-a349-a42be9151623/chat/stream?after=0",
+      "path": "/api/bingo/games/807a44b6-09c2-40d6-9979-a9e18b7de646/chat/stream?after=0",
       "method": "GET"
     },
     {
-      "path": "/api/bingo/games/25438666-b44a-48c4-a349-a42be9151623/chat/stream?after=0",
+      "path": "/api/bingo/games/807a44b6-09c2-40d6-9979-a9e18b7de646",
       "method": "GET"
     },
     {
-      "path": "/api/bingo/games/25438666-b44a-48c4-a349-a42be9151623/chat/stream?after=0",
+      "path": "/api/bingo/games/807a44b6-09c2-40d6-9979-a9e18b7de646/chat/stream?after=0",
       "method": "GET"
     },
     {
-      "path": "/api/bingo/games/25438666-b44a-48c4-a349-a42be9151623",
+      "path": "/api/vlampie-v5?game=807a44b6-09c2-40d6-9979-a9e18b7de646&regieId=c3352734-3076-49cd-8dcb-207632ba43b1",
+      "method": "GET"
+    },
+    {
+      "path": "/api/vlampie-v5?game=807a44b6-09c2-40d6-9979-a9e18b7de646&regieId=aabdaabc-20c2-4125-aa7b-6fb18adae287",
+      "method": "GET"
+    },
+    {
+      "path": "/api/vlampie-v5?game=807a44b6-09c2-40d6-9979-a9e18b7de646&regieId=aabdaabc-20c2-4125-aa7b-6fb18adae287",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/807a44b6-09c2-40d6-9979-a9e18b7de646/chat/stream?after=0",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/807a44b6-09c2-40d6-9979-a9e18b7de646/chat/stream?after=0",
+      "method": "GET"
+    },
+    {
+      "path": "/api/live-calls?role=host&clientId=c3352734-3076-49cd-8dcb-207632ba43b1&gameId=807a44b6-09c2-40d6-9979-a9e18b7de646",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/807a44b6-09c2-40d6-9979-a9e18b7de646/chat/stream?after=0",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/807a44b6-09c2-40d6-9979-a9e18b7de646/chat/stream?after=0",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/807a44b6-09c2-40d6-9979-a9e18b7de646/chat/stream?after=0",
+      "method": "GET"
+    },
+    {
+      "path": "/api/vlampie-v5?game=807a44b6-09c2-40d6-9979-a9e18b7de646&regieId=c3352734-3076-49cd-8dcb-207632ba43b1",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/807a44b6-09c2-40d6-9979-a9e18b7de646/chat/stream?after=0",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/807a44b6-09c2-40d6-9979-a9e18b7de646",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/807a44b6-09c2-40d6-9979-a9e18b7de646/chat/stream?after=0",
+      "method": "GET"
+    },
+    {
+      "path": "/api/live-calls?role=host&clientId=c3352734-3076-49cd-8dcb-207632ba43b1&gameId=807a44b6-09c2-40d6-9979-a9e18b7de646",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/807a44b6-09c2-40d6-9979-a9e18b7de646/chat/stream?after=0",
       "method": "GET"
     }
   ],

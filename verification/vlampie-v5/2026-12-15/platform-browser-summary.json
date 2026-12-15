@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "observedAt": "2026-12-15",
+  "source": "local working tree after scoped-discovery/call/refund corrections",
+  "stats": {
+    "startTime": "2026-12-15T01:38:27.498Z",
+    "duration": 267518.07700000005,
+    "expected": 92,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "actualBrowser": true,
+  "actualProviderRequests": false,
+  "staging": false
+}

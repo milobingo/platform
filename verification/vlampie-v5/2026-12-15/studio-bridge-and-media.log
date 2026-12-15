@@ -1,0 +1,33 @@
+✔ private immutable upload reuses hash, never publishes asset, serves authenticated range (83.485396ms)
+✔ only magic-checked media types and bounded files are accepted; no HTML/SVG/remote URL (22.024051ms)
+✔ queue and double clicks are durable and content-bound; local play awaits a real media event ACK (67.194155ms)
+✔ pause, independent hold, takeover and reload never authorize automatic replay (32.349726ms)
+✔ foreign, missing, expired and second-instance controls cannot mutate or replay a media request (27.595249ms)
+✔ production and disabled gates reject even valid owner and stored asset; bad ACK cannot fake completion (30.517843ms)
+✔ native projection strips reserved draws, producer identities and call guests (2.120714ms)
+✔ foreign, expired, malformed and stale-binding snapshots fail closed (0.434261ms)
+✔ sidecar origin and native request cannot publish, draw or prove OBS output (0.562959ms)
+✔ private token files reject broad mode and symlinks (9.600593ms)
+✔ real loopback HTTP relay authenticates both hops and recovers durable ordering after restart (76.234513ms)
+✔ relay fails safely on revoked grant and never reflects credentials (8.213214ms)
+✔ canonical indices have one explicit boundary; goal change preserves the round register (2.360545ms)
+✔ reservation and unrelated/private values never enter the native projection (0.308937ms)
+✔ stale and foreign snapshots fail closed; altered commit content is rejected (1.002287ms)
+✔ pause, reconnect and restart restore without reveal or audio replay (0.408125ms)
+✔ real loopback sidecar → adapter → simulated native: 1,15,16,31 exactly once, N31 last (129.371852ms)
+✔ camera received and engine applied are separate; renderer never claims an OBS frame (24.510602ms)
+✔ wrong native number stops further presentation; no new platform request on retry (9.814549ms)
+✔ file receiver uses the exact production IPC shape and waits for application evidence (42.280266ms)
+✔ fake receiver binds loopback and rejects browser/cookie or missing authentication (6.375751ms)
+✔ Milo legacy sidecar packet remains unchanged; only the explicit Vlampie profile passes (0.648837ms)
+✔ private winner envelope uses a dedicated request; generic poll, snapshot and recovery stay clean (0.921184ms)
+✔ private preparation is off for the first-ball rehearsal and cannot claim a native minigame (11.475897ms)
+✔ real V22 source guards local transports and keeps native application distinct from OBS proof (1.161137ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 354.334184

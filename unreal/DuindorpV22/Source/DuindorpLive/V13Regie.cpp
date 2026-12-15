@@ -191,6 +191,7 @@ struct FStudioV13
         PC->ClientSetHUD(AV13Titels::StaticClass());
         if (APawn* Pawn=PC->GetPawn()) Pawn->SetActorHiddenInGame(true);
         bReady=InitPlatformV5();
+        if(!bReady){Close();return;}
         UE_LOG(LogTemp,Display,TEXT("V13 ONLINE %s"),*Base);
     }
     void Clear()
