@@ -12,10 +12,14 @@ import {nativeReceiptConfig} from '../scripts/vlampie-v5/private-native-receipt.
 import {buildPrivateNativeTools} from '../unreal/DuindorpV22/Build-Private-Native-Tools.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
-test('native companions exactly intersect the two immutable staging fixtures and bind each runtime',async()=>{
+test('native companions exactly intersect the three immutable staging fixtures and bind each runtime',async()=>{
  const raw=await readFile(new URL('../scripts/vlampie-v5/private-native-targets.json',import.meta.url)),data=JSON.parse(raw);
  assert.equal(data.nativeBuildSha256,PRIVATE_NATIVE_BUILD);
- assert.equal(data.targets.length,2);
+ assert.equal(data.targets.length,3);
+ assert.equal(createHash('sha256').update(JSON.stringify(data.targets.slice(0,2))).digest('hex'),'ec6890d676da027595284ea7b8c3544f2322dae2d2f5c7260667b12a955e91e1');
+ assert.deepEqual(data.targets.map(t=>t.gameId),['e3a59cb6-f6f5-4a92-aad8-24561316915c','c71bcd73-bc2b-4e05-b98a-34fc8b844a40','02704d1c-297c-473c-8765-0315e8a56f3d']);
+ assert.equal(data.targets[2].marker,'c75ab121-9c3e-4c85-9d8a-7e7dc119ddc5');
+ assert.equal(data.targets[2].runtime,'/tmp/vlampie-v5-staging-broadcast-20261215-r3');
  assert.deepEqual(data.targets.map(t=>t.gameId).sort(),Object.keys(PRIVATE_FIXTURE_TARGETS).sort());
  for(const item of data.targets){
   const target=privateNativeTarget(item.gameId),central=PRIVATE_FIXTURE_TARGETS[item.gameId];
@@ -28,7 +32,7 @@ test('native companions exactly intersect the two immutable staging fixtures and
  const python=execFileSync('python3',['-B','-c',"import sys,json;sys.path.insert(0,sys.argv[1]);import private_native_targets as t;print(json.dumps({'build':t.BUILD,'hash':t.COMPANION_SHA256,'targets':[t.native_target(p) for p in sys.argv[2:]]}))",root+'unreal/DuindorpV22/tests',...data.targets.map(t=>t.runtime)],{encoding:'utf8'});
  const companion=JSON.parse(python);assert.equal(companion.build,PRIVATE_NATIVE_BUILD);assert.equal(companion.hash,createHash('sha256').update(raw).digest('hex'));assert.deepEqual(companion.targets,data.targets);
 });
-test('result receipt config accepts either protected fixture and refuses other shows or native builds',()=>{
+test('result receipt config accepts each protected fixture and refuses other shows or native builds',()=>{
  const now=Date.now();
  for(const target of Object.values(PRIVATE_FIXTURE_TARGETS)){
   const config={version:1,origin:target.origin,gameId:target.gameId,engineId:'10000000-0000-4000-8000-000000000001',generation:1,epoch:'10000000-0000-4000-8000-000000000002',nativeBuildSha256:PRIVATE_NATIVE_BUILD,expiresAt:now+60000,nativeDirectory:'/tmp/native-target-test'};
@@ -40,6 +44,7 @@ test('bundled duplicate operator does not execute its generic sampler dependency
  const directory=await mkdtemp(join(tmpdir(),'v5-native-tools-test-'));
  try{
   const manifest=await buildPrivateNativeTools(directory);assert.equal(manifest.sessionStarted,false);assert.equal(manifest.networkUsed,false);
+  assert(manifest.files.some(file=>file.name==='observe-native-media.py'));
   const duplicate=spawnSync(process.execPath,[join(directory,'duplicate-native-result.mjs'),'inspect','/tmp/not-an-allowed-fixture'],{encoding:'utf8'});
   assert.equal(duplicate.status,1);assert.equal(duplicate.stdout,'');
   assert.deepEqual(duplicate.stderr.trim().split('\n').map(line=>JSON.parse(line).code),['duplicate_operator_scope']);

@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "scope": "actual protected staging fixture; native GPU capture only",
+  "programmeConfirmed": false,
+  "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+  "engineId": "54fc1acc-f81b-4fbc-93ae-fb29d1f37f30",
+  "generation": 2,
+  "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+  "warmupSeconds": 0,
+  "measurementSeconds": 59.997,
+  "uniqueCompletedFramesObserved": 1800,
+  "observedCompletedFpsLowerBound": 29.98483257496208,
+  "enqueuedSequenceFps": 29.98483257496208,
+  "droppedFramesDelta": 0,
+  "intervalMs": {
+    "p50": 33,
+    "p95": 38,
+    "max": 65
+  },
+  "invalidWarmupPolls": 0,
+  "invalidMeasurementPolls": 70,
+  "epochsObserved": [
+    "ba27df6e-7b8f-4812-8997-61428f80cb9d"
+  ],
+  "first": {
+    "version": 1,
+    "captureId": "01a27b10-cdf3-75a2-b449-e8c9473fea90",
+    "sequence": 6576,
+    "slot": 0,
+    "file": "frame-0.bgra",
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "capturedAt": 1797361251963,
+    "writtenAt": 1797361251994,
+    "monotonicSeconds": 2474354.790077925,
+    "droppedFrames": 7,
+    "pixelFormat": "BGRA8",
+    "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+    "audio": false,
+    "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+    "engineId": "54fc1acc-f81b-4fbc-93ae-fb29d1f37f30",
+    "environment": "https://milo-staging.dgwebservices.nl",
+    "generation": 2,
+    "epoch": "ba27df6e-7b8f-4812-8997-61428f80cb9d",
+    "expiresAt": 1797361261153,
+    "appliedVersion": {
+      "game": 659,
+      "studio": 18
+    }
+  },
+  "last": {
+    "version": 1,
+    "captureId": "01a27b10-cdf3-75a2-b449-e8c9473fea90",
+    "sequence": 8375,
+    "slot": 2,
+    "file": "frame-2.bgra",
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "capturedAt": 1797361311960,
+    "writtenAt": 1797361311994,
+    "monotonicSeconds": 2474414.787101788,
+    "droppedFrames": 7,
+    "pixelFormat": "BGRA8",
+    "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+    "audio": false,
+    "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+    "engineId": "54fc1acc-f81b-4fbc-93ae-fb29d1f37f30",
+    "environment": "https://milo-staging.dgwebservices.nl",
+    "generation": 2,
+    "epoch": "ba27df6e-7b8f-4812-8997-61428f80cb9d",
+    "expiresAt": 1797361321542,
+    "appliedVersion": {
+      "game": 671,
+      "studio": 18
+    }
+  }
+}

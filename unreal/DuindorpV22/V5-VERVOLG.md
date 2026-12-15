@@ -364,17 +364,22 @@ overlaymap en wordt na intrekken van de proefmachtigingen verwijderd. Een
 nieuwe sleutel vereist een nieuwe expliciete key-ID; hergebruik deze tijdelijke
 sleutel niet voor een volgende productie-inrichting.
 
-De native operators zijn beperkt tot de twee vaste records uit
+De native operators zijn beperkt tot de drie vaste records uit
 `scripts/vlampie-v5/private-fixture-targets.mjs`: de oorspronkelijke proef
-`e3a59cb6-f6f5-4a92-aad8-24561316915c` en de nieuwe onafhankelijke proef
-`c71bcd73-bc2b-4e05-b98a-34fc8b844a40`. Hun runtimes zijn respectievelijk
-`/tmp/vlampie-v5-staging-broadcast-20261215` en diezelfde naam met `-r2`.
+`e3a59cb6-f6f5-4a92-aad8-24561316915c`, de onafhankelijke proef
+`c71bcd73-bc2b-4e05-b98a-34fc8b844a40` en de afzonderlijke Plingo-herhaalproef
+`02704d1c-297c-473c-8765-0315e8a56f3d`. Hun runtimes zijn respectievelijk
+`/tmp/vlampie-v5-staging-broadcast-20261215` en diezelfde naam met `-r2` of `-r3`.
 De nieuwe proef hergebruikt geen oude kaarten, uitslagen, native binding,
 adapterjournal of machtiging. De oorspronkelijke runtime en alle bewijzen
 blijven behouden. De JSON- en Python-companion binden iedere show aan zijn
 eigen runtime en hostmap; onbekende en gekruiste bindings worden geweigerd.
-Deze allowlist verleent zelf geen toegang: beide routes vereisen nieuwe,
+Deze allowlist verleent zelf geen toegang: alle routes vereisen nieuwe,
 beperkte en geldige servermachtigingen. De modulehash blijft `a6dc5105…`.
+De derde route is uitsluitend bedoeld voor één nieuwe officiële Plingo-uitslag
+en een echte pauzeproef na de appcorrectie. Zij reset geen eerder resultaat.
+Een sourcewijziging van de allowlist wijzigt geen database, stagingconfiguratie,
+machtiging of actieve runtime. De lopende R2-proef houdt haar bestaande bundle.
 
 Bouw de afzonderlijke native operators reproduceerbaar met
 `node unreal/DuindorpV22/Build-Private-Native-Tools.mjs /private/output`.
@@ -395,7 +400,7 @@ de nieuwe private cache worden gekopieerd; globale caches blijven intact.
 De aanvullende read-only meter
 `python3 -B tests/observe-native-media.py --runtime <privé-runtime> --seconds 5400`
 vergelijkt iedere seconde de ruwe GPU-frameklok met de JPEG-frameklok en
-compressiemetingen. Hij accepteert uitsluitend de twee vaste runtimes,
+compressiemetingen. Hij accepteert uitsluitend de drie vaste runtimes,
 UID 1000, private metadata en de juiste show/engine/generatie/module.
 Verlopen of tijdens herstart achtergebleven frames worden niet doorgestuurd.
 De looptijd eindigt uiterlijk bij het verlopen van de bestaande machtiging;
