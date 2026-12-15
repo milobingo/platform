@@ -1,5 +1,10 @@
+import {CALL_AUDIO_PRIVATE_FIXTURE_GAME,PRIVATE_FIXTURE_OWNER,privateFixtureBinding} from './private-fixture-targets.mjs';
+
 /** Shared local video boundary. Does not connect, publish or alter programme. */
 const uuid=value=>/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value||'');
+export const PRIVATE_2D_CALL_PROFILE='private-2d-call-retest';
+export function private2dCallScope(value){return value?.profile===PRIVATE_2D_CALL_PROFILE&&value.gameId===CALL_AUDIO_PRIVATE_FIXTURE_GAME&&value.ownerId===PRIVATE_FIXTURE_OWNER&&privateFixtureBinding(value.gameId,value.fixtureMarker,value.ownerId);}
+export function privateProgrammeSourceAllowed(value,source){return value?.gameId===CALL_AUDIO_PRIVATE_FIXTURE_GAME||value?.profile===PRIVATE_2D_CALL_PROFILE?private2dCallScope(value)&&source==='2d':value?.profile===undefined&&['2d','3d'].includes(source);}
 export function privatePublisherRun(){let generation=0;return {begin:()=>++generation,invalidate:()=>++generation,current:id=>id===generation};}
 export function nativeFrameMeetsRequirement(frame,requirement,{now=Date.now(),maxAgeMs=1000}={}){
  return !!frame&&!!requirement&&uuid(requirement.epoch)&&frame.epoch===requirement.epoch&&

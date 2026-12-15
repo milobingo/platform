@@ -7,7 +7,7 @@ import {pathToFileURL} from 'node:url';
 /** Includes locked dependencies: /opt must not depend on a global node_modules. */
 export async function buildStagingV5Tools(directory){
  const output=resolve(directory);await mkdir(output,{recursive:true,mode:0o700});const files=[];
- for(const [entry,name]of[['staging-broadcast-fixture.mjs','fixture.mjs'],['staging-result-driver-cli.mjs','result.mjs'],['staging-broadcast-fixture-r2.mjs','fixture-r2.mjs'],['staging-result-driver-r2-cli.mjs','result-r2.mjs'],['staging-broadcast-fixture-r3.mjs','fixture-r3.mjs'],['staging-result-driver-r3-cli.mjs','result-r3.mjs']]){
+ for(const [entry,name]of[['staging-broadcast-fixture.mjs','fixture.mjs'],['staging-result-driver-cli.mjs','result.mjs'],['staging-broadcast-fixture-r2.mjs','fixture-r2.mjs'],['staging-result-driver-r2-cli.mjs','result-r2.mjs'],['staging-broadcast-fixture-r3.mjs','fixture-r3.mjs'],['staging-result-driver-r3-cli.mjs','result-r3.mjs'],['staging-broadcast-fixture-r4.mjs','fixture-r4.mjs']]){
   const outfile=resolve(output,name);await build({entryPoints:['scripts/vlampie-v5/'+entry],bundle:true,format:'esm',platform:'node',target:'node24',external:['pg-native'],banner:{js:"import {createRequire as v5CreateRequire} from 'node:module';const require=v5CreateRequire(import.meta.url);"},outfile});
   await chmod(outfile,0o600);const bytes=await readFile(outfile);files.push({name,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')});
  }

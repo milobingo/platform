@@ -6,7 +6,7 @@ import {execFileSync,spawnSync} from 'node:child_process';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {PRIVATE_FIXTURE_TARGETS} from '../scripts/vlampie-v5/private-fixture-targets.mjs';
+import {PRIVATE_FIXTURE_TARGETS,CALL_AUDIO_PRIVATE_FIXTURE_GAME} from '../scripts/vlampie-v5/private-fixture-targets.mjs';
 import {PRIVATE_NATIVE_BUILD,privateNativeTarget,privateNativeRuntime} from '../scripts/vlampie-v5/private-native-targets.mjs';
 import {nativeReceiptConfig} from '../scripts/vlampie-v5/private-native-receipt.mjs';
 import {buildPrivateNativeTools} from '../unreal/DuindorpV22/Build-Private-Native-Tools.mjs';
@@ -20,7 +20,7 @@ test('native companions exactly intersect the three immutable staging fixtures a
  assert.deepEqual(data.targets.map(t=>t.gameId),['e3a59cb6-f6f5-4a92-aad8-24561316915c','c71bcd73-bc2b-4e05-b98a-34fc8b844a40','02704d1c-297c-473c-8765-0315e8a56f3d']);
  assert.equal(data.targets[2].marker,'c75ab121-9c3e-4c85-9d8a-7e7dc119ddc5');
  assert.equal(data.targets[2].runtime,'/tmp/vlampie-v5-staging-broadcast-20261215-r3');
- assert.deepEqual(data.targets.map(t=>t.gameId).sort(),Object.keys(PRIVATE_FIXTURE_TARGETS).sort());
+ assert.deepEqual(data.targets.map(t=>t.gameId).sort(),Object.keys(PRIVATE_FIXTURE_TARGETS).filter(id=>id!==CALL_AUDIO_PRIVATE_FIXTURE_GAME).sort());
  for(const item of data.targets){
   const target=privateNativeTarget(item.gameId),central=PRIVATE_FIXTURE_TARGETS[item.gameId];
   assert(Object.isFrozen(target));assert.strictEqual(privateNativeRuntime(item.runtime),target);
@@ -34,7 +34,7 @@ test('native companions exactly intersect the three immutable staging fixtures a
 });
 test('result receipt config accepts each protected fixture and refuses other shows or native builds',()=>{
  const now=Date.now();
- for(const target of Object.values(PRIVATE_FIXTURE_TARGETS)){
+ for(const target of Object.values(PRIVATE_FIXTURE_TARGETS).filter(t=>t.gameId!==CALL_AUDIO_PRIVATE_FIXTURE_GAME)){
   const config={version:1,origin:target.origin,gameId:target.gameId,engineId:'10000000-0000-4000-8000-000000000001',generation:1,epoch:'10000000-0000-4000-8000-000000000002',nativeBuildSha256:PRIVATE_NATIVE_BUILD,expiresAt:now+60000,nativeDirectory:'/tmp/native-target-test'};
   assert.strictEqual(nativeReceiptConfig(config,{now}),config);
   for(const edit of [v=>v.gameId='10000000-0000-4000-8000-000000000003',v=>v.origin='https://milo.dgwebservices.nl',v=>v.nativeBuildSha256='b'.repeat(64)]){const bad={...config};edit(bad);assert.throws(()=>nativeReceiptConfig(bad,{now}));}
@@ -48,8 +48,8 @@ test('bundled duplicate operator does not execute its generic sampler dependency
   assert(manifest.files.some(file=>file.name==='observe-programme-origin.py'));
   // A standalone /tmp bundle is intentionally shallower than a repo checkout.
   // Its pinned adjacent companion must load without indexing a missing parent.
-  const imported=execFileSync('python3',['-B','-c',"import sys,json;sys.path.insert(0,sys.argv[1]);import private_native_targets as t;print(json.dumps([t.native_game(i) for i in sys.argv[2:]]))",directory,...Object.keys(PRIVATE_FIXTURE_TARGETS)],{encoding:'utf8'});
-  assert.deepEqual(JSON.parse(imported).map(item=>item.gameId),Object.keys(PRIVATE_FIXTURE_TARGETS));
+  const imported=execFileSync('python3',['-B','-c',"import sys,json;sys.path.insert(0,sys.argv[1]);import private_native_targets as t;print(json.dumps([t.native_game(i) for i in sys.argv[2:]]))",directory,...Object.keys(PRIVATE_FIXTURE_TARGETS).filter(id=>id!==CALL_AUDIO_PRIVATE_FIXTURE_GAME)],{encoding:'utf8'});
+  assert.deepEqual(JSON.parse(imported).map(item=>item.gameId),Object.keys(PRIVATE_FIXTURE_TARGETS).filter(id=>id!==CALL_AUDIO_PRIVATE_FIXTURE_GAME));
   const duplicate=spawnSync(process.execPath,[join(directory,'duplicate-native-result.mjs'),'inspect','/tmp/not-an-allowed-fixture'],{encoding:'utf8'});
   assert.equal(duplicate.status,1);assert.equal(duplicate.stdout,'');
   assert.deepEqual(duplicate.stderr.trim().split('\n').map(line=>JSON.parse(line).code),['duplicate_operator_scope']);
@@ -57,3 +57,5 @@ test('bundled duplicate operator does not execute its generic sampler dependency
   assert.equal(generic.status,1);assert.equal(generic.stdout,'');assert.equal(JSON.parse(generic.stderr).code,'native_sample_usage');
  }finally{await rm(directory,{recursive:true,force:true});}
 });
+
+test('the exact 2D call-only target is deliberately absent from every native runtime catalog',()=>{assert.equal(privateNativeTarget(CALL_AUDIO_PRIVATE_FIXTURE_GAME),null);assert.equal(privateNativeRuntime('/tmp/vlampie-v5-staging-broadcast-20261215-r4'),null);const now=Date.now();assert.throws(()=>nativeReceiptConfig({version:1,origin:'https://milo-staging.dgwebservices.nl',gameId:CALL_AUDIO_PRIVATE_FIXTURE_GAME,engineId:'10000000-0000-4000-8000-000000000001',generation:1,epoch:'10000000-0000-4000-8000-000000000002',nativeBuildSha256:PRIVATE_NATIVE_BUILD,expiresAt:now+60000,nativeDirectory:'/tmp/native-target-test'},{now}));});

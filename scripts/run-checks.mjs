@@ -36,6 +36,7 @@ checks.unshift('tests/vlampie-v5-native-targets.test.mjs');
 checks.unshift('tests/vlampie-v5-duplicate-result-probe.test.mjs');
 checks.unshift('tests/vlampie-v5-owner-context.test.mjs');
 checks.unshift('tests/studio-3d-engine-error-diagnostics.test.mjs');
+checks.unshift('tests/vlampie-v5-call-only-fixture.test.mjs');
 await mkdir('verification/local-testlogs',{recursive:true});
 const results=[];
 for(const path of checks){
