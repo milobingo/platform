@@ -3,10 +3,12 @@
 `scripts/vlampie-v5/private-receive-probe.mjs` is een afzonderlijke technische
 ontvanger. Hij publiceert geen beeld, audio, data, uitslag of spelhandeling en
 laadt geen gebruikerssessie. Hij start alleen na een expliciete private
-configuratie met `ready:true`. De vaste toegestane show is
-`e3a59cb6-f6f5-4a92-aad8-24561316915c` op
-`https://milo-staging.dgwebservices.nl`. Productie en andere shows worden
-afgewezen. Dit is geen capaciteitsproef en geen fysieke OBS-, Chromecast- of
+configuratie met `ready:true`. Alleen de twee exacte show-/markerparen uit
+`scripts/vlampie-v5/private-fixture-targets.mjs` zijn toegestaan op
+`https://milo-staging.dgwebservices.nl`: R1 `e3a59cb6-f6f5-4a92-aad8-24561316915c`
+en de aparte R2 `c71bcd73-bc2b-4e05-b98a-34fc8b844a40`. De ontvangermachtiging
+moet voor de gekozen show zijn uitgegeven. Productie, verwisselde markers en
+andere shows worden afgewezen. Dit is geen capaciteitsproef en geen fysieke OBS-, Chromecast- of
 AirPlay-meting.
 
 ## Voorwaarden
@@ -36,17 +38,18 @@ zonder geldige rechten:
   "ready": true,
   "testOnly": true,
   "realParticipants": 0,
-  "gameId": "e3a59cb6-f6f5-4a92-aad8-24561316915c",
+  "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+  "fixtureMarker": "3b70dfde-5f99-4001-a3eb-9bc5b91137d6",
   "generation": 1,
   "broadcastGeneration": "00000000000000000000000000000000",
-  "viewerAccountId": "00000000-0000-4000-8000-000000000001",
+  "viewerAccountId": "f9ac0e4b-4e4f-4b33-8ec9-1ff0a78f7394",
   "expiresAt": 0,
   "seconds": 60,
   "workDirectory": "/private/v5/new-external-receive",
   "viewer": {
     "url": "wss://milo-staging.dgwebservices.nl",
     "token": "REPLACE_WITH_SHORT_LIVED_READ_ONLY_VIEWER_TOKEN",
-    "publisherIdentity": "programme-e3a59cb6-f6f5-4a92-aad8-24561316915c"
+    "publisherIdentity": "programme-c71bcd73-bc2b-4e05-b98a-34fc8b844a40"
   },
   "hls": {
     "url": "https://milo-staging.dgwebservices.nl/api/broadcast/hls/REPLACE_WITH_PRIVATE_V2_CAPABILITY/live.m3u8"
@@ -56,11 +59,14 @@ zonder geldige rechten:
 ```
 
 `generation` is de integer van de regiesessie; `broadcastGeneration` is de
-32-cijferige hexwaarde `n` uit de uitzend-/HLS-status. De account-ID moet exact
+32-cijferige hexwaarde `n` uit de uitzend-/HLS-status. De account-ID moet een van de twee vaste fictieve gezinsaccounts zijn en exact
 de private HLS-claim `a` zijn. De HLS-link verloopt binnen maximaal vijf minuten;
 de meetduur plus opstartmarge moet binnen de configuratievervaltijd passen.
 Een technische rookproef kan 20–90 seconden duren. Gebruik voor het uiteindelijke
-decoderbewijs minimaal 60 seconden. Deel de rechten via een lokaal bestand,
+decoderbewijs minimaal 60 seconden. Plan gewone hoorbare testcues tijdens warmup
+en opnieuw tijdens de meting, waaronder in de laatste twintig seconden; stil
+audio-RTP is geen positieve PCM-controle. Een 120s-bronproef kan een 60s-decoderproef
+omvatten zonder de korte kijkmachtiging te verlengen. Deel de rechten via een lokaal bestand,
 nooit via stdout, Git, screenshots of chat.
 
 ```bash
