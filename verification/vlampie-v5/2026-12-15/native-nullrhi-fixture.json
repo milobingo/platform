@@ -1,0 +1,197 @@
+{
+  "version": 1,
+  "renderMode": "NullRHI",
+  "gpuFrames": false,
+  "assetBasis": "read-only V15 content reference; V22 overlay source",
+  "engineBuild": "5.9.0 CL60738873",
+  "nativeBinarySha256": "4f1cd818680a791519e8a39598e0f00b34f388808e3ff6cd644792e5098fe300",
+  "proof": {
+    "version": 1,
+    "source": "isolated-fictitious-source",
+    "realServer": false,
+    "realNativeReceipts": true,
+    "officialAudioPlayed": false,
+    "broadcastStarted": false,
+    "programmeSource": "2d",
+    "numbers": [
+      1
+    ],
+    "uniqueCommits": 1,
+    "results": [
+      {
+        "label": "empty recovery",
+        "sequence": 1,
+        "revision": {
+          "game": 4,
+          "studio": 1
+        },
+        "recovery": true,
+        "reveal": null,
+        "receipt": {
+          "version": 1,
+          "profile": "duindorp-v22",
+          "gameId": "d0ea85eb-eb67-477d-b91b-2d8f4997489f",
+          "environment": "https://milo-staging.dgwebservices.nl",
+          "engineId": "71408697-51c5-4860-b33c-b850fa7962b9",
+          "sessionId": "af7a1743-1710-4f41-9f16-b89fd265354a",
+          "generation": 1,
+          "sequence": 1,
+          "status": "applied",
+          "appliedVersion": {
+            "game": 1,
+            "studio": 1
+          },
+          "drawn": [],
+          "lastNumber": null,
+          "audioOwner": "existing-output",
+          "localAudio": false,
+          "programmeConfirmed": false,
+          "commands": []
+        }
+      },
+      {
+        "label": "neutral reserve (no number)",
+        "sequence": 2,
+        "revision": {
+          "game": 4,
+          "studio": 1
+        },
+        "recovery": false,
+        "reveal": null,
+        "receipt": {
+          "version": 1,
+          "profile": "duindorp-v22",
+          "gameId": "d0ea85eb-eb67-477d-b91b-2d8f4997489f",
+          "environment": "https://milo-staging.dgwebservices.nl",
+          "engineId": "71408697-51c5-4860-b33c-b850fa7962b9",
+          "sessionId": "af7a1743-1710-4f41-9f16-b89fd265354a",
+          "generation": 1,
+          "sequence": 2,
+          "status": "applied",
+          "appliedVersion": {
+            "game": 2,
+            "studio": 1
+          },
+          "drawn": [],
+          "lastNumber": null,
+          "audioOwner": "existing-output",
+          "localAudio": false,
+          "programmeConfirmed": false,
+          "commands": []
+        }
+      },
+      {
+        "label": "confirmed fixture number 1",
+        "sequence": 3,
+        "revision": {
+          "game": 4,
+          "studio": 1
+        },
+        "recovery": false,
+        "reveal": {
+          "commitId": "c50f10d2-6f8c-45c3-bbd1-421056890497",
+          "number": 1
+        },
+        "receipt": {
+          "version": 1,
+          "profile": "duindorp-v22",
+          "gameId": "d0ea85eb-eb67-477d-b91b-2d8f4997489f",
+          "environment": "https://milo-staging.dgwebservices.nl",
+          "engineId": "71408697-51c5-4860-b33c-b850fa7962b9",
+          "sessionId": "af7a1743-1710-4f41-9f16-b89fd265354a",
+          "generation": 1,
+          "sequence": 3,
+          "status": "applied",
+          "appliedVersion": {
+            "game": 3,
+            "studio": 1
+          },
+          "drawn": [
+            1
+          ],
+          "lastNumber": 1,
+          "audioOwner": "existing-output",
+          "localAudio": false,
+          "programmeConfirmed": false,
+          "commands": []
+        }
+      },
+      {
+        "label": "repeated commit, no replay",
+        "sequence": 4,
+        "revision": {
+          "game": 4,
+          "studio": 1
+        },
+        "recovery": false,
+        "reveal": null,
+        "receipt": {
+          "version": 1,
+          "profile": "duindorp-v22",
+          "gameId": "d0ea85eb-eb67-477d-b91b-2d8f4997489f",
+          "environment": "https://milo-staging.dgwebservices.nl",
+          "engineId": "71408697-51c5-4860-b33c-b850fa7962b9",
+          "sessionId": "af7a1743-1710-4f41-9f16-b89fd265354a",
+          "generation": 1,
+          "sequence": 4,
+          "status": "applied",
+          "appliedVersion": {
+            "game": 3,
+            "studio": 1
+          },
+          "drawn": [
+            1
+          ],
+          "lastNumber": 1,
+          "audioOwner": "existing-output",
+          "localAudio": false,
+          "programmeConfirmed": false,
+          "commands": []
+        }
+      },
+      {
+        "label": "render observation, no new commit",
+        "sequence": 5,
+        "revision": {
+          "game": 4,
+          "studio": 1
+        },
+        "recovery": false,
+        "reveal": null,
+        "receipt": {
+          "version": 1,
+          "profile": "duindorp-v22",
+          "gameId": "d0ea85eb-eb67-477d-b91b-2d8f4997489f",
+          "environment": "https://milo-staging.dgwebservices.nl",
+          "engineId": "71408697-51c5-4860-b33c-b850fa7962b9",
+          "sessionId": "af7a1743-1710-4f41-9f16-b89fd265354a",
+          "generation": 1,
+          "sequence": 5,
+          "status": "applied",
+          "appliedVersion": {
+            "game": 4,
+            "studio": 1
+          },
+          "drawn": [
+            1
+          ],
+          "lastNumber": 1,
+          "audioOwner": "existing-output",
+          "localAudio": false,
+          "programmeConfirmed": false,
+          "commands": []
+        }
+      }
+    ]
+  },
+  "engineLines": [
+    "[2026.12.15-01.48.00:530][  0]LogTemp: Display: Duindorp V22 platform mode: read-only projection; no local audio or local cue transport.",
+    "[2026.12.15-01.48.00:530][  0]LogTemp: Display: V13 ONLINE ../../../../../../../tmp/vlampie-v5-rehearsal-20261215/Saved/V22",
+    "[2026.12.15-01.49.20:481][341]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=1 game=1 studio=1 roundIndex=0 goalIndex=0 balls=0 last=0 source=2d audio=existing-output",
+    "[2026.12.15-01.49.20:514][342]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=2 game=2 studio=1 roundIndex=0 goalIndex=0 balls=0 last=0 source=2d audio=existing-output",
+    "[2026.12.15-01.49.20:582][344]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=3 game=3 studio=1 roundIndex=0 goalIndex=0 balls=1 last=1 source=2d audio=existing-output",
+    "[2026.12.15-01.49.22:482][401]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=5 game=4 studio=1 roundIndex=0 goalIndex=0 balls=1 last=1 source=2d audio=existing-output"
+  ],
+  "platformSourceCommit": "3ecc64de5b95e89b20ab36cdc3d203275b2134f2",
+  "sourceMatchesCheckpoint": true
+}

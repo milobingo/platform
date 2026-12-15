@@ -38,11 +38,11 @@ export function orderingAvailable(game,now=Date.now()){
  const config=orderingConfig(game.ordering),starts=Date.parse(game.date),deadline=Date.parse(config.deadline||game.date);
  // Offsetless historical timestamps need a reviewed migration; the server
  // must never reinterpret a booked show in its process timezone.
- return config.enabled&&game.status==='draft'&&/(?:Z|[+-]\d\d:\d\d)$/.test(game.date||'')&&Number.isFinite(starts)&&Number.isFinite(deadline)&&now<Math.min(starts,deadline);
+ return !game.v5Operations?.archive?.at&&config.enabled&&game.status==='draft'&&/(?:Z|[+-]\d\d:\d\d)$/.test(game.date||'')&&Number.isFinite(starts)&&Number.isFinite(deadline)&&now<Math.min(starts,deadline);
 }
 export function orderShow(game,now=Date.now()){
  const config=orderingConfig(game.ordering);
- return {id:game.id,revision:game.revision,title:game.title,date:game.date,timeZone:game.timeZone||null,status:game.status,cancelledAt:game.cancelledAt||null,brandId:brandId(game),roundCount:game.plan.blocks.filter(b=>b.type==='round').length,ordering:config,config,available:orderingAvailable(game,now)};
+ return {id:game.id,revision:game.revision,title:game.title,date:game.date,timeZone:game.timeZone||null,status:game.status,...(game.v5Operations?.archive?.at?{archivedAt:game.v5Operations.archive.at}:{}),cancelledAt:game.cancelledAt||null,brandId:brandId(game),roundCount:game.plan.blocks.filter(b=>b.type==='round').length,ordering:config,config,available:orderingAvailable(game,now)};
 }
 export function activeOrders(game){return (game.orders||[]).some(o=>!['cancelled','rejected'].includes(o.status));}
 export function assertOrderBookIntegrity(game,book,{accountId=null,download=false}={}){

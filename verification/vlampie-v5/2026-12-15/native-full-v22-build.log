@@ -1,0 +1,37 @@
+Setting up bundled DotNet SDK
+Running command : dotnet Engine/Binaries/DotNET/UnrealBuildTool/UnrealBuildTool.dll DuindorpLiveEditor Linux Development /tmp/vlampie-v5-full-v22-20261215/DuindorpLive.uproject -NoHotReloadFromIDE -NoEngineChanges -NoUBA -NoPCH -MaxParallelActions=4
+Log file: /root/.config/Epic/UnrealBuildTool/Log.txt
+Executing up to 4 actions based on MaxProcessorCount override
+Creating makefile for DuindorpLiveEditor (no existing makefile)
+UbaStorageServer - FileMapping backing: memfd
+UbaSessionServer - Disable remote execution (remote sessions will finish current processes)
+UHT compiled-in object format Default
+UHT processed DuindorpLiveEditor in 15.0724639 seconds (5 generated files written)
+Building DuindorpLiveEditor...
+===== Toolchain Information =====
+Using ISPC compiler (/workspace/Vlampie/apps/UE_5.9.0-preview-2/Engine/Source/ThirdParty/Intel/ISPC/bin/Linux/ispc)
+  Intel(r) Implicit SPMD Program Compiler (Intel(r) ISPC), 1.24.0 (build commit  @ 20240919, LLVM 18.1.6)
+Using Clang compiler 20.1.8 (/workspace/Vlampie/apps/UE_5.9.0-preview-2/Engine/Extras/ThirdPartyNotUE/SDKs/HostLinux/Linux_x64/v26_clang-20.1.8-rockylinux8/x86_64-unknown-linux-gnu/bin/clang++)
+  clang version 20.1.8 (github.com/llvm/llvm-project 87f0227cb60147a26a1eeb4fb06e3b505e9c7261) Target: x86_64-unknown-linux-gnu Thread model: posix InstalledDir: /workspace/Vlampie/apps/UE_5.9.0-preview-2/Engine/Extras/ThirdPartyNotUE/SDKs/HostLinux/Linux_x64/v26_clang-20.1.8-rockylinux8/x86_64-unknown-linux-gnu/bin
+Using Clang archiver (/workspace/Vlampie/apps/UE_5.9.0-preview-2/Engine/Extras/ThirdPartyNotUE/SDKs/HostLinux/Linux_x64/v26_clang-20.1.8-rockylinux8/x86_64-unknown-linux-gnu/bin/llvm-ar)
+  LLVM (http://llvm.org/):   LLVM version 20.1.8   Optimized build.
+Using toolchain located at '/workspace/Vlampie/apps/UE_5.9.0-preview-2/Engine/Extras/ThirdPartyNotUE/SDKs/HostLinux/Linux_x64/v26_clang-20.1.8-rockylinux8/x86_64-unknown-linux-gnu'
+Using bundled libc++ standard C++ library.
+Compressing debug files
+===== End Toolchain Information =====
+Using Unreal Build Accelerator local executor to run 6 action(s)
+  CPU 24 physical cores, 48 logical cores
+  Memory 21.65 GB physical, 17.57 GB/62.83 GB committed
+  UBA Storage capacity 40 GB
+[1/6] Compile PerModuleInline.gen.cpp [NoUba]
+[2/6] Compile DuindorpLive.cpp [NoUba]
+[3/6] Compile Module.DuindorpLive.gen.cpp [NoUba]
+[4/6] Compile V13Regie.cpp [NoUba]
+[5/6] Link libUnrealEditor-DuindorpLive.so [NoUba]
+[6/6] WriteMetadata DuindorpLiveEditor.target [NoUba]
+
+Total time in Unreal Build Accelerator local executor: 387.01 seconds
+Output binary: /workspace/Vlampie/apps/UE_5.9.0-preview-2/Engine/Binaries/Linux/UnrealEditor
+
+Result: Succeeded
+Trace written to file /root/.config/Epic/UnrealBuildTool/Trace.uba with size 35.8kb

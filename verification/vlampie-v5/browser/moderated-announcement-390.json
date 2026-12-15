@@ -1,0 +1,247 @@
+{
+  "viewport": {
+    "width": 390,
+    "height": 900
+  },
+  "browser": "156.0.8078.4",
+  "realApp": true,
+  "realStudioEngine": true,
+  "realHashRouter": true,
+  "realBingoHandler": true,
+  "realV5Gate": true,
+  "realProducerHandler": true,
+  "isolatedSQLite": true,
+  "actual2DRenderer": true,
+  "actualNextEntry": false,
+  "actualV22": false,
+  "actualOBS": false,
+  "actualCast": false,
+  "externalProviderCalls": false,
+  "requests": [
+    {
+      "path": "/api/bingo/games",
+      "method": "GET"
+    },
+    {
+      "path": "/api/characters",
+      "method": "GET"
+    },
+    {
+      "path": "/api/openai/status",
+      "method": "GET"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/89637742-5f9d-4735-84b4-c0c09407a587",
+      "method": "GET"
+    },
+    {
+      "path": "/api/vlampie-v5?game=89637742-5f9d-4735-84b4-c0c09407a587&regieId=87eb23f8-5e4e-4c45-b156-c460be5def3e",
+      "method": "GET"
+    },
+    {
+      "path": "/api/vlampie-v5/remote?game=89637742-5f9d-4735-84b4-c0c09407a587&role=mobile",
+      "method": "GET"
+    },
+    {
+      "path": "/api/vlampie-v5/presenter?game=89637742-5f9d-4735-84b4-c0c09407a587",
+      "method": "GET"
+    },
+    {
+      "path": "/api/vlampie-v5?game=89637742-5f9d-4735-84b4-c0c09407a587&regieId=87eb23f8-5e4e-4c45-b156-c460be5def3e",
+      "method": "GET"
+    },
+    {
+      "path": "/api/live-calls?role=host&clientId=87eb23f8-5e4e-4c45-b156-c460be5def3e&gameId=89637742-5f9d-4735-84b4-c0c09407a587",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/89637742-5f9d-4735-84b4-c0c09407a587/chat",
+      "method": "GET"
+    },
+    {
+      "path": "/api/vlampie-v5/remote?game=89637742-5f9d-4735-84b4-c0c09407a587&role=mobile",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/89637742-5f9d-4735-84b4-c0c09407a587",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/89637742-5f9d-4735-84b4-c0c09407a587/chat/stream?after=0",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/89637742-5f9d-4735-84b4-c0c09407a587/heartbeat",
+      "method": "POST"
+    },
+    {
+      "path": "/api/output",
+      "method": "GET"
+    },
+    {
+      "path": "/api/output",
+      "method": "POST"
+    },
+    {
+      "path": "/api/output",
+      "method": "POST"
+    },
+    {
+      "path": "/api/bingo/games/89637742-5f9d-4735-84b4-c0c09407a587",
+      "method": "GET"
+    },
+    {
+      "path": "/api/output",
+      "method": "POST"
+    },
+    {
+      "path": "/api/vlampie-v5?game=89637742-5f9d-4735-84b4-c0c09407a587&regieId=87eb23f8-5e4e-4c45-b156-c460be5def3e",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/89637742-5f9d-4735-84b4-c0c09407a587/chat/stream?after=0",
+      "method": "GET"
+    },
+    {
+      "path": "/api/vlampie-v5/community?game=89637742-5f9d-4735-84b4-c0c09407a587",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/families",
+      "method": "GET"
+    },
+    {
+      "path": "/api/livekit/settings",
+      "method": "GET"
+    },
+    {
+      "path": "/api/output",
+      "method": "POST"
+    },
+    {
+      "path": "/api/bingo/games/89637742-5f9d-4735-84b4-c0c09407a587/chat/stream?after=0",
+      "method": "GET"
+    },
+    {
+      "path": "/api/output",
+      "method": "POST"
+    },
+    {
+      "path": "/api/vlampie-v5?game=89637742-5f9d-4735-84b4-c0c09407a587&regieId=87eb23f8-5e4e-4c45-b156-c460be5def3e",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/89637742-5f9d-4735-84b4-c0c09407a587/chat/stream?after=0",
+      "method": "GET"
+    },
+    {
+      "path": "/api/vlampie-v5/community?game=89637742-5f9d-4735-84b4-c0c09407a587",
+      "method": "POST"
+    },
+    {
+      "path": "/api/vlampie-v5/community?game=89637742-5f9d-4735-84b4-c0c09407a587",
+      "method": "GET"
+    },
+    {
+      "path": "/api/vlampie-v5/community?game=89637742-5f9d-4735-84b4-c0c09407a587",
+      "method": "POST"
+    },
+    {
+      "path": "/api/bingo/games/89637742-5f9d-4735-84b4-c0c09407a587/chat/stream?after=0",
+      "method": "GET"
+    },
+    {
+      "path": "/api/vlampie-v5/community?game=89637742-5f9d-4735-84b4-c0c09407a587",
+      "method": "POST"
+    },
+    {
+      "path": "/api/vlampie-v5/presenter?game=89637742-5f9d-4735-84b4-c0c09407a587",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/89637742-5f9d-4735-84b4-c0c09407a587/chat/stream?after=0",
+      "method": "GET"
+    },
+    {
+      "path": "/api/output",
+      "method": "POST"
+    }
+  ],
+  "writes": [
+    {
+      "path": "/api/bingo/games/89637742-5f9d-4735-84b4-c0c09407a587/heartbeat",
+      "body": {
+        "requestId": "99cf6778-b39c-4b88-9495-0e738f3d4221"
+      }
+    },
+    {
+      "path": "/api/output",
+      "body": {
+        "action": "producer-claim"
+      }
+    },
+    {
+      "path": "/api/output",
+      "body": {
+        "action": "publish"
+      }
+    },
+    {
+      "path": "/api/output",
+      "body": {
+        "action": "publish"
+      }
+    },
+    {
+      "path": "/api/output",
+      "body": {
+        "action": "publish"
+      }
+    },
+    {
+      "path": "/api/output",
+      "body": {
+        "action": "publish"
+      }
+    },
+    {
+      "path": "/api/vlampie-v5/community",
+      "body": {
+        "action": "approve",
+        "requestId": "926029df-32e9-4fd7-8901-abf0b7b40ac0"
+      }
+    },
+    {
+      "path": "/api/vlampie-v5/community",
+      "body": {
+        "action": "announce",
+        "requestId": "f8561c8a-f492-42f6-8414-1d2801b0ba73"
+      }
+    },
+    {
+      "path": "/api/vlampie-v5/community",
+      "body": {
+        "action": "dismiss",
+        "requestId": "7dec415b-47d8-465c-aafc-ce767167b1a0"
+      }
+    },
+    {
+      "path": "/api/output",
+      "body": {
+        "action": "publish"
+      }
+    }
+  ],
+  "unexpected": [],
+  "external": [],
+  "errors": [],
+  "screenshots": [],
+  "syntheticFamily": true,
+  "actualChatHandler": true,
+  "actualProgramReceiver": false,
+  "actualFamilyReceiver": false
+}

@@ -18,6 +18,8 @@ const checks=['tests/check-media-load.mjs','tests/check-program-broadcast.mjs','
 checks.unshift('tests/check-production-fixture.mjs','tests/check-production-media-smoke.mjs');
 checks.unshift('tests/studio-3d-server.mjs','tests/check-studio-3d-control.mjs','tests/check-studio-3d-client.mjs','tests/check-output-producer-takeover.mjs','tests/check-studio-3d-obs.mjs','tests/studio-3d-sidecar.test.mjs','tests/studio-3d-native-source.test.mjs');
 checks.unshift('tests/check-vlampie-v5-installer.mjs','tests/vlampie-v5-broadcast.mjs','tests/check-book-participation.mjs','tests/vlampie-v5-calls.mjs','tests/vlampie-v5-server.mjs','tests/vlampie-v5-results.mjs','tests/vlampie-v5-design.mjs','tests/check-vlampie-v5-client.mjs','tests/check-vlampie-v5-fixture.mjs','tests/check-refund-book-rights.mjs','tests/vlampie-v5-adapter.test.mjs','tests/check-vlampie-v5-media.mjs');
+checks.unshift('tests/vlampie-v5-program-media.mjs','tests/vlampie-v5-prizes.mjs','tests/check-vlampie-v5-remote.mjs','tests/check-vlampie-v5-presenter.mjs','tests/check-vlampie-v5-presenter-runtime.mjs','tests/check-vlampie-v5-program-output.mjs');
+checks.unshift('tests/check-vlampie-v5-panel-view.mjs','tests/check-vlampie-v5-community.mjs','tests/check-vlampie-v5-rundown-media-runtime.mjs','tests/check-vlampie-v5-announcement.mjs','tests/check-vlampie-v5-rundown-media.mjs','tests/check-vlampie-v5-operations.mjs','tests/check-vlampie-v5-media-hold-client.mjs','tests/check-vlampie-v5-bank.mjs');
 await mkdir('verification/local-testlogs',{recursive:true});
 const results=[];
 for(const path of checks){

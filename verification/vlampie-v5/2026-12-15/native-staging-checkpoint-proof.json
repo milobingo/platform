@@ -1,0 +1,71 @@
+{
+  "proof": {
+    "version": 1,
+    "source": "authenticated-staging-api",
+    "platformCommit": "5489c0e",
+    "nativeSourceCommit": "3ecc64d",
+    "nativeBinarySha256": "4f1cd818680a791519e8a39598e0f00b34f388808e3ff6cd644792e5098fe300",
+    "renderMode": "NullRHI",
+    "gpuFrames": false,
+    "realServer": true,
+    "realNativeReceipts": true,
+    "officialAudioPlayed": false,
+    "broadcastStarted": false,
+    "programmeSource": "2d",
+    "gameId": "a85974aa-534f-4598-9509-1de85e7e272f",
+    "engineId": "4502e9c1-f5df-4790-917e-5d3bcf0948d1",
+    "generation": 1,
+    "at": "2026-12-15T02:27:17.682Z",
+    "polls": 35,
+    "snapshot": {
+      "roundIndex": 0,
+      "goalIndex": 0,
+      "epoch": "1ed498d8-adff-4f11-80a4-028e671cdde9",
+      "version": {
+        "game": 7,
+        "studio": 2
+      },
+      "drawn": [
+        29
+      ],
+      "lastNumber": 29,
+      "phase": "running",
+      "hold": "pause"
+    },
+    "reveal": null,
+    "receipt": {
+      "status": "applied",
+      "appliedVersion": {
+        "game": 7,
+        "studio": 2
+      },
+      "drawn": [
+        29
+      ],
+      "lastNumber": 29,
+      "programmeConfirmed": false,
+      "localAudio": false,
+      "audioOwner": "existing-output"
+    },
+    "observations": [
+      {
+        "at": "2026-12-15T02:26:59.124Z",
+        "roundIndex": 0,
+        "goalIndex": 0,
+        "epoch": "1ed498d8-adff-4f11-80a4-028e671cdde9",
+        "version": {
+          "game": 7,
+          "studio": 2
+        },
+        "drawn": [
+          29
+        ],
+        "lastNumber": 29,
+        "phase": "running",
+        "hold": "pause",
+        "reveal": null
+      }
+    ]
+  },
+  "nativeLog": "[2026.12.15-01.49.20:481][341]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=1 game=1 studio=1 roundIndex=0 goalIndex=0 balls=0 last=0 source=2d audio=existing-output\n[2026.12.15-01.49.20:514][342]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=2 game=2 studio=1 roundIndex=0 goalIndex=0 balls=0 last=0 source=2d audio=existing-output\n[2026.12.15-01.49.20:582][344]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=3 game=3 studio=1 roundIndex=0 goalIndex=0 balls=1 last=1 source=2d audio=existing-output\n[2026.12.15-01.49.22:482][401]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=5 game=4 studio=1 roundIndex=0 goalIndex=0 balls=1 last=1 source=2d audio=existing-output\n[2026.12.15-02.26.59:120][ 30]LogTemp: Display: PLATFORMV5 ENGINE_APPLIED seq=1 game=7 studio=2 roundIndex=0 goalIndex=0 balls=1 last=29 source=2d audio=existing-output"
+}

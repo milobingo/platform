@@ -137,7 +137,7 @@ class FV22Licht
                 }
             }
         }
-        void Update(const FScore& S)
+        void Update(const FScore& S,float Master=1.f)
         {
             auto* Light=Source.Get();
             if(!Light)return;
@@ -149,7 +149,7 @@ class FV22Licht
             {
                 const float Pulse=.98f+.085f*S.Move*Crest+.10f*S.Chase*Crest;
                 Light->SetLightColor(FLinearColor(1.f,.675f,.36f));
-                Light->SetIntensity(Cd*S.House*Pulse);
+                Light->SetIntensity(Cd*S.House*Pulse*Master);
                 return;
             }
             const FVector Pivot=Head.Part.IsValid()?Head.Start.GetLocation():P;
@@ -192,16 +192,16 @@ class FV22Licht
             const float Power=S.Beam*(.80f+.28f*Crest);
             const float Gain=.66f+.56f*Power;
             Light->SetLightColor(Color);
-            Light->SetIntensity(Cd*Gain);
+            Light->SetIntensity(Cd*Gain*Master);
             if(auto* M=Beam.Live.Get())
             {
                 M->SetVectorParameterValue(TEXT("BeamColor"),Color);
-                M->SetScalarParameterValue(TEXT("CueDimmer"),.06f+Power*(bFloor?.66f:.59f));
+                M->SetScalarParameterValue(TEXT("CueDimmer"),.06f*Master+Power*(bFloor?.66f:.59f)*Master);
             }
             if(auto* M=Lens.Live.Get())
             {
                 M->SetVectorParameterValue(TEXT("EmissiveColor"),Color);
-                M->SetScalarParameterValue(TEXT("EmissiveStrength"),2.8f+Power*3.9f);
+                M->SetScalarParameterValue(TEXT("EmissiveStrength"),(2.8f+Power*3.9f)*Master);
             }
         }
         void Restore()
@@ -240,7 +240,7 @@ class FV22Licht
         {
             Pose.Bind(Lamp);Rect=Lamp;Group=Zone;Cd=Scalar(Lamp,TEXT("Intensity"));
         }
-        void Update(const FScore& S)
+        void Update(const FScore& S,float Master=1.f)
         {
             if(!Rect.IsValid())return;
             const FVector P=Pose.Start.GetLocation();
@@ -263,7 +263,7 @@ class FV22Licht
             case EArea::Halo: Level=.89f+.32f*S.Stars;break;
             default:break;
             }
-            Rect->SetIntensity(Cd*Level);
+            Rect->SetIntensity(Cd*Level*Master);
         }
         void Restore()
         {
@@ -349,15 +349,17 @@ public:
         return bValid;
     }
     void Tick(float Clock,const FString& Kind,bool bCue,float Time,float Length,float Duration,
-              int32 Number,FV14Sign& Sign,bool bRustig=false,bool bRepeat=false,bool bFinalGame=false)
+              int32 Number,FV14Sign& Sign,bool bRustig=false,bool bRepeat=false,bool bFinalGame=false,float Master=1.f,const FString& Effect=FString(),float EffectTime=-1.f)
     {
         const auto Current=bCue ? Type(Kind) : EScene::Idle;
-        const auto State=V22Score::Sample(Current,Clock,bCue?FMath::Clamp(Time,0.f,Length):0.f,Duration,Number,bRustig,bRepeat,bFinalGame);
+        auto State=V22Score::Sample(Current,Clock,bCue?FMath::Clamp(Time,0.f,Length):0.f,Duration,Number,bRustig,bRepeat,bFinalGame);
+        Master=FMath::Clamp(Master,0.f,1.f);State.Sign*=Master;
+        if(!bRustig&&EffectTime>=0.f){if(Effect==TEXT("sparks"))State.Sparks=EffectTime;if(Effect==TEXT("confetti"))State.Confetti=EffectTime;}
         Sign.StudioScore(State,bRustig);
         if(Rim.IsValid()) Rim->SetCustomPrimitiveDataFloat(0,State.Rim);
         if(Haze.IsValid()) Haze->SetFogDensity(FMath::Clamp(OriginalDensity*State.Fog,0.f,.036f));
-        for(auto& L:Lamps)L.Update(State);
-        for(auto& G:Groups)G.Update(State);
+        for(auto& L:Lamps)L.Update(State,Master);
+        for(auto& G:Groups)G.Update(State,Master);
         Effects.Tick(State);
     }
     void Restore()

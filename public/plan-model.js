@@ -72,6 +72,10 @@ export function normalizeStudio3DCue(value){
  if(value.transitionMs!==undefined)result.transitionMs=number(value.transitionMs,0,5000,'de 3D-overgangstijd');
  return result;
 }
+export function normalizeV5RundownMedia(value){
+ if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).length!==4||Object.keys(value).some(key=>!['version','assetId','target','advance'].includes(key))||value.version!==1||typeof value.assetId!=='string'||!/^[a-f0-9]{64}$/.test(value.assetId)||value.target!=='program'||value.advance!=='manual')throw new Error('Kies een opgeslagen mediabestand met handmatige programmabediening.');
+ return {version:1,assetId:value.assetId,target:'program',advance:'manual'};
+}
 export function normalizePlan(input,{studioProfile=null}={}){
  if(!input||input.version!==1)throw new Error('De showvoorbereiding heeft een onbekend formaat.');
  const patterns=list(input.patterns,80,'Patronen').map(p=>{
@@ -86,19 +90,24 @@ export function normalizePlan(input,{studioProfile=null}={}){
  const blocks=list(input.blocks,100,'De tijdlijn').map(b=>{
   if(!b||!Object.hasOwn(BLOCK_TYPES,b.type))throw new Error('De tijdlijn bevat een onbekend showblok.');
   const out={id:b.id,type:b.type,title:text(b.title,60,'Bloktitel')};
+  if(b.v5Media!==undefined){
+   if(studioProfile!=='duindorp-v22'||input.leadId!=='vlampie'||b.type!=='story')throw new Error('Mediablokken horen uitsluitend bij de toegelaten Vlampie-proefshow.');
+   out.v5Media=normalizeV5RundownMedia(b.v5Media);
+   if(b.text!==undefined&&(typeof b.text!=='string'||b.text.trim()))throw new Error('Een mediablok heeft geen gesproken tekst. Voeg daarvoor een apart tekstblok toe.');
+  }
   if(b.studio3d!==undefined){if((input.leadId==='vlampie'||input.studioId&&input.studioId!=='sterrenplein')&&!(studioProfile==='duindorp-v22'&&input.leadId==='vlampie'))throw new Error('De 3D-regiewerkruimte hoort bij Milo & Friends of de toegelaten Vlampie-proefshow.');out.studio3d=normalizeStudio3DCue(b.studio3d);}
   if(b.operatorNotes!==undefined)out.operatorNotes=text(b.operatorNotes,10000,'Regienotities');
   if(b.speakerId!==undefined){if(!ALL_CHARACTER_IDS.includes(b.speakerId))throw new Error('Kies een bestaand sprekend personage.');out.speakerId=b.speakerId;}
   if(b.camera!==undefined){if(!CAMERA_IDS.includes(b.camera))throw new Error('Kies een beschikbare camera.');out.camera=b.camera;}
   if(b.animation!==undefined){if(!ANIMATIONS.includes(b.animation))throw new Error('Kies een beschikbare beweging.');out.animation=b.animation;}
   if(['countdown','pause','call','random-call'].includes(b.type)){out.seconds=number(b.seconds,1,86400,'de timer');out.unit=b.unit==='minutes'?'minutes':'seconds';}
-  if(['welcome','explanation','story','finale','call','random-call','magic','guest'].includes(b.type))out.text=speechText(b.text,'Presentatietekst');
+  if(['welcome','explanation','story','finale','call','random-call','magic','guest'].includes(b.type))out.text=out.v5Media?'':speechText(b.text,'Presentatietekst');
   if(b.type==='random-call'){if(input.leadId==='vlampie'||input.studioId&&input.studioId!=='sterrenplein'&&input.studioId!=='magico')throw new Error('Willekeurige belmomenten horen bij Milo & Friends.');out.fallbackText=speechText(b.fallbackText??'Dit keer doe ik de truc zelf. Tover allemaal gezellig mee!','Brug bij een overgeslagen belletje');out.advance='manual';if(b.preparedCallLines!==undefined){if(!b.preparedCallLines||typeof b.preparedCallLines!=='object'||Array.isArray(b.preparedCallLines)||Object.keys(b.preparedCallLines).some(key=>!['greeting','choice','thank','fallback'].includes(key)))throw new Error('De voorbereide belteksten zijn ongeldig.');out.preparedCallLines={};for(const key of ['greeting','choice','thank','fallback']){const value=text(b.preparedCallLines[key],500,'Voorbereide beltekst');if(!value||/\[[^\]]+\]|\{[^}]+\}/.test(value))throw new Error('Vul volledige voorbereide belteksten zonder invulhaken in.');out.preparedCallLines[key]=value;}}}
   if(b.type==='explanation'&&b.explanationSteps!==undefined)out.explanationSteps=list(b.explanationSteps,10,'Uitlegstappen').map(step=>{
    if(!step||typeof step.patternId!=='string'||step.patternId.length>80)throw new Error('Kies voor elke uitlegstap een geldig patroon.');
    return {patternId:step.patternId,text:speechText(step.text,'Tekst uitlegstap')};
   });
-  if(['welcome','explanation','story','finale','magic','guest'].includes(b.type))out.hold=number(b.hold,0,60,'de wachttijd');
+  if(['welcome','explanation','story','finale','magic','guest'].includes(b.type))out.hold=out.v5Media?0:number(b.hold,0,60,'de wachttijd');
   if(['magic','guest'].includes(b.type))out.duration=number(b.duration??(b.type==='magic'?getMagicCue(b.magicId)?.duration:undefined),2,180,'de cue-duur');
   if(b.type==='show'){const cue=getShowCue(b.showCueId);if(!cue)throw new Error('Kies een bestaand showelement.');if((input.studioId&&input.studioId!=='sterrenplein')||(!input.studioId&&(!input.leadId||input.leadId==='vlampie'))||input.leadId==='vlampie'||out.speakerId==='vlampie')throw new Error('Showelementen horen bij de Milo & Friends-productie.');if(cue.hostId)out.speakerId=cue.hostId;out.showCueId=cue.id;out.duration=cue.duration;out.hold=0;}
   if(b.type==='magic'){if(!MAGIC_IDS.includes(b.magicId))throw new Error('Kies een bestaand magiemoment.');if(out.speakerId&&out.speakerId!=='milo')throw new Error('Milo voert deze goocheltruc uit.');out.speakerId='milo';out.magicId=b.magicId;}
@@ -141,7 +150,8 @@ export function planIssues(document){
  for(const b of document.blocks){
   const name=b.title||BLOCK_TYPES[b.type].name;
   if(!b.title.trim())issues.push('Geef elk showblok een titel.');
-  if(['welcome','explanation','story','finale','magic','guest'].includes(b.type)&&!b.text.trim()&&!b.explanationSteps?.length)issues.push(`${name}: vul de presentatietekst in.`);
+  let media=false;if(b.v5Media!==undefined){try{normalizeV5RundownMedia(b.v5Media);media=document.leadId==='vlampie'&&b.type==='story';}catch{}if(!media)issues.push(`${name}: kies een geldig Vlampie-mediablok.`);}
+  if(['welcome','explanation','story','finale','magic','guest'].includes(b.type)&&!b.text.trim()&&!b.explanationSteps?.length&&!media)issues.push(`${name}: vul de presentatietekst in.`);
   if(b.type==='explanation')for(const step of b.explanationSteps||[]){
    const pattern=document.patterns.find(item=>item.id===step.patternId);
    if(!pattern||!pattern.title.trim()||!pattern.cells.some(cell=>cell!==12||!pattern.freeCenter))issues.push(`${name}: kies voor elke uitlegstap een compleet patroon.`);

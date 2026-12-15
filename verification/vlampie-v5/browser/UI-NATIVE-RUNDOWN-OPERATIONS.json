@@ -1,0 +1,62 @@
+{
+  "at": "2026-12-15T03:01:32.303938+00:00",
+  "head": "882da582470190ebd6b0f9e640e181decb6f6ebf",
+  "workingTree": true,
+  "environment": "Local Chromium against real handlers and isolated SQLite/private object storage; esbuild App/StudioEngine bundle, standalone test-server origin",
+  "browserRuns": [
+    {
+      "log": "ui-native-rundown-operations-21.log",
+      "passed": 21,
+      "covers": "entire V5 and programme media suites before targeted final CueEditor/compact Show changes"
+    },
+    {
+      "log": "community-browser.log",
+      "passed": 1,
+      "covers": "new moderated-message and separate targeted announcement case"
+    },
+    {
+      "log": "ui-media-operations-final.log",
+      "passed": 2,
+      "covers": "repeated changed media-editor and compact Show/review/archive cases"
+    },
+    {
+      "log": "panel-review-browser.log",
+      "passed": 3,
+      "covers": "native, Operations and community after monotone panel response guards"
+    },
+    {
+      "log": "operations-readable-final.log",
+      "passed": 1,
+      "covers": "final standalone Operations placement; observer read/download/refresh remain enabled"
+    },
+    {
+      "log": "shots-framing-browser.log",
+      "passed": 1,
+      "covers": "bounded shot save, canonical reload persistence, native prepare only queued, private 2D programme gate"
+    },
+    {
+      "log": "chat-pending-browser.log",
+      "passed": 1,
+      "covers": "actual family LiveChat with existing moderated chat handler, pending badge, same-message approval, text/reaction wait notices; fictitious family authentication only"
+    }
+  ],
+  "uniqueBrowserCases": 24,
+  "singleFull22CaseRun": false,
+  "unit": {
+    "runtimeAndMediaHold": 12,
+    "existingStudioEngine": 73,
+    "existingRunner": 3,
+    "monotonePanelViews": 3,
+    "existingChatClientWithPendingRegressions": 15
+  },
+  "nativeCatalogFixture": "Clearly simulated catalog only. Native application and OBS receive are never fabricated.",
+  "actualHardware": {
+    "GPU": false,
+    "OBS": false,
+    "WHIP": false,
+    "Chromecast": false,
+    "AirPlay": false
+  },
+  "externalProviderCalls": false,
+  "pending": "Final full release build/CI and native/staging proof are owned by root; no local frontend acceptance remains open."
+}

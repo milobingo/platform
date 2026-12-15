@@ -141,6 +141,7 @@ struct FStudioV13
     float Pose[6]={};
     #include "V22Speler.inl"
     #include "VlampiePlatformV5.inl"
+    #include "VlampiePlatformGamesV5.inl"
     void Begin(UWorld* InWorld,APlayerController* PC)
     {
         W=InWorld; Player=PC;
@@ -219,6 +220,10 @@ struct FStudioV13
     bool ReadObjects()
     {
         if (!FFileHelper::LoadFileToArray(Data,*(Base/(Key+TEXT(".bin"))))) return false;
+        return ReadObjectsData();
+    }
+    bool ReadObjectsData()
+    {
         Stream=MakeUnique<FMemoryReader>(Data);
         if (Int()!=13009||Int()!=30) return false;
         Count=Int();const int32 N=Int();

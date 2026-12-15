@@ -1,0 +1,11 @@
+✔ prepared automation uses current approved exact text, one existing programme queue and observed playing/ended; official balls and manual speech bypass it (451.285323ms)
+✔ opening an existing cue never replays it, and missing output routing fails without generating audio (12.447315ms)
+✔ a show hold aborts the same existing media cue and cannot manufacture an ended confirmation (32.725422ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 501.223861

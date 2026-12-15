@@ -35,27 +35,35 @@
       "method": "GET"
     },
     {
-      "path": "/api/bingo/games/d3e235e8-a7d2-4a31-89d4-7906ebd06d8f",
+      "path": "/api/bingo/games/44a2fed1-0eec-4060-a779-897bd3c15ea0",
       "method": "GET"
     },
     {
-      "path": "/api/vlampie-v5?game=d3e235e8-a7d2-4a31-89d4-7906ebd06d8f&regieId=094f1cc8-4185-4aeb-af65-78a12698e3c4",
+      "path": "/api/vlampie-v5?game=44a2fed1-0eec-4060-a779-897bd3c15ea0&regieId=38a7c5e0-90c7-43b1-aec7-c49fff149c4d",
       "method": "GET"
     },
     {
-      "path": "/api/vlampie-v5?game=d3e235e8-a7d2-4a31-89d4-7906ebd06d8f&regieId=094f1cc8-4185-4aeb-af65-78a12698e3c4",
+      "path": "/api/vlampie-v5/remote?game=44a2fed1-0eec-4060-a779-897bd3c15ea0&role=mobile",
       "method": "GET"
     },
     {
-      "path": "/api/live-calls?role=host&clientId=094f1cc8-4185-4aeb-af65-78a12698e3c4&gameId=d3e235e8-a7d2-4a31-89d4-7906ebd06d8f",
+      "path": "/api/vlampie-v5/presenter?game=44a2fed1-0eec-4060-a779-897bd3c15ea0",
       "method": "GET"
     },
     {
-      "path": "/api/bingo/games/d3e235e8-a7d2-4a31-89d4-7906ebd06d8f/chat",
+      "path": "/api/vlampie-v5?game=44a2fed1-0eec-4060-a779-897bd3c15ea0&regieId=38a7c5e0-90c7-43b1-aec7-c49fff149c4d",
       "method": "GET"
     },
     {
-      "path": "/api/bingo/families",
+      "path": "/api/live-calls?role=host&clientId=38a7c5e0-90c7-43b1-aec7-c49fff149c4d&gameId=44a2fed1-0eec-4060-a779-897bd3c15ea0",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/44a2fed1-0eec-4060-a779-897bd3c15ea0/chat",
+      "method": "GET"
+    },
+    {
+      "path": "/api/vlampie-v5/community?game=44a2fed1-0eec-4060-a779-897bd3c15ea0",
       "method": "GET"
     },
     {
@@ -63,7 +71,15 @@
       "method": "GET"
     },
     {
-      "path": "/api/bingo/games/d3e235e8-a7d2-4a31-89d4-7906ebd06d8f/chat/stream?after=0",
+      "path": "/api/vlampie-v5/remote?game=44a2fed1-0eec-4060-a779-897bd3c15ea0&role=mobile",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/families",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/44a2fed1-0eec-4060-a779-897bd3c15ea0/chat/stream?after=0",
       "method": "GET"
     }
   ],

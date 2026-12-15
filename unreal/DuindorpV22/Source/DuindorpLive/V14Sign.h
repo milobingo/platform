@@ -209,6 +209,7 @@ public:
         UE_LOG(LogTemp,Display,TEXT("V14 SIGN ONLINE | 96 bulbs | 8 circuits | SM_Studio_03_00 replaced"));
         return true;
     }
+    void PlatformVisible(bool Visible){if(Mount.IsValid())Mount->SetActorHiddenInGame(!Visible);}
     void SetMode(const FString& Name,float Clock)
     {
         using E=V14Bulbs::Mode;

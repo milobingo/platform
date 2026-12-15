@@ -8,6 +8,7 @@ import {SPEECH_POLICY_VERSION} from '../public/bingo-speech.js';
 import {withProviderSettingsLock} from './node-provider-settings.js';
 import {assertProviderSettingsLease} from './secrets.js';
 import {isPrivateVlampieV5Record} from './vlampie-v5-fixture.js';
+import {handleVlampieV5Media} from './vlampie-v5-media.js';
 
 const LIFETIME=7*24*60*60*1000;
 const uuid=value=>typeof value==='string'&&/^[a-f0-9-]{36}$/.test(value);
@@ -131,7 +132,7 @@ function rewritten(request,path,body){const url=new URL(request.url);url.pathnam
 export async function handleObsRequest(request,env,{providerFetch=fetch}={}){
  try{
   const url=new URL(request.url),path=url.pathname;
-  if(!['GET','POST'].includes(request.method))throw problem('Deze OBS-aanvraag wordt niet ondersteund.',405,'method');
+  if(!['GET','HEAD','POST'].includes(request.method))throw problem('Deze OBS-aanvraag wordt niet ondersteund.',405,'method');
   let access=await verifyObsAccess(request,env);
   if(path==='/api/obs/session'&&request.method==='GET')return json({authenticated:true,role:'output',gameId:access.gameId,expiresAt:access.expiresAt});
   if(path==='/api/obs/show-audio'&&request.method==='GET'){
@@ -141,6 +142,18 @@ export async function handleObsRequest(request,env,{providerFetch=fetch}={}){
    return json(scopedShowAudioManifest(manifest));
   }
   const native={...env,AUTH_IDENTITY:{user:access.ownerId,admin:false,role:'output',method:'obs'},OBS_ACCESS:access,OPENAI_ENV_ONLY:true,NATIVE_PROVIDER_SETTINGS:true};
+  if(path==='/api/obs/media/program'||/^\/api\/obs\/media\/assets\/[a-f0-9]{64}$/.test(path)){
+   const isProgram=path==='/api/obs/media/program';
+   if(url.searchParams.get('game')!==access.gameId||isProgram&&request.method!=='POST'||!isProgram&&!['GET','HEAD'].includes(request.method))throw problem('Deze OBS-link kan uitsluitend de eigen programmamedia ontvangen.');
+   const body=isProgram?await readBody(request):undefined;
+   if(body&&!['program-poll','program-ack'].includes(body.action))throw problem('Een OBS-link kan geen mediacues voorbereiden of starten.');
+   const routed=rewritten(request,path.replace('/api/obs/media/','/api/vlampie-v5/media/'),body),headers=new Headers(routed.headers);headers.set('X-Vlampie-V5','1');
+   const response=await handleVlampieV5Media(new Request(routed,{headers}),native);
+   // The bearer remains revocable while a private blob or acknowledgement is
+   // being read. Do not release any response bytes after a grant replacement.
+   try{await verifyObsAccess(request,env);}catch(error){await response.body?.cancel().catch(()=>{});throw error;}
+   return response;
+  }
   if(path==='/api/obs/output'){
    const body=request.method==='POST'?await readBody(request):undefined;
    if(body&&!['output-heartbeat','output-audio-start'].includes(body.action))throw problem('Een OBS-link kan geen uitzendbeeld of regie publiceren.');

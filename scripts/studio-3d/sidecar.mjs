@@ -13,7 +13,7 @@ const MAX_REQUEST = 64 * 1024;
 const MAX_RESPONSE = 256 * 1024;
 const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const ACTIONS = new Set(['poll', 'heartbeat', 'ack', 'presentation', 'presentation-ack']);
-const COMMANDS = new Set(['camera.prepare', 'camera.take', 'camera.move', 'camera.reset', 'light.preset', 'light.intensity', 'light.pulse', 'light.mode', 'actor.action', 'actor.look', 'actor.expression', 'actor.caption', 'actor.stop', 'decor.visibility', 'guest.door', 'scene.cue', 'effect.play']);
+const COMMANDS = new Set(['camera.prepare', 'camera.framing', 'camera.take', 'camera.move', 'camera.reset', 'light.preset', 'light.intensity', 'light.pulse', 'light.mode', 'actor.action', 'actor.look', 'actor.expression', 'actor.caption', 'actor.stop', 'decor.visibility', 'guest.door', 'scene.cue', 'effect.play']);
 const problem = (message, status = 400) => Object.assign(new Error(message), { status });
 
 export async function readPrivateFile(path) {
@@ -77,9 +77,11 @@ export function nativePacket(value, config, { requestAction = 'poll' } = {}) {
   if (input.profile !== undefined || input.brandId !== undefined) {
     if (input.profile !== 'duindorp-v22' || input.brandId !== 'vlampie') throw problem('The platform returned an unsupported native studio profile.', 502);
     snapshot.profile = input.profile; snapshot.brandId = input.brandId;
+    if(['opening','intro','prize','gallery','beach','caller','finale','wait','bingo'].includes(input.presentationScene))snapshot.presentationScene=input.presentationScene;
+    if(input.prize)snapshot.prize=selected(input.prize,['title','sponsor','model']);
   }
-  snapshot.programme = selected(input.programme || {}, ['source', 'camera']);
-  snapshot.preview = selected(input.preview || {}, ['camera']);
+  snapshot.programme = selected(input.programme || {}, ['source','camera','framing']);
+  snapshot.preview = selected(input.preview || {}, ['camera','framing']);
   if (input.result) snapshot.result = { ...selected(input.result, ['id', 'type', 'roundIndex', 'goalIndex', 'minigame', 'acknowledged', 'acknowledgedAt', 'presenting']), pattern: selected(input.result.pattern || {}, ['id', 'title']), prize: selected(input.result.prize || {}, ['title']), winner: selected(input.result.winner || {}, ['name', 'ticket']), entrants: (input.result.entrants || []).map(entry => selected(entry, ['name', 'ticket'])) };
   if (input.pattern) snapshot.pattern = selected(input.pattern, ['id', 'title', 'cells', 'freeCenter', 'variant']);
   if (input.studio) snapshot.studio = { light: selected(input.studio.light || {}, ['mode', 'preset', 'intensity', 'overrideCueId']), actors: Object.fromEntries(Object.entries(input.studio.actors || {}).map(([id, state]) => [id, selected(state, ['look', 'expression', 'caption'])])), decor: Object.fromEntries(Object.entries(input.studio.decor || {}).filter(([, visible]) => typeof visible === 'boolean')), door: input.studio.door };
@@ -97,7 +99,9 @@ export function nativePacket(value, config, { requestAction = 'poll' } = {}) {
     if (snapshot.profile !== 'duindorp-v22' || !p || p.version !== 1 || p.profile !== 'duindorp-v22' || p.gameId !== config.gameId || !UUID.test(p.id || '') || !UUID.test(p.resultId || '') || p.roundIndex !== snapshot.roundIndex || p.goalIndex !== snapshot.goalIndex || p.epoch !== snapshot.epoch || !['native', 'announcement'].includes(p.mode) || !Number.isSafeInteger(p.seed) || p.seed < 0 || p.seed > 4294967295 || !Array.isArray(p.entrants) || p.entrants.length < 1 || p.entrants.length > 128 || p.entrants.some(e => !UUID.test(e?.id || '') || typeof e.label !== 'string' || e.label.length > 100 || typeof e.ticket !== 'string' || e.ticket.length > 100) || new Set(p.entrants.map(e => e.id)).size !== p.entrants.length || !p.entrants.some(e => e.id === p.winnerId)) throw problem('Invalid private Vlampie presentation binding.', 502);
     privatePresentation = { ...selected(p, ['version', 'id', 'profile', 'gameId', 'resultId', 'roundIndex', 'goalIndex', 'epoch', 'gameCode', 'mode', 'fallbackReason', 'winnerId', 'seed', 'preparedAt']), entrants: p.entrants.map(e => selected(e, ['id', 'label', 'ticket'])) };
   }
-  return { version: 1, gameId: config.gameId, environment: config.environment, generation: config.generation, serverTime: value.serverTime, snapshot, commands, grant: selected(value.grant, ['role', 'expiresAt']), ...(privatePresentation ? { privatePresentation } : {}) };
+  let presentationRequest;
+  if(value.presentationRequest!==undefined){const p=value.presentationRequest;if(snapshot.profile!=='duindorp-v22'||!p||!UUID.test(p.id||'')||!UUID.test(p.resultId||''))throw problem('Invalid V22 preparation request.',502);presentationRequest=selected(p,['id','resultId']);}
+  return { version: 1, gameId: config.gameId, environment: config.environment, generation: config.generation, serverTime: value.serverTime, snapshot, commands, grant: selected(value.grant, ['role', 'expiresAt']), ...(privatePresentation ? { privatePresentation } : {}),...(presentationRequest?{presentationRequest}:{}) };
 }
 
 async function limitedJson(response) {

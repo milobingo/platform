@@ -2,7 +2,7 @@ import {copyFile, readFile, writeFile, mkdir} from 'node:fs/promises';
 import {spawnSync} from 'node:child_process';
 const vendor=spawnSync(process.execPath,['scripts/vendor-three.mjs'],{stdio:'inherit'});
 if(vendor.status!==0)process.exit(vendor.status||1);
-for(const name of ['plan-model','call-rundown','manual-cues','presentation-model','bingo-model','vlampie-v5-minigames','standard-show','production-model','show-brands','characters','show-cues','magic-cues','game-capacity','game-rules','show-time']) {
+for(const name of ['plan-model','call-rundown','manual-cues','presentation-model','bingo-model','vlampie-v5-minigames','vlampie-v5-media-state','vlampie-v5-program-media','vlampie-v5-community-model','standard-show','production-model','show-brands','characters','show-cues','magic-cues','game-capacity','game-rules','show-time']) {
   await copyFile(`server/${name}.js`,`public/${name}.js`);
 }
 // Keep the source Site identity as historical evidence, never as target hosting configuration.

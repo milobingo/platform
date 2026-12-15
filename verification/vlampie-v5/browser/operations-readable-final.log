@@ -1,0 +1,10 @@
+[WARN] Unsupported engine: wanted: {"node":"24.18.0"} (current: {"node":"v24.22.1","pnpm":"11.25.0"})
+$ playwright test tests/browser/vlampie-v5.spec.mjs --grep 'rehearsal review keeps' --workers=1
+
+Running 1 test using 1 worker
+
+(node:1347459) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/browser/vlampie-v5.spec.mjs:168:1 › V5 rehearsal review keeps failed input, persists after reload, and archives/restores the same draft (6.7s)
+
+  1 passed (10.4s)

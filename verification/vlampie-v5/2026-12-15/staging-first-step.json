@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "environment": "https://milo-staging.dgwebservices.nl",
+  "sourceRevision": "5489c0ec9da77d13d287df4d722fcb35ac711e34",
+  "releaseId": "49445097893-1",
+  "configVersion": "staging-vlampie-v5-2026-12-15",
+  "ci": "https://github.com/milobingo/platform/actions/runs/49442995706",
+  "deploy": "https://github.com/milobingo/platform/actions/runs/49445097893",
+  "gameId": "a85974aa-534f-4598-9509-1de85e7e272f",
+  "fictitiousAccounts": 3,
+  "authenticatedRole": "regie",
+  "reserveSharedNumberHidden": true,
+  "confirmedNumbers": [
+    29
+  ],
+  "officialBall": {
+    "epoch": "1ed498d8-adff-4f11-80a4-028e671cdde9",
+    "commitId": "229833c5-4051-4146-ac44-c0dccaca870e",
+    "roundIndex": 0,
+    "index": 1,
+    "number": 29,
+    "at": 1797301535310
+  },
+  "pausedAfterCommit": true,
+  "programmeSource": "2d",
+  "actualAudioPlayed": false,
+  "publicBroadcastStarted": false,
+  "externalMessages": 0,
+  "realParticipants": 0,
+  "credentialsPrinted": false,
+  "nativeProof": "native-staging-checkpoint-proof.json"
+}

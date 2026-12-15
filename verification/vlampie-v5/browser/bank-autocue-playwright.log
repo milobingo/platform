@@ -1,0 +1,11 @@
+
+Running 3 tests using 1 worker
+
+(node:183261) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1/3] tests/browser/vlampie-v5.spec.mjs:130:31 › autocue 1024px has real font/mirror/scroll controls and pauses on connection loss without a game write
+[2/3] tests/browser/vlampie-v5.spec.mjs:130:31 › autocue 390px has real font/mirror/scroll controls and pauses on connection loss without a game write
+[3/3] tests/browser/vlampie-v5.spec.mjs:133:1 › the actual 155-file V22 bank filters/favorites and imports exact MP3 bytes via the existing private upload without cueing or playback
+  3 passed (14.8s)

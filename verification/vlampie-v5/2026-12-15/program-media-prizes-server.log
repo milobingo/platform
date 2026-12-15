@@ -1,0 +1,104 @@
+✔ OBS capability is fragment-only and attaches only to the dedicated same-origin output API scope (30.81574ms)
+✔ ordinary regie/player transport remains unchanged and cannot read an OBS token from another route (0.321625ms)
+✔ only scoped authorization denial revokes OBS state; temporary relay/clip errors and deliberate cancellation remain local (4.067417ms)
+✔ output live-call polling and pagehide keepalive use the scoped capability transport (11.227873ms)
+✔ OBS output never opens the unprojected BroadcastChannel and fails closed before audio activation (4.195454ms)
+✔ activation cannot heartbeat ready with a suspended context or failed show-audio unlock (1.361514ms)
+✔ a valid producer snapshot retries transient OBS activation and respects the autoplay retry backoff (22.353683ms)
+✔ starting the show-bound producer is explicit, opens no popup and is unavailable for unsaved edits (184.195231ms)
+✔ OBS management is lazy; initial create and revoke are explicit, scoped and keep the raw link out of status/storage (312.708312ms)
+✔ an existing link for another show requires explicit replacement and a stale status error never auto-retries the mutation (242.820532ms)
+✔ show changes discard a delayed capability and reset lazy management; rehearsal cannot create one (258.779298ms)
+✔ an existing OBS capability reads a cancelled frozen board but cannot load old voice, including cancellation during clip retrieval (93.523517ms)
+✔ organizer creates one-time opaque OBS access; status and every legacy output response omit hashes and raw secret (31.021595ms)
+✔ OBS token cannot authenticate a general session or reach regie APIs, publish, change role, join backstage or cross origins (34.860155ms)
+✔ management requires verified regie, fresh role, exact origin, custom header and stable current access intent (40.294372ms)
+✔ output projection contains programme visuals only; another show produces waiting state and no voice access (52.706482ms)
+✔ OBS can retrieve only the current published voice clip and never create a paid voice request (70.11129ms)
+✔ revocation, replacement, expiry, owner demotion and ownership change invalidate scoped access and preserve regie data (63.082908ms)
+✔ malformed durable access metadata fails closed without provider or Auth contact (61.391858ms)
+✔ revocation wins a racing output heartbeat CAS without resurrecting its lease (38.910157ms)
+✔ scoped live calls expose consented display name and required media state, with existing bound output lease and live-only token (53.302027ms)
+✔ OBS prepared calls receive only scoped script/effect metadata and can claim one effect, acknowledge it and finish only after the host outro request (65.560905ms)
+✔ queued realtime rechecks revoked capability and aborted request before any provider start (166.17374ms)
+gpt_live_close_unconfirmed {
+  restStatus: 500,
+  attachStatus: 500,
+  reason: 'attach_rejected',
+  rest: {
+    status: 500,
+    responseType: 'other',
+    requestId: null,
+    errorCode: null,
+    errorType: null,
+    retryAfter: null,
+    policyBlocked: false
+  },
+  attach: {
+    status: 500,
+    responseType: 'other',
+    requestId: null,
+    errorCode: null,
+    errorType: null,
+    retryAfter: null,
+    policyBlocked: false
+  }
+}
+gpt_live_close_unconfirmed {
+  restStatus: 500,
+  attachStatus: 500,
+  reason: 'attach_rejected',
+  rest: {
+    status: 500,
+    responseType: 'other',
+    requestId: null,
+    errorCode: null,
+    errorType: null,
+    retryAfter: null,
+    policyBlocked: false
+  },
+  attach: {
+    status: 500,
+    responseType: 'other',
+    requestId: null,
+    errorCode: null,
+    errorType: null,
+    retryAfter: null,
+    policyBlocked: false
+  }
+}
+✔ revocation during provider start retains remote session ID and closes it without granting a programme answer (140.809912ms)
+✔ revocation during ready CAS closes the durably known session and leaves the draw hold (45.600272ms)
+✔ a valid OBS output starts exactly its bound live voice and can close it outside the provider FIFO (37.341238ms)
+✔ PostgreSQL locator lookup, output CAS and stale management intent use the actual adapter (239.932035ms)
+✔ private immutable upload reuses hash, never publishes asset, serves authenticated range (89.658271ms)
+✔ only magic-checked media types and bounded files are accepted; no HTML/SVG/remote URL (45.964817ms)
+✔ queue and double clicks are durable and content-bound; local play awaits a real media event ACK (133.007178ms)
+✔ pause, independent hold, takeover and reload never authorize automatic replay (52.66118ms)
+✔ foreign, missing, expired and second-instance controls cannot mutate or replay a media request (30.692649ms)
+✔ production and disabled gates reject even valid owner and stored asset; bad ACK cannot fake completion (30.851599ms)
+✔ only canonical announced main/consolation prizes issue stable private receipts, even with identical child names (74.314304ms)
+✔ owner scanning is read-only and requires a separate confirmation; repeat scans and confirmations never reissue a prize (43.316503ms)
+✔ consolation handover is independent, stale scans after reversal cannot confirm, and the old delivery handler shares the guard (50.202429ms)
+✔ tampering, another show, changed canonical winner, damaged fixture and production all fail closed (48.756139ms)
+✔ two owner confirmations commit one canonical delivery with one timestamp and event (110.96005ms)
+✔ actual Node authentication reaches only the protected local prize adapter without provider side effects (64.448197ms)
+✔ program prepare/ready/TAKE uses the current output only and blocks every draw until actual end or deliberate stop (196.631184ms)
+✔ pause freezes the server clock, disarms schedules and reload does not replay; resume requires an explicit new TAKE (76.938605ms)
+✔ server clock scheduling starts once, skips missed safe moments and never follows a browser clock (42.781033ms)
+✔ output lease replacement prevents stale readiness even between authorization and SQL commit (89.254823ms)
+✔ limited existing OBS authority can only poll/ACK and fetch its prepared asset, never producer controls or another asset (51.601624ms)
+✔ stable output polls are read-only for empty, ready and playing queues (67.269709ms)
+✔ OBS transport scopes its bearer to programme poll/ACK and SHA asset paths; the real private fixture cannot issue an OBS link (52.672386ms)
+✔ one prepared programme slot invalidates old readiness and schedules and cannot replace an active programme (85.230276ms)
+✔ approved presenter media is revalidated at preparation, TAKE, schedule, ACK and automatic poll; edited text disarms without replay (73.916063ms)
+✔ automatic approved presenter cue prepares then waits for actual readiness and takes once; a hold disarms a later intent (68.006948ms)
+✔ PostgreSQL programme ACK uses the actual output/game CAS and keeps stable polls read-only (355.142384ms)
+ℹ tests 50
+ℹ suites 0
+ℹ pass 50
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1645.476606

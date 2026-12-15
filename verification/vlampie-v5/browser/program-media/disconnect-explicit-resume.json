@@ -1,0 +1,256 @@
+{
+  "realBrowserDecoder": true,
+  "realAudioContext": true,
+  "realMediaHandlers": true,
+  "isolatedSQLite": true,
+  "simulatedProducerAndOutputLease": true,
+  "actualOBS": false,
+  "actualWHIP": false,
+  "actualTV": false,
+  "externalProviderRequests": false,
+  "writes": [
+    {
+      "action": "program-poll",
+      "outputId": "54ce942b-8f41-40f5-9269-d7d5f7d38fc8",
+      "generation": 1,
+      "requestId": "d76bb502-2645-45a9-ab63-019a14b5b1ad"
+    },
+    {
+      "action": "queue",
+      "clientId": "d75eac13-e581-4832-bf44-3231fab58310",
+      "instanceId": "027ae289-4945-4ca2-aa61-016f2fef1744",
+      "generation": 1,
+      "requestId": "b1d702c9-d904-49d5-9a99-ffe3563c2f7e",
+      "regieId": "d75eac13-e581-4832-bf44-3231fab58310",
+      "cueId": "blok-countdown:program",
+      "assetId": "35b53a5235c7bf8063835a3a6f1fa1b346f266fe46918cc2bb25e4290a32763b",
+      "target": "program"
+    },
+    {
+      "action": "prepare",
+      "clientId": "d75eac13-e581-4832-bf44-3231fab58310",
+      "instanceId": "027ae289-4945-4ca2-aa61-016f2fef1744",
+      "generation": 1,
+      "requestId": "204c3832-60f8-4c97-af02-a2368b238134",
+      "regieId": "d75eac13-e581-4832-bf44-3231fab58310",
+      "cueId": "blok-countdown:program"
+    },
+    {
+      "action": "program-poll",
+      "outputId": "54ce942b-8f41-40f5-9269-d7d5f7d38fc8",
+      "generation": 1,
+      "requestId": "f17c3971-7cbf-4755-a2d7-91efb3c01e19"
+    },
+    {
+      "action": "program-ack",
+      "cueId": "blok-countdown:program",
+      "preparationId": "06e28de3-5622-4f2d-8b88-2030e31d1ee8",
+      "observed": {
+        "state": "ready",
+        "decoded": true,
+        "duration": 2
+      },
+      "outputId": "54ce942b-8f41-40f5-9269-d7d5f7d38fc8",
+      "generation": 1,
+      "requestId": "6817278d-e61d-43eb-8cfd-e331ea692e26"
+    },
+    {
+      "action": "program-poll",
+      "outputId": "54ce942b-8f41-40f5-9269-d7d5f7d38fc8",
+      "generation": 1,
+      "requestId": "48d05697-fe83-4cbd-8a1a-8c470525f60b"
+    },
+    {
+      "action": "program-poll",
+      "outputId": "54ce942b-8f41-40f5-9269-d7d5f7d38fc8",
+      "generation": 1,
+      "requestId": "cb3397a8-3fd7-4af6-a0cc-58cfd43ad478"
+    },
+    {
+      "action": "program-poll",
+      "outputId": "54ce942b-8f41-40f5-9269-d7d5f7d38fc8",
+      "generation": 1,
+      "requestId": "278eba35-9a69-4c29-823b-61057caeb75c"
+    },
+    {
+      "action": "program-poll",
+      "outputId": "54ce942b-8f41-40f5-9269-d7d5f7d38fc8",
+      "generation": 1,
+      "requestId": "fb18a113-c7a7-4197-b432-9e18060f726a"
+    },
+    {
+      "action": "program-poll",
+      "outputId": "54ce942b-8f41-40f5-9269-d7d5f7d38fc8",
+      "generation": 1,
+      "requestId": "f8123611-b5c4-4ea7-9013-3764265bfac7"
+    },
+    {
+      "action": "program-poll",
+      "outputId": "54ce942b-8f41-40f5-9269-d7d5f7d38fc8",
+      "generation": 1,
+      "requestId": "34b94833-56fc-4b50-b8df-a39b91804407"
+    },
+    {
+      "action": "program-poll",
+      "outputId": "54ce942b-8f41-40f5-9269-d7d5f7d38fc8",
+      "generation": 1,
+      "requestId": "bd2d4516-c0a5-404b-bdfb-036332cc76cb"
+    },
+    {
+      "action": "program-poll",
+      "outputId": "54ce942b-8f41-40f5-9269-d7d5f7d38fc8",
+      "generation": 1,
+      "requestId": "456246ca-733c-4b07-9347-8ca5d5e7cd1c"
+    },
+    {
+      "action": "program-poll",
+      "outputId": "54ce942b-8f41-40f5-9269-d7d5f7d38fc8",
+      "generation": 1,
+      "requestId": "cc43202b-0c0c-4dd1-92bf-453993234ff9"
+    },
+    {
+      "action": "program-poll",
+      "outputId": "54ce942b-8f41-40f5-9269-d7d5f7d38fc8",
+      "generation": 1,
+      "requestId": "38bf31cf-52e5-4556-8ea6-4fcf68dd90cc"
+    },
+    {
+      "action": "program-poll",
+      "outputId": "54ce942b-8f41-40f5-9269-d7d5f7d38fc8",
+      "generation": 1,
+      "requestId": "911405ee-30c9-4dc5-87a1-81e282e01b19"
+    },
+    {
+      "action": "take",
+      "clientId": "d75eac13-e581-4832-bf44-3231fab58310",
+      "instanceId": "027ae289-4945-4ca2-aa61-016f2fef1744",
+      "generation": 1,
+      "requestId": "bf119903-6b43-4a72-b5c4-1b6ba73794cf",
+      "regieId": "d75eac13-e581-4832-bf44-3231fab58310",
+      "cueId": "blok-countdown:program",
+      "preparationId": "06e28de3-5622-4f2d-8b88-2030e31d1ee8"
+    },
+    {
+      "action": "program-poll",
+      "outputId": "54ce942b-8f41-40f5-9269-d7d5f7d38fc8",
+      "generation": 1,
+      "requestId": "4fd724f8-0e17-4ded-8f83-cc44a74a0a9f"
+    },
+    {
+      "action": "program-ack",
+      "cueId": "blok-countdown:program",
+      "playbackId": "e3d57be5-f0cd-4a9f-8e0b-1b1982488ed4",
+      "observed": {
+        "state": "playing",
+        "currentTime": 0,
+        "duration": 2
+      },
+      "outputId": "54ce942b-8f41-40f5-9269-d7d5f7d38fc8",
+      "generation": 1,
+      "requestId": "ef381a5b-2afb-4715-8c02-1311754d4980"
+    },
+    {
+      "action": "program-poll",
+      "outputId": "54ce942b-8f41-40f5-9269-d7d5f7d38fc8",
+      "generation": 1,
+      "requestId": "74e6959b-bef6-4ac9-b89f-3ed3ce702477"
+    },
+    {
+      "action": "program-poll",
+      "outputId": "54ce942b-8f41-40f5-9269-d7d5f7d38fc8",
+      "generation": 1,
+      "requestId": "986e4107-912e-474a-b2e4-c5c64a912a16"
+    },
+    {
+      "action": "program-poll",
+      "outputId": "54ce942b-8f41-40f5-9269-d7d5f7d38fc8",
+      "generation": 1,
+      "requestId": "e9c9ce0c-0af2-4a3d-8dcf-0921b7acc47a"
+    },
+    {
+      "action": "program-poll",
+      "outputId": "54ce942b-8f41-40f5-9269-d7d5f7d38fc8",
+      "generation": 1,
+      "requestId": "0a04a901-7792-493c-ba26-c24379f2fc97"
+    },
+    {
+      "action": "program-poll",
+      "outputId": "54ce942b-8f41-40f5-9269-d7d5f7d38fc8",
+      "generation": 1,
+      "requestId": "2bb9e2f5-acd0-47d5-af38-6874725602b9"
+    },
+    {
+      "action": "pause",
+      "clientId": "d75eac13-e581-4832-bf44-3231fab58310",
+      "instanceId": "027ae289-4945-4ca2-aa61-016f2fef1744",
+      "generation": 1,
+      "requestId": "600c4c80-75e3-43c9-a89a-268e42e79e42",
+      "regieId": "d75eac13-e581-4832-bf44-3231fab58310",
+      "cueId": "blok-countdown:program"
+    },
+    {
+      "action": "program-poll",
+      "outputId": "54ce942b-8f41-40f5-9269-d7d5f7d38fc8",
+      "generation": 1,
+      "requestId": "5ae33c4b-b2a8-45bd-a0fd-1ed9487d87b4"
+    },
+    {
+      "action": "take",
+      "clientId": "d75eac13-e581-4832-bf44-3231fab58310",
+      "instanceId": "027ae289-4945-4ca2-aa61-016f2fef1744",
+      "generation": 1,
+      "requestId": "c3c5ed55-9082-4d3b-86b5-df557ee64d36",
+      "regieId": "d75eac13-e581-4832-bf44-3231fab58310",
+      "cueId": "blok-countdown:program",
+      "preparationId": "06e28de3-5622-4f2d-8b88-2030e31d1ee8"
+    },
+    {
+      "action": "program-poll",
+      "outputId": "54ce942b-8f41-40f5-9269-d7d5f7d38fc8",
+      "generation": 1,
+      "requestId": "853e5db0-4ec9-4fe0-b573-56df8585f96c"
+    },
+    {
+      "action": "program-ack",
+      "cueId": "blok-countdown:program",
+      "playbackId": "0de0f62f-d001-44aa-b32c-71e69b2f7e03",
+      "observed": {
+        "state": "playing",
+        "currentTime": 0.003195,
+        "duration": 2
+      },
+      "outputId": "54ce942b-8f41-40f5-9269-d7d5f7d38fc8",
+      "generation": 1,
+      "requestId": "6509508c-2481-4405-8576-8f964f1551b3"
+    },
+    {
+      "action": "program-poll",
+      "outputId": "54ce942b-8f41-40f5-9269-d7d5f7d38fc8",
+      "generation": 1,
+      "requestId": "25a22209-e79e-4266-a130-a61ea7f7e95f"
+    }
+  ],
+  "errors": [],
+  "external": [],
+  "outputDebug": {
+    "context": "running",
+    "binding": {
+      "gameId": "13066abc-1b19-40af-976e-f658d67c7961",
+      "outputId": "54ce942b-8f41-40f5-9269-d7d5f7d38fc8",
+      "generation": 1
+    },
+    "notice": [],
+    "localOutputId": "54ce942b-8f41-40f5-9269-d7d5f7d38fc8",
+    "producer": {
+      "gameId": "13066abc-1b19-40af-976e-f658d67c7961",
+      "generation": 1,
+      "until": 1797305337377
+    },
+    "output": {
+      "id": "54ce942b-8f41-40f5-9269-d7d5f7d38fc8",
+      "generation": 1,
+      "seq": 1,
+      "until": 1797305337377
+    }
+  }
+}

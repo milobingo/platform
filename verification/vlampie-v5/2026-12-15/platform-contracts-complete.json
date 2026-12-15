@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "at": "2026-12-15T03:13:38.493Z",
+  "runtime": "v24.22.1",
+  "groups": 172,
+  "initialRunPassed": 170,
+  "initialRunFailed": [
+    "vlampie-v5-adapter.test",
+    "studio-3d-server"
+  ],
+  "correction": {
+    "log": "final-targeted-corrections.log",
+    "passed": 81,
+    "failed": 0,
+    "skipped": 0
+  },
+  "note": "Volledige runner begon tijdens de framinguitbreiding. De twee betrokken groepen zijn daarna gericht opnieuw geslaagd; de overige groepen slaagden in de volledige run. Exacte release-CI volgt afzonderlijk."
+}

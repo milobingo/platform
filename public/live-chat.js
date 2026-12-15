@@ -98,7 +98,7 @@ export class LiveChat {
   if(data.hasMore)this.beginPolling(0);
  }
  acceptSelf(data){if(!data.self)return;const version={cursor:Number(data.cursor)||this.cursor,time:Number(data.serverTime)||Date.now()};if(version.cursor<this.selfVersion.cursor||version.cursor===this.selfVersion.cursor&&version.time<this.selfVersion.time)return;this.selfVersion=version;this.self=data.self;this.updateIdentity();}
- setMessage(message){if(!message?.id)return;const id=String(message.id);if(message.deleted||this.messages.get(id)?.deleted)this.deletedIds.add(id);this.messages.set(id,this.deletedIds.has(id)?{...message,text:'',deleted:true}:message);}
+ setMessage(message){if(!message?.id)return;const id=String(message.id);if(!message.deleted&&this.messages.get(id)?.moderationState==='approved'&&message.moderationState==='pending')return;if(message.deleted||this.messages.get(id)?.deleted)this.deletedIds.add(id);this.messages.set(id,this.deletedIds.has(id)?{...message,text:'',deleted:true}:message);}
  applyMember(member){
   this.members.set(member.memberId,{...this.members.get(member.memberId),...member});
   if(this.self?.memberId===member.memberId){this.self={...this.self,...member};this.updateIdentity();}
@@ -137,12 +137,13 @@ export class LiveChat {
   for(const [id,node]of this.nodes)if(!wanted.has(id)){node.remove();this.nodes.delete(id);}
   let position=0;
   for(const message of messages){
-   const id=String(message.id),signature=JSON.stringify([message.name,message.role,message.text,message.deleted,this.self?.role,this.self?.memberId]);let node=this.nodes.get(id);
+   const id=String(message.id),signature=JSON.stringify([message.name,message.role,message.text,message.deleted,message.moderationState,this.self?.role,this.self?.memberId]);let node=this.nodes.get(id);
    if(!node){node=el('article','lc-message');node.dataset.messageId=id;this.nodes.set(id,node);this.refs.messages.append(node);}
    if(this.refs.messages.children[position]!==node)this.refs.messages.insertBefore(node,this.refs.messages.children[position]||null);position++;
    if(node._signature===signature)continue;node._signature=signature;node.replaceChildren();
    node.className=`lc-message${message.role==='host'?' lc-message-host':''}${message.deleted?' lc-message-deleted':''}${message.memberId===this.self?.memberId?' lc-message-own':''}`;
    const meta=el('div','lc-message-meta'),name=el('strong','lc-message-name',message.role==='host'?'Host':message.name||'Speler');meta.append(name);
+   if(!message.deleted&&message.moderationState==='pending')meta.append(el('span','lc-role lc-message-pending','Wacht op goedkeuring'));
    if(['host','moderator'].includes(message.role))meta.append(el('span',`lc-role lc-role-${message.role}`,ROLES[message.role]));
    const time=el('time','lc-message-time',timeLabel(message.at));const date=new Date(message.at);if(!Number.isNaN(date.getTime())){time.dateTime=date.toISOString();time.title=date.toLocaleString('nl-NL');}meta.append(time);
    if(!message.deleted&&(this.canModerate(message)||this.canVlampie())){const more=button('•••','message-actions','lc-message-more');more.dataset.messageId=id;more.setAttribute('aria-label',`Acties voor bericht van ${message.name||'Host'}`);more.title='Berichtacties';meta.append(more);}
@@ -196,7 +197,7 @@ export class LiveChat {
    if(data.message?.id){this.setMessage(data.message);this.renderMessages();this.scrollBottom();}
    this.acceptSelf(data);
    if(data.events||data.messages)this.apply(data);
-   if(!reaction&&this.refs.input.value.trim()===text)this.refs.input.value='';this[key]=null;this.notice(reaction?'Reactie bevestigd in de showchat.':'');this.beginPolling(0);
+   if(!reaction&&this.refs.input.value.trim()===text)this.refs.input.value='';this[key]=null;this.notice(this.messages.get(String(data.message?.id))?.moderationState==='pending'?(reaction?'Je reactie wacht op goedkeuring van de regie.':'Je bericht wacht op goedkeuring van de regie.'):reaction?'Reactie bevestigd in de showchat.':'');this.beginPolling(0);
   }catch(error){if(this.current(epoch)&&error.name!=='AbortError'){const uncertain=!error.status||error.retriable;this.notice(uncertain?(reaction?'Je reactie is nog niet bevestigd. Kies dezelfde reactie om veilig opnieuw te proberen.':'Het verzenden is nog niet bevestigd. Je bericht staat klaar; probeer veilig opnieuw.'):error.message,true);if(!uncertain)this[key]=null;this.beginPolling(0);}}
   finally{if(this.current(epoch)){this.sending=false;this.updateComposer();if(!this.refs.input.disabled)this.refs.input.focus();}}
  }

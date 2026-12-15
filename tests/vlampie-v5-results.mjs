@@ -71,7 +71,8 @@ test('native application needs a separate receipt before release; explicit finis
  await h.engine({action:'presentation-ack',presentationId,resultId:result.id,status:'applied'});await h.engine({action:'presentation-ack',presentationId,resultId:result.id,status:'failed',error:'Late response'},409);
  const requestId=crypto.randomUUID(),[released,replay]=await Promise.all([h.call('finish-result',{requestId,resultId:result.id,v5PresentationId:presentationId,revealConfirmed:true}),h.call('finish-result',{requestId,resultId:result.id,v5PresentationId:presentationId,revealConfirmed:true})]);
  const final=await h.read();assert.equal(final.results.at(-1).acknowledged,true);assert.equal(final.events.filter(event=>event.type==='result-announced').length,1);assert.deepEqual(final.results.at(-1).winner,result.winner);assert.equal(final.results.at(-1).mailEvent,undefined);assert.equal(final.callCues?.length||0,0);assert.equal(playerGame(final,final.books[0].accountId).results.length,1);assert.equal((await h.studio()).resultPresentation.released,true);assert(released.game.results.at(-1).acknowledged&&replay.game.results.at(-1).acknowledged);
- await h.engine({action:'presentation',resultId:result.id},409);assert.equal((await h.engine()).snapshot.result.id,result.id);
+ await h.engine({action:'presentation',resultId:result.id},409);const nativeReleased=(await h.engine()).snapshot.result;assert.equal(nativeReleased.id,result.id);assert.equal(nativeReleased.presenting,true,'V5 native release follows the confirmed result, without requiring a browser gameStage.');
+ await h.store.mutate(h.game.id,{},game=>{game.state.epoch=crypto.randomUUID();});assert.equal((await h.engine()).snapshot.result.presenting,false,'A different epoch cannot reactivate the prior presentation.');
 });
 
 test('each of the five new codes has a tested ordinary announcement fallback; unavailable engines and oversized groups never drop a finalist',async t=>{

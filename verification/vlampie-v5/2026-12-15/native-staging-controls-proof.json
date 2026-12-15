@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "at": "2026-12-15T03:06:30.057Z",
+  "origin": "https://milo-staging.dgwebservices.nl",
+  "gameId": "a85974aa-534f-4598-9509-1de85e7e272f",
+  "actualStaging": true,
+  "nativeGPU": false,
+  "audio": false,
+  "commands": [
+    {
+      "id": "0e6f51cb-1328-4027-b1a4-bd5a79e2a27d",
+      "type": "camera.prepare",
+      "payload": {
+        "camera": "ball"
+      },
+      "status": "applied",
+      "error": null
+    },
+    {
+      "id": "1b7b8d11-e15b-43f9-a0ad-ea51b8274775",
+      "type": "light.preset",
+      "payload": {
+        "preset": "idle"
+      },
+      "status": "applied",
+      "error": null
+    },
+    {
+      "id": "c1213c58-5b58-476e-916c-d8b45a87bc72",
+      "type": "light.intensity",
+      "payload": {
+        "value": 0.7
+      },
+      "status": "applied",
+      "error": null
+    },
+    {
+      "id": "aae86ba5-00d4-4d76-b28a-3a9431cf6349",
+      "type": "light.mode",
+      "payload": {
+        "mode": "manual"
+      },
+      "status": "applied",
+      "error": null
+    },
+    {
+      "id": "624d2f8c-2a9e-4bd8-96ce-fca75c077a4b",
+      "type": "actor.look",
+      "payload": {
+        "actor": "vlampie",
+        "target": "camera"
+      },
+      "status": "applied",
+      "error": null
+    },
+    {
+      "id": "69bd86c1-52f5-4c10-86d1-59884ade4b2f",
+      "type": "actor.expression",
+      "payload": {
+        "actor": "vlampie",
+        "expression": "warm"
+      },
+      "status": "applied",
+      "error": null
+    },
+    {
+      "id": "4e931224-5648-483d-ada7-33e6d72251dc",
+      "type": "actor.caption",
+      "payload": {
+        "actor": "vlampie",
+        "text": "Fictieve besloten nativeproef"
+      },
+      "status": "applied",
+      "error": null
+    },
+    {
+      "id": "aaf96f79-7247-429a-a181-88633ecc0c27",
+      "type": "decor.visibility",
+      "payload": {
+        "target": "sign",
+        "visible": false
+      },
+      "status": "applied",
+      "error": null
+    },
+    {
+      "id": "d1bbf0d1-d4ea-4ee7-9ba3-bcad88c40d5a",
+      "type": "decor.visibility",
+      "payload": {
+        "target": "sign",
+        "visible": true
+      },
+      "status": "applied",
+      "error": null
+    },
+    {
+      "id": "0af6fdcf-2deb-4ff1-a3bb-67c9df86669e",
+      "type": "actor.stop",
+      "payload": {
+        "actor": "vlampie"
+      },
+      "status": "applied",
+      "error": null
+    },
+    {
+      "id": "15d506c5-54dc-46ce-ac3d-5fe275c675f2",
+      "type": "camera.reset",
+      "payload": {},
+      "status": "applied",
+      "error": null
+    },
+    {
+      "id": "4fc134d9-e413-4619-a113-4fb9dc4c78c2",
+      "type": "light.mode",
+      "payload": {
+        "mode": "auto"
+      },
+      "status": "applied",
+      "error": null
+    }
+  ],
+  "programme": "2d",
+  "paused": true,
+  "drawn": [
+    29
+  ],
+  "appliedVersion": {
+    "game": 40,
+    "studio": 16
+  },
+  "ok": true
+}

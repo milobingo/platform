@@ -1,0 +1,493 @@
+{
+  "version": 1,
+  "fixture": true,
+  "source": "local-private-file-ipc",
+  "environment": "https://vlampie-native-fixture.invalid",
+  "gameId": "10000000-0000-4000-8000-000000000075",
+  "realServer": false,
+  "realNativeReceipts": true,
+  "gpuFrames": false,
+  "renderMode": "NullRHI",
+  "officialAudioPlayed": false,
+  "broadcastStarted": false,
+  "programmeSource": "2d",
+  "includeFraming": false,
+  "checks": [
+    {
+      "type": "snapshot",
+      "expectedStatus": "applied",
+      "recovery": true,
+      "reveal": null,
+      "hold": "pause",
+      "commands": [],
+      "receipt": {
+        "version": 1,
+        "profile": "duindorp-v22",
+        "gameId": "10000000-0000-4000-8000-000000000075",
+        "environment": "https://vlampie-native-fixture.invalid",
+        "engineId": "10000000-0000-4000-8000-000000000076",
+        "sessionId": "707234e8-2b31-4b63-88dc-a1a4f53b58f7",
+        "generation": 1,
+        "sequence": 1,
+        "status": "applied",
+        "appliedVersion": {
+          "game": 68,
+          "studio": 69
+        },
+        "drawn": [
+          1,
+          15,
+          16,
+          31
+        ],
+        "lastNumber": 31,
+        "audioOwner": "existing-output",
+        "localAudio": false,
+        "programmeConfirmed": false,
+        "commands": []
+      }
+    },
+    {
+      "type": "actor.action",
+      "expectedStatus": "failed",
+      "recovery": false,
+      "reveal": null,
+      "hold": "pause",
+      "commands": [
+        {
+          "id": "dcb15f47-b4f0-4f75-b34d-cf823fa9f76d",
+          "type": "actor.action",
+          "payload": {
+            "actor": "vlampie",
+            "action": "wave"
+          },
+          "sequence": 70,
+          "recovered": false,
+          "previousStatus": null
+        }
+      ],
+      "receipt": {
+        "version": 1,
+        "profile": "duindorp-v22",
+        "gameId": "10000000-0000-4000-8000-000000000075",
+        "environment": "https://vlampie-native-fixture.invalid",
+        "engineId": "10000000-0000-4000-8000-000000000076",
+        "sessionId": "707234e8-2b31-4b63-88dc-a1a4f53b58f7",
+        "generation": 1,
+        "sequence": 2,
+        "status": "applied",
+        "appliedVersion": {
+          "game": 68,
+          "studio": 70
+        },
+        "drawn": [
+          1,
+          15,
+          16,
+          31
+        ],
+        "lastNumber": 31,
+        "audioOwner": "existing-output",
+        "localAudio": false,
+        "programmeConfirmed": false,
+        "commands": [
+          {
+            "id": "dcb15f47-b4f0-4f75-b34d-cf823fa9f76d",
+            "status": "failed"
+          }
+        ]
+      }
+    },
+    {
+      "type": "effect.play",
+      "expectedStatus": "failed",
+      "recovery": false,
+      "reveal": null,
+      "hold": "pause",
+      "commands": [
+        {
+          "id": "a71ed7bc-4d21-4bfe-8ad7-03141a9ea6fa",
+          "type": "effect.play",
+          "payload": {
+            "effect": "confetti"
+          },
+          "sequence": 71,
+          "recovered": false,
+          "previousStatus": null
+        }
+      ],
+      "receipt": {
+        "version": 1,
+        "profile": "duindorp-v22",
+        "gameId": "10000000-0000-4000-8000-000000000075",
+        "environment": "https://vlampie-native-fixture.invalid",
+        "engineId": "10000000-0000-4000-8000-000000000076",
+        "sessionId": "707234e8-2b31-4b63-88dc-a1a4f53b58f7",
+        "generation": 1,
+        "sequence": 3,
+        "status": "applied",
+        "appliedVersion": {
+          "game": 68,
+          "studio": 71
+        },
+        "drawn": [
+          1,
+          15,
+          16,
+          31
+        ],
+        "lastNumber": 31,
+        "audioOwner": "existing-output",
+        "localAudio": false,
+        "programmeConfirmed": false,
+        "commands": [
+          {
+            "id": "a71ed7bc-4d21-4bfe-8ad7-03141a9ea6fa",
+            "status": "failed"
+          }
+        ]
+      }
+    },
+    {
+      "type": "scene.cue",
+      "expectedStatus": "failed",
+      "recovery": false,
+      "reveal": null,
+      "hold": "pause",
+      "commands": [
+        {
+          "id": "30b838c9-5345-4704-8324-8e05c5e4b16e",
+          "type": "scene.cue",
+          "payload": {
+            "cue": "opening"
+          },
+          "sequence": 72,
+          "recovered": false,
+          "previousStatus": null
+        }
+      ],
+      "receipt": {
+        "version": 1,
+        "profile": "duindorp-v22",
+        "gameId": "10000000-0000-4000-8000-000000000075",
+        "environment": "https://vlampie-native-fixture.invalid",
+        "engineId": "10000000-0000-4000-8000-000000000076",
+        "sessionId": "707234e8-2b31-4b63-88dc-a1a4f53b58f7",
+        "generation": 1,
+        "sequence": 4,
+        "status": "applied",
+        "appliedVersion": {
+          "game": 68,
+          "studio": 72
+        },
+        "drawn": [
+          1,
+          15,
+          16,
+          31
+        ],
+        "lastNumber": 31,
+        "audioOwner": "existing-output",
+        "localAudio": false,
+        "programmeConfirmed": false,
+        "commands": [
+          {
+            "id": "30b838c9-5345-4704-8324-8e05c5e4b16e",
+            "status": "failed"
+          }
+        ]
+      }
+    },
+    {
+      "type": "actor.expression",
+      "expectedStatus": "applied",
+      "recovery": false,
+      "reveal": null,
+      "hold": "pause",
+      "commands": [
+        {
+          "id": "6d0e0718-385b-43fd-a01c-e4a13ebd16a8",
+          "type": "actor.expression",
+          "payload": {
+            "actor": "vlampie",
+            "expression": "excited"
+          },
+          "sequence": 73,
+          "recovered": false,
+          "previousStatus": null
+        }
+      ],
+      "receipt": {
+        "version": 1,
+        "profile": "duindorp-v22",
+        "gameId": "10000000-0000-4000-8000-000000000075",
+        "environment": "https://vlampie-native-fixture.invalid",
+        "engineId": "10000000-0000-4000-8000-000000000076",
+        "sessionId": "707234e8-2b31-4b63-88dc-a1a4f53b58f7",
+        "generation": 1,
+        "sequence": 5,
+        "status": "applied",
+        "appliedVersion": {
+          "game": 68,
+          "studio": 73
+        },
+        "drawn": [
+          1,
+          15,
+          16,
+          31
+        ],
+        "lastNumber": 31,
+        "audioOwner": "existing-output",
+        "localAudio": false,
+        "programmeConfirmed": false,
+        "commands": [
+          {
+            "id": "6d0e0718-385b-43fd-a01c-e4a13ebd16a8",
+            "status": "applied",
+            "camera": "wide"
+          }
+        ]
+      }
+    },
+    {
+      "type": "light.intensity",
+      "expectedStatus": "applied",
+      "recovery": false,
+      "reveal": null,
+      "hold": "pause",
+      "commands": [
+        {
+          "id": "d8dddffa-13c4-42a1-bb0b-8edaaef3503a",
+          "type": "light.intensity",
+          "payload": {
+            "value": 0.6
+          },
+          "sequence": 74,
+          "recovered": false,
+          "previousStatus": null
+        }
+      ],
+      "receipt": {
+        "version": 1,
+        "profile": "duindorp-v22",
+        "gameId": "10000000-0000-4000-8000-000000000075",
+        "environment": "https://vlampie-native-fixture.invalid",
+        "engineId": "10000000-0000-4000-8000-000000000076",
+        "sessionId": "707234e8-2b31-4b63-88dc-a1a4f53b58f7",
+        "generation": 1,
+        "sequence": 6,
+        "status": "applied",
+        "appliedVersion": {
+          "game": 68,
+          "studio": 74
+        },
+        "drawn": [
+          1,
+          15,
+          16,
+          31
+        ],
+        "lastNumber": 31,
+        "audioOwner": "existing-output",
+        "localAudio": false,
+        "programmeConfirmed": false,
+        "commands": [
+          {
+            "id": "d8dddffa-13c4-42a1-bb0b-8edaaef3503a",
+            "status": "applied",
+            "camera": "wide"
+          }
+        ]
+      }
+    },
+    {
+      "type": "actor.action",
+      "expectedStatus": "applied",
+      "recovery": false,
+      "reveal": null,
+      "hold": null,
+      "commands": [
+        {
+          "id": "8999af5d-afeb-4037-a681-bcc3a51f127e",
+          "type": "actor.action",
+          "payload": {
+            "actor": "vlampie",
+            "action": "wave"
+          },
+          "sequence": 75,
+          "recovered": false,
+          "previousStatus": null
+        }
+      ],
+      "receipt": {
+        "version": 1,
+        "profile": "duindorp-v22",
+        "gameId": "10000000-0000-4000-8000-000000000075",
+        "environment": "https://vlampie-native-fixture.invalid",
+        "engineId": "10000000-0000-4000-8000-000000000076",
+        "sessionId": "707234e8-2b31-4b63-88dc-a1a4f53b58f7",
+        "generation": 1,
+        "sequence": 7,
+        "status": "applied",
+        "appliedVersion": {
+          "game": 68,
+          "studio": 75
+        },
+        "drawn": [
+          1,
+          15,
+          16,
+          31
+        ],
+        "lastNumber": 31,
+        "audioOwner": "existing-output",
+        "localAudio": false,
+        "programmeConfirmed": false,
+        "commands": [
+          {
+            "id": "8999af5d-afeb-4037-a681-bcc3a51f127e",
+            "status": "applied",
+            "camera": "wide"
+          }
+        ]
+      }
+    },
+    {
+      "type": "effect.play",
+      "expectedStatus": "applied",
+      "recovery": false,
+      "reveal": null,
+      "hold": null,
+      "commands": [
+        {
+          "id": "3b3480de-7cc0-4eec-8e21-302c508dbe15",
+          "type": "effect.play",
+          "payload": {
+            "effect": "sparks"
+          },
+          "sequence": 76,
+          "recovered": false,
+          "previousStatus": null
+        }
+      ],
+      "receipt": {
+        "version": 1,
+        "profile": "duindorp-v22",
+        "gameId": "10000000-0000-4000-8000-000000000075",
+        "environment": "https://vlampie-native-fixture.invalid",
+        "engineId": "10000000-0000-4000-8000-000000000076",
+        "sessionId": "707234e8-2b31-4b63-88dc-a1a4f53b58f7",
+        "generation": 1,
+        "sequence": 8,
+        "status": "applied",
+        "appliedVersion": {
+          "game": 68,
+          "studio": 76
+        },
+        "drawn": [
+          1,
+          15,
+          16,
+          31
+        ],
+        "lastNumber": 31,
+        "audioOwner": "existing-output",
+        "localAudio": false,
+        "programmeConfirmed": false,
+        "commands": [
+          {
+            "id": "3b3480de-7cc0-4eec-8e21-302c508dbe15",
+            "status": "applied",
+            "camera": "wide"
+          }
+        ]
+      }
+    },
+    {
+      "type": "effect.play",
+      "expectedStatus": "failed",
+      "recovery": false,
+      "reveal": null,
+      "hold": null,
+      "commands": [
+        {
+          "id": "3b3480de-7cc0-4eec-8e21-302c508dbe15",
+          "type": "effect.play",
+          "payload": {
+            "effect": "sparks"
+          },
+          "sequence": 76,
+          "recovered": true,
+          "previousStatus": "applied"
+        }
+      ],
+      "receipt": {
+        "version": 1,
+        "profile": "duindorp-v22",
+        "gameId": "10000000-0000-4000-8000-000000000075",
+        "environment": "https://vlampie-native-fixture.invalid",
+        "engineId": "10000000-0000-4000-8000-000000000076",
+        "sessionId": "707234e8-2b31-4b63-88dc-a1a4f53b58f7",
+        "generation": 1,
+        "sequence": 9,
+        "status": "applied",
+        "appliedVersion": {
+          "game": 68,
+          "studio": 77
+        },
+        "drawn": [
+          1,
+          15,
+          16,
+          31
+        ],
+        "lastNumber": 31,
+        "audioOwner": "existing-output",
+        "localAudio": false,
+        "programmeConfirmed": false,
+        "commands": [
+          {
+            "id": "3b3480de-7cc0-4eec-8e21-302c508dbe15",
+            "status": "failed"
+          }
+        ]
+      }
+    },
+    {
+      "type": "snapshot",
+      "expectedStatus": "applied",
+      "recovery": true,
+      "reveal": null,
+      "hold": null,
+      "commands": [],
+      "receipt": {
+        "version": 1,
+        "profile": "duindorp-v22",
+        "gameId": "10000000-0000-4000-8000-000000000075",
+        "environment": "https://vlampie-native-fixture.invalid",
+        "engineId": "10000000-0000-4000-8000-000000000076",
+        "sessionId": "707234e8-2b31-4b63-88dc-a1a4f53b58f7",
+        "generation": 1,
+        "sequence": 10,
+        "status": "applied",
+        "appliedVersion": {
+          "game": 68,
+          "studio": 78
+        },
+        "drawn": [
+          1,
+          15,
+          16,
+          31
+        ],
+        "lastNumber": 31,
+        "audioOwner": "existing-output",
+        "localAudio": false,
+        "programmeConfirmed": false,
+        "commands": []
+      }
+    }
+  ],
+  "nativeBinarySha256": "234a86b8f71a15aecc6a08638ad4d553df2d84bd477aa45a26a3173b8ce41509"
+}

@@ -1,0 +1,47 @@
+✔ consolation settings are opt-in and validate the saved title and boolean (20.208185ms)
+✔ consolations keep earliest priority, exclude false/late/tied players and deduplicate children without rerolling (14.196124ms)
+✔ only the owning host can mark each consolation delivered, with independent state and idempotent retries (61.303133ms)
+✔ legacy books without child identities cannot multiply consolation awards for one account (22.388179ms)
+✔ chat identity comes from the authenticated account; profile switching retains strict ownership and privacy (64.081404ms)
+✔ chat enforces sign-in, same-origin access, show membership and non-spoofable host ownership (23.203246ms)
+✔ chat validates nonempty text, Unicode message limits and stable request identifiers (26.245931ms)
+✔ idempotent sends do not duplicate messages and rate limits cover simultaneous tabs and profile switches (32.861687ms)
+✔ host manages moderators; moderators can only delete or mute players and mutes cover the full account (32.469365ms)
+✔ transaction guards prevent sending after a concurrent mute and moderating after concurrent role changes (23.142421ms)
+✔ host and moderators can remove their own posts and clean up finished-show chat while players cannot (34.577028ms)
+✔ deleted messages disappear from snapshots and historic event replay without exposing the original body (17.288789ms)
+✔ simultaneous accounts produce ordered events and cursor replay catches every event across pages (140.698626ms)
+✔ 100 simultaneous player accounts each receive one durable acknowledgement with no lost cursor events (361.53207ms)
+✔ chat persists independently of bingo documents and checks revoked membership on every read (20.596733ms)
+✔ SSE delivers an initial chat update and cancellation closes without waiting for heartbeat (15.884288ms)
+✔ all 155 supplied bank entries match real reproducible bytes, exact SHA256, supported media content and truthful categories (43.098709ms)
+✔ bank is an owner/show/origin-bound read-only catalogue; no permission or data is granted by a filename (52.233827ms)
+✔ real MP3, image and WebM bank bytes import through the ordinary protected upload once without queueing or playing; no second storage path (53.777871ms)
+✔ bank refuses an allowlisted ordinary show and missing, damaged or copied protected identities (38.160291ms)
+✔ local proposal and exact-version audio approval use one current producer and never touch provider APIs or game rules (53.262638ms)
+✔ any text, voice tempo, scene source or immutable asset change invalidates both approval and a previously queued audio permission (65.265881ms)
+✔ stale reviews, wrong producer and absent gate are refused; read projection excludes participants, pending number and keys (12.687868ms)
+✔ cue handoff is one durable media event, explicit interruption stops its intents without changing official state (22.88762ms)
+✔ presenter reads and writes recheck both exact fixture and trusted profile, including a marker change after initial read (24.869089ms)
+✔ private role projections are explicitly selected, read-only and exclude hidden ball, tokens, card codes and family credentials (47.805975ms)
+✔ one owner-authenticated five-minute grant binds one device, rejects reuse, stale revision, arbitrary action and foreign show (16.526696ms)
+✔ remote draw is a normal reserved and committed Bingo action, commits once, publishes no reservation to mobile and needs primary-producer claim (22.805676ms)
+✔ revocation between reserve and commit preserves official numbers and blocks every remaining remote action (12.793766ms)
+✔ changed game, stale producer generation, disconnected device and expired grant cannot apply queued actions (36.022286ms)
+✔ remote reads and mutations reject absent, damaged and copied fixture/profile markers (19.441365ms)
+✔ a lost grant response cannot replay a fresh invalid code: explicit recovery preserves the existing grant until reissued (9.879567ms)
+✔ messages read the actual bounded moderated ChatStore history without leaking account, profile, member or book credentials (10.857538ms)
+✔ only canonical announced main/consolation prizes issue stable private receipts, even with identical child names (85.939509ms)
+✔ owner scanning is read-only and requires a separate confirmation; repeat scans and confirmations never reissue a prize (41.211849ms)
+✔ consolation handover is independent, stale scans after reversal cannot confirm, and the old delivery handler shares the guard (46.356722ms)
+✔ tampering, another show, changed canonical winner, damaged fixture and production all fail closed (28.542906ms)
+✔ two owner confirmations commit one canonical delivery with one timestamp and event (95.024568ms)
+✔ actual Node authentication reaches only the protected local prize adapter without provider side effects (34.33278ms)
+ℹ tests 39
+ℹ suites 0
+ℹ pass 39
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 915.490835

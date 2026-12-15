@@ -1,0 +1,15 @@
+✔ ordinary output never polls V5 media or creates a second audio context (8.782302ms)
+✔ ready is confirmed after loading; TAKE plays once through the existing programme gain and real event-shaped ACK order (73.13211ms)
+✔ holds and a lost output stop media; restored polling cannot repeat an old playback (55.125017ms)
+✔ uncertain polls retry the same request identity and reject asset URLs outside the exact show/output scope (29.678549ms)
+✔ only an approved actually playing presenter clip moves the mouth; music and stopped output stay neutral (1.182805ms)
+✔ a replaced image preparation cannot return after decode and overwrite the current output (30.632597ms)
+✔ a late failed playing receipt cannot stop a newer programme cue (58.058673ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 264.985445

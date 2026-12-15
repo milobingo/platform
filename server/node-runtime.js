@@ -1,3 +1,8 @@
+import {handleVlampieV5Community} from './vlampie-v5-community.js';
+import {handleVlampieV5Operations} from './vlampie-v5-operations.js';
+import {handleVlampieV5Bank} from './vlampie-v5-bank.js';
+import {handleVlampieV5Presenter} from './vlampie-v5-presenter.js';
+import {handleVlampieV5Remote} from './vlampie-v5-remote.js';
 import {createStorageEnvironment} from './node-storage.js';
 import {createAuthContext,handleNodeAuth,applyAuthCookies,checkSameOrigin} from './node-auth.js';
 import {handlePlayerAuth} from './player-auth.js';
@@ -25,6 +30,7 @@ import {handleProgramBroadcast,handleProgramHls} from './program-broadcast.js';
 import {handleStudio3D,handleStudio3DEngine} from './studio-3d.js';
 import {handleVlampieV5,assertVlampieV5ExternalRequest} from './vlampie-v5.js';
 import {handleVlampieV5Media} from './vlampie-v5-media.js';
+import {handleVlampieV5Prizes} from './vlampie-v5-prizes.js';
 
 const json=(message,status=503,code='unavailable')=>Response.json({error:{code,message}},{status});
 const authPaths=new Set(['/api/auth/session','/api/player/request-code','/api/player/verify-code','/api/player/logout']);
@@ -128,7 +134,13 @@ export async function dispatchNodeRequest(request,{env,authClientFactory,provide
   else if(path==='/api/output')response=await handleOutput(cleanRequest,verifiedEnv);
   else if(path==='/api/studio-3d')response=await handleStudio3D(cleanRequest,verifiedEnv);
   else if(path==='/api/vlampie-v5')response=await handleVlampieV5(cleanRequest,verifiedEnv);
+  else if(path==='/api/vlampie-v5/community')response=await handleVlampieV5Community(cleanRequest,verifiedEnv);
+  else if(path==='/api/vlampie-v5/operations')response=await handleVlampieV5Operations(cleanRequest,verifiedEnv);
+  else if(path==='/api/vlampie-v5/bank')response=await handleVlampieV5Bank(cleanRequest,verifiedEnv);
+  else if(path==='/api/vlampie-v5/presenter')response=await handleVlampieV5Presenter(cleanRequest,verifiedEnv);
+  else if(path==='/api/vlampie-v5/remote'||path==='/api/vlampie-v5/screens')response=await handleVlampieV5Remote(cleanRequest,verifiedEnv);
   else if(path==='/api/vlampie-v5/media'||path.startsWith('/api/vlampie-v5/media/'))response=await handleVlampieV5Media(cleanRequest,verifiedEnv);
+  else if(path==='/api/vlampie-v5/prizes')response=await handleVlampieV5Prizes(cleanRequest,verifiedEnv);
   else if(path.startsWith('/api/broadcast/'))response=cleanRequest.method==='POST'&&path.endsWith('/control')?await providerOperation((locked,guardedFetch)=>handleProgramBroadcast(cleanRequest,locked,guardedFetch)):await handleProgramBroadcast(cleanRequest,verifiedEnv,providerFetch);
   else if(path.startsWith('/api/live-calls'))response=cleanRequest.method==='POST'&&(['/api/live-calls/token','/api/live-calls/realtime'].includes(path)||path==='/api/live-calls'&&providerAction==='prepare')?await providerOperation((locked,guardedFetch)=>handleLiveCalls(cleanRequest,locked,guardedFetch)):await handleLiveCalls(cleanRequest,verifiedEnv,providerFetch);
   else if(path.startsWith('/api/livekit/'))response=cleanRequest.method==='POST'?await providerOperation((locked,guardedFetch)=>handleLiveKit(cleanRequest,locked,guardedFetch)):await handleLiveKit(cleanRequest,verifiedEnv,providerFetch);

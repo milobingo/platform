@@ -5,12 +5,20 @@ import {randomUUID,timingSafeEqual} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
+import {NATIVE_TYPES,NATIVE_CAMERAS,validateNativeControl} from './native-controls.mjs';
 import {PROFILE,binding,validateNativeReceipt} from './adapter.mjs';
-const TYPES=new Set(['camera.prepare','camera.take','camera.reset']);
-const CAMERAS=new Set(['wide','host','ball','board','prize','crowd','game']);
+import {canonicalPrivateResult,validateResultReceipt} from './result-artifacts.mjs';
+const TYPES=new Set(NATIVE_TYPES);
+const CAMERAS=new Set(NATIVE_CAMERAS);
 const equal=(a,b)=>{const x=Buffer.from(a||''),y=Buffer.from(b||'');return x.length===y.length&&timingSafeEqual(x,y);};
 export class FakeDuindorpNative {
- constructor(expected){this.binding=binding(expected);this.session=null;this.sequence=0;this.seen=new Set();this.state={simulated:true,nativeBuild:null,programmeSource:'2d',camera:'wide',preview:null,drawn:[],lastNumber:null,reveals:[],playedAudio:0};}
+ constructor(expected){this.binding=binding(expected);this.session=null;this.sequence=0;this.seen=new Set();this.seenCommands=new Set();this.state={simulated:true,nativeBuild:null,programmeSource:'2d',camera:'wide',preview:null,drawn:[],lastNumber:null,reveals:[],playedAudio:0};}
+ prepareResult(packet){
+  if(packet.gameId!==this.binding.gameId||packet.engineId!==this.binding.engineId||packet.generation!==this.binding.generation||packet.sessionId!==this.session||packet.expiresAt<=Date.now())throw Error('Wrong private preparation binding.');
+  const p=canonicalPrivateResult(packet.privateResult,this.binding,this.last);this.prepared={...packet,privateResult:p};this.state.privateLoaded=true;
+  this.state.result={id:p.resultId,gameCode:p.gameCode,visible:false};
+  return validateResultReceipt({version:1,profile:PROFILE,...this.binding,sessionId:packet.sessionId,sequence:packet.sequence,presentationId:p.id,resultId:p.resultId,status:'loaded',preparationHash:packet.artifact.preparationHash,geometrySha256:packet.artifact.sha256,frame:0,visible:false,localAudio:false,programmeConfirmed:false,simulated:true},packet);
+ }
  apply(p){
   const b=this.binding;
   if(p.version!==1||p.profile!==PROFILE||p.brandId!=='vlampie'||p.gameId!==b.gameId||p.environment!==b.environment||p.engineId!==b.engineId||p.generation!==b.generation||p.expiresAt<=Date.now()||p.replayAudio!==false||p.programmeSource!=='2d')throw Error('Incorrect or expired native binding.');
@@ -22,21 +30,28 @@ export class FakeDuindorpNative {
   this.state.drawn=[...s.drawn];this.state.lastNumber=s.lastNumber;this.state.round=s.round;this.state.goal=s.goal;
   this.state.cells=Array.from({length:75},(_,i)=>({number:i+1,drawn:s.drawn.includes(i+1)}));
   this.state.letter=s.lastNumber?'BINGO'[Math.floor((s.lastNumber-1)/15)]:null;
-  this.state.camera=s.camera;
+  this.state.camera=s.camera;this.state.framing=structuredClone(s.framing??null);this.state.previewFraming=structuredClone(s.previewFraming??null);this.state.rig=structuredClone(s.rig||{});this.last={...s};
+  if(p.resultPresentation&&this.prepared?.privateResult.id===p.resultPresentation.id&&s.result?.acknowledged===true&&s.result.id===this.prepared.privateResult.resultId){
+   const x=this.prepared.privateResult,winner=x.entrants.find(e=>e.id===x.winnerId);
+   if(winner.label!==s.result.winner.name||winner.ticket!==s.result.winner.ticket)throw Error('Released winner changed.');
+   this.state.result={id:x.resultId,gameCode:x.gameCode,winnerId:x.winnerId,visible:true,mode:p.resultPresentation.mode};
+   if(p.resultPresentation.mode==='start'&&!this.resultPlayed?.has(x.resultId)){this.resultPlayed??=new Set();this.resultPlayed.add(x.resultId);this.state.resultAnimations=(this.state.resultAnimations||0)+1;}
+  }
   if(!newSession&&!p.recovery&&p.reveal&&!this.seen.has(p.reveal.commitId)){
    if(s.hold||p.reveal.number!==s.lastNumber||p.reveal.commitId!==s.commitId)throw Error('Reveal differs from confirmed state.');
    this.seen.add(p.reveal.commitId);this.state.reveals.push(p.reveal.commitId);
   }
   const commands=(p.commands||[]).map(c=>{
-   if(!TYPES.has(c.type))return {id:c.id,status:'failed',error:'unsupported'};
-   if(c.recovered)return {id:c.id,status:'failed',error:'recovery-does-not-replay'};
-   if(c.type==='camera.prepare')this.state.preview=c.payload.camera;
-   if(c.type==='camera.take')this.state.camera=c.payload.camera;
-   if(c.type==='camera.reset')this.state.camera='wide';
-   if(!CAMERAS.has(this.state.camera))throw Error('Unsupported camera.');
+   validateNativeControl(c.type,c.payload);if(!TYPES.has(c.type))return {id:c.id,status:'failed',error:'unsupported'};
+   if(c.recovered||this.seenCommands.has(c.id))return {id:c.id,status:'failed',error:'recovery-does-not-replay'};
+   if(s.hold&&(['actor.action','effect.play','light.pulse'].includes(c.type)||c.type==='scene.cue'&&c.payload.cue!=='pause'))return {id:c.id,status:'failed',error:'show-hold'};
+   if(['camera.prepare','camera.framing'].includes(c.type)){this.state.preview=c.payload.camera;this.state.previewFraming=structuredClone(c.payload.framing??null);}
+   if(c.type==='camera.take'){this.state.camera=c.payload.camera;this.state.framing=structuredClone(c.payload.framing??null);}
+   if(c.type==='camera.reset'){this.state.camera='wide';this.state.framing=null;}
+   if(!CAMERAS.has(this.state.camera))throw Error('Unsupported camera.');this.state.appliedControls??=[];this.state.appliedControls.push({type:c.type,payload:c.payload});this.seenCommands.add(c.id);
    return {id:c.id,status:'applied',camera:this.state.camera};
   });
-  return {version:1,profile:PROFILE,...b,sessionId:p.sessionId,sequence:p.sequence,status:'applied',appliedVersion:s.version,drawn:[...s.drawn],lastNumber:s.lastNumber,audioOwner:'existing-output',localAudio:false,programmeConfirmed:false,commands,simulated:true};
+  return {version:1,profile:PROFILE,...b,sessionId:p.sessionId,sequence:p.sequence,status:'applied',appliedVersion:s.version,drawn:[...s.drawn],lastNumber:s.lastNumber,audioOwner:'existing-output',localAudio:false,programmeConfirmed:false,commands,controlProtocolVersion:2,supportedFunctions:[...NATIVE_TYPES],simulated:true};
  }
 }
 export async function startFakeNative(expected,{token='fake-only-'+randomUUID(),port=0}={}){

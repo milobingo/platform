@@ -62,6 +62,11 @@ def atomic(path, data, mode):
             stream.flush()
             os.fsync(stream.fileno())
         os.replace(temporary, path)
+        directory_fd = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        try:
+            os.fsync(directory_fd)
+        finally:
+            os.close(directory_fd)
     finally:
         temporary.unlink(missing_ok=True)
 def apply_reviewed(root, manifest, values, helper, policy, legacy, backup, directory, paths=PATHS):

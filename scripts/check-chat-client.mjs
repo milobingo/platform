@@ -100,5 +100,16 @@ test('Emoji count uses the same 500 Unicode codepoint limit as the server',async
  finally{chat.dispose();}
 });
 
+test('V5 pending is visibly awaiting review and approval updates the same existing message node',async()=>{
+ const chat=fixture(async()=>response(snapshot({messages:[message({moderationState:'pending'})],cursor:1})));
+ try{await chat.setGame('show-v5');const node=chat.nodes.get('m1');assert.equal(node.querySelector('.lc-message-pending').textContent,'Wacht op goedkeuring');chat.apply({events:[{seq:2,type:'message',message:message({seq:2,moderationState:'approved'})}],cursor:2});assert.equal(chat.nodes.get('m1'),node);assert.equal(node.querySelector('.lc-message-pending'),null);assert.equal(node.querySelector('.lc-message-text').textContent,'Hoi Vlampie!');chat.setMessage(message({moderationState:'pending'}));chat.renderMessages();assert.equal(node.querySelector('.lc-message-pending'),null,'a late send acknowledgement cannot restore a pending badge after approval');}
+ finally{chat.dispose();}
+});
+test('V5 sends and reactions explicitly wait for approval while ordinary chat preserves its existing notices',async()=>{
+ for(const moderated of [true,false]){const chat=fixture(async(url,options)=>options.method==='POST'?response({message:message({text:JSON.parse(options.body).text,...(moderated?{moderationState:'pending'}:{})})},201):response(snapshot()));chat.quickReactions=true;
+  try{await chat.setGame('show-'+moderated);chat.refs.input.value='Fictieve gezinsgroet';chat.updateComposer();await chat.send();assert.equal(chat.refs.notice.textContent,moderated?'Je bericht wacht op goedkeuring van de regie.':'');await chat.send('applause');assert.equal(chat.refs.notice.textContent,moderated?'Je reactie wacht op goedkeuring van de regie.':'Reactie bevestigd in de showchat.');assert.equal(chat.root.querySelectorAll('.lc-message-pending').length,moderated?1:0);}
+  finally{chat.dispose();}
+ }
+});
 let passed=0;for(const {name,run}of testCases){try{await run();console.log(`✓ ${name}`);passed++;}catch(error){console.error(`✗ ${name}`);throw error;}}
 console.log(`${passed}/${testCases.length} chat client checks passed.`);

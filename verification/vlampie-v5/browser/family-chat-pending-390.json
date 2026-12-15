@@ -1,0 +1,71 @@
+{
+  "viewport": {
+    "width": 390,
+    "height": 900
+  },
+  "browser": "156.0.8078.4",
+  "realApp": true,
+  "realStudioEngine": true,
+  "realHashRouter": true,
+  "realBingoHandler": true,
+  "realV5Gate": true,
+  "realProducerHandler": true,
+  "isolatedSQLite": true,
+  "actual2DRenderer": true,
+  "actualNextEntry": false,
+  "actualV22": false,
+  "actualOBS": false,
+  "actualCast": false,
+  "externalProviderCalls": false,
+  "requests": [
+    {
+      "path": "/api/bingo/games/59d3b2f7-9ce1-4282-ac85-0f7383472ae8/chat?player=1",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/59d3b2f7-9ce1-4282-ac85-0f7383472ae8/chat?after=1&player=1",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/59d3b2f7-9ce1-4282-ac85-0f7383472ae8/chat?after=1&player=1",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/59d3b2f7-9ce1-4282-ac85-0f7383472ae8/chat?after=2&player=1",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/59d3b2f7-9ce1-4282-ac85-0f7383472ae8/chat?player=1",
+      "method": "POST"
+    },
+    {
+      "path": "/api/bingo/games/59d3b2f7-9ce1-4282-ac85-0f7383472ae8/chat?after=2&player=1",
+      "method": "GET"
+    },
+    {
+      "path": "/api/bingo/games/59d3b2f7-9ce1-4282-ac85-0f7383472ae8/chat?player=1",
+      "method": "POST"
+    }
+  ],
+  "writes": [
+    {
+      "path": "/api/bingo/games/59d3b2f7-9ce1-4282-ac85-0f7383472ae8/chat",
+      "body": {
+        "requestId": "c7e5c9ec-ebf8-4ef6-b125-0aac1f18dff4"
+      }
+    },
+    {
+      "path": "/api/bingo/games/59d3b2f7-9ce1-4282-ac85-0f7383472ae8/chat",
+      "body": {
+        "requestId": "9583614f-43e5-4314-8191-20e47fe3e9cb"
+      }
+    }
+  ],
+  "unexpected": [],
+  "external": [],
+  "errors": [],
+  "screenshots": [],
+  "syntheticFamilyAuthentication": true,
+  "actualLiveChat": true,
+  "actualModeratedChatHandler": true
+}

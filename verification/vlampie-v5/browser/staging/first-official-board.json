@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "source": "real-staging-browser",
+  "origin": "https://milo-staging.dgwebservices.nl",
+  "gameId": "a85974aa-534f-4598-9509-1de85e7e272f",
+  "readOnlyNetworkGuard": true,
+  "confirmedNumber": 29,
+  "board": "Laatst officieel bevestigd\nI29\n1 bevestigde nummers",
+  "blocked": [],
+  "credentialsPrinted": false
+}

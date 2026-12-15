@@ -6,8 +6,10 @@ import {makeGame} from '../server/bingo-model.js';
 import {handleBingo} from '../server/bingo.js';
 import {handleLiveFeed} from '../server/live-feed.js';
 import {handleChat} from '../server/chat.js';
+import {handleOutput} from '../server/output.js';
+import {handleStudio3D} from '../server/studio-3d.js';
 import {isVlampieV5Fixture,canAccessVlampieV5Fixture,assertVlampieV5FixtureAccess} from '../server/vlampie-v5-fixture.js';
-import {provisionV5Fixture,maintainV5FixtureSession,ensureV5FixtureRoles} from '../scripts/vlampie-v5/staging-fixture.mjs';
+import {provisionV5Fixture,maintainV5FixtureSession,ensureV5FixtureRoles,bindLegacyV5FixtureAuth,establishV5FixtureSession,closeV5FixtureSession} from '../scripts/vlampie-v5/staging-fixture.mjs';
 
 const origin='https://milo-staging.dgwebservices.nl';
 async function fixture(t){
@@ -99,4 +101,163 @@ test('least-privilege fixture bootstrap verifies exact fictional Auth metadata a
  damaged=true;await assert.rejects(ensureV5FixtureRoles(env,{DB,manifest,fetcher}));assert.equal((await DB.prepare('SELECT COUNT(*) AS count FROM app_user_roles').first()).count,0);
  damaged=false;assert.deepEqual(await ensureV5FixtureRoles(env,{DB,manifest,fetcher}),{verified:3,created:3});const before=requests;assert.deepEqual(await ensureV5FixtureRoles(env,{DB,manifest,fetcher}),{verified:3,created:0});assert.equal(requests,before);
  const batch=DB.batch;DB.batch=async statements=>{assert.equal(statements.length,7);return batch(statements);};await provisionV5Fixture(env,{DB,manifest,save:async()=>{},fetcher:()=>{throw Error('Auth creation forbidden.');}});assert.equal((await new BingoStore(DB).game(gameId)).data.ownerId,manifest.accounts[0].id);
+});
+
+function legacyAuthFixture(){
+ const gameId=crypto.randomUUID(),manifest={version:1,origin,gameId,marker:crypto.randomUUID(),status:'prepared',accounts:['regie','gezin-a','gezin-b'].map((name,index)=>({id:crypto.randomUUID(),email:'vlampie-v5-'+name+'-'+gameId.slice(0,8)+'@example.invalid',role:index===0?'regie':'player',password:crypto.randomUUID()+crypto.randomUUID()}))};
+ const users=new Map(manifest.accounts.map(account=>[account.id,{id:account.id,email:account.email,user_metadata:{email_verified:true,testOnly:true,rehearsal:'vlampie-v5-rehearsal-v1',retained:{nested:'existing metadata'}}}]));
+ const requests=[],env={SUPABASE_URL:'https://test.invalid',SUPABASE_SECRET_KEY:'test-private',SUPABASE_PUBLISHABLE_KEY:'test-public'},state={failPasswordAt:-1,tokenIdMismatch:false,losePutAt:-1,putCount:0,passwordCount:0};
+ const fetcher=async(url,request)=>{
+  requests.push({url,method:request.method||'GET'});
+  if(url.endsWith('/token?grant_type=password')){
+   const body=JSON.parse(request.body),index=manifest.accounts.findIndex(account=>account.email===body.email),account=manifest.accounts[index];
+   assert.equal(body.password,account.password);assert.equal(request.headers.apikey,env.SUPABASE_PUBLISHABLE_KEY);state.passwordCount++;
+   if(index===state.failPasswordAt)return Response.json({error:'invalid_grant'},{status:400});
+   const user=structuredClone(users.get(account.id));if(state.tokenIdMismatch)user.id=crypto.randomUUID();return Response.json({user,access_token:'test-token-never-logged'});
+  }
+  assert(url.startsWith(env.SUPABASE_URL+'/auth/v1/admin/users/'));
+  const id=url.split('/').at(-1),user=users.get(id);assert(user);assert.equal(request.headers.apikey,env.SUPABASE_SECRET_KEY);
+  if(request.method==='PUT'){
+   assert.equal(state.passwordCount%3,0,'all three journaled credentials are checked before admin writes');
+   const body=JSON.parse(request.body);assert.deepEqual(Object.keys(body),['user_metadata']);user.user_metadata=body.user_metadata;
+   const putIndex=state.putCount++;if(putIndex===state.losePutAt)throw Error('Simulated lost metadata update response.');
+  }else assert(!request.method);
+  return Response.json(structuredClone(user));
+ };
+ return {manifest,users,requests,env,state,fetcher};
+}
+
+test('explicit legacy Auth binding verifies all journaled accounts, preserves metadata and is idempotent without role or database writes',async()=>{
+ const h=legacyAuthFixture(),original=structuredClone(h.manifest);
+ assert.deepEqual(await bindLegacyV5FixtureAuth(h.env,h),{verified:3,bound:3,roleWrites:0,databaseWrites:0});
+ for(const user of h.users.values()){assert.equal(user.user_metadata.fixtureId,h.manifest.gameId);assert.deepEqual(user.user_metadata.retained,{nested:'existing metadata'});assert.equal(user.user_metadata.email_verified,true);}
+ assert.deepEqual(h.manifest,original);assert.equal(h.state.putCount,3);assert.equal(h.state.passwordCount,3);
+ assert.deepEqual(await bindLegacyV5FixtureAuth(h.env,h),{verified:3,bound:0,roleWrites:0,databaseWrites:0});
+ assert.equal(h.state.putCount,3);assert.equal(h.state.passwordCount,6);assert(h.requests.every(request=>request.url.includes('/auth/v1/')));
+});
+
+test('legacy migration rejects wrong identity, metadata, fixture binding or the last password before any admin write',async()=>{
+ for(const damage of ['id','email','testOnly','rehearsal','fixtureId','password','tokenId']){
+  const h=legacyAuthFixture(),user=h.users.get(h.manifest.accounts[2].id);
+  if(damage==='id')user.id=crypto.randomUUID();
+  if(damage==='email')user.email='another@example.invalid';
+  if(damage==='testOnly')user.user_metadata.testOnly=false;
+  if(damage==='rehearsal')user.user_metadata.rehearsal='different';
+  if(damage==='fixtureId')user.user_metadata.fixtureId=crypto.randomUUID();
+  if(damage==='password')h.state.failPasswordAt=2;
+  if(damage==='tokenId')h.state.tokenIdMismatch=true;
+  await assert.rejects(bindLegacyV5FixtureAuth(h.env,h));assert.equal(h.state.putCount,0,damage);
+  assert(h.requests.every(request=>request.url.includes('/auth/v1/')));
+ }
+});
+
+test('legacy binding recovers a lost update response without duplicate accounts, role grants or changing already bound metadata',async()=>{
+ const h=legacyAuthFixture();h.state.losePutAt=0;
+ await assert.rejects(bindLegacyV5FixtureAuth(h.env,h));assert.equal(h.state.putCount,1);
+ const firstMetadata=structuredClone(h.users.get(h.manifest.accounts[0].id).user_metadata);
+ assert.deepEqual(await bindLegacyV5FixtureAuth(h.env,h),{verified:3,bound:2,roleWrites:0,databaseWrites:0});
+ assert.equal(h.state.putCount,3);assert.deepEqual(h.users.get(h.manifest.accounts[0].id).user_metadata,firstMetadata);assert.equal(h.users.size,3);
+ assert(h.requests.every(request=>request.method!=='POST'||request.url.endsWith('/token?grant_type=password')));
+});
+
+test('legacy migration requires the original completed private journal and cannot loosen the ordinary role bootstrap',async t=>{
+ for(const damage of ['origin','status','pending','password','account','marker']){
+  const h=legacyAuthFixture();
+  if(damage==='origin')h.manifest.origin='https://production.example';
+  if(damage==='status')h.manifest.status='pending';
+  if(damage==='pending')h.manifest.pendingAccount={index:2};
+  if(damage==='password')delete h.manifest.accounts[2].password;
+  if(damage==='account')h.manifest.accounts[2].id=h.manifest.accounts[0].id;
+  if(damage==='marker')h.manifest.marker='bad';
+  await assert.rejects(bindLegacyV5FixtureAuth(h.env,h));assert.equal(h.requests.length,0,damage);
+ }
+ const h=legacyAuthFixture(),DB=createSqliteDatabase(':memory:');t.after(()=>DB.close());
+ await assert.rejects(ensureV5FixtureRoles(h.env,{...h,DB}));assert.equal(h.state.putCount,0);assert.equal(h.state.passwordCount,0);
+ assert.equal((await DB.prepare('SELECT COUNT(*) AS count FROM app_user_roles').first()).count,0);
+});
+
+async function sessionFixture(t){
+ const h=await fixture(t),store=new BingoStore(h.DB),regieId=crypto.randomUUID(),instanceId=crypto.randomUUID(),path='/api/bingo/games/'+h.game.id,writes=[],saved={};
+ const env={...h.env,AUTH_IDENTITY:{user:h.game.ownerId,admin:true}};
+ await store.mutate(h.game.id,{},game=>{game.status='running';game.state.paused=true;game.state.drawHold={id:'preserve-private-call-hold'};});
+ const api=async(route,body,header='X-Vlampie-Bingo')=>{
+  if(body)writes.push({route,body});
+  const request=new Request(origin+route,{method:body?'POST':'GET',headers:{Origin:origin,[header]:'1','Content-Type':'application/json'},...(body?{body:JSON.stringify({regieId,requestId:crypto.randomUUID(),...body})}:{})});
+  const response=await (route.startsWith('/api/studio-3d')?handleStudio3D(request,env):route==='/api/output'?handleOutput(request,env):handleBingo(request,env)),data=await response.json();
+  if(!response.ok)throw Object.assign(Error('Isolated fixture API rejected.'),{status:response.status,code:data.error?.code});return data;
+ };
+ const probe={api,path,regieId,instanceId},options={gameId:h.game.id,saveControl:async value=>{saved.control=value;},saveEngine:async value=>{saved.engine=value;}};
+ const output=async()=>JSON.parse((await h.DB.prepare('SELECT document FROM studio_outputs WHERE owner_id = ?').bind(h.game.ownerId).first()).document);
+ const replaceOutput=async mutate=>{const value=await output();mutate(value);await h.DB.prepare('UPDATE studio_outputs SET document = ?,revision = revision+1 WHERE owner_id = ?').bind(JSON.stringify(value),h.game.ownerId).run();};
+ return {...h,store,env,probe,options,writes,saved,output,replaceOutput,api};
+}
+
+test('session-maintain pairs once and immediately renews through the same authenticated API, keeping all holds and generation',async t=>{
+ let clock=Date.now();t.mock.method(Date,'now',()=>clock);const h=await sessionFixture(t),events=[];
+ const api=async(...args)=>{events.push(args[1]?.action||args[0]);return h.api(...args);};
+ const result=await establishV5FixtureSession({...h.probe,api},{...h.options,keepAlive:true,now:()=>clock,maintenance:{durationMs:8000,sleep:async ms=>{clock+=ms;}},onReady:()=>events.push('ready-receipt')});
+ assert.equal(result.maintained.renewals,2);assert.equal(h.saved.control.generation,1);assert.equal(h.saved.engine.grantId,h.saved.control.engineGrantId);
+ const claims=h.writes.filter(entry=>entry.body.action==='producer-claim');assert.equal(claims.length,3);assert.equal(claims.filter(entry=>entry.body.renewOnly!==true).length,1);assert(claims.every(entry=>!entry.body.takeover));
+ const ready=events.indexOf('ready-receipt');assert(ready>0);assert.deepEqual(events.slice(ready+1,ready+5),[h.probe.path,'/api/output',h.probe.path+'/heartbeat','producer-claim']);
+ assert(h.writes.every(entry=>entry.body.action==='configure'||entry.body.action==='pair'||entry.body.action==='producer-claim'||entry.route.endsWith('/heartbeat')));
+ const game=(await h.store.game(h.game.id)).data;assert.equal(game.state.paused,true);assert.deepEqual(game.state.drawHold,{id:'preserve-private-call-hold'});assert.deepEqual(game.state.drawn,[]);assert.equal((await h.output()).producer.generation,1);
+});
+
+test('session-maintain requires a paused running fixture and bounds renewal to ten minutes before any API write',async t=>{
+ const h=await sessionFixture(t);
+ for(const change of [game=>{game.state.paused=false;},game=>{game.status='draft';}]){
+  await h.store.mutate(h.game.id,{},game=>{game.status='running';game.state.paused=true;change(game);});
+  await assert.rejects(establishV5FixtureSession(h.probe,{...h.options,keepAlive:true}));assert.equal(h.writes.length,0);
+ }
+ const control={gameId:h.game.id,regieId:h.probe.regieId,instanceId:h.probe.instanceId,generation:1};
+ for(const durationMs of [0,600001,Infinity])await assert.rejects(maintainV5FixtureSession(()=>{throw Error('No API access permitted.');},control,{durationMs}));
+});
+
+test('renewOnly guards reject expiry between read and POST without reclaiming control or incrementing producer generation',async t=>{
+ let clock=Date.now();t.mock.method(Date,'now',()=>clock);const h=await sessionFixture(t);await establishV5FixtureSession(h.probe,h.options);
+ const original=(await h.store.game(h.game.id)).data,firstOutput=await h.output(),before=(await h.store.game(h.game.id)).document;
+ const lateHeartbeat=async(route,body,header)=>{if(body?.renewOnly&&route.endsWith('/heartbeat'))clock=original.state.control.until+1;return h.api(route,body,header);};
+ await assert.rejects(maintainV5FixtureSession(lateHeartbeat,h.saved.control,{durationMs:1,now:()=>clock}),{status:409,code:'control_expired'});
+ assert.equal((await h.store.game(h.game.id)).document,before);assert.deepEqual(await h.output(),firstOutput);
+ clock=original.state.control.until-10000;
+ await h.replaceOutput(value=>{value.producer.until=clock+1000;});const shortLease=await h.output();
+ const lateProducer=async(route,body,header)=>{if(body?.action==='producer-claim'&&body.renewOnly)clock=shortLease.producer.until+1;return h.api(route,body,header);};
+ await assert.rejects(maintainV5FixtureSession(lateProducer,h.saved.control,{durationMs:1,now:()=>clock}),{status:409});
+ assert.deepEqual(await h.output(),shortLease);assert.deepEqual((await h.store.game(h.game.id)).data.state.drawHold,{id:'preserve-private-call-hold'});
+ // Calls without the new opt-in retain their previous explicit claim behavior.
+ clock=(await h.store.game(h.game.id)).data.state.control.until+1;
+ await h.api(h.probe.path+'/heartbeat',{});await h.api('/api/output',{action:'producer-claim',clientId:h.probe.regieId,instanceId:h.probe.instanceId,gameId:h.game.id,expectedGeneration:1},'X-Vlampie-Output');
+ assert.equal((await h.output()).generation,2);
+});
+
+test('close-session revokes only the bound engine, verifies 2D and deletes the private grant only after confirmation',async t=>{
+ const h=await sessionFixture(t);await establishV5FixtureSession(h.probe,h.options);
+ const beforeGame=(await h.store.game(h.game.id)).document,beforeOutput=await h.output(),writes=h.writes.length;let removed=0;
+ const result=await closeV5FixtureSession(h.api,h.saved.control,{onConfirmed:async()=>{const show=(await h.output()).studio3d.shows[h.game.id];assert.equal(show.engine,null);assert(!show.grants.engine);removed++;}});
+ assert.deepEqual(result,{closed:true,programme:'2d',engineCleared:true});assert.equal(removed,1);assert.equal((await h.store.game(h.game.id)).document,beforeGame);
+ assert.deepEqual(h.writes.slice(writes).map(entry=>[entry.body.action,entry.body.role,entry.body.expectedGrantId]),[['revoke','engine',h.saved.control.engineGrantId]]);
+ const after=await h.output();assert.deepEqual(after.producer,beforeOutput.producer);assert.deepEqual(after.studio3d.shows[h.game.id].grants.compositor,beforeOutput.studio3d.shows[h.game.id].grants.compositor);assert.equal(after.studio3d.shows[h.game.id].programme.source,'2d');
+});
+
+test('close-session rejects mismatched, expired, wrong-show and replaced grants without clearing a different connection',async t=>{
+ for(const change of ['instance','generation','game','expired','grant']){
+  const h=await sessionFixture(t);await establishV5FixtureSession(h.probe,h.options);const control={...h.saved.control};
+  if(change==='instance')control.instanceId=crypto.randomUUID();if(change==='generation')control.generation++;if(change==='game')control.gameId=crypto.randomUUID();if(change==='grant')control.engineGrantId=crypto.randomUUID();if(change==='expired')await h.replaceOutput(value=>{value.producer.until=Date.now()-1;});
+  const before=await h.output(),writes=h.writes.length;let removed=0;
+  await assert.rejects(closeV5FixtureSession(h.api,control,{onConfirmed:async()=>{removed++;}}));assert.equal(removed,0);assert.equal(h.writes.length,writes);assert.deepEqual(await h.output(),before);
+ }
+ const h=await sessionFixture(t);await establishV5FixtureSession(h.probe,h.options);let replacement,removed=0;
+ const raced=async(route,body,header)=>{if(body?.action==='revoke'){replacement=await h.api(route,{action:'pair',role:'engine',clientId:h.probe.regieId,instanceId:h.probe.instanceId,generation:h.saved.control.generation},header);}return h.api(route,body,header);};
+ await assert.rejects(closeV5FixtureSession(raced,h.saved.control,{onConfirmed:async()=>{removed++;}}),{status:409,code:'grant_changed'});
+ assert.equal(removed,0);assert.equal((await h.output()).studio3d.shows[h.game.id].grants.engine.id,replacement.state.grants.engine.id);
+});
+
+test('archived fixture cannot start and retains its exact saved game and holds',async t=>{
+ const h=await sessionFixture(t);
+ for(const status of ['draft','finished']){
+  await h.store.mutate(h.game.id,{},game=>{game.status=status;game.v5Operations={archive:{at:Date.now(),by:h.game.ownerId}};});
+  const before=(await h.store.game(h.game.id)).document;
+  await assert.rejects(h.api(h.probe.path+'/start',{}),{status:409,code:'show_archived'});
+  assert.equal((await h.store.game(h.game.id)).document,before);
+ }
 });
