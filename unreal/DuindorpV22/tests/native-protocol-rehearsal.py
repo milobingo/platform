@@ -47,6 +47,7 @@ def main():
     parser.add_argument('--full-duration', action='store_true')
     parser.add_argument('--render-mode', choices=['unknown', 'nullrhi', 'gpu'], default='unknown')
     parser.add_argument('--startup-seconds', type=int, default=8)
+    parser.add_argument('--wait-fresh-capture', action='store_true', help='Offline VSM only: do not start a cue before a genuinely fresh bound GPU frame')
     args = parser.parse_args()
     if not 8 <= args.startup_seconds <= 600:
         raise SystemExit('The isolated startup wait must be bounded between 8 and 600 seconds')
@@ -129,6 +130,32 @@ def main():
                 raise
     build = initial['nativeBuildSha256']
     assert len(build) == 64 and initial['controlProtocolVersion'] == 3
+    fresh_capture_proofs = []
+    def await_fresh_capture():
+        if not args.wait_fresh_capture:
+            return
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('offline_vsm_capture', pathlib.Path(__file__).with_name('run-isolated-vsm-phase.py'))
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        while time.monotonic() < startup_deadline:
+            receipt = packet(recovery=False)
+            try:
+                path = root / 'capture/frame.json'
+                raw_frame = path.read_bytes()
+                frame = json.loads(raw_frame)
+                module.validate_frame(root, frame, int(time.time() * 1000), initial['captureId'], first['epoch'])
+                if path.read_bytes() != raw_frame or frame['appliedVersion'] != receipt['appliedVersion']:
+                    continue
+                fresh_capture_proofs.append({'observedAt': int(time.time() * 1000), 'frame': frame,
+                                              'metadataSha256': hashlib.sha256(raw_frame).hexdigest(),
+                                              'beforeResultRelease': result_cue is None, 'officialServerResult': False})
+                return
+            except (FileNotFoundError, json.JSONDecodeError, module.FrameNotReady):
+                pass
+            time.sleep(.025)
+        raise RuntimeError('No fresh bound GPU frame before the offline cue; release withheld')
+    await_fresh_capture()
     # Preparation changes only metadata. A paused Grand pose is exactly stable.
     for move, duration in [('grand-opening',30000),('grand-intro',45000),('grand-finale',20000)]:
         move_id = str(uuid.uuid4())
@@ -198,10 +225,15 @@ def main():
             invalid = prepare(changed_p, changed_a)
             assert invalid['status'] == 'failed', (label, invalid)
         winner = next(e for e in p['entrants'] if e['id'] == p['winnerId'])
+        await_fresh_capture()
         snapshot['result'] = {'id': p['resultId'], 'acknowledged': True, 'presenting': True,
                               'winner': {'name': winner['label'], 'ticket': winner['ticket']}}
         result_cue = {'id': p['id'], 'resultId': p['resultId'], 'mode': 'start'}
         start = packet()
+        if args.wait_fresh_capture:
+            atomic(root / 'vsm-case-start.json', {'version': 1, 'observedAt': int(time.time() * 1000),
+                   'cue': result_cue, 'receipt': start, 'freshCaptureBeforeCue': fresh_capture_proofs[-1],
+                   'officialServerResult': False, 'programmeConfirmed': False, 'localAudio': False})
         maintain(1)
         snapshot['hold'] = 'pause'
         paused = packet()['resultState']['frame']
@@ -233,6 +265,7 @@ def main():
              'officialServerResult': False, 'programmeConfirmed': False, 'localAudio': False, 'renderMode': args.render_mode,
              'gpuFramesVerified': False, 'nativeBuildSha256': build,
              'sourceFingerprint': index['sourceFingerprint'], 'exporterSha256': index['exporterSha256'],
+             'freshCaptureBeforeCue': fresh_capture_proofs,
              'observations': observations}
     atomic(root / 'isolated-native-protocol-proof.json', proof)
     # Do not keep a runtime alive after this probe. With no fresh packet the actor

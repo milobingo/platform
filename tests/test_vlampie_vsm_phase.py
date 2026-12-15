@@ -113,6 +113,37 @@ class OfflinePhasePureTests(unittest.TestCase):
             with self.subTest(patch=patch), self.assertRaises(ValueError):
                 MODULE.capture_summary([first, changed])
 
+    def test_only_old_or_expired_otherwise_valid_frames_are_temporarily_not_ready(self):
+        self.assertTrue(issubclass(MODULE.FrameNotReady, ValueError))
+        # A cold renderer may have completed an old frame before it can produce
+        # the next fresh one. Its age is not permission to count it as a sample.
+        for frame in [self.frame(capturedAt=self.NOW - 2073, writtenAt=self.NOW - 2000),
+                      self.frame(expiresAt=self.NOW - 1),
+                      self.frame(capturedAt=self.NOW - 501, writtenAt=self.NOW - 400)]:
+            with self.subTest(frame=frame), self.assertRaises(MODULE.FrameNotReady):
+                self.validate(frame, capture_id=self.CAPTURE, epoch=self.EPOCH)
+        self.assertIsNotNone(self.validate(self.frame(), capture_id=self.CAPTURE, epoch=self.EPOCH))
+
+    def test_stale_frames_never_hide_identity_profile_version_or_clock_corruption(self):
+        old = self.frame(capturedAt=self.NOW - 2073, writtenAt=self.NOW - 2000)
+        for patch in [{'gameId': self.OTHER}, {'engineId': self.OTHER}, {'generation': 2},
+                      {'captureId': self.OTHER}, {'epoch': self.OTHER}, {'audio': True},
+                      {'width': 1920}, {'version': True},
+                      {'appliedVersion': {'game': 0, 'studio': 1}},
+                      {'appliedVersion': {'game': True, 'studio': 1}}]:
+            with self.subTest(patch=patch):
+                with self.assertRaises(ValueError) as failure:
+                    self.validate({**old, **patch}, capture_id=self.CAPTURE, epoch=self.EPOCH)
+                self.assertNotIsInstance(failure.exception, MODULE.FrameNotReady)
+        for patch in [{'capturedAt': self.NOW + 1},
+                      {'capturedAt': self.NOW + 1, 'writtenAt': self.NOW + 1},
+                      {'writtenAt': self.NOW - 100},
+                      {'writtenAt': self.NOW + 51}, {'expiresAt': self.NOW + 10051}]:
+            with self.subTest(clock=patch):
+                with self.assertRaises(ValueError) as failure:
+                    self.validate(self.frame(**patch))
+                self.assertNotIsInstance(failure.exception, MODULE.FrameNotReady)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -33,6 +33,10 @@ PHASES = ('baseline1', 'no-coarse', 'baseline2')
 UUID = re.compile(r'^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$')
 
 
+class FrameNotReady(ValueError):
+    """An otherwise bound frame is too old; it must never enter a measurement."""
+
+
 def sha(raw):
     return hashlib.sha256(raw).hexdigest()
 
@@ -70,15 +74,16 @@ def validate_frame(runtime, frame, now, capture_id=None, epoch=None):
     require(frame['sequence'] > 0 and frame.get('slot') == frame['sequence'] % 3 and
             frame.get('file') == 'frame-' + str(frame['slot']) + ('.bgra' if frame['pixelFormat'] == 'BGRA8' else '.rgba'),
             'Raw frame ring slot differs')
-    require(0 <= now - frame['capturedAt'] <= 500 and
-            frame['capturedAt'] <= frame['writtenAt'] <= now + 50 and
-            now < frame['expiresAt'] <= now + 10050, 'Frame freshness or limited lifetime differs')
+    require(frame['capturedAt'] <= now and frame['capturedAt'] <= frame['writtenAt'] <= now + 50 and frame['expiresAt'] <= now + 10050,
+            'Frame clock order or maximum limited lifetime differs')
     require(UUID.fullmatch(frame.get('captureId', '')) is not None and
             UUID.fullmatch(frame.get('epoch', '')) is not None, 'Capture/epoch identity absent')
     require(capture_id is None or frame['captureId'] == capture_id, 'Renderer restarted inside a phase')
     require(epoch is None or frame['epoch'] == epoch, 'Epoch changed inside a phase')
     version = frame.get('appliedVersion', {})
     require(set(version) == {'game', 'studio'} and all(type(v) is int and v >= 1 for v in version.values()), 'Applied version differs')
+    if not (now - frame['capturedAt'] <= 500 and now < frame['expiresAt']):
+        raise FrameNotReady('A completed frame is not fresh; do not count or decode it')
     return frame
 
 
@@ -282,19 +287,41 @@ def execute(phase):
             os.chmod(runtime / 'protocol.log', 0o600)
             driver = subprocess.Popen(['python3', '-B', str(TOOLS / 'native-protocol-rehearsal.py'), '--isolated-fixture',
                                       '--runtime', str(runtime), '--fixture-index', str(TOOLS / 'fixture-index.json'),
-                                      '--games', 'case', '--full-duration', '--render-mode', 'gpu', '--startup-seconds', '600'],
+                                      '--games', 'case', '--full-duration', '--render-mode', 'gpu', '--startup-seconds', '600', '--wait-fresh-capture'],
                                      stdout=driver_log, stderr=subprocess.STDOUT)
             last_sequence, capture_id, epoch, first_case, first_end, last_signature = 0, None, None, None, None, None
+            freshness_skipped, latest_valid_capture, skipped_frames = 0, None, {}
             next_image = next_resource = 0
             with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
                 while time.monotonic() - started < 1000:
                     now = int(time.time() * 1000)
                     require(native.poll() is None, 'Native process exited during the isolated measurement')
+                    start_path = runtime / 'vsm-case-start.json'
+                    if first_case is None and start_path.exists():
+                        private(start_path)
+                        start_proof = json.loads(start_path.read_text())
+                        start_receipt = start_proof.get('receipt', {})
+                        start_state = start_receipt.get('resultState', {})
+                        require(start_proof.get('officialServerResult') is False and start_proof.get('localAudio') is False and
+                                start_receipt.get('gameId') == GAME and start_receipt.get('engineId') == ENGINE and
+                                start_receipt.get('generation') == 1 and start_receipt.get('nativeBuildSha256') == BUILD and
+                                start_state.get('presentationId') == PRESENTATION and start_state.get('resultId') == RESULT and
+                                start_state.get('geometrySha256') == GEOMETRY and start_state.get('released') is True and
+                                type(start_proof.get('observedAt')) is int and start_proof['observedAt'] <= now,
+                                'Offline original start acknowledgement differs')
+                        first_case = start_proof['observedAt']
+                    if first_case is None:
+                        require(time.monotonic() - started < 600, 'No active Case within the bounded cold startup wait')
+                    else:
+                        fresh_anchor = first_case if latest_valid_capture is None else latest_valid_capture
+                        require(now - fresh_anchor <= 5000,
+                                'Active Case lost fresh completed capture for more than5seconds')
                     try:
                         frame_bytes = (runtime / 'capture/frame.json').read_bytes()
                         frame = json.loads(frame_bytes)
                         now = int(time.time() * 1000)
                         validate_frame(runtime, frame, now, capture_id, epoch)
+                        latest_valid_capture = frame['capturedAt']
                         if capture_id is None:
                             capture_id, epoch = frame['captureId'], frame['epoch']
                         if frame['sequence'] != last_sequence:
@@ -321,8 +348,6 @@ def execute(phase):
                                     response.get('gameId') == GAME and response.get('engineId') == ENGINE and
                                     response.get('generation') == 1 and response.get('environment') == 'staging' and
                                     response.get('localAudio') is False, 'Offline result receipt differs')
-                            if first_case is None:
-                                first_case = now
                             signature = (state.get('frame'), state.get('visibleMeshes'), state.get('paused'))
                             if signature != last_signature:
                                 transitions.append({'observedAt': now, 'nativeCapturedAt': frame['capturedAt'], 'resultState': state,
@@ -340,6 +365,14 @@ def execute(phase):
                             next_resource = now + 1000
                         if first_end is not None and now - first_end >= 10000:
                             break
+                    except FrameNotReady:
+                        freshness_skipped += 1
+                        key = str(frame['captureId']) + ':' + str(frame['sequence'])
+                        if key not in skipped_frames:
+                            require(len(skipped_frames) < 2048, 'Too many stale completed frames; preserve failure')
+                            skipped_frames[key] = {'firstObservedAt': now, 'lastObservedAt': now, 'polls': 0, 'metadata': frame}
+                        skipped_frames[key]['lastObservedAt'] = now
+                        skipped_frames[key]['polls'] += 1
                     except (FileNotFoundError, json.JSONDecodeError):
                         pass
                     if driver.poll() not in (None, 0):
@@ -370,8 +403,12 @@ def execute(phase):
                  'caseFirstObservedAt': first_case, 'caseFirstEndAt': first_end,
                  'cacheTreeSha256': seed_hash, 'cacheCopySha256': cache_proof['copySha256'],
                  'resourcePreflight': preflight,
+                 'invalidFreshnessPollsSkipped': freshness_skipped, 'maximumCountedFrameAgeMs': 500,
+                 'uncountedStaleFrames': list(skipped_frames.values()),
                  'actualProcessCvarQueryEvents': query_events, 'expectedProcessCvarValue': int(expected_cvar),
                  'capture': capture_summary(case_samples), 'allCapture': capture_summary(samples),
+                 'caseWindowFromStartAckSeconds': (case_samples[-1]['capturedAt'] - first_case) / 1000,
+                 'caseWindowFromStartAckFpsLowerBound': len(case_samples) / ((case_samples[-1]['capturedAt'] - first_case) / 1000),
                  'resultTransitions': transitions, 'resources': resources, 'images': images,
                  'warningLog': 'native-vulkan.log', 'firstPerTypeWarningLogEvents': warnings,
                  'warningLogCountIsNotRecurrenceCount': True, 'warningsSuppressed': False, 'api': False, 'whip': False,
