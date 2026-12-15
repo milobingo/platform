@@ -14,11 +14,15 @@ test('capture requires the actual output audio lease and server-only private bro
  for(const change of [e=>delete e.bridge.latest.snapshot.vlampieV5.privateBroadcast,e=>e.isOutput=false,e=>e.bridge.latest.output.id='another-window',e=>e.bridge.latest.output.generation=1,e=>e.bridge.latest.producer.gameId='foreign',e=>e.bridge.latest.snapshot.vlampieV5.privateBroadcast.expiresAt=now,e=>e.bridge.latest.publishedAt=now-9000,e=>e.bridge.latest.routing=false]){const value=engine();change(value);assert.equal(privateProgrammeBinding(value,now),null);}
 });
 test('withdrawal or producer takeover stops only capture tracks, without constructing another mix',async()=>{
- const e=engine(),target=new EventTarget();let tick,stops=0,mixes=0;const tracks=[{stop(){stops++;}},{stop(){stops++;}}],stream={getTracks:()=>tracks};
- e.liveCalls={output:{ensureAudio:async()=>{},composeProgramStream:canvas=>{assert.equal(canvas,'original-output-canvas');mixes++;return stream;}}};
- const cleanup=bindPrivateProgrammeCapture(e,{querySelector:()=> 'original-output-canvas'},{target,now:()=>now,setTimer:fn=>{tick=fn;return 1;},clearTimer:()=>{}});
+ const e=engine(),target=new EventTarget(),canvas={},unregister=registerProgrammeCanvas(canvas);let tick,stops=0,mixes=0;const tracks=[{stop(){stops++;}},{stop(){stops++;}}],stream={getTracks:()=>tracks};
+ e.liveCalls={output:{ensureAudio:async()=>{},composeProgramStream:value=>{assert.equal(value,canvas);mixes++;return stream;}}};
+ const cleanup=bindPrivateProgrammeCapture(e,{querySelector:()=>canvas},{target,now:()=>now,setTimer:fn=>{tick=fn;return 1;},clearTimer:()=>{}});
  const capture=await new Promise((resolve,reject)=>target.dispatchEvent(new CustomEvent('milo-private-programme-capture',{detail:{resolve,reject}})));assert.equal(capture.stream,stream);assert.equal(mixes,1);assert.equal(stops,0);
- e.bridge.latest.output.generation=3;tick();assert.equal(stops,2);cleanup();assert.equal(stops,2);
+ e.bridge.latest.output.generation=3;tick();assert.equal(stops,2);cleanup();unregister();assert.equal(stops,2);
+});
+test('capture refuses a canvas without the real Stage fresh-frame barrier',async()=>{
+ const e=engine(),target=new EventTarget();let stops=0;e.liveCalls={output:{ensureAudio:async()=>{},composeProgramStream:()=>({getTracks:()=>[{stop(){stops++;}}]})}};
+ const cleanup=bindPrivateProgrammeCapture(e,{querySelector:()=>({})},{target,now:()=>now});try{await assert.rejects(new Promise((resolve,reject)=>target.dispatchEvent(new CustomEvent('milo-private-programme-capture',{detail:{resolve,reject}}))),/uitzendcanvas/);assert.equal(stops,1);}finally{cleanup();}
 });
 test('a permission change during asynchronous audio preparation cannot leak a capture',async()=>{
  const e=engine(),target=new EventTarget();let stops=0;e.liveCalls={output:{ensureAudio:async()=>{e.bridge.latest.producer.generation++;},composeProgramStream:()=>({getTracks:()=>[{stop(){stops++;}}]})}};

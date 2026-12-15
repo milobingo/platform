@@ -5,8 +5,8 @@
     "actualCanvas": true,
     "actualUnreal": false,
     "actualAudio": false,
-    "renders": 4,
-    "receipts": 4,
+    "renders": 5,
+    "receipts": 5,
     "mixes": 1
   },
   "background": {
@@ -14,22 +14,22 @@
     "actualCanvas": true,
     "actualUnreal": false,
     "actualAudio": false,
-    "renders": 5,
-    "receipts": 5,
+    "renders": 6,
+    "receipts": 6,
     "mixes": 1
   },
   "resumed": {
-    "before": 5,
-    "after": 6,
-    "receipts": 6
+    "before": 6,
+    "after": 7,
+    "receipts": 7
   },
   "end": {
     "syntheticRenderer": true,
     "actualCanvas": true,
     "actualUnreal": false,
     "actualAudio": false,
-    "renders": 37,
-    "receipts": 37,
+    "renders": 38,
+    "receipts": 38,
     "mixes": 1,
     "trackEnded": true
   },

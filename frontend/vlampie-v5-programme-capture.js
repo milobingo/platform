@@ -17,10 +17,12 @@ export function bindPrivateProgrammeCapture(engine,root,{target=globalThis.windo
    const output=engine.liveCalls?.output;await output?.ensureAudio();
    const canvas=root?.querySelector?.('canvas'),stream=output?.composeProgramStream(canvas),after=binding();
    if(!stream||disposed||!after||JSON.stringify(before)!==JSON.stringify(after)){for(const track of stream?.getTracks?.()||[])track.stop();throw Error('De uitzendmachtiging is gewijzigd. Verbind de juiste show opnieuw.');}
-   const renderLease=programmeCanvasLease(canvas),capture={...after,stream,canvas,renderLease};
+   const renderLease=programmeCanvasLease(canvas);
+   if(!renderLease){for(const track of stream.getTracks())track.stop();throw Error('Het gecontroleerde Vlampie-uitzendcanvas is nog niet beschikbaar.');}
+   const capture={...after,stream,canvas,renderLease};
    const current=()=>{const active=binding();if(disposed||!captures.has(capture)||!active||JSON.stringify(active)!==JSON.stringify(after)){stop(capture);throw Error('De uitzendmachtiging is gewijzigd. Verbind de juiste show opnieuw.');}};
-   capture.backgroundVideo=()=>{current();renderLease?.background();};
-   capture.foregroundVideo=async()=>{current();await renderLease?.foreground();current();};
+   capture.backgroundVideo=()=>{current();renderLease.background();};
+   capture.foregroundVideo=async()=>{current();await renderLease.foreground();current();};
    capture.release=()=>stop(capture);
    captures.add(capture);event.detail.resolve(capture);
   }catch(error){event.detail.reject(error);}
