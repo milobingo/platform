@@ -1,9 +1,11 @@
-"""Synthetic pure vectors only: no editor, GPU, process, API or filesystem fixture."""
+"""Synthetic guards and owned temporary evidence files; no editor, GPU or API."""
 import copy
 import importlib.util
 import json
 import pathlib
 import unittest
+import tempfile
+from unittest import mock
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location('vsm_phase', ROOT / 'unreal/DuindorpV22/tests/run-isolated-vsm-phase.py')
@@ -207,6 +209,79 @@ class OfflinePhasePureTests(unittest.TestCase):
                 MODULE.collect_image_future(job, images, races, self.NOW)
             self.assertIsNone(job['future'])
             self.assertEqual((images, races), ([], []))
+
+
+    def test_resolved_cvar_value_and_origin_are_parsed_before_any_500_character_clip(self):
+        query = 'r.Shadow.Virtual.NonNanite.IncludeInCoarsePages'
+        long_line = 'x' * 856 + query + ' = "0"      LastSetBy: SystemSettingsIni'
+        # Reproduce the actual old failure: a full-line match existed, but its
+        # 500-character diagnostic prefix did not contain the match at all.
+        self.assertNotIn(query, long_line[:500])
+        event, = MODULE.cvar_query_events([long_line])
+        self.assertEqual(event['value'], 0)
+        self.assertEqual(event['lastSetBy'], 'SystemSettingsIni')
+        self.assertEqual(event['matchOffset'], 856)
+        self.assertEqual(event['lineLength'], len(long_line))
+        self.assertEqual(event['lineSha256'], MODULE.sha(long_line.encode()))
+        self.assertEqual(event['diagnosticPrefix'], long_line[:500])
+        constructor, = MODULE.cvar_query_events([query + ' = "1" LastSetBy: Constructor'])
+        self.assertEqual((constructor['value'], constructor['lastSetBy']), (1, 'Constructor'))
+
+    def test_a_launcher_argument_is_diagnostic_and_never_resolved_process_cvar_proof(self):
+        query = 'r.Shadow.Virtual.NonNanite.IncludeInCoarsePages'
+        for line in ['x' * 856 + '-ini:Engine:[SystemSettings]:' + query + '=0 -ResX=1280',
+                     query + ' = "2" LastSetBy: SystemSettingsIni',
+                     query + ' = "10" LastSetBy: SystemSettingsIni',
+                     query + ' = "01" LastSetBy: SystemSettingsIni',
+                     'LastSetBy: Constructor ' + query + '=1',
+                     query + '=1 extra text LastSetBy: Constructor']:
+            with self.subTest(line=line):
+                self.assertEqual(MODULE.cvar_query_events([line]), [])
+
+    def test_last_resolved_cvar_query_wins_in_both_value_orders(self):
+        query = 'r.Shadow.Virtual.NonNanite.IncludeInCoarsePages'
+        for previous, final in [(1, 0), (0, 1)]:
+            lines = [query + ' = "' + str(previous) + '" LastSetBy: Constructor',
+                     'x' * 856 + query + ' = "' + str(final) + '" LastSetBy: SystemSettingsIni',
+                     '-ini:Engine:[SystemSettings]:' + query + '=' + str(previous)]
+            events = MODULE.cvar_query_events(lines)
+            self.assertEqual([event['value'] for event in events], [previous, final])
+            self.assertIs(MODULE.confirmed_cvar_query(events, final), events[-1])
+            self.assertEqual(events[-1]['lastSetBy'], 'SystemSettingsIni')
+            # A formerly correct setting cannot hide a later opposite resolved
+            # value; irrelevant launcher arguments cannot change the verdict.
+            with self.assertRaises(ValueError):
+                MODULE.confirmed_cvar_query(events, previous)
+        with self.assertRaises(ValueError):
+            MODULE.confirmed_cvar_query([], 0)
+
+    def test_measurements_are_fsynced_before_late_log_failure_and_can_never_be_overwritten(self):
+        measurements = {'samples': [self.frame()], 'resources': [], 'images': [],
+                        'resultTransitions': [], 'reconstructed': False}
+        with tempfile.TemporaryDirectory() as directory:
+            runtime = pathlib.Path(directory)
+            with mock.patch.object(MODULE.os, 'fsync', wraps=MODULE.os.fsync) as sync:
+                receipt = MODULE.persist_measurements(runtime, measurements)
+                self.assertGreaterEqual(sync.call_count, 2, 'file and directory must both be durable')
+            self.assertTrue(receipt['fsynced'])
+            self.assertFalse(receipt['reconstructed'])
+            self.assertEqual(receipt['observedSamples'], 1)
+            path = runtime / receipt['path']
+            original = path.read_bytes()
+            self.assertEqual(receipt['sha256'], MODULE.sha(original))
+            self.assertEqual(json.loads(original), measurements)
+            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+            # A later parser exception does not remove/replace the already
+            # preserved actual measurements. It is not a successful phase.
+            with self.assertRaises(RuntimeError):
+                raise RuntimeError('synthetic late log interpretation failure')
+            self.assertEqual(path.read_bytes(), original)
+            with self.assertRaises(FileExistsError):
+                MODULE.persist_measurements(runtime, {'samples': []})
+            self.assertEqual(path.read_bytes(), original)
+            with mock.patch.object(MODULE.os, 'fsync', side_effect=OSError('synthetic fsync failure')):
+                with self.assertRaises(OSError):
+                    MODULE.save(runtime / 'must-fail.json', measurements)
 
 
 if __name__ == '__main__':
