@@ -101,6 +101,31 @@ for(const mode of ['compositor-missing','observer','source-disabled'])test('work
  expect(fixture.writes).toEqual([]);h.proof.actualBrowserVideoDecode=false;h.proof.syntheticServerResponses=true;h.proof.actualWorkspace=true;await h.finish(mode);
 });
 
+for(const width of [320,390])test('actual workspace keeps prepared and programme source labels visible within inset monitor headers at '+width+'px',async({page},info)=>{
+ await page.setViewportSize({width,height:844});const fixture=sourceFixture(info),h=await componentFixture(page,info,{name:'source-workspace',fixture});
+ await page.locator('.v5-workspace[data-vlampie-v5-show]').evaluate(node=>{node.style.marginInline='26px';node.style.padding='0';node.style.maxWidth='none';});
+ const sourceLabels=async()=>{
+  const headers=page.locator('.v5-monitors>.v5-monitor>header');await expect(headers).toHaveCount(2);
+  const labels=[];
+  for(const header of await headers.all()){
+   await expect(header.locator('span')).toBeVisible();await expect(header.locator('small')).toBeVisible();
+   const layout=await header.evaluate(node=>{const box=e=>{const r=e.getBoundingClientRect();return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height};},ancestors=[];for(let parent=node.parentElement;parent;parent=parent.parentElement)ancestors.push({className:parent.className,bounds:box(parent)});return {header:box(node),title:box(node.querySelector('span')),metadata:box(node.querySelector('small')),text:node.querySelector('small').textContent,ancestors};});
+   expect(layout.metadata.width).toBeGreaterThan(0);expect(layout.metadata.height).toBeGreaterThan(0);
+   for(const item of [layout.title,layout.metadata]){
+    expect(item.left).toBeGreaterThanOrEqual(layout.header.left);expect(item.right).toBeLessThanOrEqual(layout.header.right);expect(item.top).toBeGreaterThanOrEqual(layout.header.top);expect(item.bottom).toBeLessThanOrEqual(layout.header.bottom);
+    for(const ancestor of layout.ancestors){expect(item.left,ancestor.className+' left').toBeGreaterThanOrEqual(ancestor.bounds.left-1);expect(item.right,ancestor.className+' right').toBeLessThanOrEqual(ancestor.bounds.right+1);}
+   }
+   const a=layout.title,b=layout.metadata;expect(a.right<=b.left+1||b.right<=a.left+1||a.bottom<=b.top+1||b.bottom<=a.top+1).toBe(true);labels.push(layout);
+  }
+  return labels;
+ };
+ h.proof.appInsetsPx=26;h.proof.initialSourceLabels=await sourceLabels();expect(h.proof.initialSourceLabels.map(x=>x.text)).toEqual(['2D voorbereid','Vlampie · 2D']);
+ await page.getByRole('combobox',{name:'Voorbereide bron'}).selectOption('3d');
+ h.proof.preparedSourceLabels=await sourceLabels();expect(h.proof.preparedSourceLabels.map(x=>x.text)).toEqual(['V22 voorbereiding','Vlampie · 2D']);
+ h.proof.receiverContainment=await containedReceiver(page);expect(fixture.writes).toEqual([]);expect(await monitor(page).getAttribute('data-phase')).toBe('idle');
+ h.proof.actualBrowserVideoDecode=false;h.proof.syntheticServerResponses=true;h.proof.actualWorkspace=true;await h.finish('source-labels-app-insets26-'+width);
+});
+
 test('workspace pause follows the official game while the presentation remains paused after a result',async({page},info)=>{
  const fixture=sourceFixture(info);fixture.game.state.paused=false;fixture.game.state.goalWon=true;
  const h=await componentFixture(page,info,{name:'source-workspace',fixture});
