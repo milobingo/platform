@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+  "gameCode": "plingo",
+  "source": "3d",
+  "targetFps": 30,
+  "sourceCaptureSeconds": 80.561,
+  "sourceFramesPerSecond": 23.98182743511128,
+  "nativeUniqueFramesPerSecond": 14.423852732711858,
+  "receiverFramesPerSecond": 21.685430915703627,
+  "target30UniqueFramesPassed": false,
+  "physicalOBS": false,
+  "realParticipants": 0,
+  "publisherObservation": {
+    "before": {
+      "readAt": 1797359790651,
+      "at": 1797359790150,
+      "sourceState": {
+        "frames": 38203,
+        "nativeFrames": 35509,
+        "nativeFetches": 37117,
+        "nativeEmpty": 1050,
+        "nativeFetchMs": 854824.3999471664,
+        "nativeDecodeMs": 383242.8999528885,
+        "lastNativeSequence": 40763,
+        "lastNativeAt": 1797359789948,
+        "lastDrawAt": 1797359790137,
+        "source": "3d",
+        "error": null,
+        "connectionState": "connected",
+        "tracks": [
+          {
+            "kind": "audio",
+            "bytesSent": 229793
+          },
+          {
+            "kind": "video",
+            "bytesSent": 109856470,
+            "framesEncoded": 37589,
+            "framesPerSecond": 23,
+            "frameWidth": 1280,
+            "frameHeight": 720
+          }
+        ]
+      },
+      "sample": {
+        "connected": true,
+        "frames": 34724,
+        "lastFrameAt": 1797359790087,
+        "lastAudioAt": 1797359332674,
+        "audioRmsMax": 0.11371811747525153,
+        "reconnects": 0,
+        "disconnects": 0
+      }
+    },
+    "after": {
+      "readAt": 1797359871340,
+      "at": 1797359870711,
+      "sourceState": {
+        "frames": 40135,
+        "nativeFrames": 36671,
+        "nativeFetches": 38321,
+        "nativeEmpty": 1085,
+        "nativeFetchMs": 916135.5999574661,
+        "nativeDecodeMs": 441145.7999458313,
+        "lastNativeSequence": 43173,
+        "lastNativeAt": 1797359870420,
+        "lastDrawAt": 1797359870679,
+        "source": "3d",
+        "error": null,
+        "connectionState": "connected",
+        "tracks": [
+          {
+            "kind": "audio",
+            "bytesSent": 241874
+          },
+          {
+            "kind": "video",
+            "bytesSent": 120130318,
+            "framesEncoded": 39440,
+            "framesPerSecond": 20,
+            "frameWidth": 1280,
+            "frameHeight": 720
+          }
+        ]
+      },
+      "sample": {
+        "connected": true,
+        "frames": 36471,
+        "lastFrameAt": 1797359870650,
+        "lastAudioAt": 1797359332674,
+        "audioRmsMax": 0.11371811747525153,
+        "reconnects": 0,
+        "disconnects": 0
+      }
+    }
+  },
+  "scope": "Actual private staging GPU-to-compositor-to-WHIP receiver observation; includes pre-release preparation and approximately 60 seconds of the official Plingo animation. Codec encoded frames are separate from newly fetched GPU frames."
+}
