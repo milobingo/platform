@@ -72,8 +72,12 @@
       "firstCapturedAt": 1797359822153,
       "lastCapturedAt": 1797359891457,
       "elapsedMs": 69304,
-      "frames": 2078,
-      "fps": 29.98383931663396
+      "enqueuedFps": 29.98383931663396,
+      "enqueuedFrames": 2078,
+      "wholeCaptureDroppedFramesBeforeRestart": 21,
+      "completedFpsConservativeLowerBound": 29.68082650352072,
+      "completedFpsExactMeasured": false,
+      "note": "The metadata sequence counts GPU enqueues. Charging all 21 drops across the entire capture against this shorter animation window gives a conservative completed-frame lower bound; the exact per-window completed frame count was not sampled."
     }
   },
   "duplicate": {
