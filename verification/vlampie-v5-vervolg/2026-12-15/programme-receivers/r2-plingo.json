@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "scope": "independent-receive-only-programme-recording",
+  "testOnly": true,
+  "realParticipants": 0,
+  "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+  "generation": 2,
+  "purpose": "result-plingo",
+  "operatorProvidedBinding": {
+    "resultId": "5deb4330-c822-4c46-9cfd-53b4e73843d2",
+    "presentationId": "dfd326ef-c539-4ff8-9962-5542d8bc46d5"
+  },
+  "ready": {
+    "at": 1797359799889,
+    "decodedFrames": 166,
+    "lastDecodedFrameAt": 1797359799848,
+    "audioPlaying": true,
+    "recording": true
+  },
+  "recording": {
+    "startedAt": 1797359792317,
+    "finishedAt": 1797359901073,
+    "failed": false,
+    "path": "/home/codex/repos/milobingo/.local/v5-calls-r2-private-20261215/result-plingo-1797359790065/received-programme-1797359791048.webm",
+    "bytes": 12433506,
+    "sha256": "363f28e155f117bab4b5bd54aba66f37eae4d2d59bf162377c68cc0f1fd8013a",
+    "format": "video/webm;codecs=vp8,opus",
+    "source": "Decoded received named programme tracks; separately encoded recording",
+    "physicalDevice": false
+  },
+  "recordingWallSeconds": 108.756,
+  "encodedDurationDecoded": false,
+  "lastPlayer": {
+    "phase": "live",
+    "roomConnected": true,
+    "audioPlaying": true,
+    "decodedFrames": 2464,
+    "lastDecodedFrameAt": 1797359900844
+  },
+  "observedDecodeWindow": {
+    "seconds": 100.996,
+    "frames": 2298,
+    "fps": 22.75337637134144,
+    "profile30fpsVerified": false
+  },
+  "receivedEndFrame": {
+    "at": 1797359899767,
+    "decodedFrames": 2440,
+    "lastDecodedFrameAt": 1797359899761,
+    "audioPlaying": true,
+    "roomConnected": true,
+    "width": 1280,
+    "height": 720,
+    "mediaTime": 107.480646,
+    "recordingState": "recording",
+    "path": "/home/codex/repos/milobingo/.local/v5-calls-r2-private-20261215/result-plingo-1797359790065/received-plingo-1797359899765.png",
+    "programmeOnly": true,
+    "officialWinnerVisualReview": false,
+    "repositoryImage": "verification/vlampie-v5-vervolg/2026-12-15/programme-receivers/r2-plingo-final.png",
+    "imageSha256": "3ba6a66b132a0ec7d2c8c0de9cbb9421fb2913734c322efb3372dfa58dbafb1b",
+    "observedText": "Plingo | Proefkind B",
+    "observedSourceMarker": "V22 \u00b7 3D",
+    "observedLastNumber": 65,
+    "visuallyReviewed": true
+  },
+  "endImages": 9,
+  "network": {
+    "blocked": 0,
+    "writes": 0,
+    "cookies": 0
+  },
+  "cleanup": {
+    "receiverDisconnected": true,
+    "cookiesAbsent": true,
+    "ownBrowserClosed": true
+  },
+  "independentViewer": true,
+  "compositorAckSent": false,
+  "publisher": false,
+  "producerClaims": 0,
+  "callActions": 0,
+  "officialWinnerValidated": false,
+  "nativeEndFrameValidated": false,
+  "pauseValidated": false,
+  "positivePcmVerified": false,
+  "speechVerified": false,
+  "physicalOBS": false,
+  "physicalCast": false,
+  "physicalAirPlay": false,
+  "credentialsPrinted": false
+}
