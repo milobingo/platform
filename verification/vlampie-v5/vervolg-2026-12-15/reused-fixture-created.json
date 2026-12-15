@@ -1,0 +1,45 @@
+{
+  "format": "vlampie-v5-reused-fixture-actual-v1",
+  "executedAt": "2026-12-15T17:32:47.307Z",
+  "host": "dg-nxttrack-01",
+  "environment": "https://milo-staging.dgwebservices.nl",
+  "node": "24.18.0",
+  "fixtureBundle": {
+    "path": "/opt/milobingo-v5-r2-tools-20261215-9b8d4dc6/fixture-r2.mjs",
+    "sha256": "9b8d4dc657afb2ff4c1241d6876d50a2a380b4142e007ea874b9c1825873045f",
+    "verifiedImmediatelyBeforeCreate": true
+  },
+  "sourceCommit": "6bc495f",
+  "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+  "previousGameId": "e3a59cb6-f6f5-4a92-aad8-24561316915c",
+  "inspect": {
+    "executed": true,
+    "eligible": true,
+    "targetExists": false,
+    "databaseWrites": 0,
+    "manifestWrites": 0
+  },
+  "create": {
+    "executed": true,
+    "explicitRootGo": true,
+    "created": true,
+    "newBooks": 4,
+    "newAuthAccounts": 0,
+    "existingProfiles": 2,
+    "officialResultCreated": false,
+    "winnerChosen": false,
+    "authWrites": 0,
+    "familyWrites": 0,
+    "roleWrites": 0,
+    "priorGameWrites": 0
+  },
+  "preserved": {
+    "gameSha256": "02b18f7bbdd16ddcfd04cf9689e662cda543627f02e30a40367e9cfc0bb2eaaf",
+    "resultSha256": "a3814a7f6bc0509de4c826ccf0ce465cbe1b9e052d6440d0ce78004dc79a45ef",
+    "hashesEqualBeforeAndAfter": true,
+    "oldResultRemainsInOriginalGameResults": true
+  },
+  "otherActions": [],
+  "credentialsPrinted": false,
+  "hardwareOrBroadcastProof": false
+}
