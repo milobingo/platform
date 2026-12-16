@@ -3,6 +3,7 @@ import Hls from 'hls.js';
 import {drawFrameTime,readFrameTime} from './timecode.mjs';
 import {sourceCueNumber} from './source-cue.mjs';
 import {createHlsEventLog,hlsPlaybackSnapshot} from './hls-diagnostics.mjs';
+import {fullProofReadbackAllowed,readCroppedProgrammeTime,readCroppedProgrammeSource} from '../vlampie-v51/programme-pixel-readback.mjs';
 
 setLogLevel('silent');
 const video=document.createElement('video');
@@ -15,6 +16,7 @@ let room,audioContext,analyser,lastTimecode=null,lastRmsAt=0,sourceTimer,hls,con
 const sourceNodes=[];
 const receivingAudioElements=[];
 const hlsEventLog=createHlsEventLog();let hlsActive=false;
+let fullProofContexts=null;
 
 function startAudioObservation(){
   clearInterval(audioObservationTimer);
@@ -70,7 +72,7 @@ function observeFrames() {
     const now=Date.now();state.frames++;state.firstVideoAt??=now;state.lastFrameAt=now;
     if(now-lastRmsAt>=1000){
       lastRmsAt=now;
-      const ms=readFrameTime(canvasContext,video);
+      const ms=fullProofContexts?readCroppedProgrammeTime(fullProofContexts.stripe,video):readFrameTime(canvasContext,video);
       if(ms!==null&&ms!==lastTimecode&&now-ms>=-20&&now-ms<120000){state.timecodeSamples.push({displayAtMs:now,sourceAtMs:ms,latencyMs:now-ms});lastTimecode=ms;}
       else if(ms===null)state.invalidTimecodes++;
     }
@@ -80,7 +82,13 @@ function observeFrames() {
 observeFrames();
 
 window.miloMediaProbe={
-  async connect({url,token,publisherIdentity,iceTransportPolicy='all'}){
+  async connect({url,token,publisherIdentity,iceTransportPolicy='all',proofReadbackProfile}){
+    fullProofContexts=null;
+    if(proofReadbackProfile!==undefined){
+      if(!fullProofReadbackAllowed({origin:location.origin,publisherIdentity,profile:proofReadbackProfile}))throw Error('Only the explicit full staging fixture can use cropped proof readback.');
+      const stripe=document.createElement('canvas'),marker=document.createElement('canvas');stripe.width=1280;stripe.height=1;marker.width=marker.height=1;
+      fullProofContexts={stripe:stripe.getContext('2d',{willReadFrequently:true}),marker:marker.getContext('2d',{willReadFrequently:true})};
+    }
     connectStartedAt=Date.now();
     room=new Room({adaptiveStream:false,dynacast:false});
     room.on(RoomEvent.Reconnecting,()=>{state.connected=false;state.reconnects++;});
@@ -107,7 +115,12 @@ window.miloMediaProbe={
     await room.connect(url,token,{autoSubscribe:true,rtcConfig:{iceTransportPolicy}});
     state.connected=true;state.connectedAt=Date.now();
   },
+  readFullProofSource(){
+    if(!fullProofContexts)throw Error('Cropped proof readback has not been explicitly enabled.');
+    return video.readyState>=2?readCroppedProgrammeSource(fullProofContexts.marker,video):null;
+  },
   async connectHls({url}){
+    fullProofContexts=null;
     hlsActive=true;
     connectStartedAt=Date.now();
     video.crossOrigin='anonymous';video.muted=false;
@@ -141,8 +154,9 @@ window.miloMediaProbe={
     const quality=video.getVideoPlaybackQuality?.();
     return {...snapshot,tracks,timecodeSamples:samples,observedAtMs:Date.now(),timeToFirstVideoMs:state.firstVideoAt===null?null:state.firstVideoAt-connectStartedAt,timeToFirstAudioMs:state.firstAudioAt===null?null:state.firstAudioAt-connectStartedAt,audioContextState:audioContext?.state??null,audioPlayoutElements:receivingAudioElements.map(element=>({paused:element.paused,readyState:element.readyState,volume:element.volume,muted:element.muted})),hlsPlaybackQuality:quality?{totalVideoFrames:quality.totalVideoFrames,droppedVideoFrames:quality.droppedVideoFrames}:null,hlsPlayback:hlsActive?hlsPlaybackSnapshot(video,hls):null,hlsEvents:hlsActive?hlsEventLog.snapshot():null};
   },
-  async disconnect(){clearInterval(audioObservationTimer);for(const element of receivingAudioElements){element.pause();element.srcObject=null;element.remove();}receivingAudioElements.length=0;hls?.destroy();await room?.disconnect();await audioContext?.close();},
+  async disconnect(){fullProofContexts=null;clearInterval(audioObservationTimer);for(const element of receivingAudioElements){element.pause();element.srcObject=null;element.remove();}receivingAudioElements.length=0;hls?.destroy();await room?.disconnect();await audioContext?.close();},
   async publish({url,token,announcementsUrl,iceTransportPolicy='all',sourceRoute='direct-sdk-diagnostic-source',whipUrl,whipIceServers}){
+    fullProofContexts=null;
     document.body.replaceChildren(canvas);canvas.hidden=false;
     sourceStartedAt=performance.now();sourceAudioElement=null;
     audioContext=new AudioContext();await audioContext.resume();

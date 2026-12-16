@@ -52,6 +52,22 @@ daarna begint de meting. Plan de bestaande showaudio zo dat er ook in de
 laatste twintig meetseconden werkelijk geluid is; voeg geen testtoon toe om
 ontbrekend spelgeluid te maskeren. De kijkertoken wordt niet tussentijds verlengd.
 
+De afzonderlijke devhelper `rehearsal-hls-control.mjs` gebruikt uitsluitend het
+bestaande regievenster en de gewone `programBroadcastRequest`-routes. `inspect`
+doet vier GET-aanvragen; `start-hls` bewaart eerst een duurzaam verzoek-ID en
+doet hoogstens één normale POST. De actuele eigenaar, producer, verborgen
+V5.1-fixture, generatie 6, vaste eindtijd, 720p30-profiel en afgeschermde
+uitzendroute moeten kloppen. De bestaande ontvangermachtiging moet naar de
+eigen staging-WSS-host wijzen. Een al beschikbare feed wordt hergebruikt.
+Er wordt geen provideraccount, room, publisher, toestemming of verloopdatum
+vernieuwd. Start deze helper pas bewust vlak vóór de gemeten Plingo-proef.
+Een onbevestigd verzoek krijgt geen automatische mutatieretry.
+
+```sh
+/home/codex/.nvm/versions/node/v24.18.0/bin/node scripts/vlampie-v51/rehearsal-hls-control.mjs /private/v51/owner-hls-config.json inspect
+/home/codex/.nvm/versions/node/v24.18.0/bin/node scripts/vlampie-v51/rehearsal-hls-control.mjs /private/v51/owner-hls-config.json start-hls
+```
+
 ```sh
 /home/codex/.nvm/versions/node/v24.18.0/bin/node scripts/vlampie-v51/rehearsal-hls.mjs /private/v51/hls-config.json
 ```

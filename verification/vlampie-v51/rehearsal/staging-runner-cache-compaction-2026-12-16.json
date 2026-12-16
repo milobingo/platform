@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "at": 1797425716524,
+  "elapsedSeconds": 3.2911183834075928,
+  "operation": "git-repack-a-d-keep-unreachable",
+  "before": {
+    "objectCount": 2256,
+    "objectIdsSha256": "465105c29fe0a9e3bb6c09ae574f43aa2a658cdd647e83be10120bd9d06f2398",
+    "refsSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "statusSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "statusEmpty": true,
+    "head": "729d962b7401b100ce9cacb94ce4e4da16a699f2",
+    "indexSha256": "a00847c566ba5d182edaf66cc79acdc2ada8a1bf5dbd7fc6a70f03b035a49789",
+    "packCount": 15,
+    "packBytes": 3626647084,
+    "freeBytes": 7008358400,
+    "current": "releases/17ef98bf9c58-49791292557-1"
+  },
+  "after": {
+    "objectCount": 2256,
+    "objectIdsSha256": "465105c29fe0a9e3bb6c09ae574f43aa2a658cdd647e83be10120bd9d06f2398",
+    "refsSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "statusSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "statusEmpty": true,
+    "head": "729d962b7401b100ce9cacb94ce4e4da16a699f2",
+    "indexSha256": "a00847c566ba5d182edaf66cc79acdc2ada8a1bf5dbd7fc6a70f03b035a49789",
+    "packCount": 1,
+    "packBytes": 301585722,
+    "freeBytes": 10333868032,
+    "current": "releases/17ef98bf9c58-49791292557-1"
+  },
+  "allGitObjectsRetained": true,
+  "sourceChanged": false,
+  "releasesChanged": false,
+  "runtimeChanged": false,
+  "showDataChanged": false,
+  "failedProtectedDeploy": {
+    "runId": 49800413657,
+    "attempt": 1,
+    "sha": "df0e2e6cc8b9fcb9eba8f7cea448b7a08daa66d0",
+    "builtSuccessfully": true,
+    "activated": false,
+    "previousHealthyReleaseRetained": true
+  },
+  "retry": {
+    "runId": 49800413657,
+    "attempt": 2,
+    "protectedWorkflow": true,
+    "onlyFailedJobs": true,
+    "capacityGateUnchanged": true
+  }
+}

@@ -9,6 +9,7 @@ import {privateBrowserCdpEndpoint} from './private-browser-endpoint.mjs';
 import {sendPrivateProgrammePacket,programmeTransportProblem,programmeFailureReport} from './private-programme-transport.mjs';
 import {CALL_AUDIO_PRIVATE_FIXTURE_GAME} from './private-fixture-targets.mjs';
 import {programmeGpuArguments,inspectProgrammeGpu} from '../vlampie-v51/programme-gpu.mjs';
+import {FULL_PROOF_READBACK_PROFILE,fullProofReadbackConfig} from '../vlampie-v51/programme-pixel-readback.mjs';
 
 const origin='https://milo-staging.dgwebservices.nl',uuid=value=>/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value||'');
 const fail=()=>{throw Error('De besloten uitzendconfiguratie of ontvangstcontrole is ongeldig.');};
@@ -37,19 +38,22 @@ export async function readNativeFrame(directory,{now=Date.now(),binding,readMeta
 }
 async function privateSave(path,value){const temp=path+'.'+randomUUID()+'.tmp';await writeFile(temp,JSON.stringify(value)+'\n',{mode:0o600,flag:'wx'});await rename(temp,path);}
 
-export async function runPrivateProgramme(raw,{signal}={}){
- const config=privateProgrammeConfig(raw),twoDimensional=private2dCallScope(config),startedAt=Date.now();let step='initialise';await mkdir(config.workDirectory,{recursive:true,mode:0o700});
+export async function runPrivateProgramme(raw,{signal,fullPixelReadbackCandidate=false}={}){
+ const config=privateProgrammeConfig(raw),twoDimensional=private2dCallScope(config),startedAt=Date.now();let step='initialise';
+ if(fullPixelReadbackCandidate!==false&&(fullPixelReadbackCandidate!==true||!fullProofReadbackConfig(config)))fail();
+ await mkdir(config.workDirectory,{recursive:true,mode:0o700});
  if((await stat(config.workDirectory)).mode&0o077)fail();
  const lockPath=resolve(config.workDirectory,'publisher.lock'),lock=await open(lockPath,constants.O_CREAT|constants.O_EXCL|constants.O_WRONLY,0o600);await lock.writeFile(String(process.pid));
  let token;const journalPath=resolve(config.workDirectory,'compositor.json'),browserPath=resolve(config.workDirectory,'browser.json');let browser,browserServer,publisher,receiver,currentEpoch;
  let journal;
  const samples=[],send=async fields=>{const packet=await sendPrivateProgrammePacket(fields,{engineId:config.engineId,token,expiresAt:config.expiresAt,signal,nextSequence:async()=>{journal.sequence++;await privateSave(journalPath,journal);const file=await open(journalPath,'r');try{await file.sync();}finally{await file.close();}const directory=await open(config.workDirectory,'r');try{await directory.sync();}finally{await directory.close();}return journal.sequence;}});if(packet?.gameId!==config.gameId||packet.environment!==origin||packet.generation!==config.generation||packet.grant?.role!=='compositor')throw programmeTransportProblem('programme_response_binding');if(!Number.isSafeInteger(packet.grant.expiresAt)||packet.grant.expiresAt<=Date.now())throw programmeTransportProblem('programme_grant_expired');if(fields.action==='ack'&&(packet.ack?.commandId!==fields.commandId||packet.ack?.claimId!==fields.claimId||packet.ack?.status!==fields.status))throw programmeTransportProblem('programme_ack_binding');return packet;};
- const observe=async()=>receiver.evaluate(async()=>{
-  const sample=await window.miloMediaProbe.sample(),video=document.querySelector('video'),canvas=document.createElement('canvas');canvas.width=1280;canvas.height=720;const context=canvas.getContext('2d',{willReadFrequently:true});let source=null;
-  if(video?.readyState>=2){context.drawImage(video,0,0,1280,720);const pixel=context.getImageData(96,612,1,1).data;if(pixel[1]>pixel[0]+35&&pixel[1]>130)source='3d';else if(pixel[0]>150&&pixel[1]>70&&pixel[0]>pixel[1]+20)source='2d';}
+ const observe=async()=>receiver.evaluate(async cropped=>{
+  const sample=await window.miloMediaProbe.sample(),video=document.querySelector('video');let source=null;
+  if(cropped)source=window.miloMediaProbe.readFullProofSource();
+  else{const canvas=document.createElement('canvas');canvas.width=1280;canvas.height=720;const context=canvas.getContext('2d',{willReadFrequently:true});if(video?.readyState>=2){context.drawImage(video,0,0,1280,720);const pixel=context.getImageData(96,612,1,1).data;if(pixel[1]>pixel[0]+35&&pixel[1]>130)source='3d';else if(pixel[0]>150&&pixel[1]>70&&pixel[0]>pixel[1]+20)source='2d';}}
   const videoTrack=video?.srcObject?.getVideoTracks?.()[0],audioTrack=[...document.querySelectorAll('audio')].flatMap(element=>element.srcObject?.getAudioTracks?.()||[])[0];
   return {sample,source,width:video?.videoWidth||0,height:video?.videoHeight||0,videoTrackId:videoTrack?.id||null,audioTrackId:audioTrack?.id||null};
- });
+ },fullPixelReadbackCandidate);
  let latestSourceAt=0;
  const proofOf=(observation,requirement={})=>{const result=receivedProgrammeProof(observation,{latestSourceAt,...requirement});latestSourceAt=result.latestSourceAt;return result.proof;};
  try{
@@ -74,7 +78,7 @@ export async function runPrivateProgramme(raw,{signal}={}){
   step='await-output-audio';await publisher.waitForFunction(()=>document.querySelector('.output-unlock')?.hidden===true,null,{timeout:30000});
   step='import-publisher';await publisher.evaluate(url=>import(url),'/__vlampie_private_capture__/publisher.js');
   step='start-publisher-whip';await publisher.evaluate(settings=>window.vlampiePrivatePublisher.start(settings),{whipUrl:config.whip.url,bearerToken:config.whip.bearerToken,expectedGameId:config.gameId,expectedGeneration:config.generation,...(twoDimensional?{profile:config.profile,ownerId:config.ownerId,fixtureMarker:config.fixtureMarker}:{})});
-  step='open-receiver';await receiver.goto(origin+'/__vlampie_private_receiver__');await receiver.waitForFunction(()=>!!window.miloMediaProbe);step='connect-receiver';await receiver.evaluate(settings=>window.miloMediaProbe.connect(settings),config.viewer);
+  step='open-receiver';await receiver.goto(origin+'/__vlampie_private_receiver__');await receiver.waitForFunction(()=>!!window.miloMediaProbe);step='connect-receiver';await receiver.evaluate(settings=>window.miloMediaProbe.connect(settings),{...config.viewer,...(fullPixelReadbackCandidate?{proofReadbackProfile:FULL_PROOF_READBACK_PROFILE}:{})});
   step='await-received-media';await receiver.waitForFunction(()=>document.querySelector('video')?.readyState>=2&&[...document.querySelectorAll('audio')].some(element=>element.srcObject?.getAudioTracks?.().length),null,{timeout:30000});
   step='record-received-media';let recordedBytes=0;const recordingPath=resolve(config.workDirectory,twoDimensional?'received-programme-'+randomUUID()+'.webm':'received-programme.webm');await writeFile(recordingPath,Buffer.alloc(0),{mode:0o600,flag:'wx'});if(twoDimensional)await privateSave(resolve(config.workDirectory,'recording-session.json'),{version:1,gameId:config.gameId,generation:config.generation,path:recordingPath,startedAt:Date.now(),profile:config.profile});
   await receiver.exposeBinding('__v5RecordingChunk',async({page},base64)=>{if(page!==receiver||typeof base64!=='string'||base64.length>4*1024*1024)fail();const chunk=Buffer.from(base64,'base64');recordedBytes+=chunk.length;if(recordedBytes>64*1024*1024)fail();await appendFile(recordingPath,chunk);});

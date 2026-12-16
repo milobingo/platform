@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "gameId": "25adab81-caf4-4f25-b6c0-2cc3a30ba93a",
+  "generation": 6,
+  "observationStartedAt": 1797424126988,
+  "lastObservationAt": 1797425094342,
+  "observationSpanMs": 967354,
+  "observations": 977,
+  "source": "2d",
+  "actualPublisherCounters": {
+    "firstFrames": 51,
+    "lastFrames": 29354,
+    "framesPerSecondOverThisSpan": 30.29190968352847
+  },
+  "actualReceiverCounters": {
+    "firstFrames": 1,
+    "lastFrames": 27382,
+    "framesPerSecondOverThisSpan": 28.305046549660208
+  },
+  "lastConnectionState": "connected",
+  "lastSampleError": null,
+  "fullHourCompleted": false,
+  "nativeSourceTestedInThisPreflight": false,
+  "stopCauseProved": false,
+  "failureStep": "relay-running",
+  "message": "empty-epoch-update-refused-after-output-stopped",
+  "fixedGrantExpiry": 1797433053321,
+  "originalMeasurementsPreserved": true,
+  "physicalOBS": false,
+  "scopeExpired": false,
+  "scopeExpiryObservedByOwner": true,
+  "trackEndedHypothesisOnly": true,
+  "diagnosticAddedBeforeNextAttempt": true,
+  "automaticRecovery": false,
+  "officialDraws": 0,
+  "officialResults": 0
+}
