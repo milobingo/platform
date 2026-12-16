@@ -56,6 +56,11 @@ for item in shaders['files']:
  if p.read_bytes()!=expected:raise ValueError('The private shader changed more than the queue capacity')
 engine=pathlib.Path('/workspace/Vlampie/apps/UE_5.9.0-preview-2');v=json.loads((engine/'Engine/Build/Build.version').read_text())
 if (v['MajorVersion'],v['MinorVersion'],v['PatchVersion'],v['Changelist'])!=(5,9,0,60738873):raise ValueError('Unverified Unreal engine')
+# The B5 binary requires capture directories beside its lexical IPC argument.
+# Only this fixed alias maps those reads to the canonical R3 tmpfs store.
+for name in ['capture','xdg']:
+ p=root/name
+ if not p.exists() and not p.is_symlink():p.mkdir(mode=0o700)
 for p in [root,*[root/n for n in ['private','capture','xdg']]]:
  st=p.lstat()
  if p.is_symlink() or not p.is_dir() or p.resolve()!=p or st.st_uid!=1000 or st.st_mode&0o777!=0o700:raise ValueError('Private owned V5.1 runtime directories required')
@@ -64,6 +69,9 @@ if p.is_symlink() or not p.is_file() or st.st_uid!=1000 or st.st_mode&0o777!=0o6
 for q in [ipc.parent,ipc]:
  st=q.lstat()
  if q.is_symlink() or q.resolve()!=q or not q.is_dir() or st.st_uid!=1000 or st.st_mode&0o777!=0o700:raise ValueError('Only the new exclusive owned R3 tmpfs IPC is accepted')
+alias=root/'ipc'
+if not alias.exists() and not alias.is_symlink():os.symlink(str(ipc),alias)
+if not alias.is_symlink() or os.readlink(alias)!=str(ipc) or alias.lstat().st_uid!=1000 or alias.resolve(strict=True)!=ipc:raise ValueError('Only the fixed owned R3 lexical IPC alias is accepted')
 m=json.loads(p.read_text());now=int(time.time()*1000)
 scope=root/'private/issued-scope.json';st=scope.lstat()
 if scope.is_symlink() or not scope.is_file() or st.st_uid!=1000 or st.st_mode&0o777!=0o600 or st.st_nlink!=1:raise ValueError('Private actual installation receipt required')
@@ -107,7 +115,7 @@ if [[ "$v51_preview" == true ]]; then v51_extra+=("-VlampiePlatformPreviewCaptur
 exec env -i HOME=/home/ubuntu PATH=/usr/bin:/bin XDG_RUNTIME_DIR="$v51_runtime/xdg" LD_LIBRARY_PATH=/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu:/usr/lib/x86_64-linux-gnu \
  /workspace/Vlampie/apps/UE_5.9.0-preview-2/Engine/Binaries/Linux/UnrealEditor \
  "$v51_project/DuindorpLive.uproject" -game -VlampiePlatformV5 -VlampiePrivateBroadcastV5 -VlampieV51Diagnostics -VlampieV51ShadowQueue "${v51_extra[@]}" \
- "-VlampiePlatformDirectory=/dev/shm/vlampie-v51-staging-full-show-r3-20261216/ipc" "-VlampiePlatformCaptureDirectory=$v51_runtime/capture" \
+ "-VlampiePlatformDirectory=$v51_runtime/ipc" "-VlampiePlatformCaptureDirectory=$v51_runtime/capture" \
  -RenderOffScreen -ForceRes -Windowed '-ini:Engine:[SystemSettings]:r.DefaultBackBufferPixelFormat=0' '-ini:Engine:[/Script/Engine.RendererSettings]:r.DefaultBackBufferPixelFormat=0' \
  -vulkan -UseGlobalVulkanLoader "-DDC=(EnginePak=InstalledEnginePak,VlampieLocal=(Type=FileSystem,Path=$v51_runtime/ddc,DeleteUnused=false,PromptIfMissing=false,DeprecationWarning=false))" -DDC-NoDefaultGraph -DDC-ForceMemoryCache \
  -nosound -NoSplash -Unattended -NoMessaging -NoZenAutoLaunch -notraceserver -traceautostart=0 \

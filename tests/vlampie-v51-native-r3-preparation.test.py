@@ -95,6 +95,37 @@ class R3Preparation(unittest.TestCase):
         self.assertIn("b'/dev/shm/vlampie-v51-staging-full-show-r3-20261216/ipc'", (REPO / 'scripts/vlampie-v51/video-r3-resource-sample.py').read_text())
         self.assertIn('Insufficient memory headroom', (native / 'Start-Private-Broadcast-V51-Full.sh').read_text())
 
+    def test_frozen_b5_capture_sibling_contract_and_r3_launcher_lexical_alias(self):
+        import os
+        import subprocess
+        shell = (REPO / 'unreal/DuindorpV22/runtime-v51-full-r3/Start-Private-Broadcast-V51-Full.sh').read_text()
+        # Execute the actual future launcher's alias block on isolated files.
+        start = shell.index("alias=root/'ipc'")
+        finish = shell.index('m=json.loads(p.read_text());now=', start)
+        block = shell[start:finish]
+        with tempfile.TemporaryDirectory() as parent:
+            root = pathlib.Path(parent) / 'runtime'; root.mkdir(mode=0o700)
+            ipc_parent = pathlib.Path(parent) / 'shm'; ipc_parent.mkdir(mode=0o700)
+            ipc = ipc_parent / 'ipc'; ipc.mkdir(mode=0o700)
+            real_lstat = pathlib.Path.lstat
+            def owned_lstat(path):
+                value = real_lstat(path)
+                return type('Owned', (), {'st_uid': 1000, 'st_mode': value.st_mode})()
+            with mock.patch.object(pathlib.Path, 'lstat', owned_lstat):
+                exec(block, {'root': root, 'ipc': ipc, 'os': os})
+                exec(block, {'root': root, 'ipc': ipc, 'os': os})
+                self.assertEqual(os.readlink(root / 'ipc'), str(ipc))
+                (root / 'ipc').unlink(); (root / 'ipc').symlink_to(ipc_parent)
+                with self.assertRaises(ValueError):
+                    exec(block, {'root': root, 'ipc': ipc, 'os': os})
+            capture = root / 'capture'
+            # This is the unchanged B5 C++ path calculation that failed on R3.
+            self.assertEqual((root / 'ipc').parent / 'capture', capture)
+            self.assertNotEqual(ipc.parent / 'capture', capture)
+        result = subprocess.run(['bash', '-n', str(REPO / 'unreal/DuindorpV22/runtime-v51-full-r3/Start-Private-Broadcast-V51-Full.sh')], capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr.decode())
+        self.assertIn('"-VlampiePlatformDirectory=$v51_runtime/ipc"', shell)
+
     def test_process_guard_has_no_unissued_manifest_or_foreign_process_fallback(self):
         self.assertIsNone(process.MANIFEST)
         process.validate_argv('adapter', [process.NODE, str(process.TOOLS / 'bridge/adapter.mjs'), str(process.RUNTIME / 'private/adapter.json')])

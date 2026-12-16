@@ -67,7 +67,16 @@ def process_sample(process, expected_ticks, root=ROOT):
     require(process.stat().st_uid == 1000)
     argv = (process / 'cmdline').read_bytes().split(b'\0')
     bindings = [arg for arg in argv if arg.startswith(b'-VlampiePlatformDirectory=')]
-    require(b'-VlampiePlatformV5' in argv and b'-VlampieV51ShadowQueue' in argv and bindings == [b'-VlampiePlatformDirectory=' + b'/dev/shm/vlampie-v51-staging-full-show-r3-20261216/ipc'])
+    native_ipc = b'/dev/shm/vlampie-v51-staging-full-show-r3-20261216/ipc'
+    alias = root / 'ipc'
+    if bindings == [b'-VlampiePlatformDirectory=' + str(alias).encode()]:
+        target = pathlib.Path(native_ipc.decode())
+        require(alias.is_symlink() and os.readlink(alias) == str(target) and alias.lstat().st_uid == 1000 and alias.resolve(strict=True) == target)
+        for directory in [root, target.parent, target]:
+            info = directory.lstat()
+            require(stat.S_ISDIR(info.st_mode) and not directory.is_symlink() and directory.resolve() == directory and info.st_uid == 1000 and stat.S_IMODE(info.st_mode) == 0o700)
+        native_ipc = str(alias).encode()
+    require(b'-VlampiePlatformV5' in argv and b'-VlampieV51ShadowQueue' in argv and bindings == [b'-VlampiePlatformDirectory=' + native_ipc])
     fields = (process / 'stat').read_text().rsplit(') ', 1)[1].split()
     require(int(fields[19]) == expected_ticks)
     cpu = (int(fields[11]) + int(fields[12])) / os.sysconf('SC_CLK_TCK')
