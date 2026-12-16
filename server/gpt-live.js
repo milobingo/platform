@@ -57,7 +57,12 @@ function closeAttachedSession(socket){
  });
 }
 const words=Array.from({length:76},(_,n)=>[dutchNumber(n).normalize('NFD').replace(/\p{M}/gu,''),String(n)]).sort((a,b)=>b[0].length-a[0].length);
-export function normalizedScript(text){let s=String(text).toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/[-’']/g,'').replace(/\bhe+[ey]*\b/g,'he').replace(/\bbingo\s+show\b/g,'bingoshow');for(const [word,n] of words)s=s.replace(new RegExp('\\b'+word+'\\b','g'),n);return s.replace(/[^\p{L}\p{N}]+/gu,' ').trim();}
+// GPT-Live can transcribe the correct Dutch compound as "acht en vijftig".
+// Recognize only the same known 0–75 number words with spacing at their two
+// compound joins, before individual "acht"/"vijftig" become separate digits.
+// English words, other numbers and missing/repeated script tokens stay unequal.
+const compoundNumberWords=words.flatMap(([word,n])=>{const parts=/^(een|twee|drie|vier|vijf|zes|zeven|acht|negen)en(twintig|dertig|veertig|vijftig|zestig|zeventig)$/.exec(word);return parts?[[new RegExp('\\b'+parts[1]+'\\s*en\\s*'+parts[2]+'\\b','g'),n]]:[];});
+export function normalizedScript(text){let s=String(text).toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/[-’']/g,'').replace(/\bhe+[ey]*\b/g,'he').replace(/\bbingo\s+show\b/g,'bingoshow');for(const [pattern,n]of compoundNumberWords)s=s.replace(pattern,n);for(const [word,n] of words)s=s.replace(new RegExp('\\b'+word+'\\b','g'),n);return s.replace(/[^\p{L}\p{N}]+/gu,' ').trim();}
 function scriptPrefix(transcript,text){
  const actual=normalizedScript(transcript),expected=normalizedScript(text);
  // A delta can stop halfway through a Dutch number word, while the complete
