@@ -17,8 +17,9 @@ staginguitzending of uitgevoerde uurproef.
 | --- | --- | --- | --- |
 | Eerste volledige Plingo-opname | `d4d434d0-1339-475c-b207-36c41fbbb735` | `1a01ef1f-20c2-4bab-bcdb-744dde6cd6c2` | Eén vollekaartronde; optionele expliciete initialisatie met 24 synthetische testballen |
 | Complete show | `25adab81-caf4-4f25-b6c0-2cc3a30ba93a` | `c5b67543-005d-42cc-9b80-1c0c36305683` | Vier rondes, tien prijsstappen, lege borden en echte trekkingen |
+| Complete show R2 | `ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6` | `b4fdfca3-8e7d-496a-b6cb-36ddcb0213d0` | Afzonderlijk dossier; dezelfde vier rondes en tien prijsstappen; nieuwe lege borden |
 
-Beide dossiers hergebruiken alleen de bestaande fictieve `.invalid`-gezinnen,
+De dossiers hergebruiken alleen de bestaande fictieve `.invalid`-gezinnen,
 met hun vastgelegde kindprofielen. Er worden vier nieuwe boekjes aangemaakt,
 geen bestellingen, betaalacties, mails of echte deelnemers. Voor een
 reproduceerbare gelijke bingo zijn de vier kaarten binnen iedere ronde gelijk.
@@ -33,6 +34,34 @@ leeg bord. De voorbereide beslisspelvolgorde is Plingo, race, stack, wheel,
 case, pusher, midnight, Plingo, race, midnight. Dit beperkt alleen de
 presentatiekeuze van de nieuwe besloten fixture. De oude V5- en gewone shows
 houden hun bestaande selectie.
+
+### Werkelijk onderbroken R2-proef op 16 december
+
+De eerste R2-run op appcommit `4ed8653` voltooide de kaartuitgifte en drie
+gewone openings-/uitlegblokken. De eerste bal, 38, werd eenmaal officieel
+bevestigd. Publicatie van zijn voorbereide uitspraak mislukte door gelijktijdige
+spel-/uitvoerupdates. De show is vervolgens via de gewone bediening gepauzeerd;
+de bal, kaarten en oorspronkelijke request-ID's blijven behouden. De
+[mislukte audio-publicatie](../verification/vlampie-v51/rehearsal/r2-first-ball-publication-failure-2026-12-16.json)
+en de [transactiecorrectie](VLAMPIE-V51-OUTPUT-GUARD-TRANSACTIE.md) worden apart
+gerapporteerd van daadwerkelijke herstelmetingen.
+
+Later stopte de eigen programmeclient doordat zijn gecapturede audiotrack
+eindigde. De onafhankelijke ontvanger verloor beide mediatracks, terwijl de
+room verbonden bleef. De eerste duurmeting eindigde na **1518,409 seconden**
+als **mislukt**; latere containertijd van de opname is geen voortgezet bewegend
+beeld. Zie het [werkelijke duurproefbewijs](../verification/vlampie-v51/rehearsal/r2-first-soak-failure-2026-12-16.json)
+en de [trackdiagnose](VLAMPIE-V51-UITZENDMIX-TRACKDIAGNOSE.md).
+
+Herstel gebruikt een afzonderlijke programmabundel, ontvanger en meting. De
+oude opname en mislukte rapporten blijven behouden. Een hervatting moet eerst
+dezelfde reeds bevestigde bal afhandelen en een nieuwe wachttijd van vijftien
+seconden toepassen; opnieuw trekken of de onuitgesproken bal overslaan levert
+geen geldige voortzetting op. De oorspronkelijke R2-machtiging verloopt op
+16 december om **19:11:50.363 UTC** en wordt niet verlengd. De uiteindelijke
+herstel-, spel-, gespreks- en duurresultaten moeten uit de nieuwe werkelijke
+ontvangst blijken. Een bronwijziging, geslaagde CI of lokale test telt daarvoor
+niet als geslaagde repetitie.
 
 ## De eerste opname van 82 seconden
 

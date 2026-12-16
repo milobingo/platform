@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "preparedAt": "2026-12-16T16:27:51.702099+00:00",
+  "status": "prepared-not-launched",
+  "gameId": "ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6",
+  "generation": 9,
+  "expiresAt": 1797448310363,
+  "podDirectory": "/tmp/vlampie-v51-programme-full-r2-recovery-20261216",
+  "files": [
+    {
+      "file": "run.mjs",
+      "bytes": 42186,
+      "sha256": "41ab3013c54d3e6eece39ae3890d6c57e16d2fd525e226bd375fb6a38365f2ed"
+    },
+    {
+      "file": "publisher.js",
+      "bytes": 30083,
+      "sha256": "e833bfceec926800dd6b3d94e47a36629a96fe968397be66b421b2373d54c680"
+    },
+    {
+      "file": "receiver.js",
+      "bytes": 2484433,
+      "sha256": "418ae95feda9e70d6eedd79977b9d15e8f6f0810e328932bebbaff30c370a369"
+    },
+    {
+      "file": "bundle-manifest.json",
+      "bytes": 1812,
+      "sha256": "c424262cab38de56f157d546d300968d4946040132cb3fe89eef73ad8d2d82c7"
+    },
+    {
+      "file": "launch-recovery-gpu-checked.mjs",
+      "bytes": 3676,
+      "sha256": "44baa2542460c24b067667f31ec996b103e6d54148608b8bd311e7f77a747431"
+    },
+    {
+      "file": "finalize-viewer-recovery.mjs",
+      "bytes": 4156,
+      "sha256": "a72aaa5a6c45bb71f2ebf54a7da8af2209ffab7de5e1ab3f8353aa2ad2df658c"
+    }
+  ],
+  "oldDirectoryPreserved": true,
+  "nativeOrAdapterChanged": false,
+  "oldImportedBytesChanged": false,
+  "programmeStarted": false,
+  "newNvidiaRendererMeasured": false,
+  "newMediaReceived": false,
+  "freshViewerTransferCompleted": false,
+  "shortViewerTokenRefreshed": false,
+  "finalConfigWritten": false,
+  "compositorJournal": {
+    "copiedAfterOldProcessExit": true,
+    "sequence": 1599,
+    "sha256": "9ed314eb917d11caa2602d9607f9ca96af161696e3318f5a449234fa800b66ad"
+  },
+  "selectedEnvironmentIsNewExplicitCandidate": true,
+  "previousChromiumEnvironmentReconstructed": false,
+  "requires": [
+    "Parent GO after protected staging deployment",
+    "Fresh existing subscribe-only viewer session via encrypted transfer",
+    "Actual ANGLE/NVIDIA confirmation before media publication",
+    "Independent fresh received 720p frames and audible test before restoring routing"
+  ],
+  "no30fpsAcceptanceClaim": true
+}

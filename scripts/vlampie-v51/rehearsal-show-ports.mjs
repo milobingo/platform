@@ -7,6 +7,7 @@ import {installV51ShowBrowser} from './rehearsal-show-browser.mjs';
 import {rehearsalBinding} from './rehearsal-show.mjs';
 import {rehearsalRequire as check,rehearsalHash} from './rehearsal-journal.mjs';
 import {createV51SameContextPage} from './rehearsal-page-context.mjs';
+import {v51OfficialBallRecoveryProof} from './rehearsal-official-ball-recovery.mjs';
 import {v51ExpectedInterruption,V51_EIGHTH_FAULT,v51FirstSevenEvidence,v51EighthIdentity,v51EighthFaultReady,v51EighthFaultReceipt,v51OfficialResultSeal,assertV51InterruptedEighth} from './rehearsal-eighth-interruption.mjs';
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 export async function hashV51ReceivedPrefix(file,{directory,minimumBytes=100000,exactBytes}={}){
@@ -18,7 +19,7 @@ export async function hashV51ReceivedPrefix(file,{directory,minimumBytes=100000,
 }
 /** Ordinary UI/API ports. No host administration, DB/seed writes, provider
  * client, fabricated receipt or replacement media is implemented here. */
-export function createV51ShowPorts({config,probes,ownerPage,receiverPage,read,write,observeNative,beforeFirstNativeTake,beforeFirstQualifyingBallSpeech,faults={},now=Date.now,sleep=pause,signal}){
+export function createV51ShowPorts({config,probes,ownerPage,receiverPage,read,write,observeNative,beforeFirstNativeTake,beforeFirstQualifyingBallSpeech,beforeOfficialBallRecovery,faults={},now=Date.now,sleep=pause,signal}){
  const binding=rehearsalBinding(config,{now:now()}),expectedInterruption=v51ExpectedInterruption(config);check(v51FullRehearsalTarget(binding.gameId)&&ownerPage&&probes?.length===3&&typeof config.receiverWorkDirectory==='string'&&config.receiverWorkDirectory.startsWith('/')&&typeof config.workDirectory==='string','v51_full_ports_scope');
  const gamePath='/api/bingo/games/'+binding.gameId,studioPath='/api/studio-3d?game='+binding.gameId,api=probes[0].api;let journal,installed=false;
  const live=()=>check(!signal?.aborted&&now()<binding.expiresAt,'v51_full_ports_expired'),save=()=>write('full-show-ports',journal),evidence=fields=>({version:1,gameId:binding.gameId,generation:binding.generation,measuredAt:now(),simulated:false,passed:true,...fields});
@@ -36,7 +37,12 @@ export function createV51ShowPorts({config,probes,ownerPage,receiverPage,read,wr
  }
  async function ball({commit,epoch,notBefore,firstQualifyingBall=false}){await initialize();const key='ball-'+epoch+'-'+commit.token;let entry=journal.ball[key];if(!entry){entry={startedAt:now(),commitId:commit.token,number:commit.number};journal.ball[key]=entry;await save();}check(entry.commitId===commit.token&&entry.number===commit.number,'v51_full_ball_binding');if(entry.evidence)return entry.evidence;
   if(firstQualifyingBall&&beforeFirstQualifyingBallSpeech){const proof=await beforeFirstQualifyingBallSpeech({binding,commit:structuredClone(commit),epoch,notBefore});live();check(proof?.version===1&&proof.gameId===binding.gameId&&proof.generation===binding.generation&&proof.decoderRoutesStarted===true&&proof.audioMeasured===false&&proof.readOnly===true&&proof.performancePassed===false&&proof.physicalDevices===false&&Number.isSafeInteger(proof.at)&&proof.at>now()-1500&&proof.at<=now()+500,'v51_full_qualifying_speech_hls_unconfirmed');entry.hlsDecoderStarted=proof;await save();}
-  await intent(key,{name:'speak-ball',commitId:commit.token,number:commit.number,epoch});const played=await receivedSpeech(Math.max(notBefore,entry.startedAt)-100);check(played.status.lastNumber===commit.number&&played.status.lastCommitId===commit.token,'v51_full_ball_wrong');entry.evidence=evidence({commitId:commit.token,number:commit.number,epoch,receivedFrames:played.received.frames.length,positiveAudioSamples:played.received.audio.filter(sample=>sample.rms>.0001).length});await save();return entry.evidence;
+  const state=await ownerPage.evaluate(()=>window.vlampieV51ShowRehearsal.read());let since=Math.max(notBefore,entry.startedAt)-100,resumedAt=null;
+  if(state.speechFailed){
+   check(typeof beforeOfficialBallRecovery==='function'&&journal.requests[key]?.fields.name==='speak-ball'&&!entry.recovery,'v51_full_ball_recovery_not_authorized');await picture('2d');const proof=v51OfficialBallRecoveryProof(await beforeOfficialBallRecovery({binding,commit:structuredClone(commit),epoch}),{binding,commit,epoch},{now:now()});entry.recovery={requestedAt:now(),privateObservation:proof};await save();
+   try{const resumed=await intent(key+'-recover',{name:'recover-ball',commitId:commit.token,number:commit.number,epoch});check(resumed.paused===false&&resumed.lastNumber===commit.number&&resumed.lastCommitId===commit.token&&!resumed.runner?.active&&!resumed.runner?.autoDraw,'v51_full_ball_recovery_not_resumed');resumedAt=resumed.at;since=resumedAt-100;entry.recovery.resumedAt=resumedAt;await save();}catch(error){entry.recovery.failedAt=now();entry.recovery.code=error.safeCode||'v51_full_ball_recovery_unconfirmed';await save();throw error;}
+  }else{check(!entry.recovery,'v51_full_ball_recovery_uncertain');await intent(key,{name:'speak-ball',commitId:commit.token,number:commit.number,epoch});}
+  const played=await receivedSpeech(since);check(played.status.lastNumber===commit.number&&played.status.lastCommitId===commit.token,'v51_full_ball_wrong');entry.evidence=evidence({commitId:commit.token,number:commit.number,epoch,receivedFrames:played.received.frames.length,positiveAudioSamples:played.received.audio.filter(sample=>sample.rms>.0001).length,...(resumedAt?{recoveredOfficialBall:true,resumedAt,privateAudioStartWasAbsent:true}:{})});if(entry.recovery)entry.recovery.completedAt=now();await save();return entry.evidence;
  }
  async function rundown({block,notBefore}){
   await initialize();const startedAt=now();await intent('block-'+block.id+'-cue',{name:'rundown-cue',blockId:block.id});const timeout=Math.min(210000,Math.max(60000,(Number(block.seconds)||0)*1000+45000));

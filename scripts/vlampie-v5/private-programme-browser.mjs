@@ -11,7 +11,14 @@ const runs=privatePublisherRun();let starting=false,sourceIntent;
 let currentEpoch=null,nativeMetadata=null,sourceRequirement=null;
 let twoDimensionalOnly=false;
 let eventDrivenNative=false,lastPresentedNative=null;
-let sessionBinding=null,lastStopReason=null,lastCaptureTracks=[],lastEpochFailure=null;
+let sessionBinding=null,lastStopReason=null,lastCaptureTracks=[],lastEpochFailure=null,lastCaptureDiagnostic=null,lastOutputPanelVisible=null;
+const guardReasons=['ready','not-output','output-inactive','audio-not-ready','audio-context-not-running','private-scope-missing','target-show-mismatch','producer-show-mismatch','private-scope-expired','producer-lease-expired','output-owner-mismatch','output-generation-mismatch','output-lease-expired','output-sequence-missing','routing-disabled','publication-missing','publication-stale'];
+function captureDiagnostic(){
+ let raw;try{raw=capture?.diagnostic?.();}catch{return lastCaptureDiagnostic;}if(raw?.version!==1)return lastCaptureDiagnostic;
+ const integer=v=>Number.isSafeInteger(v)?v:null,id=v=>/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(v||'')?v:null,g=raw.guard;
+ return {version:1,gameId:id(raw.gameId),generation:integer(raw.generation),createdAt:integer(raw.createdAt),stoppedAt:integer(raw.stoppedAt),stopReason:['permission-withdrawn','binding-changed','capture-released','capture-unmounted'].includes(raw.stopReason)?raw.stopReason:null,programMixDisposed:raw.programMixDisposed===true,tracks:(raw.tracks||[]).slice(0,4).map(t=>({kind:['audio','video'].includes(t.kind)?t.kind:null,readyState:['live','ended'].includes(t.readyState)?t.readyState:null})),guard:g?.version===1?{version:1,at:integer(g.at),ready:g.ready===true,reason:guardReasons.includes(g.reason)?g.reason:null,checks:Object.fromEntries(guardReasons.filter(k=>k!=='ready'&&typeof g.checks?.[k]==='boolean').map(k=>[k,g.checks[k]])),gameId:id(g.gameId),generation:integer(g.generation),outputId:id(g.outputId),scopeExpiresAt:integer(g.scopeExpiresAt),producerUntil:integer(g.producerUntil),outputUntil:integer(g.outputUntil),outputSequence:integer(g.outputSequence),publishedAt:integer(g.publishedAt),publishedAgeMs:integer(g.publishedAgeMs),bridgeContextState:['running','suspended','closed','interrupted'].includes(g.bridgeContextState)?g.bridgeContextState:null}:null};
+}
+function outputPanelVisible(){const panel=globalThis.document?.querySelector?.('.output-unlock');return panel?panel.hidden===false:lastOutputPanelVisible;}
 const state={frames:0,nativeFrames:0,nativeFetches:0,nativeEmpty:0,nativeFetchMs:0,nativeDecodeMs:0,lastNativeSequence:0,lastNativeAt:0,lastDrawAt:0,source:'2d',error:null};
 const wait=async(test,ms=12000)=>{const end=Date.now()+ms;while(Date.now()<end){if(test())return;await new Promise(r=>setTimeout(r,50));}throw Error('De begrensde uitzendcontrole is niet bevestigd.');};
 async function nativeLoop(run){
@@ -82,7 +89,7 @@ export async function start(settings){
  if(profile!==undefined&&(profile!==PRIVATE_2D_CALL_PROFILE||!twoDimensionalOnly))throw Error('Deze uitsluitend 2D-opname hoort niet bij de afzonderlijke technische oproepproef.');
  starting=true;const run=runs.begin();
  try{
- sessionBinding=Object.freeze({gameId:expectedGameId,generation:expectedGeneration});lastStopReason=null;lastCaptureTracks=[];lastEpochFailure=null;
+ sessionBinding=Object.freeze({gameId:expectedGameId,generation:expectedGeneration});lastStopReason=null;lastCaptureTracks=[];lastEpochFailure=null;lastCaptureDiagnostic=null;lastOutputPanelVisible=null;
  source='2d';lastPresentedNative=null;nativeFrame?.close?.();nativeFrame=null;nativeMetadata=null;sourceRequirement=null;currentEpoch=null;captureId=null;seenCaptures.clear();Object.assign(state,{frames:0,nativeFrames:0,nativeFetches:0,nativeEmpty:0,nativeFetchMs:0,nativeDecodeMs:0,lastNativeSequence:0,lastNativeAt:0,lastDrawAt:0,source:'2d',error:null});
  capture=null;const readyUntil=Date.now()+30000;let captureError;
  // The operator enables the existing output route after its audio activation.
@@ -130,9 +137,10 @@ export async function setSource(next,requirement){
  if(next==='3d')sourceRequirement=expected;
  source=next;render();if(next==='3d')activeCapture.backgroundVideo?.();return {source,at:state.lastDrawAt};
 }
-export async function sample(){const tracks=[];for(const row of (await pc?.getStats())?.values()||[])if(row.type==='outbound-rtp')tracks.push({kind:row.kind,bytesSent:row.bytesSent,framesEncoded:row.framesEncoded,framesPerSecond:row.framesPerSecond,frameWidth:row.frameWidth,frameHeight:row.frameHeight,totalEncodeTime:row.totalEncodeTime,encoderImplementation:row.encoderImplementation,powerEfficientEncoder:row.powerEfficientEncoder,qualityLimitationReason:row.qualityLimitationReason,qualityLimitationDurations:row.qualityLimitationDurations,qpSum:row.qpSum,nackCount:row.nackCount,pliCount:row.pliCount});return {...state,stopped,lastStopReason,lastEpochFailure,profile:twoDimensionalOnly?PRIVATE_2D_CALL_PROFILE:null,nativePacing:eventDrivenNative?'decoded-frame-event':'independent-30hz',nativeLoopEnabled:!twoDimensionalOnly,connectionState:pc?.connectionState,tracks};}
+export async function sample(){const tracks=[];for(const row of (await pc?.getStats())?.values()||[])if(row.type==='outbound-rtp')tracks.push({kind:row.kind,bytesSent:row.bytesSent,framesEncoded:row.framesEncoded,framesPerSecond:row.framesPerSecond,frameWidth:row.frameWidth,frameHeight:row.frameHeight,totalEncodeTime:row.totalEncodeTime,encoderImplementation:row.encoderImplementation,powerEfficientEncoder:row.powerEfficientEncoder,qualityLimitationReason:row.qualityLimitationReason,qualityLimitationDurations:row.qualityLimitationDurations,qpSum:row.qpSum,nackCount:row.nackCount,pliCount:row.pliCount});return {...state,stopped,lastStopReason,lastEpochFailure,captureDiagnostic:captureDiagnostic(),outputPanelVisible:outputPanelVisible(),profile:twoDimensionalOnly?PRIVATE_2D_CALL_PROFILE:null,nativePacing:eventDrivenNative?'decoded-frame-event':'independent-30hz',nativeLoopEnabled:!twoDimensionalOnly,connectionState:pc?.connectionState,tracks};}
 export async function stop(reason='requested'){
  if(!stopped||!lastStopReason)lastStopReason=['requested','scope-expired','audio-track-ended','video-track-ended','capture-track-ended','start-failed'].includes(reason)?reason:'requested';
+ lastCaptureDiagnostic=captureDiagnostic();lastOutputPanelVisible=outputPanelVisible();
  if(capture?.stream)lastCaptureTracks=capture.stream.getTracks().map(track=>({kind:track.kind,readyState:track.readyState}));
  runs.invalidate();sourceIntent=Symbol();stopped=true;nativeAbort?.abort();nativeAbort=null;clearInterval(timer);
  // Capture resources before asynchronous DELETE: a new start must never be

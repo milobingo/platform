@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "gameId": "ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6",
+  "generation": 9,
+  "environment": "closed staging, fictional fixture only",
+  "actualApplicationRevision": "4ed8653c76a41b10426c34c533e6f017fd34e35c",
+  "expiresAt": 1797448310363,
+  "executed": true,
+  "status": "mislukt",
+  "requiredSeconds": 3600,
+  "observedSeconds": 1518.409,
+  "startedAt": 1797435543378,
+  "finishedAt": 1797437061787,
+  "failure": {
+    "firstStallAt": 1797437046550,
+    "lastDecodedFrameAt": 1797437044525,
+    "code": "v51_soak_receiver_missing",
+    "source": "2d",
+    "actualDecodedCallbackFrames": 43506,
+    "trackUnsubscribes": 2,
+    "roomStillConnected": true,
+    "tracksRemaining": 0,
+    "reconnects": 0,
+    "disconnects": 0,
+    "rawBytesAtStall": 411299000
+  },
+  "independentReadOnlyBrowserObservations": [
+    {
+      "at": 1797437427538,
+      "frames": 43506,
+      "lastFrameAt": 1797437044525,
+      "trackCount": 0,
+      "inboundRtpReportCount": 0,
+      "video": {
+        "currentTime": 0,
+        "paused": true,
+        "readyState": 0,
+        "networkState": 0,
+        "ended": false,
+        "width": 0,
+        "height": 0,
+        "playback": {}
+      },
+      "connected": true,
+      "audioRmsLatest": 0
+    },
+    {
+      "at": 1797437429543,
+      "frames": 43506,
+      "lastFrameAt": 1797437044525,
+      "trackCount": 0,
+      "inboundRtpReportCount": 0,
+      "video": {
+        "currentTime": 0,
+        "paused": true,
+        "readyState": 0,
+        "networkState": 0,
+        "ended": false,
+        "width": 0,
+        "height": 0,
+        "playback": {}
+      },
+      "connected": true,
+      "audioRmsLatest": 0
+    },
+    {
+      "at": 1797437431546,
+      "frames": 43506,
+      "lastFrameAt": 1797437044525,
+      "trackCount": 0,
+      "inboundRtpReportCount": 0,
+      "video": {
+        "currentTime": 0,
+        "paused": true,
+        "readyState": 0,
+        "networkState": 0,
+        "ended": false,
+        "width": 0,
+        "height": 0,
+        "playback": {}
+      },
+      "connected": true,
+      "audioRmsLatest": 0
+    }
+  ],
+  "conclusion": "Both real programme tracks were unsubscribed while the receive-only LiveKit room remained joined. Empty RTP/track lists and a detached unready video element establish actual media loss; growing recording bytes or a joined room cannot establish moving picture. This is not a one-hour pass.",
+  "preservation": {
+    "originalFailedSoakRetained": true,
+    "originalRawRetained": true,
+    "reportReset": false,
+    "observerInstalledForDiagnosis": false,
+    "receiverReconnectedForDiagnosis": false
+  },
+  "sourceReceipts": [
+    {
+      "name": "soak-progress.json",
+      "sha256": "1c186f525bd343f39eaecd82eeb0d4b4325ecd4779cb182fa6faaff56dd56a15"
+    },
+    {
+      "name": "receiver-stall-read-only-1797437431548.json",
+      "sha256": "3a3c08816a63793be649c770dfa6ab412f0ca4aa8c03f28494f1137b5fa05a39"
+    },
+    {
+      "name": "receiver-track-lifecycle-read-only-1797437732406.json",
+      "sha256": "38bd943a8d9628408edea9f8a258357d325c924988e9a0eca7758b5d4a5632fe"
+    }
+  ],
+  "physicalOBS": false,
+  "physicalChromecast": false,
+  "physicalAirPlay": false,
+  "fullShowPassed": false,
+  "oneHourPassed": false,
+  "secretsIncluded": false
+}

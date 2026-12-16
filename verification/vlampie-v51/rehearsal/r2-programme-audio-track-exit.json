@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "gameId": "ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6",
+  "generation": 9,
+  "expiresAt": 1797448310363,
+  "status": "mislukt",
+  "kind": "actual-programme-publisher-exit",
+  "observedAt": 1797437410947,
+  "programmePid228293Gone": true,
+  "lastObservationAt": 1797437044225,
+  "lastInternalFrameAt": 1797437044163,
+  "publisherFailureAt": 1797437045192,
+  "provenFirstStopReason": "audio-track-ended",
+  "underlyingCaptureGuardReason": "not recorded by the historical bundle; new bounded diagnostics prepared, no inferred reason marked proven",
+  "source": "2d",
+  "atLastSample": {
+    "canvasRequestedFrames": 48796,
+    "encodedFrames": 47766,
+    "reportedEncoderFps": 29,
+    "qualityLimitationReason": "none",
+    "pcConnected": true,
+    "publisherError": null,
+    "internalReceivedCallbacks": 45534,
+    "internalRtpDecoded": 47763,
+    "internalRtpDropped": 0,
+    "internalPlaybackQuality": {
+      "totalVideoFrames": 47763,
+      "droppedVideoFrames": 510
+    },
+    "internalFreezeCount": 23,
+    "internalFreezesSeconds": 8.483,
+    "callbackAndDecodeCountersAreDifferent": true,
+    "actual30fpsAcceptance": false
+  },
+  "nativeCaptureAtObservation": {
+    "fileAgeMs": 22,
+    "captureId": "01a27f7a-d9b0-7d5f-9e9c-41c88d42dd70",
+    "sequence": 68856,
+    "width": 1280,
+    "height": 720,
+    "capturedAt": 1797437410882,
+    "epoch": "727ead9a-a55b-4351-8960-dbb58e5394e9",
+    "appliedVersion": {
+      "game": 1471,
+      "studio": 3
+    }
+  },
+  "previewCaptureAtObservation": {
+    "fileAgeMs": 121,
+    "captureId": "01a27f7a-d9b1-7c4e-a357-404eee33daf3",
+    "sequence": 68655,
+    "width": 640,
+    "height": 360,
+    "capturedAt": 1797437410772,
+    "epoch": "727ead9a-a55b-4351-8960-dbb58e5394e9",
+    "appliedVersion": {
+      "game": 1471,
+      "studio": 3
+    }
+  },
+  "processes": [
+    {
+      "pid": 228293,
+      "gone": true
+    },
+    {
+      "pid": 227599,
+      "uid": 1000,
+      "startTicks": "254795632",
+      "cmdSha256": "9aa87c95b32c4da9aef484709e031ce956bd3788608c7c9ba5e9e633e3580020",
+      "state": "R"
+    },
+    {
+      "pid": 228058,
+      "uid": 1000,
+      "startTicks": "254821655",
+      "cmdSha256": "9122483ec3ca5186b18e8aecc7d1cf8ba8cfbc18cea726670a87ebcd925ff281",
+      "state": "S"
+    },
+    {
+      "pid": 228512,
+      "uid": 1000,
+      "startTicks": "254862747",
+      "cmdSha256": "2f211125fe32cf765b698bcfed9247bd16ac084e3f98e2a38bb00f40ac4c2130",
+      "state": "S"
+    }
+  ],
+  "evidenceFiles": [
+    {
+      "file": "/tmp/vlampie-v51-programme-full-r2-20261216/failure-route-private.json",
+      "bytes": 1080,
+      "sha256": "dd5edb617b012948a35e1204d727ff719f3704158fb3bb9da219c9c2a1ba84bc",
+      "modifiedAt": 1797437045492
+    },
+    {
+      "file": "/tmp/vlampie-v51-programme-full-r2-20261216/run/publisher-failure-diagnostic.json",
+      "bytes": 611,
+      "sha256": "c6daa0e719bbea3d8e87ff6cb70b581a8f270f8a8e59a7e3c60a43dbb293d1f5",
+      "modifiedAt": 1797437045192
+    },
+    {
+      "file": "/tmp/vlampie-v51-programme-full-r2-20261216/run/media-observations.json",
+      "bytes": 3904664,
+      "sha256": "cbfb7027d46340bbebf04c02fefaa1ffef5f81d9e81ad1f04a5405b3b7ed31c8",
+      "modifiedAt": 1797437045230,
+      "samples": 1594,
+      "lastSampleAt": 1797437044225
+    },
+    {
+      "file": "/tmp/vlampie-v51-programme-full-r2-20261216/launcher.log",
+      "bytes": 107,
+      "sha256": "608fec4b94a0b8fabe234ddb7c34db2e5557c477fd11ae7c316af90836c4fce5",
+      "modifiedAt": null
+    },
+    {
+      "file": "/tmp/vlampie-v51-programme-full-r2-20261216/launcher-staging-proxy.log",
+      "bytes": 143,
+      "sha256": "8cdf83ea7d45ff173dd2f1e92a838dcc9cd7595f19576537d93003dfbeba4e38",
+      "modifiedAt": null
+    },
+    {
+      "file": "/tmp/vlampie-v51-programme-full-r2-20261216/launcher-route.log",
+      "bytes": 99,
+      "sha256": "24ab6d16318e6f2641e2b8af249670a85db8f73f10f96cb75f0fbd6d4bde0220",
+      "modifiedAt": null
+    }
+  ],
+  "containerMemoryEvents": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+  "noOomRecorded": true,
+  "showStateOrProcessChanged": false,
+  "restartPerformed": false,
+  "physicalOBS": false,
+  "notes": [
+    "A connected receiver room or a growing recorded RAW file does not prove that new programme frames arrive.",
+    "The failed continuity measurement must remain a failed measurement. A new complete hour is needed after recovery.",
+    "Only the latest small media observation and own failure files were read; no shader/render/encoder benchmark was run."
+  ]
+}

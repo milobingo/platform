@@ -35,7 +35,8 @@ export async function createV51FileFaults({config:raw,directory,extraFaults={},o
 /** Explicit function invocation only. Importing the module never starts a show.
  * Default ordinary faults and the two existing call-failure routes stay in the
  * full runner. Critical file faults cannot be overridden through this wrapper. */
-export async function runV51FullWithFileFaults(config,{directory,extraFaults={},signal,log,...dependencies}={}){
+export async function runV51FullWithFileFaults(config,{directory,extraFaults={},beforeOfficialBallRecovery,signal,log,...dependencies}={}){
+ check(beforeOfficialBallRecovery===undefined||typeof beforeOfficialBallRecovery==='function','v51_file_fault_recovery_callback');
  const files=await createV51FileFaults({config,directory,extraFaults,signal,...dependencies});
- try{const {runV51FullRehearsal}=await import('./rehearsal-full.mjs');return await runV51FullRehearsal(config,{action:'run',signal,log,overrides:{faults:files.faults}});}finally{await files.dispose();}
+ try{const {runV51FullRehearsal}=await import('./rehearsal-full.mjs');return await runV51FullRehearsal(config,{action:'run',signal,log,overrides:{faults:files.faults,...(beforeOfficialBallRecovery?{beforeOfficialBallRecovery}:{})}});}finally{await files.dispose();}
 }

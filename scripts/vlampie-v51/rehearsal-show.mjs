@@ -94,11 +94,25 @@ export function createV51ShowRehearsal({config,probes,read,write,ports={},now=Da
   }
   if(!value.state.resultId){
    const pattern=value.plan.patterns.find(pattern=>pattern.id===round.goals[goalIndex].patternId);check(pattern,'v51_pattern');
+   // A committed ball is never skipped because its playback failed. The
+   // pending intent is durable before playback. Adopt an old pending playback
+   // only when both existing journals bind it to our exact official commit.
+   if(!entry.pendingBall&&value.state.lastCommit&&value.state.epoch===entry.epoch){
+    const commit=value.state.lastCommit,key='draw-'+entry.epoch+'-'+value.state.drawn.length,owned=journal.requests[key+'-commit'];
+    if(owned?.completedAt&&owned.body.token===commit.token){let saved;try{saved=await read('full-show-ports');}catch(error){if(error.code!=='ENOENT')throw error;}const pending=saved?.ball?.['ball-'+entry.epoch+'-'+commit.token];
+     if(pending&&!pending.evidence){check(rehearsalHash(saved.binding)===rehearsalHash(binding)&&pending.commitId===commit.token&&pending.number===commit.number,'v51_pending_ball_journal');entry.pendingBall={commit:structuredClone(commit),epoch:entry.epoch,notBefore:commit.at,...(entry.firstQualifyingBall?.commit.token===commit.token?{firstQualifyingBall:true}:{})};entry.pendingBallRecoveredFromLegacyJournal=true;await save();}
+    }
+   }
+   async function finishPendingBall(){
+    if(!entry.pendingBall)return;const input=structuredClone(entry.pendingBall),commit=value.state.lastCommit;check(input.epoch===entry.epoch&&input.epoch===value.state.epoch&&rehearsalHash(input.commit)===rehearsalHash(commit)&&value.state.drawn.at(-1)===commit.number&&!value.state.pending&&!value.state.drawHold&&!value.state.callId&&value.state.window?.status!=='open'&&!value.state.resultId,'v51_pending_ball_changed');
+    const played=await measured('ball',input);entry.ballPlaybackEvidence??={};entry.ballPlaybackEvidence[commit.token]=played;if(input.firstQualifyingBall)entry.firstQualifyingBallEvidence=played;if(played.recoveredOfficialBall===true){check(Number.isSafeInteger(played.resumedAt)&&played.resumedAt>=commit.at&&played.resumedAt<=now(),'v51_ball_resume_anchor');entry.resumeAnchorAt=Math.max(entry.resumeAnchorAt||0,played.resumedAt);}entry.pendingBall=null;await save();value=await game();
+   }
+   await finishPendingBall();
    // A winning draw is not guessed or inserted. Draw until at least one real
    // issued card qualifies; a controlled fixture may make two cards identical.
    while(!value.books.some(book=>completionIndex(book.cards[roundIndex],pattern,value.state.drawn)!==null)){
     check(value.state.window?.status!=='open'&&!value.state.resultId&&!value.state.goalWon&&!value.state.paused,'v51_draw_held');
-    const last=Math.max(value.state.lastCommit?.at||0,entry.activatedAt??(entry.activatedAt=now()),value.state.window?.closedAt||0);await save();await wait(Math.max(0,last+15000-now()));
+    const last=Math.max(value.state.lastCommit?.at||0,entry.activatedAt??(entry.activatedAt=now()),entry.resumeAnchorAt||0,value.state.window?.closedAt||0);await save();await wait(Math.max(0,last+15000-now()));
     const numberIndex=value.state.drawn.length+1,key='draw-'+entry.epoch+'-'+numberIndex;
     check(!value.state.pending||journal.requests[key+'-reserve'],'v51_foreign_reservation');
     const reserved=await request(key+'-reserve',gamePath+'/reserve');check(reserved.pending?.token,'v51_reservation');
@@ -106,7 +120,7 @@ export function createV51ShowRehearsal({config,probes,read,write,ports={},now=Da
     check(value.state.drawn.length===numberIndex&&value.state.lastCommit.token===reserved.pending.token&&committed.commit?.number===value.state.drawn.at(-1),'v51_commit_mismatch');
     const firstQualifyingBall=roundIndex===0&&goalIndex===0&&value.books.some(book=>completionIndex(book.cards[roundIndex],pattern,value.state.drawn)!==null),input={commit:structuredClone(value.state.lastCommit),epoch:entry.epoch,notBefore:value.state.lastCommit.at,...(firstQualifyingBall?{firstQualifyingBall:true}:{})};
     if(firstQualifyingBall){entry.firstQualifyingBall=input;await save();report('qualifying-ball-committed',{commitId:input.commit.token,epoch:entry.epoch,drawIndex:numberIndex});}
-    const played=await measured('ball',input);if(firstQualifyingBall){entry.firstQualifyingBallEvidence=played;await save();}
+    entry.pendingBall=input;await save();await finishPendingBall();
    }
    // A failed read-only decoder gate may leave the already committed card
    // qualifying. A conscious resume must finish that same one-time ball cue
