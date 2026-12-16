@@ -21,6 +21,10 @@ Controleer de tien belteksten en twee reacties per spreker door te luisteren;
 een technische fingerprintgoedkeuring is geen menselijke verstaanbaarheidscontrole.
 Bereid audio bewust voor, controleer beide fictieve namen en alle clipstatussen.
 Controleer dat geen eerdere gastcontext actief is en dat `approvedGames=[]` blijft.
+Start Unreal ruim vooraf. Wacht tot shader-/PSO-opbouw werkelijk gereed is en
+controleer minstens 30 seconden bewegend studiobeeld, materialen en schaduwen.
+Een verbonden engine of een eerste capture is geen bewijs dat de studio warm
+en geschikt voor programma is. Neem compilatiebeelden niet met TAKE op programma.
 
 De operator opent hetzelfde dossier in **2D-regie** of **Vlampie Studio**.
 `Regie verbinden` verkrijgt bediening; een tweede venster kijkt eerst mee.
