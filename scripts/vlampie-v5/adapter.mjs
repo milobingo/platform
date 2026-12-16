@@ -12,6 +12,7 @@ import {verifyGeometrySource} from './geometry-worker.mjs';
 import {createNativePreviewReader} from '../vlampie-v51/native-preview-uploader.mjs';
 import {isV51NativeBinding,validateNativeCallMagic,validateNativeResultTimeline,validateNativeResultObservation} from '../vlampie-v51/native-call-projection.mjs';
 import {duplicateProbeEnabled,duplicateDigest,validateDuplicateResultRequest,duplicateResultReceiptUnchanged} from './duplicate-result-probe.mjs';
+import {observeV51AdapterRequest,v51AdapterExitDiagnostic} from '../vlampie-v51/adapter-exit-diagnostic.mjs';
 
 export const PROFILE='duindorp-v22';
 const UUID=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
@@ -164,7 +165,7 @@ export async function createAdapter(raw,{fetchImpl=fetch,nativeApply,nativePrepa
  if(config.allowPrivatePreparation&&config.allowPrivateBroadcast){try{const source=await verifyGeometrySource(config.resultSourceDirectory);rehearsalGames=source.games.map(id=>({id,label:id}));}catch{capabilityReason='full_v22_geometry_worker_source_unverified';}}
  const resultApply=nativePrepareResult||await filePrivateResultReceiver(config.nativeDirectory,{timeoutMs:config.nativeTimeoutMs,now});
  let sequence=0,busy=false,stopped=false,waitingNative=false,nativeFailures=0,nextNativeAttemptAt=0,lastGrantExpiresAt=0,waitingStudio=false,studioRecoveryStarted=null,studioFailures=0,nextStudioAttemptAt=0,status={received:false,applied:false,programme:'2d-not-verified',error:null};
- const upstream=async(action,extra={})=>{
+ const upstream=async(action,extra={})=>observeV51AdapterRequest(action,async()=>{
   const deadline=Date.now()+(action==='preview-frame'?500:6000);let lastFailure=null;
   for(let retries=0;;retries++){
    const remaining=deadline-Date.now();
@@ -179,7 +180,7 @@ export async function createAdapter(raw,{fetchImpl=fetch,nativeApply,nativePrepa
    }
    const text=await r.text();if(text.length>262144)fail('Oversized sidecar response.');if(isV51R2HeartbeatBinding(config)&&lastGrantExpiresAt&&lastGrantExpiresAt<=now())fail('The existing engine grant expired while reading the platform response. Pair explicitly.');return JSON.parse(text);
   }
- };
+ });
  const persist=()=>{
   projection.journal.commits=Object.fromEntries(Object.entries(projection.journal.commits).slice(-300));
   projection.journal.commands=Object.fromEntries(Object.entries(projection.journal.commands).slice(-32));
@@ -318,11 +319,12 @@ export async function createAdapter(raw,{fetchImpl=fetch,nativeApply,nativePrepa
    const reconnect=nativeHeartbeatRecovery(config,error,{now:now(),grantExpiresAt:lastGrantExpiresAt,startedAt:studioRecoveryStarted,attempts:studioFailures});
    if(reconnect){waitingStudio=true;studioRecoveryStarted=reconnect.startedAt;studioFailures++;nextStudioAttemptAt=reconnect.nextAttemptAt;projection.lastAt=0;projection.journal.runtime={...(projection.journal.runtime||{}),waitingStudio:true,recoveryRequired:true,nextAttemptAt:nextStudioAttemptAt};await persist();status={...status,applied:false,waitingStudio:true,recoveryRequired:true,retryAfterMs:reconnect.retryAfterMs,error:error.message};return {presentation:null,receipt:null,status:{...status}};}
    if(error.retryableNative&&lastGrantExpiresAt>now())return await waitForNative(error);
-   stopped=true;status={...status,applied:false,error:error.message};throw error;
+   stopped=true;status={...status,applied:false,error:error.message,exitDiagnostic:v51AdapterExitDiagnostic(error,{config,grantExpiresAt:lastGrantExpiresAt,at:now()})};throw error;
   }finally{busy=false;}
  }};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
- try{if(process.argv.length!==3)fail('Usage: node scripts/vlampie-v5/adapter.mjs /private/adapter.json');const config=JSON.parse(await readPrivateFile(resolve(process.argv[2]))),adapter=await createAdapter(config);let stop=false;for(const s of ['SIGINT','SIGTERM'])process.once(s,()=>{stop=true;});while(!stop){await adapter.step();await new Promise(ok=>setTimeout(ok,Math.max(adapter.config.pollMs,adapter.status.retryAfterMs||0)));}}
- catch(error){process.stderr.write((error.safeForLog?error.message:'Duindorp renderer stopped. Check show binding, private runtime and native receipt.')+' Keep the existing 2D output. No game state was changed.\n');process.exitCode=1;}
+ let adapter;
+ try{if(process.argv.length!==3)fail('Usage: node scripts/vlampie-v5/adapter.mjs /private/adapter.json');const config=JSON.parse(await readPrivateFile(resolve(process.argv[2])));adapter=await createAdapter(config);let stop=false;for(const s of ['SIGINT','SIGTERM'])process.once(s,()=>{stop=true;});while(!stop){await adapter.step();await new Promise(ok=>setTimeout(ok,Math.max(adapter.config.pollMs,adapter.status.retryAfterMs||0)));}}
+ catch(error){if(adapter?.status.exitDiagnostic)process.stderr.write(JSON.stringify(adapter.status.exitDiagnostic)+'\n');process.stderr.write((error.safeForLog?error.message:'Duindorp renderer stopped. Check show binding, private runtime and native receipt.')+' Keep the existing 2D output. No game state was changed.\n');process.exitCode=1;}
 }

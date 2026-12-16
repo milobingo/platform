@@ -11,8 +11,9 @@ private runtimebestanden en toegangsmiddelen staan buiten Git.
 - Eigen werk: concept-PR #23, branch `codex/vlampie-v51-runtime-evidence`.
   Werkmap `/home/codex/.codex/worktrees/vlampie-v51/milobingo`.
 - Herstelcommit op main: `ce8b67ee8f83bce3733f8701f228e4128423d308`,
-  samengevoegde PR #29. Controleer vóór gebruik de werkelijke staginghealth;
-  een main-merge betekent niet dat deze versie al is uitgerold.
+  samengevoegde PR #29. Beschermde staginguitrol `49852309481-1` is geslaagd;
+  daadwerkelijke health gecontroleerd om 17:00:36 UTC, dezelfde R2-configuratie.
+  Controleer vóór een volgende handeling opnieuw de werkelijke staginghealth.
 - RunPod `4gfnut4nr5l0xr`, Unreal 5.9 Preview 2 CL60738873,
   eigen B5-module `08493698fa0ea027a2f06af5f3bd62bec4d536e008f2a47ddd000bb2bd3b46a6`.
   Origineel: `/workspace/Vlampie/DuindorpLiveV22/project`, 490 bestanden.
@@ -28,11 +29,16 @@ private runtimebestanden en toegangsmiddelen staan buiten Git.
 | Publicatie bij gelijktijdige spel-/uitvoerupdates | geslaagd | 58 gerichte tests met echte geïsoleerde PostgreSQL 17; runtimeherstel daarna afzonderlijk verifiëren. |
 | Volledige app-CI op V5.1-revisie `a001d91` | geslaagd | [CI 49843105018](https://github.com/milobingo/platform/actions/runs/49843105018); geldt voor die exacte revisie. |
 | Volledige app-CI op herstelrevisie `4c3cbb0` | geslaagd | [CI 49844209304](https://github.com/milobingo/platform/actions/runs/49844209304); main en staging hebben een eigen exacte gate. |
+| Volledige app-CI op V5.1-revisie `bd1297d` | geslaagd | [CI 49853882410](https://github.com/milobingo/platform/actions/runs/49853882410), inclusief browser-, herstel-, type- en buildcontroles. |
 | Herstel van een onuitgesproken bevestigde bal | geslaagd | Gerichte lokale poort-/handlerregressies, inclusief vijftien seconden nieuwe wachttijd; nog geen bewijs van afgespeelde stagingaudio. |
 | 24 vaste clips, beide stemmen | geslaagd | Werkelijke voorbereiding, volledige private playback, sample-/hashcontrole en technische goedkeuring. Geen menselijke verstaanbaarheidsaftekening. |
 | Nieuwe R2-gezinsvoorbereiding | geslaagd | Twee fictieve gezinnen met werkelijke microfoon-/LiveKit-proef en gewone toestemming. Geen echte gezinnen gebeld. |
 | Eerste R2-balluitspraak | mislukt | Bevestigde bal 38, publicatieconflict; gewone pauze en dezelfde bal bewaard. |
 | Eerste R2-duurproef | mislukt | 1518,409 seconden tot mediatracks wegvielen. De room bleef verbonden; latere containertijd bewijst geen ontvangst. |
+| Tweede R2-programmavoorbereiding | mislukt | Testgeluid werkelijk ontvangen, daarna `publication-stale` na 8414 ms. Alle andere capturevoorwaarden bleven geldig. RAW en eerste fout behouden. |
+| Tweede R2-duurproef | mislukt | Oorspronkelijke meting 27,511 s met 16 continuïteitsfouten. Containerduur 597,68 s is geen doorlopend videobewijs. |
+| Afzonderlijk adapterherstel | geslaagd | Gewone bestaande enginegrant; 120 s na herstart nog gezond, native en stand behouden. Zonder actieve publisher: geen bewijs van de volledige mediaketen. |
+| Twee vernieuwingen van bestaande gezins-/regielogins | geslaagd | Dezelfde drie fictieve identiteiten en rollen, geen paginaherlading, showactie of scopeverlenging. |
 | Oorspronkelijke gevraagde Plingo-film met volledige programmamix | niet uitgevoerd | Eerdere testchimes en een gedeeltelijke R1-show voldoen hier niet aan. Een nieuwe volledige ontvangen film is vereist. |
 | Alle zeven spellen, volledige nieuwe show, GPT-Live en storingen | niet uitgevoerd | Alleen werkelijk uitgevoerde runtimebewijzen mogen deze status veranderen. |
 | Echte OBS-computer, Chromecast en AirPlay | geblokkeerd | Geen fysieke apparatuur verbonden met deze ontwikkelomgeving; operatorproeven zijn voorbereid. |
@@ -68,7 +74,9 @@ vóór iedere vervolgstap. Toon of kopieer geen sessies, cookies of streamkeys.
    afgespeeld is geregistreerd. Geen nieuwe trekking om een fout te omzeilen.
 6. Exporteer de eerste volledige Plingo-film zodra echte animatie, audio,
    bronwissels en recorderflush bewezen zijn. Bewaar vóór processtoringen alle
-   zeven werkelijke spelopnames. Zie de [procesprocedure](VLAMPIE-V51-VEILIGE-PROCESSPROEVEN.md).
+   zeven werkelijke spelopnames én bewijs van de eerste werkelijk ononderbroken
+   uurmeting. De mislukte eerste en tweede meting kunnen die gate niet openen.
+   Zie de [procesprocedure](VLAMPIE-V51-VEILIGE-PROCESSPROEVEN.md).
 7. Laat de opname en ontvangstellingen doorlopen tot de echte finale.
    Rapporteer de afzonderlijke uurmeting én de volledige werkelijke showduur,
    inclusief onderbrekingen; één uur dekt niet automatisch een langere show.

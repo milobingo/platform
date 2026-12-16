@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "status": "geslaagd",
+  "headSha": "bd1297d01f93a27c98195734ca0bee834431e1cd",
+  "workflowRun": 49853882410,
+  "url": "https://github.com/milobingo/platform/actions/runs/49853882410",
+  "completedAt": "2026-12-16T17:21:11Z",
+  "covers": [
+    "lint",
+    "offline contract tests",
+    "native deployment boundaries",
+    "protected deployment boundaries",
+    "Next.js build",
+    "typecheck",
+    "browser acceptance",
+    "V51 recovery component acceptance"
+  ],
+  "runtimeEvidence": false
+}

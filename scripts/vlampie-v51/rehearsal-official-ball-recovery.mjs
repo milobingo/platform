@@ -13,6 +13,15 @@ export function v51OfficialBallRecoveryObservation(gameRow,outputRow,{binding,co
 export function v51OfficialBallRecoveryProof(value,{binding,commit,epoch},{now=Date.now()}={}){
  check(binding.gameId===R2&&v51FullRuntimeScope(binding)&&binding.expiresAt>now&&value?.version===1&&['gameId','marker','ownerId','clientId','instanceId','generation','expiresAt'].every(key=>value[key]===binding[key])&&value.epoch===epoch&&value.commitId===commit.token&&value.number===commit.number&&value.privateStore===true&&value.transportReady===true&&value.officialAudioStarted===false&&value.readOnly===true&&value.playbackConfirmed===false&&Number.isSafeInteger(value.checkedAt)&&value.checkedAt>=now-1500&&value.checkedAt<=now+500&&/^[a-f0-9]{64}$/.test(value.canonicalGameSha256||''),'v51_ball_recovery_private_proof');return value;
 }
-export async function readV51OfficialBallRecovery(DB,input,{now=Date.now}={}){
- const read=async()=>v51OfficialBallRecoveryObservation(await DB.prepare('SELECT owner_id,revision,document FROM bingo_games WHERE id = ?').bind(input.binding.gameId).first(),await DB.prepare('SELECT owner_id,revision,document FROM studio_outputs WHERE owner_id = ?').bind(input.binding.ownerId).first(),input,{now:now()});return typeof DB.withGameOutputGuard==='function'?DB.withGameOutputGuard(input.binding.gameId,read):read();
+export async function readV51OfficialBallRecovery(DB,input,{now=Date.now,sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))}={}){
+ const read=async()=>v51OfficialBallRecoveryObservation(await DB.prepare('SELECT owner_id,revision,document FROM bingo_games WHERE id = ?').bind(input.binding.gameId).first(),await DB.prepare('SELECT owner_id,revision,document FROM studio_outputs WHERE owner_id = ?').bind(input.binding.ownerId).first(),input,{now:now()});
+ for(let attempt=0;attempt<6;attempt++){
+  // A SERIALIZABLE read can lose to an ordinary heartbeat even at COMMIT.
+  // Discard that complete transaction and reread every authority/cue field;
+  // neither an earlier absent-start observation nor a failed proof is reused.
+  check(input.binding?.gameId===R2&&v51FullRuntimeScope(input.binding)&&input.binding.expiresAt>now(),'v51_ball_recovery_scope');
+  try{return await (typeof DB.withGameOutputGuard==='function'?DB.withGameOutputGuard(input.binding.gameId,read):read());}
+  catch(error){if(!['40001','40P01'].includes(error?.code)||attempt===5)throw error;}
+  await sleep(Math.min(32,2**attempt));
+ }
 }

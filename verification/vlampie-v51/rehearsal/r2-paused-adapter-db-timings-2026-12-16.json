@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "status": "geslaagd",
+  "scope": "read-only paused baseline and adapter-only load, no active programme",
+  "observedAt": 1797442030304,
+  "gameId": "ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6",
+  "generation": 9,
+  "windows": [
+    {
+      "name": "baseline-1",
+      "actualSelectSamples": 20,
+      "from": 1797441054563,
+      "to": 1797441074141,
+      "medianQueryMs": 27.0,
+      "maxQueryMs": 78,
+      "maxActiveTransactionLockWaitSeconds": 0.242062,
+      "commandExit": 1,
+      "limitation": "Bundled fixture CLI refused the diagnostic flag before any fixture write; all20 SELECT samples succeeded; original failed command retained."
+    },
+    {
+      "name": "adapter-load-1",
+      "actualSelectSamples": 20,
+      "from": 1797441749516,
+      "to": 1797441769103,
+      "medianQueryMs": 27.0,
+      "maxQueryMs": 80,
+      "maxActiveTransactionLockWaitSeconds": 0.322669,
+      "commandExit": 0,
+      "limitation": null
+    }
+  ],
+  "pollMsUnchanged": 250,
+  "businessWrites": 0,
+  "extraProgrammeRequests": 0,
+  "historicalFailureCauseProven": false,
+  "fullMediaChainProven": false,
+  "providerCredentialsPublished": false
+}
