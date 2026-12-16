@@ -38,7 +38,7 @@ private runtimebestanden en toegangsmiddelen staan buiten Git.
   de correctie is alleen voor de gewone afsluiting gebruikt.
 - Productie blijft op de afzonderlijke release `d7d1495`; geen productie-uitrol.
 
-## Afgesloten R3-proef, stand 23:22 UTC
+## Afgesloten R3-proef, stand 23:37 UTC
 
 De bewaarde stand heeft 66 bevestigde en werkelijk uitgesproken ballen,
 nul uitslagen en nog geen volledige ontvangen Plingo-film. FULL4 en FULL5
@@ -120,16 +120,27 @@ is volledig geslaagd; health om 23:06:37.768 UTC bevestigt `35fb808`, release
 venster eindigde zelfstandig na 153,644 seconden: minimaal 4.633.399.296 vrije
 bytes en na verdwenen eigen buildwerk 7.338.160.128 bytes. De asynchrone
 metingen bewijzen geen exact guardmoment of oorzaak van de eerdere fout.
-Beide RAWs blijven in SHM; de twee komende R4-/einduitrollen krijgen voorrang
-in de hostbegroting. Daarna is uitsluitend de eigen verlopen R3-CODE-release
+Beide RAWs zijn nu tevens duurzaam privé in Drive opgeslagen: 516.962.220
+bytes in zes delen met reconstructiemanifesten, echte Google-SHA-256/grootte-
+en eigenaarstoegangscontrole en mee opgeslagen geflushte finalisatie. Het
+samengevoegde bewijs `74249678…` noemt beide hoofdstukken mislukt; geen film-
+of uuracceptatie. De oorspronkelijke SHM-opnames zijn behouden en er is geen
+hostkopie gemaakt. Daarna is uitsluitend de eigen verlopen R3-CODE-release
 `49924526991-1` volledig reconstrueerbaar gearchiveerd en door root verwijderd:
 3.306 leden/301.480.660 logische bytes, 13.272.962 bytes incrementeel archief.
 Actuele normale release, oudere baseline en alle data blijven behouden.
 Twee eerdere eigen CODE-archieven zijn met exacte delen en reconstructiemanifest
 privé in Drive opgeslagen; Google-SHA-256, grootte en eigenaarstoegang zijn
 voor ieder deel gecontroleerd. Alleen het door root opnieuw gecontroleerde
-lokale duplicaat van het 1 GB-archief is verwijderd. De deduplicatiereferentie,
-SHM-delen en oorspronkelijke opnames blijven behouden.
+lokale duplicaat van het 1 GB-archief is verwijderd. Na herhash/remotecontrole
+heeft root ook uitsluitend de dertien tijdelijke CODE-SHM-deelduplicaten
+verwijderd (1.255.829.549 bytes); de deduplicatiereferentie en oorspronkelijke
+opnames blijven behouden. Na bevestigde R4-health `0753e2e` / `49930657531-1`
+is bovendien alleen de inmiddels inactieve normale codekopie `49927192004-1`
+volledig gereconstrueerd/gearchiveerd en door root verwijderd: 3.306 leden,
+301.480.623 logische bytes en een archief van 13.270.486 bytes (`5da44132…`).
+Actuele R4-code, oude baseline, oorspronkelijke release, env en alle andere
+data bleven behouden.
 De HLS-retentie is 48 uur. De R4-helper vraagt slechts twee eerste vensters van
 90 seconden en geen 7.200 seconden HLS-feed. Na daadwerkelijke 2D–3D–2D-proef
 kan de gewone encoderstop de groei begrenzen terwijl WebRTC blijft opnemen.

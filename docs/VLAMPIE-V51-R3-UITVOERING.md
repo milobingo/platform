@@ -314,7 +314,7 @@ Alle bronnen zijn op dit meetpunt alleen voorbereid en gereviewd waar vermeld;
 er is hierdoor nog geen pauze, intrekking of processtop uitgevoerd.
 De oorspronkelijke eindtijd blijft **23:06:36.789 UTC**.
 
-## Werkelijke gewone afsluiting en normale restore, stand 23:22 UTC
+## Werkelijke gewone afsluiting en normale restore, stand 23:37 UTC
 
 De [beschermde uitrol 49924526991](https://github.com/milobingo/platform/actions/runs/49924526991)
 is volledig geslaagd. De onafhankelijke healthcheck bevestigde exact
@@ -384,9 +384,14 @@ na verdwenen eigen buildwerk resteerden **7.338.160.128 bytes**. De asynchrone
 bestandsmeting is geen bewijs van het exacte guardmoment en verandert de
 oorspronkelijke restorefout niet in een bewezen capaciteitsfout.
 
-Beide nieuwe RAWs blijven gehasht in tijdelijke SHM-opslag; een duurzame
-kopie is nog niet bevestigd. Een grote hostkopie is uitgesteld:
-er zijn nog een R4-uitrol en latere normale afsluituitrol nodig. De extra
+Beide gehashte RAWs zijn nu ook duurzaam in dezelfde privé-Drive-map
+bewaard: samen **516.962.220 bytes**, verdeeld over zes exacte delen met
+reconstructiemanifesten. Google-SHA-256, grootte en uitsluitend eigenaarstoegang
+zijn per deel daadwerkelijk gecontroleerd; een lokale reconstructiepass
+behoudt beide oorspronkelijke hele hashes. De echte geflushte finalisatie is
+mee opgeslagen. Het bewijs `74249678…` blijft uitdrukkelijk een archief van twee
+mislukte hoofdstukken, geen Plingo-film of geslaagde uurmeting. Oorspronkelijke
+SHM-RAWs blijven behouden; er is geen grote hostkopie gemaakt. De extra
 verlopen R3-codekopie `35fb808` / `49924526991-1` is daarna afzonderlijk volledig
 gearchiveerd en door root verwijderd: **3.306 leden**, **301.480.660 logische
 bytes**, 102 nieuwe blobs en 2.614 hergebruikte bestanden. Het reconstrueerbare
@@ -402,8 +407,19 @@ en reconstructiemanifest is met de daadwerkelijke Google-SHA-256, grootte en
 uitsluitend eigenaarstoegang gecontroleerd; één lokale reconstructiepass
 behoudt de oorspronkelijke hele hashes. Na onafhankelijke herhash/review is
 alleen het lokale duplicaat van het eerste archief verwijderd. De lokale
-referentie voor verdere deduplicatie en alle SHM-delen blijven behouden.
+referentie voor verdere deduplicatie blijft behouden. Root heeft na
+onafhankelijke herhash en remotecontrole uitsluitend de dertien tijdelijke
+CODE-SHM-deelduplicaten verwijderd: **1.255.829.549 bytes**. Geen RAW is verwijderd.
 Er zijn geen sessies of configuratiegeheimen naar Drive gekopieerd.
+
+Na de werkelijk geslaagde R4-uitrol `0753e2e` / `49930657531-1` is uitsluitend
+de inmiddels inactieve eigen normale codekopie `35fb808` / `49927192004-1`
+volledig gereconstrueerd en door root verwijderd: **3.306 leden**,
+**301.480.623 logische bytes**, archief **13.270.486 bytes**, SHA-256
+`5da441327574addbfb6489dc2e6a32fa13a87ab0c399fd24a08e24caa1f6050d`.
+Actuele R4-code, oudere baseline, oorspronkelijke release, env en alle andere
+data bleven behouden. Dit creëert ruimte voor de begrensde HLS-proef en de
+latere normale restore; het is geen R4-media- of showacceptatie.
 
 Ook HLS telt mee in de begroting. De bestaande stagingopslag is ongeveer
 1,407 GB; de geïnstalleerde onderhoudstaak bewaart bestanden 48 uur. De exacte

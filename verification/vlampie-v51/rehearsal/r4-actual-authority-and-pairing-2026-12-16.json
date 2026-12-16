@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "observedAt": 1797464627417,
+  "gameId": "6927c706-5b2c-4170-8499-9d9a90af449e",
+  "generation": 15,
+  "originalIssuedAt": 1797463272196,
+  "expiresAt": 1797477672196,
+  "scopeExtended": false,
+  "actualStaging": {
+    "status": "ok",
+    "revision": "0753e2edf7cf87aad0e40fa966c24fea8b698a82",
+    "releaseId": "49930657531-1",
+    "configVersion": "staging-vlampie-v51-full-r4-2026-12-16"
+  },
+  "productionReadOnly": {
+    "status": "ok",
+    "revision": "d7d14958afe1b000d6da4f4310c0aab02c88da36",
+    "releaseId": "45229874387-1",
+    "configVersion": "production-2026-11-15-v1"
+  },
+  "ordinaryBrowserAuthority": {
+    "firstClaimGeneration": 13,
+    "secondTabTakeoverGeneration": 14,
+    "reloadGeneration": 15,
+    "rootPairingRequiredAtBootstrap": true,
+    "bindingSha256": "3e7652299011cca20ab60d87a40f1237203375ee0ea995f35274174a3b76a992"
+  },
+  "actualPairing": {
+    "existingAuthorityAdopted": true,
+    "producerClaimed": false,
+    "gameControlChanged": false,
+    "sourceAtAdoption": "2d",
+    "receiptSha256": "342c1d027bdf24c607c143a8eba106d486ccf73a8d0c22c974909cd81dd36e1b"
+  },
+  "actual202RuntimeManifestSha256": "578b5b5cd30c2a4eacb6988db4ab95bd753c0fb0dbb52aaec1196fb02eef8f7b",
+  "firstReadOnlyClockPairSha256": "b92ef9e425fc5c255a272f21cba78871fd2eeab03bce6517baab613cc7ddddb4",
+  "realParticipants": 0,
+  "actualMilestone82Seconds": false,
+  "fullShowPassed": false,
+  "continuity7200SecondsPassed": false,
+  "physicalOBS": false,
+  "physicalCast": false,
+  "physicalAirPlay": false,
+  "credentialsPrinted": false
+}
