@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "executed": true,
+  "environment": "https://milo-staging.dgwebservices.nl",
+  "gameId": "ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6",
+  "generation": 9,
+  "expiresAt": 1797448310363,
+  "at": 1797436428211,
+  "status": "geslaagd",
+  "realParticipants": 0,
+  "actualLivekitMicrophonePreflight": true,
+  "ordinaryParticipationRequests": 2,
+  "ordinaryPlayerControls": [
+    "Kijken",
+    "Geluid aanzetten"
+  ],
+  "programmeSilentlyPaused": true,
+  "heardAudioDuringThisWindowClaimed": false,
+  "physicalHeadphonesVerified": false,
+  "families": [
+    {
+      "fictitiousFamily": 0,
+      "received720p": true,
+      "liveUnmutedAudioTrack": true,
+      "positivePcmDuringThisWindow": false,
+      "videoFrames": 29488,
+      "samples": 12
+    },
+    {
+      "fictitiousFamily": 1,
+      "received720p": true,
+      "liveUnmutedAudioTrack": true,
+      "positivePcmDuringThisWindow": false,
+      "videoFrames": 29550,
+      "samples": 12
+    }
+  ]
+}

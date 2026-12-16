@@ -26,8 +26,8 @@ export function v51HlsSecondWindowAt({source3DAt,holdStartedAt,now=Date.now()}){
  check(Number.isSafeInteger(source3DAt)&&Number.isSafeInteger(holdStartedAt)&&holdStartedAt<=source3DAt+1000&&source3DAt<=now+500,'v51_hls_watch_take_time');
  // The first window already spent the ordinary claim window in 2D. Start the
  // second early enough to overlap despite its real decoder warmup, never later
- // than45s after actual3D and never by predicting or repeating the result.
- return Math.max(source3DAt,Math.min(source3DAt+45000,holdStartedAt+55000));
+ // than10s after actual3D and never by predicting or repeating the result.
+ return Math.max(source3DAt,Math.min(source3DAt+10000,holdStartedAt+55000));
 }
 export function v51HlsClockPair(pair,c,{now=Date.now()}={}){
  check(pair?.version===1&&pair.gameId===c.gameId&&pair.marker===c.marker&&pair.generation===c.generation&&pair.expiresAt===c.expiresAt&&Number.isSafeInteger(pair.recordedAt)&&pair.recordedAt<=now+500&&now-pair.recordedAt<=240000,'v51_hls_watch_clock_pair');

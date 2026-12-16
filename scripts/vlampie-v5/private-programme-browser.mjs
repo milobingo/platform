@@ -1,7 +1,7 @@
 import {drawFrameTime} from '../load/timecode.mjs';
 import {nativeFrameMeetsRequirement,privatePublisherRun,private2dCallScope,PRIVATE_2D_CALL_PROFILE,privateProgrammeEpochAllowed,privateProgrammeEpochDiagnostic} from './private-programme-contract.mjs';
 import {runNativeFramePrefetch} from './private-native-prefetch.mjs';
-import {CALL_AUDIO_PRIVATE_FIXTURE_GAME,BROADCAST_READY_PLINGO_GAME,BROADCAST_READY_FULL_GAME} from './private-fixture-targets.mjs';
+import {CALL_AUDIO_PRIVATE_FIXTURE_GAME,BROADCAST_READY_PLINGO_GAME,BROADCAST_READY_FULL_GAME,BROADCAST_READY_FULL_R2_GAME} from './private-fixture-targets.mjs';
 
 // Loaded only inside the existing, show-authorised /uitzending document.
 // The native frame endpoint is fulfilled by the local private test runner.
@@ -76,7 +76,7 @@ export async function start(settings){
  const {whipUrl,bearerToken,expectedGameId,expectedGeneration,profile,ownerId,fixtureMarker}=settings;
  if(!stopped||starting)throw Error('De bestaande publisher is al actief.');
  twoDimensionalOnly=private2dCallScope({profile,gameId:expectedGameId,ownerId,fixtureMarker});
- eventDrivenNative=[BROADCAST_READY_PLINGO_GAME,BROADCAST_READY_FULL_GAME].includes(expectedGameId);
+ eventDrivenNative=[BROADCAST_READY_PLINGO_GAME,BROADCAST_READY_FULL_GAME,BROADCAST_READY_FULL_R2_GAME].includes(expectedGameId);
  if(expectedGameId===CALL_AUDIO_PRIVATE_FIXTURE_GAME&&!twoDimensionalOnly)throw Error('De afzonderlijke oproepproef vereist expliciet de uitsluitend 2D-machtiging.');
  if(twoDimensionalOnly&&Object.keys(settings).some(key=>!['whipUrl','bearerToken','expectedGameId','expectedGeneration','profile','ownerId','fixtureMarker'].includes(key)))throw Error('De uitsluitend 2D-opname accepteert geen native- of andere extra uitvoerinstellingen.');
  if(profile!==undefined&&(profile!==PRIVATE_2D_CALL_PROFILE||!twoDimensionalOnly))throw Error('Deze uitsluitend 2D-opname hoort niet bij de afzonderlijke technische oproepproef.');

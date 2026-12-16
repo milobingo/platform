@@ -381,7 +381,7 @@ waarna alleen de normale nummeruitspraak klinkt. De vóór-TAKE-poort blijft
 werkelijk 720p-beeld en positieve PCM vereisen.
 
 Het tweede venster volgt de echte `source3DAt` uit
-`show-journal/full-show-ports.json`. Het begint uiterlijk 45 seconden na TAKE,
+`show-journal/full-show-ports.json`. Het begint uiterlijk 10 seconden na TAKE,
 of eerder wanneer dat nodig is om met het eerste meetvenster te overlappen.
 Elk venster gebruikt afzonderlijke normale kijkrechten en gevalideerde
 NTP-pakketten uit `clock-samples`, maximaal vier minuten oud bij starten.
