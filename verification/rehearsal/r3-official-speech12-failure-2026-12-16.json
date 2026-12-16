@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "profile": "vlampie-v51-r3-actual-speech-failure",
+  "gameId": "fe57ac30-6154-4f65-8c5a-59709715438b",
+  "generation": 12,
+  "origin": "https://milo-staging.dgwebservices.nl",
+  "status": "mislukt",
+  "officialBall": {
+    "index": 12,
+    "number": 38,
+    "commitId": "852bed0b-62ff-457e-871e-79fc41a2cade",
+    "committedAt": 1797450654340,
+    "voiceId": "795bd0b4-3ff2-41e8-87f0-be5327b36b6e"
+  },
+  "networkObservation": {
+    "additionalRequests": 0,
+    "lastSuccessfulSequence": 2708,
+    "failureRequestNumber": 729,
+    "method": "POST",
+    "status": 409,
+    "responseReceivedAt": 1797450662189,
+    "durationMs": 1831.14599609375,
+    "serverCodeRecorded": false,
+    "sourceSha256": "3cd9f375eaf90fa0d1c8b2b4147f3089dfb7846f9f5fcd6bd316abff58d8873d"
+  },
+  "ownerObservation": {
+    "at": 1797451072398,
+    "error": "De uitzendverbinding is bezig. Probeer opnieuw.",
+    "sourceSha256": "3178335b7011f52247abb6e6d50a64cdd10ded44aa28affc7b50ea9bea925e0e",
+    "networkFailureAloneProvesSemanticCause": false
+  },
+  "independentReceivedInterval": {
+    "recordingId": "ee1ed796-9404-4898-91d6-124cf41ed881",
+    "at": 1797450877119,
+    "receivedFrames": 363,
+    "audioSamples": 122,
+    "positiveAudioSamples": 0,
+    "sourceSha256": "dc93c9755c0bc16fcd4ec4dd9c7bd4fc15b3bf8af3f9bed8869091b6e86dc9ba"
+  },
+  "laterOutputBridgeObservation": {
+    "at": 1797450999414,
+    "sameVoice": true,
+    "ack": "stopped",
+    "elapsedMs": 0,
+    "officialStartedVoice": null,
+    "sourcePresent": false,
+    "contextState": "running",
+    "active": true,
+    "audioReady": true,
+    "routing": true,
+    "historicalVoiceEventRingExists": false,
+    "laterStopAloneProvesNoEarlierPlayback": false
+  },
+  "showPausedWithoutReplay": true,
+  "nativeRestarted": false,
+  "publisherRestarted": false,
+  "claims": {
+    "fullShowComplete": false,
+    "qualifyingPlingoMovie": false,
+    "oneHourPass": false,
+    "endToEnd30fpsPass": false
+  },
+  "credentialsPrinted": false,
+  "productionChanged": false
+}
