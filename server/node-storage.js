@@ -206,15 +206,23 @@ export async function createPostgresDatabase(connectionString, { caBase64, allow
   const database = {
     kind: 'postgres',
     withGameMutation(id, operation) { return gameQueue.run(id, operation); },
-    async withGameOutputGuard(id, operation) {
-      if (typeof id !== 'string' || !id || id.length > 100 || typeof operation !== 'function' || guardedGameMutation.getStore()?.active) throw new TypeError('Ongeldige of geneste uitvoertransactie.');
+    async withGameOutputGuard(id, operation, { lockedState = false } = {}) {
+      if (typeof id !== 'string' || !id || id.length > 100 || typeof operation !== 'function' || typeof lockedState !== 'boolean' || guardedGameMutation.getStore()?.active) throw new TypeError('Ongeldige of geneste uitvoertransactie.');
       const client = await pool.connect(), frame = { client, owner: transactionOwner, active: true };
       try {
-        await client.query('BEGIN ISOLATION LEVEL SERIALIZABLE');
+        // The opt-in is only for invariants on these two known rows. At READ
+        // COMMITTED, FOR UPDATE waits and returns the newest committed row;
+        // SERIALIZABLE would retain the snapshot from the first game SELECT
+        // and reject a healthy output heartbeat committed while we waited.
+        // Default scopes and every unguarded batch retain SERIALIZABLE.
+        await client.query(lockedState ? 'BEGIN ISOLATION LEVEL READ COMMITTED' : 'BEGIN ISOLATION LEVEL SERIALIZABLE');
         // Same order as studio-3d and output publication: game, then output.
         // Normal UPDATE writers in every process wait for these real row locks.
         const row = await client.query('SELECT owner_id FROM bingo_games WHERE id = $1 FOR UPDATE', [id]);
-        if (row.rows[0]) await client.query('SELECT owner_id FROM studio_outputs WHERE owner_id = $1 FOR UPDATE', [row.rows[0].owner_id]);
+        const output = row.rows[0] ? await client.query('SELECT owner_id FROM studio_outputs WHERE owner_id = $1 FOR UPDATE', [row.rows[0].owner_id]) : null;
+        // A missing row has no row lock. Do not let an inserted output or a
+        // retargeted game turn the opt-in into an unprotected callback.
+        if (lockedState && (!row.rows[0] || !output?.rows[0])) throw Object.assign(new Error('De actuele spel- en uitvoerbinding ontbreekt. Verbind de regie opnieuw.'), { status: 409, code: 'output_guard' });
         const result = await guardedGameMutation.run(frame, operation);
         frame.active = false;
         await client.query('COMMIT');

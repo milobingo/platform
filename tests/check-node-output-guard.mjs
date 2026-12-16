@@ -37,6 +37,66 @@ async function show(){
 }
 const pg={skip:!testUrl,timeout:15000};
 
+async function waitForOutputRowLock(){
+ for(let n=0;n<200;n++){
+  const {rows}=await fixture.source.query("SELECT 1 FROM pg_stat_activity WHERE datname=current_database() AND wait_event_type='Lock' AND query='SELECT owner_id FROM studio_outputs WHERE owner_id = $1 FOR UPDATE'");
+  if(rows.length)return;
+  await wait(5);
+ }
+ assert.fail('the real guarded connection must be waiting for the output row');
+}
+
+async function outputUpdateDuringLockAdmission(g,operation){
+ const client=await fixture.source.connect();await client.query('BEGIN');
+ await client.query('UPDATE studio_outputs SET revision=revision+1 WHERE owner_id=$1',[g.ownerId]);
+ const pending=operation();
+ // Attach rejection handling before releasing the real PostgreSQL writer.
+ const outcome=Promise.resolve(pending).then(value=>({value}),error=>({error}));
+ try{await waitForOutputRowLock();}finally{await client.query('COMMIT');client.release();}
+ const result=await outcome;if(result.error)throw result.error;return result.value;
+}
+
+test('default SERIALIZABLE retains its snapshot conflict; explicit locked state reads the newest output after the same wait',pg,async()=>{
+ const {db}=fixture,{store,g}=await show();let calls=0;
+ await assert.rejects(outputUpdateDuringLockAdmission(g,()=>db.withGameOutputGuard(g.id,()=>{calls++;})),e=>e.code==='40001');
+ assert.equal(calls,0,'default scope has not been silently weakened');
+ const result=await outputUpdateDuringLockAdmission(g,()=>db.withGameOutputGuard(g.id,async()=>{
+  calls++;assert.equal((await db.prepare("SELECT current_setting('transaction_isolation') AS isolation").first()).isolation,'read committed');
+  return db.prepare('SELECT revision FROM studio_outputs WHERE owner_id=?').bind(g.ownerId).first();
+ },{lockedState:true}));
+ assert.equal(result.revision,2);assert.equal(calls,1);assert.equal((await store.game(g.id)).data.counter,0);
+});
+
+test('every guarded game commit survives an actual heartbeat committed after its game lock and before its output lock',pg,async()=>{
+ const {db}=fixture,{store,g,guard}=await show(),original=db.withGameOutputGuard.bind(db);let admissions=0,callbacks=0;
+ db.withGameOutputGuard=(id,fn,options)=>{assert.equal(id,g.id);assert.equal(options.lockedState,true);admissions++;return outputUpdateDuringLockAdmission(g,()=>original(id,fn,options));};
+ try{for(let n=0;n<20;n++)await store.mutate(g.id,{requestId:'forced-admission-'+n,outputGuard:guard},game=>{callbacks++;game.counter++;});}
+ finally{db.withGameOutputGuard=original;}
+ assert.equal(admissions,20);assert.equal(callbacks,20);assert.equal((await store.game(g.id)).data.counter,20);
+});
+
+test('locked-state opt-in rejects a missing row, null guard, retargeting and side-table mutations without a partial commit',pg,async()=>{
+ const {db}=fixture,{store,g,guard}=await show();
+ const absent=randomUUID();await assert.rejects(db.withGameOutputGuard(absent,()=>assert.fail('unlocked missing game'),{lockedState:true}),e=>e.code==='output_guard');
+ const other={...g,id:randomUUID(),ownerId:randomUUID()};await store.create(other);
+ await assert.rejects(db.withGameOutputGuard(other.id,()=>assert.fail('unlocked missing output'),{lockedState:true}),e=>e.code==='output_guard');
+ await assert.rejects(store.mutate(g.id,{outputGuard:async()=>null},()=>assert.fail('null guard cannot enter callback')),e=>e.code==='output_guard');
+ for(const options of [{accountId:randomUUID()},{receiptClaim:()=>assert.fail('receipt side read')}])await assert.rejects(store.mutate(g.id,{outputGuard:guard,...options},()=>assert.fail('side read callback')),e=>e.code==='output_guard');
+ for(const change of [game=>{game.ownerId=randomUUID();},game=>{game.id=randomUUID();},game=>{game.books.push({code:'ABCDEF'});},game=>{game.orders=[{id:randomUUID(),number:'MF-ABC123'}];},game=>{game.orders=[{id:randomUUID()}];}])await assert.rejects(store.mutate(g.id,{outputGuard:guard},change),e=>e.code==='output_guard');
+ let guards=0;await assert.rejects(store.mutate(g.id,{outputGuard:async game=>++guards===1?guard(game):null},game=>{game.counter++;}),e=>e.code==='output_guard');
+ assert.equal((await store.game(g.id)).data.counter,0);assert.equal((await store.game(g.id)).revision,1);
+ assert.equal((await db.prepare('SELECT COUNT(*) AS count FROM bingo_families').first()).count,0);
+});
+
+test('default guards, chat predicates and unrelated batches retain SERIALIZABLE isolation',pg,async()=>{
+ const {db}=fixture,{store,g,guard}=await show(),isolation=async()=>(await db.prepare("SELECT current_setting('transaction_isolation') AS isolation").first()).isolation;
+ assert.equal(await db.withGameOutputGuard(g.id,isolation),'serializable');
+ assert.equal((await db.batch([db.prepare("SELECT current_setting('transaction_isolation') AS isolation")]))[0].results[0].isolation,'serializable');
+ let observed;
+ await assert.rejects(store.mutate(g.id,{outputGuard:guard,chatGuard:{gameId:g.id,id:randomUUID(),body:'approved'},authorize:async()=>{observed=await isolation();}},()=>assert.fail('missing chat cannot execute')),e=>e.code==='chat_changed');
+ assert.equal(observed,'serializable');assert.equal((await store.game(g.id)).data.counter,0);
+});
+
 test('SQLite and adapters without a guarded-transaction hook retain the existing path',async()=>{
  const db=createSqliteDatabase(':memory:');try{db.withGameOutputGuard=()=>assert.fail('SQLite must not use a PostgreSQL hook');const store=new BingoStore(db),g={id:randomUUID(),ownerId:'host',books:[],ops:[],state:{},counter:0};await store.create(g);await store.mutate(g.id,{outputGuard:async()=>null},game=>{game.counter++;});assert.equal((await store.game(g.id)).data.counter,1);}finally{await db.close();}
 });
@@ -156,6 +216,24 @@ test('real PostgreSQL continuous healthy game/output heartbeats do not starve se
  try{for(let seq=2;seq<=16;seq++){const response=await h.invoke(h.publish(seq));assert.equal(response.status,200,JSON.stringify(response.data));assert.equal(response.data.state.seq,seq);}}
  finally{writing=false;await Promise.all([gameWriter,outputWriter]);}
  assert(writes>0);assert(heartbeats>0);assert.equal((await h.readOutput()).seq,16);assert.equal((await h.store.game(h.g.id)).data.results.length,0);
+});
+
+test('real PostgreSQL mixed direct writers, OBS heartbeats, guarded game commits, programme packets and audio START all make progress',pg,async()=>{
+ const {db,other}=fixture,h=await publicationShow();let writing=true,gameWrites=0,outputWrites=0,heartbeats=0,callbacks=0;
+ const gameWriter=(async()=>{while(writing){await other.prepare('UPDATE bingo_games SET revision=revision+1 WHERE id=? RETURNING revision').bind(h.g.id).first();gameWrites++;await wait(2);}})();
+ const outputWriter=(async()=>{while(writing){await other.prepare('UPDATE studio_outputs SET revision=revision+1 WHERE owner_id=? RETURNING revision').bind(h.owner).first();outputWrites++;await wait(1);}})();
+ const outputHeartbeat=(async()=>{while(writing){const r=await h.invoke({action:'output-heartbeat',clientId:h.outputId,generation:1,seq:1,audioReady:true});if(r.status===200)heartbeats++;else assert.equal(r.status,409);await wait(2);}})();
+ const guard=async game=>{const row=await db.prepare('SELECT revision,document FROM studio_outputs WHERE owner_id=?').bind(game.ownerId).first(),s=JSON.parse(row.document);assert.equal(s.producer.generation,1);assert.equal(s.producer.id,h.clientId);assert(s.producer.until>Date.now());return{ownerId:game.ownerId,revision:row.revision};};
+ let starts;
+ try{
+  await Promise.all([
+   (async()=>{for(let n=0;n<40;n++)await h.store.mutate(h.g.id,{requestId:'mixed-game-'+n,outputGuard:guard},async game=>{callbacks++;await wait(2);game.mixed=(game.mixed||0)+1;});})(),
+   (async()=>{for(let seq=2;seq<=41;seq++){const response=await h.invoke(h.publish(seq));assert.equal(response.status,200,JSON.stringify(response.data));assert.equal(response.data.state.seq,seq);}})(),
+   (async()=>{starts=await Promise.all([h.invoke(h.start()),h.invoke(h.start())]);})(),
+  ]);
+ }finally{writing=false;await Promise.all([gameWriter,outputWriter,outputHeartbeat]);}
+ assert(gameWrites>0);assert(outputWrites>0);assert(heartbeats>0);assert.equal(callbacks,40);assert.equal((await h.store.game(h.g.id)).data.mixed,40);assert.equal((await h.readOutput()).seq,41);
+ assert(starts.every(r=>r.status===200));assert.equal(starts.filter(r=>r.data.audioStart.allowed).length,1);assert.equal(Object.keys((await h.readOutput()).officialAudioStarted).length,1);
 });
 
 test('real PostgreSQL two official audio starts are reauthorized and record exactly one durable permission',pg,async()=>{

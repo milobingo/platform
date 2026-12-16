@@ -111,7 +111,7 @@ export async function handleOutput(request,env){
     const guardedGameId=env.DB.kind==='postgres'&&typeof env.DB.withGameOutputGuard==='function'?await outputTransactionGame(env,user,body):null;
     // Fresh authority, game revision, official cue and lease checks run after
     // both actual rows are locked, in the same order used by BingoStore.
-    const response=guardedGameId?await env.DB.withGameOutputGuard(guardedGameId,()=>executeAttempt(guardedGameId)):await executeAttempt();
+    const response=guardedGameId?await env.DB.withGameOutputGuard(guardedGameId,()=>executeAttempt(guardedGameId),{lockedState:true}):await executeAttempt();
     if(response)return response;
    }catch(error){if(!['40001','40P01'].includes(error?.code))throw error;}
    if(i<5)await new Promise(resolve=>setTimeout(resolve,Math.min(32,2**i)));
