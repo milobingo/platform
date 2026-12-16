@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "profile": "local-fictitious-real-postgresql-combined-app-repair",
+  "sourceCommit": "0ece4d963d977df3933188c9f7dce68a97aac9a6",
+  "nodeVersion": "24.18.0",
+  "tests": 70,
+  "passed": 70,
+  "failed": 0,
+  "skipped": 0,
+  "durationMs": 3660.393987,
+  "logSha256": "b6fff0722b48bc49cf4586e839e3c1625f60a25476407a00f5605ec2555e119c",
+  "sourceSha256": {
+    "server/node-storage.js": "5e33a3c4c656f25d4726f1277d6d4b3da430105b56563366222454c9150d065a",
+    "server/bingo-store.js": "7fcd3a2232f0973a2497917e5faca37384f28dff3794013b4bf186c608b1bca9",
+    "server/bingo.js": "af305f2ba01187756f8046274ec5b12ead85a47272689c7cbecddc58335c6851",
+    "server/output.js": "ff763a3812d28c803f1c62f197a974bbed4fef1b80dd2d68f71aa4141152f865",
+    "server/studio-3d.js": "726e79f5016d41aa3ba6640b7f1220842867794190f876cff728d1d71577457c",
+    "public/output-bridge.js": "f15940900182f4cdb9783372359b42e790b0c713bbacee00805873d0ebb0fe32",
+    "public/official-audio-start.js": "b1dd0ccca2b6d34607b107ec5f579261813f3e32706f1fdcf3fba390b1f8dc78",
+    "frontend/engine.js": "a9704e10fa5030e54b6bf78aa9b97d0e7eae15cfe86f487cb32b99c3a18402ba",
+    "frontend/regie-game.js": "a8b1f263be1a8c36a8deaf770d0cd02bdcbe8b20a8a65ea78d26ead07b92d56f",
+    "tests/check-node-output-guard.mjs": "f6eb86c260e163f7f20deefbb076d9b44a1e20375db89aeb40cddf2aa077e5e0",
+    "tests/check-studio-3d-output-lock.mjs": "2fa0ad4875340e2663c0e58b0dfe80255dea7cd5d6c853396e61cf464ae35515",
+    "tests/check-output-heartbeat-pending.mjs": "376aa0529f638080fe609e9a8e9537861571ca5684fa18b1bbe018b277ac0b3c",
+    "tests/regie-game-projection.test.mjs": "794aa5dd8e3835fed15e2121b90a559195c41c7f25abd6fd5ccc169f4bbfa915",
+    "tests/check-official-audio.mjs": "ab1ab5af1c9f85a5f8ad2a3d257577ea7c96c2eeda81b15ee18c5f07772cd340"
+  },
+  "stagingMediaProof": false,
+  "productionChanged": false,
+  "providerRequests": 0,
+  "scopeExtended": false,
+  "previousNoDatabaseRun": {
+    "tests": 70,
+    "passed": 38,
+    "skipped": 32,
+    "countedAsPostgresProof": false
+  },
+  "notes": [
+    "Uses only the temporary local PostgreSQL fixture; no real participant data.",
+    "The broader 85-test storage report is separate evidence.",
+    "Two real Chromium delayed-heartbeat cases are separate evidence.",
+    "The later workflow-only cache change preserves the exact image digest."
+  ]
+}
