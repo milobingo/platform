@@ -45,7 +45,7 @@ checks.unshift('tests/check-node-output-guard.mjs');
 checks.unshift('tests/vlampie-v51-frame-summary.test.mjs');
 checks.unshift('tests/vlampie-v51-authority.test.mjs');
 checks.unshift('tests/vlampie-v51-eighth-interruption.test.mjs','tests/vlampie-v51-eighth-file-handover.test.mjs','tests/vlampie-v51-hls-watch.test.mjs');
-checks.unshift('tests/vlampie-v51-official-ball-recovery.test.mjs','tests/vlampie-v51-auth-refresh.test.mjs','tests/vlampie-v51-encrypt-transfer.test.mjs','tests/vlampie-v51-call-silence.test.mjs','tests/vlampie-v51-call-import-review.test.mjs','tests/vlampie-v51-auth-export.test.mjs','tests/vlampie-v51-stimulus-cache.test.mjs','tests/vlampie-v51-safe-fault-handover.test.mjs','tests/vlampie-v51-first-seven-films.test.mjs');
+checks.unshift('tests/vlampie-v51-call-coverage.test.mjs','tests/vlampie-v51-official-ball-recovery.test.mjs','tests/vlampie-v51-auth-refresh.test.mjs','tests/vlampie-v51-encrypt-transfer.test.mjs','tests/vlampie-v51-call-silence.test.mjs','tests/vlampie-v51-call-import-review.test.mjs','tests/vlampie-v51-auth-export.test.mjs','tests/vlampie-v51-stimulus-cache.test.mjs','tests/vlampie-v51-safe-fault-handover.test.mjs','tests/vlampie-v51-first-seven-films.test.mjs');
 checks.unshift('tests/vlampie-v51-native-heartbeat-recovery.test.mjs');
 checks.unshift('tests/vlampie-v51-winner-speech.test.mjs');
 checks.unshift('tests/vlampie-v51-result-recovery.test.mjs');
