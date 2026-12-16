@@ -15,6 +15,7 @@ import {validateNtpClockProbe,commonNtpClockBounds} from '../vlampie-v5/private-
 import {rehearsalRequire as check} from './rehearsal-journal.mjs';
 export const V51_NTP_SCRIPT_SHA256='cadcc6af1d3390104ad748c5e2c33e5fd46619d222952e669181d383e6c481c3';
 export const V51_NTP_SOURCE_PATH='/tmp/vlampie-v51-browser-20261216/ntp-clock-v51.py';
+export const V51_CLOCK_PAIR_LIMIT=96;
 const ORIGIN='https://milo-staging.dgwebservices.nl';
 const localScript=fileURLToPath(new URL('../vlampie-v5/private-clock-ntp.py',import.meta.url)),run=promisify(execFile),PPM=.000015,MAX_PAIR_MS=300000;
 const canonical=p=>typeof p==='string'&&p.startsWith('/')&&resolve(p)===p&&!p.includes('\0');
@@ -49,7 +50,7 @@ export async function publishV51ClockSource(c,raw,{reason='periodic',now=Date.no
  await privateWrite(path,{version:1,gameId:c.gameId,marker:c.marker,generation:c.generation,expiresAt:c.expiresAt,reason,publishedAt:now,sourceEnvelope:raw},{replace:true});return {version:1,gameId:c.gameId,generation:c.generation,publishedAt:now,sourceMeasuredAt:raw.probe.measuredAt,reason,sourcePackets:3,clockChanged:false,apiRequests:0};
 }
 export async function archiveV51ClockPair(c,pair){
- v51FullClockConfig(c,{active:false});auditedPair(c,pair);await directory(c.workDirectory);const path=join(c.workDirectory,'clock-samples');await mkdir(path,{mode:0o700}).catch(error=>{if(error.code!=='EEXIST')throw error;});await directory(path);check((await readdir(path)).filter(n=>n.endsWith('.json')).length<80,'v51_full_clock_archive_bound');const file=join(path,pair.recordedAt+'.json');await privateWrite(file,pair);return file;
+ v51FullClockConfig(c,{active:false});auditedPair(c,pair);await directory(c.workDirectory);const path=join(c.workDirectory,'clock-samples');await mkdir(path,{mode:0o700}).catch(error=>{if(error.code!=='EEXIST')throw error;});await directory(path);check((await readdir(path)).filter(n=>n.endsWith('.json')).length<V51_CLOCK_PAIR_LIMIT,'v51_full_clock_archive_bound');const file=join(path,pair.recordedAt+'.json');await privateWrite(file,pair);return file;
 }
 /** The passive collector does not start source probes or probe the app. It
  * pairs each fresh MCP inbox sample with exactly three local NTP exchanges. */
@@ -74,7 +75,7 @@ function frameBounds(pair,at){const drift=PPM*(Math.abs(at-pair.receiverAt)+Math
  * packet pairs at most five minutes apart. End bounds must agree with the
  * start after 15ppm drift on each clock, or the whole segment is unverified. */
 export function analyseV51ReceivedLatency({config,frames,pairs}={}){
- const c=v51FullClockConfig(config,{active:false});check(Array.isArray(frames)&&frames.length<=500000&&Array.isArray(pairs)&&pairs.length<=80,'v51_full_clock_analysis');const rejectedPairs=[],audited=[];
+ const c=v51FullClockConfig(config,{active:false});check(Array.isArray(frames)&&frames.length<=500000&&Array.isArray(pairs)&&pairs.length<=V51_CLOCK_PAIR_LIMIT,'v51_full_clock_analysis');const rejectedPairs=[],audited=[];
  for(const pair of pairs)try{audited.push(auditedPair(c,pair));}catch{rejectedPairs.push({recordedAt:Number.isSafeInteger(pair?.recordedAt)?pair.recordedAt:null,reason:'invalid-packet-pair'});}
  audited.sort((a,b)=>a.at-b.at);const measured=frames.filter(f=>Number.isSafeInteger(f?.at)&&Number.isSafeInteger(f.sourceAt)&&f.at<c.expiresAt),raw=measured.map(f=>f.at-f.sourceAt),verified=[],unverified=[],segments=[];
  for(let i=0;i<audited.length-1;i++){

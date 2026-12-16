@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "observedAt": "2026-12-16T17:00:36.512655+00:00",
+  "protectedRun": 49852309481,
+  "health": {
+    "staging": {
+      "status": "ok",
+      "revision": "ce8b67ee8f83bce3733f8701f228e4128423d308",
+      "releaseId": "49852309481-1",
+      "configVersion": "staging-vlampie-v51-full-r2-2026-12-16",
+      "checks": [
+        "http"
+      ]
+    },
+    "production": {
+      "status": "ok",
+      "revision": "d7d14958afe1b000d6da4f4310c0aab02c88da36",
+      "releaseId": "45229874387-1",
+      "configVersion": "production-2026-11-15-v1",
+      "checks": [
+        "http"
+      ]
+    }
+  },
+  "protectedWorkflowStatus": "success",
+  "workflowUrl": "https://github.com/milobingo/platform/actions/runs/49852309481",
+  "exactMainCiUrl": "https://github.com/milobingo/platform/actions/runs/49848315511",
+  "productionTouched": false,
+  "runtimeRecoveryAndSoak": "not yet proven by this deploy receipt"
+}

@@ -12,7 +12,7 @@ import {openRehearsalJournal,rehearsalHash} from '../scripts/vlampie-v51/rehears
 import {createV51ShowRehearsal,rehearsalBinding,v51RehearsalHooks} from '../scripts/vlampie-v51/rehearsal-show.mjs';
 import {plingo82RecordingVerdict} from '../scripts/vlampie-v51/rehearsal-receiver.mjs';
 import {v51BrowserRequestAllowed} from '../scripts/vlampie-v51/rehearsal-browser-api.mjs';
-import {localV51ReceiverConfig,localV51ViewerSession,v51ReceiverNetworkAllowed,v51ReceivedTrackSignature} from '../scripts/vlampie-v51/rehearsal-local-receiver.mjs';
+import {localV51ReceiverConfig,localV51ViewerSession,v51ReceiverNetworkAllowed,v51ReceivedTrackSignature,v51ReceivedPairReady} from '../scripts/vlampie-v51/rehearsal-local-receiver.mjs';
 import {v51RecordedPixels} from '../scripts/vlampie-v51/rehearsal-media-inspect.mjs';
 import {encodeFrameTime} from '../scripts/load/timecode.mjs';
 import {v51FullRuntimeConfig,v51CallNativeObservation,v51ReceiverSoakObservation} from '../scripts/vlampie-v51/rehearsal-full.mjs';
@@ -158,4 +158,9 @@ test('qualifying speech observer retries the actual HLS bootstrap guard code unt
  let now=1797424500000;const game=make('complete-show'),config={version:1,gameId:game.id,marker:game.technicalFixture.marker,ownerId:game.ownerId,origin:game.origin,generation:6,expiresAt:1797433053321,hlsFirstNativeObservationFile:'/private/pointer.json'},binding={gameId:game.id,generation:6,expiresAt:config.expiresAt},pointer={version:1,...binding,configFile:'/private/hls.json',progressFile:'/private/progress.json'},hls={...config,seconds:90,realParticipants:0,syntheticFamilies:true,familyIndex:0,familyBrowserFile:'/private/family.json',workRoot:'/private/hls'},commit={token:crypto.randomUUID(),number:58,at:now};let attempts=0;
  const gate=createV51FirstQualifyingSpeechObserver(config,{now:()=>now,sleep:async ms=>{now+=ms;},readPrivate:async file=>file===config.hlsFirstNativeObservationFile?pointer:hls,readWarmup:async(c,_file,options)=>{attempts++;return v51HlsDecoderStartedProof({version:1,gameId:game.id,generation:6,stage:attempts===1?'connect-hls':'decoder-warmup',startedAt:new Date(commit.at).toISOString(),observedAt:now,finishedAt:null,credentialsIncluded:false},c,options);}});
  const proof=await gate({binding,commit,epoch:crypto.randomUUID(),notBefore:commit.at});assert.equal(attempts,2);assert.equal(now,1797424500250);assert.equal(proof.decoderRoutesStarted,true);assert.equal(proof.audioMeasured,false);assert.equal(proof.performancePassed,false);
+});
+
+test('received replacement needs its own live pair and fresh decoded frame, not historical audio or dimensions',()=>{
+ const now=1797400000000,tracks=[{kind:'video',sid:'v-new',mediaTrackId:'video-new',readyState:'live',playing:true,attachedAt:now-20},{kind:'audio',sid:'a-new',mediaTrackId:'audio-new',readyState:'live',playing:true,attachedAt:now-10}],value={connected:true,width:1280,height:720,paused:false,audioContextState:'running',lastFrameAt:now-5,audioRmsMax:0,tracks};assert.equal(v51ReceivedPairReady(value,{now}),true,'a genuinely live silent pair can be recorded without invented audio');
+ for(const invalid of [{...value,lastFrameAt:now-30},{...value,lastFrameAt:now-2000},{...value,tracks:tracks.map(t=>({...t,readyState:'ended'}))},{...value,tracks:tracks.slice(0,1)},{...value,tracks:[tracks[0],tracks[0]]},{...value,paused:true},{...value,audioContextState:'closed'}])assert.equal(v51ReceivedPairReady(invalid,{now}),false);
 });

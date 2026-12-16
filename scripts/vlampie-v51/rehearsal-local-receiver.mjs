@@ -32,6 +32,7 @@ export function v51ReceiverNetworkAllowed(raw,{config,token,websocket=false}={})
 // MediaStreamTrack. A recorder owns clones of those actual tracks, so such a
 // replacement requires a new recording chapter even with an unchanged SID.
 export function v51ReceivedTrackSignature(tracks){return tracks.map(track=>track.kind+':'+track.sid+':'+track.mediaTrackId).sort().join(',');}
+export function v51ReceivedPairReady(value,{now=Date.now()}={}){const tracks=value?.tracks,video=tracks?.find(track=>track.kind==='video');return value?.connected===true&&value.width===1280&&value.height===720&&value.paused===false&&value.audioContextState==='running'&&Number.isSafeInteger(value.lastFrameAt)&&value.lastFrameAt>now-1500&&value.lastFrameAt<=now+500&&tracks?.length===2&&['video','audio'].every(kind=>tracks.filter(track=>track.kind===kind&&track.readyState==='live'&&track.playing===true).length===1)&&Number.isSafeInteger(video.attachedAt)&&value.lastFrameAt>=video.attachedAt;}
 
 /** Independent local external WebRTC receiver. Creates only its own context,
  * subscribe connection, recordings and observations. Never calls an app API. */
@@ -67,10 +68,10 @@ export async function runV51LocalReceiver(raw,{signal}={}){
   let cumulativeFrames=0,lastTrackSignature=v51ReceivedTrackSignature(received.tracks),lastSource=null;
   const measured=async()=>{
    assertLive();received=await page.evaluate(()=>window.vlampieV51LocalReceiver.sample());let current=await recorder.sample();const signature=v51ReceivedTrackSignature(received.tracks);
-   if(signature!==lastTrackSignature&&received.connected&&received.width===1280&&received.height===720&&received.tracks.length===2&&received.audioRmsMax>.0001){
+   if(signature!==lastTrackSignature&&v51ReceivedPairReady(received)){
     report.failures.push({at:Date.now(),code:'received-track-replacement',oldRecording:recorder.file});const finished=await recorder.stop();cumulativeFrames+=finished.summary.displayedFrames;await save(join(work,'recording-'+report.recordings.length+'.json'),finished);report.recordings.push(finished);recorder=await startRehearsalRecording(page,{file:join(work,'received-programme-'+Date.now()+'.webm'),expiresAt:config.expiresAt});lastTrackSignature=signature;current=await recorder.sample();
    }
-   const sample={...current,frames:cumulativeFrames+(current?.frames||0),at:Date.now(),lastFrameAt:received.lastFrameAt,width:received.width,height:received.height,paused:received.paused,audioContextState:received.audioContextState,audioRmsLatest:received.audioRmsLatest,error:received.error||current?.error||null};report.samples.push({at:sample.at,frames:sample.frames,uniqueSourceFrames:sample.uniqueSourceFrames,source:sample.source,audioRms:sample.audioRmsLatest,lastFrameAt:sample.lastFrameAt,stats:received.stats,reconnects:received.reconnects,disconnects:received.disconnects,heapUsedBytes:sample.heapUsedBytes});
+   const sample={...current,frames:cumulativeFrames+(current?.frames||0),at:Date.now(),lastFrameAt:received.lastFrameAt,width:received.width,height:received.height,paused:received.paused,audioContextState:received.audioContextState,audioRmsLatest:received.audioRmsLatest,error:received.error||current?.error||(current?.recordingActive!==true?'received-recording-not-current':null)};report.samples.push({at:sample.at,frames:sample.frames,uniqueSourceFrames:sample.uniqueSourceFrames,source:sample.source,audioRms:sample.audioRmsLatest,lastFrameAt:sample.lastFrameAt,stats:received.stats,recordingId:current?.id||null,recordingActive:current?.recordingActive===true,matchingCurrentTracks:current?.matchingCurrentTracks===true,reconnects:received.reconnects,disconnects:received.disconnects,heapUsedBytes:sample.heapUsedBytes});
    if(sample.source&&sample.source!==lastSource){lastSource=sample.source;await page.locator('video').screenshot({path:join(work,'received-source-'+sample.source+'-'+Date.now()+'.png')});}
    await snapshot();return sample;
   };
