@@ -31,8 +31,8 @@ over uit de geverifieerde volledige repetitie; gebruik geen oude R1–R4-sessie.
 | `gameId` | `25adab81-caf4-4f25-b6c0-2cc3a30ba93a` |
 | `marker` | `c5b67543-005d-42cc-9b80-1c0c36305683` |
 | `ownerId` | `23258f80-b4b4-490b-84a3-81cf5ae0416e` |
-| `generation` | De werkelijk actieve producer-generatie als getal |
-| `expiresAt` | De bestaande absolute eindtijd in UTC-milliseconden; voldoende voor de hele proef |
+| `generation` | `6`, de voor deze proef geverifieerde producer-generatie |
+| `expiresAt` | `1797433053321` (16 december 2026, 14:57:33 UTC); de proef verlengt deze machtiging niet |
 | `realParticipants` | `0` |
 | `syntheticFamilies` | `true` |
 | `familyIndex` | `0` of `1`, passend bij het bestaande gezinsvenster |

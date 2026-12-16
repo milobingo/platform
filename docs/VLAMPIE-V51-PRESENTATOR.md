@@ -77,6 +77,6 @@ De V5.1-uitzendprojectie bewaart uitsluitend de openbare live-marker (oproep-ID,
 
 Elk volgend GPT-Live-gesprek wacht opnieuw op zijn eigen werkelijke presentatorgeluid en aansluitende stilte vóór de magiekeuze vrijkomt. De gereedmelding van een vorige gast kan een nieuwe gast niet activeren.
 
-V5.1 weigert een nieuwe voorbereiding, live-overgang of GPT-Live-start wanneer de beschermde stagingmachtiging nog hoogstens 135 seconden geldig is: maximaal 45 seconden gesprek en 90 seconden marge voor de bestaande bevestigde afsluiting. Verleng dan eerst de stagingkoppeling. Dit maakt verlopen fixtures niet opnieuw toegankelijk en geeft geen spelblokkade vrij.
+V5.1 weigert een nieuwe voorbereiding, live-overgang of GPT-Live-start wanneer de beschermde stagingmachtiging nog hoogstens 135 seconden geldig is: maximaal 45 seconden gesprek en 90 seconden marge voor de bestaande bevestigde afsluiting. Begin in die laatste marge geen nieuwe oproep. Rond de bestaande retourcontrole veilig af; gebruik voor een latere repetitie een nieuwe besloten proef met een verse, begrensde machtiging. Rek de vaste eindtijd van een lopende V5.1-proef niet op. Een verlopen fixture wordt niet opnieuw toegankelijk en een spelblokkade wordt niet vrijgegeven.
 
 De spellencatalogus benoemt een beschikbare `rehearsalMinigames`-capability als ‘Native repetitie-uitvoering gemeld · uitzendbewijs apart controleren’. Deze status wordt niet omgezet in goedgekeurde native ondersteuning.
