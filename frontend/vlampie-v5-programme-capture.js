@@ -1,15 +1,23 @@
 /** Local capture of the already authorised output, never a new audio owner. */
 import {programmeCanvasLease} from './vlampie-v5-canvas-render.js';
+/** Selected operational fields only: no snapshot, name, URL or credential.
+ * Freshness and every existing ownership/scope guard remain mandatory. */
+export function privateProgrammeGuardDiagnostic(engine,now=Date.now()){
+ const b=engine?.bridge,s=b?.latest,p=s?.producer,o=s?.output,g=s?.snapshot?.vlampieV5?.privateBroadcast;
+ const tests=[['not-output',!!engine?.isOutput],['output-inactive',!!b?.active],['audio-not-ready',!!b?.audioReady],['audio-context-not-running',b?.context?.state==='running'],['private-scope-missing',g?.version===1],['target-show-mismatch',!!g&&g.gameId===b?.targetGameId],['producer-show-mismatch',!!g&&g.gameId===p?.gameId],['private-scope-expired',g?.expiresAt>now],['producer-lease-expired',p?.until>now],['output-owner-mismatch',!!o&&o.id===b?.id],['output-generation-mismatch',!!o&&o.generation===p?.generation],['output-lease-expired',o?.until>now],['output-sequence-missing',!!o?.seq],['routing-disabled',!!s?.routing],['publication-missing',!!s?.publishedAt],['publication-stale',now-s?.publishedAt<=8000]];
+ const integer=v=>Number.isSafeInteger(v)?v:null,id=v=>/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(v||'')?v:null;
+ return {version:1,at:now,ready:tests.every(([,ok])=>ok),reason:tests.find(([,ok])=>!ok)?.[0]||'ready',checks:Object.fromEntries(tests.map(([reason,ok])=>[reason,ok])),gameId:id(b?.targetGameId),generation:integer(p?.generation),outputId:id(b?.id),scopeExpiresAt:integer(g?.expiresAt),producerUntil:integer(p?.until),outputUntil:integer(o?.until),outputSequence:integer(o?.seq),publishedAt:integer(s?.publishedAt),publishedAgeMs:integer(now-s?.publishedAt),bridgeContextState:['running','suspended','closed','interrupted'].includes(b?.context?.state)?b.context.state:null};
+}
 export function privateProgrammeBinding(engine,now=Date.now()){
- const b=engine?.bridge,s=b?.latest,p=s?.producer,o=s?.output,grant=s?.snapshot?.vlampieV5?.privateBroadcast;
- if(!engine?.isOutput||!b?.active||!b.audioReady||b.context?.state!=='running'||grant?.version!==1||grant.gameId!==b.targetGameId||grant.gameId!==p?.gameId||grant.expiresAt<=now||p.until<=now||o?.id!==b.id||o.generation!==p.generation||o.until<=now||!o.seq||!s.routing||!s.publishedAt||now-s.publishedAt>8000)return null;
+ const b=engine?.bridge,s=b?.latest,p=s?.producer,grant=s?.snapshot?.vlampieV5?.privateBroadcast;
+ if(!privateProgrammeGuardDiagnostic(engine,now).ready)return null;
  return {gameId:grant.gameId,generation:p.generation,outputId:b.id,expiresAt:grant.expiresAt};
 }
 
 export function bindPrivateProgrammeCapture(engine,root,{target=globalThis.window,now=()=>Date.now(),setTimer=setInterval,clearTimer=clearInterval}={}){
  const captures=new Set();let disposed=false;
- const binding=()=>privateProgrammeBinding(engine,now()+(engine.bridge?.offset||0));
- const stop=capture=>{if(!captures.delete(capture))return;capture.renderLease?.release();for(const track of capture.stream.getTracks())track.stop();};
+ const time=()=>now()+(engine.bridge?.offset||0),binding=()=>privateProgrammeBinding(engine,time());
+ const stop=(capture,reason='permission-withdrawn')=>{if(!captures.delete(capture))return;capture.stoppedAt=time();capture.stopReason=reason;capture.stopGuard=privateProgrammeGuardDiagnostic(engine,capture.stoppedAt);capture.renderLease?.release();for(const track of capture.stream.getTracks())track.stop();};
  const handle=async event=>{
   if(typeof event.detail?.resolve!=='function'||typeof event.detail?.reject!=='function')return;
   try{
@@ -19,15 +27,16 @@ export function bindPrivateProgrammeCapture(engine,root,{target=globalThis.windo
    if(!stream||disposed||!after||JSON.stringify(before)!==JSON.stringify(after)){for(const track of stream?.getTracks?.()||[])track.stop();throw Error('De uitzendmachtiging is gewijzigd. Verbind de juiste show opnieuw.');}
    const renderLease=programmeCanvasLease(canvas);
    if(!renderLease){for(const track of stream.getTracks())track.stop();throw Error('Het gecontroleerde Vlampie-uitzendcanvas is nog niet beschikbaar.');}
-   const capture={...after,stream,canvas,renderLease};
-   const current=()=>{const active=binding();if(disposed||!captures.has(capture)||!active||JSON.stringify(active)!==JSON.stringify(after)){stop(capture);throw Error('De uitzendmachtiging is gewijzigd. Verbind de juiste show opnieuw.');}};
+   const capture={...after,stream,canvas,renderLease,createdAt:time(),stoppedAt:null,stopReason:null,stopGuard:null};
+   capture.diagnostic=()=>({version:1,gameId:capture.gameId,generation:capture.generation,createdAt:capture.createdAt,stoppedAt:capture.stoppedAt,stopReason:capture.stopReason,guard:capture.stopGuard||privateProgrammeGuardDiagnostic(engine,time()),programMixDisposed:engine.liveCalls?.output?.audio?.disposed===true,tracks:capture.stream.getTracks().slice(0,4).map(t=>({kind:['audio','video'].includes(t.kind)?t.kind:null,readyState:['live','ended'].includes(t.readyState)?t.readyState:null}))});
+   const current=()=>{const active=binding();if(disposed||!captures.has(capture)||!active||JSON.stringify(active)!==JSON.stringify(after)){stop(capture,'binding-changed');throw Error('De uitzendmachtiging is gewijzigd. Verbind de juiste show opnieuw.');}};
    capture.backgroundVideo=()=>{current();renderLease.background();};
    capture.foregroundVideo=async()=>{current();await renderLease.foreground();current();};
-   capture.release=()=>stop(capture);
+   capture.release=()=>stop(capture,'capture-released');
    captures.add(capture);event.detail.resolve(capture);
   }catch(error){event.detail.reject(error);}
  };
  target?.addEventListener('milo-private-programme-capture',handle);
  const timer=setTimer(()=>{const active=binding();for(const capture of captures)if(!active||active.gameId!==capture.gameId||active.generation!==capture.generation||active.outputId!==capture.outputId)stop(capture);},500);
- return ()=>{disposed=true;clearTimer(timer);target?.removeEventListener('milo-private-programme-capture',handle);for(const capture of captures)stop(capture);};
+ return ()=>{disposed=true;clearTimer(timer);target?.removeEventListener('milo-private-programme-capture',handle);for(const capture of captures)stop(capture,'capture-unmounted');};
 }

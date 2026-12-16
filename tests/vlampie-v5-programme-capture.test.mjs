@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {mkdtemp,writeFile,rm,symlink} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {privateProgrammeBinding,bindPrivateProgrammeCapture} from '../frontend/vlampie-v5-programme-capture.js';
+import {privateProgrammeBinding,bindPrivateProgrammeCapture,privateProgrammeGuardDiagnostic} from '../frontend/vlampie-v5-programme-capture.js';
 import {registerProgrammeCanvas,programmeCanvasMayRender,programmeCanvasRendered,programmeCanvasLease} from '../frontend/vlampie-v5-canvas-render.js';
 import {privateProgrammeConfig,readNativeFrame} from '../scripts/vlampie-v5/private-programme.mjs';
 import {nativeFrameMeetsRequirement,receivedProgrammeProof,privatePublisherRun} from '../scripts/vlampie-v5/private-programme-contract.mjs';
@@ -12,6 +12,16 @@ function engine(){return {isOutput:true,bridge:{active:true,audioReady:true,cont
 test('capture requires the actual output audio lease and server-only private broadcast scope',()=>{
  const e=engine();assert.deepEqual(privateProgrammeBinding(e,now),{gameId:id,generation:2,outputId:'output',expiresAt:now+10000});
  for(const change of [e=>delete e.bridge.latest.snapshot.vlampieV5.privateBroadcast,e=>e.isOutput=false,e=>e.bridge.latest.output.id='another-window',e=>e.bridge.latest.output.generation=1,e=>e.bridge.latest.producer.gameId='foreign',e=>e.bridge.latest.snapshot.vlampieV5.privateBroadcast.expiresAt=now,e=>e.bridge.latest.publishedAt=now-9000,e=>e.bridge.latest.routing=false]){const value=engine();change(value);assert.equal(privateProgrammeBinding(value,now),null);}
+});
+test('capture diagnostics identify every existing guard without exporting a snapshot, provider key or account name',()=>{
+ const cases=[['not-output',e=>e.isOutput=false],['output-inactive',e=>e.bridge.active=false],['audio-not-ready',e=>e.bridge.audioReady=false],['audio-context-not-running',e=>e.bridge.context.state='suspended'],['private-scope-missing',e=>delete e.bridge.latest.snapshot.vlampieV5.privateBroadcast],['target-show-mismatch',e=>e.bridge.targetGameId='other'],['producer-show-mismatch',e=>e.bridge.latest.producer.gameId='other'],['private-scope-expired',e=>e.bridge.latest.snapshot.vlampieV5.privateBroadcast.expiresAt=now],['producer-lease-expired',e=>e.bridge.latest.producer.until=now],['output-owner-mismatch',e=>e.bridge.latest.output.id='another-window'],['output-generation-mismatch',e=>e.bridge.latest.output.generation=3],['output-lease-expired',e=>e.bridge.latest.output.until=now],['output-sequence-missing',e=>e.bridge.latest.output.seq=0],['routing-disabled',e=>e.bridge.latest.routing=false],['publication-missing',e=>e.bridge.latest.publishedAt=null],['publication-stale',e=>e.bridge.latest.publishedAt=now-8001]];
+ for(const [reason,change]of cases){const e=engine();e.bridge.latest.snapshot.name='PRIVATE-PARENT';e.bridge.latest.providerKey='SECRET';change(e);const d=privateProgrammeGuardDiagnostic(e,now);assert.equal(d.ready,false);assert.equal(d.reason,reason);assert.equal(privateProgrammeBinding(e,now),null);assert(!JSON.stringify(d).includes('SECRET'));assert(!JSON.stringify(d).includes('PRIVATE-PARENT'));}
+ assert.equal(privateProgrammeGuardDiagnostic(engine(),now).ready,true);
+});
+test('the first actual capture stop retains its exact stale-publication guard after the bridge recovers and release runs',async()=>{
+ const e=engine(),target=new EventTarget(),canvas={},unregister=registerProgrammeCanvas(canvas);let tick,stops=0;const track={kind:'audio',readyState:'live',stop(){this.readyState='ended';stops++;}};e.liveCalls={output:{ensureAudio:async()=>{},composeProgramStream:()=>({getTracks:()=>[track]})}};
+ const cleanup=bindPrivateProgrammeCapture(e,{querySelector:()=>canvas},{target,now:()=>now,setTimer:fn=>{tick=fn;return 1;},clearTimer:()=>{}});
+ try{const c=await new Promise((resolve,reject)=>target.dispatchEvent(new CustomEvent('milo-private-programme-capture',{detail:{resolve,reject}})));e.bridge.latest.publishedAt=now-9000;tick();assert.equal(stops,1);const stopped=c.diagnostic();assert.equal(stopped.stopReason,'permission-withdrawn');assert.equal(stopped.guard.reason,'publication-stale');assert.equal(stopped.tracks[0].readyState,'ended');e.bridge.latest.publishedAt=now;c.release();assert.deepEqual(c.diagnostic(),stopped);assert.equal(stops,1);}finally{cleanup();unregister();}
 });
 test('withdrawal or producer takeover stops only capture tracks, without constructing another mix',async()=>{
  const e=engine(),target=new EventTarget(),canvas={},unregister=registerProgrammeCanvas(canvas);let tick,stops=0,mixes=0;const tracks=[{stop(){stops++;}},{stop(){stops++;}}],stream={getTracks:()=>tracks};
