@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "profile": "vlampie-v51-r3-workspace-negative-io-probe",
+  "gameId": "fe57ac30-6154-4f65-8c5a-59709715438b",
+  "actual": true,
+  "status": "failed",
+  "root": "/workspace/Codex-V51-R3-20261216",
+  "observedAt": 1797446490179,
+  "firstWriteBytesAttempted": 4320,
+  "actualWrittenBytes": 0,
+  "error": {
+    "name": "OSError",
+    "errno": 122,
+    "category": "disk-quota-exceeded"
+  },
+  "requestedDirectoryMode": "0700",
+  "actualDirectoryModeBeforeAndAfterChmod": "0777",
+  "requestedFileMode": "0600",
+  "actualFileModeAfterChmod": "0666",
+  "privateParticipantDataWritten": false,
+  "grantIssued": false,
+  "nativeStarted": false,
+  "oldFilesMovedOrDeleted": false,
+  "failedProbePreserved": true,
+  "globalStatvfsWasNotTenantQuota": true
+}

@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "gameId": "fe57ac30-6154-4f65-8c5a-59709715438b",
+  "scopeIssued": false,
+  "variants": {
+    "rehearsal-authority.mjs": {
+      "variant": "rehearsal-r3-authority.mjs",
+      "sourceSha256": "c013515d4733da5c1a34d8dda73a3d4520e8ffb1d3627dffc09475d741522a08",
+      "variantSha256": "eba2d5adb0da7670a7cad354975759a72fc6fda3c11da90cb494878d14ba2107",
+      "originalUnchanged": true
+    },
+    "rehearsal-auth-refresh.mjs": {
+      "variant": "rehearsal-r3-auth-refresh.mjs",
+      "sourceSha256": "1c15009bf681591a01f6313b4198deaa185d4338b3ad9bad27d7152bb93d9c62",
+      "variantSha256": "1734e88eba979fea6039f0809c81d850a5cf0d486e19ecbaa15b57ec5cef4674",
+      "originalUnchanged": true
+    },
+    "rehearsal-continuation.mjs": {
+      "variant": "rehearsal-r3-continuation.mjs",
+      "sourceSha256": "463550dc8d2d7d51c98eac80cf716ee4ca2a2c25e7ccb7ac9acf91044a807937",
+      "variantSha256": "de0b8639d7d9010d1532cb2bafcfc133bedbb543f550ab1c7d95df3ce52cfdd1",
+      "originalUnchanged": true
+    },
+    "rehearsal-first-seven-films.mjs": {
+      "variant": "rehearsal-r3-first-seven-films.mjs",
+      "sourceSha256": "4acb0d34f69b3673bac2347247dc74fc35edd382edbcd4a6557f96516bf99c98",
+      "variantSha256": "08bb247bc402ac83dba8fabc838b92e90d5fc86057b5877f7255f41c2d2cf078",
+      "originalUnchanged": true
+    },
+    "rehearsal-eighth-interruption.mjs": {
+      "variant": "rehearsal-r3-eighth-interruption.mjs",
+      "sourceSha256": "981934db0a3e0c63d70bbbd8bc466f2c481e17605207e4b625d8ab5d67832161",
+      "variantSha256": "7802299b7595172e0f2e005da4d59fb3fd0f6886844ba0e575f9a16290db425f",
+      "originalUnchanged": true
+    },
+    "rehearsal-eighth-file-handover.mjs": {
+      "variant": "rehearsal-r3-eighth-file-handover.mjs",
+      "sourceSha256": "f436d679244b8ac32a16463ba9823bff4d941cdaa43be1e85a41b50229b9ea13",
+      "variantSha256": "4d3dd755ddf822d46e2eadb13e7b701ca6db038f340f687303f2bc94872725e6",
+      "originalUnchanged": true
+    },
+    "rehearsal-safe-fault-handover.mjs": {
+      "variant": "rehearsal-r3-safe-fault-handover.mjs",
+      "sourceSha256": "15227dab1a5e784f68631edf0646b8a370e5339883ee7d0829350ce8b00ee4a0",
+      "variantSha256": "dcbe6c632150ca6b35c9e2f4801711587f07ca0b86cb3e44eca41a28463c88ad",
+      "originalUnchanged": true
+    },
+    "rehearsal-file-faults.mjs": {
+      "variant": "rehearsal-r3-file-faults.mjs",
+      "sourceSha256": "994659d9331e6edeb88102009c232c3d51cc680d7042cf933d1ed46916754a2e",
+      "variantSha256": "4a069ca335e816bad00492687d9b84293b562de03833eef7039cbe94771f50fa",
+      "originalUnchanged": true
+    },
+    "rehearsal-output-timing.mjs": {
+      "variant": "rehearsal-r3-output-timing.mjs",
+      "sourceSha256": "1f68c5b585571a406269ee1cc69d482a58bf218c685a6142c9c513ec9ea96c1a",
+      "variantSha256": "b17826611ff322e06e04d569e88b090945511c049859b2e97fc1b2645683af73",
+      "originalUnchanged": true
+    },
+    "rehearsal-full.mjs": {
+      "variant": "rehearsal-r3-full.mjs",
+      "sourceSha256": "71a6287c5ef7c52b1127f6007822f7d2e92aab672be59374ffdd019c41585f8c",
+      "variantSha256": "9f04e25c510e0d423333b400ef022f46e91f52ae4ddbd4b60b02af3d35230eae",
+      "originalUnchanged": true
+    },
+    "rehearsal-show.mjs": {
+      "variant": "rehearsal-r3-show.mjs",
+      "sourceSha256": "27b10d1d6aced7c9b818b7146b6a3d724b590ec35ce4c46819ce6def947412a9",
+      "variantSha256": "8d12e7fa81c1730453f98b42bdc24deb1144a48251133947302a6a208a03c674",
+      "originalUnchanged": true
+    },
+    "rehearsal-show-ports.mjs": {
+      "variant": "rehearsal-r3-show-ports.mjs",
+      "sourceSha256": "8adbefb7a2c49d65888e0e8c552e542a521a2768932326d75b8e1f144799d88d",
+      "variantSha256": "4cc25af2d7d2c2f8e5ef88c23cf73da99213e133c35a161648909ec7116297d9",
+      "originalUnchanged": true
+    },
+    "rehearsal-browser-api.mjs": {
+      "variant": "rehearsal-r3-browser-api.mjs",
+      "sourceSha256": "406e959facc9aed731bf27aa625f5392c65eb78bc9738b006f572165ed915bc9",
+      "variantSha256": "8ea251ea1115891487496db2effd1850b73f3e6056423d4792494e50db751328",
+      "originalUnchanged": true
+    },
+    "rehearsal-first-native.mjs": {
+      "variant": "rehearsal-r3-first-native.mjs",
+      "sourceSha256": "73d7e9b173e7b5b0ebba5fb6782242e1b25bb6dd9e350bfd2b801cd1b4604a29",
+      "variantSha256": "13266d911889f9fee5bdd0b09a83c4ba4e7b863f3c5706d77b071d494bbd5e3a",
+      "originalUnchanged": true
+    },
+    "rehearsal-local-receiver.mjs": {
+      "variant": "rehearsal-r3-local-receiver.mjs",
+      "sourceSha256": "abcc38d018d23dbe447e4328aa2ffa6c168672f058a20684695e52f313d62d26",
+      "variantSha256": "062546a252740b21c9fc6dc33ffc4ec80bdf2a4cf423401bd3d6f2478cdab254",
+      "originalUnchanged": true
+    },
+    "rehearsal-show-browser.mjs": {
+      "variant": "rehearsal-r3-show-browser.mjs",
+      "sourceSha256": "1c6237500178279a4b173e63359fc66e11e665d00d24c9eff6c46414617ea082",
+      "variantSha256": "bc12660f69bc25715f15efbd7d90bebb55d4ff57af2362e58a490da9d4fdc63e",
+      "originalUnchanged": true
+    }
+  }
+}

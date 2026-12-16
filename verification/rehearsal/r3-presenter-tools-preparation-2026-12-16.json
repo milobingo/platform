@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "gameId": "fe57ac30-6154-4f65-8c5a-59709715438b",
+  "marker": "b2a9ee00-4733-4992-b3c3-497dc70d7112",
+  "reportedAt": "2026-12-16T18:26:13.393315+00:00",
+  "sourceOnly": true,
+  "scopeIssued": false,
+  "generation": null,
+  "expiresAt": null,
+  "hostWrites": 0,
+  "providerRequests": 0,
+  "processesStarted": 0,
+  "productionChanged": false,
+  "ownTests": {
+    "passed": 10,
+    "failed": 0,
+    "nature": "local synthetic PCM, intent protocol, config rejection and actual local bundle subprocess"
+  },
+  "sharedBindingTests": {
+    "passed": 5,
+    "failed": 0
+  },
+  "lint": "passed",
+  "actualPreservedSourceVerification": {
+    "performed": true,
+    "performedAtUtcMinute": "2026-12-16T18:19Z",
+    "sourceGameId": "ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6",
+    "sourceGeneration": 9,
+    "originalAndTrimmedFilesRead": 48,
+    "canonicalEntriesVerified": 24,
+    "nonzeroSamplesChanged": false,
+    "playbackSpeedChanged": false,
+    "providerRequests": 0,
+    "apiRequests": 0,
+    "approvalsInherited": 0,
+    "budgetMs": [
+      40454,
+      38421,
+      42696,
+      39694
+    ]
+  },
+  "files": {
+    "scripts/vlampie-v51/rehearsal-r3-presenter.mjs": "1f7e9945cd2db1d9f3553ee71c5c08f145fe0ad374bef34116e6148b745fbdc6",
+    "scripts/vlampie-v51/rehearsal-r3-presenter-browser.mjs": "c5b23d83431daf67ebd1a58557c6d33a916a3d15f87ef4973e8088f906431b66",
+    "scripts/vlampie-v51/rehearsal-r3-call-browser.mjs": "512cc0b1029ca61fe77a3b5db73ef3308af4a63a95544aa014c81e461dd68b48",
+    "scripts/vlampie-v51/rehearsal-r3-presenter-stimulus.mjs": "d8ab550652597a5e9ea4537dbb74a45fed59b1c27ed03147cb2a8c911e2378e1",
+    "scripts/vlampie-v51/rehearsal-r3-call-import-review.mjs": "4bc83ba0aeba713571d0165a0e7be1d113ee879dee85923f6b8d41c0ae61b817",
+    "scripts/vlampie-v51/rehearsal-r3-telemetry.mjs": "5496cffa78697667a3e39ccfa4d980b0944d73ba0bcd2b28dbcdb0dbaeea0a72",
+    "scripts/vlampie-v51/rehearsal-r3-hls.mjs": "7c8ecee90ac6858fb94e83bfa0a9f073d7771882d8abeafc3823b9317d05870c",
+    "scripts/vlampie-v51/rehearsal-r3-hls-control.mjs": "88ec725c463127ff91b75251f551ce0a0359ba684cd9fb37f01d1b113e836dad",
+    "scripts/vlampie-v51/rehearsal-r3-hls-watch.mjs": "5fd7f6702838f7e0beb372490cec81041d821c32ff29b1d72ab1cd49f35a6392",
+    "scripts/vlampie-v51/rehearsal-r3-full-clock.mjs": "275d23f380ab99f8f39bea020a6d47f6d4faaba3f6c6df7b2f9d4f782d0afe8e",
+    "scripts/vlampie-v51/rehearsal-r3-viewer-keeper.mjs": "227fed41bf5b6c5ff0cb1f7223660e20412976ed9a33e65819eac60bd6e337e2",
+    "scripts/vlampie-v51/rehearsal-r3-clips.mjs": "febc96dda33a7365b66f25344dc038c9e438f14e7d3490341f5d9e2b7e7f193e",
+    "scripts/vlampie-v51/rehearsal-r3-auth-export.mjs": "9477d00ed4be9dd011e2d9578fdcffdd035324ee70002a6ac149f1e3c9cac47a",
+    "scripts/vlampie-v51/rehearsal-r3-script-diagnostic.mjs": "c4f1199460ef68d58d8bb60b4f95cf10833147043c27ae2cbb8785d12d97d0eb",
+    "scripts/vlampie-v51/video-native-observation-r3.mjs": "758265291709ba1b0836d502b01873e81c98dce560beccf3efc4aaeea6658ecd",
+    "scripts/vlampie-v51/rehearsal-r3-call-reuse.mjs": "2586a2d229e855c02b1623bd0f3e7009be85778ae6726de41375484658f33ed5",
+    "scripts/vlampie-v51/rehearsal-r3-call-import.mjs": "75e27f2dceec728dddc6f3da178b3d1e89dad978d9ff7e6b41bdfe8838219954",
+    "scripts/vlampie-v51/rehearsal-r3-telemetry-entry.mjs": "406453d1cce4a522cb7c1c3f99bc9a29e589da8f41e82ecbd9d414c7dc6f81e7",
+    "scripts/vlampie-v51/build-r3-telemetry.mjs": "65ef9aa1362401754f78ffc47c888b1be4e5d69e0e80318ee2c82b3c07abf1a7",
+    "tests/vlampie-v51-r3-presenter-tools.test.mjs": "efd9250f6acc2f3131ae8a73e2f1ca376fee14944a222927ec5f085f88e21ba3",
+    "tests/vlampie-v51-r3-call-reuse.test.mjs": "77ca15b0efd4b6eb16788b2e50880541e5db7b338ad0f265bb885d80a4008c5b",
+    "tests/vlampie-v51-r3-telemetry-bundle.test.mjs": "af609581a5e0e55d845760163e6aa5ab579c4883caa57fcf0883557d6c275929"
+  },
+  "open": [
+    "R3 issued binding and root pairing",
+    "ordinary R3 media uploads and binding",
+    "all24 new full playback and technical approvals",
+    "cache-only preparation measurement",
+    "actual programme/call/native/HLS rehearsals",
+    "physical OBS, Chromecast and AirPlay"
+  ]
+}

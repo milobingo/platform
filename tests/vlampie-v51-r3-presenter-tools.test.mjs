@@ -1,0 +1,22 @@
+// Local fail-closed preparation checks. No R3 scope, browser, media or provider is started.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {v51PresenterRehearsalBinding} from '../scripts/vlampie-v51/rehearsal-r3-presenter.mjs';
+import {v51HlsRehearsalConfig} from '../scripts/vlampie-v51/rehearsal-r3-hls.mjs';
+import {v51OwnerHlsConfig} from '../scripts/vlampie-v51/rehearsal-r3-hls-control.mjs';
+import {v51HlsWatchConfig} from '../scripts/vlampie-v51/rehearsal-r3-hls-watch.mjs';
+import {v51FullClockConfig} from '../scripts/vlampie-v51/rehearsal-r3-full-clock.mjs';
+import {v51ViewerKeeperConfig} from '../scripts/vlampie-v51/rehearsal-r3-viewer-keeper.mjs';
+import {v51TelemetryConfig} from '../scripts/vlampie-v51/rehearsal-r3-telemetry.mjs';
+import {verifyV51TrimmedCallImports} from '../scripts/vlampie-v51/rehearsal-r3-call-import-review.mjs';
+import {v51AuthExportConfig,exportV51FreshAuth,V51_AUTH_EXPORT_SLOTS} from '../scripts/vlampie-v51/rehearsal-r3-auth-export.mjs';
+import {assertV51Number58Scope,runV51Number58Diagnostic} from '../scripts/vlampie-v51/rehearsal-r3-script-diagnostic.mjs';
+import {installV51PresenterBrowser} from '../scripts/vlampie-v51/rehearsal-r3-presenter-browser.mjs';
+import {installV51RehearsalCallBrowser} from '../scripts/vlampie-v51/rehearsal-r3-call-browser.mjs';
+import {installV51PresenterOutputObserver} from '../scripts/vlampie-v51/rehearsal-r3-presenter-stimulus.mjs';
+import {V51_R3} from '../scripts/vlampie-v51/rehearsal-r3-binding.mjs';
+const now=Date.now(),base={version:1,...V51_R3,generation:123,expiresAt:now+3600000,realParticipants:0,syntheticFamilies:true,workDirectory:'/private/full-runtime-r3',workRoot:'/private/full-runtime-r3/hls-window1',familyBrowserFile:'/private/full-runtime-r3/family.json',familyIndex:0,seconds:90,clientId:crypto.randomUUID(),instanceId:crypto.randomUUID(),ownerBrowserFile:'/private/full-runtime-r3/owner.json',viewerSessionFile:'/private/full-runtime-r3/viewer.json',proxyOrigin:'https://4gfnut4nr5l0xr-19123.proxy.runpod.net',secret:'a'.repeat(64)};
+test('all active R3 helper entry guards refuse the registered but unissued show before browser/network/provider work',()=>{for(const guard of [v51PresenterRehearsalBinding,v51HlsRehearsalConfig,v51OwnerHlsConfig,v51HlsWatchConfig,v51FullClockConfig,v51ViewerKeeperConfig,v51TelemetryConfig])for(const value of [base,{...base,gameId:'ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6',marker:'b4fdfca3-8e7d-496a-b6cb-36ddcb0213d0',generation:9,expiresAt:1797448310363},{...base,gameId:crypto.randomUUID()}])assert.throws(()=>guard(value));assert.throws(()=>v51FullClockConfig(base,{active:false}));});
+test('a previous show proof cannot produce a new R3 technical review or provider request',async()=>{let downloads=0;await assert.rejects(verifyV51TrimmedCallImports({binding:base,proof:{version:1,gameId:'ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6'},fetchClip:async()=>{downloads++;}}));assert.equal(downloads,0);});
+test('R3 source never inherits R2 dated authentication slots or one-time number58 provider authorization',async()=>{assert.equal(Object.keys(V51_AUTH_EXPORT_SLOTS).length,0);assert.throws(()=>v51AuthExportConfig(base),{safeCode:'v51_r3_auth_export_not_issued'});await assert.rejects(exportV51FreshAuth(base),{safeCode:'v51_r3_auth_export_not_issued'});assert.throws(()=>assertV51Number58Scope(base),{safeCode:'v51_r3_script_diagnostic_not_issued'});await assert.rejects(runV51Number58Diagnostic(base),{safeCode:'v51_r3_script_diagnostic_not_issued'});});
+test('all serialized R3 browser installers reject R2 before touching a window or microphone',()=>{const old={gameId:'ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6',marker:'b4fdfca3-8e7d-496a-b6cb-36ddcb0213d0',fixtureMarker:'b4fdfca3-8e7d-496a-b6cb-36ddcb0213d0',generation:9,role:'host'};for(const installer of [installV51PresenterBrowser,installV51RehearsalCallBrowser,installV51PresenterOutputObserver])assert.throws(()=>installer(old),error=>error instanceof Error&&!(error instanceof ReferenceError));});

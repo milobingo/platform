@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "gameId": "fe57ac30-6154-4f65-8c5a-59709715438b",
+  "marker": "b2a9ee00-4733-4992-b3c3-497dc70d7112",
+  "reportedAt": "2026-12-16T18:45:51.434658+00:00",
+  "sourceOnly": true,
+  "scopeIssued": false,
+  "generation": null,
+  "expiresAt": null,
+  "stagingRuntimeStarted": false,
+  "providerRequests": 0,
+  "hostWrites": 0,
+  "productionChanged": false,
+  "ownNodeTests": {
+    "passed": 28,
+    "failed": 0,
+    "nature": "local synthetic PCM, intent/replay protocol, config rejection, real local handler and SQLite, isolated bundle build/subprocess, injected-authority heartbeat scope doubles"
+  },
+  "sharedBindingTests": {
+    "passed": 6,
+    "failed": 0
+  },
+  "actualLocalChromiumTests": {
+    "passed": 2,
+    "failed": 0,
+    "nature": "full2752ms decoded WebAudio/onended plus mismatched-duration rejection; actual JPEG decode and per-native-frame pacing with synthetic peer/capture/HTTP fixtures",
+    "stagingOrRtpProof": false
+  },
+  "lint": "passed",
+  "nativePaths": {
+    "ipc": "/dev/shm/vlampie-v51-staging-full-show-r3-20261216/ipc",
+    "capture": "/tmp/vlampie-v51-staging-full-show-r3-20261216/capture",
+    "programmeJpeg": "/tmp/vlampie-v51-staging-full-show-r3-20261216/capture-jpeg",
+    "previewJpeg": "/tmp/vlampie-v51-staging-full-show-r3-20261216/preview-jpeg",
+    "privateConfigsRemainTmp": true,
+    "workspacePrivatePath": false
+  },
+  "fullMicrophoneSource": {
+    "existingMaximumMs": 12000,
+    "selectedSourceMs": 2752,
+    "oldTruncationMsRejected": 1800,
+    "requiresDecodedDurationAgreementMs": 2,
+    "requiresActualSourceEnded": true,
+    "requiresOriginalSenderRestored": true,
+    "respeed": false,
+    "newProviderGeneration": false
+  },
+  "outputProofRecovery": {
+    "semanticTrigger": {
+      "status": 409,
+      "serverCode": "output_proof"
+    },
+    "actionsRetried": [
+      "poll"
+    ],
+    "ackRetried": false,
+    "nativeCueReplayed": false,
+    "sourceChangedByHelper": false,
+    "maximumAttempts": 3,
+    "windowMs": 15000,
+    "originalGrantExtended": false,
+    "ordinaryAuthorityRequiredBeforeRemeasure": true,
+    "afterAwaitBudgetRequiredBeforeApply": true,
+    "realLocalHandlerTest": true,
+    "localHandlerGameAndHoldPreserved": true,
+    "revokedGrantStopsBeforeMeasurement": true
+  },
+  "primarySource": {
+    "programme": "418d52155f820a38d58228a7577387be052b7347a698b0026755273f021bbf13",
+    "transport": "bd7855dd46086ad3ce6da2295a02eb44f6494f1368b3ed7a9afb2ddc9d97afd0",
+    "proofRecovery": "f6b56b5b00e81c745738b94b23395f8879cdd39dab290399142347d144d494a8",
+    "adapter": "0e8d91688ef849793fd33d8317263a210af21c8e29d44c578b333da4c89f7b4d"
+  },
+  "previousReports": {
+    "verification/rehearsal/r3-presenter-tools-preparation-2026-12-16.json": "b25e17c6928d4cc6de7155193e4a8ad628216627ff4c7635ce6f49b594073f5c",
+    "verification/rehearsal/r3-native-heartbeat-preparation-2026-12-16-final.json": "e8976d9959a7c61df6dcffe5a6912e2c375171e583210ddedafda337883877d3"
+  },
+  "files": {
+    "scripts/vlampie-v5/adapter-r3.mjs": "4ff226cfc693613be783f927e6a27b2a2ed43192296fa22d7799df3aee1bb737",
+    "scripts/vlampie-v5/private-programme-browser-r3.mjs": "f91bf41d8fe51028fca8d4ba45ca40f2286b24e8acdb9dce1b4288f9748daaf8",
+    "scripts/vlampie-v5/private-programme-contract-r3.mjs": "13cf5f9498c65a57d81b8700743597a1c4a963948e8269f1c3dc2db0d27aea00",
+    "scripts/vlampie-v5/private-programme-r3.mjs": "707b757a36c9a92d6302e698a7496031babe9faf35f134aaebe34fea425959d1",
+    "scripts/vlampie-v5/private-programme-transport-r3.mjs": "2db6fb074e5d54dcc04b7554156caf7469fa6d49708ee8c2ce7960a3194ff86d",
+    "scripts/vlampie-v51/adapter-exit-diagnostic-r3.mjs": "64e731fc3f4ec79aa5de203ec0cabfdf296389c404bd265534f14c1d7004777d",
+    "scripts/vlampie-v51/build-r3-programme.mjs": "a82bd1a80aa06519c84ec14610bf907855a919570c9019f8e2ad73e9f55fd2a3",
+    "scripts/vlampie-v51/build-r3-telemetry.mjs": "65ef9aa1362401754f78ffc47c888b1be4e5d69e0e80318ee2c82b3c07abf1a7",
+    "scripts/vlampie-v51/compositor-proof-recovery-r3.mjs": "2b9d045542912a7695cf3330f692f42d25d48c8263f948075a44cff40fe55d8a",
+    "scripts/vlampie-v51/native-fallback-board-recovery-r3.mjs": "f6ce62523720c309380e8333eec9850ca67942cb61ec6f0828ec2ffc9717fc14",
+    "scripts/vlampie-v51/native-heartbeat-recovery-r3.mjs": "108f88f926d9946b35c03e8c45908d435df6c063810cc8faa66124d654c41160",
+    "scripts/vlampie-v51/native-heartbeat-timeout-recovery-r3.mjs": "bd02be289e99502044fff0bd14ca0dbf72e16ec9585a45fd5439b4855f966c18",
+    "scripts/vlampie-v51/native-preview-uploader-r3.mjs": "03fb637b85116f5afcad47d4ff7806ca23df0590069a79f8b4aaf4f6dfc0636e",
+    "scripts/vlampie-v51/native-r3-scope.mjs": "259afe3750f0376c6b5729c8b11f73b3435e43396565e2091edef518ea761926",
+    "scripts/vlampie-v51/private-full-strip-candidate-r3-entry.mjs": "2ab7897cba83f88454d4f069ada1394cc723df757c3a0f20ff1ba24468502df8",
+    "scripts/vlampie-v51/private-full-strip-candidate-r3.mjs": "280ce211b923215296e082874138d3d6a0f8d0174c34d50e561a6b5b44e35584",
+    "scripts/vlampie-v51/rehearsal-r3-auth-export.mjs": "9477d00ed4be9dd011e2d9578fdcffdd035324ee70002a6ac149f1e3c9cac47a",
+    "scripts/vlampie-v51/rehearsal-r3-call-browser.mjs": "26985cc6a3cdda03d0a93ae71a2fb6227d35d422cbfe6b02219fc330c708dc35",
+    "scripts/vlampie-v51/rehearsal-r3-call-import-review.mjs": "4bc83ba0aeba713571d0165a0e7be1d113ee879dee85923f6b8d41c0ae61b817",
+    "scripts/vlampie-v51/rehearsal-r3-call-import.mjs": "75e27f2dceec728dddc6f3da178b3d1e89dad978d9ff7e6b41bdfe8838219954",
+    "scripts/vlampie-v51/rehearsal-r3-call-reuse.mjs": "2586a2d229e855c02b1623bd0f3e7009be85778ae6726de41375484658f33ed5",
+    "scripts/vlampie-v51/rehearsal-r3-clips.mjs": "febc96dda33a7365b66f25344dc038c9e438f14e7d3490341f5d9e2b7e7f193e",
+    "scripts/vlampie-v51/rehearsal-r3-full-clock.mjs": "275d23f380ab99f8f39bea020a6d47f6d4faaba3f6c6df7b2f9d4f782d0afe8e",
+    "scripts/vlampie-v51/rehearsal-r3-hls-control.mjs": "88ec725c463127ff91b75251f551ce0a0359ba684cd9fb37f01d1b113e836dad",
+    "scripts/vlampie-v51/rehearsal-r3-hls-watch.mjs": "5fd7f6702838f7e0beb372490cec81041d821c32ff29b1d72ab1cd49f35a6392",
+    "scripts/vlampie-v51/rehearsal-r3-hls.mjs": "7c8ecee90ac6858fb94e83bfa0a9f073d7771882d8abeafc3823b9317d05870c",
+    "scripts/vlampie-v51/rehearsal-r3-presenter-browser.mjs": "c5b23d83431daf67ebd1a58557c6d33a916a3d15f87ef4973e8088f906431b66",
+    "scripts/vlampie-v51/rehearsal-r3-presenter-stimulus.mjs": "41c7c9c97b935c76f712fe217f9c1c12e66454983c3cfe6a72bc95d74381d1e4",
+    "scripts/vlampie-v51/rehearsal-r3-presenter.mjs": "1f7e9945cd2db1d9f3553ee71c5c08f145fe0ad374bef34116e6148b745fbdc6",
+    "scripts/vlampie-v51/rehearsal-r3-script-diagnostic.mjs": "c4f1199460ef68d58d8bb60b4f95cf10833147043c27ae2cbb8785d12d97d0eb",
+    "scripts/vlampie-v51/rehearsal-r3-telemetry-entry.mjs": "406453d1cce4a522cb7c1c3f99bc9a29e589da8f41e82ecbd9d414c7dc6f81e7",
+    "scripts/vlampie-v51/rehearsal-r3-telemetry.mjs": "5496cffa78697667a3e39ccfa4d980b0944d73ba0bcd2b28dbcdb0dbaeea0a72",
+    "scripts/vlampie-v51/rehearsal-r3-viewer-keeper.mjs": "227fed41bf5b6c5ff0cb1f7223660e20412976ed9a33e65819eac60bd6e337e2",
+    "scripts/vlampie-v51/video-build-bridge-r3.mjs": "70907db4e617a46281f787e51077a5dbf34135b9d39ecdd0d4052540381f3086",
+    "scripts/vlampie-v51/video-native-observation-r3.mjs": "dd005856263f8f58c8f6df521c75fdef077be85bc534e42a664a058dc14ec2dc",
+    "tests/vlampie-v51-r3-call-reuse.test.mjs": "77ca15b0efd4b6eb16788b2e50880541e5db7b338ad0f265bb885d80a4008c5b",
+    "tests/vlampie-v51-r3-native-heartbeat.test.mjs": "677174390afbd90eea1efd52513f52b9f44d48195b4dfc98e9ff8f84e8b2ac8c",
+    "tests/vlampie-v51-r3-presenter-tools.test.mjs": "efd9250f6acc2f3131ae8a73e2f1ca376fee14944a222927ec5f085f88e21ba3",
+    "tests/vlampie-v51-r3-programme-pacing-browser.test.mjs": "4f48aef08564064f7246d9d5acda522f7a5446b1ab7bc85c5f9325a294f6d0c6",
+    "tests/vlampie-v51-r3-programme-recovery.test.mjs": "7547871b05dc233e0ac86db0d865fd151048eeda331c11797837bc749feb3002",
+    "tests/vlampie-v51-r3-stimulus-browser.test.mjs": "bd7f666dfd47bbba3c906298f8e6a2aa5235ef7a689395d2848fc632d48e889a",
+    "tests/vlampie-v51-r3-stimulus-duration.test.mjs": "d87149f1a20f243fc747c0c761f61d3059517c2ecde9c5e1ef49bd2e033573e5",
+    "tests/vlampie-v51-r3-telemetry-bundle.test.mjs": "af609581a5e0e55d845760163e6aa5ab579c4883caa57fcf0883557d6c275929"
+  },
+  "open": [
+    "actual new R3 scope and ordinary authority/pairing",
+    "actual new R3 audio binding and all24 new technical playback approvals",
+    "actual GPT-Live/spoken choice, family/public track separation and call-return rehearsal",
+    "actual native and received programme proof/82s complete film/full show",
+    "actual HLS90s windows and latency",
+    "physical OBS, Chromecast and AirPlay"
+  ]
+}

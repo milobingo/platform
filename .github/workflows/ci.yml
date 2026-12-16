@@ -82,6 +82,7 @@ jobs:
           python3 -B tests/test_vlampie_v51_staging_config.py
           python3 -B tests/test_vlampie_v51_full_config.py
           python3 -B tests/test_vlampie_v51_full_r2_config.py
+          python3 -B tests/test_vlampie_v51_full_r3_config.py
           python3 -B tests/vlampie-v51-video.test.py
           python3 -B tests/vlampie-v51-full-resource.test.py
           python3 -B tests/vlampie-v51-postshow-native.test.py
@@ -97,6 +98,9 @@ jobs:
           python3 -B tests/vlampie-v51-end-cleanup.test.py
           python3 -B tests/vlampie-v51-adapter-diagnostic-restore.test.py
           python3 -B tests/vlampie-v51-r2-host-observe.test.py
+          python3 -B tests/vlampie-v51-native-r3-preparation.test.py
+          python3 -B tests/vlampie-v51-r3-receiver-stop.test.py
+          python3 -B tests/vlampie-v51-r3-end-cleanup.test.py
       - name: Protected deployment and one-time handoff boundaries
         run: |
           python3 -B tests/check-protected-deployer.py
@@ -115,4 +119,10 @@ jobs:
           node --test tests/vlampie-v51-programme-pacing-browser.test.mjs tests/vlampie-v51-receiver-browser.test.mjs
           pnpm test:browser
       - name: V51 recovery component acceptance
-        run: node --test tests/vlampie-v51-result-ui.test.mjs
+        run: |
+          V51_FFMPEG_BINARY="$(command -v ffmpeg)"
+          V51_FFPROBE_BINARY="$(command -v ffprobe)"
+          test -x "$V51_FFMPEG_BINARY"
+          test -x "$V51_FFPROBE_BINARY"
+          export V51_FFMPEG_BINARY V51_FFPROBE_BINARY
+          node --test tests/vlampie-v51-result-ui.test.mjs tests/vlampie-v51-r3-programme-pacing-browser.test.mjs tests/vlampie-v51-r3-stimulus-browser.test.mjs tests/vlampie-v51-r3-show-browser.test.mjs tests/vlampie-v51-media-inspect-browser.test.mjs

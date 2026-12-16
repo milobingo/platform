@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "gameId": "fe57ac30-6154-4f65-8c5a-59709715438b",
+  "reportedAt": "2026-12-16T18:30:57.506842+00:00",
+  "sourceOnly": true,
+  "scopeIssued": false,
+  "generation": null,
+  "expiresAt": null,
+  "runtimeStarted": false,
+  "providerRequests": 0,
+  "hostWrites": 0,
+  "primarySource": {
+    "adapterSha256": "868f05572063e43fddf42c5f6eebe740c38a854bdb035e32edc2563fcb522b7f",
+    "exitDiagnosticSha256": "0471cf5a67efa15021f08170247f10d2d38116038f027310a3131a98f7a489a6",
+    "timeoutRecoverySha256": "7160b29b13bc48f97835ef0f172924658c4807dddd835d728f3b02b512c62c07"
+  },
+  "requiredActualMetadata": [
+    "gameId",
+    "environment",
+    "engineId",
+    "generation",
+    "ownerId",
+    "fixtureMarker",
+    "expiresAt"
+  ],
+  "retryPolicy": {
+    "requestDeadlineMs": 6000,
+    "observedFailureElapsedMs": [
+      5000,
+      7000
+    ],
+    "maxScheduledRetries": 3,
+    "backoffMs": [
+      1000,
+      2000,
+      4000
+    ],
+    "maxRecoveryWindowMs": 30000,
+    "grantDeadlineExtended": false,
+    "ackRetried": false,
+    "revocationRetried": false,
+    "initialUnconfirmedTimeoutRetried": false
+  },
+  "localTests": {
+    "passed": 4,
+    "failed": 0,
+    "nature": "injected elapsed-time protocol doubles and actual local isolated bundle build"
+  },
+  "lint": "passed",
+  "files": {
+    "scripts/vlampie-v51/native-r3-scope.mjs": "259afe3750f0376c6b5729c8b11f73b3435e43396565e2091edef518ea761926",
+    "scripts/vlampie-v51/adapter-exit-diagnostic-r3.mjs": "5b2e0e76dcc6ecd3f1a8cfffb69a7f32c82829fca58c110a432ec2bb88ee96e7",
+    "scripts/vlampie-v51/native-heartbeat-recovery-r3.mjs": "108f88f926d9946b35c03e8c45908d435df6c063810cc8faa66124d654c41160",
+    "scripts/vlampie-v51/native-heartbeat-timeout-recovery-r3.mjs": "bd02be289e99502044fff0bd14ca0dbf72e16ec9585a45fd5439b4855f966c18",
+    "scripts/vlampie-v51/native-fallback-board-recovery-r3.mjs": "f6ce62523720c309380e8333eec9850ca67942cb61ec6f0828ec2ffc9717fc14",
+    "scripts/vlampie-v5/adapter-r3.mjs": "952761ab25669dd98be584ab959520a75d7cd917412a59ba9c927564a02d2b29",
+    "scripts/vlampie-v51/video-build-bridge-r3.mjs": "70907db4e617a46281f787e51077a5dbf34135b9d39ecdd0d4052540381f3086",
+    "tests/vlampie-v51-r3-native-heartbeat.test.mjs": "8d4fb343236eed206a3959ca73c74b903a1d0935a97055a3fe85cf8cc495dd97"
+  },
+  "open": [
+    "future actual R3 scope and engine pairing",
+    "actual network timeout recovery/native application",
+    "actual received 2D\u20133D programme evidence"
+  ],
+  "issuedIdentityRecognitionTimeIndependentForExplicitExpiryChecks": true
+}
