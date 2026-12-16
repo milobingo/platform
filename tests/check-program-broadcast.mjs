@@ -29,8 +29,8 @@ async function fixture(t){
   if(method==='ListIngress')return Response.json({items:ingresses});
   if(method==='CreateIngress'){const entry={ingress_id:'IN_test',url:'https://ingress.example.test/whip',stream_key:'test-whip-bearer-private',...body};ingresses.push(entry);return Response.json(entry);}
   if(method==='ListParticipants')return Response.json({participants});
-  if(method==='ListEgress')return Response.json({items:egresses.filter(entry=>entry.status==='EGRESS_ACTIVE')});
-  if(method==='StartEgress'){const entry={egress_id:'EG_test_'+egresses.length,status:'EGRESS_ACTIVE',...body};egresses.push(entry);return Response.json(entry);}
+  if(method==='ListEgress')return Response.json({items:egresses.filter(entry=>[undefined,0,1,2,'EGRESS_STARTING','EGRESS_ACTIVE','EGRESS_ENDING'].includes(entry.status))});
+  if(method==='StartEgress'){const entry={egress_id:'EG_test_'+egresses.length,status:'EGRESS_ACTIVE',room_name:body.room_name,egress:body};egresses.push(entry);return Response.json(entry);}
   if(method==='StopEgress'){const entry=egresses.find(entry=>entry.egress_id===body.egress_id);if(entry)entry.status='EGRESS_COMPLETE';return Response.json(entry||{});}
   return Response.json({});
  };
@@ -70,11 +70,54 @@ test('prepare is durable, retries reuse one WHIP ingress and two tabs create no 
 });
 test('one HLS encoder uses only the programme publisher AV, survives refresh, and has explicit stop paths',async t=>{
  const h=await fixture(t);await h.prepare();assert.equal((await h.control('start-hls')).status,409);assert.equal((await h.read()).programBroadcast.control,undefined,'waiting for OBS has no uncertain encoder side effect and can be retried immediately');h.ready();const before=await h.read();const started=await h.control('start-hls');assert.equal(started.status,200);assert.equal((await h.control('start-hls')).status,200);assert.equal(h.upstream.filter(x=>x.method==='StartEgress').length,1);
- const request=h.egresses[0];assert.equal(request.media.video_track_id,'TR_video');assert.equal(request.media.audio.routes[0].track_id,'TR_audio');assert.equal(request.advanced.video_bitrate+request.advanced.audio_bitrate,1250);assert.equal(request.outputs[0].segments.segment_duration,1);assert.equal(request.advanced.key_frame_interval,1);assert.deepEqual([request.advanced.width,request.advanced.height,request.advanced.framerate,request.advanced.video_codec,request.advanced.audio_codec],[1280,720,30,'H264_MAIN','AAC']);assert.equal(PROGRAM_PROFILE.totalBitrate,1250000);assert(request.outputs[0].segments.filename_prefix.startsWith('/out/'+h.game.id+'/'));
+ const request=h.egresses[0].egress;assert.equal(request.media.video_track_id,'TR_video');assert.equal(request.media.audio.routes[0].track_id,'TR_audio');assert.equal(request.advanced.video_bitrate+request.advanced.audio_bitrate,1250);assert.equal(request.outputs[0].segments.segment_duration,1);assert.equal(request.advanced.key_frame_interval,1);assert.deepEqual([request.advanced.width,request.advanced.height,request.advanced.framerate,request.advanced.video_codec,request.advanced.audio_codec],[1280,720,30,'H264_MAIN','AAC']);assert.equal(PROGRAM_PROFILE.totalBitrate,1250000);assert(request.outputs[0].segments.filename_prefix.startsWith('/out/'+h.game.id+'/'));
  assert.equal((await h.invoke('cast',{}, {user:'family',admin:false})).status,409,'an API start acknowledgement is not a playable playlist');await h.manifest();assert.equal((await h.invoke('cast',{}, {user:'family',admin:false})).status,200);
  const firstGeneration=(await h.read()).programBroadcast.generation;h.egresses[0].status='EGRESS_COMPLETE';assert.equal((await h.control('start-hls')).status,200);assert.notEqual((await h.read()).programBroadcast.generation,firstGeneration,'a replacement encoder cannot reuse cached segment names after a restart');
  assert.equal((await h.control('stop-hls')).status,200);assert.equal(h.egresses.at(-1).status,'EGRESS_COMPLETE');assert.equal((await h.read()).programBroadcast.enabled,true);assert.equal((await h.read()).programBroadcast.egressId,null);assert.equal((await h.invoke('token',{}, {user:'family',admin:false})).status,200,'stopping tv leaves direct WebRTC enabled');
  assert.equal((await h.control('stop')).status,200);assert.equal((await h.read()).programBroadcast.enabled,true);assert.equal((await h.read()).programBroadcast.status,'stopped');assert.equal((await h.invoke('token',{}, {user:'family',admin:false})).status,409);assert.deepEqual((await h.read()).state,before.state,'stop cannot release a call hold or alter a draw clock');
+});
+test('changed publisher tracks cannot reuse an old advancing HLS feed or mint new cast access',async t=>{
+ const h=await fixture(t);await h.prepare();h.ready();await h.control('start-hls');await h.manifest();
+ const before=await h.read(),oldCast=await h.invoke('cast',{}, {user:'family',admin:false});assert.equal(oldCast.status,200);
+ assert.equal((await h.invoke()).data.hls.available,true,'prime the bounded status cache with the old current source');
+ h.setParticipants([{identity:'programme-'+h.game.id,tracks:[{sid:'TR_new_video',type:'VIDEO',name:PROGRAM_TRACK_NAMES.video},{sid:'TR_new_audio',type:'AUDIO',name:PROGRAM_TRACK_NAMES.audio}]}]);
+ const stale=await h.control('start-hls');assert.equal(stale.status,409);assert.equal(stale.data.error.code,'hls_tracks_changed');
+ assert.equal((await h.read()).programBroadcast.control,undefined,'known read-only mismatch has no uncertain encoder effect');
+ const cast=await h.invoke('cast',{}, {user:'family',admin:false});assert.equal(cast.status,409);assert.equal(cast.data.error.code,'hls_tracks_changed','cast admission uses fresh provider facts even while status is cached');assert.equal(cast.data.url,undefined);
+ assert.equal(h.upstream.filter(x=>x.method==='StartEgress').length,1);assert.equal(h.upstream.filter(x=>x.method==='StopEgress').length,0,'status and rejected start never stop an existing encoder');
+ await new Promise(resolve=>setTimeout(resolve,2050));const state=await h.invoke();assert.equal(state.data.state,'live');assert.equal(state.data.hls.available,false);assert.equal(state.data.hls.trackBinding,'changed');assert.equal(state.data.hls.encoderActive,true);assert.equal(state.data.hls.encoderStopping,false);assert.equal(state.data.hls.recoveryAction,'stop-hls-then-start-hls');
+ assert.equal((await handleProgramHls(new Request(oldCast.data.url),h.env)).status,200,'existing capabilities remain until deliberate ordinary stop; playlist advancement cannot attest to a current source');
+ assert.equal((await h.control('stop-hls')).status,200);assert.equal((await handleProgramHls(new Request(oldCast.data.url),h.env)).status,410);
+ assert.equal((await h.control('start-hls')).status,200);await h.manifest();assert.equal((await h.invoke('cast',{}, {user:'family',admin:false})).status,200);
+ assert.equal(h.egresses.length,2);assert.equal(h.egresses[1].egress.media.video_track_id,'TR_new_video');assert.equal(h.egresses[1].egress.media.audio.routes[0].track_id,'TR_new_audio');
+ assert.equal(h.upstream.filter(x=>x.method==='CreateRoom').length,1);assert.equal(h.ingresses.length,1);
+ const after=await h.read();for(const key of ['state','books','plan','settings','orders','results'])assert.deepEqual(after[key],before[key],key+' is preserved by deliberate HLS replacement');
+});
+test('HLS reuse reads the real unified request and protobuf JSON defaults, never guessed wrappers or capture-all audio',async t=>{
+ const h=await fixture(t);await h.prepare();h.ready();await h.control('start-hls');await h.manifest();
+ h.setParticipants([{identity:'programme-'+h.game.id,tracks:[{sid:'TR_video',type:1,name:PROGRAM_TRACK_NAMES.video},{sid:'TR_audio',name:PROGRAM_TRACK_NAMES.audio}]}]);
+ const body=structuredClone(h.egresses[0].egress);h.egresses[0].egress={roomName:body.room_name,media:{videoTrackId:'TR_video',audio:{routes:[{trackId:'TR_audio'}]}}};
+ assert.equal((await h.control('start-hls')).status,200);assert.equal((await h.invoke('cast',{}, {user:'family',admin:false})).status,200,'default false captureAll and default zero AUDIO may be omitted by protobuf JSON');
+ const invalid=[{media:body.media},{request:{egress:body}},{room_name:'programme-other',egress:body},{egress:{...body,room_name:'programme-other'}},{egress:{...body,room_name:undefined}},{egress:{...body,media:{...body.media,audio:{capture_all:true,routes:body.media.audio.routes}}}},{egress:{...body,media:{...body.media,audio:{captureAll:'false',routes:body.media.audio.routes}}}},{egress:{...body,media:{...body.media,audio:{routes:[...body.media.audio.routes,...body.media.audio.routes]}}}},{egress:{...body,media:{...body.media,audio:{routes:[{track_id:'TR_audio',participant_identity:'*'}]}}}},{egress:{...body,media:{...body.media,audio:{routes:[{track_id:'TR_audio',exclude:true}]}}}},{egress:{...body,media:{...body.media,audio:{routes:[{track_id:'TR_audio',track_name:'synthesized-microphone'}]}}}},{egress:{...body,media:{...body.media,audio:{routes:[{trackId:'TR_audio',trackName:'synthesized-microphone'}]}}}},{egress:{...body,media:{...body.media,audio:{routes:[{track_id:'TR_audio',channel:1}]}}}},{egress:{...body,media:{...body.media,audio:{routes:[{track_id:'TR_audio',channel:'AUDIO_CHANNEL_LEFT'}]}}}},{egress:{...body,media:{...body.media,video_track_id:'not-a-track-sid'}}},{egress:{...body,media:{...body.media,audio:{routes:[{track_id:'wrong-audio-sid'}]}}}}];
+ for(const request of invalid){
+  h.egresses[0]={egress_id:'EG_test_0',status:'EGRESS_ACTIVE',room_name:'programme-'+h.game.id,...request};
+  const start=await h.control('start-hls');assert.equal(start.status,409);assert.equal(start.data.error.code,'hls_tracks_unknown');assert.equal((await h.read()).programBroadcast.control,undefined);
+  const cast=await h.invoke('cast',{}, {user:'family',admin:false});assert.equal(cast.status,409);assert.equal(cast.data.error.code,'hls_tracks_unknown');
+ }
+ assert.equal(h.upstream.filter(x=>x.method==='StartEgress').length,1);assert.equal(h.upstream.filter(x=>x.method==='StopEgress').length,0);
+});
+test('a stopped-in-progress encoder and an absent current publisher cannot admit another encoder',async t=>{
+ const h=await fixture(t);await h.prepare();h.ready();await h.control('start-hls');await h.manifest();h.egresses[0].status='EGRESS_ENDING';await new Promise(resolve=>setTimeout(resolve,2050));const stopping=await h.invoke();assert.equal(stopping.data.hls.encoderActive,true);assert.equal(stopping.data.hls.encoderStopping,true);assert.equal(stopping.data.hls.available,false);
+ let result=await h.control('start-hls');assert.equal(result.status,409);assert.equal(result.data.error.code,'hls_stopping');assert.equal((await h.invoke('cast',{}, {user:'family',admin:false})).status,409);
+ h.egresses[0].status='EGRESS_ACTIVE';h.setParticipants([{identity:'programme-'+h.game.id,tracks:[{sid:'TR_video',type:1,name:PROGRAM_TRACK_NAMES.video},{sid:'not-an-audio-track',name:PROGRAM_TRACK_NAMES.audio}]}]);assert.equal((await h.control('start-hls')).data.error.code,'broadcast_waiting');assert.equal((await h.invoke('cast',{}, {user:'family',admin:false})).status,409);h.setParticipants([]);result=await h.control('start-hls');assert.equal(result.status,409);assert.equal(result.data.error.code,'broadcast_waiting');
+ assert.equal((await h.invoke('cast',{}, {user:'family',admin:false})).status,409);assert.equal(h.upstream.filter(x=>x.method==='StartEgress').length,1);
+});
+test('unknown HLS start completion keeps its lease and a later deliberate retry never bypasses changed tracks',async t=>{
+ const h=await fixture(t);await h.prepare();h.ready();h.setDelay(async method=>{if(method==='StartEgress'){h.egresses.push({egress_id:'EG_started_response_lost',status:'EGRESS_ACTIVE',room_name:'programme-'+h.game.id,egress:structuredClone(h.upstream.at(-1).body)});throw Error('Response lost after real provider-side application');}});
+ assert.equal((await h.control('start-hls')).status,503);assert((await h.read()).programBroadcast.control.until>Date.now());assert.equal((await h.control('start-hls')).status,409);h.setDelay(null);
+ await h.store.mutate(h.game.id,{},game=>{game.programBroadcast.control.until=1;});
+ h.setParticipants([{identity:'programme-'+h.game.id,tracks:[{sid:'TR_later_video',type:'VIDEO',name:PROGRAM_TRACK_NAMES.video},{sid:'TR_later_audio',type:'AUDIO',name:PROGRAM_TRACK_NAMES.audio}]}]);
+ const retry=await h.control('start-hls');assert.equal(retry.status,409);assert.equal(retry.data.error.code,'hls_tracks_changed');assert.equal(h.upstream.filter(x=>x.method==='StartEgress').length,1);assert.equal(h.egresses.length,1);assert.equal(h.upstream.filter(x=>x.method==='StopEgress').length,0);
 });
 test('captured native WHIP provider names reach viewer status/tokens and select only the reserved publisher for HLS',async t=>{
  const h=await fixture(t);await h.prepare();
@@ -85,7 +128,7 @@ test('captured native WHIP provider names reach viewer status/tokens and select 
  const state=await h.invoke();assert.equal(state.data.state,'live');assert.deepEqual(state.data.programTrackNames,{video:'synthesized-camera',audio:'synthesized-microphone'});
  const viewer=await h.invoke('token',{}, {user:'family',admin:false});assert.equal(viewer.status,200);assert.deepEqual(viewer.data.programTrackNames,state.data.programTrackNames);assert.equal(viewer.data.publisherIdentity,'programme-'+h.game.id);
  assert.equal(h.ingresses[0].video.name,'synthesized-camera');assert.equal(h.ingresses[0].audio.name,'synthesized-microphone');assert.equal(h.ingresses[0].enable_transcoding,false);
- assert.equal((await h.control('start-hls')).status,200);assert.equal(h.egresses[0].media.video_track_id,'TR_native_video');assert.equal(h.egresses[0].media.audio.routes[0].track_id,'TR_native_audio');assert.equal(h.egresses[0].media.audio.capture_all,false);
+ assert.equal((await h.control('start-hls')).status,200);assert.equal(h.egresses[0].egress.media.video_track_id,'TR_native_video');assert.equal(h.egresses[0].egress.media.audio.routes[0].track_id,'TR_native_audio');assert.equal(h.egresses[0].egress.media.audio.capture_all,false);
 });
 test('a provider timeout retains a bounded durable lease and a deliberate later retry reconciles instead of creating again',async t=>{
  const h=await fixture(t);h.setFailure(method=>method==='CreateIngress');assert.equal((await h.prepare()).status,503);assert.equal((await h.prepare()).status,409);assert((await h.read()).programBroadcast.control.until>Date.now());
@@ -125,7 +168,7 @@ test('playlist retry exhaustion is bounded and every reopened file retains the s
  for(const replace of [()=>symlink(outside,path),()=>link(outside,path)]){await writeFile(path,'');let retries=0;await assert.rejects(readProgramPlaylist(settings,game,'',async()=>{retries++;await unlink(path);await replace();}));assert.equal(retries,1,'a swapped symlink or hardlink is rejected on the next fresh open');await unlink(path);}
 });
 test('availability and playlist GET/HEAD use the same complete snapshot without retrying segments',async t=>{
- const h=await fixture(t);await h.prepare();h.ready();const directory=await h.manifest(),path=join(directory,'live.m3u8'),game=await h.read(),cap=programHlsCapability(validateBroadcastConfiguration(h.configuration),game),url=origin+'/api/broadcast/hls/'+cap.capability+'/live.m3u8';
+ const h=await fixture(t);await h.prepare();h.ready();await h.control('start-hls');const directory=await h.manifest(),path=join(directory,'live.m3u8'),game=await h.read(),cap=programHlsCapability(validateBroadcastConfiguration(h.configuration),game),url=origin+'/api/broadcast/hls/'+cap.capability+'/live.m3u8';
  assert.equal((await h.invoke()).data.hls.available,true);const get=await handleProgramHls(new Request(url),h.env),body=await get.text(),head=await handleProgramHls(new Request(url,{method:'HEAD'}),h.env);assert.equal(get.status,200);assert.equal(head.status,200);assert.equal(head.headers.get('content-length'),String(Buffer.byteLength(body)));assert.equal(await head.text(),'');
  await writeFile(path,'');assert.equal((await h.invoke()).data.hls.available,false);assert.equal((await h.invoke('cast',{}, {user:'family',admin:false})).status,409);for(const method of ['GET','HEAD'])assert.equal((await handleProgramHls(new Request(url,{method}),h.env)).status,503);
  const segment=await handleProgramHls(new Request(url.replace('live.m3u8','segment_7.ts')),h.env);assert.equal(segment.status,200);assert.equal(await segment.text(),'representative-media-bytes');
