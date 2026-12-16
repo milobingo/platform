@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "at": "2026-12-16T23:33:21Z",
+  "profile": "local-synthetic-recovery-browser-components",
+  "staging": false,
+  "failedFullCi": {
+    "runId": 49927070688,
+    "commit": "c978556c5419e2f24839026ee738e7ec30550321",
+    "step": "V51 recovery component acceptance",
+    "assertion": "original.length>35",
+    "failedLogSha256": "7066668e31c172415e55e85dd6aedcbac58a194f4ffd48ac222f7086c0b672d5"
+  },
+  "change": "Run the same five browser component files with --test-concurrency=1; do not lower or remove assertions.",
+  "suspectedCause": "Concurrent browser resource contention; not independently proved on the failed runner.",
+  "actualLocalResult": {
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "durationMs": 19577.267955,
+    "unchanged1280Frames": 49,
+    "unchanged1280PositiveAudioBins": 26,
+    "resizedRecordingFrames": 73,
+    "resizedIncompatibleDimensionFrames": 24,
+    "resizedPositiveAudioBins": 38
+  },
+  "testsChanged": false,
+  "fullCiPassedByThisLocalTest": false,
+  "officialPlingoOrContinuityProved": false,
+  "sourceFiles": {
+    ".github/workflows/ci.yml": "ba43bcf4dbc92981aec5ae37251e6647624dc2b85641dd99d67694c8db7ecd95",
+    "tests/vlampie-v51-media-inspect-browser.test.mjs": "89f5b2d2242a7ca4bf0eab10358a516b6fb45eddbbf749d3f904f332aef47893"
+  }
+}

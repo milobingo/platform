@@ -137,6 +137,8 @@ jobs:
           pnpm test:browser
       - name: Direct WHIP loopback component acceptance
         run: node --test --test-concurrency=1 tests/vlampie-v51-direct-whip-loopback.test.mjs
+      - name: Private R4 Chromium shared-memory profiles
+        run: node --test --test-concurrency=1 tests/vlampie-v51-r4-shm-clients.test.mjs tests/vlampie-v51-r4-receiver-shm-cdp.test.mjs
       - name: Install media decoder for component acceptance
         run: |
           sudo apt-get update
@@ -150,7 +152,8 @@ jobs:
           test -x "$V51_FFMPEG_BINARY"
           test -x "$V51_FFPROBE_BINARY"
           export V51_FFMPEG_BINARY V51_FFPROBE_BINARY
-          node --test tests/vlampie-v51-result-ui.test.mjs tests/vlampie-v51-r3-programme-pacing-browser.test.mjs tests/vlampie-v51-r3-stimulus-browser.test.mjs tests/vlampie-v51-r3-show-browser.test.mjs tests/vlampie-v51-media-inspect-browser.test.mjs
+          # Isolate recording fixtures; preserve their original sample assertions.
+          node --test --test-concurrency=1 tests/vlampie-v51-result-ui.test.mjs tests/vlampie-v51-r3-programme-pacing-browser.test.mjs tests/vlampie-v51-r3-stimulus-browser.test.mjs tests/vlampie-v51-r3-show-browser.test.mjs tests/vlampie-v51-media-inspect-browser.test.mjs
       - name: Broadcast recovery component acceptance
         run: node --test tests/program-broadcast-settings-ui.test.mjs
       - name: Output heartbeat timing acceptance
