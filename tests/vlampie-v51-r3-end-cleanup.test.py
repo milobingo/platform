@@ -69,9 +69,9 @@ class R3EndCleanup(unittest.TestCase):
                 guard.validate_argv(role, vectors['adapter'])
         self.assertEqual(guard.required_files({'role': 'programme', 'argv': vectors['programme']}), [(guard.PROGRAMME / 'run.mjs', False), (guard.PROGRAMME / 'private/config.json', True)])
 
-    def test_finite_programme_and_telemetry_attempt2_and_planned_recovery_configs_only(self):
+    def test_finite_programme_and_telemetry_storage_and_planned_recovery_configs_only(self):
         for role, owner, entry in [('programme', guard.PROGRAMME, 'run.mjs'), ('telemetry', guard.TELEMETRY, 'telemetry.mjs')]:
-            for name in ['config.json', 'config-attempt2.json', 'config-after-planned-loss.json']:
+            for name in ['config.json', 'config-attempt2.json', 'config-after-storage-repair.json', 'config-after-planned-loss.json']:
                 args = [guard.NODE, str(owner / entry), str(owner / 'private' / name)]
                 guard.validate_argv(role, args)
                 self.assertEqual(guard.required_files({'role': role, 'argv': args}), [(owner / entry, False), (owner / 'private' / name, True)])
