@@ -61,7 +61,7 @@ terecht geweigerd wegens een oude sequence. De volgende exclusieve werkmap
 nam uitsluitend de gehashte bestaande journal over; de sequence bleef
 oplopend. Alle eerste logs en configuraties blijven bewaard.
 
-## Ontvangen deelproef en onderbreking, stand 20:37 UTC
+## Ontvangen deelproef en onderbreking, stand 20:33 UTC
 
 De externe ontvanger schrijft sinds **19:43:16.466 UTC** dezelfde echte
 programmavideo en -audio. De opening, het welkom, de uitleg en de eerste
