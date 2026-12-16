@@ -232,6 +232,26 @@ export async function createPostgresDatabase(connectionString, { caBase64, allow
         throw error;
       } finally { frame.active = false; client.release(); }
     },
+    async withGameFamilyGuard(id, accountId, operation) {
+      if (typeof id !== 'string' || !id || id.length > 100 || typeof accountId !== 'string' || !accountId || accountId.length > 100 || typeof operation !== 'function' || guardedGameMutation.getStore()?.active) throw new TypeError('Ongeldige of geneste gezinsclaimtransactie.');
+      const client = await pool.connect(), frame = { client, owner: transactionOwner, active: true };
+      try {
+        // Private begin/claim owns exactly these existing rows. Read them only
+        // after both real locks; a healthy compositor ACK must not keep an old
+        // SERIALIZABLE snapshot ahead of the family's eventual CAS batch.
+        await client.query('BEGIN ISOLATION LEVEL READ COMMITTED');
+        const game = await client.query('SELECT owner_id FROM bingo_games WHERE id = $1 FOR UPDATE', [id]);
+        const family = game.rows[0] ? await client.query('SELECT account_id FROM bingo_families WHERE account_id = $1 FOR UPDATE', [accountId]) : null;
+        if (!game.rows[0] || !family?.rows[0]) throw Object.assign(new Error('De actuele spel- en gezinsbinding ontbreekt.'), { status: 409, code: 'family_guard' });
+        const result = await guardedGameMutation.run(frame, operation);
+        frame.active = false;
+        await client.query('COMMIT');
+        return result;
+      } catch (error) {
+        try { await client.query('ROLLBACK'); } catch { /* Preserve the original storage or authorization failure. */ }
+        throw error;
+      } finally { frame.active = false; client.release(); }
+    },
     gameMutationQueueStats() { return gameQueue.snapshot(); },
     prepare(sql) { return prepared(database, sql); },
     execute,
