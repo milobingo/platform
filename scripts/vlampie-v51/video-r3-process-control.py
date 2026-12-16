@@ -80,6 +80,17 @@ def validate_checkpoint(value, metadata, now):
     return value
 
 
+def validate_native_ipc_alias(*, owner=1000):
+    """Only the fixed lexical B5 sibling path may alias the actual R3 tmpfs IPC."""
+    alias = RUNTIME / 'ipc'
+    require(alias.is_symlink() and os.readlink(alias) == str(IPC), 'Only the exact R3 tmpfs IPC alias is accepted')
+    for directory in [RUNTIME, IPC.parent, IPC]:
+        info = directory.lstat()
+        require(stat.S_ISDIR(info.st_mode) and not directory.is_symlink() and directory.resolve() == directory and info.st_uid == owner and stat.S_IMODE(info.st_mode) == 0o700, 'Owned canonical 0700 R3 IPC directories required')
+    require(alias.lstat().st_uid == owner and alias.resolve(strict=True) == IPC, 'Foreign or redirected R3 IPC alias rejected')
+    return str(alias)
+
+
 def validate_argv(role, args):
     if role == 'adapter':
         require(args == [NODE, str(TOOLS / 'bridge/adapter.mjs'), str(RUNTIME / 'private/adapter.json')], 'Only the exact new R3 adapter command is supported')
@@ -87,7 +98,10 @@ def validate_argv(role, args):
     require(role == 'native' and len(args) > 2 and args[0] == ENGINE and args[1] == str(PROJECT / 'DuindorpLive.uproject'), 'Only the existing B5 native executable/project is supported')
     required = ['-game', '-VlampiePlatformV5', '-VlampiePrivateBroadcastV5', '-VlampieV51Diagnostics', '-VlampieV51ShadowQueue', '-nosound', '-RenderOffScreen', '-ResX=1280', '-ResY=720']
     require(all(args.count(item) == 1 for item in required), 'Integrated B5 presentation/audio isolation differs')
-    paths = {'-VlampiePlatformDirectory=': str(IPC), '-VlampiePlatformCaptureDirectory=': str(RUNTIME / 'capture'), '-VlampiePlatformPreviewCaptureDirectory=': str(RUNTIME / 'preview-capture'), '-abslog=': str(RUNTIME / 'native-vulkan.log')}
+    native_ipc = str(IPC)
+    if '-VlampiePlatformDirectory=' + str(RUNTIME / 'ipc') in args:
+        native_ipc = validate_native_ipc_alias()
+    paths = {'-VlampiePlatformDirectory=': native_ipc, '-VlampiePlatformCaptureDirectory=': str(RUNTIME / 'capture'), '-VlampiePlatformPreviewCaptureDirectory=': str(RUNTIME / 'preview-capture'), '-abslog=': str(RUNTIME / 'native-vulkan.log')}
     for prefix, path in paths.items():
         require([item for item in args if item.startswith(prefix)] == [prefix + path], 'Foreign or duplicated native runtime')
     allowed = set(required + [args[0], args[1], '-ForceRes', '-Windowed', '-ini:Engine:[SystemSettings]:r.DefaultBackBufferPixelFormat=0', '-ini:Engine:[/Script/Engine.RendererSettings]:r.DefaultBackBufferPixelFormat=0', '-vulkan', '-UseGlobalVulkanLoader', '-DDC-NoDefaultGraph', '-DDC-ForceMemoryCache', '-NoSplash', '-Unattended', '-NoMessaging', '-NoZenAutoLaunch', '-notraceserver', '-traceautostart=0', '-ExecCmds=t.MaxFPS 60', '-stdout', '-FullStdOutLogOutput', '-DDC=(EnginePak=InstalledEnginePak,VlampieLocal=(Type=FileSystem,Path=' + str(RUNTIME / 'ddc') + ',DeleteUnused=false,PromptIfMissing=false,DeprecationWarning=false))', *[prefix + path for prefix, path in paths.items()]])

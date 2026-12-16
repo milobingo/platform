@@ -69,6 +69,38 @@ class R3EndCleanup(unittest.TestCase):
                 guard.validate_argv(role, vectors['adapter'])
         self.assertEqual(guard.required_files({'role': 'programme', 'argv': vectors['programme']}), [(guard.PROGRAMME / 'run.mjs', False), (guard.PROGRAMME / 'private/config.json', True)])
 
+    def test_native_lexical_alias_is_exact_owned_tmpfs_target_and_never_arbitrary_symlink(self):
+        import os
+        import tempfile
+        native_guard = guard.helper('video-r3-process-control.py')
+        with tempfile.TemporaryDirectory() as directory:
+            base = pathlib.Path(directory)
+            runtime, tmpfs = base / 'runtime', base / 'tmpfs'
+            runtime.mkdir(mode=0o700); tmpfs.mkdir(mode=0o700)
+            ipc = tmpfs / 'ipc'; ipc.mkdir(mode=0o700)
+            alias = runtime / 'ipc'; alias.symlink_to(ipc)
+            with mock.patch.object(native_guard, 'RUNTIME', runtime), mock.patch.object(native_guard, 'IPC', ipc):
+                self.assertEqual(native_guard.validate_native_ipc_alias(owner=os.getuid()), str(alias))
+                with self.assertRaises(ValueError):
+                    native_guard.validate_native_ipc_alias(owner=os.getuid() + 1)
+                ipc.chmod(0o755)
+                with self.assertRaises(ValueError):
+                    native_guard.validate_native_ipc_alias(owner=os.getuid())
+                ipc.chmod(0o700); alias.unlink(); alias.symlink_to(tmpfs)
+                with self.assertRaises(ValueError):
+                    native_guard.validate_native_ipc_alias(owner=os.getuid())
+                alias.unlink(); alias.mkdir(mode=0o700)
+                with self.assertRaises(ValueError):
+                    native_guard.validate_native_ipc_alias(owner=os.getuid())
+        args = [guard.ENGINE, str(guard.PROJECT / 'DuindorpLive.uproject'), '-game', '-VlampiePlatformV5', '-VlampiePrivateBroadcastV5', '-VlampieV51Diagnostics', '-VlampieV51ShadowQueue', '-nosound', '-RenderOffScreen', '-ResX=1280', '-ResY=720', '-VlampiePlatformDirectory=' + str(guard.RUNTIME / 'ipc'), '-VlampiePlatformCaptureDirectory=' + str(guard.RUNTIME / 'capture'), '-VlampiePlatformPreviewCaptureDirectory=' + str(guard.RUNTIME / 'preview-capture'), '-abslog=' + str(guard.RUNTIME / 'native-vulkan.log')]
+        with mock.patch.object(native_guard, 'validate_native_ipc_alias', return_value=str(guard.RUNTIME / 'ipc')) as validate:
+            native_guard.validate_argv('native', args)
+            validate.assert_called_once_with()
+        for wrong in ['/tmp/other/ipc', '/tmp/vlampie-v51-staging-full-show-r2-20261216/ipc']:
+            changed = [('-VlampiePlatformDirectory=' + wrong) if a.startswith('-VlampiePlatformDirectory=') else a for a in args]
+            with self.assertRaises(ValueError):
+                native_guard.validate_argv('native', changed)
+
     def test_manifest_factory_binds_every_source_config_and_rejects_reused_foreign_or_missing_roles(self):
         scope, metadata, _, _ = self.fixture()
         native = [guard.ENGINE, str(guard.PROJECT / 'DuindorpLive.uproject'), '-game', '-VlampiePlatformV5', '-VlampiePrivateBroadcastV5', '-VlampieV51Diagnostics', '-VlampieV51ShadowQueue', '-nosound', '-RenderOffScreen', '-ResX=1280', '-ResY=720', '-VlampiePlatformDirectory=/dev/shm/vlampie-v51-staging-full-show-r3-20261216/ipc', '-VlampiePlatformCaptureDirectory=' + str(guard.RUNTIME / 'capture'), '-VlampiePlatformPreviewCaptureDirectory=' + str(guard.RUNTIME / 'preview-capture'), '-abslog=' + str(guard.RUNTIME / 'native-vulkan.log')]
