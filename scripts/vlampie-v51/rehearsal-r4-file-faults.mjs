@@ -1,3 +1,4 @@
+import {createV51R4ContinuityOrder} from './rehearsal-r4-continuity-order.mjs';
 /** Exact R4 variant, prepared offline. Original R2 implementation remains unchanged. */
 import {PRIVATE_FIXTURE_ACCOUNTS} from '../vlampie-v5/private-fixture-targets.mjs';
 import {rehearsalBinding,v51RehearsalHooks} from './rehearsal-r4-show.mjs';
@@ -28,8 +29,8 @@ export async function createV51FileFaults({config:raw,directory,extraFaults={},o
  let telemetry;try{
   if(!observeNative||!observeOutput){const value=await readV51PrivateJson(config.telemetryFile,{maximumBytes:16384});check(value.gameId===binding.gameId&&value.marker===binding.marker&&value.generation===binding.generation&&value.expiresAt===binding.expiresAt&&value.origin===config.origin,'v51_file_fault_telemetry_binding');telemetry=createV51TelemetryObserver(value,{signal,now,...(sleep?{sleep}:{}),...(fetchImpl?{fetchImpl}:{})});}
   const dependencies={config,directory,now,...(sleep?{sleep}:{})},safe=await createV51SafeFaultHandover({...dependencies,observeNative:observeNative||(()=>telemetry.readNative()),observeOutput:observeOutput||(()=>telemetry.readOutput()),...(readState?{readState}:{})}),eighth=await createV51EighthFileHandover(dependencies);
-  const prepared=new Set();async function safeWithPreparation(input){if(!prepared.has(input.name)){await beforeProcessFault?.(input);prepared.add(input.name);}return safe(input);}
-  return {faults:{...extraFaults,...Object.fromEntries(V51_SAFE_FAULTS.map(name=>[name,safeWithPreparation])),[V51_EIGHTH_FAULT]:eighth},binding,dispose:async()=>{await telemetry?.dispose();}};
+  const continuity=createV51R4ContinuityOrder({binding,config,directory,now,...(sleep?{sleep}:{}),signal}),prepared=new Set();async function safeWithPreparation(input){return continuity.runProcessFault(input,async()=>{if(!prepared.has(input.name)){await beforeProcessFault?.(input);prepared.add(input.name);}return safe(input);});}
+  return {faults:{...extraFaults,...Object.fromEntries(V51_SAFE_FAULTS.map(name=>[name,safeWithPreparation])),[V51_EIGHTH_FAULT]:eighth},binding,continuity,dispose:async()=>{await telemetry?.dispose();}};
  }catch(error){await telemetry?.dispose();throw error;}
 }
 
@@ -39,5 +40,5 @@ export async function createV51FileFaults({config:raw,directory,extraFaults={},o
 export async function runV51FullWithFileFaults(config,{directory,extraFaults={},beforeOfficialBallRecovery,signal,log,...dependencies}={}){
  check(beforeOfficialBallRecovery===undefined||typeof beforeOfficialBallRecovery==='function','v51_file_fault_recovery_callback');
  const files=await createV51FileFaults({config,directory,extraFaults,signal,...dependencies});
- try{const {runV51FullRehearsal}=await import('./rehearsal-r4-full.mjs');return await runV51FullRehearsal(config,{action:'run',signal,log,overrides:{faults:files.faults,...(beforeOfficialBallRecovery?{beforeOfficialBallRecovery}:{})}});}finally{await files.dispose();}
+ try{const {runV51FullRehearsal}=await import('./rehearsal-r4-full.mjs');return await runV51FullRehearsal(config,{action:'run',signal,log,overrides:{faults:files.faults,beforeAdditionalCallFaults:files.continuity.beforeAdditionalCallFaults,observeSoak:files.continuity.observeSoak,...(beforeOfficialBallRecovery?{beforeOfficialBallRecovery}:{})}});}finally{await files.dispose();}
 }
