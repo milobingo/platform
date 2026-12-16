@@ -11,6 +11,7 @@ import {bingoNumberText} from '../public/bingo-speech.js';
 import {loadManifest} from '../scripts/deploy/database.mjs';
 import {handleProgramBroadcast,PROGRAM_TRACK_NAMES} from '../server/program-broadcast.js';
 import {handleVlampieV5Operations} from '../server/vlampie-v5-operations.js';
+import {handleBingo} from '../server/bingo.js';
 import {mkdtemp,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -78,6 +79,17 @@ test('every guarded game commit survives an actual heartbeat committed after its
  try{for(let n=0;n<20;n++)await store.mutate(g.id,{requestId:'forced-admission-'+n,lockedOutputState:true,outputGuard:guard},game=>{callbacks++;game.counter++;});}
  finally{db.withGameOutputGuard=original;}
  assert.equal(admissions,20);assert.equal(callbacks,20);assert.equal((await store.game(g.id)).data.counter,20);
+});
+
+test('the real private V5 reserve handler explicitly selects fresh locked output state',pg,async()=>{
+ const {db}=fixture,store=new BingoStore(db),owner=randomUUID(),clientId=randomUUID(),instanceId=randomUUID(),origin='https://milo-staging.dgwebservices.nl',g=makeGame({title:'Besloten trekguardproef',brandId:'vlampie',date:'2027-12-16T18:00:00Z'},owner,origin),marker=randomUUID();
+ g.testOnly=true;g.technicalFixture={tag:'vlampie-v5-rehearsal-v1',broadcastTag:'vlampie-v5-private-broadcast-v1',hidden:true,gameId:g.id,ownerId:owner,marker};g.vlampieV5={version:1,rehearsal:true,profile:'duindorp-v22',gameId:g.id,ownerId:owner};g.rehearsalAccounts=[];g.status='running';activateBlock(g,g.plan.blocks.findIndex(b=>b.type==='round'),0,Date.now()-40000);g.state.control={id:clientId,until:Date.now()+120000};await store.create(g);
+ const state={producer:{id:clientId,instanceId,generation:1,gameId:g.id,until:Date.now()+120000},studio3d:{version:1,shows:{[g.id]:{programme:{source:'2d'}}}}};await db.prepare('INSERT INTO studio_outputs(owner_id,revision,document) VALUES(?,0,?)').bind(owner,JSON.stringify(state)).run();
+ const env={DB:db,APP_URL:origin,AUTH_IDENTITY:{user:owner,admin:true},VLAMPIE_V5_BROADCAST_REHEARSAL:JSON.stringify({version:1,enabled:true,environment:origin,ownerId:owner,gameId:g.id,profile:'duindorp-v22',marker,expiresAt:Date.now()+120000})},original=db.withGameOutputGuard.bind(db);let admissions=0;
+ db.withGameOutputGuard=(id,fn,options)=>{assert.equal(id,g.id);assert.equal(options.lockedState,true);admissions++;return outputUpdateDuringLockAdmission(g,()=>original(id,fn,options));};
+ try{const response=await handleBingo(new Request(origin+'/api/bingo/games/'+g.id+'/reserve',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json','X-Vlampie-Bingo':'1'},body:JSON.stringify({regieId:clientId,requestId:randomUUID()})}),env);assert.equal(response.status,200,JSON.stringify(await response.json()));}
+ finally{db.withGameOutputGuard=original;}
+ assert.equal(admissions,1);const saved=(await store.game(g.id)).data;assert(saved.state.pending?.token);assert.equal(saved.state.drawn.length,0);
 });
 
 test('locked-state opt-in rejects a missing row, null guard, retargeting and side-table mutations without a partial commit',pg,async()=>{

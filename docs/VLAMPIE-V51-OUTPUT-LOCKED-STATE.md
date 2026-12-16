@@ -34,7 +34,8 @@ en [rijlocks](https://www.postgresql.org/docs/17/explicit-locking.html#LOCKING-R
 `lockedOutputState:true` én een outputGuard, zonder chatGuard. De vaste V5-
 spelhandelingen en gecontroleerde remote spelacties geven die optie mee. Alleen
 het bestaan van een outputGuard is onvoldoende: nullable guards van gewone
-Milo-uitzendvoorbereiding en conceptbeoordelingen behouden hun bestaande pad. Account- en betaalbewijsopties weigeren vóór familie- of
+Milo-uitzendvoorbereiding en conceptbeoordelingen behouden hun bestaande pad.
+Binnen de opt-in weigeren account- en betaalbewijsopties vóór familie- of
 receiptreads. De guard moet zowel vóór callback/replay als vóór commit een
 geldige binding teruggeven; null is hier onvoldoende. De spel-/eigenaarbinding
 kan niet worden verwisseld. Nieuwe boekjes en gewijzigde bestellingen weigeren
@@ -53,9 +54,16 @@ publicatiepogingen. Savepoints en volledige rollback blijven behouden.
 Op 16 december 2026 draaide één eigen PostgreSQL17-testcontainer uit exact de
 CI-image, uitsluitend loopback, maximaal één CPU/512MiB en256MiB tijdelijk
 datavolume. Iedere testcase maakte en verwijderde zijn eigen fictieve database.
-De28 gerichte tests en de gecombineerde48 opslag-/queue-/guardtests slaagden,
+De29 gerichte tests en de uitgebreide85 opslag-/queue-/guard-/uitzend-/
+annulerings-/chat-/conceptregressies slaagden,
 zonder skips. ESLint en diffcontrole slaagden. Geen staging-, productie-,
 provider-, audio- of deelnemersactie is voor deze proef uitgevoerd.
+
+Ook de werkelijke private V5-reservehandler selecteert de opt-in en reserveert
+na de gecontroleerde lockrace precies één bal, zonder deze te trekken. Gewone
+Milo-WHIP-/HLS-voorbereiding en Vlampie-conceptbeoordeling werken aantoonbaar
+zonder bestaande outputrij. De oorspronkelijke nullable familieguard behoudt
+SERIALIZABLE en zijn gezamenlijke game-/familiecommit.
 
 Twintig afzonderlijke, geforceerde updates ná de eerste snapshot en vóór de
 outputlock leveren exact20 callbacks en20 commits via de opt-in. Afwijzing na
@@ -65,8 +73,8 @@ START-deduplicatie, savepointrollback en de oude retrygrenzen blijven getest.
 De gemengde proef draaide40 guarded spelcommits,40 publicaties en twee
 gelijktijdige officiële START-verzoeken naast continue directe spelupdates,
 directe outputupdates en OBS-heartbeats. De spelcommits hadden p50/p95
-14,902/22,510ms; publicaties15,289/20,315ms. Ook42 gewone OBS-heartbeats
-slaagden naast124 directe outputupdates en42 directe spelupdates. Beide START-verzoeken slaagden,
+13,011/18,392ms; publicaties 13,033/17,682ms. Ook 43 gewone OBS-heartbeats
+slaagden naast 125 directe outputupdates en 43 directe spelupdates. Beide START-verzoeken slaagden,
 waarvan exact één duurzame toestemming gaf. Dit is lokale database- en
 handlerverificatie, geen mediacapaciteits- of staginguitzendbewijs.
 
