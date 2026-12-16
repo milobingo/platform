@@ -108,3 +108,5 @@ Logs en gepinde bronhashes staan in
 Dit is een bronpatch met lokale echte PostgreSQL-verificatie. De nieuwe
 stagingrelease en een echte volledige uitzending moeten deze wijziging nog
 afzonderlijk doorlopen. Er is niets naar de actieve uitzending gedeployd.
+
+De eerste volledige PR-CI (`49811211658`) ontdekte twee bestaande PostgreSQL-proeven die hun concurrente wijziging via een geneste batch-hook uitvoerden. Zo'n hook deelt nu de nieuwe transactie en de gesimuleerde concurrerende wijziging werd bij rollback teruggedraaid. De proeven laten de concurrerende verwijdering/outputvervanging daarom vóór locktoelating werkelijk committen; de vereiste 409 en behoudscontroles blijven gelijk. De elf aparte lockproeven blijven overlappende onafhankelijke PostgreSQL-verbindingen tijdens de kritieke sectie controleren. De gecombineerde echte PostgreSQL-regressie slaagt met **52/52, nul overgeslagen**. Bewijs: `verification/vlampie-v51/node-output-guard-ci-regression.json` en bijbehorende log. De eigen lokale container en het eigen datavolume zijn verwijderd.
