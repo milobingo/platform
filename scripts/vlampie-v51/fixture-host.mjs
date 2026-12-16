@@ -13,6 +13,7 @@ import {readSecret} from '../../server/secrets.js';
 import {validateV5FixtureTarget} from '../vlampie-v5/staging-fixture.mjs';
 import {privateFixtureTarget,privateFixtureAccountsMatch,PRIVATE_FIXTURE_ACCOUNTS,ORIGINAL_PRIVATE_FIXTURE_GAME,BROADCAST_READY_PLINGO_GAME,BROADCAST_READY_FULL_GAME} from '../vlampie-v5/private-fixture-targets.mjs';
 import {makeV51RehearsalFixture} from './rehearsal-fixture.mjs';
+import {verifyV51Preservation} from './preservation.mjs';
 
 const digest=value=>createHash('sha256').update(typeof value==='string'?value:JSON.stringify(value)).digest('hex');
 const fail=code=>{throw Object.assign(Error('De besloten V5.1-hoststap is geweigerd.'),{safeCode:code});};
@@ -96,9 +97,16 @@ export async function fixtureHostMain(argv=process.argv.slice(2)){
  if(action==='provider-status'){
   const storage=await createStorageEnvironment(env);try{const record=await readSecret({...env,...storage,NATIVE_PROVIDER_SETTINGS:true,OPENAI_ENV_ONLY:true});console.log(JSON.stringify({version:1,configured:!!record.key,source:record.source,disabled:record.disabled,connectionTest:record.connectionTest||null,credentialsPrinted:false}));return;}finally{await storage.close();}
  }
- if(!['inspect','prepare','create','initialize-first-plingo'].includes(action))fail('action');
+ if(!['inspect','prepare','create','initialize-first-plingo','verify-preservation'].includes(action))fail('action');
  const DB=await createPostgresDatabase(env.DATABASE_URL,{caBase64:env.SUPABASE_DB_CA_BASE64});
  try{
+  if(action==='verify-preservation'){
+   if(id!==BROADCAST_READY_FULL_GAME)fail('preservation_scope');
+   const first=await privateRead(fixedV51Target(BROADCAST_READY_PLINGO_GAME).root+'/baseline.json'),full=await privateRead(target.root+'/baseline.json');
+   const games=(await DB.prepare('SELECT id,owner_id,revision,document FROM bingo_games ORDER BY id').all()).results,families=[],roles=[];
+   for(const a of PRIVATE_FIXTURE_ACCOUNTS){roles.push(await DB.prepare('SELECT user_id,role FROM app_user_roles WHERE user_id = ?').bind(a.id).first());if(a.role==='player')families.push(await DB.prepare('SELECT account_id,revision,document FROM bingo_families WHERE account_id = ?').bind(a.id).first());}
+   console.log(JSON.stringify(verifyV51Preservation({first,full,games,families,roles})));return;
+  }
   if(action==='inspect'){const baseline=await collectV51Baseline(DB,target);console.log(JSON.stringify({version:1,action,...v51BaselineSummary(baseline),databaseWrites:0,credentialsPrinted:false}));return;}
   if(action==='initialize-first-plingo'){
    if(target.gameId!==BROADCAST_READY_PLINGO_GAME)fail('initialization_scope');await checkRoot(target);

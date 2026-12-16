@@ -1,0 +1,68 @@
+// Actual Chromium MediaRecorder/PCM/decoded video, using a local synthetic
+// programme. This is not a staging, WebRTC, HLS or physical-device rehearsal.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp,chmod,rm,stat,readFile} from 'node:fs/promises';
+import {spawn} from 'node:child_process';
+import {once} from 'node:events';
+import {pathToFileURL} from 'node:url';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {build} from 'esbuild';
+import {chromium} from '@playwright/test';
+import {startRehearsalRecording} from '../scripts/vlampie-v51/rehearsal-receiver.mjs';
+import {convertV51Recording} from '../scripts/vlampie-v51/rehearsal-mp4.mjs';
+import {inspectV51ReceivedMedia} from '../scripts/vlampie-v51/rehearsal-media-inspect.mjs';
+
+test('real private receiver browser module loads from the fulfilled SDK bundle and installs without auth, publisher or network work',async t=>{
+ const browser=await chromium.launch({headless:true,args:['--autoplay-policy=no-user-gesture-required','--disable-dev-shm-usage']});t.after(()=>browser.close());const context=await browser.newContext(),page=await context.newPage(),bundle=await build({entryPoints:['scripts/vlampie-v51/rehearsal-local-receiver-browser.mjs'],bundle:true,format:'iife',globalName:'V51Receiver',write:false,logLevel:'silent'});let requests=0;
+ await context.route('**/*',route=>{requests++;if(route.request().url()==='https://milo-staging.dgwebservices.nl/private-receiver-smoke')return route.fulfill({contentType:'text/html',body:'<script src="/private-receiver-smoke.js"></script>'});if(route.request().url()==='https://milo-staging.dgwebservices.nl/private-receiver-smoke.js')return route.fulfill({contentType:'text/javascript',body:Buffer.from(bundle.outputFiles[0].contents)});return route.abort();});
+ await page.goto('https://milo-staging.dgwebservices.nl/private-receiver-smoke');await page.waitForFunction(()=>!!window.V51Receiver,null,{timeout:5000});await page.evaluate(()=>window.V51Receiver.installV51LocalReceiver());const state=await page.evaluate(()=>window.vlampieV51LocalReceiver.sample());assert.equal(state.connected,false);assert.equal(state.frames,0);assert.equal(state.publication,false);assert.equal(state.cookies,0);assert.equal(requests,2);await page.evaluate(()=>window.vlampieV51LocalReceiver.stop());
+});
+
+test('receiver records actual decoded A/V twice, keeps the original playback alive and measures source timecodes',async t=>{
+ const directory=await mkdtemp(join(tmpdir(),'v51-real-recorder-'));await chmod(directory,0o700);t.after(()=>rm(directory,{recursive:true,force:true}));
+ const browser=await chromium.launch({headless:true,args:['--autoplay-policy=no-user-gesture-required','--disable-dev-shm-usage']});t.after(()=>browser.close());const page=await browser.newPage({viewport:{width:1280,height:720}});
+ await page.setContent('<video autoplay muted playsinline></video><audio autoplay></audio>');
+ const clock=await build({entryPoints:['scripts/load/timecode.mjs'],bundle:true,format:'iife',globalName:'Clock',write:false,logLevel:'silent'});await page.evaluate(clock.outputFiles[0].text+'\nwindow.drawV51Time=Clock.drawFrameTime;');
+ await page.evaluate(async()=>{
+  const canvas=document.createElement('canvas');canvas.width=1280;canvas.height=720;const context=canvas.getContext('2d'),audio=new AudioContext(),oscillator=audio.createOscillator(),gain=audio.createGain(),destination=audio.createMediaStreamDestination();gain.gain.value=.05;oscillator.frequency.value=523;oscillator.connect(gain);gain.connect(destination);oscillator.start();await audio.resume();
+  const render=()=>{context.fillStyle='#452849';context.fillRect(0,0,1280,720);context.fillStyle='#d99a22';context.fillRect(0,610,100,28);window.drawV51Time(context,Date.now());};render();const timer=setInterval(render,1000/30),stream=canvas.captureStream(30);for(const track of destination.stream.getAudioTracks())stream.addTrack(track);
+  document.querySelector('video').srcObject=stream;const element=document.querySelector('audio');element.srcObject=destination.stream;element.volume=0;await Promise.all([document.querySelector('video').play(),element.play()]);window.__syntheticOriginal={stream,audio,oscillator,timer};
+ });
+ await page.waitForFunction(()=>document.querySelector('video').videoWidth===1280);
+ for(let index=0;index<2;index++){
+  const file=join(directory,'received-'+index+'.webm'),recorder=await startRehearsalRecording(page,{file,expiresAt:Date.now()+10000});await new Promise(resolve=>setTimeout(resolve,1300));const sample=await recorder.sample();assert(sample.frames>10);const report=await recorder.stop();assert(report.bytes>1000);assert.equal(report.complete,true);assert(report.summary.displayedFrames>10);assert(report.summary.uniqueSourceFrames>10);assert(report.summary.positiveAudioSamples>1);assert.equal(report.summary.audioContextFailures,0);assert(report.frames.every(frame=>frame.source==='2d'));assert.equal(report.sha256.length,64);assert.equal((await stat(file)).mode&0o777,0o600);
+  assert.deepEqual(await page.evaluate(()=>window.__syntheticOriginal.stream.getTracks().map(track=>track.readyState)),['live','live']);
+  if(index===0&&process.env.V51_FFMPEG_BINARY&&process.env.V51_FFPROBE_BINARY){
+   const converted=await convertV51Recording({input:file,output:join(directory,'received-0.mp4'),ffmpeg:process.env.V51_FFMPEG_BINARY,ffprobe:process.env.V51_FFPROBE_BINARY,minimumSeconds:1,timeoutMs:60000});assert.equal(converted.video.width,1280);assert.equal(converted.video.height,720);assert.equal(converted.audio.codec_name,'aac');assert.equal(converted.originalKept,true);assert(converted.seconds>=1);assert.equal((await stat(converted.output)).mode&0o777,0o600);
+   const decoded=await inspectV51ReceivedMedia({file:converted.output,ffmpeg:process.env.V51_FFMPEG_BINARY,ffprobe:process.env.V51_FFPROBE_BINARY,timeoutMs:60000});assert(decoded.decodedFrames>10);assert(decoded.positiveAudioBins>1);assert.equal(decoded.invalidTimecodes,0);assert(decoded.sourceSegments.every(segment=>segment.source==='2d'));assert.equal(decoded.interpolatedFrames,0);assert.equal(decoded.clockSynchronizationVerified,false);
+  }
+ }
+ await assert.rejects(startRehearsalRecording(page,{file:join(directory,'refused.webm'),expiresAt:Date.now()-1}),{safeCode:'v51_recording_scope'});
+});
+
+test('real SIGTERM flushes the receiver recording before Playwright closes its own Chromium process',{timeout:20000},async t=>{
+ const directory=await mkdtemp(join(tmpdir(),'v51-recorder-signal-'));await chmod(directory,0o700);t.after(()=>rm(directory,{recursive:true,force:true}));
+ const moduleUrl=name=>pathToFileURL(join(process.cwd(),'scripts/vlampie-v51',name)).href;
+ const child=spawn(process.execPath,['--input-type=module','-e',`
+ import {chromium} from '@playwright/test';
+ import {writeFile} from 'node:fs/promises';
+ import {startRehearsalRecording} from ${JSON.stringify(moduleUrl('rehearsal-receiver.mjs'))};
+ import {V51_RECEIVER_BROWSER_SIGNALS} from ${JSON.stringify(moduleUrl('rehearsal-local-receiver.mjs'))};
+ const abort=new AbortController();process.once('SIGTERM',()=>abort.abort());
+ const server=await chromium.launchServer({headless:true,...V51_RECEIVER_BROWSER_SIGNALS,args:['--autoplay-policy=no-user-gesture-required','--disable-dev-shm-usage']});
+ const browser=await chromium.connect(server.wsEndpoint()),page=await browser.newPage();
+ await page.setContent('<video autoplay muted playsinline></video><audio autoplay></audio>');
+ await page.evaluate(async()=>{const canvas=document.createElement('canvas');canvas.width=1280;canvas.height=720;const context=canvas.getContext('2d');setInterval(()=>{context.fillStyle='#452849';context.fillRect(0,0,1280,720);context.fillStyle='#fff';context.fillRect(Date.now()%1100,300,100,100);},30);const audio=new AudioContext(),oscillator=audio.createOscillator(),gain=audio.createGain(),destination=audio.createMediaStreamDestination();gain.gain.value=.05;oscillator.connect(gain);gain.connect(destination);oscillator.start();await audio.resume();document.querySelector('video').srcObject=canvas.captureStream(30);const element=document.querySelector('audio');element.srcObject=destination.stream;element.volume=0;await Promise.all([document.querySelector('video').play(),element.play()]);});
+ await page.waitForFunction(()=>document.querySelector('video').videoWidth===1280);
+ const recorder=await startRehearsalRecording(page,{file:${JSON.stringify(join(directory,'signal.webm'))},expiresAt:Date.now()+15000});
+ await new Promise(resolve=>setTimeout(resolve,700));process.send({ready:true});
+ if(!abort.signal.aborted)await new Promise(resolve=>abort.signal.addEventListener('abort',resolve,{once:true}));
+ const report=await recorder.stop();await writeFile(${JSON.stringify(join(directory,'signal.json'))},JSON.stringify(report),{mode:0o600,flag:'wx'});
+ await browser.close();await server.close();process.exit(0);
+ `],{cwd:process.cwd(),stdio:['ignore','pipe','pipe','ipc']});
+ let stderr='';child.stderr.on('data',data=>{stderr+=data;});t.after(()=>{if(child.exitCode===null)child.kill('SIGKILL');});
+ const exited=once(child,'exit');const [ready]=await once(child,'message');assert.equal(ready.ready,true);assert.equal(child.kill('SIGTERM'),true);const [code]=await exited;assert.equal(code,0,stderr);
+ const report=JSON.parse(await readFile(join(directory,'signal.json'),'utf8'));assert.equal(report.complete,true);assert.equal(report.simulated,false);assert(report.bytes>1000);assert(report.summary.displayedFrames>5);assert(report.summary.positiveAudioSamples>1);assert.equal((await stat(join(directory,'signal.webm'))).size,report.bytes);
+});

@@ -1,0 +1,250 @@
+# Vlampie Studio V5.1 · besloten show, opnames en generale repetities
+
+Dit draaiboek hoort bij de nieuwe besloten V5.1-dossiers. Productie, de
+oorspronkelijke V22-installatie en de afgesloten R1–R4-proeven blijven bewaard.
+Een technische softwareproef is geen menselijke generale repetitie. De status
+`approvedGames=[]` verandert door deze gereedschappen niet.
+
+De [lokale validatie van 16 december](../verification/vlampie-v51/rehearsal/local-validation-2026-12-16.json)
+bevat 21 geslaagde gerichte tests, inclusief echte Chromium-AV-opname en lokale
+WebM → H.264/AAC-MP4-conversie. Native-/gesprekspoorten en de uurklok in de
+handlerproef zijn uitdrukkelijk lokale doubles; dit bewijs is geen opgenomen
+staginguitzending of uitgevoerde uurproef.
+
+## Dossiers en gegevens
+
+| Doel | Show | Marker | Beginpunt |
+| --- | --- | --- | --- |
+| Eerste volledige Plingo-opname | `d4d434d0-1339-475c-b207-36c41fbbb735` | `1a01ef1f-20c2-4bab-bcdb-744dde6cd6c2` | Eén vollekaartronde; optionele expliciete initialisatie met 24 synthetische testballen |
+| Complete show | `25adab81-caf4-4f25-b6c0-2cc3a30ba93a` | `c5b67543-005d-42cc-9b80-1c0c36305683` | Vier rondes, tien prijsstappen, lege borden en echte trekkingen |
+
+Beide dossiers hergebruiken alleen de bestaande fictieve `.invalid`-gezinnen,
+met hun vastgelegde kindprofielen. Er worden vier nieuwe boekjes aangemaakt,
+geen bestellingen, betaalacties, mails of echte deelnemers. Voor een
+reproduceerbare gelijke bingo zijn de vier kaarten binnen iedere ronde gelijk.
+De spelserver bepaalt steeds de definitieve winnaar uit de werkelijk ingediende
+boekjes. De operator kiest geen winnaar of presentatieseed.
+
+De complete show gebruikt de bestaande patronen: ronde 1–3 vier hoekjes,
+**bovenste én onderste rij**, volle kaart; finale alleen volle kaart. Een enkele
+volle rij voldoet niet aan de tweede stap. Getrokken nummers blijven tussen
+prijsstappen staan; een volgende ronde begint met de volgende rondekaart en een
+leeg bord. De voorbereide beslisspelvolgorde is Plingo, race, stack, wheel,
+case, pusher, midnight, Plingo, race, midnight. Dit beperkt alleen de
+presentatiekeuze van de nieuwe besloten fixture. De oude V5- en gewone shows
+houden hun bestaande selectie.
+
+## De eerste opname van 82 seconden
+
+1. Noteer appcommit, stagingrelease, configuratie-ID, de echte native modulehash,
+   producer-generatie, show/marker en absolute vervaltijd. Start alleen met een
+   nieuwe geldige, kortlopende koppeling. Oude R1–R4-rechten zijn niet bruikbaar.
+2. Controleer het bevestigde 2D-programma en de bestaande hoorbare programmamix
+   op een afzonderlijke ontvanger. Houd dezelfde regiebrowser en audio-eigenaar
+   tijdens de gehele proef aan. Er is geen tweede programmamix.
+3. Dien namens beide fictieve gezinnen één geldig boekje in. Wacht het echte
+   meldvenster van 30 seconden af. Controleer de opgeslagen officiële uitslag;
+   onthul de winnaar nog niet in programma of logs.
+4. Start de **ontvangende** opname vóór de 2D-aanloop. Bereid dezelfde officiële
+   uitslag privé voor, wacht op native toepassing en bevestig bewust de TAKE
+   naar 3D met werkelijk ontvangen programmabeeld.
+5. Geef diezelfde uitslag één keer vrij. Laat de gehele Plingo-geometrie lopen:
+   2460 frames bij 30 bronframes/s, totaal 82 seconden. Pauze- en uitvalproeven
+   horen in een afzonderlijk proefmoment. Gebruik geen tweede onthulling om een
+   ontbrekende opname aan te vullen.
+6. Wacht op het echte laatste native frame én de onafhankelijke ontvanger.
+   Schakel daarna bewust terug naar bevestigd 2D en houd een korte 2D-uitloop
+   met geluid in de opname. Stop vervolgens de recorder.
+7. Bewaar de originele WebM, de lokaal geconverteerde H.264/AAC-MP4, SHA-256,
+   werkelijk gemeten duur, tijdcodes van de bronwissels, framegaten en audio-PCM.
+   Bekijk de officiële winnaar en beluister de programmamix. Een volledig
+   filmpje bewijst afzonderlijk nog geen stabiele 30 unieke bronframes/s.
+
+De CLI [rehearsal-result-cli.mjs](../scripts/vlampie-v51/rehearsal-result-cli.mjs)
+gebruikt afzonderlijke, hervatbare normale API-acties:
+
+```sh
+node /private/rehearsal-result.mjs d4d434d0-1339-475c-b207-36c41fbbb735 inspect
+node /private/rehearsal-result.mjs d4d434d0-1339-475c-b207-36c41fbbb735 claims
+node /private/rehearsal-result.mjs d4d434d0-1339-475c-b207-36c41fbbb735 prepare
+node /private/rehearsal-result.mjs d4d434d0-1339-475c-b207-36c41fbbb735 source3d
+node /private/rehearsal-result.mjs d4d434d0-1339-475c-b207-36c41fbbb735 release
+node /private/rehearsal-result.mjs d4d434d0-1339-475c-b207-36c41fbbb735 observe
+node /private/rehearsal-result.mjs d4d434d0-1339-475c-b207-36c41fbbb735 return2d
+```
+
+Root bouwt de bundels met de vastgelegde esbuild/Node-versies en de bestaande
+`createRequire`-banner. De legacy-libraryguard moet vóór de gebundelde
+dependencies staan, zodat er geen tweede provisioning-CLI start. De acties
+vernieuwen geen machtiging en nemen geen regie over. Een onzeker antwoord
+hergebruikt de vóór verzending opgeslagen request-ID. Een achtergebleven lock
+wordt pas na controle van het eigen geregistreerde proces handmatig behandeld.
+
+De nieuwe [native sampler](../scripts/vlampie-v51/rehearsal-native-receipt.mjs)
+leest de echte atomic `platform-v5.json` en `response-v5.json` met dubbelgelezen
+projectie, actuele bestandstijden en exacte show, generatie, epoch en buildhash.
+Import op staging schrijft alleen de observatie voor de nieuwe fixture. Een ACK
+is geen videobewijs; de opname en de ontvangstmeting blijven afzonderlijk nodig.
+
+## Complete automatische softwareproef
+
+[rehearsal-show.mjs](../scripts/vlampie-v51/rehearsal-show.mjs) orkestreert de
+bestaande API-routes voor uitgifte, start, blokken, reserve/commit, geldige en
+ongeldige claims, prijzen en finale. Het schrijft geen database, deck, winnaar
+of klok. De 15 seconden worden vanaf de vorige officiële commit gerekend. Een
+laat antwoord levert geen inhaalballen op. Een open meldvenster, resultaat,
+pending bal, pauze of belhold stopt een volgende trekking.
+
+De normale serverscope en exclusieve producer blijven verplicht. De
+daadwerkelijke poorten `pdf`, `ball`, `rundown`, `result`, `call` en `incident`
+moeten met de bestaande browserbediening en ontvangen media worden verbonden.
+Een ontbrekende echte poort geeft **geblokkeerd**, nooit een geslaagde show.
+De lokale handlerproeven gebruiken expliciet gesimuleerde media-/nativepoorten
+en een testklok; die zijn geen staging-, audio- of operatorbewijs.
+
+De eerste ongeldige claim gebeurt bij het lege eerste bord via normale
+gezinsaanmelding en boekcontrole. Het echte venster loopt af zonder winnaar.
+Daarna volgen de gewone 15-secondenballen. Twee werkelijk geldige claims maken
+een gelijkspel; de officiële serveruitkomst voedt de presentatie. Per prijsstap
+worden resultaat-ID, kaart- en resultaatsamenhang, opnamehash en eenmalige
+prijsafhandeling bewaard. Oudere resultaten veranderen niet.
+
+Ieder beslisspel krijgt zijn eigen volledige ontvangen AV-opname, met dezelfde
+officiële uitslag, verborgen voorbereiding, zichtbaar eindbeeld en bevestigde
+retour naar 2D. Het totaalprogramma blijft daarnaast als één lange opname
+beschikbaar. Voor een publisherherstart wordt de opname eerst normaal
+afgesloten; daarna volgt een nieuwe recorder op de werkelijk nieuwe tracks.
+Een doorlopende recorder met gekloonde oude tracks is geen continuïteitsbewijs.
+
+## Storing en herstel
+
+Doe dit buiten de eerste ononderbroken Plingo-opname. Noteer vóór en na elke
+ingreep show/epoch, ronde, doel, getrokken nummers, uitslagen, audio-eigenaar,
+producer-generatie, programmabron en actieve holds.
+
+| Proef | Ingreep | Verwachte herstelactie |
+| --- | --- | --- |
+| Echt netwerkverlies gezin | Verbreek de verbinding van uitsluitend de fictieve browsercontext | Dempen/veilige retour; gezin bevestigt opnieuw ontvangen programma; regie hervat bewust |
+| Unreal uitval | Stop alleen de geregistreerde eigen renderer | Blijf gepauzeerd; bevestig 2D; herstart eigen renderer; snapshot zonder oude bal/audio/winnaar opnieuw af te spelen |
+| Adapterherstart | Stop alleen de eigen adapter | Nieuwe geldige projectie met dezelfde officiële stand; geen nieuwe uitslag of effect |
+| Programmabron verloren | Onderbreek alleen de eigen bron | Herkenbare fout; 2D-terugval pas na echte ontvangstbevestiging; één audio-eigenaar |
+| Dubbele opdracht | Herhaal exact dezelfde opgeslagen aanvraag | Hoogstens één commando, winnaar, effect of prijsactie |
+| Tweede regietab/overname | Eerst meekijken, daarna expliciet overnemen | Oude generatie kan niet muteren; nieuw journal en bewuste herstelroute, geen automatische overname |
+| Pauze in beslisspel | Gewone Pauze, daarna gewone Hervat | Animatieklok bevriest en hervat; officiële uitslag en bord blijven gelijk |
+
+Een afgesloten tab is geen echte netwerkonderbreking. Een terugkeertimer is
+geen bewijs dat beeld en geluid terug zijn. Bij onzekerheid blijven onafhankelijke
+holds staan; de software wist ze niet om de proef verder te laten lopen.
+
+## Duurproef
+
+[rehearsal-soak.mjs](../scripts/vlampie-v51/rehearsal-soak.mjs) meet minimaal
+3600 echte wall-clockseconden, of de langere geplande showduur. Laat de
+werkelijke externe ontvanger en recorder actief. Leg aan begin, tussendoor en
+eind CPU/GPU, geheugen, netwerk, decoderframes, unieke bronframes, framegaten,
+vertraging en bekende AV-synchronisatieprikkels vast. De decoder/PCM-sampler
+houdt ontbrekende hardware- en synchronisatiemetingen expliciet open.
+
+Een stop na enkele minuten blijft **mislukt/onvolledig**, ook wanneer die
+minuten goed afspelen. Een lokale test met versnelde testklok telt niet als
+uurproef. De absolute machtiging wordt voor een duurproef niet verlengd; begin
+alleen wanneer het nieuwe recht de hele proef plus veilige afsluiting toelaat.
+
+## Fysieke OBS-, Cast- en AirPlay-checklist
+
+Vul per werkelijk gebruikt apparaat de concrete versie, tijden en bewijsfile
+in. Zonder apparaat blijft de rij **niet uitgevoerd** of **geblokkeerd**.
+
+| Onderdeel | Vast te leggen | Geslaagd wanneer |
+| --- | --- | --- |
+| Uitzendcomputer | OS, GPU, OBS-versie, bronroute, netwerk | 720p30, hoorbaar testgeluid, één mix, geen privé-/regieaudio |
+| OBS → WHIP → LiveKit | Start/eind, ontvangen opname, bitrate/frames | Volledige 2D → 3D → 2D en onderbreking herstellen met dezelfde show |
+| Browserbron | OBS → Bronnen → rechtsklik → Interactie → Beeld & geluid activeren, indien browser dat vraagt | Echte programma-audio op OBS-mixer én korte proefopname |
+| Vensteropname | Gekozen uitzendvenster plus geconfigureerde applicatie-audio | Geen tweede browser-/desktopmix of echo |
+| Chromecast/Google TV | Model, firmware, ontvangerversie, wifi/ethernet, afspeelduur | Beveiligde tv-feed, geluid, livepunt, één mix en herstel na onderbreking |
+| AirPlay | iPhone/iPad/OS, ontvanger/OS, netwerk, duur | Beveiligde feed speelt met geluid en herstelt na stoppen/onderbreken |
+| HLS-regressie | Zelfde 720p-condities, segmentduur, tijdcode, echte decoderlog | Haperingen met aantal/duur/herstel vastgelegd; vergelijk expliciet met eerdere 533 ms |
+| Mobiel | 320 en 390 px, werkelijke browser, viewportopname | Preview/programma/achterstallig beeld/fout duidelijk en noodbediening bereikbaar |
+| Desktop | 1920 px, beide bewegende feeds actief | Voorbereiden verandert Program niet; TAKE heeft eigen native-/ontvangstbevestiging |
+
+Cast/AirPlay gebruiken de bestaande beveiligde tv-feed. Een private ontvangerlink
+is kort geldig en overdraagbaar; controleer werkelijke vernieuwing tijdens een
+lange fysieke proef. Zet geen streamkey, regiecookies of providerkey in de
+ontvanger, screenshots of het rapport.
+
+## Twee menselijke generale repetities
+
+| Repetitie | Bezetting | Verplicht bewijs |
+| --- | --- | --- |
+| Generale 1 | Operator, presentator, twee fictieve gezinsrollen; ontwikkelaar mag ondersteunen | Complete showopname, tien prijsstappen, gesprekken, alle zeven spellen, incidenten en veilige afsluiting |
+| Generale 2 | Operator zonder ontwikkelaar aan de bediening | Zelfde route; operator voert herstelacties uit met alleen dit draaiboek en de regie-UI |
+
+Operatorstappen: controleer voorbereiding/vaste clips → verbind studio → test
+uitzending → bevestig 2D en geluid → opening/uitleg → ronde 1–3 met correcte
+prijsstappen → belmomenten privé/live/keuze/bedanken/retour → finale volle kaart
+→ officiële winnaar en prijs → afsluiting → bevestigd 2D/pauze → eigen uitzending
+en rechten normaal sluiten. Introduceer de afgesproken storingen alleen op de
+gemarkeerde veilige momenten. Bij een blokkade leest de operator de reden,
+herstelt de betreffende bron en hervat bewust.
+
+Aftekensheet per generale: operatornaam/rol, build/release, begin/eind,
+show-ID, opnamepad/SHA-256, audio-eigenaar, waargenomen storingen, herstel,
+resterende open punten en expliciete menselijke beoordeling. Automatisering
+vult geen menselijke goedkeuring in.
+
+## Bewaren, afsluiten en hervatten
+
+Bewaar WebM en MP4 buiten Git in een 0700-map met 0600-bestanden. De
+[offline converter](../scripts/vlampie-v51/rehearsal-mp4.mjs) bewaart de originele
+WebM, snijdt niets af, forceert geen nieuwe framerate en controleert met ffprobe
+één H.264-beeldtrack, één AAC-audiotrack, 1280×720 en de werkelijke duur.
+Een encoderinstelling of getranscodeerde 30fps-header bewijst geen 30 unieke
+ontvangen bronframes/s.
+
+Sluit af met bevestigd 2D, handmatige pauze en afgeronde gezinsretour. Stop via
+de normale serverroute alleen de eigen uitzending, ingress/egress en beperkte
+rechten; verifieer de providerstatus. Stop vervolgens uitsluitend de eigen
+geregistreerde processen. Herstel de gewone stagingconfiguratie via de bestaande
+beschermde deployroute en controleer originele shows/kaarten/uitslagen en alle
+490 oorspronkelijke Unreal-bestanden opnieuw. Een ontbrekend runtime- of
+hardwarebewijs blijft met concrete reden open; er volgt geen productiedeploy.
+
+## Werkelijk ontvangen eerste opname, 16 december
+
+De besloten eerste Plingo-proef leverde een echte externe Chromium-opname op:
+354,924 seconden H.264/AAC op 1280×720. De hele 82-secondenanimatie staat tussen
+de ontvangen 2D–3D–2D-bronwissels. Het controleerbare rapport staat in
+[`first-received-plingo-2026-12-16.json`](../verification/vlampie-v51/rehearsal/first-received-plingo-2026-12-16.json).
+De 3D-sectie bevatte 26,84 unieke bronframes/s. De testgeluiden zijn ontvangen;
+de minigame zelf had nog geen spelspraak of muziek. De VSM-waarschuwing was
+zichtbaar. Deze opname bewijst dus de doorvoer en het volledige bewegende spel;
+zij sluit de eisen voor 30 fps, spelgeluid en een waarschuwingvrije render niet af.
+
+Bij het stoppen sloot Playwrights standaard signaalafhandeling Chromium vóór
+de MediaRecorder zijn eindrapport kon bewaren. De reeds geschreven WebM is
+ongewijzigd behouden en offline succesvol omgezet en gedecodeerd. De runner
+schakelt die automatische signaalafhandeling nu expliciet uit. Een regressie
+met een werkelijk kindproces, Chromium, ontvangen synthetisch beeld/geluid en
+SIGTERM controleert dat de MediaRecorder eerst duurzaam wordt afgesloten.
+De korte duurproef van 356 seconden is onderbroken en telt niet als uurproef.
+
+## Volledige normale browserroute
+
+[`rehearsal-full.mjs`](../scripts/vlampie-v51/rehearsal-full.mjs) koppelt aan de
+bestaande fictieve regie- en gezinsvensters en de onafhankelijke ontvanger.
+De private configuratie bindt de volledige show-ID, marker, regiesessie,
+generatie, vaste eindtijd en afzonderlijke bestaande CDP-metadatabestanden.
+De acties zijn `inspect`, `prepare-audio`, `prepare-families`, `cards`, `start`
+en `run`. Alleen de twee expliciete voorbereidingsacties genereren audio of
+leggen synthetische oudertoestemming vast. Er worden geen bestellingen,
+betalingen, nieuwe accounts of extra uitgevers aangemaakt.
+
+De normale ports downloaden echte boekjes-PDFs, spreken bevestigde ballen via
+de bestaande regiecontroller uit en vragen de native presentatie via de
+bestaande studio-API aan. De uitslag loopt door dezelfde bediening als de UI.
+Native toepassing, echt ontvangen beeld, positief PCM en terugkeer naar 2D
+worden afzonderlijk gecontroleerd. De uurrecorder blijft onafgebroken lopen.
+Een tussentijds duurzaam gehashte WebM-prefix is herkenbaar als prefix; de
+zeven losse MP4-spellen worden pas uit de definitieve opname opgeleverd.
+Een ontbrekende echte observer of storingsactie blokkeert die controle en
+wordt nooit vervangen door een verzonnen ACK, afspeelstatus of timerbewijs.

@@ -37,6 +37,10 @@ checks.unshift('tests/vlampie-v5-duplicate-result-probe.test.mjs');
 checks.unshift('tests/vlampie-v5-owner-context.test.mjs');
 checks.unshift('tests/studio-3d-engine-error-diagnostics.test.mjs');
 checks.unshift('tests/vlampie-v5-call-only-fixture.test.mjs');
+checks.unshift('tests/vlampie-v51-host-fixture.test.mjs','tests/vlampie-v51-bundle-entry.test.mjs','tests/vlampie-v51-presenter.test.mjs','tests/vlampie-v51-preview.test.mjs','tests/vlampie-v51-native-call-projection.test.mjs','tests/vlampie-v51-native-preview-uploader.test.mjs','tests/vlampie-v51-rehearsal.test.mjs','tests/vlampie-v51-result-driver.test.mjs','tests/vlampie-v51-native-receipt.test.mjs','tests/vlampie-v51-soak.test.mjs');
+checks.unshift('tests/vlampie-v51-video-build-bridge.test.mjs','tests/vlampie-v51-presenter-rehearsal.test.mjs');
+checks.unshift('tests/vlampie-v51-programme-gpu.test.mjs','tests/vlampie-v51-result-timeline.test.mjs');
+checks.unshift('tests/vlampie-v51-preservation.test.mjs');
 await mkdir('verification/local-testlogs',{recursive:true});
 const results=[];
 for(const path of checks){

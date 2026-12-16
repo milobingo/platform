@@ -1,0 +1,19 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp,chmod,writeFile,rm,utimes} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {sampleV51NativeReceipt,validateV51NativeReceiptEnvelope,v51NativeReceiptConfig} from '../scripts/vlampie-v51/rehearsal-native-receipt.mjs';
+import {rehearsalHash} from '../scripts/vlampie-v51/rehearsal-journal.mjs';
+const now=1797400000000,gameId='d4d434d0-1339-475c-b207-36c41fbbb735',marker='1a01ef1f-20c2-4bab-bcdb-744dde6cd6c2',engineId=crypto.randomUUID(),epoch=crypto.randomUUID(),config={version:1,gameId,marker,origin:'https://milo-staging.dgwebservices.nl',engineId,epoch,generation:7,nativeBuildSha256:'c'.repeat(64),expiresAt:now+3600000,nativeDirectory:'/tmp/private-native-v51'};
+function envelope(){const receipt={version:1,profile:'duindorp-v22',environment:config.origin,gameId,engineId,generation:7,sessionId:crypto.randomUUID(),captureId:crypto.randomUUID(),status:'applied',sequence:1,nativeBuildSha256:config.nativeBuildSha256,localAudio:false,audioOwner:'existing-output',programmeConfirmed:false,programmeSource:'3d',controlProtocolVersion:3,resultProtocolVersion:1,appliedVersion:{game:3,studio:4},drawn:[1,2],lastNumber:2,resultState:{loaded:true,released:true,visible:true,localAudio:false,gameCode:'plingo',resultId:crypto.randomUUID(),presentationId:crypto.randomUUID(),frame:2459,frameCount:2460,geometrySha256:'a'.repeat(64),preparationHash:'b'.repeat(64),objectCount:20,visibleMeshes:0},previewState:{available:true,localAudio:false}};return {version:1,epoch,capturedAt:now,sourceModifiedAt:now,projectionIssuedAt:now,receiptSha256:rehearsalHash(receipt),receipt};}
+test('new V5.1 native envelope accepts the actual final zero-transient-mesh state, including optional independent-preview metadata',()=>{const value=envelope();assert.equal(validateV51NativeReceiptEnvelope(value,config,{now}),value);});
+test('historical fixture, stale sample, foreign session/build and mismatched digest are rejected without importing',()=>{
+ const old={...config,gameId:'02704d1c-297c-473c-8765-0315e8a56f3d',marker:'c75ab121-9c3e-4c85-9d8a-7e7dc119ddc5'};assert.throws(()=>v51NativeReceiptConfig(old,{now}),{safeCode:'v51_native_receipt_scope'});
+ for(const change of [value=>value.capturedAt=now-6000,value=>value.receipt.gameId=crypto.randomUUID(),value=>value.receipt.nativeBuildSha256='d'.repeat(64),value=>value.receipt.sessionId='invalid',value=>value.receipt.resultState.frame=2460,value=>value.receipt.localAudio=true]){const value=envelope();change(value);assert.throws(()=>validateV51NativeReceiptEnvelope(value,config,{now}));}
+});
+test('sampler reads the actual owned projection/receipt files and rejects projection epoch mismatch',async t=>{
+ const directory=await mkdtemp(join(tmpdir(),'v51-native-receipt-'));await chmod(directory,0o700);t.after(()=>rm(directory,{recursive:true,force:true}));const raw={...config,nativeDirectory:directory},value=envelope(),r=value.receipt,p={gameId,environment:config.origin,engineId,generation:7,sessionId:r.sessionId,sequence:r.sequence,issuedAt:now,expiresAt:config.expiresAt,snapshot:{epoch,version:r.appliedVersion}};
+ for(const [name,contents]of [['platform-v5.json',p],['response-v5.json',r]]){const file=join(directory,name);await writeFile(file,JSON.stringify(contents),{mode:0o600});await utimes(file,now/1000,now/1000);}
+ const sampled=await sampleV51NativeReceipt(raw,{now:()=>now});assert.equal(sampled.receipt.resultState.frame,2459);assert.equal(sampled.receiptSha256,rehearsalHash(r));p.snapshot.epoch=crypto.randomUUID();await writeFile(join(directory,'platform-v5.json'),JSON.stringify(p),{mode:0o600});await assert.rejects(sampleV51NativeReceipt(raw,{now:()=>now}),{safeCode:'v51_native_projection_changed'});
+});
