@@ -17,6 +17,7 @@ import {duplicateProbeEnabled,duplicateDigest,validateDuplicateResultRequest,dup
 import {observeV51AdapterRequest,v51AdapterExitDiagnostic} from '../vlampie-v51/adapter-exit-diagnostic-r3.mjs';
 import {v51ClosedFallbackBoardRecovery,makeV51BoardOnlyRecovery} from '../vlampie-v51/native-fallback-board-recovery-r3.mjs';
 import {nativeHeartbeatTimeoutRecovery} from '../vlampie-v51/native-heartbeat-timeout-recovery-r3.mjs';
+import {nativeInflightBackoff} from '../vlampie-v51/native-request-inflight-recovery-r3.mjs';
 
 export const PROFILE='duindorp-v22';
 const UUID=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
@@ -178,7 +179,7 @@ export async function createAdapter(raw,{fetchImpl=fetch,nativeApply,nativePrepa
    const r=await fetchImpl(config.sidecarUrl,{method:'POST',redirect:'error',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action,...extra,engineId:config.engineId,nativeInstance,sequence:++sequence}),signal:AbortSignal.timeout(remaining)});
    if(isV51R2HeartbeatBinding(config,{now:now()})&&lastGrantExpiresAt&&lastGrantExpiresAt<=now())fail('The existing engine grant expired while awaiting the platform. Pair explicitly.');
    if(!r.ok){
-    const code=await readEngineErrorCode(r),delay=engineConflictBackoff(action,r.status,code,retries,deadline-Date.now());
+    const code=await readEngineErrorCode(r),remainingMs=deadline-Date.now(),delay=engineConflictBackoff(action,r.status,code,retries,remainingMs)??nativeInflightBackoff(config,{action,status:r.status,code,retries,remainingMs,now:now(),grantExpiresAt:lastGrantExpiresAt});
     lastFailure=Object.assign(new Error('Authenticated studio connection was not confirmed ('+r.status+', code='+code+', action='+action+'). Pair/reconnect the same show.'),{safeForLog:true,code,upstreamStatus:r.status,upstreamAction:action});
     if(delay!==null&&(!lastGrantExpiresAt||lastGrantExpiresAt>now()+delay)){await new Promise(ok=>setTimeout(ok,delay));continue;}
     throw lastFailure;
