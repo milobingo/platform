@@ -1,0 +1,272 @@
+{
+  "version": 1,
+  "observedAt": "2026-12-16T14:00:43.528Z",
+  "pod": "4gfnut4nr5l0xr",
+  "gameId": "ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6",
+  "marker": "b4fdfca3-8e7d-496a-b6cb-36ddcb0213d0",
+  "origin": "https://milo-staging.dgwebservices.nl",
+  "podTools": "/tmp/vlampie-v51-native-r2-tools-20261216",
+  "runtime": "/tmp/vlampie-v51-staging-full-show-r2-20261216",
+  "runtimeExisted": false,
+  "actualPairingIssued": false,
+  "templates": {
+    "engineId": null,
+    "generation": null,
+    "expiresAt": null
+  },
+  "manifestSha256": "4c62eb6f81107f01c2213ff89ee1b3d6cab1ba29c065f484687860b69ab998cc",
+  "transfer": {
+    "bytes": 436185,
+    "archiveSha256": "e08de91883b83052cadf296c76c28f3f13f4bd1db85f6d1d58034a7294ebe5d0",
+    "podUid": 1000,
+    "fileMode": "0600",
+    "directoryMode": "0700",
+    "filesVerified": 38
+  },
+  "nodeSyntax": [
+    {
+      "bytes": 93396,
+      "path": "bridge/adapter.mjs",
+      "sha256": "5b0b97bc711d42e61c544451067e676c4d531bb1df157fbc14b049db8ac69011"
+    },
+    {
+      "bytes": 28202,
+      "path": "bridge/geometry-worker.mjs",
+      "sha256": "909ef573e917268e89ea60b14b94be36e4a0ec96b0ea709a485e52a7ac3f7b20"
+    },
+    {
+      "bytes": 39576,
+      "path": "bridge/sidecar.mjs",
+      "sha256": "4a51431c4808f91036f853d4d7992eeec7c509ecbcd5a0ca937abd0cecba40f6"
+    }
+  ],
+  "port18058InUse": false,
+  "readOnlyNativePinVerification": {
+    "actualExecuted": true,
+    "pinsVerified": true,
+    "nativeBuildSha256": "08493698fa0ea027a2f06af5f3bd62bec4d536e008f2a47ddd000bb2bd3b46a6",
+    "nativeSourceFiles": 29,
+    "renderAssetFiles": 468,
+    "pluginSourceFiles": 3,
+    "privateShaderFiles": 40,
+    "originalFilesUnchanged": 490,
+    "engineChangelist": 60738873,
+    "activeNativePids": [
+      218852
+    ],
+    "blockedCorrectly": true,
+    "startsRenderer": false,
+    "stopsProcesses": false
+  },
+  "tests": {
+    "nativeHeartbeatAndExistingAdapter": {
+      "passed": 45,
+      "failed": 0,
+      "skipped": 0,
+      "type": "isolated protocol/simulator"
+    },
+    "bundleGuards": {
+      "passed": 5,
+      "failed": 0,
+      "type": "pure/local filesystem"
+    }
+  },
+  "credentialsPrinted": false,
+  "credentialsCreated": false,
+  "startsProcesses": false,
+  "stagingRehearsed": false,
+  "originalProjectModified": false,
+  "oldImportedHelperModified": false,
+  "allFiles": [
+    {
+      "bytes": 465,
+      "path": "NOT-STARTED.json",
+      "sha256": "342fc25101bfd967856b45f971077806439b7da9c330c70694174e61f394ab34"
+    },
+    {
+      "bytes": 331,
+      "path": "Start-R2-Native.sh",
+      "sha256": "a6a8b61c51caf5d4051a2e306f1056c5ef147b4776dbf4ac0c576ea07022cdba"
+    },
+    {
+      "bytes": 93396,
+      "path": "bridge/adapter.mjs",
+      "sha256": "5b0b97bc711d42e61c544451067e676c4d531bb1df157fbc14b049db8ac69011"
+    },
+    {
+      "bytes": 3013,
+      "path": "bridge/geometry-sandbox.py",
+      "sha256": "f45cae40712317d531dcda942a770277b5c282f50f06c0f570430b97d294bb9a"
+    },
+    {
+      "bytes": 28202,
+      "path": "bridge/geometry-worker.mjs",
+      "sha256": "909ef573e917268e89ea60b14b94be36e4a0ec96b0ea709a485e52a7ac3f7b20"
+    },
+    {
+      "bytes": 39576,
+      "path": "bridge/sidecar.mjs",
+      "sha256": "4a51431c4808f91036f853d4d7992eeec7c509ecbcd5a0ca937abd0cecba40f6"
+    },
+    {
+      "bytes": 721,
+      "path": "bridge/tools-build.json",
+      "sha256": "06206de01a83b8ca772cecc1d346b1fc0c7dacdea5fad0ecaa3d647797d33cb8"
+    },
+    {
+      "bytes": 1502,
+      "path": "bridge/vendor/duindorp-v22-20261215/README.md",
+      "sha256": "07f09fca8e110af854a3b3780f0c3da4dd1b2bf62c472a828c53ffdf5cc8454d"
+    },
+    {
+      "bytes": 1177,
+      "path": "bridge/vendor/duindorp-v22-20261215/SHA256-original.txt",
+      "sha256": "f76c074bc320019c6aa86e25d12fcb83d04960b4e1f18ed2fda894b568d36dd1"
+    },
+    {
+      "bytes": 1081,
+      "path": "bridge/vendor/duindorp-v22-20261215/show/THREE-LICENSE.txt",
+      "sha256": "852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d"
+    },
+    {
+      "bytes": 17873,
+      "path": "bridge/vendor/duindorp-v22-20261215/show/control22.py",
+      "sha256": "bc2352dee2496a5cd7b151b0de770cd2f5883ec29bc9ea0d06a4bb2d552b5d3b"
+    },
+    {
+      "bytes": 41608,
+      "path": "bridge/vendor/duindorp-v22-20261215/show/duels.js",
+      "sha256": "4191a94d80e90fb614f72fab614662a055fc83ac2355b6c03988e25a846c367b"
+    },
+    {
+      "bytes": 3316,
+      "path": "bridge/vendor/duindorp-v22-20261215/show/export-v5.cjs",
+      "sha256": "45b418f15c48163082bcfba0cc052a73a5a7c7f4288fcb09cfe672ab5f25f893"
+    },
+    {
+      "bytes": 3235,
+      "path": "bridge/vendor/duindorp-v22-20261215/show/export.cjs",
+      "sha256": "5ec836ced8c66d5713e58237ca6224d2bd1c13c8ad4a11f93c472c5860180deb"
+    },
+    {
+      "bytes": 685151,
+      "path": "bridge/vendor/duindorp-v22-20261215/show/fonts/letters.json",
+      "sha256": "d10ba08ff946a713e0e3bacc17c4a68704a3adb70275648a64cf1eb94dc101a7"
+    },
+    {
+      "bytes": 4400,
+      "path": "bridge/vendor/duindorp-v22-20261215/show/fonts/montserrat-OFL.txt",
+      "sha256": "8b7141c03fa4f8d44e6345d5d4931709290f0f67875e452e95ac1fd3a027802e"
+    },
+    {
+      "bytes": 956,
+      "path": "bridge/vendor/duindorp-v22-20261215/show/games.json",
+      "sha256": "59e64481c1bc5ac3f8ca888dd64bd4c4dffb72afcde288f314da501f2664edee"
+    },
+    {
+      "bytes": 25041,
+      "path": "bridge/vendor/duindorp-v22-20261215/show/machines.js",
+      "sha256": "04067b82ad1b82ee38638b1a4c7a5eb476b8de18be5c0e0a3a72ca89d0112f7f"
+    },
+    {
+      "bytes": 4411,
+      "path": "bridge/vendor/duindorp-v22-20261215/show/media22.py",
+      "sha256": "dfe1db17fd51db703021bab046d550ccec597c5588ef97e6d8db898d086c9944"
+    },
+    {
+      "bytes": 3954,
+      "path": "bridge/vendor/duindorp-v22-20261215/show/podium.js",
+      "sha256": "ce5721b0bc0669f982d5d209e76ba95fd6f415631e41ec06cd428f223c7e3750"
+    },
+    {
+      "bytes": 21747,
+      "path": "bridge/vendor/duindorp-v22-20261215/show/regie.py",
+      "sha256": "964f3141fa21623d3c7bc0265e64c793f7f33ae7d30a56bf3c78c8f3fa78d63f"
+    },
+    {
+      "bytes": 4991,
+      "path": "bridge/vendor/duindorp-v22-20261215/show/regie22.py",
+      "sha256": "a395f67ebe09740e03a1837c1e3282f8c9cb858e72a36f9d2c7f00743a6293c2"
+    },
+    {
+      "bytes": 669884,
+      "path": "bridge/vendor/duindorp-v22-20261215/show/three.min.js",
+      "sha256": "170c6789f43217c96b3170f4b42fafe135de7f7cd48497a4218f9757ee1d49fa"
+    },
+    {
+      "bytes": 2033,
+      "path": "bridge/vendor/duindorp-v22-20261215/show/vector.cjs",
+      "sha256": "ad459c83439996e58295b34fcb48b44978321a30f4535f8131b5da1be46929fb"
+    },
+    {
+      "bytes": 2380,
+      "path": "bridge/vendor/duindorp-v22-20261215/source-v22.json",
+      "sha256": "8044c1aaf1933225cc7c7af385afd2e332e34f6a6b8622dab2b7efe9e7d6a8f9"
+    },
+    {
+      "bytes": 7437,
+      "path": "diagnostics/video-full-resource-sample.py",
+      "sha256": "593e0ee7391c41792ba7e5511865988b50fbff80027c16349aa824a90c068270"
+    },
+    {
+      "bytes": 2233,
+      "path": "diagnostics/video-postshow-native-config.json",
+      "sha256": "0343fde1c9be4771c0c62bd7733de474ecefc736fef4d541b9a1f1bfa0806472"
+    },
+    {
+      "bytes": 10876,
+      "path": "diagnostics/video-postshow-native-preflight.py",
+      "sha256": "86a184555228a7b39b661bcd6fb98ddb0d85f411bacebf263812538afa96e928"
+    },
+    {
+      "bytes": 9608,
+      "path": "native/Start-Private-Broadcast-V51-Full.sh",
+      "sha256": "209f87e58e95967cf8e25b37dab0782d7f18871ccedbe5db0d814d2b04c0d07f"
+    },
+    {
+      "bytes": 9140,
+      "path": "native/private-jpeg-capture-v51.py",
+      "sha256": "bc66a5d7e89c232c1b65848477dcb88a629d7d8acb20c76ead42853bee931e74"
+    },
+    {
+      "bytes": 958,
+      "path": "native/private-native-targets.json",
+      "sha256": "831b5688a3150a50555e27c209cb77a22dcb211051558a57d0379edc520c5aa2"
+    },
+    {
+      "bytes": 9373,
+      "path": "native/private-preview-jpeg-v51.py",
+      "sha256": "52623c55c6264bd1ce7d36402f07d684b4dc86f3675f5fe08fcb901a234bb18d"
+    },
+    {
+      "bytes": 1887,
+      "path": "native/private_native_targets_v51.py",
+      "sha256": "f6e4a54340aab2dc7f62352b6618f7df7e162ddd4135d88662054a66b37190d0"
+    },
+    {
+      "bytes": 10200,
+      "path": "prepare-native-r2-bundle.py",
+      "sha256": "cdb4813164cac1dc931675a05d0c0c93c8c223c4e704a4171528a074f9601a02"
+    },
+    {
+      "bytes": 963,
+      "path": "templates/adapter.template.json",
+      "sha256": "5e940dbd8d99f0ab1110e859102332521fa76930bfed77549d32c3d3bd75a54f"
+    },
+    {
+      "bytes": 225,
+      "path": "templates/geometry.template.json",
+      "sha256": "62b50f36352f010440752c3bff4ad576ce58451376b000a1c21167b4dfc3087c"
+    },
+    {
+      "bytes": 390,
+      "path": "templates/session-metadata.template.json",
+      "sha256": "a27e249ddfc6289a2cbec5aae2ddc4dba9defe8092596475db0a64f1bd1e9106"
+    },
+    {
+      "bytes": 518,
+      "path": "templates/sidecar.template.json",
+      "sha256": "10de4c4f783e4a1489b05534aa51a2e5148097e36ad1a78212e56a0c0a0c18b0"
+    }
+  ]
+}

@@ -328,3 +328,76 @@ de onafhankelijke kijkersessie van gezin A online blijft. De lokale negatieve
 en positieve metingen staan in
 [het netwerkproefrapport](../verification/vlampie-v51/rehearsal/network-loss-local-validation-2026-12-16.json);
 ze bewijzen nog geen geslaagde storing of retour van een staginggesprek.
+
+
+## Werkelijke R1-uurproef en bewaarde incidenten, 16 december
+
+De eerste complete-showfixture leverde een onafgebroken externe opname van
+3705,018 seconden op. De eerste 3600,019 seconden voldeden aan de meetpoort voor
+ontvangstcontinuïteit; de video is daarna met echte SIGTERM duurzaam afgesloten.
+Het [uurverslag](../verification/vlampie-v51/rehearsal/r1-actual-hour-receiver-2026-12-16.json)
+vermeldt de echte beperkingen: 27,929 unieke bronframes/s waargenomen via
+`requestVideoFrameCallback`, 72 SDK-decoderfreezes met samen21,415 seconden en
+een maximaal callbackgat van1383,2ms. De callbackmeting is geen volledige
+presentatie- of decodertelling. De [volledige offline RAW-decode](../verification/vlampie-v51/r1-offline-decoder-frames-2026-12-16.json)
+vond109378 echte frames met109378 unieke geldige brontijdcodes:29,522fps,
+geen duplicaten,109 PTS-gaten boven100ms en een grootste gat van2026ms. De
+rVFC-waarnemer miste5787 callbacks. Deze metingen blijven afzonderlijk;
+**stabiele720p30 is niet aangetoond**. De grootste RAW-hapering viel in dezelfde
+periode als de gewone HLS-start; die tijdsoverlap bewijst geen oorzaak.
+De volledige H.264/AAC-MP4 duurt3704,998seconden. De conversie forceerde geen
+framerate en voegde geen frames toe. Fysieke schermweergave is hiermee niet gemeten.
+
+De normale show trok 59 echte ballen met het ingestelde interval. Beide fictieve
+gezinnen claimden binnen het echte meldvenster. De officiële serveruitslag en
+prijs bleven behouden. Native voorbereiding schakelde naar gewone bekendmaking
+omdat de adapter na een upstreamfout geen heartbeat meer leverde. Er is in deze
+proef geen native spel gestart, geen complete show afgerond en geen gezin live
+gebeld. De [voorbereidingsfout](../verification/vlampie-v51/rehearsal/first-full-native-prepare-failure-2026-12-16.json)
+en de twee afzonderlijke CAS-conflicten zijn bewaard. Een geslaagde technische
+uurpoort vervangt deze ontbrekende functionele proeven niet.
+
+Na de echte uurmeting is dezelfde officiële uitslag één keer via de gewone
+2D-route erkend. De daaropvolgende winnaarspraak stuitte op de bestaande
+AI-blokkade. Er is geen gespeelde felicitatie geclaimd of opnieuw gegenereerd;
+de [afsluiting en fout](../verification/vlampie-v51/rehearsal/r1-official-result-safe-closure-2026-12-16.json)
+blijven apart controleerbaar. De show is gewoon gepauzeerd met dezelfde 59 ballen,
+ronde en erkende uitslag.
+
+De eerste tweede-tabproef stopte op een werkelijk verlopen login. Na gewone
+sessievernieuwing van hetzelfde fictieve account kwam de tweede expliciete
+UI-overname door een leaseverlenging op `control_stale` uit. Er vond **geen
+overname** plaats; de [mislukte UI-proef](../verification/vlampie-v51/rehearsal/r1-actual-authority-attempt2-2026-12-16.json)
+blijft bewaard. De bronfix vergelijkt nog steeds dezelfde controller en epoch,
+maar accepteert een monotone heartbeatverlenging zolang ook de oorspronkelijk
+bevestigde lease op uitvoertijd geldig is. Producer-generatie, oude autoriteit,
+concurrente overnames en verlopen leases behouden hun afzonderlijke guards.
+Deze lokale regressietests zijn geen geslaagde stagingovername.
+
+De [normale gen6-cleanup](../verification/vlampie-v51/rehearsal/r1-normal-cleanup-2026-12-16.json)
+stopte alleen de eigen uitzending en trok de exact vastgelegde engine-,
+compositor- en OBS-machtigingen in. Daarna zijn uitsluitend de eigen show- en
+gezinsvensters gesloten en de echte leases verlopen. De volledige canonieke
+bord-/kaart-/draaiboek-/uitslaghash was vóór en na gelijk. De oude host-CLI en
+zijn leeftijdsbeveiliging zijn niet omzeild.
+
+## Nieuwe zelfstandige R2-repetitie
+
+Het afzonderlijke concept `ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6` met marker
+`b4fdfca3-8e7d-496a-b6cb-36ddcb0213d0` krijgt zijn **eigen** beperkte stagingmachtiging,
+werkmap, journal en ontvangeropname. De R1-resultaten, films en vervaltijd worden
+niet gewijzigd. Tot de host de nieuwe generatie en absolute eindtijd werkelijk
+uitgeeft, blijven de R2-runtimepinnen leeg en weigeren de helpers uitvoering.
+
+Gebruik voor een lange repetitie tijdig de gewone sessievernieuwing van dezelfde
+fictieve accounts. Controleer de echte `/api/auth/session`-identiteit en SQL-rol
+voordat cookies in de bestaande browsercontext worden vernieuwd. Herlaad het
+actieve regievenster niet: dat zou zijn client veranderen. Sessieherstel verlengt
+geen show-, engine-, publisher- of ontvangerscope. Bewaar iedere mislukte poging.
+
+Bij een niet gestarte native uitslag biedt de bevoegde regie na echt adapterherstel
+**Herstel 3D-voorbereiding**. Deze expliciete handeling behoudt de oorspronkelijke
+presentatie-ID, officiële uitslag, seed en deelnemers. Zij bereidt alleen dezelfde
+presentatie opnieuw voor; er is nog geen TAKE, onthulling, audio of winnaaractie.
+Een verse native toepassing en werkelijk ontvangen beeld blijven noodzakelijk.
+Een al gestarte of erkende presentatie kan via deze herstelactie niet herhalen.

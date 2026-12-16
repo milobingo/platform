@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "gameId": "25adab81-caf4-4f25-b6c0-2cc3a30ba93a",
+  "generation": 6,
+  "observedAt": 1797429155653,
+  "app": "df0e2e6cc8b9fcb9eba8f7cea448b7a08daa66d0",
+  "release": "49800413657-2",
+  "status": "mislukt-veilig-geblokkeerd",
+  "ordinaryDraws": 59,
+  "canonicalResultId": "0177b825-a044-4748-8ecd-f0d244b6c882",
+  "gameCode": "plingo",
+  "officialWindowMs": 30000,
+  "validClaims": 2,
+  "resultAcknowledged": false,
+  "preparation": {
+    "id": "9835080c-0c54-4898-9815-0b92b1ee3ca4",
+    "mode": "announcement",
+    "nativeStatus": "prepared",
+    "fallbackReason": "De gekoppelde studio meldt geen werkende uitvoering voor dit beslisspel.",
+    "requestId": "d3596433-2528-464d-bf4f-427928d6253a",
+    "requestCompletedHTTP200": true
+  },
+  "engine": {
+    "connected": false,
+    "lastSeen": 1797425934111,
+    "availableRehearsalMinigames": [
+      "plingo",
+      "race",
+      "stack",
+      "wheel",
+      "case",
+      "pusher",
+      "midnight"
+    ]
+  },
+  "programme": {
+    "source": "2d",
+    "camera": null,
+    "confirmedAt": null,
+    "transition": null,
+    "outputStatus": "verified"
+  },
+  "nativeTakeExecuted": false,
+  "nativeResultReleaseExecuted": false,
+  "nativeAnimationPlayed": false,
+  "winnerAnnounced": false,
+  "preparedCallExecuted": false,
+  "automaticRetry": false,
+  "originalFailurePreserved": true,
+  "receiverContinued": true,
+  "oneHourPassedAtThisObservation": false,
+  "physicalOBS": false,
+  "physicalChromecast": false,
+  "physicalAirPlay": false,
+  "privateWinnerExcluded": true
+}

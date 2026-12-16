@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "kind": "second-distinct-actual-ordinary-cas-conflict-recovery",
+  "environment": "staging",
+  "gameId": "25adab81-caf4-4f25-b6c0-2cc3a30ba93a",
+  "generation": 6,
+  "originalFailure": {
+    "at": 1797428486293,
+    "operation": "ordinary reserve44",
+    "status": 409,
+    "error": {
+      "code": "conflict",
+      "message": "Het spel wordt tegelijk bijgewerkt. Probeer opnieuw."
+    },
+    "requestId": "9a06588b-e2b8-4c25-918a-8af09cbcdff4"
+  },
+  "beforeRetry": {
+    "at": 1797428737055,
+    "healthy": true,
+    "officialBalls": 43,
+    "pending": null,
+    "sameEpoch": true,
+    "guardInstalledBeforeOrdinaryRun": true
+  },
+  "replay": {
+    "ordinaryApiOnly": true,
+    "sameReserveRequestId": true,
+    "reserveStatus": 200,
+    "commitStatus": 200,
+    "officialCommit": {
+      "number": 53,
+      "index": 44,
+      "at": 1797428740108
+    },
+    "newCommitAfterPreviouslyFailedReserve": true,
+    "manualDatabaseMutation": false,
+    "guardRelaxed": false,
+    "receiverRestarted": false
+  },
+  "actualReceivedNumberAudio": {
+    "number": 53,
+    "commitTokenSha256": "4285c9dd2fcb441918a09dcea3efbb6adb24ba29f51eae308187baa44fac11e3",
+    "measuredAt": 1797428753979,
+    "receivedFrames": 379,
+    "positiveAudioSamples": 25,
+    "passed": true
+  },
+  "fullRehearsalCompleted": false,
+  "automaticRetryLoop": false,
+  "structuralProblemFixed": false
+}

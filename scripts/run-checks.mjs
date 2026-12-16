@@ -41,6 +41,13 @@ checks.unshift('tests/vlampie-v51-host-fixture.test.mjs','tests/vlampie-v51-bund
 checks.unshift('tests/vlampie-v51-video-build-bridge.test.mjs','tests/vlampie-v51-presenter-rehearsal.test.mjs');
 checks.unshift('tests/vlampie-v51-programme-gpu.test.mjs','tests/vlampie-v51-result-timeline.test.mjs');
 checks.unshift('tests/vlampie-v51-preservation.test.mjs');
+checks.unshift('tests/check-node-output-guard.mjs');
+checks.unshift('tests/vlampie-v51-frame-summary.test.mjs');
+checks.unshift('tests/vlampie-v51-native-heartbeat-recovery.test.mjs');
+checks.unshift('tests/vlampie-v51-winner-speech.test.mjs');
+checks.unshift('tests/vlampie-v51-result-recovery.test.mjs');
+checks.unshift('tests/vlampie-v51-checkpoint-watch.test.mjs');
+checks.unshift('tests/vlampie-v51-short-call-script.test.mjs');
 checks.unshift('tests/vlampie-v51-fresh-fixture.test.mjs');
 checks.unshift('tests/vlampie-v51-clock.test.mjs','tests/vlampie-v51-video-native-observation.test.mjs');
 checks.unshift('tests/vlampie-v51-hls-rehearsal.test.mjs','tests/vlampie-v51-call-failure-rehearsal.test.mjs');

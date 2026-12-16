@@ -1,0 +1,19 @@
+✔ SQLite and adapters without a guarded-transaction hook retain the existing path (98.801116ms)
+✔ real PostgreSQL guard, callback, final CAS and batch share one connection; another outputwriter waits (59.482492ms)
+✔ real PostgreSQL repeated healthy outputwrites cannot starve guarded game commits (202.530247ms)
+✔ takeover/revoke committed while a guard waits is reauthorized before callback and replay (253.231183ms)
+✔ server time and call hold are refreshed after waiting for the actual game row (98.148593ms)
+✔ lease expiry during the guarded callback still rejects the final mutation and rolls back (107.662563ms)
+✔ savepoint failure rolls back the first game write and preserves the enclosing guarded transaction (7.404572ms)
+✔ PostgreSQL-injected serialization/deadlock SQLSTATE after guarded CAS restarts the whole transaction once (113.340146ms)
+✔ nested guard refuses promptly; local FIFO can wrap a guard; detached work cannot reuse a committed client (9.791974ms)
+✔ guarded serialization retries retain the original total budget of eight and no callback effect (833.680785ms)
+✔ a publication batch in game-then-output order completes or safely loses CAS without a deadlock (28.631972ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1954.819385

@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "gameId": "25adab81-caf4-4f25-b6c0-2cc3a30ba93a",
+  "at": 1797431000545,
+  "offline": true,
+  "providerRequests": 0,
+  "sourceArtifactSha256": "0a9b3fa5862d8d9ae7742e4690de377fbb3e67ac10a0ca52afd9d906f5b4a31a",
+  "resultId": "0177b825-a044-4748-8ecd-f0d244b6c882",
+  "officialAcknowledged": true,
+  "canonicalWinnerTextMatched": true,
+  "candidateCount": 4,
+  "canonicalTextHash": "5657de5174a363d369b7e9abf8b7150671b13ecde2ce2480a269dce1b82d8a26",
+  "actualAudioPlayed": false,
+  "scopeRenewed": false
+}

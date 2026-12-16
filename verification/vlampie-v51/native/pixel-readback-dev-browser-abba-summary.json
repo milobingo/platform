@@ -1,0 +1,248 @@
+{
+  "version": 1,
+  "profile": "offline-file-cpu-browser-readback-abba",
+  "startedAt": 1797430003003,
+  "finishedAt": 1797430338058,
+  "browserVersion": "156.0.8078.4",
+  "fixtureSha256": "628c5cf966281400f8a0537cbfe30d87d8ea0e59451a087b52a72000a1b310e1",
+  "fixtureBytes": 36006392,
+  "rawEvidence": "pixel-readback-dev-browser-abba-contended.json",
+  "rawEvidenceSha256": "a5678b35c2105e8cb7c56505e9fcb9ff0b75d0e90deaf5066917e131e8c00287",
+  "hostArchitecture": "x86_64",
+  "cpusVisible": 12,
+  "affinity": {
+    "entireProcessTree": [
+      0
+    ],
+    "source": "taskset -c 0"
+  },
+  "gpu": false,
+  "acceleratedVideoDecode": false,
+  "network": "loopback-only",
+  "sourceBeforeAfterSha256Equal": true,
+  "audio": false,
+  "livePublisher": false,
+  "programmeReceived": false,
+  "rtpFramesDecoded": null,
+  "runs": [
+    {
+      "index": 1,
+      "variant": "A",
+      "elapsedMs": 82866.20000004768,
+      "mediaDuration": 82.833333,
+      "callbackCount": 2201,
+      "firstPresentedFrames": 1,
+      "lastPresentedFrames": 2201,
+      "before": {
+        "totalVideoFrames": 0,
+        "droppedVideoFrames": 0,
+        "corruptedVideoFrames": 0
+      },
+      "after": {
+        "totalVideoFrames": 2466,
+        "droppedVideoFrames": 265,
+        "corruptedVideoFrames": 0
+      },
+      "crc": {
+        "count": 82,
+        "p50Ms": 5.5,
+        "p95Ms": 11,
+        "maxMs": 13,
+        "totalMs": 501.1000008583069
+      },
+      "marker": {
+        "count": 165,
+        "p50Ms": 8.700000047683716,
+        "p95Ms": 16.5,
+        "maxMs": 23.5,
+        "totalMs": 1626.2000000476837
+      },
+      "callback": {
+        "count": 2201,
+        "p50Ms": 0,
+        "p95Ms": 0.10000002384185791,
+        "maxMs": 13,
+        "totalMs": 514.0999999046326
+      },
+      "finalPixelEquality": {
+        "equal": true,
+        "timecode": null,
+        "source": null
+      },
+      "presentedCounterDelta": 2200,
+      "mediaTimeSpanSeconds": 82.8,
+      "maxCallbackGapMs": 283.30000000000007,
+      "longTasks": 0
+    },
+    {
+      "index": 2,
+      "variant": "B",
+      "elapsedMs": 82846.5,
+      "mediaDuration": 82.833333,
+      "callbackCount": 2202,
+      "firstPresentedFrames": 2,
+      "lastPresentedFrames": 2203,
+      "before": {
+        "totalVideoFrames": 4,
+        "droppedVideoFrames": 0,
+        "corruptedVideoFrames": 0
+      },
+      "after": {
+        "totalVideoFrames": 2466,
+        "droppedVideoFrames": 263,
+        "corruptedVideoFrames": 0
+      },
+      "crc": {
+        "count": 81,
+        "p50Ms": 4.399999976158142,
+        "p95Ms": 7.5,
+        "maxMs": 10.600000023841858,
+        "totalMs": 391.9000004529953
+      },
+      "marker": {
+        "count": 165,
+        "p50Ms": 4.199999928474426,
+        "p95Ms": 5.899999976158142,
+        "maxMs": 7.899999976158142,
+        "totalMs": 670.8999984264374
+      },
+      "callback": {
+        "count": 2202,
+        "p50Ms": 0,
+        "p95Ms": 0.10000002384185791,
+        "maxMs": 10.600000023841858,
+        "totalMs": 398.0999997854233
+      },
+      "finalPixelEquality": {
+        "equal": true,
+        "timecode": null,
+        "source": null
+      },
+      "presentedCounterDelta": 2201,
+      "mediaTimeSpanSeconds": 82.766667,
+      "maxCallbackGapMs": 250.0,
+      "longTasks": 0
+    },
+    {
+      "index": 3,
+      "variant": "B",
+      "elapsedMs": 82885.60000002384,
+      "mediaDuration": 82.833333,
+      "callbackCount": 2203,
+      "firstPresentedFrames": 1,
+      "lastPresentedFrames": 2203,
+      "before": {
+        "totalVideoFrames": 0,
+        "droppedVideoFrames": 0,
+        "corruptedVideoFrames": 0
+      },
+      "after": {
+        "totalVideoFrames": 2466,
+        "droppedVideoFrames": 263,
+        "corruptedVideoFrames": 0
+      },
+      "crc": {
+        "count": 82,
+        "p50Ms": 4.299999952316284,
+        "p95Ms": 6.899999976158142,
+        "maxMs": 9.200000047683716,
+        "totalMs": 358.3999996185303
+      },
+      "marker": {
+        "count": 165,
+        "p50Ms": 4.099999904632568,
+        "p95Ms": 5.100000023841858,
+        "maxMs": 8.5,
+        "totalMs": 657.7999950647354
+      },
+      "callback": {
+        "count": 2203,
+        "p50Ms": 0,
+        "p95Ms": 0.10000002384185791,
+        "maxMs": 9.200000047683716,
+        "totalMs": 364.2999997138977
+      },
+      "finalPixelEquality": {
+        "equal": true,
+        "timecode": null,
+        "source": null
+      },
+      "presentedCounterDelta": 2202,
+      "mediaTimeSpanSeconds": 82.8,
+      "maxCallbackGapMs": 250.0999999999999,
+      "longTasks": 0
+    },
+    {
+      "index": 4,
+      "variant": "A",
+      "elapsedMs": 82864.79999995232,
+      "mediaDuration": 82.833333,
+      "callbackCount": 2201,
+      "firstPresentedFrames": 1,
+      "lastPresentedFrames": 2201,
+      "before": {
+        "totalVideoFrames": 0,
+        "droppedVideoFrames": 0,
+        "corruptedVideoFrames": 0
+      },
+      "after": {
+        "totalVideoFrames": 2466,
+        "droppedVideoFrames": 265,
+        "corruptedVideoFrames": 0
+      },
+      "crc": {
+        "count": 81,
+        "p50Ms": 4.900000095367432,
+        "p95Ms": 8.600000023841858,
+        "maxMs": 14.600000023841858,
+        "totalMs": 420.0999995470047
+      },
+      "marker": {
+        "count": 165,
+        "p50Ms": 9.400000095367432,
+        "p95Ms": 14.300000071525574,
+        "maxMs": 21.199999928474426,
+        "totalMs": 1537.0000026226044
+      },
+      "callback": {
+        "count": 2201,
+        "p50Ms": 0,
+        "p95Ms": 0.10000002384185791,
+        "maxMs": 14.600000023841858,
+        "totalMs": 433.3999991416931
+      },
+      "finalPixelEquality": {
+        "equal": true,
+        "timecode": null,
+        "source": null
+      },
+      "presentedCounterDelta": 2200,
+      "mediaTimeSpanSeconds": 82.8,
+      "maxCallbackGapMs": 300.0,
+      "longTasks": 0
+    }
+  ],
+  "contention": {
+    "firstAOverlappedOfflineMovieExport": true,
+    "possibleBeginningOfFirstBOverlap": true,
+    "exportPidObservedAbsentAt": 1797430108137,
+    "otherGpuProcessModified": false
+  },
+  "interpretation": {
+    "actualBrowserReadbackCostReduced": true,
+    "fullCopyMarkerP95Ms": [
+      16.5,
+      14.300000071525574
+    ],
+    "cropMarkerP95Ms": [
+      5.899999976158142,
+      5.100000023841858
+    ],
+    "thirtyUniqueFpsProven": false,
+    "endToEndGainProven": false,
+    "gpuGainProven": false,
+    "liveCandidateActivated": false,
+    "frameCountersKeptSeparate": true,
+    "finalUnknownCrcAndMarkerAreNotProgrammeProof": true
+  }
+}

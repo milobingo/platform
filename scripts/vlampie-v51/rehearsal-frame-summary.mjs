@@ -1,0 +1,20 @@
+/** Pure postprocessing of every frame actually decoded from a received file.
+ * Source uniqueness is CRC-valid timecode uniqueness, not visual-content or
+ * motion detection. No frame interpolation, resampling or network operation. */
+import {rehearsalRequire as check} from './rehearsal-journal.mjs';
+const percentile=(values,p)=>values.length?values.toSorted((a,b)=>a-b)[Math.min(values.length-1,Math.floor(p*(values.length-1)))]:null;
+const stats=values=>({count:values.length,p50:percentile(values,.5),p95:percentile(values,.95),p99:percentile(values,.99),max:values.length?values.reduce((a,b)=>Math.max(a,b),0):null});
+export function summariseV51DecodedFrames(frames){
+ check(Array.isArray(frames)&&frames.length>1&&frames.length<=500000&&frames.every(frame=>Number.isFinite(frame?.seconds)&&frame.seconds>=0),'v51_decoded_frames');
+ const seen=new Set(),ptsDeltas=[],sourceDeltas=[],gaps=[],sourceGaps=[],segments=[];let invalidTimecodes=0,duplicates=0,backwardsSourceFrames=0,nonIncreasingPts=0,prior=null,priorUnique=null,duplicateRun=null,longestDuplicateRun=null;
+ for(const [index,frame]of frames.entries()){
+  const valid=Number.isSafeInteger(frame.sourceAt),source=['2d','3d'].includes(frame.source)?frame.source:'unknown',key=valid?source+':'+frame.sourceAt:null,unique=valid&&!seen.has(key);if(valid)seen.add(key);else invalidTimecodes++;
+  if(prior){const delta=(frame.seconds-prior.seconds)*1000;check(delta>=0,'v51_decoded_frame_order');ptsDeltas.push(delta);if(delta===0)nonIncreasingPts++;if(delta>100)gaps.push({index,fromSeconds:prior.seconds,toSeconds:frame.seconds,gapMs:delta});}
+  if(valid&&!unique){duplicates++;if(!duplicateRun||duplicateRun.key!==key)duplicateRun={key,source,sourceAt:frame.sourceAt,firstSeconds:prior?.seconds??frame.seconds,lastSeconds:frame.seconds,frames:1};else{duplicateRun.lastSeconds=frame.seconds;duplicateRun.frames++;}duplicateRun.spanMs=(duplicateRun.lastSeconds-duplicateRun.firstSeconds)*1000;if(!longestDuplicateRun||duplicateRun.spanMs>longestDuplicateRun.spanMs)longestDuplicateRun={...duplicateRun};}else duplicateRun=null;
+  if(unique){if(priorUnique&&priorUnique.source===source){const delta=frame.sourceAt-priorUnique.sourceAt;if(delta>0){sourceDeltas.push(delta);if(delta>100)sourceGaps.push({index,source,fromSourceAt:priorUnique.sourceAt,toSourceAt:frame.sourceAt,gapMs:delta});}else if(delta<0)backwardsSourceFrames++;}priorUnique={source,sourceAt:frame.sourceAt};}
+  let segment=segments.at(-1);if(segment?.source!==source){segment={source,firstSeconds:frame.seconds,lastSeconds:frame.seconds,frames:0,uniqueSourceFrames:0,duplicateSourceFrames:0,invalidTimecodes:0};segments.push(segment);}segment.lastSeconds=frame.seconds;segment.frames++;segment.uniqueSourceFrames+=Number(unique);segment.duplicateSourceFrames+=Number(valid&&!unique);segment.invalidTimecodes+=Number(!valid);prior=frame;
+ }
+ for(const segment of segments){segment.seconds=segment.lastSeconds-segment.firstSeconds;segment.decodedFps=segment.seconds>0?(segment.frames-1)/segment.seconds:null;segment.uniqueSourceFps=segment.seconds>0?Math.max(0,segment.uniqueSourceFrames-1)/segment.seconds:null;}
+ const seconds=frames.at(-1).seconds-frames[0].seconds;
+ return {version:1,analysisOnly:true,offline:true,simulated:false,interpolatedFrames:0,forcedFrameRate:false,decodedFrames:frames.length,firstSeconds:frames[0].seconds,lastSeconds:frames.at(-1).seconds,observedSeconds:seconds,decodedFps:seconds>0?(frames.length-1)/seconds:null,crcValidFrames:frames.length-invalidTimecodes,invalidTimecodes,uniqueSourceFrames:seen.size,duplicateSourceFrames:duplicates,sourceUniqueness:'CRC-valid source-and-timecode; not image-content uniqueness',nonIncreasingPts,backwardsSourceFrames,decodedFrameDurationMs:stats(ptsDeltas),uniqueSourceFrameDurationMs:stats(sourceDeltas),decodedGapsOver100ms:gaps.length,decodedGaps:gaps,sourceGapsOver100ms:sourceGaps.length,sourceGaps,longestDuplicateRun,sourceSegments:segments,clockSynchronizationVerified:false,latencyMeasurementApproved:false,physicalOBS:false,physicalCast:false,physicalAirPlay:false};
+}

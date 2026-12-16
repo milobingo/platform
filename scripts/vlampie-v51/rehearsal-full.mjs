@@ -1,6 +1,5 @@
 import {v51FullRehearsalTarget} from './rehearsal-targets.mjs';
-import {open,lstat,writeFile,mkdir} from 'node:fs/promises';
-import {constants} from 'node:fs';
+import {lstat,writeFile,mkdir} from 'node:fs/promises';
 import {resolve,dirname,join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
@@ -13,13 +12,13 @@ import {createV51ShowPorts} from './rehearsal-show-ports.mjs';
 import {createV51PresenterRehearsal} from './rehearsal-presenter.mjs';
 import {createV51CallFailureRehearsal} from './rehearsal-call-failure.mjs';
 import {crashV51OwnedFamilyNetwork} from './rehearsal-network-process.mjs';
+import {readV51PrivateJson} from './rehearsal-private-json.mjs';
+import {createV51FirstNativeTakeObserver} from './rehearsal-first-native.mjs';
 
-export async function readV51RuntimeJson(file,{maximumBytes=8*1024*1024}={}){
- check(typeof file==='string'&&file.startsWith('/')&&resolve(file)===file,'v51_full_private_path');const input=await open(file,constants.O_RDONLY|constants.O_NOFOLLOW);try{const st=await input.stat();check(st.isFile()&&st.uid===process.getuid()&&st.nlink===1&&!(st.mode&0o077)&&st.size<=maximumBytes,'v51_full_private_file');return JSON.parse(await input.readFile('utf8'));}finally{await input.close();}
-}
+export const readV51RuntimeJson=readV51PrivateJson;
 export function v51FullRuntimeConfig(raw,{now=Date.now()}={}){
  const config={...raw,accounts:PRIVATE_FIXTURE_ACCOUNTS},binding=rehearsalBinding(config,{now});check(v51FullRehearsalTarget(binding.gameId)&&raw.syntheticFamilies===true&&raw.realParticipants===0&&Array.isArray(raw.familyBrowserFiles)&&raw.familyBrowserFiles.length===2,'v51_full_config');
- for(const path of [raw.workDirectory,raw.receiverWorkDirectory,raw.ownerBrowserFile,...raw.familyBrowserFiles,raw.receiverBrowserFile,...(raw.telemetryFile?[raw.telemetryFile]:[raw.nativeObservationFile,raw.outputBrowserFile||raw.outputObservationFile])])check(typeof path==='string'&&path.startsWith('/')&&resolve(path)===path,'v51_full_config_path');return config;
+ for(const path of [raw.workDirectory,raw.receiverWorkDirectory,raw.ownerBrowserFile,...raw.familyBrowserFiles,raw.receiverBrowserFile,...(raw.hlsFirstNativeObservationFile?[raw.hlsFirstNativeObservationFile]:[]),...(raw.telemetryFile?[raw.telemetryFile]:[raw.nativeObservationFile,raw.outputBrowserFile||raw.outputObservationFile])])check(typeof path==='string'&&path.startsWith('/')&&resolve(path)===path,'v51_full_config_path');return config;
 }
 export function v51CallNativeObservation(native,host,{now=Date.now()}={}){
  if(native.projection?.hold!=='call')return native;
@@ -48,7 +47,7 @@ export async function runV51FullRehearsal(raw,{action='inspect',signal,overrides
   async function saveAudio(name,bytes,{mime}={}){check(/^presenter-(?:vlampie|milo)$/.test(name)&&Buffer.isBuffer(bytes)&&bytes.length<24*1024*1024&&typeof mime==='string','v51_full_audio_artifact');const file=join(config.workDirectory,name+'.webm');await writeFile(file,bytes,{mode:0o600,flag:'wx'});return {file,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex'),mime,simulated:false};}
   const observeSoak=async()=>{const [current,soak]=await Promise.all([read('external-receiver-progress'),readV51RuntimeJson(join(config.receiverWorkDirectory,'soak-progress.json'))]);return v51ReceiverSoakObservation(current,soak,binding);};
   let ports;const failure=createV51CallFailureRehearsal({config,ownerPage,familyPages,read,write,observeProgramme,observeSoak,crashOwnNetwork:()=>crashV51OwnedFamilyNetwork(browserMetadata.get(config.familyBrowserFiles[1]),{signal,binding}),signal}),faults={...Object.fromEntries(['live','backstage'].map(phase=>['call-'+phase+'-network-loss',input=>ports.manualCallWithNativePicture(()=>failure.run({phase,notBefore:input.notBefore}),input)])),...overrides.faults};
-  presenter=createV51PresenterRehearsal({config,ownerPage,familyPages,read,write,saveAudio,observeProgramme,observeOutput,observeNative,spokenInput:overrides.spokenInput||(input=>{check(stimulus,'v51_port_spoken_microphone_unavailable');return stimulus.spokenInput(input);}),signal,log});ports=createV51ShowPorts({config,probes,ownerPage,receiverPage,read,write,observeNative,faults,signal});const show=createV51ShowRehearsal({config,probes,read,write,ports:{...ports,call:input=>ports.callWithNativePicture(presenter.call,input),...overrides.ports},signal,log});
+  presenter=createV51PresenterRehearsal({config,ownerPage,familyPages,read,write,saveAudio,observeProgramme,observeOutput,observeNative,spokenInput:overrides.spokenInput||(input=>{check(stimulus,'v51_port_spoken_microphone_unavailable');return stimulus.spokenInput(input);}),signal,log});const beforeFirstNativeTake=action==='run'&&config.hlsFirstNativeObservationFile?createV51FirstNativeTakeObserver(config,{signal}):undefined;ports=createV51ShowPorts({config,probes,ownerPage,receiverPage,read,write,observeNative,beforeFirstNativeTake,faults,signal});const show=createV51ShowRehearsal({config,probes,read,write,ports:{...ports,call:input=>ports.callWithNativePicture(presenter.call,input),...overrides.ports},signal,log});
   try{
    if(telemetry)await telemetry.install();if(stimulus)await stimulus.install();
    let result;if(action==='inspect')result=await show.inspect();else if(action==='prepare-audio')result=await presenter.prepareAudio({explicit:true,approve:true});else if(action==='prepare-families')result=await presenter.prepareFamilies({explicitSyntheticConsent:true});else if(action==='cards')result=await show.cards();else if(action==='start')result=await show.start();else result=await show.run();

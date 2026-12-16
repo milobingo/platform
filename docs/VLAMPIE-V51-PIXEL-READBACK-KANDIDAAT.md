@@ -1,9 +1,9 @@
 # V5.1: kandidaat voor beperkte pixeluitlezing
 
-Status: alleen lokaal voorbereid en met CPU-pixels getest. Niet gebundeld,
-geüpload, gestart of gebruikt door de lopende stagingrepetitie. De actieve
-v4-helper en zijn browsers blijven ongewijzigd. Een prestatiewinst is nog niet
-gemeten.
+Status: CPU-pixels, CPU-componentmeting en een echte offline DEV-browservergelijking
+zijn uitgevoerd. De kandidaat is niet gebruikt door de bestaande stagingrepetitie.
+De actieve v4-helper en zijn browsers blijven ongewijzigd. Lagere browserkosten
+zijn gemeten;30fps of winst in de echte uitzendketen is hiermee niet bewezen.
 
 ## Wijziging en begrenzing
 
@@ -87,8 +87,8 @@ CPU-component, niet van winst in Chromium, de GPU, videodecodering of de echte
 uitzending. Het simuleert niet de werkelijke frequentie van ontvangstcontroles.
 
 De reproduceerbare browserfile-harness staat in
-`scripts/vlampie-v51/video-pixel-readback-file-bench.mjs`. Hij is nog niet
-uitgevoerd. Hij accepteert uitsluitend de gepinde fictieve MP4 hieronder, werkt
+`scripts/vlampie-v51/video-pixel-readback-file-bench.mjs`. Hij accepteert
+uitsluitend de gepinde fictieve MP4 hieronder, werkt
 alleen op DEV na expliciete postshow-vrijgave en gebruikt softwaredecodering,
 geen GPU. De server bindt uitsluitend aan loopback; de browser blokkeert andere
 bestemmingen. Er zijn geen show-, grant-, API-, publisher- of ACK-paden.
@@ -108,7 +108,81 @@ callbacks. Dezelfde daadwerkelijk gedecodeerde eindpixels worden buiten de
 timingmeting met beide readers vergeleken. De ongestempelde MP4 levert normaal
 geen bruikbare CRC/bronmarker: dat wordt niet als geslaagd uitzendbewijs gemeld.
 
-## Afzonderlijke proef na de show — nog niet uitgevoerd
+## Werkelijke offline DEV-browserproef
+
+Op16december2026 van14:06:43.003 tot14:12:18.058UTC is de volledige A–B–B–A-proef
+uitgevoerd met Chromium156.0.8078.4. De originele fictieve MP4 is via begrensde
+private MCP-blokken naar een nieuwe0600 DEV-kopie overgebracht. Bron en kopie
+waren vóór en na exact36.006.392bytes/SHA`628c5cf966281400f8a0537cbfe30d87d8ea0e59451a087b52a72000a1b310e1`.
+Geen publiek endpoint is toegevoegd en er is geen live showverbinding gebruikt.
+GPU en versnelde videodecodering waren uitgeschakeld; de hele procesboom was
+met `taskset -c 0` tot één CPU-core begrensd. Alle vier reeksen speelden het
+volledige bestand van82,833333seconden met snelheid1 af.
+
+| Reeks | CRC p50/p95 | Bronmarker p50/p95 | HTML totalVideoFrames / droppedVideoFrames | rVFC-callbacks |
+|---|---|---|---|---|
+| A1 |5,5/11,0ms |8,7/16,5ms |2466/265 |2201 |
+| B1 |4,4/7,5ms |4,2/5,9ms |2466/263 |2202 |
+| B2 |4,3/6,9ms |4,1/5,1ms |2466/263 |2203 |
+| A2 |4,9/8,6ms |9,4/14,3ms |2466/265 |2201 |
+
+Deze meting toont lagere kosten van de beperkte browseruitlezing. Het verschil
+in gepresenteerde beelden is klein: twee minder gerapporteerde drops per B-run.
+De eerdere R1-filmexport gebruikte parallel meerdere andere CPU-cores tijdens
+A1 en mogelijk het begin van B1; bij een read-only procescontrole om14:08:28.137UTC
+was die export-PID weg. B2 en A2 leveren dezelfde richting zonder die export,
+maar deze reeks blijft als deels belaste meting gelabeld. Geen GPU-conclusie
+of winst bij echte WebRTC-/HLS-ontvangst wordt daaruit afgeleid.
+
+Alle vier runs controleerden de daadwerkelijk gedecodeerde eindpixels met beide
+readers en kregen dezelfde uitkomst. CRC en bronmarker waren onbekend, zoals bij
+de ongestempelde bron verwacht. Dat is geen ontvangen-TAKE-bewijs. HTML-counters,
+rVFC-callbacks en `metadata.presentedFrames` blijven afzonderlijke metingen; een
+RTP-decoderstatistiek ontbreekt. Er zijn geen waargenomen long tasks. De maximale
+rVFC-tussenpozen waren283,3/250,0/250,1/300,0ms. De kandidaat maakt dit bestand
+of de echte uitzending daarmee niet tot een bewezen30fps-route.
+
+De volledige feitelijke browsercounters staan in
+`verification/vlampie-v51/native/pixel-readback-dev-browser-abba-contended.json`
+(SHA`a5678b35c2105e8cb7c56505e9fcb9ff0b75d0e90deaf5066917e131e8c00287`),
+met afzonderlijke duiding in `pixel-readback-dev-browser-abba-summary.json`.
+De actieve v4-helper is niet gewijzigd of herstart. Een nieuwe volledige
+ontvangstproef blijft nodig voordat de kandidaat als verbetering van de
+uitzendketen kan worden gepresenteerd.
+
+## Schone herhaling na de filmexport
+
+Om de gemelde exportoverlap uit te sluiten is dezelfde proef daadwerkelijk
+herhaald van14:13:36.800 tot14:19:11.718UTC. Het bestand, browserprofiel,
+softwaredecodering, afspeelsnelheid1, loopbackserver en volledige procesaffiniteit
+op core0 waren gelijk. De eerdere export was aantoonbaar afgelopen vóór alle
+vier reeksen. Kleine bronbuilds en gerichte tests waren afzonderlijk op core1
+begrensd. Er zijn geen renderer-, provider- of livebrowserprocessen gewijzigd.
+
+| Reeks | CRC p50/p95 | Bronmarker p50/p95 | Gemeten CRC+markertijd totaal | HTML total / dropped | rVFC-callbacks |
+|---|---|---|---|---|---|
+| A1 |4,8/7,9ms |7,7/11,4ms |1737,1ms |2466/263 |2202 |
+| B1 |4,3/6,2ms |5,8/9,1ms |1293,7ms |2466/263 |2203 |
+| B2 |4,3/6,6ms |4,5/8,9ms |1144,8ms |2466/263 |2202 |
+| A2 |4,8/8,7ms |7,0/10,3ms |1656,3ms |2466/263 |2203 |
+
+De gemiddelde totale gemeten observerkosten namen circa28,1% af. Alle vier
+runs hadden hetzelfde gerapporteerde dropaantal. Er is **geen bewezen FPS-winst**:
+de callbacks en presentatiecounters bleven vrijwel gelijk. De daadwerkelijke
+eindpixeluitkomsten waren opnieuw4/4 gelijk en opnieuw onbekend voor de
+ongestempelde CRC/bronmarker. De grootste rVFC-tussenpoos was circa250ms; er
+waren geen waargenomen long tasks. De invoerhash bleef vóór en na gelijk.
+
+Bewijs: `verification/vlampie-v51/native/pixel-readback-dev-browser-abba-clean.json`,
+SHA`95ec58351d18aad0aa6769bd9a6da6bb3cf2d502a5731e4655607ca25096b653`,
+met afzonderlijke duiding in `pixel-readback-dev-browser-abba-clean-summary.json`.
+De eerste, deels belaste reeks is apart bewaard. Deze schone browserproef
+rechtvaardigt verder testen van de expliciete R2-opt-in met dezelfde
+pixel-/bewijsregels; de echte RTP-, decodeer-, programma- en nativecounters
+moeten bij die nieuwe ontvangstproef alsnog afzonderlijk worden gemeten.
+Er wordt geen30fps-garantie, GPU-winst of geslaagde livebronwissel aan ontleend.
+
+## Herhalen na vrijgave van de show
 
 Voer dit pas uit nadat de lopende volledige opname en repetitie zijn afgerond
 en de eigenaar van de runtime de machine heeft vrijgegeven. Sluit niet aan op

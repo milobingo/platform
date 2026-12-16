@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "kind": "actual-ordinary-cas-conflict-recovery",
+  "environment": "staging",
+  "gameId": "25adab81-caf4-4f25-b6c0-2cc3a30ba93a",
+  "generation": 6,
+  "originalFailure": {
+    "at": 1797427792227,
+    "code": "conflict",
+    "operation": "ordinary commit 14",
+    "storeMeaning": "Eight optimistic database CAS attempts did not commit; exact conflicting writer is not independently identified."
+  },
+  "beforeRetry": {
+    "at": 1797427995787,
+    "healthy": true,
+    "officialBalls": 13,
+    "sameEpoch": true,
+    "samePendingToken": true,
+    "pendingTokenSha256": "413e81fa59b093a38283d06c1fc6fb3abcd930e99cff294e3c6c8db90cad7a2b",
+    "holdsAbsent": true,
+    "programme": "verified 2d"
+  },
+  "replay": {
+    "ordinaryApiOnly": true,
+    "reserveRequestId": "cf5e0f68-da3a-4a4f-b217-fb5982788789",
+    "commitRequestId": "26f23d0f-98f3-4275-b5d6-e41c5e7c46f2",
+    "sameDurableRequestIds": true,
+    "reserveStatus": 200,
+    "commitStatus": 200,
+    "officialCommit": {
+      "number": 62,
+      "index": 14,
+      "at": 1797427998020
+    },
+    "manualDatabaseMutation": false,
+    "guardRelaxed": false,
+    "receiverRestarted": false
+  },
+  "actualReceivedNumberAudio": {
+    "number": 62,
+    "commitTokenSha256": "413e81fa59b093a38283d06c1fc6fb3abcd930e99cff294e3c6c8db90cad7a2b",
+    "measuredAt": 1797428007873,
+    "receivedFrames": 270,
+    "positiveAudioSamples": 13,
+    "passed": true
+  },
+  "fullRehearsalCompleted": false,
+  "automaticRetryLoop": false
+}

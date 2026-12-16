@@ -1,11 +1,16 @@
 # V5.1 · HLS-herhaling en afzonderlijke gespreksstoringen
 
-Deze helpers werken uitsluitend met de nieuwe besloten volledige V5.1-show
-`25adab81-caf4-4f25-b6c0-2cc3a30ba93a`, marker
-`c5b67543-005d-42cc-9b80-1c0c36305683`, op
-`https://milo-staging.dgwebservices.nl`. Ze gebruiken de bestaande fictieve
+Deze helpers werken uitsluitend met de twee expliciet vastgelegde besloten
+volledige V5.1-shows op `https://milo-staging.dgwebservices.nl`:
+`25adab81-caf4-4f25-b6c0-2cc3a30ba93a` met marker
+`c5b67543-005d-42cc-9b80-1c0c36305683` en de afzonderlijke R2-show
+`ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6` met marker
+`b4fdfca3-8e7d-496a-b6cb-36ddcb0213d0`. Ze gebruiken de bestaande fictieve
 gezinnen, bestaande regiecontrole en actuele, beperkte rechten. Ze verlengen
 geen machtiging, starten geen uitzending en wijzigen geen providerinstelling.
+De centrale helper `rehearsal-targets.mjs` toetst daarnaast de werkelijk
+uitgegeven generatie en absolute eindtijd. R2 heeft vóór uitgifte geen geldige
+runtimepin; de voorbeeldconfiguratie met `null`-waarden kan niet starten.
 
 De lokale tests gebruiken uitdrukkelijk controller-, netwerk- en mediadoubles.
 Een groene test hieronder is geen uitgevoerde staging-, LiveKit- of tv-proef.
@@ -96,14 +101,14 @@ naast de show heeft bovendien andere belasting dan die eerdere gemengde proef.
 
 [`rehearsal-call-failure.mjs`](../scripts/vlampie-v51/rehearsal-call-failure.mjs)
 levert `createV51CallFailureRehearsal`. De normale volledige browserrunner kan
-de volgende expliciete hooks na de tiende afgehandelde prijsstap uitvoeren:
+de volgende expliciete hooks direct na het tweede bestaande geplande belblok
+en negen afgehandelde prijsstappen uitvoeren:
 
 ```json
 {
-  "afterGoal": [
+  "afterCall": [
     {
-      "roundIndex": 3,
-      "goalIndex": 0,
+      "callIndex": 1,
       "incidents": ["call-live-network-loss", "call-backstage-network-loss"]
     }
   ]
@@ -115,7 +120,13 @@ handmatige technische calls: live-netwerkverlies en daarna optioneel
 privé-netwerkverlies met fictief gezin B. Gezin A blijft beschikbaar voor de
 onafhankelijke viewer-tokenvernieuwing. Beide gebruiken voorbereide
 spraak; er wordt geen GPT-Live-sessie aangevraagd. De bestaande goedgekeurde
-audiobank en microfoon-/verbindingstesten moeten vooraf gereed zijn.
+audiobank moeten vooraf gereed zijn. Vóór iedere afzonderlijke extra oproep
+doorloopt gezin B opnieuw de normale werkelijke microfoon-/verbindingstest;
+de belgeschiedenis blijft behouden. Beide geplande belblokken moeten al
+duurzaam voltooid zijn en de onafhankelijke ontvanger moet daadwerkelijk
+minstens één uur met positief geluid hebben gemeten. De oudere expliciete
+route na alle tien resultaten blijft alleen als veilige compatibiliteitsroute
+beschikbaar.
 
 De poort gebruikt dezelfde normale regie- en gezinsbediening: voorbereiden,
 uitnodigen, aannemen, privécheck en alleen voor de live-proef expliciet live
@@ -136,7 +147,7 @@ de hoofd-Chrome en HTTP. Dat is nog geen uitgevoerde staginggespreksproef.
 Alleen een daadwerkelijk gemeten media-uitval én een normale gespreksfout
 met `outcome: failed` en gesloten resources gelden als geslaagde foutafhandeling. Een normale
 45-secondenafsluiting telt niet. Trekkingen blijven geblokkeerd en de bestaande
-ronde, epoch, getrokken nummers, tien resultaten en twee belcues blijven gelijk.
+ronde, epoch, getrokken nummers, officiële resultaten en twee belcues blijven gelijk.
 
 Na netwerkherstel moet het gezin een nieuw programmabeeld en werkelijk geluid
 ontvangen. Het normale testgeluid wordt uitsluitend voor die retourcontrole

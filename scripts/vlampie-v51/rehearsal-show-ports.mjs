@@ -16,7 +16,7 @@ export async function hashV51ReceivedPrefix(file,{directory,minimumBytes=100000}
 }
 /** Ordinary UI/API ports. No host administration, DB/seed writes, provider
  * client, fabricated receipt or replacement media is implemented here. */
-export function createV51ShowPorts({config,probes,ownerPage,receiverPage,read,write,observeNative,faults={},now=Date.now,sleep=pause,signal}){
+export function createV51ShowPorts({config,probes,ownerPage,receiverPage,read,write,observeNative,beforeFirstNativeTake,faults={},now=Date.now,sleep=pause,signal}){
  const binding=rehearsalBinding(config,{now:now()});check(v51FullRehearsalTarget(binding.gameId)&&ownerPage&&probes?.length===3&&typeof config.receiverWorkDirectory==='string'&&config.receiverWorkDirectory.startsWith('/')&&typeof config.workDirectory==='string','v51_full_ports_scope');
  const gamePath='/api/bingo/games/'+binding.gameId,studioPath='/api/studio-3d?game='+binding.gameId,api=probes[0].api;let journal,installed=false;
  const live=()=>check(!signal?.aborted&&now()<binding.expiresAt,'v51_full_ports_expired'),save=()=>write('full-show-ports',journal),evidence=fields=>({version:1,gameId:binding.gameId,generation:binding.generation,measuredAt:now(),simulated:false,passed:true,...fields});
@@ -43,6 +43,9 @@ export function createV51ShowPorts({config,probes,ownerPage,receiverPage,read,wr
   if(entry.evidence)return entry.evidence;const g=(await api(gamePath)).game,r=g.results.find(result=>result.id===resultId);check(r?.type==='bingo'&&r.minigame&&r.entrants.length===2,'v51_full_result_missing');
   if(!entry.presentationId){const prepared=await intent('prepare-'+resultId,{action:'prepare-result',resultId},{studio:true}),p=prepared.state?.resultPresentation;check(p?.resultId===resultId&&p.mode==='native','v51_full_native_prepare');entry.presentationId=p.id;await save();}
   await poll('v51_full_native_prepare_timeout',240000,async()=>{const p=(await api(studioPath)).resultPresentation;check(p?.id===entry.presentationId&&p.nativeStatus!=='failed','v51_full_native_prepare_failed');return p.nativeStatus==='applied';});
+  if(beforeFirstNativeTake&&!entry.source3DAt&&!Object.values(journal.results).some(result=>result.source3DAt)){
+   const proof=await beforeFirstNativeTake({binding,resultId,notBefore:journal.startedAt});live();check(proof?.version===1&&proof.gameId===binding.gameId&&proof.generation===binding.generation&&proof.measuring===true&&proof.decoderWarmupCompleted===true&&proof.readOnly===true&&proof.performancePassed===false&&proof.physicalDevices===false&&Number.isSafeInteger(proof.at)&&proof.at>now()-1500&&proof.at<=now()+500,'v51_full_first_native_hls_unconfirmed');entry.hlsWarmup=proof;await save();
+  }
   await take('3d','take3d-'+resultId);entry.source3DAt??=now();await save();
   if(!entry.releasedAt){await intent('release-'+resultId,{name:'result-release',resultId,presentationId:entry.presentationId});entry.releasedAt=now();await save();}
   await intent('unpause-result-'+resultId,{name:'pause',paused:false});

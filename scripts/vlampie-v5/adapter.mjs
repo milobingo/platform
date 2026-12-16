@@ -5,6 +5,7 @@ import {readFile,mkdir,open,rename,lstat,realpath} from 'node:fs/promises';
 import {resolve,dirname} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {readPrivateFile,readEngineErrorCode} from '../studio-3d/sidecar.mjs';
+import {nativeHeartbeatRecovery,isV51R2HeartbeatBinding} from '../vlampie-v51/native-heartbeat-recovery.mjs';
 import {NATIVE_CAMERAS,NATIVE_EXPRESSIONS,NATIVE_ACTIONS,NATIVE_LIGHTS,NATIVE_SCENES,NATIVE_EFFECTS,NATIVE_DECOR,NATIVE_MOVES,NATIVE_TYPES,validateNativeControl,validateNativeFraming,validateNativeMove,nativeRigSnapshot} from './native-controls.mjs';
 import {canonicalPrivateResult,resultFingerprint,verifiedResultSource,resultSourceCapabilities,loadResultArtifact,validateResultReceipt,privateResultPath} from './result-artifacts.mjs';
 import {verifyGeometrySource} from './geometry-worker.mjs';
@@ -162,20 +163,21 @@ export async function createAdapter(raw,{fetchImpl=fetch,nativeApply,nativePrepa
  if(config.allowPrivatePreparation){try{const source=await verifiedResultSource(config.resultSourceDirectory);availableGames=(source?.games||[]).map(id=>({id,label:id}));approvedGames=await resultSourceCapabilities(config.resultSourceDirectory);capabilityReason=approvedGames.length?null:availableGames.length?'native_integrated_rehearsal_not_approved':'full_v22_geometry_source_missing';}catch{capabilityReason='full_v22_geometry_source_unverified';}}
  if(config.allowPrivatePreparation&&config.allowPrivateBroadcast){try{const source=await verifyGeometrySource(config.resultSourceDirectory);rehearsalGames=source.games.map(id=>({id,label:id}));}catch{capabilityReason='full_v22_geometry_worker_source_unverified';}}
  const resultApply=nativePrepareResult||await filePrivateResultReceiver(config.nativeDirectory,{timeoutMs:config.nativeTimeoutMs,now});
- let sequence=0,busy=false,stopped=false,waitingNative=false,nativeFailures=0,nextNativeAttemptAt=0,lastGrantExpiresAt=0,status={received:false,applied:false,programme:'2d-not-verified',error:null};
+ let sequence=0,busy=false,stopped=false,waitingNative=false,nativeFailures=0,nextNativeAttemptAt=0,lastGrantExpiresAt=0,waitingStudio=false,studioRecoveryStarted=null,studioFailures=0,nextStudioAttemptAt=0,status={received:false,applied:false,programme:'2d-not-verified',error:null};
  const upstream=async(action,extra={})=>{
   const deadline=Date.now()+(action==='preview-frame'?500:6000);let lastFailure=null;
   for(let retries=0;;retries++){
    const remaining=deadline-Date.now();
    if(remaining<=0||lastGrantExpiresAt&&lastGrantExpiresAt<=now()){if(lastFailure)throw lastFailure;fail('The engine request deadline or existing grant expired before transmission.');}
    const r=await fetchImpl(config.sidecarUrl,{method:'POST',redirect:'error',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action,...extra,engineId:config.engineId,nativeInstance,sequence:++sequence}),signal:AbortSignal.timeout(remaining)});
+   if(isV51R2HeartbeatBinding(config)&&lastGrantExpiresAt&&lastGrantExpiresAt<=now())fail('The existing engine grant expired while awaiting the platform. Pair explicitly.');
    if(!r.ok){
     const code=await readEngineErrorCode(r),delay=engineConflictBackoff(action,r.status,code,retries,deadline-Date.now());
     lastFailure=Object.assign(new Error('Authenticated studio connection was not confirmed ('+r.status+', code='+code+', action='+action+'). Pair/reconnect the same show.'),{safeForLog:true,code,upstreamStatus:r.status,upstreamAction:action});
     if(delay!==null&&(!lastGrantExpiresAt||lastGrantExpiresAt>now()+delay)){await new Promise(ok=>setTimeout(ok,delay));continue;}
     throw lastFailure;
    }
-   const text=await r.text();if(text.length>262144)fail('Oversized sidecar response.');return JSON.parse(text);
+   const text=await r.text();if(text.length>262144)fail('Oversized sidecar response.');if(isV51R2HeartbeatBinding(config)&&lastGrantExpiresAt&&lastGrantExpiresAt<=now())fail('The existing engine grant expired while reading the platform response. Pair explicitly.');return JSON.parse(text);
   }
  };
  const persist=()=>{
@@ -260,6 +262,9 @@ export async function createAdapter(raw,{fetchImpl=fetch,nativeApply,nativePrepa
   busy=true;try{return await prepareResult(resultId);}catch(error){if(error.retryableNative&&lastGrantExpiresAt>now()){await waitForNative(error);return {id:null,resultId,status:'waiting-native',visible:false};}throw error;}finally{busy=false;}
  },async step(){
   if(stopped)fail('Presentation is stopped. Reconnect after checking the cause.');if(busy)fail('A native application is already in flight.');
+  if(waitingStudio&&lastGrantExpiresAt<=now()){stopped=true;fail('The existing engine grant expired while reconnecting. Pair explicitly; no automatic claim was made.');}
+  if(waitingStudio&&now()-studioRecoveryStarted>=30000){stopped=true;fail('The bounded studio heartbeat recovery ended. Reconnect explicitly; no show state was changed.');}
+  if(waitingStudio&&nextStudioAttemptAt>now())return {presentation:null,receipt:null,status:{...status,retryAfterMs:nextStudioAttemptAt-now()}};
   if(waitingNative&&lastGrantExpiresAt<=now()){stopped=true;fail('The existing engine grant expired while waiting. Pair explicitly; no automatic claim was made.');}
   if(waitingNative&&nextNativeAttemptAt>now())return {presentation:null,receipt:null,status:{...status,retryAfterMs:nextNativeAttemptAt-now()}};
   busy=true;
@@ -267,14 +272,14 @@ export async function createAdapter(raw,{fetchImpl=fetch,nativeApply,nativePrepa
    const declaredCapabilities=status.applied?nativeCapabilities(lastNativeReceipt,{minigames:approvedGames,rehearsalMinigames:rehearsalGames}):{...DUINDORP_CAPABILITIES,cameras:[],functions:[],actors:[],moves:[],minigames:[],...(config.allowPrivateBroadcast?{rehearsalMinigames:[]}:{})};
    const packet=await upstream('heartbeat',{build:status.applied?(status.simulated?'Duindorp-V22-SIMULATED-receiver':'Duindorp-V22-platform-native-applied'):'Duindorp-V22-adapter-native-unconfirmed',capabilities:declaredCapabilities,...(status.appliedVersion?{appliedVersion:status.appliedVersion}:{})});
    const p=projection.translate(packet);lastGrantExpiresAt=packet.grant.expiresAt;
-   if(waitingNative){p.recovery=true;p.reveal=null;for(const c of p.commands)c.recovered=true;}
+   if(waitingNative||waitingStudio){p.recovery=true;p.reveal=null;for(const c of p.commands)c.recovered=true;if(waitingStudio)p.snapshot.audio={owner:'existing-output',speaking:false,mouth:0};}
    const r=p.snapshot.result,prepared=r&&Object.entries(projection.journal.results||{}).find(([,x])=>x.resultId===r.id&&x.status==='loaded'&&x.epoch===p.snapshot.epoch);
    if(prepared&&r.presenting){const [id,entry]=prepared;const winner=r.entrants.find(e=>e.name===r.winner.name&&e.ticket===r.winner.ticket);if(!winner)fail('The officially released winner is absent from the result.');p.resultPresentation={id,resultId:r.id,mode:p.recovery||entry.forceRestore||entry.runtimeSession!==projection.sessionId?'restore':entry.released?'continue':'start'};if(duplicateProbeEnabled(config)&&p.resultPresentation.mode==='start'&&!entry.originalPlay){const prepared=await duplicatePreparation(id,entry);entry.originalPlay={cue:structuredClone(p.resultPresentation),cueSha256:duplicateDigest(p.resultPresentation),preparedBodySha256:duplicateDigest({privateResult:prepared.privateResult,artifact:prepared.artifact}),manifestSha256:prepared.manifestSha256,artifactSha256:prepared.artifact.sha256,frameCount:prepared.artifact.frameCount,sessionId:p.sessionId,captureId:lastNativeReceipt?.captureId||null,createdAt:now(),acceptedAt:null};}entry.released=true;}
    status={received:true,applied:false,programme:'2d-not-verified',lastNumber:p.snapshot.lastNumber,error:null};
    // Journal before native delivery. A restart restores state; it never replays uncertain effects.
    for(const c of p.commands){const old=projection.journal.commands[c.id];if(old?.status==='applied')continue;projection.journal.commands[c.id]={content:JSON.stringify(selected((packet.commands||[]).find(x=>x.id===c.id),['type','payload','gameId','generation','version','sequence'])),status:'pending'};await upstream('ack',{commandId:c.id,status:'accepted'});}
    await persist();
-   const receipt=validateNativeReceipt(await apply(p),p),captureChanged=UUID.test(receipt.captureId||'')&&lastNativeReceipt?.captureId!==receipt.captureId;lastNativeReceipt=receipt;
+   const receipt=validateNativeReceipt(await apply(p),p),captureChanged=UUID.test(receipt.captureId||'')&&lastNativeReceipt?.captureId!==receipt.captureId;if(isV51R2HeartbeatBinding(config)&&lastGrantExpiresAt<=now())fail('The existing engine grant expired while awaiting native application. Pair explicitly.');lastNativeReceipt=receipt;
    if(prepared&&p.resultPresentation?.mode==='start'&&prepared[1].originalPlay&&!prepared[1].originalPlay.acceptedAt){const original=prepared[1].originalPlay;if(original.sessionId===p.sessionId&&original.captureId===receipt.captureId){original.acceptedAt=now();original.receiptSha256=duplicateDigest(receipt);await persist();}}
    const loaded=Object.entries(projection.journal.results||{}).filter(([,entry])=>entry.status==='loaded'&&entry.epoch===p.snapshot.epoch),candidate=prepared&&r.presenting?prepared:loaded.length===1?loaded[0]:null;
    if(!candidate&&loaded.length>1&&(captureChanged||receipt.resultState?.loaded===false))fail('Multiple preparations require an explicit operator recovery; no result was selected automatically.');
@@ -292,7 +297,8 @@ export async function createAdapter(raw,{fetchImpl=fetch,nativeApply,nativePrepa
    if(readPreview){const frame=await readPreview(p.snapshot);if(frame){try{await upstream('preview-frame',{frame});}catch{status={...status,preview:'unavailable'};}}}
    const recovered=waitingNative||captureChanged&&!!projection.journal.runtime?.captureId;
    waitingNative=false;nativeFailures=0;nextNativeAttemptAt=0;projection.journal.runtime={captureId:receipt.captureId||null,waitingNative:false,recoveryRequired:recovered||projection.journal.runtime?.recoveryRequired===true,lastAppliedAt:now()};await persist();
-   status={...status,applied:true,waitingNative:false,retryAfterMs:0,recoveryRequired:projection.journal.runtime.recoveryRequired,simulated:receipt.simulated===true,appliedVersion:p.snapshot.version};
+   waitingStudio=false;studioRecoveryStarted=null;studioFailures=0;nextStudioAttemptAt=0;
+   status={...status,applied:true,waitingNative:false,waitingStudio:false,retryAfterMs:0,recoveryRequired:projection.journal.runtime.recoveryRequired,simulated:receipt.simulated===true,appliedVersion:p.snapshot.version};
    if(config.allowPrivatePreparation){
     const pending=Object.entries(projection.journal.results||{}).find(([,e])=>['preparing','pending'].includes(e.status)&&e.epoch===p.snapshot.epoch);
     if(pending){const request=JSON.parse(await readPrivateFile(resolve(config.nativeDirectory,'artifact-preparation-request.json'))),privateResult=canonicalPrivateResult(request.canonical,config,projection.last);if(privateResult.id!==pending[0]||resultFingerprint(privateResult)!==pending[1].fingerprint)fail('The queued V22 geometry request changed content.');await applyPreparedResult(privateResult,pending[1]);}
@@ -309,6 +315,8 @@ export async function createAdapter(raw,{fetchImpl=fetch,nativeApply,nativePrepa
    await applyDuplicateProbe(p,receipt);
    return {presentation:p,receipt,status:{...status}};
   }catch(error){
+   const reconnect=nativeHeartbeatRecovery(config,error,{now:now(),grantExpiresAt:lastGrantExpiresAt,startedAt:studioRecoveryStarted,attempts:studioFailures});
+   if(reconnect){waitingStudio=true;studioRecoveryStarted=reconnect.startedAt;studioFailures++;nextStudioAttemptAt=reconnect.nextAttemptAt;projection.lastAt=0;projection.journal.runtime={...(projection.journal.runtime||{}),waitingStudio:true,recoveryRequired:true,nextAttemptAt:nextStudioAttemptAt};await persist();status={...status,applied:false,waitingStudio:true,recoveryRequired:true,retryAfterMs:reconnect.retryAfterMs,error:error.message};return {presentation:null,receipt:null,status:{...status}};}
    if(error.retryableNative&&lastGrantExpiresAt>now())return await waitForNative(error);
    stopped=true;status={...status,applied:false,error:error.message};throw error;
   }finally{busy=false;}
