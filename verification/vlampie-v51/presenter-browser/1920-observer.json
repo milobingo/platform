@@ -1,0 +1,14 @@
+{
+  "width": 1920,
+  "disabled": true,
+  "synthetic": true,
+  "actualProvider": false,
+  "actualSpeech": false,
+  "actualWavPlayback": true,
+  "actions": [],
+  "prepares": 0,
+  "apiRequests": [],
+  "overflow": [],
+  "errors": [],
+  "external": []
+}

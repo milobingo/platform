@@ -1,0 +1,44 @@
+✔ no viewer/backstage AI sessions; first live greeting waits for actual selected guest playback readiness (10.863915ms)
+✔ return/failure immediately silences programme and AI, stale callbacks cannot attach old audio (1.466969ms)
+✔ a delayed SDP after stop is discarded and explicitly closed instead of opening a late voice (1.282934ms)
+✔ next caller replaces active name/session and mute never feeds the AI input (1.767154ms)
+✔ demonstration and missing output activation cannot masquerade as a real connection (0.449072ms)
+✔ an untrusted free AI prize claim mutes locally and requests a held failure instead of an official announcement (2.216826ms)
+✔ a skipped return snapshot cannot retain a previous caller in the next live session (1.182805ms)
+✔ a suspended audio context immediately closes live audio and never releases the draw hold (1.060337ms)
+✔ studio mouth samples the real presenter analyser on every snapshot without waiting for a poll (1.398214ms)
+✔ starting live invalidates a scripted voice decode already in flight (2.543367ms)
+✔ a pending resume cannot resurrect scripted speech over a live caller; pause does not suspend the programme context (0.407734ms)
+✔ two consecutive V51 GPT-Live calls each wait for their own actual greeting before enabling magic (2.510892ms)
+✔ only the protected V5 marker enables the seven V22 codes and exact finalist capacities; all other brand catalogs stay unchanged (2.405497ms)
+✔ official claim window retains early/late/false decisions, two distinct same-name finalists and one consolation; reload never rerolls (90.602175ms)
+✔ private preparation is durable across two tabs and repeated requests; temporary entrant IDs, winner and seed never enter generic outputs (43.175713ms)
+✔ native application needs a separate receipt before release; explicit finish publishes the same canonical winner once and sends no mail (112.10237ms)
+▶ each of the five new codes has a tested ordinary announcement fallback; unavailable engines and oversized groups never drop a finalist
+  ✔ race (32.774007ms)
+  ✔ stack (29.002701ms)
+  ✔ case (30.309019ms)
+  ✔ pusher (28.525731ms)
+  ✔ midnight (33.540166ms)
+✔ each of the five new codes has a tested ordinary announcement fallback; unavailable engines and oversized groups never drop a finalist (165.537652ms)
+✔ failed native preparation can be explicitly changed to 2D without reroll; trusted profile permits per-cue metadata only for that game (36.270693ms)
+✔ only the two exact new V51 fixtures admit presenter/AI; expired, forged, old and production grants stay shut (24.213818ms)
+✔ all ten canonical lines and the two second-speaker reactions have exact text/voice/key bindings; readiness generates nothing (55.084263ms)
+✔ approved generated or imported WAV binds actual bytes, duration, current character and exact line; any mutation invalidates it (92.432866ms)
+✔ stale approvals, absent listening, wrong hashes, wrong duration and changes during a call fail closed (40.351968ms)
+✔ speech provider guard accepts only a new fixture and an explicit normal preparation intent or cached read (13.430624ms)
+✔ spoken proposals never choose an ambiguous or negated answer and only an explicit confirmed choice owns an effect (1.013462ms)
+✔ only fresh authorized matching live-call presenter audio drives the native mouth while the draw hold remains intact (9.696261ms)
+✔ new V51 AI call uses one existing output session, checked name and mix-minus permissions; duplicate start and unsafe return retain the hold (303.187286ms)
+✔ installing the presenter proof helper never prepares audio and rejects every old fixture before touching the page (1.259001ms)
+✔ the actual V51 output sanitizer preserves only the matching public live marker for native lips and magic; private/backstage/foreign/old inputs stay neutral (9.7968ms)
+✔ new V51 starts reserve the full call and cleanup lifetime without enabling expired access (0.579882ms)
+✔ the V51 game catalog distinguishes declared rehearsal geometry from approved native support and leaves old shows untouched (0.250356ms)
+ℹ tests 35
+ℹ suites 0
+ℹ pass 35
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 726.652256

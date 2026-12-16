@@ -3,7 +3,7 @@ import {apiJSON} from '../public/openai-voice.js';
 const abortError=()=>Object.assign(Error('De audiovoorbereiding is gewijzigd.'),{name:'AbortError'});
 const identityOf=(text,speed,characterId)=>JSON.stringify([characterId,Number(speed),text.trim()]);
 const MAX_AUDIO_BYTES=256*1024*1024;
-const permanentErrors=new Set(['not_configured','key_rejected','live_rejected','owner_only','sign_in','invalid_audio','speech_script_mismatch','show_audio_changed','speech_profile_changed','show_cancelled','speech_not_prepared','settings_unavailable']);
+const permanentErrors=new Set(['not_configured','key_rejected','live_rejected','owner_only','sign_in','invalid_audio','speech_script_mismatch','show_audio_changed','speech_profile_changed','show_cancelled','speech_not_prepared','settings_unavailable','speech_import_unapproved']);
 
 function retryAfter(response){
  const value=response.headers.get('retry-after');if(!value)return null;
@@ -61,7 +61,7 @@ export class PreparedShowAudio{
      if(!item.ready){const start=Math.max(Date.now(),this.nextGenerationAt);this.nextGenerationAt=start+this.minimumGenerationGap;await this.wait(Math.max(0,start-Date.now()),epoch);current();}
      const controller=new AbortController();this.controllers.add(controller);
      try{
-      const response=await this.fetcher('/api/openai/speech',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({gameId:this.gameId,characterId:item.characterId,speed:item.speed,text:item.text,expectedKey:item.key,cacheOnly:cacheOnly||!!item.ready}),signal:AbortSignal.any([controller.signal,AbortSignal.timeout(75000)])});current();
+      const response=await this.fetcher('/api/openai/speech',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({gameId:this.gameId,characterId:item.characterId,speed:item.speed,text:item.text,expectedKey:item.key,cacheOnly:cacheOnly||!!item.ready,...(!cacheOnly&&!item.ready?{preparationIntent:'show-audio-button-v1'}:{})}),signal:AbortSignal.any([controller.signal,AbortSignal.timeout(75000)])});current();
       if(!response.ok){const data=await response.json().catch(()=>({}));throw Object.assign(Error(data.error?.message||'Een stemfragment kon niet worden voorbereid.'),{status:response.status,code:data.error?.code,retryAfterMs:retryAfter(response)});}
       if(!(response.headers.get('content-type')||'').startsWith('audio/')||response.headers.get('x-vlampie-clip')!==item.key)throw Error('Het ontvangen fragment hoort niet bij deze showvoorbereiding.');
       const bytes=await response.arrayBuffer();current();if(!bytes.byteLength||bytes.byteLength>8*1024*1024)throw Error('Een stemfragment heeft geen geldige audiolengte.');

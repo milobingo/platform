@@ -1,0 +1,324 @@
+✔ one saved custom voice serves scripted audio and spontaneous Live sessions without a TTS fallback (31.079483ms)
+gpt_live_start_failed {
+  status: 403,
+  responseType: 'text/plain',
+  requestId: null,
+  errorCode: null,
+  errorType: null,
+  retryAfter: null,
+  policyBlocked: false
+}
+✔ incomplete or different script audio is rejected and the connection is closed (22.171918ms)
+✔ WebRTC uses JSON Live startup and returns the typed session id; rejected upstream never exposes keys (6.923933ms)
+✔ invalid Live SDP answer closes an allocated session before reporting failure (0.806155ms)
+✔ voice design uses the saved prompt and revision, and persists the returned ID per character (27.754036ms)
+✔ extended character knowledge is durable and each caller gets only fresh verified context (6.043276ms)
+✔ microphone rehearsal owns its session and only its owner can close that allocated session (7.475927ms)
+✔ voice design waits for a slow provider and retains its result beyond the old server deadline (6.997826ms)
+✔ unconfirmed voice design times out cleanly without a retry or changing the saved voice (7.040556ms)
+✔ the owner can close the previous rehearsal after reload and a closed record never blocks the next test (6.099103ms)
+✔ previous-test recovery is owner-only, same-origin and creates no new session when nothing is open (5.234418ms)
+gpt_live_close_unconfirmed {
+  restStatus: 503,
+  attachStatus: 503,
+  reason: 'attach_rejected',
+  rest: {
+    status: 503,
+    responseType: 'other',
+    requestId: null,
+    errorCode: null,
+    errorType: null,
+    retryAfter: null,
+    policyBlocked: false
+  },
+  attach: {
+    status: 503,
+    responseType: 'other',
+    requestId: null,
+    errorCode: null,
+    errorType: null,
+    retryAfter: null,
+    policyBlocked: false
+  }
+}
+✔ 503 closure preserves the unconfirmed session and a user-initiated replacement can proceed (5.463063ms)
+gpt_live_close_unconfirmed {
+  restStatus: 503,
+  attachStatus: 503,
+  reason: 'attach_rejected',
+  rest: {
+    status: 503,
+    responseType: 'other',
+    requestId: null,
+    errorCode: null,
+    errorType: null,
+    retryAfter: null,
+    policyBlocked: false
+  },
+  attach: {
+    status: 503,
+    responseType: 'other',
+    requestId: null,
+    errorCode: null,
+    errorType: null,
+    retryAfter: null,
+    policyBlocked: false
+  }
+}
+✔ first start after reload can recover a stale 503 session without a permanent 409 loop (7.386453ms)
+gpt_live_start_failed {
+  status: 503,
+  responseType: 'application/json',
+  requestId: null,
+  errorCode: 'server_is_overloaded',
+  errorType: 'service_unavailable_error',
+  retryAfter: null,
+  policyBlocked: false
+}
+✔ new-session service failures surface 503 separately and never overwrite the old recovery record (6.957951ms)
+live_preview_input_rejected { reason: 'invalid_character' }
+live_preview_input_rejected { reason: 'invalid_character' }
+live_preview_input_rejected { reason: 'invalid_character' }
+live_preview_input_rejected { reason: 'invalid_character' }
+live_preview_input_rejected { reason: 'invalid_sdp' }
+live_preview_input_rejected { reason: 'invalid_sdp' }
+live_preview_input_rejected { reason: 'invalid_sdp' }
+live_preview_input_rejected { reason: 'sdp_too_large', size: 30003 }
+✔ invalid character and invalid SDP are rejected separately before any provider request (11.230658ms)
+✔ a terminal receipt is limited to the owner-bound local preview and is recorded as a client observation (5.114611ms)
+✔ no viewer/backstage AI sessions; first live greeting waits for actual selected guest playback readiness (9.048782ms)
+✔ return/failure immediately silences programme and AI, stale callbacks cannot attach old audio (1.843829ms)
+✔ a delayed SDP after stop is discarded and explicitly closed instead of opening a late voice (2.37909ms)
+✔ next caller replaces active name/session and mute never feeds the AI input (1.635591ms)
+✔ demonstration and missing output activation cannot masquerade as a real connection (0.47696ms)
+✔ an untrusted free AI prize claim mutes locally and requests a held failure instead of an official announcement (2.219819ms)
+✔ a skipped return snapshot cannot retain a previous caller in the next live session (1.466919ms)
+✔ a suspended audio context immediately closes live audio and never releases the draw hold (1.416478ms)
+✔ studio mouth samples the real presenter analyser on every snapshot without waiting for a poll (1.574867ms)
+✔ starting live invalidates a scripted voice decode already in flight (3.026936ms)
+✔ a pending resume cannot resurrect scripted speech over a live caller; pause does not suspend the programme context (0.338387ms)
+✔ prepared greeting uses cached lines, publishes presenter return first, waits for selected guest and never opens an AI peer (11.130811ms)
+✔ chosen prepared effect claims once across reload/output controllers and receipt follows a real sound start (15.366258ms)
+✔ prepared audio is mix-minus, cannot enter AI, pauses for listening and stops synchronously on return (1.065824ms)
+✔ thank-and-close uses prepared outro before closing; missing fixed audio closes safely with the draw hold untouched (5.239244ms)
+✔ call card reports actual readiness, random ordinal and finale continuation without inventing consent or returning proof (0.45593ms)
+✔ a winner greeting falls back to the prepared winner-specific line and closing, never the random assistant script (1.443976ms)
+✓ Live-call runtime: guarded legacy flow, three complete scheduled Milo demos, confirmed existing-output routing, blocked output/cancel/show-change races, checked finale return and no provider calls
+✔ scripts/check-live-call-runtime.mjs (150.72528ms)
+✔ ordinary viewers and ringing calls open no room; heard checkpoint and updated cards are required (11.583656ms)
+✔ an unverified YouTube mute prevents answer and any direct audio room (1.331962ms)
+✔ live handover leaves backstage before joining live; participant unmute requires explicit republish (0.993363ms)
+✔ unexpected staged-room loss fails safely; only a server-confirmed handover suppresses failure (1.622924ms)
+✔ returning restores controls without inventing playback; explicit audible normal-show confirmation precedes server return (0.990619ms)
+✔ fallback return is explicitly a parent manual check, and absent video cannot be confirmed (0.548128ms)
+✔ preflight is opt-in for the selected child and disposal closes media without releasing the hold (1.744281ms)
+✔ a passive second call tab opens no microphone and cannot cancel; parent withdrawal remains a separate action (0.850076ms)
+✔ Milo presence is per consenting child and current show, deduplicates books and never renews technical checks (1.573415ms)
+✔ Milo leaves every YouTube control untouched while answering, switching, declining and finishing (3.731559ms)
+✔ Milo live agreement requires explicit family permission and an actual private media check (1.052184ms)
+✔ Milo magic waits for actual greeting readiness and reuses the choice request on retry (0.814167ms)
+✔ Milo emergency withdrawal starts immediately during another action and does not wait for slow room cleanup (2.174747ms)
+✔ Milo call closure does not inspect playback, live position or require a family return form (0.454619ms)
+✔ Milo native programme waits for heard-ball/card confirmation and verified TV stop before opening private audio (0.908957ms)
+✔ scoped prepared Vlampie supports live agreement and one magic choice while retaining the strict YouTube return proof (1.901019ms)
+✔ ordinary Vlampie retains the existing legacy call restrictions and sends no prepared presence (1.342476ms)
+✔ two regie tabs share one in-flight verified clip, then reuse the unchanged persistent cache (105.022526ms)
+✔ credential rotation stays responsive during speech and old-key audio cannot enter the cache (56.549293ms)
+✔ a new credential revision cannot join an older request and the two active limit remains intact (48.741506ms)
+✔ aborting the first shared request never caches partial audio; a later retry can prepare it (59.166721ms)
+✔ different owners never share a preparation even with matching text, voice and provider credentials (41.862164ms)
+✔ GPT-Live timeouts, script mismatches and transport loss stay distinguishable without caching (22.849535ms)
+✔ timeout phases distinguish handshake, missing transcript, missing audio, missing PCM silence and unconfirmed closure (107.869003ms)
+✔ deadline treats a correct incomplete prefix as a timeout while rejecting an actual Dutch or English deviation (55.001402ms)
+✔ a verified script finishing near its deadline retains its separate bounded close-confirmation budget (4.819573ms)
+✔ a clean provider closure with a correct but cut-off Dutch ending is retryable truncation, never an accepted clip (0.710772ms)
+✔ speech: only an explicit temporary rate limit permits retries, never quota or credentials (28.637638ms)
+✔ test: only an explicit temporary rate limit permits retries, never quota or credentials (20.282906ms)
+✔ a minute boundary resets the request budget without releasing active preparations (1.611669ms)
+✔ upstream rate-limit inspection is bounded and unknown or oversized errors never become retryable (0.934032ms)
+✔ storage reads and ambiguous writes surface safe storage errors; a confirmed retry reuses any persisted clip (28.908102ms)
+✔ a reloaded ordinary or OBS output reads closed call history as empty without revoking its valid capability (73.415033ms)
+✔ a new output cannot read or mutate another active, unclosed or still-held call (52.455721ms)
+✔ an existing OBS capability reads a cancelled frozen board but cannot load old voice, including cancellation during clip retrieval (41.630113ms)
+✔ organizer creates one-time opaque OBS access; status and every legacy output response omit hashes and raw secret (23.63459ms)
+✔ OBS token cannot authenticate a general session or reach regie APIs, publish, change role, join backstage or cross origins (32.984018ms)
+✔ management requires verified regie, fresh role, exact origin, custom header and stable current access intent (32.556336ms)
+✔ output projection contains programme visuals only; another show produces waiting state and no voice access (52.376663ms)
+✔ OBS can retrieve only the current published voice clip and never create a paid voice request (52.182834ms)
+✔ revocation, replacement, expiry, owner demotion and ownership change invalidate scoped access and preserve regie data (35.12645ms)
+✔ malformed durable access metadata fails closed without provider or Auth contact (30.968691ms)
+✔ revocation wins a racing output heartbeat CAS without resurrecting its lease (22.084547ms)
+✔ scoped live calls expose consented display name and required media state, with existing bound output lease and live-only token (34.435214ms)
+✔ OBS prepared calls receive only scoped script/effect metadata and can claim one effect, acknowledge it and finish only after the host outro request (50.835582ms)
+✔ queued realtime rechecks revoked capability and aborted request before any provider start (100.367351ms)
+gpt_live_close_unconfirmed {
+  restStatus: 500,
+  attachStatus: 500,
+  reason: 'attach_rejected',
+  rest: {
+    status: 500,
+    responseType: 'other',
+    requestId: null,
+    errorCode: null,
+    errorType: null,
+    retryAfter: null,
+    policyBlocked: false
+  },
+  attach: {
+    status: 500,
+    responseType: 'other',
+    requestId: null,
+    errorCode: null,
+    errorType: null,
+    retryAfter: null,
+    policyBlocked: false
+  }
+}
+gpt_live_close_unconfirmed {
+  restStatus: 500,
+  attachStatus: 500,
+  reason: 'attach_rejected',
+  rest: {
+    status: 500,
+    responseType: 'other',
+    requestId: null,
+    errorCode: null,
+    errorType: null,
+    retryAfter: null,
+    policyBlocked: false
+  },
+  attach: {
+    status: 500,
+    responseType: 'other',
+    requestId: null,
+    errorCode: null,
+    errorType: null,
+    retryAfter: null,
+    policyBlocked: false
+  }
+}
+✔ revocation during provider start retains remote session ID and closes it without granting a programme answer (93.058885ms)
+✔ revocation during ready CAS closes the durably known session and leaves the draw hold (41.669817ms)
+✔ a valid OBS output starts exactly its bound live voice and can close it outside the provider FIFO (38.931812ms)
+﹣ PostgreSQL locator lookup, output CAS and stale management intent use the actual adapter (0.166279ms) # SKIP
+✔ OBS loads all 75 fixed clips through its scoped capability before any command and plays prepared bytes without another GET (51.552252ms)
+✔ ordinary authenticated output uses the same manifest contract through POST and never receives an OBS token (1.450675ms)
+✔ a reloaded output never restarts an already playing or paused ordinary cue; a new prepared cue still plays (1.300738ms)
+✔ a missing prepared-only clip never falls back to a runtime GET (1.093983ms)
+✔ a missing prepared command fingerprint cannot borrow current cached bytes (0.981488ms)
+✔ a different prepared command fingerprint cannot borrow current cached bytes (1.740365ms)
+✔ OBS projection carries only a valid prepared fingerprint and the public preload receipt (0.697685ms)
+✔ a new dynamic current-voice command retains its scoped clip GET (1.328938ms)
+✔ partial preloading cannot acknowledge or play a fixed clip before the whole current manifest is ready (2.906869ms)
+✔ a new fingerprint aborts and supersedes an old blocked preload immediately and ignores its late bytes (1.905835ms)
+✔ a manifest change during prepared decode cannot reactivate the old clip (1.484973ms)
+✔ a manifest change during prepared resume cannot reactivate the old clip (1.094653ms)
+✔ late preload bytes after revoke cannot restore static audio readiness (1.637474ms)
+✔ late preload bytes after cancel cannot restore static audio readiness (1.314078ms)
+✔ late preload bytes after dispose cannot restore static audio readiness (1.09195ms)
+✔ partial preload failure reports an error, backs off, and retries only missing clips without duplicating completed work (4.051832ms)
+✔ a temporary HTTP503 for one fixed clip never revokes OBS, clears completed clips or replaces the confirmed picture (1.477903ms)
+✔ a failed dynamic voice request reports only that utterance and leaves the confirmed OBS frame and prepared show audio intact (0.95467ms)
+✔ malformed duplicate manifest is rejected before any unscoped or extra clip request (0.44113ms)
+✔ malformed invalid-key manifest is rejected before any unscoped or extra clip request (0.326792ms)
+✔ malformed wrong-count manifest is rejected before any unscoped or extra clip request (0.375168ms)
+✔ producer readiness cannot trust an expired output lease with an old complete audio receipt (301.844678ms)
+✔ an official number is bound to its exact clip and server-start reservation; reloading cannot replay it (1.914948ms)
+✔ a wrong-number clip and a late confirmed start cannot speak another ball or resurrect cancelled speech (1.436236ms)
+✔ deduplicated custom call fragments retain every block binding and cannot borrow a previous call script (1.087635ms)
+✔ presentation recovery accepts only a fresh stop acknowledgement for its exact published utterance (201.476976ms)
+✔ a running-show readiness action restores exact cached audio after reload without saving or generating (25.666249ms)
+✔ two cached readiness checks share a single restore and cannot duplicate downloads (9.346583ms)
+✔ cached recovery retains available audio but a missing clip never becomes a generation request (3.487793ms)
+✔ a clip removed after manifest enumeration reports recovery without falling back to paid speech (1.295742ms)
+✔ restoring after a non-audio edit verifies the manifest and reuses current bytes without another preparation action (2.666457ms)
+✔ a genuinely changed voice with no cached replacement never restores the older voice (0.760663ms)
+✔ changing the show during cached manifest recovery aborts without stale readiness or paid requests (1.437037ms)
+✔ changing the show during cached bytes recovery aborts without stale readiness or paid requests (4.749538ms)
+✔ every manifest item is loaded with at most two requests, after the latest preparation is flushed (6.408211ms)
+✔ same keys reuse loaded bytes across shows and plan changes; only changed keys are fetched and old unused bytes are removed (0.871826ms)
+✔ cached clips load before new generation, without spending a second generation or waiting for slow fresh speech (1.173233ms)
+✔ a temporary timeout retries only its fragment and retains already prepared audio (1.811665ms)
+✔ network failures have a bounded retry count; exhaustion preserves prior bytes for a deliberate retry (15.944998ms)
+✔ a busy response respects Retry-After and retries the same exact manifest key (2.794625ms)
+✔ openai_limit/429 is never automatically retried without a safe recovery contract (0.995216ms)
+✔ busy/429 is never automatically retried without a safe recovery contract (0.39037ms)
+✔ sign_in/401 is never automatically retried without a safe recovery contract (0.357575ms)
+✔ key_rejected/502 is never automatically retried without a safe recovery contract (0.33253ms)
+✔ speech_script_mismatch/502 is never automatically retried without a safe recovery contract (0.2891ms)
+✔ speech_profile_changed/409 is never automatically retried without a safe recovery contract (0.408956ms)
+✔ changing the show cancels a Retry-After wait immediately and never invites an old generation (2.113793ms)
+✔ a changed speaker profile invalidates exact text/speed identities rather than playing the earlier voice (2.038248ms)
+✔ a server-lost clip is regenerated on explicit retry even if the browser still holds the old bytes (0.949003ms)
+✔ a failed first worker cancels another worker waiting for the generation gap and never starts later items (91.703461ms)
+✔ partial success is retained, active siblings are aborted and ignored, and only a manual retry completes preparation (12.448613ms)
+✔ show changes abort a pending manifest and reject stale items before any speech request (1.723163ms)
+✔ plan changes abort a pending manifest and reject stale items before any speech request (1.475761ms)
+✔ profile changes abort a pending manifest and reject stale items before any speech request (1.487938ms)
+✔ a show change during the initial save barrier prevents even manifest enumeration (2.929321ms)
+✔ profile changes abort in-flight response and stale bytes cannot enter the cache (0.945056ms)
+✔ profile changes abort in-flight bytes and stale bytes cannot enter the cache (0.656217ms)
+✔ content-type never produces a green prepared status or usable playback entry (0.532596ms)
+✔ wrong-key never produces a green prepared status or usable playback entry (0.698425ms)
+✔ empty never produces a green prepared status or usable playback entry (0.426539ms)
+✔ http-error never produces a green prepared status or usable playback entry (0.451174ms)
+✔ selecting, editing and readiness checks never enumerate or generate audio until the explicit action (77.649958ms)
+✔ start and resume readiness may wait for a manual preparation already in progress without starting another operation (0.936875ms)
+✔ failed manual preparation is never retried by readiness checks or later edits (25.830867ms)
+✔ disposal aborts active fetches, ignores late responses and clears all held bytes (1.194001ms)
+✔ prepared local playback reads exact loaded bytes lazily, emits once and never requests the provider (1.701463ms)
+✔ prepared OBS playback forwards the bound fingerprint and clip, waits for its ACK and never plays locally (2.263991ms)
+✔ unprepared fixed speech fails before a hot request, while explicit dynamic manual speech may fetch its new fragment (1.04153ms)
+✔ all 10,000 characters play from prepared chunks through local with no hot fetches and one final completion (5.862285ms)
+✔ all 10,000 characters play from prepared chunks through OBS with no hot fetches and one final completion (4.776594ms)
+✔ stopping prepared playback cancels its remaining queue and ignores an old completion callback (1.220769ms)
+✔ all 75 official scripts use the fixed BINGO names and Dutch words; Vlampie retains its existing script (3.145259ms)
+✔ the show manifest covers every runner goal, prize, long block, guest turn, fixed number and optional cue with exact chunk identities (55.537733ms)
+✔ all premiere manual speaking cards are prepared but private operator directions and condition labels are never speech (64.92912ms)
+✔ call preparation includes only actual cast and explicitly chosen presenters, retaining them after cue completion (87.969937ms)
+✔ an explanation prepares the individual visible pattern steps instead of repeating the combined block text (42.558647ms)
+✔ preparation validates all 75 number transcripts before cached readiness and excludes unverified old metadata (887.622725ms)
+✔ cache-only hits and misses use no key/provider; stale bindings cannot generate and actual preparation stores verified WAV duration (76.628186ms)
+✔ manifest fingerprints change with actual plan and speaker settings while gameplay revisions leave them stable (87.30561ms)
+✔ manifest ownership, verified regie and exact origin protect preparation without provider requests (58.545742ms)
+✔ a cached static response rechecks the character after the storage await and a late generation cannot mark a changed profile ready (76.760578ms)
+✔ manifest metadata enumeration never returns an old authorized list after revoke (31.877948ms)
+✔ manifest metadata enumeration never returns an old authorized list after profile (40.968688ms)
+✔ manifest metadata enumeration never returns an old authorized list after cancel (28.202375ms)
+✔ OBS preloads only the bound current manifest with no private scripts, arbitrary owner clips or provider authority (110.478682ms)
+✔ an OBS preload delayed in object retrieval loses access after revoke (61.943331ms)
+✔ an OBS preload delayed in object retrieval loses access after profile (68.06862ms)
+✔ an OBS preload delayed in object retrieval loses access after cancel (57.324744ms)
+✔ prepared automation uses current approved exact text, one existing programme queue and observed playing/ended; official balls and manual speech bypass it (457.694544ms)
+✔ opening an existing cue never replays it, and missing output routing fails without generating audio (14.71001ms)
+✔ a show hold aborts the same existing media cue and cannot manufacture an ended confirmation (32.728294ms)
+✔ local proposal and exact-version audio approval use one current producer and never touch provider APIs or game rules (55.619496ms)
+✔ any text, voice tempo, scene source or immutable asset change invalidates both approval and a previously queued audio permission (53.440183ms)
+✔ stale reviews, wrong producer and absent gate are refused; read projection excludes participants, pending number and keys (7.823869ms)
+✔ cue handoff is one durable media event, explicit interruption stops its intents without changing official state (11.293536ms)
+✔ presenter reads and writes recheck both exact fixture and trusted profile, including a marker change after initial read (21.142934ms)
+✔ scoped Vlampie manual prepared calls are durable, idempotent and never need OpenAI; staging guard still blocks real writes (55.227625ms)
+✔ Vlampie prepared call uses isolated rooms, explicit family live agreement and no AI/whisper route (47.589373ms)
+✔ prepared choice/effect is claimed once; finish retains hold until real return proof and deliberate resume (33.307305ms)
+✔ V5 adapter rejects stale presence, AI mode, wrong presenter, expired operator lease and withdrawal before live (23.61964ms)
+✔ second host tab cannot act and failed room cleanup never releases a Vlampie call hold (29.163435ms)
+✔ scoped production consent, technical check, presence and withdrawal feed the same prepared call; fixed audio includes Vlampie only (22.118223ms)
+✔ the separate private broadcast fixture uses only the existing self-hosted server for private/live/return, never paid AI or unrelated families (42.259053ms)
+✔ only the protected own-programme V5 call accepts fresh decoded programme return proof, never a timer or an unclosed call (41.334765ms)
+✔ only the two exact new V51 fixtures admit presenter/AI; expired, forged, old and production grants stay shut (22.575415ms)
+✔ all ten canonical lines and the two second-speaker reactions have exact text/voice/key bindings; readiness generates nothing (50.054372ms)
+✔ approved generated or imported WAV binds actual bytes, duration, current character and exact line; any mutation invalidates it (94.390216ms)
+✔ stale approvals, absent listening, wrong hashes, wrong duration and changes during a call fail closed (46.905057ms)
+✔ speech provider guard accepts only a new fixture and an explicit normal preparation intent or cached read (12.502448ms)
+✔ spoken proposals never choose an ambiguous or negated answer and only an explicit confirmed choice owns an effect (0.932459ms)
+✔ only fresh authorized matching live-call presenter audio drives the native mouth while the draw hold remains intact (7.829205ms)
+✔ new V51 AI call uses one existing output session, checked name and mix-minus permissions; duplicate start and unsafe return retain the hold (281.902142ms)
+✔ installing the presenter proof helper never prepares audio and rejects every old fixture before touching the page (1.090808ms)
+ℹ tests 197
+ℹ suites 0
+ℹ pass 196
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 2187.627219

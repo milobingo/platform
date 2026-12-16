@@ -1,5 +1,6 @@
 import {vlampieV22Profile,VLAMPIE_V22_GAMES} from './vlampie-v5-minigames.js';
 import {officialBallBinding} from '../public/official-audio.js';
+import {isVlampieV51BroadcastShow} from './vlampie-v51-policy.js';
 import {isVlampieV5BroadcastShow,vlampieV5Configuration} from './vlampie-v5-policy.js';
 
 const fail=(message,code='v5_result',status=409)=>{throw Object.assign(Error(message),{status,code});};
@@ -58,6 +59,10 @@ export function vlampieV5ProgramProjection(inputSnapshot,inputShow,game,env={}){
  const showFields=['brandId','scene','sceneRevision','transition','transitionMs','rules','rulePage','roundPatterns','goalIndex','patternPage','age','duration','flow','paused','preview','title','round','pattern','prize','pauseMinutes','countdown','drawnCount','lookAt','audience','reducedMotion','planKind','planTitle','patternCells','patternFreeCenter','patternVariant','prizeImage','prizeDescription','externalHold','drawBlocked','kind','endAfter'];
  const show=pick(inputShow,showFields),snapshot=pick(inputSnapshot,visualFields);show.brandId='vlampie';show.number=ball?.number??game.state.drawn.at(-1)??null;snapshot.production='vlampie';snapshot.vlampieV5={version:1,profile:'duindorp-v22',media:true};snapshot.gameId=game.id;snapshot.drawn=[...game.state.drawn];snapshot.lastNumber=show.number;snapshot.officialBall=ball;
  if(isVlampieV5BroadcastShow(env,game))snapshot.vlampieV5.privateBroadcast={version:1,gameId:game.id,expiresAt:vlampieV5Configuration(env,game.id).expiresAt};
+ // Keep only the matching public live marker across the output sanitizer. The
+ // native mouth/effect gate needs it; guest names, context and tracks do not.
+ const liveCall=inputSnapshot?.liveCall,heldCall=game.state.drawHold?.callId||game.state.callId;
+ if(isVlampieV51BroadcastShow(env,game)&&liveCall?.phase==='live'&&liveCall.gameId===game.id&&liveCall.id===heldCall&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(heldCall||''))snapshot.liveCall={id:heldCall,gameId:game.id,phase:'live'};
  const result=[...(game.results||[])].reverse().find(result=>result.acknowledged===true);
  if(!unreleased&&result&&inputShow?.gameStage?.result?.id===result.id){const entrant=entry=>({name:String(entry.name||'').slice(0,100),ticket:String(entry.ticket||'').slice(0,20)});show.gameStage={type:'winner',result:{id:result.id,minigame:result.minigame,winner:entrant(result.winner),entrants:result.entrants.map(entrant),prize:{title:String(result.prize?.title||'').slice(0,100)}}};show.winner=result.winner.name;}
  if(unreleased){show.scene='checking';show.gameStage=null;show.winner='';snapshot.scene='checking';snapshot.caption='De officiële uitslag wordt voorbereid.';snapshot.speaking=false;snapshot.speechActive=false;snapshot.mouth=0;}

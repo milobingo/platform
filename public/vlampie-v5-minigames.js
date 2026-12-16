@@ -1,4 +1,5 @@
 import {brandId} from './show-brands.js';
+import {isVlampieV51Fixture} from './vlampie-v51-fixture.js';
 
 // Set only by the protected fixture provisioner. makeGame, duplication and
 // preparation PUT never copy an incoming browser value into this marker.
@@ -18,5 +19,21 @@ export const VLAMPIE_V22_GAMES=Object.freeze([
 export function vlampieV22Eligible(game,count=null){
  if(!vlampieV22Profile(game))return [];
  const selected=Array.isArray(game.settings?.minigames)?game.settings.minigames:VLAMPIE_V22_GAMES.map(game=>game.id);
- return VLAMPIE_V22_GAMES.filter(entry=>selected.includes(entry.id)&&(count===null||Number.isInteger(count)&&count>=entry.minimumEntrants&&count<=entry.maximumEntrants));
+ const planned=vlampieV51PlannedMinigame(game);
+ return VLAMPIE_V22_GAMES.filter(entry=>selected.includes(entry.id)&&(planned===null||entry.id===planned)&&(count===null||Number.isInteger(count)&&count>=entry.minimumEntrants&&count<=entry.maximumEntrants));
+}
+
+/** Only the protected fixture provisioner writes technicalFixture. This fixes
+ * the presentation order in a published private rehearsal, never its winner,
+ * finalist order or seed. Historical V5 fixtures and ordinary shows keep their
+ * existing random selection. Malformed V5.1 plans fail closed with no native
+ * game rather than selecting a different presentation by accident. */
+export function vlampieV51PlannedMinigame(game){
+ const fixture=game?.technicalFixture,plan=fixture?.v51;
+ if(!plan)return null;
+ if(!isVlampieV51Fixture(game)||!vlampieV22Profile(game)||game.brandId!=='vlampie'||game.origin!=='https://milo-staging.dgwebservices.nl'||plan.version!==1||!['plingo82','complete-show'].includes(plan.kind)||!Array.isArray(plan.minigamePlan)||plan.minigamePlan.length<1||plan.minigamePlan.length>32)return '';
+ const rounds=game.plan?.blocks?.filter(block=>block.type==='round')||[],goals=rounds.flatMap(round=>(round.goals||[]).map(goal=>({roundId:round.id,goalId:goal.id}))),seen=new Set();
+ if(goals.length!==plan.minigamePlan.length||plan.minigamePlan.some((entry,index)=>!entry||Object.keys(entry).sort().join(',')!=='gameCode,goalId,roundId'||entry.roundId!==goals[index].roundId||entry.goalId!==goals[index].goalId||!VLAMPIE_V22_GAMES.some(game=>game.id===entry.gameCode)||seen.has(entry.roundId+':'+entry.goalId)||!seen.add(entry.roundId+':'+entry.goalId)))return '';
+ const round=rounds[game.state?.roundIndex],goal=round?.goals?.[game.state?.goalIndex];
+ return plan.minigamePlan.find(entry=>entry.roundId===round?.id&&entry.goalId===goal?.id)?.gameCode||'';
 }

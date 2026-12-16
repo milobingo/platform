@@ -19,9 +19,9 @@ export class PlayerLiveCallController{
   if(timers){void this.poll();this.timer=setInterval(()=>void this.poll(),1300);}
  }
  subscribe=fn=>{this.listeners.add(fn);return()=>this.listeners.delete(fn);};getSnapshot=()=>this.status;
- supportsPreparedCall(){const game=this.getGame();return this.isMilo()||game?.brandId==='vlampie'&&game.callProfile==='vlampie-v5-prepared-v1'||this.call?.brandId==='vlampie'&&this.call.callProfile==='vlampie-v5-prepared-v1'&&this.call.mode==='prepared';}
+ supportsPreparedCall(){const game=this.getGame();return this.isMilo()||game?.brandId==='vlampie'&&['vlampie-v5-prepared-v1','vlampie-v51-presenter-v1'].includes(game.callProfile)||this.call?.brandId==='vlampie'&&(this.call.callProfile==='vlampie-v5-prepared-v1'&&this.call.mode==='prepared'||this.call.callProfile==='vlampie-v51-presenter-v1');}
  isMilo(){return this.getGame()?.brandId==='milo'||this.call?.brandId==='milo';}
- privateProgramme(){const game=this.getGame();return game?.brandId==='vlampie'&&game.callProfile==='vlampie-v5-prepared-v1'&&game.programBroadcast?.privateRehearsal===true&&game.programBroadcast.enabled===true;}
+ privateProgramme(){const game=this.getGame();return game?.brandId==='vlampie'&&['vlampie-v5-prepared-v1','vlampie-v51-presenter-v1'].includes(game.callProfile)&&game.programBroadcast?.privateRehearsal===true&&game.programBroadcast.enabled===true;}
  controlsBroadcast(){return !this.isMilo()||this.broadcast?.getSnapshot?.().source==='livekit';}
  update(patch={}){if(this.disposed)return;this.status={...this.status,...patch};for(const fn of this.listeners)fn(this.status);}
  accept(call){if(this.disposed)return;const previous=this.call,changed=call?.id!==previous?.id,phaseChanged=call?.phase!==previous?.phase;this.call=call||null;this.update({call:this.call?{...this.call}:null,...((changed||phaseChanged)&&call&&['ringing','backstage','live','returning'].includes(call.phase)?{isOpen:true}:{}),...(changed?{returnProof:null,returnReported:false,error:'',needMicResume:false}:{}),...(call?.phase==='live'&&previous?.muted&&!call.muted?{needMicResume:true}:{})});if(call?.phase==='live'&&call.muted)void this.media.setMuted(true).catch(()=>{});void this.syncMedia();}

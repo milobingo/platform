@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "startedAt": "2026-12-16T10:38:22Z",
+  "finishedAt": "2026-12-16T10:38:24Z",
+  "node": "v24.18.0",
+  "command": [
+    "/home/codex/.nvm/versions/node/v24.18.0/bin/node",
+    "--test",
+    "tests/vlampie-v51-preview.test.mjs",
+    "tests/studio-3d-server.mjs"
+  ],
+  "exitCode": 0,
+  "nodeTests": 42,
+  "passed": 42,
+  "browserTests": {
+    "command": "BROWSER_BASE_URL=http://127.0.0.1:4199 node node_modules/@playwright/test/cli.js test tests/browser/vlampie-v51-preview.spec.mjs --reporter=line",
+    "passed": 10,
+    "viewportWidths": [
+      320,
+      390,
+      1920
+    ],
+    "fixtures": "synthetic JPEG only; actual browser image decoding, no Unreal/provider/broadcast claim"
+  },
+  "stagingMutations": false,
+  "providerRequests": 0,
+  "actualUnrealCaptureTested": false,
+  "actualProgrammeTested": false,
+  "sha256": {
+    "server/vlampie-v51-preview.js": "5114cc38f7a6adbdc7714fba569de75e2f4b0230ce7f7cd0ca19d1533277b48b",
+    "server/studio-3d.js": "089f6abf42857ef6d4c928d79e150dab4f3da3139265215627377dd74169ddbf",
+    "frontend/VlampieV51Preview.jsx": "e8a43b85bfdf419739de371e6bcbe3bda216e00d9697de177f8e1c57cdcfd2ee",
+    "frontend/vlampie-v51-preview.css": "512d50ddc852514b8eac05ec648e6129570ec8167445285531d258e997b5e672",
+    "frontend/VlampieV5Workspace.jsx": "c37d25c735484f8444553d2b71850314cc4b1b9e6f15d669976615a8adbad80b",
+    "tests/vlampie-v51-preview.test.mjs": "fae74c20d40715a048957c73fa72229c94c0fb64e897563de7cd056d04cd662a",
+    "tests/browser/vlampie-v51-preview.spec.mjs": "ad7d00f090d306ac1758d9e682f91d75c7e680cdd957b6231f33ced76a6cb734"
+  }
+}
