@@ -101,3 +101,5 @@ jobs:
           pnpm test:browser
       - name: V51 recovery component acceptance
         run: node --test tests/vlampie-v51-result-ui.test.mjs
+      - name: Output heartbeat timing acceptance
+        run: node --test --test-concurrency=1 tests/output-heartbeat-pending-browser.test.mjs
