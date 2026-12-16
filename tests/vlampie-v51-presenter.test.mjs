@@ -31,12 +31,25 @@ async function fixture(t){
  const approve=async(characterId='vlampie',callKey='greeting')=>{const entry=(await v51CallSpeechView(env,game)).entries.find(item=>item.characterId===characterId&&item.callKey===callKey);return changeV51CallSpeech(env,game,{...entry,action:'call-approve',listened:true},Date.now());};
  return {DB,env,game,files,SETTINGS,prepare,approve,writes:()=>writes};
 }
-test('only the two exact new V51 fixtures admit presenter/AI; expired, forged, old and production grants stay shut',async t=>{
+test('only exact new V51 fixtures admit presenter/AI; expired, forged, old and production grants stay shut',async t=>{
  const h=await fixture(t);assert(isVlampieV51Fixture(h.game));assert(isVlampieV51BroadcastShow(h.env,h.game));assert.deepEqual(v51PresenterConfiguration(h.env,h.game).presenters,['vlampie','milo']);
  for(const change of [g=>g.id=crypto.randomUUID(),g=>g.ownerId=crypto.randomUUID(),g=>g.technicalFixture.marker=crypto.randomUUID(),g=>delete g.technicalFixture.broadcastReadyVersion,g=>g.technicalFixture.capabilities.reverse(),g=>g.technicalFixture.capabilities.push('anything'),g=>g.testOnly=false]){const g=structuredClone(h.game);change(g);assert.equal(isVlampieV51BroadcastShow(h.env,g),false);}
  assert.equal(isVlampieV51BroadcastShow({...h.env,MAIL_ENVIRONMENT:'production'},h.game),false);
  assert.equal(v51PresenterConfiguration(h.env,h.game,Date.now()+3600001),null);
  const env={...h.env,VLAMPIE_V5_BROADCAST_REHEARSAL:JSON.stringify({...JSON.parse(h.env.VLAMPIE_V5_BROADCAST_REHEARSAL),expiresAt:1})};assert.equal(isVlampieV51BroadcastShow(env,h.game),false);
+});
+test('the separate R3 fixture cannot reuse another show scope and still requires its exact marker, owner and staging configuration',async t=>{
+ const h=await fixture(t),id='fe57ac30-6154-4f65-8c5a-59709715438b',marker='b2a9ee00-4733-4992-b3c3-497dc70d7112',g=structuredClone(h.game);
+ g.id=id;g.vlampieV5.gameId=id;Object.assign(g.technicalFixture,{gameId:id,marker});
+ const {isVlampieV51Fixture:isPublicFixture}=await import('../public/vlampie-v51-fixture.js');
+ assert(isVlampieV51Fixture(g));assert(isPublicFixture(g));assert.equal(isVlampieV51BroadcastShow(h.env,g),false,'the original show configuration grants no access to R3');
+ const scope={...JSON.parse(h.env.VLAMPIE_V5_BROADCAST_REHEARSAL),gameId:id,marker},env={...h.env,VLAMPIE_V5_BROADCAST_REHEARSAL:JSON.stringify(scope)};
+ assert(isVlampieV51BroadcastShow(env,g));
+ assert.equal(isVlampieV51BroadcastShow({...env,MAIL_ENVIRONMENT:'production'},g),false);
+ assert.equal(isVlampieV51BroadcastShow({...env,VLAMPIE_V5_BROADCAST_REHEARSAL:JSON.stringify({...scope,expiresAt:1})},g),false);
+ for(const change of [x=>x.ownerId=crypto.randomUUID(),x=>x.technicalFixture.marker=crypto.randomUUID(),x=>x.technicalFixture.hidden=false,x=>x.testOnly=false]){const other=structuredClone(g);change(other);assert.equal(isVlampieV51BroadcastShow(env,other),false);assert.equal(isPublicFixture(other),false);}
+ const wrongStudioBinding=structuredClone(g);wrongStudioBinding.vlampieV5.gameId=h.game.id;assert.equal(isVlampieV51BroadcastShow(env,wrongStudioBinding),false);
+ assert.equal(h.game.id,Object.keys(V51_REHEARSAL_TARGETS)[0]);
 });
 test('all ten canonical lines and the two second-speaker reactions have exact text/voice/key bindings; readiness generates nothing',async t=>{
  const h=await fixture(t),before=h.writes(),view=await v51CallSpeechView(h.env,h.game);assert.equal(view.scriptVersion,V51_CALL_SCRIPT_VERSION);assert.equal(Object.keys(LIVE_CALL_LINES).length,10);assert.equal(view.entries.length,24);assert.equal(view.ready,0);assert.equal(view.approved,0);assert.equal(h.writes(),before);
