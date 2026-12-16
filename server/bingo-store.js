@@ -27,22 +27,27 @@ export class BingoStore{
   // Other writers remain concurrent and every original CAS guard still runs.
   const run=async()=>{
    if(!options.outputGuard||this.db.kind!=='postgres'||typeof this.db.withGameOutputGuard!=='function')return this.#mutateCurrent(id,options,operation);
-   // Keep the original eight-attempt budget. Every retry obtains a new
-   // SERIALIZABLE snapshot, then rechecks authority and idempotence after locks.
+   // Only the two locked game/output rows use READ COMMITTED. Chat predicates
+   // keep the original SERIALIZABLE scope; family/issuance/payment paths may
+   // never enter the opt-in, including a guard accidentally returning null.
+   const lockedState=options.lockedOutputState===true&&!options.chatGuard;
+   if(lockedState&&(options.accountId||options.receiptClaim))throw new BingoError('Deze uitvoermutatie mag geen deelnemers of uitgifte wijzigen.',409,'output_guard');
+   // Keep the original eight-attempt budget. Every retry reacquires both rows
+   // and rechecks authority and idempotence after waiting.
    for(let tries=0;tries<8;tries++){
-    try{return await this.db.withGameOutputGuard(id,()=>this.#mutateCurrent(id,options,operation,1));}
+    try{return await this.db.withGameOutputGuard(id,()=>this.#mutateCurrent(id,options,operation,1,lockedState),{lockedState});}
     catch(error){if(!error?.[storageConflict]&&!['40001','40P01'].includes(error?.code))throw error;if(tries===7)throw conflict();await retryDelay(tries);}
    }
   };
   if(options.serializeLocal===true&&this.db.kind==='postgres'&&typeof this.db.withGameMutation==='function')return this.db.withGameMutation(id,run);
   return run();
  }
- async #mutateCurrent(id,{accountId=null,email='',requestId=crypto.randomUUID(),binding=null,authorize=null,receiptClaim=null,durableReplay=null,outputGuard=null,chatGuard=null}={},operation,maxTries=8){
+ async #mutateCurrent(id,{accountId=null,email='',requestId=crypto.randomUUID(),binding=null,authorize=null,receiptClaim=null,durableReplay=null,outputGuard=null,chatGuard=null}={},operation,maxTries=8,lockedOutput=false){
   for(let tries=0;tries<maxTries;tries++){
    const row=await this.game(id);if(!row)throw new BingoError('Dit spel bestaat niet.',404);
    // Authorization always precedes replay lookup, including an exact retry.
    if(authorize)await authorize(row.data);
-   if(outputGuard)await outputGuard(row.data);
+   if(outputGuard){const version=await outputGuard(row.data);if(lockedOutput&&(!version||version.ownerId!==row.owner_id||!Number.isSafeInteger(version.revision)||version.revision<0))throw new BingoError('De uitvoerbinding kon niet worden gecontroleerd.',409,'output_guard');}
    if(chatGuard){
     if(chatGuard.gameId!==id||typeof chatGuard.id!=='string'||!/^[a-f0-9-]{36}$/.test(chatGuard.id)||typeof chatGuard.body!=='string'||chatGuard.body.length>20000)throw new BingoError('Deze berichtkoppeling kon niet worden gecontroleerd.',409,'chat_guard');
     const message=await this.db.prepare('SELECT body,deleted_at FROM bingo_chat_messages WHERE game_id = ? AND id = ?').bind(id,chatGuard.id).first();
@@ -55,7 +60,7 @@ export class BingoStore{
    if(row.data.ops?.includes(requestId)){if(binding!==null)throw new BingoError('Dit verzoek kan niet veilig worden herhaald. Bevestig opnieuw.',409,'request_conflict');return {game:row.data,family,result:null,replayed:true};}
    // Recompute on every attempt, after waiting and fresh authorization/replay.
    // Callbacks must use this server time for deadlines, cooldowns and leases.
-   const executionNow=Date.now(),result=await operation(game,family,executionNow);syncProgramMediaClock(row.data,game,executionNow);const outputVersion=outputGuard?await outputGuard(game):null;if(outputVersion&&(!Number.isSafeInteger(outputVersion.revision)||outputVersion.revision<0||typeof outputVersion.ownerId!=='string'||outputVersion.ownerId!==game.ownerId))throw new BingoError('De uitvoerbinding kon niet worden gecontroleerd.',409,'output_guard');const mediaHold=vlampieV5MediaHold(game);if(mediaHold)holdVlampieV5Media(game,mediaHold,executionNow);assertCancelledGameInvariant(row.data,game);const payment=receiptClaim?receiptClaim(game,result):null;if(payment){if(!/^[a-f0-9]{64}$/.test(payment.receiptHash)||typeof payment.orderId!=='string'||!game.orders?.some(order=>order.id===payment.orderId))throw new BingoError('Het betaalbewijs kon niet veilig worden gekoppeld.',409,'payment_receipt_conflict');const used=await this.db.prepare('SELECT game_id,order_id FROM bingo_payment_receipts WHERE receipt_hash = ?').bind(payment.receiptHash).first();if(used&&(used.game_id!==id||used.order_id!==payment.orderId))throw new BingoError('Dit betaalbewijs kan niet voor deze bestelling worden gebruikt.',409,'payment_receipt_conflict');}if(binding!==null)game.operationReceipts=[...(game.operationReceipts||[]),{id:requestId,binding,result:structuredClone(result??null)}].slice(-250);const attempt=crypto.randomUUID();game.lastOp=attempt;game.revision=row.revision+1;game.ops=[...(game.ops||[]),requestId].slice(-250);
+   const executionNow=Date.now(),result=await operation(game,family,executionNow);if(lockedOutput&&(game.id!==id||game.ownerId!==row.owner_id))throw new BingoError('De uitvoerbinding kon niet worden gewijzigd.',409,'output_guard');if(lockedOutput&&(game.books.length>row.data.books.length||JSON.stringify(game.orders||[])!==JSON.stringify(row.data.orders||[])))throw new BingoError('Deze uitvoermutatie mag geen deelnemers of uitgifte wijzigen.',409,'output_guard');syncProgramMediaClock(row.data,game,executionNow);const outputVersion=outputGuard?await outputGuard(game):null;if(lockedOutput&&!outputVersion||outputVersion&&(!Number.isSafeInteger(outputVersion.revision)||outputVersion.revision<0||typeof outputVersion.ownerId!=='string'||outputVersion.ownerId!==game.ownerId))throw new BingoError('De uitvoerbinding kon niet worden gecontroleerd.',409,'output_guard');const mediaHold=vlampieV5MediaHold(game);if(mediaHold)holdVlampieV5Media(game,mediaHold,executionNow);assertCancelledGameInvariant(row.data,game);const payment=receiptClaim?receiptClaim(game,result):null;if(payment){if(!/^[a-f0-9]{64}$/.test(payment.receiptHash)||typeof payment.orderId!=='string'||!game.orders?.some(order=>order.id===payment.orderId))throw new BingoError('Het betaalbewijs kon niet veilig worden gekoppeld.',409,'payment_receipt_conflict');const used=await this.db.prepare('SELECT game_id,order_id FROM bingo_payment_receipts WHERE receipt_hash = ?').bind(payment.receiptHash).first();if(used&&(used.game_id!==id||used.order_id!==payment.orderId))throw new BingoError('Dit betaalbewijs kan niet voor deze bestelling worden gebruikt.',409,'payment_receipt_conflict');}if(binding!==null)game.operationReceipts=[...(game.operationReceipts||[]),{id:requestId,binding,result:structuredClone(result??null)}].slice(-250);const attempt=crypto.randomUUID();game.lastOp=attempt;game.revision=row.revision+1;game.ops=[...(game.ops||[]),requestId].slice(-250);
    assertGameMutationCapacity(row.data,game);
    const priorOrderIds=new Set((row.data.orders||[]).map(order=>order.id)),newReferences=(game.orders||[]).filter(order=>!priorOrderIds.has(order.id)).map(order=>order.number).filter(value=>typeof value==='string');
    if(new Set(newReferences).size!==newReferences.length)throw new BingoError('De nieuwe bestelnummers zijn niet uniek. Probeer opnieuw.',409,'order_reference_conflict');

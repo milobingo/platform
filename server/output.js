@@ -39,9 +39,9 @@ function assertScopedOutput(state,access,now=Date.now()){
 // Discover only an owned game to select the lock; no authority decision or
 // output payload from this read survives into the guarded transaction.
 async function outputTransactionGame(env,owner,body){
- if(!['producer-claim','publish','output-audio-start'].includes(body.action))return null;
+ if(!['producer-claim','publish','output-audio-start','output-heartbeat'].includes(body.action))return null;
  let gameId;
- if(body.action!=='output-audio-start'&&Object.hasOwn(body,'gameId'))gameId=body.gameId;
+ if(['producer-claim','publish'].includes(body.action)&&Object.hasOwn(body,'gameId'))gameId=body.gameId;
  else{const row=await env.DB.prepare('SELECT document FROM studio_outputs WHERE owner_id = ?').bind(owner).first(),state=row?JSON.parse(row.document):null;gameId=body.action==='output-audio-start'?state?.voice?.officialBall?.gameId||state?.voice?.bingoWindow?.gameId:state?.producer?.gameId||state?.snapshot?.gameId;}
  if(typeof gameId!=='string'||!gameId||gameId.length>100)return null;
  const row=await env.DB.prepare('SELECT owner_id FROM bingo_games WHERE id = ?').bind(gameId).first();
@@ -62,6 +62,7 @@ export async function handleOutput(request,env){
   const executeAttempt=async(guardedGameId=null)=>{
    const row=await env.DB.prepare('SELECT * FROM studio_outputs WHERE owner_id = ?').bind(user).first(),s=JSON.parse(row.document),now=Date.now();let gameGuard=null,audioStart=null,rehearsalGame=null;
    assertScopedOutput(s,access,now);
+   if(body.action==='output-heartbeat'&&guardedGameId!==null&&(s.producer?.gameId||s.snapshot?.gameId)!==guardedGameId)return json({error:'De gekozen uitzending is intussen gewijzigd.'},409);
    const current=await currentOutputState(env,user,s);
    if(current?.cancelledAt&&body.action==='output-heartbeat')return json({state:publicOutputState(current),serverTime:now});
    if(access&&(s.producer?.gameId!==access.gameId||s.snapshot?.gameId!==access.gameId||s.producer?.until<=now))return json({error:'De OBS-link wacht op het actuele uitzendbeeld van de gekozen show.'},409);
@@ -111,11 +112,11 @@ export async function handleOutput(request,env){
     const guardedGameId=env.DB.kind==='postgres'&&typeof env.DB.withGameOutputGuard==='function'?await outputTransactionGame(env,user,body):null;
     // Fresh authority, game revision, official cue and lease checks run after
     // both actual rows are locked, in the same order used by BingoStore.
-    const response=guardedGameId?await env.DB.withGameOutputGuard(guardedGameId,()=>executeAttempt(guardedGameId)):await executeAttempt();
+    const response=guardedGameId?await env.DB.withGameOutputGuard(guardedGameId,()=>executeAttempt(guardedGameId),{lockedState:true}):await executeAttempt();
     if(response)return response;
    }catch(error){if(!['40001','40P01'].includes(error?.code))throw error;}
    if(i<5)await new Promise(resolve=>setTimeout(resolve,Math.min(32,2**i)));
   }
-  return json({error:'De uitzendverbinding is bezig. Probeer opnieuw.'},409);
+  return json({error:'De uitzendverbinding is bezig. Probeer opnieuw.',code:'output_busy'},409);
  }catch(error){return json({error:error.status?error.message:'De uitzendverbinding is onderbroken.'},error.status||503);}
 }

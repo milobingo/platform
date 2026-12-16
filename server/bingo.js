@@ -97,7 +97,7 @@ export async function handleBingo(request,env={}){
   if(match){
    const id=match[1],action=match[2]||'',row=await store.game(id);if(!row||isProgrammeTestFixture(row.data))throw new BingoError('Dit spel bestaat niet.',404);assertVlampieV5FixtureAccess(env,row.data,{user,admin});if(admin&&row.owner_id!==user)throw new BingoError('Dit spel hoort bij een andere host.',403);
    const scopedId=`${user}:${request.method}:${path}:${requestId}`,options={requestId:scopedId,authorize:assertShowNotCancelled},ownOptions={requestId:scopedId,accountId:user,email};
-   if(isVlampieV5BroadcastShow(env,row.data)&&(['reserve','commit','activate'].includes(action)||action==='pause'&&body.paused!==true||isVlampieV51Fixture(row.data)&&['native-result-start','finish-result'].includes(action)))options.outputGuard=async game=>{
+   if(isVlampieV5BroadcastShow(env,row.data)&&(['reserve','commit','activate'].includes(action)||action==='pause'&&body.paused!==true||isVlampieV51Fixture(row.data)&&['native-result-start','finish-result'].includes(action))){options.lockedOutputState=true;options.outputGuard=async game=>{
     const output=await env.DB.prepare('SELECT revision,document FROM studio_outputs WHERE owner_id = ?').bind(game.ownerId).first(),state=output&&JSON.parse(output.document),show=state?.studio3d?.shows?.[game.id],at=Date.now();
     if(isVlampieV51Fixture(game)&&['native-result-start','finish-result'].includes(action)&&(state?.producer?.id!==body.regieId||state.producer.instanceId!==body.instanceId||state.producer.generation!==body.generation||state.producer.until<=at))throw new BingoError('Deze resultaatpresentatie hoort bij een andere regiegeneratie.',409,'v51_result_producer');
     if(show?.programme?.source==='3d'){
@@ -105,8 +105,8 @@ export async function handleBingo(request,env={}){
      if(!current('engine')||!current('compositor')||!proof||proof.at<=at-5000||proof.source!=='3d'||!proof.videoActive||proof.audioOwner!=='existing-output')throw new BingoError('Het 3D-programmabeeld of de uitzendmix is weggevallen. Pauzeer en herstel de verbinding, of schakel bevestigd terug naar 2D; hervat daarna bewust.',409,'studio_source_lost');
     }
     return output?{ownerId:game.ownerId,revision:output.revision}:null;
-   };
-   if(body.remoteCommandId){const priorOutputGuard=options.outputGuard;options.authorize=async g=>{assertShowNotCancelled(g);await assertRemoteGameMutation(g,{env,body,action,requestId,replay:g.ops?.includes(scopedId)});};options.outputGuard=async g=>{await priorOutputGuard?.(g);return assertRemoteGameMutation(g,{env,body,action,requestId,replay:true});};}
+   };}
+   if(body.remoteCommandId){options.lockedOutputState=true;const priorOutputGuard=options.outputGuard;options.authorize=async g=>{assertShowNotCancelled(g);await assertRemoteGameMutation(g,{env,body,action,requestId,replay:g.ops?.includes(scopedId)});};options.outputGuard=async g=>{await priorOutputGuard?.(g);return assertRemoteGameMutation(g,{env,body,action,requestId,replay:true});};}
    const preparationCheck=game=>{if(body.expectedPreparationRevision!==undefined&&(!Number.isSafeInteger(body.expectedPreparationRevision)||body.expectedPreparationRevision!==(game.preparationRevision||0)))throw new BingoError('Het draaiboek is in een ander venster gewijzigd. Jouw invoer is bewaard. Vergelijk de actuele voorbereiding voordat je opnieuw opslaat.',409,'preparation_conflict');};
    const control=(game,now)=>{assertShowNotCancelled(game);if(game.status==='finished')throw new BingoError('Deze show is afgelopen. Maak een nieuwe show.',409,'show_finished');const client=cleanText(body.regieId,100,'regievenster');if(game.state.control&&game.state.control.id!==client&&game.state.control.until>now)throw new BingoError('Dit spel wordt al vanuit een ander regievenster bestuurd. Sluit dat venster of wacht 15 seconden.',409,'control_busy');game.state.control={id:client,until:now+15000};};
    if(action==='duplicate'&&request.method==='POST'){
