@@ -1,0 +1,476 @@
+{
+  "version": 1,
+  "gameId": "02704d1c-297c-473c-8765-0315e8a56f3d",
+  "generation": 3,
+  "scope": "One actual bounded receive-only 60-second Grand-intro attempt, including pre-move/static frames. This does not prove 60 seconds of camera motion or a completed Grand control cycle.",
+  "executed": true,
+  "startedAt": "2026-12-15T21:47:12.352Z",
+  "holdStartedAt": "2026-12-15T21:47:21.123Z",
+  "finishedAt": "2026-12-15T21:48:21.914Z",
+  "stage": "complete",
+  "rawPlaybackPassed": false,
+  "rawLatencyTargetsPassed": false,
+  "rawReportSha256": "4065fb6cd9532703b2b7a5f69ee1a28dd025ca4255698a76fcdfa6da3f886f87",
+  "rawMetrics": {
+    "webrtc": {
+      "route": "webrtc",
+      "samples": 120,
+      "observedSeconds": 60.293,
+      "frames": 1496,
+      "decodedFps": 24.812167249929512,
+      "fullResolution": true,
+      "pcmSamples": 1205,
+      "positivePcmSamples": 3,
+      "audioRmsMax": 0.11364325348747661,
+      "recentPcmAtEnd": 2298,
+      "reconnects": 0,
+      "disconnects": 0,
+      "rtcFreezeCount": 0,
+      "rtcFreezeSeconds": 0,
+      "rtcPacketsLost": 0,
+      "droppedFrames": 3,
+      "frameGaps": [],
+      "frameGapMs": {
+        "samples": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "rawCrossHostTimecodeMs": {
+        "samples": 52,
+        "p50": 216,
+        "p95": 262,
+        "max": 314
+      },
+      "clockVerified": false,
+      "clockUncertaintyMs": null,
+      "latencyMs": null,
+      "latencyUpperBoundP95Ms": null,
+      "hlsEvents": null,
+      "hlsPlayback": null,
+      "timeToFirstVideoMs": 685,
+      "timeToFirstAudioMs": 3946,
+      "playbackPassed": false,
+      "profile30fpsMeasured": false,
+      "receivedMediaBps": 880223.8402467949,
+      "latencyTargetPassed": false
+    },
+    "hls": {
+      "route": "hls",
+      "samples": 120,
+      "observedSeconds": 60.293,
+      "frames": 1704,
+      "decodedFps": 28.261987295374254,
+      "fullResolution": true,
+      "pcmSamples": 1206,
+      "positivePcmSamples": 3,
+      "audioRmsMax": 0.11378487384892833,
+      "recentPcmAtEnd": 8879,
+      "reconnects": 0,
+      "disconnects": 0,
+      "rtcFreezeCount": null,
+      "rtcFreezeSeconds": null,
+      "rtcPacketsLost": 0,
+      "droppedFrames": 23,
+      "frameGaps": [
+        {
+          "at": 1797371240228,
+          "gapMs": 133.30000000000018,
+          "mediaTime": 10.066666
+        },
+        {
+          "at": 1797371241287,
+          "gapMs": 166.69999999999982,
+          "mediaTime": 11.1
+        },
+        {
+          "at": 1797371296670,
+          "gapMs": 1533.300000000003,
+          "mediaTime": 65.1
+        },
+        {
+          "at": 1797371299072,
+          "gapMs": 133.3000000000029,
+          "mediaTime": 67.5
+        },
+        {
+          "at": 1797371300042,
+          "gapMs": 516.7000000000116,
+          "mediaTime": 68.100455
+        },
+        {
+          "at": 1797371301142,
+          "gapMs": 1099.8999999999942,
+          "mediaTime": 68.133788
+        }
+      ],
+      "frameGapMs": {
+        "samples": 6,
+        "p50": 166.69999999999982,
+        "p95": 1533.300000000003,
+        "max": 1533.300000000003
+      },
+      "rawCrossHostTimecodeMs": {
+        "samples": 56,
+        "p50": 3682,
+        "p95": 3728,
+        "max": 5169
+      },
+      "clockVerified": false,
+      "clockUncertaintyMs": null,
+      "latencyMs": null,
+      "latencyUpperBoundP95Ms": null,
+      "hlsEvents": {
+        "total": 2,
+        "retained": 2,
+        "limit": 32,
+        "events": [
+          {
+            "observedAtMs": 1797371295304,
+            "type": "mediaError",
+            "details": "bufferStalledError",
+            "fatal": false
+          },
+          {
+            "observedAtMs": 1797371299703,
+            "type": "mediaError",
+            "details": "bufferStalledError",
+            "fatal": false
+          }
+        ]
+      },
+      "hlsPlayback": {
+        "currentTime": 68.420684,
+        "paused": false,
+        "readyState": 4,
+        "networkState": 2,
+        "playbackRate": 1,
+        "width": 1280,
+        "height": 720,
+        "buffered": [
+          {
+            "start": 4.075288,
+            "end": 70.067121
+          }
+        ],
+        "seekable": [
+          {
+            "start": 0,
+            "end": 70.089619
+          }
+        ],
+        "forwardBufferSeconds": 1.646437000000006,
+        "latencySeconds": 2.1719921761793444,
+        "targetLatencySeconds": 2,
+        "maxLatencySeconds": 4,
+        "liveSyncPosition": 68.59664217617934,
+        "lowLatencyMode": false,
+        "maxLiveSyncPlaybackRate": 1,
+        "liveSyncOnStallIncrease": 1
+      },
+      "timeToFirstVideoMs": 425,
+      "timeToFirstAudioMs": 6702,
+      "playbackPassed": true,
+      "profile30fpsMeasured": true,
+      "receivedMediaBps": null,
+      "latencyTargetPassed": false
+    }
+  },
+  "clockPackagingFailure": {
+    "liveConfigurationClockPresent": false,
+    "cause": "Caller copied a bare clock object while the existing minter expects {clock}; configuration therefore omitted it. No clock criteria were relaxed.",
+    "historicalNtpProofPreserved": true,
+    "correctedPrivateEnvelopeAfterRun": true,
+    "noNewMintOrRun": true
+  },
+  "offlineClockAttachment": {
+    "separateAnalysis": true,
+    "rawReportUnchanged": true,
+    "clock": {
+      "method": "bounded-ntp-common-source",
+      "measuredAt": 1797371212406,
+      "sourceOffsetLowerMs": -36.39240622524506,
+      "sourceOffsetUpperMs": 35.96325278286225
+    },
+    "clockEvidenceSha256": "480502c88ce1ece4268ac44ad13c84a2376d82ea781fc84a9745a984af31cf30",
+    "webrtc": {
+      "route": "webrtc",
+      "samples": 120,
+      "observedSeconds": 60.293,
+      "frames": 1496,
+      "decodedFps": 24.812167249929512,
+      "fullResolution": true,
+      "pcmSamples": 1205,
+      "positivePcmSamples": 3,
+      "audioRmsMax": 0.11364325348747661,
+      "recentPcmAtEnd": 2298,
+      "reconnects": 0,
+      "disconnects": 0,
+      "rtcFreezeCount": 0,
+      "rtcFreezeSeconds": 0,
+      "rtcPacketsLost": 0,
+      "droppedFrames": 3,
+      "frameGaps": [],
+      "frameGapMs": {
+        "samples": 0,
+        "p50": null,
+        "p95": null,
+        "max": null
+      },
+      "rawCrossHostTimecodeMs": {
+        "samples": 52,
+        "p50": 216,
+        "p95": 262,
+        "max": 314
+      },
+      "clockVerified": true,
+      "clockUncertaintyMs": 36.177829504053655,
+      "latencyMs": {
+        "samples": 52,
+        "p50": 215.7854232788086,
+        "p95": 261.7854232788086,
+        "max": 313.7854232788086
+      },
+      "latencyUpperBoundP95Ms": 297.96325278286224,
+      "hlsEvents": null,
+      "hlsPlayback": null,
+      "timeToFirstVideoMs": 685,
+      "timeToFirstAudioMs": 3946,
+      "playbackPassed": false,
+      "profile30fpsMeasured": false,
+      "receivedMediaBps": 880223.8402467949,
+      "latencyTargetPassed": true
+    },
+    "hls": {
+      "route": "hls",
+      "samples": 120,
+      "observedSeconds": 60.293,
+      "frames": 1704,
+      "decodedFps": 28.261987295374254,
+      "fullResolution": true,
+      "pcmSamples": 1206,
+      "positivePcmSamples": 3,
+      "audioRmsMax": 0.11378487384892833,
+      "recentPcmAtEnd": 8879,
+      "reconnects": 0,
+      "disconnects": 0,
+      "rtcFreezeCount": null,
+      "rtcFreezeSeconds": null,
+      "rtcPacketsLost": 0,
+      "droppedFrames": 23,
+      "frameGaps": [
+        {
+          "at": 1797371240228,
+          "gapMs": 133.30000000000018,
+          "mediaTime": 10.066666
+        },
+        {
+          "at": 1797371241287,
+          "gapMs": 166.69999999999982,
+          "mediaTime": 11.1
+        },
+        {
+          "at": 1797371296670,
+          "gapMs": 1533.300000000003,
+          "mediaTime": 65.1
+        },
+        {
+          "at": 1797371299072,
+          "gapMs": 133.3000000000029,
+          "mediaTime": 67.5
+        },
+        {
+          "at": 1797371300042,
+          "gapMs": 516.7000000000116,
+          "mediaTime": 68.100455
+        },
+        {
+          "at": 1797371301142,
+          "gapMs": 1099.8999999999942,
+          "mediaTime": 68.133788
+        }
+      ],
+      "frameGapMs": {
+        "samples": 6,
+        "p50": 166.69999999999982,
+        "p95": 1533.300000000003,
+        "max": 1533.300000000003
+      },
+      "rawCrossHostTimecodeMs": {
+        "samples": 56,
+        "p50": 3682,
+        "p95": 3728,
+        "max": 5169
+      },
+      "clockVerified": true,
+      "clockUncertaintyMs": 36.177829504053655,
+      "latencyMs": {
+        "samples": 56,
+        "p50": 3681.7854232788086,
+        "p95": 3727.7854232788086,
+        "max": 5168.785423278809
+      },
+      "latencyUpperBoundP95Ms": 3763.963252782862,
+      "hlsEvents": {
+        "total": 2,
+        "retained": 2,
+        "limit": 32,
+        "events": [
+          {
+            "observedAtMs": 1797371295304,
+            "type": "mediaError",
+            "details": "bufferStalledError",
+            "fatal": false
+          },
+          {
+            "observedAtMs": 1797371299703,
+            "type": "mediaError",
+            "details": "bufferStalledError",
+            "fatal": false
+          }
+        ]
+      },
+      "hlsPlayback": {
+        "currentTime": 68.420684,
+        "paused": false,
+        "readyState": 4,
+        "networkState": 2,
+        "playbackRate": 1,
+        "width": 1280,
+        "height": 720,
+        "buffered": [
+          {
+            "start": 4.075288,
+            "end": 70.067121
+          }
+        ],
+        "seekable": [
+          {
+            "start": 0,
+            "end": 70.089619
+          }
+        ],
+        "forwardBufferSeconds": 1.646437000000006,
+        "latencySeconds": 2.1719921761793444,
+        "targetLatencySeconds": 2,
+        "maxLatencySeconds": 4,
+        "liveSyncPosition": 68.59664217617934,
+        "lowLatencyMode": false,
+        "maxLiveSyncPlaybackRate": 1,
+        "liveSyncOnStallIncrease": 1
+      },
+      "timeToFirstVideoMs": 425,
+      "timeToFirstAudioMs": 6702,
+      "playbackPassed": true,
+      "profile30fpsMeasured": true,
+      "receivedMediaBps": null,
+      "latencyTargetPassed": true
+    },
+    "qualification": "Latency bounds concern the actually decoded timecode samples; they do not cure the late WebRTC freeze or prove continuous moving video."
+  },
+  "actualMediaIssues": {
+    "webrtcStaleLastFrameMaxMs": 7352,
+    "hlsNonfatalBufferStalls": [
+      {
+        "observedAtMs": 1797371295304,
+        "type": "mediaError",
+        "details": "bufferStalledError",
+        "fatal": false
+      },
+      {
+        "observedAtMs": 1797371299703,
+        "type": "mediaError",
+        "details": "bufferStalledError",
+        "fatal": false
+      }
+    ],
+    "hlsLongestObservedFrameGapMs": 1533.300000000003,
+    "continuousPublisherReceiverAlsoStale": true,
+    "lastPublisherNativeFrameAt": 1797371292503,
+    "lastPublisherDrawAt": 1797371293979,
+    "lastContinuousReceiverFrameAt": 1797371294076,
+    "rootAndNativeInformed": true
+  },
+  "normalChimes": [
+    {
+      "key": "warmup",
+      "status": "played",
+      "ack": {
+        "id": "e592a209-fc7f-4d44-9448-abc5c917113a",
+        "status": "played",
+        "at": 1797371237723
+      },
+      "retries": 0
+    },
+    {
+      "key": "hold+12",
+      "status": "played",
+      "ack": {
+        "id": "7a553944-2419-4ccd-a13e-0fab86c0c019",
+        "status": "played",
+        "at": 1797371256248
+      },
+      "retries": 0
+    },
+    {
+      "key": "hold+45",
+      "status": "played",
+      "ack": {
+        "id": "0225d125-45fa-48c5-b3fb-e6956908b875",
+        "status": "played",
+        "at": 1797371289168
+      },
+      "retries": 0
+    },
+    {
+      "key": "hold+55",
+      "status": "played",
+      "ack": {
+        "id": "08e78191-064e-4a17-b03b-3b01209ae121",
+        "status": "played",
+        "at": 1797371299296
+      },
+      "retries": 0
+    }
+  ],
+  "cameraControlResult": "Geometry reported exactly one TAKE intent then grand_live_binding; no retry or pause/resume/cancel completion claimed.",
+  "recordings": {
+    "webrtc.webm": {
+      "bytes": 8773513,
+      "sha256": "fd9f5c27271fe2e0383ea1d6955e775ae7641c193ca66c464b28ff2f60a469ee"
+    },
+    "hls.webm": {
+      "bytes": 9852771,
+      "sha256": "92b5764658cfa87e2e852d3e71df1149361ddc03266f8788de2b4011aaf32824"
+    },
+    "webrtc-end.png": {
+      "bytes": 984678,
+      "sha256": "621a813d4b242ede81239e58c984dde88db81c811de66a9062cb571c45bc3446"
+    },
+    "hls-end.png": {
+      "bytes": 4250,
+      "sha256": "7a5175f59992a07616d58b06a310b2a3909c43df6d406a736ef54995563a09ed"
+    }
+  },
+  "cleanup": {
+    "receivers": [
+      {
+        "route": "webrtc",
+        "disconnected": true
+      },
+      {
+        "route": "hls",
+        "disconnected": true
+      }
+    ],
+    "browserClosed": true,
+    "publisherTouched": false
+  },
+  "tokenRenewal": false,
+  "newProviderOrOwnerConfiguration": false,
+  "physicalOBS": false,
+  "physicalCast": false,
+  "physicalAirPlay": false,
+  "movingSixtySecondClaim": false,
+  "approvalGranted": false
+}

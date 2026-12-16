@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "gameId": "02704d1c-297c-473c-8765-0315e8a56f3d",
+  "generation": 3,
+  "at": 1797370377289,
+  "stage": "wait_observer",
+  "errorClass": "TimeoutError",
+  "code": "r3_observer_wait_observer",
+  "blockedWrites": 0,
+  "blockedExternal": 0,
+  "blockedSockets": 0,
+  "failedReads": [],
+  "documentFlags": {
+    "loaded": "complete",
+    "workspaceCount": 0,
+    "control": null,
+    "passwordInputs": 0,
+    "targetHash": false,
+    "loginText": false
+  },
+  "sourceActions": 0,
+  "leaseClaims": 0,
+  "automaticRetry": false,
+  "credentialsPrinted": false,
+  "scope": "one instrumented ordinary second-tab attempt; no app regression proven",
+  "passed": false,
+  "screenshotsProduced": false,
+  "newTabClosed": true,
+  "ownerClosed": false,
+  "physicalDevice": false,
+  "appAuthorizationFailureProven": false,
+  "runtimeRetryCount": 0
+}

@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "scope": "private-staging-native-r3-summary",
+  "recordedAt": 1797371120580,
+  "appCommit": "b20c23a785c144cc70b06c87796078d62de621ab",
+  "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+  "gameId": "02704d1c-297c-473c-8765-0315e8a56f3d",
+  "engineId": "07d1c8eb-44eb-4073-9956-2ca79ad6bcee",
+  "generation": 3,
+  "epoch": "8fdfe6d2-c8f9-432d-b3ee-498f251c9a4c",
+  "presentationId": "862d9df4-48f5-4ded-a55f-5ffeb61f2d58",
+  "resultId": "5cc9b23e-41bb-4752-89c8-ea48ea570591",
+  "nativeChecks": {
+    "hiddenPreparation": "passed",
+    "originalStartAck": "passed",
+    "visibleMovingGeometry": "passed",
+    "actualPauseFrozenWithContinuingGpuCapture": "passed",
+    "resumeSamePresentation": "passed",
+    "exactLastFrame2459Of2460": "passed",
+    "exactOriginalStartDuplicateWithoutReplay": "passed",
+    "unrealOnlyRestartWithAdapterSessionPreserved": "passed",
+    "localAudio": false
+  },
+  "scopeLimits": {
+    "officialWinnerValidation": "separate-server-and-receiver-proof",
+    "programmeReceive": "separate-external-report",
+    "movingPlingoExternalAv": "open-not-executed",
+    "receivedProgramme30fps": "open",
+    "physicalObsCastAirplay": "open",
+    "vsmWarning": "open",
+    "vsmCandidateApplied": false,
+    "nativeGameCapabilitiesApproved": false,
+    "productionChanged": false
+  },
+  "proofs": [
+    {
+      "file": "r3-native-ready.json",
+      "sha256": "e1c950e3826fefad96e9a357bd28f562a945d812ba106c48461384f14195af20",
+      "bytes": 2842
+    },
+    {
+      "file": "r3-plingo-native-freeze.json",
+      "sha256": "e82db67ba88fad3bc910bfd21c39abb60b0b2ca73ca5acab3d8a34906106fbf6",
+      "bytes": 5397
+    },
+    {
+      "file": "r3-plingo-native-start.json",
+      "sha256": "1227a2b1197b36b4145ebd8b47d2be3d09f989e8ebdb30155f8b7a5a86b2d15e",
+      "bytes": 4783
+    },
+    {
+      "file": "r3-plingo-native-duplicate.json",
+      "sha256": "a263e7b2161c706d3ee96d171f4a3c455bdb0187e76e93ce70e32a9988d811c6",
+      "bytes": 1105
+    },
+    {
+      "file": "r3-plingo-native-restart.json",
+      "sha256": "55eb582e7ac09abc891f2d8badf6c4a5d69290b3b8839f64e47f036dbf1024ff",
+      "bytes": 3288
+    },
+    {
+      "file": "r3-plingo-native-moving-source60.json",
+      "sha256": "2f049997738c4f5238eba180ca7b81e05fe5c3ea6cf527d7e40e90ecf05ac2fd",
+      "bytes": 56040
+    },
+    {
+      "file": "r3-endstill-av-source-windows.json",
+      "sha256": "7f90d37edb846779815604ccd42c44aee998f800567ac22a23c79aea579b0406",
+      "bytes": 106654
+    },
+    {
+      "file": "r3-endstill-full-av-hold-source.json",
+      "sha256": "7ff8b95e7fdf06d63b5dffcd08eb10fc93089139307b97e5457ed6b431981a92",
+      "bytes": 50606
+    }
+  ]
+}

@@ -2,6 +2,112 @@
 
 Deze route is uitsluitend voor de expliciet toegelaten stagingfixture. Zij is geen productievrijgave. De oorspronkelijke V5-regieproef blijft op 2D; gewone Milo-shows en Vlampies eigen shows krijgen geen extra rechten.
 
+## Actueel checkpoint: R4 gesloten, normale configuratie bevestigd
+
+Staging draait definitief `8f0d8a3168d338036bc421ef290490c12381a6c7`,
+release `49688491460-1`, normale configuratie
+`staging-vlampie-v5-2026-12-15`.
+[Exacte main-CI 49684668876](https://github.com/milobingo/platform/actions/runs/49684668876)
+en [beschermde deploy 49688491460](https://github.com/milobingo/platform/actions/runs/49688491460)
+zijn geslaagd. De [werkelijke eindcontrole](../verification/vlampie-v5/vervolg-2026-12-15/deployment/final-staging-normal-config.json)
+bevestigt de publieke release/configuratie en een verse alleen-lezen
+gegevenscontrole van 16 december 01:03:38.306 UTC: productie 1/1 en staging
+11/11 oorspronkelijke shows ongewijzigd, exact vijf bekende technische
+dossiers en nul R4-bestellingen. Productie bleef `d7d14958…`, release
+`45229874387-1`. Alle tijdelijke R4-scopes en eigen media/eigenaarprocessen zijn
+gesloten; de tijdelijke uitzendconfiguratie is niet meer actief. Dit is geen
+integrale vrijgave. Voor de UI-herhaling was dezelfde bron eerst daadwerkelijk
+uitgerold als [tijdelijke R4-release 49687049553-1](../verification/vlampie-v5/vervolg-2026-12-15/deployment/r4-final-mobile-staging-deployment.json).
+
+De [echte UI-herhaling op de nieuwe stagingrelease](../verification/vlampie-v5/vervolg-2026-12-15/deployment/r4-post-update-ui-report.json)
+is geslaagd op 320/390/1920 px: alle zes labels zichtbaar, tekst en kaarten binnen
+alle bovenliggende inhoudsgrenzen, zonder writes, media-activatie of sockets.
+Root heeft het [320px-monitorbeeld afzonderlijk bekeken](../verification/vlampie-v5/vervolg-2026-12-15/deployment/r4-post-update-ui-root-review.json).
+Dit was na mediastop een uitsluitend visuele controle, zonder nieuwe AV-claim.
+De [eerdere echte verborgen mobiele bronlabels](../verification/vlampie-v5/vervolg-2026-12-15/deployment/r4-observer-pre-label-fix.json)
+blijven als mislukte meting bewaard. PR19 is gemerged; zijn ongewijzigde volledige
+CI-poging 2 slaagde met 141/141 browserproeven en tien Chromium-tests. De
+[diagnose](../verification/vlampie-v5/vervolg-2026-12-15/deployment/pr19-ci-rerun-diagnosis.json)
+bewaart de eerdere 140/141-timeout en drie lokale geslaagde herhalingen; de
+precieze eerste timeoutoorzaak blijft onbewezen.
+
+De [werkelijke R4-A-oproep](../verification/vlampie-v5/vervolg-2026-12-15/calls/r4-actual-live-audio-and-return.json)
+hoort afzonderlijk bij de eerdere app `f784543d83a2b6cb8d94bd2bfdbb2de526c75941`,
+release `49676516521-1`. Privé-isolatie, gewone live-overgang met gedempte
+presentator en verse hoorbare retour slaagden: 26 programmametingen over
+7,868 s bij een achtsecondenactie, 1433 Hz op amplitude 0,08674 en 997/1877 Hz
+afwezig, zonder eigen echo. Root las de retour op 1010 ms meetouderdom vóór de
+gewone bevestigingen en bewuste holdvrijgave. Nul ballen, 2D en handmatige
+pauze bleven behouden. De latere UI-herhaling bewijst deze audio niet opnieuw.
+Vaste belspraak, naamuitspraak, magiekeuze, fysieke apparaten en volledige
+operatorrepetities blijven open.
+
+R4 is daarna [normaal gesloten en onafhankelijk gecontroleerd](../verification/vlampie-v5/vervolg-2026-12-15/deployment/r4-ordinary-closure-root-verified.json).
+De eerste sluitpoging weigerde vóór stop of intrekken door een ontbrekende
+ESM-`createRequire`-banner; [fout en diagnose blijven behouden](../verification/vlampie-v5/vervolg-2026-12-15/deployment/r4-closure-helper-packaging-failure-history.json).
+De afzonderlijk beoordeelde helper `9f3d071e…` voegt uitsluitend de standaardbanner
+van 109 bytes toe aan de bytegelijke `efb0495a…`-bedrijfslogica. Gewone sluiting
+slaagde om 00:57:46 UTC; eigen media, eigenaar en zeven browserprocessen zijn
+normaal gestopt. De [werkelijke providercontrole van 00:58:18.705 UTC](../verification/vlampie-v5/vervolg-2026-12-15/deployment/r4-final-provider-closure.json)
+bevestigt uitgeschakelde ingress, nul actieve egress en programme-rooms,
+verlopen leases, afwezige beperkte scopes en een voltooid gesprek met gesloten
+resources. Nul ballen, handmatige pauze en geen hold bleven behouden; er zijn
+geen rechten verlengd of eerdere shows verwijderd.
+
+De [volledige offline window7-reeks](../verification/vlampie-v5-vervolg/2026-12-15/native/vsm-ab-window7.json)
+voltooide 1 → 0 → 1 met Case82. Ondergrenzen van voltooide GPU-frames waren
+29,909 / 29,907 / 29,870 fps; dit zijn geen ontvangen programmafps.
+De initiële VSM-overflow staat in alle drie logs. Geen verbetering of
+renderkandidaat is goedgekeurd of overgenomen; zie de
+[bronverklaring](../unreal/DuindorpV22/V5-VSM-BRONANALYSE.md). De eerdere
+R1/R2/R3-mislukkingen blijven afzonderlijk bewaard. Er is geen integrale
+vrijgave of productie-uitrol.
+
+## Afsluiting R3 en huidige grens
+
+R3 is normaal afgesloten na bevestigde 2D-uitvoer en handmatige pauze. De eigen
+uitzending en beperkte grants zijn gesloten; de eigen Unreal-, sidecar-, worker-,
+JPEG- en observerprocessen zijn daarna normaal beëindigd. De
+[afsluitingscontrole](../verification/vlampie-v5-vervolg/2026-12-15/native/r3-final-native-cleanup.json)
+en [hashcontrole van 22:51 UTC](../verification/vlampie-v5-vervolg/2026-12-15/native/originals-after-r3-final.json)
+bewijzen 490 ongewijzigde originele bestanden, 36 bewaarde bundelbestanden,
+26 native bronbestanden en de behouden a6dc-/773d-modules. Dit controlepunt
+staat los van latere geïsoleerde offline VSM-proeven.
+
+De [verse databasecontrole van 22:52 UTC](../verification/vlampie-v5-vervolg/2026-12-15/native/r3-final-database-preservation.json)
+behoudt productie 1/1 en staging 11/11 oorspronkelijke shows. Zij telde toen
+vier technische dossiers; de latere R4-aanmaak valt niet onder die meting.
+De werkelijke R3-live-audiopoging op b20 bleef mislukt. Er is
+[geen nieuwe live-herproef op fd56 uitgevoerd](../verification/vlampie-v5-vervolg/2026-12-15/calls/r3-fd56-call-retest-cutoff.json).
+De R3-vervaltijd is niet verlengd en dit runbook geeft geen recht om de
+afgesloten sessies opnieuw te gebruiken.
+
+De gewone omschakeling naar het normale configuratiepakket
+[weigerde vóór activatie](../verification/vlampie-v5/vervolg-2026-12-15/r3-normal-config-retirement-first-refusal.json).
+De toenmalige [publieke controle](../verification/vlampie-v5/vervolg-2026-12-15/r3-post-closure-public-health.json)
+bevestigde fd56/release `49662940351-3` met de R3-configuratie-ID.
+Dat is geen actieve R3-machtiging. De
+[afzonderlijke roothelperupdate van 23:00 UTC](../verification/vlampie-v5-vervolg/2026-12-15/native/historical-bundle-helper-update.json)
+installeerde helper f42be21a, de bijbehorende entry en sudoers onder beide
+deploylocks, zonder appherstart. Alle vijf configuratiebundels, beleid,
+UID/GID-identiteiten en `current` bleven gelijk. Historische integriteitscontrole
+mag nu een verstreken timestamp behouden; nieuwe activatie en runtime blijven
+die timestamp afdwingen. Zie [de precieze onderhoudsgrens](../infra/protected/HISTORICAL-BUNDLE-UPDATE.md).
+
+R4 is een afzonderlijke **nog te testen 2D-bel-/audioproef**: show
+`cedb402c-8da7-4b0f-87ce-b3743ab0b266`, marker
+`a24da9e1-a555-45f4-9029-c2c6de0c435c`, hostroot
+`/var/lib/milobingo-v5-private-broadcast-r4`. Het nieuwe dossier heeft vier eigen
+codes en geen officiële uitslag. Het eigen pakket
+`staging-vlampie-v5-broadcast-r4-2026-12-15` is op 23:16:40.154 UTC verzegeld
+met verval op 16 december 01:16:40.154 UTC. Dit is een nieuwe twee-uursperiode,
+geen verlenging van R1/R2/R3. Het niet-verlopende oorspronkelijke 2D-profiel
+blijft behouden. Het pakket is inmiddels met de hierboven bewezen apprelease
+geactiveerd. De hierboven gekoppelde echte A-oproep bewijst afzonderlijk
+privé-/live-mutedtransport en gecontroleerde retour; aanmaak of uitrol alleen
+bewijst die gesprekken niet. R4 krijgt geen native grant, GPU-runtime of
+3D-resultaatproef.
+
 ## Herhaling met behoud van eerdere uitslagen
 
 De eerste Plingo-proef leverde een officieel resultaat op, maar geen geslaagde eerste animatie. Verwijder dat resultaat niet en maak de prijsstap niet opnieuw open. De herhaling gebruikt een tweede, vast toegelaten technisch dossier:
@@ -38,8 +144,18 @@ Gebruik uitsluitend `/var/lib/milobingo-v5-private-broadcast-r3`, configuratie-I
 `staging-vlampie-v5-broadcast-r3-2026-12-15` en GPU-runtime
 `/tmp/vlampie-v5-staging-broadcast-20261215-r3`. De bundelentries zijn
 `fixture-r3.mjs` en `result-r3.mjs`; Auth-aanmaak en `seed-next` zijn voor R3
-verboden. De configuratie is verzegeld, maar op dit controlepunt nog niet als
-stagingconfiguratie gedeployd. R3-UI-, Grand- en AV-proeven zijn daarom nog open.
+verboden. Het verzegelde pakket is inmiddels op staging geactiveerd met release
+`b20c23a785c144cc70b06c87796078d62de621ab` (`49647614532-1`). De functionele R3- en ontvangen Grand-proeven
+hieronder horen bij die appversie. Inmiddels is dezelfde beschermde R3-config
+werkelijk geactiveerd met `fd56eb04b2b88e3694cbd4b8ec5036c8eebe8f75`
+(`49662940351-3`), na twee bewaarde weigeringen vóór activatie. De
+[nieuwe gewone observer](../verification/vlampie-v5/vervolg-2026-12-15/r3-observer-final-fd56-actual.json)
+verifieert die release, behoud van de oorspronkelijke eigenaar en alleen-lezen
+320/390/1920. De 320px-monitor heeft nog een afzonderlijk vastgelegd
+clippingprobleem; de echte foutfase van de monitor is alleen lokaal getest.
+De afzonderlijke [acceptatiecontrole](VLAMPIE-V5-VERVOLG-ACCEPTATIECHECK.md) koppelt
+werkelijk uitgevoerde R3-UI-/AV-proeven aan hun bewijs en noemt de nog open punten;
+het target of dit runbook verleent geen integrale vrijgave.
 De precieze inspectie, hashreview en uitvoering staan in
 [de Plingo-herhaalproef](VLAMPIE-V5-PLINGO-HERHAALPROEF.md). Bestaande R2-bewijzen
 worden hierdoor niet vervangen of opnieuw als R3-bewijs aangemerkt.
@@ -61,7 +177,7 @@ Naast de bestaande `VLAMPIE_V5_REHEARSAL` staat één aparte, rootbeheerde `VLAM
 }
 ```
 
-Dit voorbeeld is bewust verlopen. De concrete installer stelt een periode van acht uur in. Productie, een gekopieerd origineel show-ID, een verkeerde marker of een verlopen configuratie worden geweigerd. De nieuwe fixture bewaart `technicalFixture.tag="vlampie-v5-rehearsal-v1"`, zodat ook een oudere release haar blijft afschermen, en krijgt daarnaast `technicalFixture.broadcastTag="vlampie-v5-private-broadcast-v1"`. Alleen de combinatie van configuratie, eigenaar, show, marker en beide tags geeft uitzendtoegang.
+Dit voorbeeld is bewust verlopen. De eerste installer stelde een periode van acht uur in; R2/R3 verlengden die oorspronkelijke grens niet. De afzonderlijke R4-installer legt pas bij toepassen twee uur voor zijn eigen nieuwe dossier vast. Productie, een gekopieerd origineel show-ID, een verkeerde marker of een verlopen actieve configuratie worden geweigerd. De nieuwe fixture bewaart `technicalFixture.tag="vlampie-v5-rehearsal-v1"`, zodat ook een oudere release haar blijft afschermen, en krijgt daarnaast `technicalFixture.broadcastTag="vlampie-v5-private-broadcast-v1"`. Alleen de combinatie van configuratie, eigenaar, show, marker en beide tags geeft uitzendtoegang. Historische hashcontrole geeft geen nieuwe toegang.
 
 De bestaande Supabase Auth en SQL-regierol blijven de aanmelding verzorgen. Alleen de aparte, bevestigde fictieve `.invalid`-gezinnen krijgen kijktoegang via hun eigen boekjes. Er zijn geen nieuwe tabellen, betalingen, mails of AI-sessies.
 
@@ -146,4 +262,32 @@ node /private/v5-programme/run.mjs /private/publisher.json
 
 De softwarecompositor leest de bestaande geautoriseerde `/uitzending`-canvas en één bestaande LiveCallAudio-programmamix. Achter-de-schermenaudio kan niet aan die exportbus worden toegevoegd. Een externe LiveKit-ontvanger decodeert het gepubliceerde beeld. De compositor bevestigt de nieuwe bron pas als die ontvanger de bronmarkering en een actuele tijdcode daadwerkelijk ziet. Bij onzekere TAKE wordt de opdracht niet opnieuw uitgevoerd. Controleer het private journal en kies een nieuwe bewuste handeling.
 
-Stop met SIGTERM, stop daarna de tv-feed en de eigen uitzending via de bestaande regie, en trek alleen de eigen grants in. Een achtergebleven `publisher.lock` wordt nooit automatisch gestolen: controleer eerst dat de eigen geregistreerde PID niet meer draait. Bewaar een onzeker commandologboek voor diagnose. Verwijder eigen tijdelijke credentials en media na het bewaren van geschoond bewijs.
+Schakel bevestigd terug naar 2D en pauzeer. Sluit daarna de eigen tv-feed,
+uitzending en grants via de normale bediening; beëindig vervolgens alleen de
+eigen bevestigde proefprocessen met SIGTERM. Een achtergebleven `publisher.lock`
+wordt nooit automatisch gestolen: controleer eerst dat de eigen geregistreerde
+PID niet meer draait. Bewaar een onzeker commandologboek voor diagnose.
+Ruim eigen tijdelijke credentials en media alleen volgens het vastgelegde
+bewaarbeleid op, na het bewaren van geschoond bewijs.
+
+Bij ontbrekende native ACK tijdens een Grand-opdracht: stop de reeks en bewaar
+het oorspronkelijke intent; herhaal TAKE niet. De gewone **Naar 2D-uitzending**
+is de bewuste herstelroute zonder Unreal. Controleer bevestigde 2D-uitvoer en
+dezelfde audiobron vóór gewone handmatige pauze; wis geen andere hold. Deze
+[werkelijke R3-terugval](../verification/vlampie-v5/vervolg-2026-12-15/r3-native-loss-2d-fallback-actual.json)
+is geslaagd, terwijl de Grand-TAKE zelf mislukte. De
+[Grand-handleiding](VLAMPIE-V5-GRAND-BEDIENINGSPROEF.md) bewaart beide uitkomsten
+afzonderlijk.
+
+
+### Lokale vervolgcorrectie voor de smalste programmamonitor
+
+De echte fd56-observer op 320px blijft als [clippingbewijs](../verification/vlampie-v5/vervolg-2026-12-15/r3-observer-final-fd56-actual.json)
+bewaard. Een aparte lokale CSS-correctie begrenst de receiverbreedte tot zijn
+kaart en laat alleen de mobiele niet-live status natuurlijk in hoogte groeien;
+de liveweergave blijft 16:9. De [lokale Chromium-regressie](../verification/vlampie-v5/browser/programme-monitor/containment-fix-local-summary.json)
+slaagde 14/14, inclusief 320/390/1920 en 26px appinsets. Receiver, label en tekst
+passen in iedere ancestor tot HTML; de werkelijk bekeken foutfase-opname toont
+264px receiver binnen 266px kaart. Dit is lokale browservalidatie, geen nieuwe
+staging-/media-/rechtenproef en geen terugwerkende goedkeuring van het oude
+320px-beeld.

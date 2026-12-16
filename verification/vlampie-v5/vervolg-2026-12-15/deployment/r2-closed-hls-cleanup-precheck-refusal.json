@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "kind": "closed-R2-HLS-generation-cleanup-refused",
+  "installedNewTools": {
+    "installed": true,
+    "newImmutableToolPath": "/opt/milobingo-v5-r2-cleanup-71efc10a",
+    "files": [
+      {
+        "name": "closed-distribution-check-r2-bundled.mjs",
+        "sha256": "71efc10ac5ca51519ace9efd6e30ccccd233d0f2acf006828af8e6de4b08f8fd",
+        "bytes": 1351878
+      },
+      {
+        "name": "remove-closed-own-hls-r2.py",
+        "sha256": "2804a9a243bd3fad967e73ab4b0cb3c67bfdcc33c0d532c0ab371ef095a01615",
+        "bytes": 7917
+      }
+    ],
+    "mode": "0700-directory/0600-files",
+    "oldToolsChanged": false,
+    "runtimeExecuted": false,
+    "providerMutations": false
+  },
+  "precheckFailure": {
+    "precheckPassed": false,
+    "exit": 1,
+    "safeErrorLines": [
+      "Error: R2 distribution is not safely closed",
+      "Node.js v24.18.0"
+    ],
+    "providerMutations": false,
+    "cleanupExecuted": false
+  },
+  "readonlyGuardDiagnosis": {
+    "version": 1,
+    "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+    "at": 1797380370107,
+    "rowExists": true,
+    "conditions": {
+      "rowOwnerMatches": true,
+      "documentIdMatches": true,
+      "documentOwnerMatches": true,
+      "brandIsVlampie": true,
+      "markerMatches": true,
+      "broadcastTagMatches": true,
+      "broadcastExists": true,
+      "profileMatches": true,
+      "broadcastStopped": true,
+      "egressNone": false,
+      "broadcastControlNone": true,
+      "generationNotCurrent": false,
+      "currentGenerationValid": true,
+      "settingsManual": true,
+      "stateExists": true,
+      "paused": true,
+      "pendingNone": true,
+      "callNone": true,
+      "drawHoldNone": true,
+      "resultNone": true,
+      "windowNotOpen": true,
+      "drawnArray": true,
+      "balls24": true,
+      "last72": true
+    },
+    "failedConditions": [
+      "egressNone",
+      "generationNotCurrent"
+    ],
+    "enums": {
+      "brand": "vlampie",
+      "broadcastProfile": "duindorp-v22",
+      "broadcastStatus": "stopped",
+      "settingsMode": "manual",
+      "phase": "running",
+      "windowStatus": "closed"
+    },
+    "counts": {
+      "balls": 24,
+      "lastNumber": 72,
+      "results": 7
+    },
+    "readOnly": true,
+    "gameWrites": 0,
+    "providerCalls": 0,
+    "providerMutations": 0,
+    "credentialsIncluded": false
+  },
+  "providerPrecheckReached": false,
+  "cleanupExecuted": false,
+  "filesDeleted": 0,
+  "oldGameOrStudioRowsWritten": 0,
+  "oldToolsChanged": false,
+  "globalRetentionPolicyChanged": false,
+  "decision": "Stop; stored stopped R2 broadcast still retains its egress identifier and the exact generation. Separate root review required; no deletion or metadata changes performed."
+}

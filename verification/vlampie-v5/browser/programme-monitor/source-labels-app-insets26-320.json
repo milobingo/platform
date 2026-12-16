@@ -1,0 +1,625 @@
+{
+  "external": [],
+  "errors": [],
+  "unexpected": [],
+  "syntheticLiveKitSDK": true,
+  "actualBrowserVideoDecode": false,
+  "actualLiveKit": false,
+  "actualUnreal": false,
+  "actualOBS": false,
+  "actualAudio": false,
+  "appInsetsPx": 26,
+  "initialSourceLabels": [
+    {
+      "header": {
+        "left": 28,
+        "top": 1065.375,
+        "right": 292,
+        "bottom": 1092.875,
+        "width": 264,
+        "height": 27.5
+      },
+      "title": {
+        "left": 35,
+        "top": 1072.375,
+        "right": 94.515625,
+        "bottom": 1085.875,
+        "width": 59.515625,
+        "height": 13.5
+      },
+      "metadata": {
+        "left": 222.1875,
+        "top": 1072.375,
+        "right": 285,
+        "bottom": 1085.875,
+        "width": 62.8125,
+        "height": 13.5
+      },
+      "text": "2D voorbereid",
+      "ancestors": [
+        {
+          "className": "v5-monitor preview",
+          "bounds": {
+            "left": 27,
+            "top": 1064.375,
+            "right": 293,
+            "bottom": 1290.375,
+            "width": 266,
+            "height": 226
+          }
+        },
+        {
+          "className": "v5-monitors",
+          "bounds": {
+            "left": 27,
+            "top": 1064.375,
+            "right": 293,
+            "bottom": 1555.875,
+            "width": 266,
+            "height": 491.5
+          }
+        },
+        {
+          "className": "v5-main-desk",
+          "bounds": {
+            "left": 27,
+            "top": 1064.375,
+            "right": 293,
+            "bottom": 3156.96875,
+            "width": 266,
+            "height": 2092.59375
+          }
+        },
+        {
+          "className": "v5-desk",
+          "bounds": {
+            "left": 27,
+            "top": 444.5,
+            "right": 293,
+            "bottom": 3156.96875,
+            "width": 266,
+            "height": 2712.46875
+          }
+        },
+        {
+          "className": "v5-workspace",
+          "bounds": {
+            "left": 26,
+            "top": 86,
+            "right": 294,
+            "bottom": 3279.96875,
+            "width": 268,
+            "height": 3193.96875
+          }
+        },
+        {
+          "className": "",
+          "bounds": {
+            "left": 0,
+            "top": 16,
+            "right": 320,
+            "bottom": 3279.96875,
+            "width": 320,
+            "height": 3263.96875
+          }
+        },
+        {
+          "className": "",
+          "bounds": {
+            "left": 0,
+            "top": 16,
+            "right": 320,
+            "bottom": 3279.96875,
+            "width": 320,
+            "height": 3263.96875
+          }
+        },
+        {
+          "className": "",
+          "bounds": {
+            "left": 0,
+            "top": 0,
+            "right": 320,
+            "bottom": 3279.96875,
+            "width": 320,
+            "height": 3279.96875
+          }
+        }
+      ]
+    },
+    {
+      "header": {
+        "left": 28,
+        "top": 1299.375,
+        "right": 292,
+        "bottom": 1326.875,
+        "width": 264,
+        "height": 27.5
+      },
+      "title": {
+        "left": 35,
+        "top": 1306.375,
+        "right": 116,
+        "bottom": 1319.875,
+        "width": 81,
+        "height": 13.5
+      },
+      "metadata": {
+        "left": 227.1875,
+        "top": 1306.375,
+        "right": 285,
+        "bottom": 1319.875,
+        "width": 57.8125,
+        "height": 13.5
+      },
+      "text": "Vlampie · 2D",
+      "ancestors": [
+        {
+          "className": "v5-monitor program",
+          "bounds": {
+            "left": 27,
+            "top": 1298.375,
+            "right": 293,
+            "bottom": 1555.875,
+            "width": 266,
+            "height": 257.5
+          }
+        },
+        {
+          "className": "v5-monitors",
+          "bounds": {
+            "left": 27,
+            "top": 1064.375,
+            "right": 293,
+            "bottom": 1555.875,
+            "width": 266,
+            "height": 491.5
+          }
+        },
+        {
+          "className": "v5-main-desk",
+          "bounds": {
+            "left": 27,
+            "top": 1064.375,
+            "right": 293,
+            "bottom": 3156.96875,
+            "width": 266,
+            "height": 2092.59375
+          }
+        },
+        {
+          "className": "v5-desk",
+          "bounds": {
+            "left": 27,
+            "top": 444.5,
+            "right": 293,
+            "bottom": 3156.96875,
+            "width": 266,
+            "height": 2712.46875
+          }
+        },
+        {
+          "className": "v5-workspace",
+          "bounds": {
+            "left": 26,
+            "top": 86,
+            "right": 294,
+            "bottom": 3279.96875,
+            "width": 268,
+            "height": 3193.96875
+          }
+        },
+        {
+          "className": "",
+          "bounds": {
+            "left": 0,
+            "top": 16,
+            "right": 320,
+            "bottom": 3279.96875,
+            "width": 320,
+            "height": 3263.96875
+          }
+        },
+        {
+          "className": "",
+          "bounds": {
+            "left": 0,
+            "top": 16,
+            "right": 320,
+            "bottom": 3279.96875,
+            "width": 320,
+            "height": 3263.96875
+          }
+        },
+        {
+          "className": "",
+          "bounds": {
+            "left": 0,
+            "top": 0,
+            "right": 320,
+            "bottom": 3279.96875,
+            "width": 320,
+            "height": 3279.96875
+          }
+        }
+      ]
+    }
+  ],
+  "preparedSourceLabels": [
+    {
+      "header": {
+        "left": 28,
+        "top": 1065.375,
+        "right": 292,
+        "bottom": 1092.875,
+        "width": 264,
+        "height": 27.5
+      },
+      "title": {
+        "left": 35,
+        "top": 1072.375,
+        "right": 94.515625,
+        "bottom": 1085.875,
+        "width": 59.515625,
+        "height": 13.5
+      },
+      "metadata": {
+        "left": 203.828125,
+        "top": 1072.375,
+        "right": 285,
+        "bottom": 1085.875,
+        "width": 81.171875,
+        "height": 13.5
+      },
+      "text": "V22 voorbereiding",
+      "ancestors": [
+        {
+          "className": "v5-monitor preview",
+          "bounds": {
+            "left": 27,
+            "top": 1064.375,
+            "right": 293,
+            "bottom": 1290.375,
+            "width": 266,
+            "height": 226
+          }
+        },
+        {
+          "className": "v5-monitors",
+          "bounds": {
+            "left": 27,
+            "top": 1064.375,
+            "right": 293,
+            "bottom": 1555.875,
+            "width": 266,
+            "height": 491.5
+          }
+        },
+        {
+          "className": "v5-main-desk",
+          "bounds": {
+            "left": 27,
+            "top": 1064.375,
+            "right": 293,
+            "bottom": 3030.6875,
+            "width": 266,
+            "height": 1966.3125
+          }
+        },
+        {
+          "className": "v5-desk",
+          "bounds": {
+            "left": 27,
+            "top": 444.5,
+            "right": 293,
+            "bottom": 3030.6875,
+            "width": 266,
+            "height": 2586.1875
+          }
+        },
+        {
+          "className": "v5-workspace",
+          "bounds": {
+            "left": 26,
+            "top": 86,
+            "right": 294,
+            "bottom": 3153.6875,
+            "width": 268,
+            "height": 3067.6875
+          }
+        },
+        {
+          "className": "",
+          "bounds": {
+            "left": 0,
+            "top": 16,
+            "right": 320,
+            "bottom": 3153.6875,
+            "width": 320,
+            "height": 3137.6875
+          }
+        },
+        {
+          "className": "",
+          "bounds": {
+            "left": 0,
+            "top": 16,
+            "right": 320,
+            "bottom": 3153.6875,
+            "width": 320,
+            "height": 3137.6875
+          }
+        },
+        {
+          "className": "",
+          "bounds": {
+            "left": 0,
+            "top": 0,
+            "right": 320,
+            "bottom": 3153.6875,
+            "width": 320,
+            "height": 3153.6875
+          }
+        }
+      ]
+    },
+    {
+      "header": {
+        "left": 28,
+        "top": 1299.375,
+        "right": 292,
+        "bottom": 1326.875,
+        "width": 264,
+        "height": 27.5
+      },
+      "title": {
+        "left": 35,
+        "top": 1306.375,
+        "right": 116,
+        "bottom": 1319.875,
+        "width": 81,
+        "height": 13.5
+      },
+      "metadata": {
+        "left": 227.1875,
+        "top": 1306.375,
+        "right": 285,
+        "bottom": 1319.875,
+        "width": 57.8125,
+        "height": 13.5
+      },
+      "text": "Vlampie · 2D",
+      "ancestors": [
+        {
+          "className": "v5-monitor program",
+          "bounds": {
+            "left": 27,
+            "top": 1298.375,
+            "right": 293,
+            "bottom": 1555.875,
+            "width": 266,
+            "height": 257.5
+          }
+        },
+        {
+          "className": "v5-monitors",
+          "bounds": {
+            "left": 27,
+            "top": 1064.375,
+            "right": 293,
+            "bottom": 1555.875,
+            "width": 266,
+            "height": 491.5
+          }
+        },
+        {
+          "className": "v5-main-desk",
+          "bounds": {
+            "left": 27,
+            "top": 1064.375,
+            "right": 293,
+            "bottom": 3030.6875,
+            "width": 266,
+            "height": 1966.3125
+          }
+        },
+        {
+          "className": "v5-desk",
+          "bounds": {
+            "left": 27,
+            "top": 444.5,
+            "right": 293,
+            "bottom": 3030.6875,
+            "width": 266,
+            "height": 2586.1875
+          }
+        },
+        {
+          "className": "v5-workspace",
+          "bounds": {
+            "left": 26,
+            "top": 86,
+            "right": 294,
+            "bottom": 3153.6875,
+            "width": 268,
+            "height": 3067.6875
+          }
+        },
+        {
+          "className": "",
+          "bounds": {
+            "left": 0,
+            "top": 16,
+            "right": 320,
+            "bottom": 3153.6875,
+            "width": 320,
+            "height": 3137.6875
+          }
+        },
+        {
+          "className": "",
+          "bounds": {
+            "left": 0,
+            "top": 16,
+            "right": 320,
+            "bottom": 3153.6875,
+            "width": 320,
+            "height": 3137.6875
+          }
+        },
+        {
+          "className": "",
+          "bounds": {
+            "left": 0,
+            "top": 0,
+            "right": 320,
+            "bottom": 3153.6875,
+            "width": 320,
+            "height": 3153.6875
+          }
+        }
+      ]
+    }
+  ],
+  "receiverContainment": {
+    "receiver": {
+      "left": 28,
+      "top": 1326.875,
+      "right": 292,
+      "bottom": 1506.875,
+      "width": 264,
+      "height": 180
+    },
+    "ancestors": [
+      {
+        "tag": "SECTION",
+        "className": "v5-monitor program",
+        "bounds": {
+          "left": 27,
+          "top": 1298.375,
+          "right": 293,
+          "bottom": 1555.875,
+          "width": 266,
+          "height": 257.5
+        }
+      },
+      {
+        "tag": "DIV",
+        "className": "v5-monitors",
+        "bounds": {
+          "left": 27,
+          "top": 1064.375,
+          "right": 293,
+          "bottom": 1555.875,
+          "width": 266,
+          "height": 491.5
+        }
+      },
+      {
+        "tag": "DIV",
+        "className": "v5-main-desk",
+        "bounds": {
+          "left": 27,
+          "top": 1064.375,
+          "right": 293,
+          "bottom": 3030.6875,
+          "width": 266,
+          "height": 1966.3125
+        }
+      },
+      {
+        "tag": "DIV",
+        "className": "v5-desk",
+        "bounds": {
+          "left": 27,
+          "top": 444.5,
+          "right": 293,
+          "bottom": 3030.6875,
+          "width": 266,
+          "height": 2586.1875
+        }
+      },
+      {
+        "tag": "DIV",
+        "className": "v5-workspace",
+        "bounds": {
+          "left": 26,
+          "top": 86,
+          "right": 294,
+          "bottom": 3153.6875,
+          "width": 268,
+          "height": 3067.6875
+        }
+      },
+      {
+        "tag": "DIV",
+        "className": "",
+        "bounds": {
+          "left": 0,
+          "top": 16,
+          "right": 320,
+          "bottom": 3153.6875,
+          "width": 320,
+          "height": 3137.6875
+        }
+      },
+      {
+        "tag": "BODY",
+        "className": "",
+        "bounds": {
+          "left": 0,
+          "top": 16,
+          "right": 320,
+          "bottom": 3153.6875,
+          "width": 320,
+          "height": 3137.6875
+        }
+      },
+      {
+        "tag": "HTML",
+        "className": "",
+        "bounds": {
+          "left": 0,
+          "top": 0,
+          "right": 320,
+          "bottom": 3153.6875,
+          "width": 320,
+          "height": 3153.6875
+        }
+      }
+    ],
+    "label": {
+      "left": 36,
+      "top": 1479.1875,
+      "right": 284,
+      "bottom": 1498.875,
+      "width": 248,
+      "height": 19.6875
+    },
+    "content": [
+      {
+        "left": 52.625,
+        "top": 1386.28125,
+        "right": 267.359375,
+        "bottom": 1402.46875,
+        "width": 214.734375,
+        "height": 16.1875
+      },
+      {
+        "left": 51.796875,
+        "top": 1410.46875,
+        "right": 268.203125,
+        "bottom": 1452.46875,
+        "width": 216.40625,
+        "height": 42
+      }
+    ]
+  },
+  "syntheticServerResponses": true,
+  "actualWorkspace": true,
+  "viewport": {
+    "width": 320,
+    "height": 844
+  },
+  "browser": "156.0.8078.4"
+}

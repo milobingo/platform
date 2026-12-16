@@ -1,0 +1,107 @@
+{
+  "manifest": {
+    "version": 1,
+    "mode": "offline-vsm-new-window",
+    "createdAt": 1797375539253,
+    "expiresAt": 1797377939253,
+    "durationLimitMs": 2400000,
+    "podId": "4gfnut4nr5l0xr",
+    "api": false,
+    "oldR3RightsUsed": false,
+    "audio": false,
+    "whip": false,
+    "fakeGameId": "872ae65a-5e20-42f2-9ece-3dbe63e1101a",
+    "fakeEngineId": "304c13f7-ce5d-49a5-b773-6f74110d6411",
+    "generation": 1,
+    "nativeBuildSHA256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+    "planSha256": "52e4db7c7bef80b82767c059310d4fe8ae1469cb588542b0b4185ea9022b8063",
+    "bundleSha256": "305c63d86be2cbda5dbdbdc13b00193dde6fba9b1bf072093a40e847098ad897",
+    "controllerSha256": "d0cb309856f14d8c28877ffcf03f475298570d0ae5f9b40090e089a86f882ab9",
+    "previousFailuresPreserved": 3,
+    "phaseSourceSHA256": "570b8d40e36af674d06119b15fa2bdf98391ad6505dbf0065c695c9fea3a8047",
+    "localTargetedTestsPassed": 23,
+    "candidateAppliedToCurrent": false
+  },
+  "started": {
+    "version": 1,
+    "startedAt": 1797375539307,
+    "expiresAt": 1797377939253,
+    "pid": 175501,
+    "operatorSha256": "d0cb309856f14d8c28877ffcf03f475298570d0ae5f9b40090e089a86f882ab9",
+    "api": false,
+    "oldR3RightsUsed": false,
+    "audio": false
+  },
+  "status": "failed",
+  "capturedAt": 1797376352238,
+  "initialStatus": "running",
+  "completed": {
+    "version": 1,
+    "finishedAt": 1797376175100,
+    "expiresAt": 1797377939253,
+    "elapsedSeconds": 635.792739580851,
+    "phases": [
+      {
+        "phase": "baseline1",
+        "proofSha256": "991332039e7fd7fd6c0a9ae5052c46367f35065266c2a0dfee7b4cd254cba71b",
+        "proof": "/tmp/vlampie-v5-vsm-ab-baseline1-20261215/vsm-phase-proof.json"
+      }
+    ],
+    "passed": false,
+    "failure": {
+      "kind": "RuntimeError",
+      "reason": "Offline phase failed: no-coarse"
+    },
+    "candidateAppliedToCurrent": false,
+    "api": false,
+    "oldR3RightsUsed": false,
+    "audio": false
+  },
+  "failurePreservationSha256": "817fafc011aba69da11db0c4168f91a35ede103938853114b426798e7f22f72d",
+  "preservedFileCount": 142,
+  "nativeBProtocolSha256": "bd379e763fb8f5bd058ce3715552b225dff4a13572d3d0cff49ff7b9314aef37",
+  "specificFailure": "query regex was reapplied to a line clipped before its matching offset",
+  "actualUnclippedCvarDiagnostics": [
+    {
+      "length": 1097,
+      "matchOffset": 856,
+      "value": 0,
+      "clippedPrefixWouldMatch": false,
+      "nearMatch": "er -traceautostart=0 -ini:Engine:[SystemSettings]:r.Shadow.Virtual.NonNanite.IncludeInCoarsePages=0 -ResX=1280 -ResY=720 -ExecCmds=\"t.MaxFPS 30,r.Shadow.Virtual.NonNanite.IncludeInCoarsePages\" -stdou"
+    },
+    {
+      "length": 1000,
+      "matchOffset": 755,
+      "value": 0,
+      "clippedPrefixWouldMatch": false,
+      "nearMatch": "er -traceautostart=0 -ini:Engine:[SystemSettings]:r.Shadow.Virtual.NonNanite.IncludeInCoarsePages=0 -ResX=1280 -ResY=720 -ExecCmds=\"t.MaxFPS 30,r.Shadow.Virtual.NonNanite.IncludeInCoarsePages\" -stdou"
+    },
+    {
+      "length": 117,
+      "matchOffset": 30,
+      "value": 0,
+      "clippedPrefixWouldMatch": true,
+      "nearMatch": "[2026.12.15-23.07.51:459][  0]r.Shadow.Virtual.NonNanite.IncludeInCoarsePages = \"0\"      LastSetBy: SystemSettingsIni"
+    }
+  ],
+  "warningsInNativeBLog": [
+    "[2026.12.15-23.07.49:191][  0]LogRenderer: Warning: [VSM] Non-Nanite Marking Job Queue overflow. Performance may be affected. This occurs when many non-nanite meshes cover a large area of the shadow map."
+  ],
+  "countedCadenceRecoveredAfterFailure": false,
+  "A2Started": false,
+  "ownNativeProcessesAfter": [],
+  "acceptance": {
+    "A1Phase": "passed",
+    "BMeasuredPhase": "failed",
+    "BNativeProtocol": "passed",
+    "A2Phase": "not-started",
+    "candidateAppliedToCurrent": false,
+    "programmeReceived": false,
+    "postHocCadenceReconstruction": false
+  },
+  "closureObservation": {
+    "at": 1797376366753,
+    "ownNativeProcesses": [],
+    "offlineWindowOrPhaseOperators": []
+  }
+}

@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "scope": "explicit-reconnect-after-confirmed-heartbeat-cas-conflict",
+  "status": "passed",
+  "launch": {
+    "version": 1,
+    "at": 1797372243828,
+    "oldAdapterPid": 156106,
+    "newAdapterPid": 156767,
+    "sidecarPid": 156094,
+    "sidecarRestarted": false,
+    "nativePid": 152139,
+    "nativeRestarted": false,
+    "oldError": "Authenticated studio connection was not confirmed (409, code=conflict, action=heartbeat). Pair/reconnect the same show. Keep the existing 2D output. No game state was changed.",
+    "oldJournalHashes": {
+      "adapter-diagnostic-1.log": "c4608a616f570b525ab2d3bb6f0f7c41fe5110b71560b8a53790613f3167c630",
+      "private/adapter-journal.json": "d7ceccb41e4485e07d2c0860d8e1f4b2f6dd88cc4d21296549bfdcb70245d848",
+      "ipc/platform-v5.json": "df78dc9f2acb99fa09f6808978c10d0b5ba0b69b3a859d9323d995355862d183",
+      "ipc/response-v5.json": "4d454b3f520471137e364d5830e2651bb8b5c065562f7b3e941d8a4e2e2d2e7f"
+    },
+    "oldSidecarSequence": 2620,
+    "archive": "/tmp/vlampie-v5-staging-broadcast-20261215-r3/private/cas-conflict-reconnect-1797372243825",
+    "grantChanged": false,
+    "generationChanged": false,
+    "expiryChanged": false
+  },
+  "observation": {
+    "at": 1797372255128,
+    "adapterAlive": true,
+    "adapterLog": "",
+    "projection": {
+      "sessionId": "7a54b511-27a2-4ec7-8573-dd25c5dff1d6",
+      "sequence": 14,
+      "resultPresentation": {
+        "id": "862d9df4-48f5-4ded-a55f-5ffeb61f2d58",
+        "resultId": "5cc9b23e-41bb-4752-89c8-ea48ea570591",
+        "mode": "continue"
+      },
+      "replayAudio": false
+    },
+    "snapshot": {
+      "hold": "pause",
+      "lastNumber": 62,
+      "drawn": [
+        13,
+        17,
+        38,
+        52,
+        66,
+        8,
+        20,
+        37,
+        58,
+        72,
+        10,
+        22,
+        57,
+        70,
+        12,
+        21,
+        41,
+        60,
+        69,
+        2,
+        29,
+        33,
+        50,
+        62
+      ]
+    },
+    "receipt": {
+      "status": "applied",
+      "programmeSource": "2d",
+      "captureId": "01a27ba5-7dfd-72ab-9b10-d8bcaaf3bef1",
+      "commands": [],
+      "localAudio": false,
+      "resultState": {
+        "loaded": true,
+        "visible": true,
+        "released": true,
+        "frame": 2459,
+        "frameCount": 2460,
+        "gameCode": "plingo",
+        "presentationId": "862d9df4-48f5-4ded-a55f-5ffeb61f2d58",
+        "resultId": "5cc9b23e-41bb-4752-89c8-ea48ea570591",
+        "geometrySha256": "0d68e2b3f18c4f8d7f54417600f04f7c7f84e8a0ba1cb643799c7cd8199f613e",
+        "preparationHash": "85482acc7a88991eee9f360beac88d2fc0d752385a24fd198b11d96c154437df",
+        "localAudio": false,
+        "visibleMeshes": 0,
+        "objectCount": 343
+      }
+    },
+    "captureAgeMs": 40
+  },
+  "runtimeSource": {
+    "version": 1,
+    "adapterOldSha256": "61369a9efda00d2284fc4de2f17c6dc7dac404a75714986cdd4ad7b049e9efb8",
+    "adapterSha256": "9300178c69c841286daaa5a62c13eeff2642fc319cf1ff856e21ebcb52536bb4",
+    "bytes": 38581,
+    "onlyProvenHeartbeatPollConflictRetried": true,
+    "maxRetries": 3,
+    "backoffMs": [
+      100,
+      200,
+      400
+    ],
+    "totalRequestDeadlineMs": 6000,
+    "sidecarChanged": false,
+    "grantChanged": false
+  },
+  "runtimeTestsPassed": 54,
+  "repoFinalTopDeadlineGuardDeployed": false,
+  "retryScope": [
+    "heartbeat",
+    "poll"
+  ],
+  "nonRetryScope": [
+    "ack",
+    "presentation",
+    "presentation-ack",
+    "403",
+    "non-conflict-409",
+    "unknown-code"
+  ],
+  "maxAdditionalRequests": 3,
+  "backoffMs": [
+    100,
+    200,
+    400
+  ],
+  "totalRequestDeadlineMs": 6000,
+  "grantChanged": false,
+  "generationChanged": false,
+  "expiryChanged": false,
+  "nativeRestarted": false,
+  "sidecarRestarted": false,
+  "programmeSourceChanged": false,
+  "oldErrorPreserved": true,
+  "gameStateWritten": false,
+  "approvalGranted": false,
+  "repoFinalSourceSha256": "a63ad46f32cacc9f441231e2401e0b603102035a3cf8e4f64fdacf0307d6585f",
+  "repoFinalTestsPassed": 56,
+  "repoFinalLintPassed": true,
+  "extraTopGuardTested": [
+    "six-second-deadline-backoff-overshoot",
+    "already-observed-grant-backoff-overshoot"
+  ]
+}

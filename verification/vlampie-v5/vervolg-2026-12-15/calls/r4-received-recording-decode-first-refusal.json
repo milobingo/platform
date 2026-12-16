@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "gameId": "cedb402c-8da7-4b0f-87ce-b3743ab0b266",
+  "generation": 4,
+  "kind": "offline-existing-received-recording-decode",
+  "source": {
+    "fileName": "received-programme-1797379098352.webm",
+    "bytes": 10087927,
+    "sha256": "b5424e6bd337f8b989d3ce50baff184a5bf2f2abd872d52aae4dec7d6b249704",
+    "keptPrivate": true
+  },
+  "performedAt": 1797379556313,
+  "liveInterval": {
+    "recordingStartedAt": 1797379099452,
+    "firstLiveSampleAt": 1797379137981,
+    "lastLiveSampleAt": 1797379145849,
+    "relativeStartSeconds": 38.529,
+    "relativeEndSeconds": 46.397,
+    "correlation": "Wall-clock receipt/MediaRecorder start timestamps; offline windows use an additional one-second interior margin. No frame-perfect RTP timestamp claim."
+  },
+  "networkRequests": 0,
+  "openedNewLiveSession": false,
+  "stagingRequests": 0,
+  "newPublisher": false,
+  "providerAction": false,
+  "packageInstallation": false,
+  "physicalPlaybackDevice": false,
+  "videoDecode": null,
+  "audioDecode": null,
+  "passed": false,
+  "failure": "page.evaluate: Error: Recorded video metadata could not decode\n    at video.onerror (eval at evaluate (:370:30), <anonymous>:6:108)",
+  "ownOfflineBrowserClosed": true,
+  "finishedAt": 1797379557814
+}

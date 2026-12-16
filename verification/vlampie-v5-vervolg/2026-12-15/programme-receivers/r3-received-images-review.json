@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "gameId": "02704d1c-297c-473c-8765-0315e8a56f3d",
+  "documentedAt": 1797370303550,
+  "images": [
+    {
+      "file": "r3-actual-received-2d.jpg",
+      "sha256": "5818deac27a27ae9b2d86fc7a7757b78f19f215c6baf36d95052a9350b0244b7",
+      "bytes": 130532,
+      "actualReceivedProgramme": true,
+      "visuallyReviewedByRoot": true
+    },
+    {
+      "file": "r3-actual-received-plingo-end.jpg",
+      "sha256": "af5eb17064db9187702ff64367956ca8a46eac21415ee373a799d10fa33aa636",
+      "bytes": 131216,
+      "actualReceivedProgramme": true,
+      "visuallyReviewedByRoot": true
+    }
+  ],
+  "observed": {
+    "initial2D": {
+      "lastNumber": 62,
+      "drawnCount": 24,
+      "paused": true
+    },
+    "plingo3DEnd": {
+      "winner": "Proefkind A",
+      "lastNumber": 62,
+      "drawnCount": 24,
+      "endImageAfterActualNativeEnd": true
+    }
+  },
+  "physicalOBS": false
+}
