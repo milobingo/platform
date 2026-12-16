@@ -30,8 +30,11 @@ Zie de officiële documentatie over
 [READ COMMITTED](https://www.postgresql.org/docs/17/transaction-iso.html#XACT-READ-COMMITTED)
 en [rijlocks](https://www.postgresql.org/docs/17/explicit-locking.html#LOCKING-ROWS).
 
-`BingoStore` selecteert dit uitsluitend voor de bestaande outputGuard-route
-zonder chatGuard. Account- en betaalbewijsopties weigeren vóór familie- of
+`BingoStore` selecteert dit uitsluitend met de interne expliciete optie
+`lockedOutputState:true` én een outputGuard, zonder chatGuard. De vaste V5-
+spelhandelingen en gecontroleerde remote spelacties geven die optie mee. Alleen
+het bestaan van een outputGuard is onvoldoende: nullable guards van gewone
+Milo-uitzendvoorbereiding en conceptbeoordelingen behouden hun bestaande pad. Account- en betaalbewijsopties weigeren vóór familie- of
 receiptreads. De guard moet zowel vóór callback/replay als vóór commit een
 geldige binding teruggeven; null is hier onvoldoende. De spel-/eigenaarbinding
 kan niet worden verwisseld. Nieuwe boekjes en gewijzigde bestellingen weigeren
@@ -39,7 +42,7 @@ vóór uitgiftequeries of writes. Alle bestaande CAS-, request-ID-, hold-,
 generatie-, bron-, lease- en eindautorisatiecontroles blijven actief.
 
 ChatGuard gebruikt de oorspronkelijke SERIALIZABLE-route. De defaultguard,
-private alleen-lezen herstelproeven, losse batches, families, kaartcodes,
+nullable guards, private alleen-lezen herstelproeven, losse batches, families, kaartcodes,
 betaalbewijzen en de unieke bestelreferentie over verschillende shows behouden
 hun oorspronkelijke isolatie. SQLite en adapters zonder de optionele hook
 behouden hun bestaande pad. De budgetten blijven acht spelpogingen en zes
@@ -50,7 +53,7 @@ publicatiepogingen. Savepoints en volledige rollback blijven behouden.
 Op 16 december 2026 draaide één eigen PostgreSQL17-testcontainer uit exact de
 CI-image, uitsluitend loopback, maximaal één CPU/512MiB en256MiB tijdelijk
 datavolume. Iedere testcase maakte en verwijderde zijn eigen fictieve database.
-De24 gerichte tests en de gecombineerde44 opslag-/queue-/guardtests slaagden,
+De28 gerichte tests en de gecombineerde48 opslag-/queue-/guardtests slaagden,
 zonder skips. ESLint en diffcontrole slaagden. Geen staging-, productie-,
 provider-, audio- of deelnemersactie is voor deze proef uitgevoerd.
 
@@ -62,7 +65,8 @@ START-deduplicatie, savepointrollback en de oude retrygrenzen blijven getest.
 De gemengde proef draaide40 guarded spelcommits,40 publicaties en twee
 gelijktijdige officiële START-verzoeken naast continue directe spelupdates,
 directe outputupdates en OBS-heartbeats. De spelcommits hadden p50/p95
-11,905/16,668ms; publicaties11,629/18,532ms. Beide START-verzoeken slaagden,
+14,902/22,510ms; publicaties15,289/20,315ms. Ook42 gewone OBS-heartbeats
+slaagden naast124 directe outputupdates en42 directe spelupdates. Beide START-verzoeken slaagden,
 waarvan exact één duurzame toestemming gaf. Dit is lokale database- en
 handlerverificatie, geen mediacapaciteits- of staginguitzendbewijs.
 

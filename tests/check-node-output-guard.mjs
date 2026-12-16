@@ -9,6 +9,11 @@ import {handleOutput} from '../server/output.js';
 import {officialBallBinding,officialBallKey} from '../public/official-audio.js';
 import {bingoNumberText} from '../public/bingo-speech.js';
 import {loadManifest} from '../scripts/deploy/database.mjs';
+import {handleProgramBroadcast,PROGRAM_TRACK_NAMES} from '../server/program-broadcast.js';
+import {handleVlampieV5Operations} from '../server/vlampie-v5-operations.js';
+import {mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const deferred=()=>{let resolve;const promise=new Promise(done=>{resolve=done;});return {promise,resolve};};
@@ -70,7 +75,7 @@ test('default SERIALIZABLE retains its snapshot conflict; explicit locked state 
 test('every guarded game commit survives an actual heartbeat committed after its game lock and before its output lock',pg,async()=>{
  const {db}=fixture,{store,g,guard}=await show(),original=db.withGameOutputGuard.bind(db);let admissions=0,callbacks=0;
  db.withGameOutputGuard=(id,fn,options)=>{assert.equal(id,g.id);assert.equal(options.lockedState,true);admissions++;return outputUpdateDuringLockAdmission(g,()=>original(id,fn,options));};
- try{for(let n=0;n<20;n++)await store.mutate(g.id,{requestId:'forced-admission-'+n,outputGuard:guard},game=>{callbacks++;game.counter++;});}
+ try{for(let n=0;n<20;n++)await store.mutate(g.id,{requestId:'forced-admission-'+n,lockedOutputState:true,outputGuard:guard},game=>{callbacks++;game.counter++;});}
  finally{db.withGameOutputGuard=original;}
  assert.equal(admissions,20);assert.equal(callbacks,20);assert.equal((await store.game(g.id)).data.counter,20);
 });
@@ -80,10 +85,10 @@ test('locked-state opt-in rejects a missing row, null guard, retargeting and sid
  const absent=randomUUID();await assert.rejects(db.withGameOutputGuard(absent,()=>assert.fail('unlocked missing game'),{lockedState:true}),e=>e.code==='output_guard');
  const other={...g,id:randomUUID(),ownerId:randomUUID()};await store.create(other);
  await assert.rejects(db.withGameOutputGuard(other.id,()=>assert.fail('unlocked missing output'),{lockedState:true}),e=>e.code==='output_guard');
- await assert.rejects(store.mutate(g.id,{outputGuard:async()=>null},()=>assert.fail('null guard cannot enter callback')),e=>e.code==='output_guard');
- for(const options of [{accountId:randomUUID()},{receiptClaim:()=>assert.fail('receipt side read')}])await assert.rejects(store.mutate(g.id,{outputGuard:guard,...options},()=>assert.fail('side read callback')),e=>e.code==='output_guard');
- for(const change of [game=>{game.ownerId=randomUUID();},game=>{game.id=randomUUID();},game=>{game.books.push({code:'ABCDEF'});},game=>{game.orders=[{id:randomUUID(),number:'MF-ABC123'}];},game=>{game.orders=[{id:randomUUID()}];}])await assert.rejects(store.mutate(g.id,{outputGuard:guard},change),e=>e.code==='output_guard');
- let guards=0;await assert.rejects(store.mutate(g.id,{outputGuard:async game=>++guards===1?guard(game):null},game=>{game.counter++;}),e=>e.code==='output_guard');
+ await assert.rejects(store.mutate(g.id,{lockedOutputState:true,outputGuard:async()=>null},()=>assert.fail('null guard cannot enter callback')),e=>e.code==='output_guard');
+ for(const options of [{accountId:randomUUID()},{receiptClaim:()=>assert.fail('receipt side read')}])await assert.rejects(store.mutate(g.id,{lockedOutputState:true,outputGuard:guard,...options},()=>assert.fail('side read callback')),e=>e.code==='output_guard');
+ for(const change of [game=>{game.ownerId=randomUUID();},game=>{game.id=randomUUID();},game=>{game.books.push({code:'ABCDEF'});},game=>{game.orders=[{id:randomUUID(),number:'MF-ABC123'}];},game=>{game.orders=[{id:randomUUID()}];}])await assert.rejects(store.mutate(g.id,{lockedOutputState:true,outputGuard:guard},change),e=>e.code==='output_guard');
+ let guards=0;await assert.rejects(store.mutate(g.id,{lockedOutputState:true,outputGuard:async game=>++guards===1?guard(game):null},game=>{game.counter++;}),e=>e.code==='output_guard');
  assert.equal((await store.game(g.id)).data.counter,0);assert.equal((await store.game(g.id)).revision,1);
  assert.equal((await db.prepare('SELECT COUNT(*) AS count FROM bingo_families').first()).count,0);
 });
@@ -93,17 +98,43 @@ test('default guards, chat predicates and unrelated batches retain SERIALIZABLE 
  assert.equal(await db.withGameOutputGuard(g.id,isolation),'serializable');
  assert.equal((await db.batch([db.prepare("SELECT current_setting('transaction_isolation') AS isolation")]))[0].results[0].isolation,'serializable');
  let observed;
- await assert.rejects(store.mutate(g.id,{outputGuard:guard,chatGuard:{gameId:g.id,id:randomUUID(),body:'approved'},authorize:async()=>{observed=await isolation();}},()=>assert.fail('missing chat cannot execute')),e=>e.code==='chat_changed');
+ await assert.rejects(store.mutate(g.id,{lockedOutputState:true,outputGuard:guard,chatGuard:{gameId:g.id,id:randomUUID(),body:'approved'},authorize:async()=>{observed=await isolation();}},()=>assert.fail('missing chat cannot execute')),e=>e.code==='chat_changed');
  assert.equal(observed,'serializable');assert.equal((await store.game(g.id)).data.counter,0);
 });
 
+test('ordinary nullable output guards keep the original family and missing-output SERIALIZABLE path',pg,async()=>{
+ const {db}=fixture,store=new BingoStore(db),g={id:randomUUID(),ownerId:randomUUID(),books:[],ops:[],state:{},counter:0};await store.create(g);
+ const accountId=randomUUID();let guards=0;
+ await store.mutate(g.id,{accountId,outputGuard:async()=>{guards++;assert.equal((await db.prepare("SELECT current_setting('transaction_isolation') AS isolation").first()).isolation,'serializable');return null;}},(game,family)=>{game.counter++;family.profiles.push({id:randomUUID(),name:'Fictieve gezinscontrole'});});
+ assert.equal(guards,2);assert.equal((await store.game(g.id)).data.counter,1);assert.equal((await store.family(accountId)).data.profiles.length,1);
+ assert.equal(await db.prepare('SELECT owner_id FROM studio_outputs WHERE owner_id=?').bind(g.ownerId).first(),null);
+});
+
+test('real PostgreSQL ordinary Milo WHIP/HLS control works before any output row exists',pg,async t=>{
+ const {db}=fixture,store=new BingoStore(db),owner=randomUUID(),origin='https://broadcast.example.test',g=makeGame({title:'Gewone Milo-proef',brandId:'milo',date:'2027-12-16T18:00:00Z'},owner,origin);await store.create(g);
+ const root=await mkdtemp(join(tmpdir(),'milo-guard-hls-'));t.after(()=>rm(root,{recursive:true,force:true}));
+ const env={DB:db,AUTH_IDENTITY:{user:owner,admin:true},PROGRAM_BROADCAST_CONFIGURATION:{version:1,enabled:true,url:'wss://media.example.test',apiKey:'LOCAL_FIXTURE_API_KEY',apiSecret:'local-only-fictitious-programme-secret-123456',hls:{root,egressRoot:'/out',signingSecret:'01'.repeat(32),tokenSeconds:14400}}},methods=[];
+ const fetcher=async(url)=>{const method=url.split('/').at(-1);methods.push(method);if(method==='ListIngress'||method==='ListEgress')return Response.json({items:[]});if(method==='CreateIngress')return Response.json({ingress_id:'IN_local_fixture',url:'https://ingress.example.test/whip',stream_key:'fictitious-local-fixture'});if(method==='ListParticipants')return Response.json({participants:[{identity:'programme-'+g.id,tracks:[{sid:'TR_video',type:'VIDEO',name:PROGRAM_TRACK_NAMES.video},{sid:'TR_audio',type:'AUDIO',name:PROGRAM_TRACK_NAMES.audio}]}]});if(method==='StartEgress')return Response.json({egress_id:'EG_local_fixture',status:'EGRESS_ACTIVE'});return Response.json({});};
+ for(const action of ['prepare','start-hls']){const response=await handleProgramBroadcast(new Request(origin+'/api/broadcast/'+g.id+'/control',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json','X-Milo-Broadcast':'1'},body:JSON.stringify({action,requestId:randomUUID()})}),env,fetcher);assert.equal(response.status,200,JSON.stringify(await response.json()));}
+ assert(methods.includes('CreateIngress'));assert(methods.includes('StartEgress'));const saved=(await store.game(g.id)).data;assert.equal(saved.programBroadcast.enabled,true);assert.equal(saved.programBroadcast.egressId,'EG_local_fixture');assert.deepEqual(saved.state,g.state);
+ assert.equal(await db.prepare('SELECT owner_id FROM studio_outputs WHERE owner_id=?').bind(owner).first(),null);
+});
+
+test('real PostgreSQL draft Vlampie operations retain their legal null guard without an output row',pg,async()=>{
+ const {db}=fixture,store=new BingoStore(db),owner=randomUUID(),origin='https://milo-staging.dgwebservices.nl',g=makeGame({title:'Besloten conceptcontrole',brandId:'vlampie',date:'2027-12-16T18:00:00Z'},owner,origin);
+ g.testOnly=true;g.technicalFixture={tag:'vlampie-v5-rehearsal-v1',hidden:true,gameId:g.id,ownerId:owner,marker:randomUUID()};g.vlampieV5={version:1,rehearsal:true,profile:'duindorp-v22',gameId:g.id,ownerId:owner};g.rehearsalAccounts=[];await store.create(g);
+ const env={DB:db,APP_URL:origin,AUTH_IDENTITY:{user:owner,admin:true},VLAMPIE_V5_REHEARSAL:JSON.stringify({version:1,enabled:true,environment:origin,ownerId:owner,gameId:g.id,profile:'duindorp-v22'})},url=origin+'/api/vlampie-v5/operations?game='+g.id,first=await handleVlampieV5Operations(new Request(url),env),view=await first.json();assert.equal(first.status,200);
+ const response=await handleVlampieV5Operations(new Request(url,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json','X-Vlampie-V5':'1'},body:JSON.stringify({action:'review',itemId:'camera',status:'open',note:'Fysieke controle blijft open.',requestId:randomUUID(),expectedRevision:view.revision,sourceKey:view.sourceKey})}),env);assert.equal(response.status,200,JSON.stringify(await response.json()));
+ const saved=(await store.game(g.id)).data;assert.equal(saved.status,'draft');assert.equal(saved.v5Operations.reviews.camera.status,'open');assert.deepEqual(saved.state,g.state);assert.equal(await db.prepare('SELECT owner_id FROM studio_outputs WHERE owner_id=?').bind(owner).first(),null);
+});
+
 test('SQLite and adapters without a guarded-transaction hook retain the existing path',async()=>{
- const db=createSqliteDatabase(':memory:');try{db.withGameOutputGuard=()=>assert.fail('SQLite must not use a PostgreSQL hook');const store=new BingoStore(db),g={id:randomUUID(),ownerId:'host',books:[],ops:[],state:{},counter:0};await store.create(g);await store.mutate(g.id,{outputGuard:async()=>null},game=>{game.counter++;});assert.equal((await store.game(g.id)).data.counter,1);}finally{await db.close();}
+ const db=createSqliteDatabase(':memory:');try{db.withGameOutputGuard=()=>assert.fail('SQLite must not use a PostgreSQL hook');const store=new BingoStore(db),g={id:randomUUID(),ownerId:'host',books:[],ops:[],state:{},counter:0};await store.create(g);await store.mutate(g.id,{lockedOutputState:true,outputGuard:async()=>null},game=>{game.counter++;});assert.equal((await store.game(g.id)).data.counter,1);}finally{await db.close();}
 });
 
 test('real PostgreSQL guard, callback, final CAS and batch share one connection; another outputwriter waits',pg,async()=>{
  const {db,other}=fixture,{store,g,guard}=await show(),entered=deferred(),release=deferred(),pids=[];let calls=0,writerDone=false;
- const options={requestId:'same-request',binding:'same-input',outputGuard:async game=>{pids.push((await db.prepare('SELECT pg_backend_pid() AS pid').first()).pid);return guard(game);}};
+ const options={requestId:'same-request',binding:'same-input',lockedOutputState:true,outputGuard:async game=>{pids.push((await db.prepare('SELECT pg_backend_pid() AS pid').first()).pid);return guard(game);}};
  const mutating=store.mutate(g.id,options,async(game,_family,now)=>{calls++;pids.push((await db.prepare('SELECT pg_backend_pid() AS pid').first()).pid);assert(Number.isSafeInteger(now));entered.resolve();await release.promise;game.counter++;return {confirmed:true};});
  await entered.promise;
  const writer=other.prepare('UPDATE studio_outputs SET revision = revision + 1 WHERE owner_id = ? RETURNING revision').bind(g.ownerId).first().then(value=>{writerDone=true;return value;});
@@ -115,7 +146,7 @@ test('real PostgreSQL guard, callback, final CAS and batch share one connection;
 test('real PostgreSQL repeated healthy outputwrites cannot starve guarded game commits',pg,async()=>{
  const {other}=fixture,{store,g,guard}=await show();let writing=true,writes=0,callbacks=0;
  const writer=(async()=>{while(writing){await other.prepare('UPDATE studio_outputs SET revision = revision + 1 WHERE owner_id = ? RETURNING revision').bind(g.ownerId).first();writes++;await wait(2);}})();
- try{for(let n=0;n<20;n++)await store.mutate(g.id,{requestId:'continuous-'+n,outputGuard:guard},async game=>{callbacks++;await wait(3);game.counter++;});}
+ try{for(let n=0;n<20;n++)await store.mutate(g.id,{requestId:'continuous-'+n,lockedOutputState:true,outputGuard:guard},async game=>{callbacks++;await wait(3);game.counter++;});}
  finally{writing=false;await writer;}
  assert(writes>0);assert.equal((await store.game(g.id)).data.counter,20);assert(callbacks>=20);
 });
@@ -124,7 +155,7 @@ test('takeover/revoke committed while a guard waits is reauthorized before callb
  for(const change of [s=>{s.producer.generation=2;},s=>{s.revoked=true;},s=>{s.source='2d';}]){
   const {source}=fixture,{store,g,guard,output}=await show();await store.mutate(g.id,{requestId:'old-completed'},game=>{game.counter++;});
   const client=await source.connect();await client.query('BEGIN');change(output);await client.query('UPDATE studio_outputs SET revision=revision+1,document=$1 WHERE owner_id=$2',[JSON.stringify(output),g.ownerId]);
-  let callbacks=0,replays=0;const denied=assert.rejects(store.mutate(g.id,{requestId:'old-completed',outputGuard:guard,durableReplay:()=>{replays++;return {result:'private-replay'};}},()=>{callbacks++;}),e=>e.code==='output_changed');
+  let callbacks=0,replays=0;const denied=assert.rejects(store.mutate(g.id,{requestId:'old-completed',lockedOutputState:true,outputGuard:guard,durableReplay:()=>{replays++;return {result:'private-replay'};}},()=>{callbacks++;}),e=>e.code==='output_changed');
   try{await wait(40);assert.equal(callbacks,0);assert.equal(replays,0);}finally{await client.query('COMMIT');client.release();}
   await denied;assert.equal(callbacks,0);assert.equal(replays,0);assert.equal((await store.game(g.id)).data.counter,1);
  }
@@ -133,14 +164,14 @@ test('takeover/revoke committed while a guard waits is reauthorized before callb
 test('server time and call hold are refreshed after waiting for the actual game row',pg,async()=>{
  const {source}=fixture,{store,g,guard}=await show(),client=await source.connect();await client.query('BEGIN');
  const doc={...(await store.game(g.id)).data,state:{drawHold:{id:'active-call'}}};await client.query('UPDATE bingo_games SET revision=revision+1,document=$1 WHERE id=$2',[JSON.stringify(doc),g.id]);
- let at=0;const blocked=assert.rejects(store.mutate(g.id,{outputGuard:guard},(game,_family,now)=>{at=now;assertDrawAvailable(game);game.counter++;}),e=>e.code==='call_draw_hold');
+ let at=0;const blocked=assert.rejects(store.mutate(g.id,{lockedOutputState:true,outputGuard:guard},(game,_family,now)=>{at=now;assertDrawAvailable(game);game.counter++;}),e=>e.code==='call_draw_hold');
  await wait(50);const releasedAt=Date.now();await client.query('COMMIT');client.release();await blocked;assert(at>=releasedAt);assert.equal((await store.game(g.id)).data.counter,0);
 });
 
 test('lease expiry during the guarded callback still rejects the final mutation and rolls back',pg,async()=>{
  const {db}=fixture,{store,g,guard,output}=await show();output.producer.until=Date.now()+80;
  await db.prepare('UPDATE studio_outputs SET document=? WHERE owner_id=?').bind(JSON.stringify(output),g.ownerId).run();
- await assert.rejects(store.mutate(g.id,{requestId:'expired-callback',outputGuard:guard},async game=>{await wait(100);game.counter++;}),e=>e.code==='output_changed');
+ await assert.rejects(store.mutate(g.id,{requestId:'expired-callback',lockedOutputState:true,outputGuard:guard},async game=>{await wait(100);game.counter++;}),e=>e.code==='output_changed');
  const saved=await store.game(g.id);assert.equal(saved.data.counter,0);assert(!saved.data.ops.includes('expired-callback'));
 });
 
@@ -161,7 +192,7 @@ test('PostgreSQL-injected serialization/deadlock SQLSTATE after guarded CAS rest
   // PostgreSQL raises the real error after both original CAS statements. This
   // tests adapter savepoint handling and a complete outer transaction retry.
   db.batch=statements=>{if(!fail)return original(statements);fail=false;return original([...statements,db.prepare("DO $$ BEGIN RAISE EXCEPTION 'injected local storage fault' USING ERRCODE = '"+code+"'; END $$")]);};
-  try{await store.mutate(g.id,{requestId:'serialization-stable',binding:'same',authorize:()=>{authorizations++;},outputGuard:guard},game=>{calls++;game.counter++;});}
+  try{await store.mutate(g.id,{requestId:'serialization-stable',binding:'same',authorize:()=>{authorizations++;},lockedOutputState:true,outputGuard:guard},game=>{calls++;game.counter++;});}
   finally{db.batch=original;}
   const saved=await store.game(g.id);assert.equal(calls,2);assert.equal(authorizations,2);assert.equal(saved.data.counter,1);assert.equal(saved.data.ops.filter(x=>x==='serialization-stable').length,1);
  }
@@ -171,7 +202,7 @@ test('nested guard refuses promptly; local FIFO can wrap a guard; detached work 
  const {db,other}=fixture,{store,g,guard}=await show();
  await assert.rejects(db.withGameOutputGuard(g.id,()=>db.withGameOutputGuard(g.id,()=>assert.fail('nested callback'))),TypeError);
  await assert.rejects(db.withGameOutputGuard(g.id,()=>other.withGameOutputGuard(g.id,()=>assert.fail('cross-adapter nested callback'))),TypeError);
- await store.mutate(g.id,{serializeLocal:true,outputGuard:guard},game=>{game.counter++;});
+ await store.mutate(g.id,{serializeLocal:true,lockedOutputState:true,outputGuard:guard},game=>{game.counter++;});
  const gate=deferred();let detached;
  await db.withGameOutputGuard(g.id,async()=>{detached=gate.promise.then(()=>db.prepare('SELECT 1').first());});
  const rejected=assert.rejects(detached,/afgesloten uitvoertransactie/);gate.resolve();await rejected;assert.equal((await store.game(g.id)).data.counter,1);
@@ -180,7 +211,7 @@ test('nested guard refuses promptly; local FIFO can wrap a guard; detached work 
 test('guarded serialization retries retain the original total budget of eight and no callback effect',pg,async()=>{
  const {db}=fixture,{store,g,guard}=await show(),original=db.withGameOutputGuard.bind(db);let attempts=0;
  db.withGameOutputGuard=async()=>{attempts++;throw Object.assign(Error('injected repeated serialization'),{code:'40001'});};
- try{await assert.rejects(store.mutate(g.id,{outputGuard:guard},()=>assert.fail('no callback after failed lock acquisition')),e=>e.code==='conflict');}
+ try{await assert.rejects(store.mutate(g.id,{lockedOutputState:true,outputGuard:guard},()=>assert.fail('no callback after failed lock acquisition')),e=>e.code==='conflict');}
  finally{db.withGameOutputGuard=original;}
  assert.equal(attempts,8);assert.equal((await store.game(g.id)).data.counter,0);
 });
@@ -188,7 +219,7 @@ test('guarded serialization retries retain the original total budget of eight an
 test('a publication batch in game-then-output order completes or safely loses CAS without a deadlock',pg,async()=>{
  const {db,other}=fixture,{store,g,guard,output}=await show(),entered=deferred(),release=deferred();
  const before=await store.game(g.id),out=await db.prepare('SELECT revision FROM studio_outputs WHERE owner_id=?').bind(g.ownerId).first();
- const mutation=store.mutate(g.id,{outputGuard:guard},async game=>{entered.resolve();await release.promise;game.counter++;});await entered.promise;
+ const mutation=store.mutate(g.id,{lockedOutputState:true,outputGuard:guard},async game=>{entered.resolve();await release.promise;game.counter++;});await entered.promise;
  const writing=other.batch([other.prepare('UPDATE bingo_games SET revision=revision WHERE id=? AND revision=? RETURNING revision').bind(g.id,before.revision),other.prepare('UPDATE studio_outputs SET revision=?,document=? WHERE owner_id=? AND revision=? RETURNING revision').bind(out.revision+1,JSON.stringify(output),g.ownerId,out.revision)]);
  await wait(20);release.resolve();await mutation;const result=await writing;assert.equal(result[0].results.length,0);assert.equal((await store.game(g.id)).data.counter,1);
 });
@@ -228,7 +259,7 @@ test('real PostgreSQL mixed direct writers, OBS heartbeats, guarded game commits
  let starts;
  try{
   await Promise.all([
-   (async()=>{for(let n=0;n<40;n++)await measured('gameCommit',()=>h.store.mutate(h.g.id,{requestId:'mixed-game-'+n,outputGuard:guard},async game=>{callbacks++;await wait(2);game.mixed=(game.mixed||0)+1;}));})(),
+   (async()=>{for(let n=0;n<40;n++)await measured('gameCommit',()=>h.store.mutate(h.g.id,{requestId:'mixed-game-'+n,lockedOutputState:true,outputGuard:guard},async game=>{callbacks++;await wait(2);game.mixed=(game.mixed||0)+1;}));})(),
    (async()=>{for(let seq=2;seq<=41;seq++){const response=await measured('publication',()=>h.invoke(h.publish(seq)));assert.equal(response.status,200,JSON.stringify(response.data));assert.equal(response.data.state.seq,seq);}})(),
    (async()=>{starts=await Promise.all([measured('audioStart',()=>h.invoke(h.start())),measured('audioStart',()=>h.invoke(h.start()))]);})(),
   ]);
@@ -274,4 +305,12 @@ test('real PostgreSQL a changed bound game is rejected under the originally sele
  db.withGameOutputGuard=async(id,fn)=>{selected=id;const output=structuredClone(h.state);output.producer.gameId=otherGame.id;output.snapshot.gameId=otherGame.id;await other.prepare('UPDATE studio_outputs SET revision=revision+1,document=? WHERE owner_id=?').bind(JSON.stringify(output),h.owner).run();return guard(id,fn);};
  try{const response=await h.invoke(body);assert.equal(response.status,409);assert.match(response.data.error,/uitzending.*gewijzigd/);}finally{db.withGameOutputGuard=guard;}
  assert.equal(selected,h.g.id);assert.equal((await h.readOutput()).seq,1);assert.equal((await h.readOutput()).producer.gameId,otherGame.id);
+});
+
+test('OBS heartbeat selects its stored show and rejects a different show committed before lock admission',pg,async()=>{
+ const {db,other}=fixture,h=await publicationShow(),otherGame=makeGame({title:'Andere heartbeatshow',brandId:'milo',date:'2027-12-17T18:00:00Z'},h.owner,h.origin);await h.store.create(otherGame);
+ const guard=db.withGameOutputGuard.bind(db);let selected;
+ db.withGameOutputGuard=async(id,fn,options)=>{selected=id;assert.equal(options.lockedState,true);const output=structuredClone(h.state);output.producer.gameId=otherGame.id;output.snapshot.gameId=otherGame.id;await other.prepare('UPDATE studio_outputs SET revision=revision+1,document=? WHERE owner_id=?').bind(JSON.stringify(output),h.owner).run();return guard(id,fn,options);};
+ try{const response=await h.invoke({action:'output-heartbeat',clientId:h.outputId,gameId:otherGame.id,generation:1,seq:1,audioReady:true});assert.equal(response.status,409);assert.match(response.data.error,/uitzending.*gewijzigd/);}finally{db.withGameOutputGuard=guard;}
+ assert.equal(selected,h.g.id,'untrusted heartbeat gameId cannot select the transaction target');assert.deepEqual((await h.readOutput()).output,h.state.output,'stale heartbeat cannot extend or overwrite the output lease');
 });
