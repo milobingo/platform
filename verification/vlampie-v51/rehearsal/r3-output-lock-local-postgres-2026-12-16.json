@@ -1,29 +1,29 @@
 {
   "version": 1,
   "profile": "local-fictitious-postgresql-mixed-output",
-  "startedAt": 1797452666747,
-  "finishedAt": 1797452667278,
-  "gameWrites": 43,
-  "outputWrites": 83,
-  "heartbeats": 2,
+  "startedAt": 1797452823639,
+  "finishedAt": 1797452824286,
+  "gameWrites": 42,
+  "outputWrites": 122,
+  "heartbeats": 40,
   "durations": {
     "gameCommit": {
       "count": 40,
-      "p50Ms": 11.905,
-      "p95Ms": 16.668,
-      "maximumMs": 18.599
+      "p50Ms": 14.859,
+      "p95Ms": 20.351,
+      "maximumMs": 26.839
     },
     "publication": {
       "count": 40,
-      "p50Ms": 11.629,
-      "p95Ms": 18.532,
-      "maximumMs": 23.503
+      "p50Ms": 15.244,
+      "p95Ms": 22.466,
+      "maximumMs": 24.579
     },
     "audioStart": {
       "count": 2,
-      "p50Ms": 30.3,
-      "p95Ms": 33.312,
-      "maximumMs": 33.312
+      "p50Ms": 25.755,
+      "p95Ms": 30.682,
+      "maximumMs": 30.682
     }
   },
   "networkMediaTest": false,
@@ -33,14 +33,19 @@
       "baseline.log": "c0770f344aaa06bd1f527e0c394a078642bcc6a938b2efd856bd5e6d0e200825",
       "candidate1.log": "6bdf9803c958e71c8682f4507f151d5be37f3ab5f381f67583abe7da8cdd37cf",
       "candidate-regression.log": "1fc9499078b740af7fef5560d956d91cc3a90b7d6bee65315273a35878fd91f7",
-      "final-output-guard.log": "52cc04dbd250c7c2578c8a1f07e00c79632180403e266ba5fa775d02f7797724"
+      "final-output-guard.log": "52cc04dbd250c7c2578c8a1f07e00c79632180403e266ba5fa775d02f7797724",
+      "explicit-compatible.log": "010dbe8b1d4fd1d7cc458203b3713f10a61d2a61b52a30a5be05a5503ec4767f",
+      "final-compatible-regression.log": "4fed23257c38eee747fa1ffcdff2a435409d3d75e1c008b69153c8228962f733"
     },
-    "candidateCommit": "d4b98e6655d6205109fec2b08fbba119811f3989",
-    "guardTests": 24,
-    "guardPassed": 24,
+    "guardTests": 28,
+    "guardPassed": 28,
     "guardSkipped": 0,
-    "combinedStorageQueueGuardPassed": 44,
+    "combinedStorageQueueGuardPassed": 48,
     "combinedSkipped": 0,
+    "nullableFamilyMissingOutputPassed": true,
+    "ordinaryMiloWhipHlsBeforeOutputPassed": true,
+    "draftVlampieOperationsBeforeOutputPassed": true,
+    "heartbeatRetargetRejected": true,
     "image": "postgres:17-alpine@sha256:266d3c257594e195b309ae9d1805e54c788f1d7b375f56bf6c367aac6c917e7b",
     "memoryBytes": 536870912,
     "cpus": 1,

@@ -30,8 +30,8 @@ export class BingoStore{
    // Only the two locked game/output rows use READ COMMITTED. Chat predicates
    // keep the original SERIALIZABLE scope; family/issuance/payment paths may
    // never enter the opt-in, including a guard accidentally returning null.
-   if(options.accountId||options.receiptClaim)throw new BingoError('Deze uitvoermutatie mag geen deelnemers of uitgifte wijzigen.',409,'output_guard');
-   const lockedState=!options.chatGuard;
+   const lockedState=options.lockedOutputState===true&&!options.chatGuard;
+   if(lockedState&&(options.accountId||options.receiptClaim))throw new BingoError('Deze uitvoermutatie mag geen deelnemers of uitgifte wijzigen.',409,'output_guard');
    // Keep the original eight-attempt budget. Every retry reacquires both rows
    // and rechecks authority and idempotence after waiting.
    for(let tries=0;tries<8;tries++){
