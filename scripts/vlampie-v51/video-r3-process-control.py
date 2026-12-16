@@ -93,7 +93,8 @@ def validate_native_ipc_alias(*, owner=1000):
 
 def validate_argv(role, args):
     if role == 'adapter':
-        require(args == [NODE, str(TOOLS / 'bridge/adapter.mjs'), str(RUNTIME / 'private/adapter.json')], 'Only the exact new R3 adapter command is supported')
+        sources = [str(TOOLS / 'bridge/adapter.mjs'), '/tmp/vlampie-v51-r3-adapter-inflight-20261216/adapter.mjs']
+        require(isinstance(args, list) and len(args) == 3 and args[0] == NODE and args[1] in sources and args[2] == str(RUNTIME / 'private/adapter.json'), 'Only the two exact R3 adapter sources with the original config are supported')
         return
     require(role == 'native' and len(args) > 2 and args[0] == ENGINE and args[1] == str(PROJECT / 'DuindorpLive.uproject'), 'Only the existing B5 native executable/project is supported')
     required = ['-game', '-VlampiePlatformV5', '-VlampiePrivateBroadcastV5', '-VlampieV51Diagnostics', '-VlampieV51ShadowQueue', '-nosound', '-RenderOffScreen', '-ResX=1280', '-ResY=720']

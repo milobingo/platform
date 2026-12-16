@@ -82,6 +82,18 @@ class R3EndCleanup(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     guard.validate_argv(role, changed)
 
+    def test_only_exact_inflight_adapter_derivative_preserves_original_config(self):
+        base = guard.helper('video-r3-process-control.py')
+        source = '/tmp/vlampie-v51-r3-adapter-inflight-20261216/adapter.mjs'
+        correct = [guard.NODE, source, str(guard.RUNTIME / 'private/adapter.json')]
+        for validate in [guard.validate_argv, base.validate_argv]:
+            validate('adapter', correct)
+            validate('adapter', [guard.NODE, str(guard.TOOLS / 'bridge/adapter.mjs'), correct[2]])
+            for changed in [[guard.NODE, source + '.other', correct[2]], [guard.NODE, source.replace('20261216', '20261217'), correct[2]], [guard.NODE, '/tmp/other-project/adapter.mjs', correct[2]], [guard.NODE, source, '/tmp/other-project/private/adapter.json'], [guard.NODE, source, str(guard.RUNTIME / 'private/adapter-attempt2.json')], correct + ['--extra']]:
+                with self.subTest(changed=changed), self.assertRaises(ValueError):
+                    validate('adapter', changed)
+        self.assertEqual(guard.required_files({'role': 'adapter', 'argv': correct}), [(pathlib.Path(source), False), (guard.RUNTIME / 'private/adapter.json', True)])
+
     def test_native_lexical_alias_is_exact_owned_tmpfs_target_and_never_arbitrary_symlink(self):
         import os
         import tempfile

@@ -123,7 +123,9 @@ def validate_argv(role, args):
         'telemetry': [NODE, str(TELEMETRY / 'telemetry.mjs'), str(TELEMETRY / 'private/config.json')],
         'output-observer': [NODE, str(OBSERVER / 'observer.mjs'), str(OBSERVER / 'private/config.json')],
     }
-    if role in ['programme', 'telemetry']:
+    if role == 'adapter':
+        helper('video-r3-process-control.py').validate_argv(role, args)
+    elif role in ['programme', 'telemetry']:
         # Finite operator-created configurations; no glob or arbitrary path.
         owner = PROGRAMME if role == 'programme' else TELEMETRY
         configs = [str(owner / 'private' / name) for name in ['config.json', 'config-attempt2.json', 'config-after-planned-loss.json']]
