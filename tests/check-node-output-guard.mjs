@@ -218,8 +218,9 @@ test('real PostgreSQL continuous healthy game/output heartbeats do not starve se
  assert(writes>0);assert(heartbeats>0);assert.equal((await h.readOutput()).seq,16);assert.equal((await h.store.game(h.g.id)).data.results.length,0);
 });
 
-test('real PostgreSQL mixed direct writers, OBS heartbeats, guarded game commits, programme packets and audio START all make progress',pg,async()=>{
- const {db,other}=fixture,h=await publicationShow();let writing=true,gameWrites=0,outputWrites=0,heartbeats=0,callbacks=0;
+test('real PostgreSQL mixed direct writers, OBS heartbeats, guarded game commits, programme packets and audio START all make progress',pg,async t=>{
+ const {db,other}=fixture,h=await publicationShow(),startedAt=Date.now(),samples={gameCommit:[],publication:[],audioStart:[]};let writing=true,gameWrites=0,outputWrites=0,heartbeats=0,callbacks=0;
+ const measured=async(key,fn)=>{const start=performance.now();try{return await fn();}finally{samples[key].push(performance.now()-start);}};
  const gameWriter=(async()=>{while(writing){await other.prepare('UPDATE bingo_games SET revision=revision+1 WHERE id=? RETURNING revision').bind(h.g.id).first();gameWrites++;await wait(2);}})();
  const outputWriter=(async()=>{while(writing){await other.prepare('UPDATE studio_outputs SET revision=revision+1 WHERE owner_id=? RETURNING revision').bind(h.owner).first();outputWrites++;await wait(1);}})();
  const outputHeartbeat=(async()=>{while(writing){const r=await h.invoke({action:'output-heartbeat',clientId:h.outputId,generation:1,seq:1,audioReady:true});if(r.status===200)heartbeats++;else assert.equal(r.status,409);await wait(2);}})();
@@ -227,13 +228,15 @@ test('real PostgreSQL mixed direct writers, OBS heartbeats, guarded game commits
  let starts;
  try{
   await Promise.all([
-   (async()=>{for(let n=0;n<40;n++)await h.store.mutate(h.g.id,{requestId:'mixed-game-'+n,outputGuard:guard},async game=>{callbacks++;await wait(2);game.mixed=(game.mixed||0)+1;});})(),
-   (async()=>{for(let seq=2;seq<=41;seq++){const response=await h.invoke(h.publish(seq));assert.equal(response.status,200,JSON.stringify(response.data));assert.equal(response.data.state.seq,seq);}})(),
-   (async()=>{starts=await Promise.all([h.invoke(h.start()),h.invoke(h.start())]);})(),
+   (async()=>{for(let n=0;n<40;n++)await measured('gameCommit',()=>h.store.mutate(h.g.id,{requestId:'mixed-game-'+n,outputGuard:guard},async game=>{callbacks++;await wait(2);game.mixed=(game.mixed||0)+1;}));})(),
+   (async()=>{for(let seq=2;seq<=41;seq++){const response=await measured('publication',()=>h.invoke(h.publish(seq)));assert.equal(response.status,200,JSON.stringify(response.data));assert.equal(response.data.state.seq,seq);}})(),
+   (async()=>{starts=await Promise.all([measured('audioStart',()=>h.invoke(h.start())),measured('audioStart',()=>h.invoke(h.start()))]);})(),
   ]);
  }finally{writing=false;await Promise.all([gameWriter,outputWriter,outputHeartbeat]);}
  assert(gameWrites>0);assert(outputWrites>0);assert(heartbeats>0);assert.equal(callbacks,40);assert.equal((await h.store.game(h.g.id)).data.mixed,40);assert.equal((await h.readOutput()).seq,41);
  assert(starts.every(r=>r.status===200));assert.equal(starts.filter(r=>r.data.audioStart.allowed).length,1);assert.equal(Object.keys((await h.readOutput()).officialAudioStarted).length,1);
+ const durations=Object.fromEntries(Object.entries(samples).map(([key,values])=>{const sorted=[...values].sort((a,b)=>a-b),p=q=>Number(sorted[Math.ceil(sorted.length*q)-1].toFixed(3));return[key,{count:values.length,p50Ms:p(.5),p95Ms:p(.95),maximumMs:p(1)}];}));
+ t.diagnostic(JSON.stringify({version:1,profile:'local-fictitious-postgresql-mixed-output',startedAt,finishedAt:Date.now(),gameWrites,outputWrites,heartbeats,durations,networkMediaTest:false,stagingTest:false}));
 });
 
 test('real PostgreSQL two official audio starts are reauthorized and record exactly one durable permission',pg,async()=>{
