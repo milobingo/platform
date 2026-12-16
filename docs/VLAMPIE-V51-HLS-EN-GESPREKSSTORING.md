@@ -57,6 +57,29 @@ daarna begint de meting. Plan de bestaande showaudio zo dat er ook in de
 laatste twintig meetseconden werkelijk geluid is; voeg geen testtoon toe om
 ontbrekend spelgeluid te maskeren. De kijkertoken wordt niet tussentijds verlengd.
 
+Voor de eerste native animatie wordt de eigen tv-feed al vóór de bingoclaim
+warmgestart. Het eerste decodermeetvenster begint bij de eerste werkelijk
+gecommitteerde kwalificerende bal, vóór de bestaande eenmalige baluitspraak.
+`readV51HlsDecoderStarted` wacht alleen op het echte starten van beide
+ontvangstroutes en claimt expliciet geen gemeten geluid. Daarna klinkt precies
+de normale voorbereide baltekst; de gewone claims en het meldvenster van
+30 seconden volgen. `readV51HlsWarmup` vereist vóór TAKE vervolgens de verse
+fase `measuring`, die de bestaande ontvanger pas na werkelijk 720p-beeld en
+positieve PCM op beide routes bereikt. Vlampies resultaat-hold heeft geen
+achtergrondmuziek: pas na de claimstilte met de decoder beginnen kan daarom
+geen geluidsbewijs opleveren. Er wordt geen extra testtoon, herhaalde bal of
+voortijdige winnaaruitspraak gebruikt om die gate te vullen.
+
+De beide poorten lezen uitsluitend de private pointer
+`hls-first-native-observation.json`, de bijbehorende begrensde configuratie en
+de echte decoderprogressie. Ze veranderen geen speltijd, uitslag of
+uitzendbron. Bij ontbrekend of verlopen bewijs stopt de nieuwe runner vóór
+de betrokken uitspraak/TAKE; de duurzame intentie voorkomt overslaan of
+herhalen bij herstel. Het tweede venster krijgt een nieuw normaal kijkrecht
+en een verse klokmeting en begint tijdig om met het eerste venster te
+overlappen, rond het lopende native spel en de terugkeer naar 2D. Het officiële
+resultaat wordt nooit opnieuw onthuld om een meetvenster te herhalen.
+
 De afzonderlijke devhelper `rehearsal-hls-control.mjs` gebruikt uitsluitend het
 bestaande regievenster en de gewone `programBroadcastRequest`-routes. `inspect`
 doet vier GET-aanvragen; `start-hls` bewaart eerst een duurzaam verzoek-ID en

@@ -103,8 +103,14 @@ export function createV51ShowRehearsal({config,probes,read,write,ports={},now=Da
     const reserved=await request(key+'-reserve',gamePath+'/reserve');check(reserved.pending?.token,'v51_reservation');
     const committed=await request(key+'-commit',gamePath+'/commit',{token:reserved.pending.token});value=await game();
     check(value.state.drawn.length===numberIndex&&value.state.lastCommit.token===reserved.pending.token&&committed.commit?.number===value.state.drawn.at(-1),'v51_commit_mismatch');
-    await measured('ball',{commit:structuredClone(value.state.lastCommit),epoch:entry.epoch,notBefore:value.state.lastCommit.at});
+    const firstQualifyingBall=roundIndex===0&&goalIndex===0&&value.books.some(book=>completionIndex(book.cards[roundIndex],pattern,value.state.drawn)!==null),input={commit:structuredClone(value.state.lastCommit),epoch:entry.epoch,notBefore:value.state.lastCommit.at,...(firstQualifyingBall?{firstQualifyingBall:true}:{})};
+    if(firstQualifyingBall){entry.firstQualifyingBall=input;await save();report('qualifying-ball-committed',{commitId:input.commit.token,epoch:entry.epoch,drawIndex:numberIndex});}
+    const played=await measured('ball',input);if(firstQualifyingBall){entry.firstQualifyingBallEvidence=played;await save();}
    }
+   // A failed read-only decoder gate may leave the already committed card
+   // qualifying. A conscious resume must finish that same one-time ball cue
+   // before it can enter the ordinary claim window.
+   if(entry.firstQualifyingBall&&!entry.firstQualifyingBallEvidence){entry.firstQualifyingBallEvidence=await measured('ball',structuredClone(entry.firstQualifyingBall));await save();}
    for(let index=1;index<=2;index++){
     const player=(await probes[index].api(gamePath)).game,book=player.books.find(book=>completionIndex(book.cards[roundIndex],pattern,player.state.drawn)!==null);
     if(!book)continue;const prefix='goal-'+roundIndex+'-'+goalIndex+'-family-'+index;

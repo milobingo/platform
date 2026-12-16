@@ -52,6 +52,14 @@ export function v51HlsWarmupProof(progress,raw,{notBefore=0,now=Date.now()}={}){
 export async function readV51HlsWarmup(raw,file,options={}){
  const c=v51HlsRehearsalConfig(raw,{now:options.now??Date.now()});check(canonical(file)&&file.startsWith(c.workRoot+'/hls-')&&/^hls-\d+-[a-f0-9-]{36}\/receive\/progress\.json$/.test(file.slice(c.workRoot.length+1)),'v51_hls_warmup_path');return v51HlsWarmupProof(await readPrivate(file),c,options);
 }
+export function v51HlsDecoderStartedProof(progress,raw,{notBefore=0,now=Date.now()}={}){
+ const c=v51HlsRehearsalConfig(raw,{now}),began=Date.parse(progress?.startedAt);
+ check(progress?.version===1&&progress.gameId===c.gameId&&progress.generation===c.generation&&['decoder-warmup','recording','measuring'].includes(progress.stage)&&Number.isFinite(began)&&began>=notBefore&&began<=now&&Number.isSafeInteger(progress.observedAt)&&progress.observedAt>=now-1500&&progress.observedAt<=now+500&&progress.finishedAt===null&&progress.credentialsIncluded===false,'v51_hls_decoders_not_started');
+ return {version:1,gameId:c.gameId,generation:c.generation,at:progress.observedAt,decoderRoutesStarted:true,audioMeasured:false,readOnly:true,physicalDevices:false,performancePassed:false};
+}
+export async function readV51HlsDecoderStarted(raw,file,options={}){
+ const c=v51HlsRehearsalConfig(raw,{now:options.now??Date.now()});check(canonical(file)&&file.startsWith(c.workRoot+'/hls-')&&/^hls-\d+-[a-f0-9-]{36}\/receive\/progress\.json$/.test(file.slice(c.workRoot.length+1)),'v51_hls_warmup_path');return v51HlsDecoderStartedProof(await readPrivate(file),c,options);
+}
 /** Dev-only collector plus the unchanged bounded receiver. Failed attempts get
  * a new directory and their partial report/movie are preserved, never replaced. */
 export async function runV51HlsRehearsal(raw,{signal,receive=runPrivateReceiveProbe,onPrepared}={}){
