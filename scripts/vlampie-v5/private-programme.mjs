@@ -7,9 +7,10 @@ import {readPrivateFile} from '../studio-3d/private-file.mjs';
 import {receivedProgrammeProof,private2dCallScope,PRIVATE_2D_CALL_PROFILE,privateProgrammeSourceAllowed,privateProgrammeEpochAllowed} from './private-programme-contract.mjs';
 import {privateBrowserCdpEndpoint} from './private-browser-endpoint.mjs';
 import {sendPrivateProgrammePacket,programmeTransportProblem,programmeFailureReport} from './private-programme-transport.mjs';
-import {CALL_AUDIO_PRIVATE_FIXTURE_GAME} from './private-fixture-targets.mjs';
+import {CALL_AUDIO_PRIVATE_FIXTURE_GAME,BROADCAST_READY_FULL_R2_GAME} from './private-fixture-targets.mjs';
 import {programmeGpuArguments,inspectProgrammeGpu} from '../vlampie-v51/programme-gpu.mjs';
 import {FULL_PROOF_READBACK_PROFILE,fullProofReadbackConfig} from '../vlampie-v51/programme-pixel-readback.mjs';
+import {installV51OutputTimingObserver} from '../vlampie-v51/rehearsal-output-timing.mjs';
 
 const origin='https://milo-staging.dgwebservices.nl',uuid=value=>/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value||'');
 const fail=()=>{throw Error('De besloten uitzendconfiguratie of ontvangstcontrole is ongeldig.');};
@@ -44,7 +45,7 @@ export async function runPrivateProgramme(raw,{signal,fullPixelReadbackCandidate
  await mkdir(config.workDirectory,{recursive:true,mode:0o700});
  if((await stat(config.workDirectory)).mode&0o077)fail();
  const lockPath=resolve(config.workDirectory,'publisher.lock'),lock=await open(lockPath,constants.O_CREAT|constants.O_EXCL|constants.O_WRONLY,0o600);await lock.writeFile(String(process.pid));
- let token;const journalPath=resolve(config.workDirectory,'compositor.json'),browserPath=resolve(config.workDirectory,'browser.json');let browser,browserServer,publisher,receiver,currentEpoch;
+ let token;const journalPath=resolve(config.workDirectory,'compositor.json'),browserPath=resolve(config.workDirectory,'browser.json');let browser,browserServer,publisher,receiver,currentEpoch,outputTiming;
  let journal;
  const samples=[],send=async fields=>{const packet=await sendPrivateProgrammePacket(fields,{engineId:config.engineId,token,expiresAt:config.expiresAt,signal,nextSequence:async()=>{journal.sequence++;await privateSave(journalPath,journal);const file=await open(journalPath,'r');try{await file.sync();}finally{await file.close();}const directory=await open(config.workDirectory,'r');try{await directory.sync();}finally{await directory.close();}return journal.sequence;}});if(packet?.gameId!==config.gameId||packet.environment!==origin||packet.generation!==config.generation||packet.grant?.role!=='compositor')throw programmeTransportProblem('programme_response_binding');if(!Number.isSafeInteger(packet.grant.expiresAt)||packet.grant.expiresAt<=Date.now())throw programmeTransportProblem('programme_grant_expired');if(fields.action==='ack'&&(packet.ack?.commandId!==fields.commandId||packet.ack?.claimId!==fields.claimId||packet.ack?.status!==fields.status))throw programmeTransportProblem('programme_ack_binding');return packet;};
  const observe=async()=>receiver.evaluate(async cropped=>{
@@ -73,6 +74,7 @@ export async function runPrivateProgramme(raw,{signal,fullPixelReadbackCandidate
   await publisher.route(origin+'/__vlampie_private_capture__/publisher.js',route=>route.fulfill({contentType:'text/javascript',body:publisherBundle}));
   await receiver.route(origin+'/__vlampie_private_receiver__',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><html><body><script type="module" src="/__vlampie_private_capture__/receiver.js"></script></body></html>'}));
   await receiver.route(origin+'/__vlampie_private_capture__/receiver.js',route=>route.fulfill({contentType:'text/javascript',body:receiverBundle}));
+  if(config.gameId===BROADCAST_READY_FULL_R2_GAME)outputTiming=await installV51OutputTimingObserver({page:publisher,config,workDirectory:config.workDirectory});
   step='open-output';await publisher.goto(config.outputUrl,{waitUntil:'domcontentloaded'});await publisher.waitForFunction(()=>document.querySelector('canvas'),null,{timeout:30000});
   // The actual output must acquire and prove its existing audio lease first.
   step='await-output-audio';await publisher.waitForFunction(()=>document.querySelector('.output-unlock')?.hidden===true,null,{timeout:30000});
@@ -109,8 +111,9 @@ export async function runPrivateProgramme(raw,{signal,fullPixelReadbackCandidate
    }
    await new Promise(r=>setTimeout(r,500));
   }
- }catch(error){await publisher?.evaluate(()=>window.vlampiePrivatePublisher?.sample()).then(value=>privateSave(resolve(config.workDirectory,'publisher-failure-diagnostic.json'),{version:1,at:Date.now(),gameId:config.gameId,generation:config.generation,stopped:value?.stopped===true,lastStopReason:value?.lastStopReason||null,lastEpochFailure:value?.lastEpochFailure||null,captureDiagnostic:value?.captureDiagnostic||null,outputPanelVisible:value?.outputPanelVisible??null,credentialsPrinted:false})).catch(()=>{});throw Object.assign(error instanceof Error?error:Error('Programme failed.'),{safeStep:step,elapsedMs:Date.now()-startedAt});}finally{
+ }catch(error){await outputTiming?.checkpoint('failure').catch(()=>{});await publisher?.evaluate(()=>window.vlampiePrivatePublisher?.sample()).then(value=>privateSave(resolve(config.workDirectory,'publisher-failure-diagnostic.json'),{version:1,at:Date.now(),gameId:config.gameId,generation:config.generation,stopped:value?.stopped===true,lastStopReason:value?.lastStopReason||null,lastEpochFailure:value?.lastEpochFailure||null,captureDiagnostic:value?.captureDiagnostic||null,outputPanelVisible:value?.outputPanelVisible??null,credentialsPrinted:false})).catch(()=>{});throw Object.assign(error instanceof Error?error:Error('Programme failed.'),{safeStep:step,elapsedMs:Date.now()-startedAt});}finally{
   await privateSave(resolve(config.workDirectory,'media-observations.json'),{version:1,gameId:config.gameId,route:'private-whip-rehearsal',physicalOBS:false,physicalCast:false,samples}).catch(()=>{});
+  await outputTiming?.dispose().catch(()=>{});
   await receiver?.evaluate(async()=>{if(window.__v5Recorder?.state!=='inactive')await new Promise(resolve=>{window.__v5Recorder.addEventListener('stop',resolve,{once:true});window.__v5Recorder.stop();});await window.__v5RecordingPending;}).catch(()=>{});
   await publisher?.evaluate(()=>window.vlampiePrivatePublisher?.stop()).catch(()=>{});await receiver?.evaluate(()=>window.miloMediaProbe?.disconnect()).catch(()=>{});await browser?.close();await browserServer?.close();await lock.close();const {unlink}=await import('node:fs/promises');await unlink(browserPath).catch(()=>{});await unlink(lockPath).catch(()=>{});
  }
