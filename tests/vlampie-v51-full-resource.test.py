@@ -22,6 +22,8 @@ class FullResourceScope(unittest.TestCase):
         for key in ['origin', 'gameId', 'fixtureMarker', 'nativeBuildSha256', 'ownerId']:
             with self.subTest(key=key), self.assertRaises(ValueError):
                 module.validate_metadata({**self.metadata, key: 'other'}, self.now)
+        with self.assertRaises(ValueError):
+            module.validate_metadata({**self.metadata, 'engineId': 'x' * 36}, self.now)
 
     def test_expiry_never_extends_or_reactivates(self):
         for expiry in [self.now, self.now - 1, self.now + 4 * 3600000 + 1]:

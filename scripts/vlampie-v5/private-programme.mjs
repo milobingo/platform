@@ -4,7 +4,7 @@ import {dirname,resolve} from 'node:path';
 import {randomUUID} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
 import {readPrivateFile} from '../studio-3d/private-file.mjs';
-import {receivedProgrammeProof,private2dCallScope,PRIVATE_2D_CALL_PROFILE,privateProgrammeSourceAllowed} from './private-programme-contract.mjs';
+import {receivedProgrammeProof,private2dCallScope,PRIVATE_2D_CALL_PROFILE,privateProgrammeSourceAllowed,privateProgrammeEpochAllowed} from './private-programme-contract.mjs';
 import {privateBrowserCdpEndpoint} from './private-browser-endpoint.mjs';
 import {sendPrivateProgrammePacket,programmeTransportProblem,programmeFailureReport} from './private-programme-transport.mjs';
 import {CALL_AUDIO_PRIVATE_FIXTURE_GAME} from './private-fixture-targets.mjs';
@@ -27,7 +27,7 @@ export function privateProgrammeConfig(input,now=Date.now()){
 export async function readNativeFrame(directory,{now=Date.now(),binding,readMetadata=async path=>JSON.parse(await readFile(path,'utf8'))}={}){
  const path=resolve(directory,'frame.json'),first=await readMetadata(path);
  if(!Number.isSafeInteger(first.sequence)||first.sequence<1||!Number.isInteger(first.slot)||first.slot<0||first.slot>2||first.width!==1280||first.height!==720||first.fps!==30||!['BGRA8','RGBA8'].includes(first.pixelFormat)||!Number.isSafeInteger(first.capturedAt)||first.capturedAt>now+200||now-first.capturedAt>1500)fail();
- if(!uuid(first.captureId)||!binding||first.gameId!==binding.gameId||first.engineId!==binding.engineId||first.environment!==origin||first.generation!==binding.generation||first.epoch!==binding.epoch||first.nativeBuildSha256!==binding.nativeBuildSha256||!Number.isSafeInteger(first.expiresAt)||first.expiresAt<=now||!Number.isSafeInteger(first.appliedVersion?.game)||!Number.isSafeInteger(first.appliedVersion?.studio))fail();
+ if(!uuid(first.captureId)||!binding||!uuid(binding.epoch)||!uuid(first.epoch)||first.gameId!==binding.gameId||first.engineId!==binding.engineId||first.environment!==origin||first.generation!==binding.generation||first.epoch!==binding.epoch||first.nativeBuildSha256!==binding.nativeBuildSha256||!Number.isSafeInteger(first.expiresAt)||first.expiresAt<=now||!Number.isSafeInteger(first.appliedVersion?.game)||!Number.isSafeInteger(first.appliedVersion?.studio))fail();
  const jpeg=first.encoding==='jpeg';
  if(first.encoding!==undefined&&!jpeg||jpeg&&(first.mediaType!=='image/jpeg'||![65,75,85].includes(first.jpegQuality)||!Number.isSafeInteger(first.bytes)||first.bytes<128||first.bytes>1024*1024||!Number.isSafeInteger(first.encodedAt)||first.encodedAt<first.capturedAt-200||first.encodedAt>now+200))fail();
  const file=await open(resolve(directory,'frame-'+(jpeg?first.sequence%3:first.slot)+'.'+(jpeg?'jpg':first.pixelFormat==='BGRA8'?'bgra':'rgba')),constants.O_RDONLY|constants.O_NOFOLLOW);
@@ -56,7 +56,7 @@ export async function runPrivateProgramme(raw,{signal}={}){
   step='load-grant';token=await readPrivateFile(config.grantTokenFile);
   try{journal=JSON.parse(await readPrivateFile(journalPath));}catch(error){if(error.code!=='ENOENT')throw error;journal={gameId:config.gameId,generation:config.generation,engineId:config.engineId,sequence:0,commands:[],source:'2d'};}
   if(journal.gameId!==config.gameId||journal.generation!==config.generation||journal.engineId!==config.engineId||!privateProgrammeSourceAllowed(config,journal.source))fail();
-  step='connect-compositor';const initial=await send({action:'poll'});currentEpoch=initial.snapshot?.epoch;if(!uuid(currentEpoch)||twoDimensional&&initial.snapshot?.programme?.source!=='2d')fail();
+  step='connect-compositor';const initial=await send({action:'poll'});if(!privateProgrammeEpochAllowed(config,initial.snapshot)||twoDimensional&&initial.snapshot?.programme?.source!=='2d')fail();currentEpoch=initial.snapshot.epoch;
   const {chromium}=await import('playwright-core').catch(()=>import('@playwright/test'));
   step='launch-browser';browserServer=await chromium.launchServer({host:'127.0.0.1',headless:true,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required','--disable-dev-shm-usage','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows','--remote-debugging-address=127.0.0.1','--remote-debugging-port=0',...programmeGpuArguments(config)]});
   browser=await chromium.connect(browserServer.wsEndpoint());
@@ -83,12 +83,12 @@ export async function runPrivateProgramme(raw,{signal}={}){
    const recorder=window.__v5Recorder=new MediaRecorder(recordingStream,{mimeType:'video/webm;codecs=vp8,opus',videoBitsPerSecond:1250000});
    window.__v5RecordingPending=Promise.resolve();recorder.ondataavailable=event=>{if(!event.data.size)return;window.__v5RecordingPending=window.__v5RecordingPending.then(async()=>{const bytes=new Uint8Array(await event.data.arrayBuffer());let binary='';for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));await window.__v5RecordingChunk(btoa(binary));});};recorder.start(1000);setTimeout(()=>{if(recorder.state!=='inactive')recorder.stop();},300000);
   });
-  step='restore-programme';await publisher.evaluate(epoch=>window.vlampiePrivatePublisher.updateEpoch(epoch),currentEpoch);
+  step='restore-programme';await publisher.evaluate(({epoch,snapshot})=>window.vlampiePrivatePublisher.updateEpoch(epoch,snapshot),{epoch:currentEpoch,snapshot:initial.snapshot});
   if(journal.source==='3d'){await publisher.waitForFunction(async()=>((await window.vlampiePrivatePublisher.sample()).nativeFrames>0),null,{timeout:30000});await publisher.evaluate(requirement=>window.vlampiePrivatePublisher.setSource('3d',requirement),{epoch:currentEpoch,version:initial.snapshot.version,notBefore:Date.now()-1000});}
   while(!signal?.aborted&&Date.now()<config.expiresAt){
    step='relay-running';const observation=await observe(),proof=proofOf(observation),sourceState=await publisher.evaluate(()=>window.vlampiePrivatePublisher.sample());samples.push({at:Date.now(),...observation,sourceState});if(samples.length>3600)samples.shift();
    await privateSave(resolve(config.workDirectory,'latest-observation.json'),{at:Date.now(),...observation,sourceState});
-   const packet=await send({action:'poll',...(proof?{outputProof:proof}:{})});if(!uuid(packet.snapshot?.epoch)||twoDimensional&&packet.snapshot?.programme?.source!=='2d')fail();currentEpoch=packet.snapshot.epoch;await publisher.evaluate(epoch=>window.vlampiePrivatePublisher.updateEpoch(epoch),currentEpoch);
+   const packet=await send({action:'poll',...(proof?{outputProof:proof}:{})});if(!privateProgrammeEpochAllowed(config,packet.snapshot,{previousEpoch:currentEpoch})||twoDimensional&&packet.snapshot?.programme?.source!=='2d')fail();currentEpoch=packet.snapshot.epoch;await publisher.evaluate(({epoch,snapshot})=>window.vlampiePrivatePublisher.updateEpoch(epoch,snapshot),{epoch:currentEpoch,snapshot:packet.snapshot});
    for(const command of packet.commands||[]){
     if(command.type!=='source.take'||command.gameId!==config.gameId||command.generation!==config.generation||command.expiresAt<=Date.now()||!privateProgrammeSourceAllowed(config,command.payload.source))fail();
     let entry=journal.commands.find(e=>e.id===command.id);

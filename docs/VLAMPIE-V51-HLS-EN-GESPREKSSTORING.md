@@ -285,3 +285,37 @@ Lokaal zijn de zeven gerichte regressies uitgevoerd met gesimuleerde,
 onafhankelijk door de bestaande Python-parser gecontroleerde NTP-pakketten.
 Dat test collector-, privacy-, timing- en analysegedrag; het claimt geen echte
 netwerkmeting of volledige showlatency.
+
+## Eenmalige sleutelrotatie van de nog niet gepubliceerde fullfixture
+
+De voorbereiding van deze besloten proef bevatte een ongebruikte eigen
+WHIP-ingress. Een normale `stop` schakelt die ingress uit; een volgende
+`prepare` kan dezelfde sleutel hergebruiken. Voor een noodzakelijke rotatie is
+uitsluitend voor de vaste fullfixture een hosthulpmiddel toegevoegd:
+[`rehearsal-ingress-delete.mjs`](../scripts/vlampie-v51/rehearsal-ingress-delete.mjs).
+Het is geen nieuwe app-API en wijzigt geen database rechtstreeks.
+
+De echte herstelhandeling van 16 december is in deze volgorde uitgevoerd:
+normale bevoegde regie-`stop`, doelhostcontrole van de gestopte privéshow,
+serverzijde `ListIngress` voor uitsluitend zijn programmaroom, verwijdering van
+de ene exact aan die show gebonden ingress, opnieuw `ListIngress` met nul
+resultaten, en normale regie-`prepare`. De nieuwe sleutel is via SHA-256 met de
+oude vergeleken en verschilt. Providerkeys en streamkeys blijven in bestaande
+beschermde hostconfiguratie en private overdrachtsbestanden; geen WHIP-pad of
+plaintextsleutel wordt als diagnostiek teruggegeven.
+
+De deleteguard vereist de vaste fullshow-ID, eigenaar, marker, versie51,
+actieve gen6 en oorspronkelijke expiry, handmatige pauze vóór ronde1, nul
+ballen/resultaten en geen pending bal, call of hold. De ingress moet exact
+bijbehorend ID, room, participant, Vlampie-sourcenaam en WHIP-type hebben.
+Dubbele of afwijkende bronnen weigeren vóór verwijderen. De gewone app en
+andere rooms/shows blijven intact. Het bestaande systemd-media-drop-in gebruikt
+`/etc/milobingo-broadcast/staging.json`; dit pad wordt met dezelfde beschermde
+configuratievalidatie gelezen en de beheer-API moet de staging-origin behouden.
+
+Een aparte contractregressie bevestigt dat de hosthelper voortaan de gekozen
+show in `/uitzending?show=…#obs=…` bewaart. De OBS-token blijft alleen in het
+URL-fragment. Drie gerichte protocoltests en lint zijn lokaal geslaagd; de
+werkelijke rotatie is afzonderlijk vastgelegd in de private
+`full-runtime/ingress-delete-host-response.json` en de normale stop-/prepare-
+responses. Dit bewijst een technische rotatie, geen OBS- of tv-repetitie.

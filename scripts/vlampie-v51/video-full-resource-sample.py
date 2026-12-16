@@ -9,6 +9,7 @@ import hashlib
 import json
 import os
 import pathlib
+import re
 import stat
 import subprocess
 import time
@@ -41,7 +42,7 @@ def private_json(path):
 def validate_metadata(value, now):
     require(value.get('version') == 1 and value.get('origin') == ORIGIN and value.get('gameId') == GAME and value.get('fixtureMarker') == MARKER and value.get('nativeBuildSha256') == BUILD and value.get('ownerId') == '23258f80-b4b4-490b-84a3-81cf5ae0416e')
     require(type(value.get('generation')) is int and value['generation'] > 0 and type(value.get('expiresAt')) is int and now < value['expiresAt'] <= now + 4 * 3600000)
-    require(isinstance(value.get('engineId'), str) and len(value['engineId']) == 36)
+    require(isinstance(value.get('engineId'), str) and re.fullmatch(r'[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}', value['engineId']) is not None)
     return value
 
 
@@ -78,7 +79,8 @@ def main():
     process_sample(process, args.start_ticks)
     os.umask(0o077)
     previous = None
-    output = ROOT / ('resource-observations-' + str(args.pid) + '-' + str(args.start_ticks) + '.jsonl')
+    sampler_hash = hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest()
+    output = ROOT / ('resource-observations-' + str(args.pid) + '-' + str(args.start_ticks) + '-' + sampler_hash[:12] + '.jsonl')
     with output.open('x') as out:
         while int(time.time() * 1000) < metadata['expiresAt']:
             began = time.monotonic()
@@ -87,7 +89,7 @@ def main():
                 require(current_hash == metadata_hash and current == metadata)
                 cpu, rss = process_sample(process, args.start_ticks)
                 now = int(time.time() * 1000)
-                row = {'version': 1, 'at': now, 'gameId': GAME, 'engineId': metadata['engineId'], 'generation': metadata['generation'], 'nativeBuildSha256': BUILD, 'expiresAt': metadata['expiresAt'], 'metadataSha256': metadata_hash, 'pid': args.pid, 'processStartTicks': args.start_ticks, 'rssBytes': rss, 'cpuCores': (cpu - previous[1]) / (began - previous[0]) if previous else None, 'gpuCountersScope': 'whole-shared-gpu', 'gpu': None, 'sourceFresh': False, 'programmeReceived': False, 'audio': False}
+                row = {'version': 1, 'at': now, 'gameId': GAME, 'engineId': metadata['engineId'], 'generation': metadata['generation'], 'nativeBuildSha256': BUILD, 'expiresAt': metadata['expiresAt'], 'metadataSha256': metadata_hash, 'samplerSha256': sampler_hash, 'pid': args.pid, 'processStartTicks': args.start_ticks, 'rssBytes': rss, 'cpuCores': (cpu - previous[1]) / (began - previous[0]) if previous else None, 'gpuCountersScope': 'whole-shared-gpu', 'gpu': None, 'sourceFresh': False, 'programmeReceived': False, 'audio': False}
                 previous = (began, cpu)
                 try:
                     frame, _ = private_json(ROOT / 'capture/frame.json')

@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "environment": "private-staging",
+  "gameId": "25adab81-caf4-4f25-b6c0-2cc3a30ba93a",
+  "generation": 6,
+  "expiresAt": 1797433053321,
+  "reason": "The full show legitimately has an empty epoch until its first round; opening alone does not create an epoch.",
+  "changes": [
+    "Full-fixture-only canonical 2D lobby epoch acceptance in the local compositor helper and its browser helper.",
+    "Native frame, 3D TAKE and actual native observation still require a matching UUID epoch.",
+    "After an official UUID, an empty epoch is rejected.",
+    "Full-fixture followEpoch observation configuration may start with an empty epoch; it cannot fabricate native evidence."
+  ],
+  "appReleaseChanged": false,
+  "oldFixturesChanged": false,
+  "regression": {
+    "programmeCaptureBundleAndNativeObservation": 22,
+    "telemetryAndProgrammeTransport": 17,
+    "passed": true,
+    "eslintPassed": true,
+    "realProviderRequests": 0
+  },
+  "pod": "4gfnut4nr5l0xr",
+  "transferred": [
+    {
+      "path": "/tmp/vlampie-v51-programme-full-20261216/run-v2.mjs",
+      "bytes": 39803,
+      "sha256": "7abbb8dc4dffe724810ee3a44f1edc209085c6043a3d9e561e7471e72ec99be0"
+    },
+    {
+      "path": "/tmp/vlampie-v51-programme-full-20261216/publisher-v2.js",
+      "bytes": 24439,
+      "sha256": "991f4bdfe1c700cdc6875572d751dd3578f2aeb86d21e5b5acd0e8b444138957"
+    },
+    {
+      "path": "/tmp/vlampie-v51-telemetry-20261216/telemetry-v3.mjs",
+      "bytes": 28874,
+      "sha256": "4e3817a11d00a9d5e84b1447403a40c90071b1e74a040e489298b6ff50dee7f4"
+    }
+  ],
+  "transfer": {
+    "newExclusiveFilesOnly": true,
+    "readbackShaVerified": true,
+    "uid": 1000,
+    "mode": "0600",
+    "startedByThisTransfer": false,
+    "initialAttempts": {
+      "count": 3,
+      "result": "Parent UID guard rejected before file creation; explicit existing service UID1000 was then used successfully."
+    }
+  },
+  "runtimeExecutionEvidence": "Not claimed by this source-transfer receipt; root coordinates the actual publisher and telemetry startup."
+}

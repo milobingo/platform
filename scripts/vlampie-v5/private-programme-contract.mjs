@@ -1,10 +1,16 @@
-import {CALL_AUDIO_PRIVATE_FIXTURE_GAME,PRIVATE_FIXTURE_OWNER,privateFixtureBinding} from './private-fixture-targets.mjs';
+import {CALL_AUDIO_PRIVATE_FIXTURE_GAME,BROADCAST_READY_FULL_GAME,PRIVATE_FIXTURE_OWNER,privateFixtureBinding} from './private-fixture-targets.mjs';
 
 /** Shared local video boundary. Does not connect, publish or alter programme. */
 const uuid=value=>/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value||'');
 export const PRIVATE_2D_CALL_PROFILE='private-2d-call-retest';
 export function private2dCallScope(value){return value?.profile===PRIVATE_2D_CALL_PROFILE&&value.gameId===CALL_AUDIO_PRIVATE_FIXTURE_GAME&&value.ownerId===PRIVATE_FIXTURE_OWNER&&privateFixtureBinding(value.gameId,value.fixtureMarker,value.ownerId);}
 export function privateProgrammeSourceAllowed(value,source){return value?.gameId===CALL_AUDIO_PRIVATE_FIXTURE_GAME||value?.profile===PRIVATE_2D_CALL_PROFILE?private2dCallScope(value)&&source==='2d':value?.profile===undefined&&['2d','3d'].includes(source);}
+/** The full show starts before its first round creates an epoch. This is a
+ * 2D lobby only; it grants no native-frame or source-switch evidence. */
+export function privateProgrammeEpochAllowed(config,snapshot,{previousEpoch=null}={}){
+ if(uuid(snapshot?.epoch))return true;
+ return config?.origin==='https://milo-staging.dgwebservices.nl'&&config.gameId===BROADCAST_READY_FULL_GAME&&snapshot?.gameId===config.gameId&&snapshot.environment===config.origin&&snapshot.generation===config.generation&&snapshot.profile==='duindorp-v22'&&snapshot.scope==='private-rehearsal'&&snapshot.epoch===''&&!uuid(previousEpoch)&&snapshot.roundIndex===-1&&['lobby','interlude'].includes(snapshot.phase)&&Array.isArray(snapshot.drawn)&&snapshot.drawn.length===0&&snapshot.lastNumber===null&&snapshot.commitId===null&&snapshot.result===null&&!snapshot.resultTimeline&&!snapshot.pending&&snapshot.scene!=='spin'&&snapshot.programme?.source==='2d';
+}
 export function privatePublisherRun(){let generation=0;return {begin:()=>++generation,invalidate:()=>++generation,current:id=>id===generation};}
 export function nativeFrameMeetsRequirement(frame,requirement,{now=Date.now(),maxAgeMs=1000}={}){
  return !!frame&&!!requirement&&uuid(requirement.epoch)&&frame.epoch===requirement.epoch&&

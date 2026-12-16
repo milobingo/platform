@@ -10,7 +10,7 @@ const ORIGIN='https://milo-staging.dgwebservices.nl',UUID=/^[a-f0-9]{8}(?:-[a-f0
 const check=(condition)=>{if(!condition)throw Error('The actual V5.1 native observation is unbound or stale.');};
 const selected=(value,keys)=>Object.fromEntries(keys.filter(k=>Object.hasOwn(value||{},k)).map(k=>[k,value[k]]));
 export function nativeObservationConfig(c,now=Date.now()){
- check(c?.version===1&&c.origin===ORIGIN&&Object.hasOwn(V51_REHEARSAL_TARGETS,c.gameId||'')&&c.marker===V51_REHEARSAL_TARGETS[c.gameId]&&UUID.test(c.engineId||'')&&UUID.test(c.epoch||'')&&Number.isSafeInteger(c.generation)&&c.generation>0&&HASH.test(c.nativeBuildSha256||'')&&Number.isSafeInteger(c.expiresAt)&&c.expiresAt>now&&c.expiresAt<=now+4*3600000);
+ check(c?.version===1&&c.origin===ORIGIN&&Object.hasOwn(V51_REHEARSAL_TARGETS,c.gameId||'')&&c.marker===V51_REHEARSAL_TARGETS[c.gameId]&&UUID.test(c.engineId||'')&&(UUID.test(c.epoch||'')||c.gameId==='25adab81-caf4-4f25-b6c0-2cc3a30ba93a'&&c.followEpoch===true&&c.epoch==='')&&Number.isSafeInteger(c.generation)&&c.generation>0&&HASH.test(c.nativeBuildSha256||'')&&Number.isSafeInteger(c.expiresAt)&&c.expiresAt>now&&c.expiresAt<=now+4*3600000);
  const name=c.gameId==='25adab81-caf4-4f25-b6c0-2cc3a30ba93a'?'full-show':'plingo',runtime='/tmp/vlampie-v51-staging-'+name+'-20261216';
  check(c.nativeDirectory===runtime+'/ipc'&&c.captureDirectory===runtime+'/capture'&&(c.followEpoch===undefined||c.followEpoch===false||name==='full-show'&&c.followEpoch===true));return c;
 }

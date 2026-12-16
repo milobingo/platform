@@ -1,0 +1,7 @@
+// Local fake transport only. This test makes no provider request or bank write.
+import test from 'node:test';import assert from 'node:assert/strict';
+import {createV51ScriptDiagnosticTee} from '../scripts/vlampie-v51/rehearsal-script-diagnostic.mjs';
+import {synthesizeLiveScript} from '../server/gpt-live.js';import {CHARACTERS} from '../server/characters.js';import {fakeLiveSocket} from '../scripts/gpt-live-fixture.mjs';
+test('number58 diagnostic tees real event shape without changing raw script or exact checker and permits only one connection',async()=>{
+ let seen;const tee=createV51ScriptDiagnosticTee(async()=>fakeLiveSocket({text:'Nummer achtenvijftig. Achtenvijftig!',onStart:session=>{seen=session.input[0].content[0].text;}}));const wave=await synthesizeLiveScript('local-fake-key',CHARACTERS.vlampie,'Nummer 58. 58!',new Request('https://studio.example'),tee.fetcher);assert(wave.length>48000);assert.match(seen,/Nummer 58\. 58!/);const evidence=tee.report();assert.equal(evidence.normalizedExact,true);assert.equal(evidence.providerConnections,1);assert(evidence.pcm.bytes>48000);assert(evidence.pcm.positiveSamples>0);assert.equal(evidence.rawPcmSaved,false);assert.equal(JSON.stringify(evidence).includes('local-fake-key'),false);await assert.rejects(tee.fetcher('https://api.openai.com/v1/live/sessions',{headers:{Upgrade:'websocket'}}),{safeCode:'v51_script_diagnostic_single_connection'});
+});

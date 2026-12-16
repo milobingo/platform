@@ -6,7 +6,7 @@ import {join} from 'node:path';
 import {privateProgrammeBinding,bindPrivateProgrammeCapture} from '../frontend/vlampie-v5-programme-capture.js';
 import {registerProgrammeCanvas,programmeCanvasMayRender,programmeCanvasRendered,programmeCanvasLease} from '../frontend/vlampie-v5-canvas-render.js';
 import {privateProgrammeConfig,readNativeFrame} from '../scripts/vlampie-v5/private-programme.mjs';
-import {nativeFrameMeetsRequirement,receivedProgrammeProof,privatePublisherRun} from '../scripts/vlampie-v5/private-programme-contract.mjs';
+import {nativeFrameMeetsRequirement,receivedProgrammeProof,privatePublisherRun,privateProgrammeEpochAllowed} from '../scripts/vlampie-v5/private-programme-contract.mjs';
 const id='10000000-0000-4000-8000-000000000001',now=Date.now();
 function engine(){return {isOutput:true,bridge:{active:true,audioReady:true,context:{state:'running'},targetGameId:id,id:'output',latest:{producer:{gameId:id,generation:2,until:now+10000},output:{id:'output',generation:2,until:now+10000,seq:4},snapshot:{vlampieV5:{privateBroadcast:{version:1,gameId:id,expiresAt:now+10000}}},routing:true,publishedAt:now}}};}
 test('capture requires the actual output audio lease and server-only private broadcast scope',()=>{
@@ -90,3 +90,13 @@ test('a late received frame with an old source timecode is not proof of the new 
  observation.sample.timecodeSamples=[];assert.equal(receivedProgrammeProof(observation,{now,source:'3d',notBefore:now-500,latestSourceAt:now-600}).proof,null);
 });
 test('a publisher stop/restart invalidates all pending old native-loop work',()=>{const runs=privatePublisherRun(),first=runs.begin();assert.equal(runs.current(first),true);runs.invalidate();assert.equal(runs.current(first),false);const second=runs.begin();assert.equal(runs.current(first),false);assert.equal(runs.current(second),true);});
+
+test('only the full show may publish a canonical 2D empty-epoch lobby before any official round',()=>{
+ const config={origin:'https://milo-staging.dgwebservices.nl',gameId:'25adab81-caf4-4f25-b6c0-2cc3a30ba93a',generation:6},snapshot={gameId:config.gameId,environment:config.origin,generation:6,profile:'duindorp-v22',scope:'private-rehearsal',epoch:'',roundIndex:-1,phase:'lobby',drawn:[],lastNumber:null,commitId:null,result:null,programme:{source:'2d'},scene:'pause'};
+ assert.equal(privateProgrammeEpochAllowed(config,snapshot),true);assert.equal(privateProgrammeEpochAllowed(config,{...snapshot,phase:'interlude'}),true);
+ for(const patch of [{gameId:id},{environment:'https://milo.dgwebservices.nl'},{generation:5},{scope:'public'},{profile:'other'},{epoch:null},{epoch:'wrong'},{roundIndex:0},{phase:'running'},{drawn:[1]},{lastNumber:1},{commitId:crypto.randomUUID()},{result:{}},{resultTimeline:{}},{pending:{number:1}},{scene:'spin'},{programme:{source:'3d'}}])assert.equal(privateProgrammeEpochAllowed(config,{...snapshot,...patch}),false,JSON.stringify(patch));
+ assert.equal(privateProgrammeEpochAllowed({...config,gameId:'d4d434d0-1339-475c-b207-36c41fbbb735'},{...snapshot,gameId:'d4d434d0-1339-475c-b207-36c41fbbb735'}),false);assert.equal(privateProgrammeEpochAllowed(config,snapshot,{previousEpoch:'10000000-0000-4000-8000-000000000004'}),false,'a running epoch cannot revert to lobby');assert.equal(privateProgrammeEpochAllowed({gameId:id},{epoch:'10000000-0000-4000-8000-000000000004'}),true,'existing UUID behavior is unchanged');
+});
+test('the full-show empty lobby never supplies a native frame or a 3D TAKE requirement',async()=>{
+ const binding={gameId:'25adab81-caf4-4f25-b6c0-2cc3a30ba93a',engineId:'10000000-0000-4000-8000-000000000003',generation:6,epoch:'',nativeBuildSha256:'a'.repeat(64)},metadata={...binding,captureId:'10000000-0000-4000-8000-000000000005',environment:'https://milo-staging.dgwebservices.nl',expiresAt:now+10000,appliedVersion:{game:1,studio:1},sequence:1,slot:0,width:1280,height:720,fps:30,pixelFormat:'BGRA8',capturedAt:now};await assert.rejects(readNativeFrame('/does-not-exist',{now,binding,readMetadata:async()=>metadata}),/ontvangstcontrole/);assert.equal(nativeFrameMeetsRequirement(metadata,{epoch:'',version:{game:1,studio:1},notBefore:now-1},{now}),false);
+});

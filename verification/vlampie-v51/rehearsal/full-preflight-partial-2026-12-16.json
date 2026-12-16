@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "environment": "besloten-staging",
+  "gameId": "25adab81-caf4-4f25-b6c0-2cc3a30ba93a",
+  "generation": 6,
+  "status": "onderbroken-voor-gevalideerde-serverfix",
+  "claim": "Werkelijk ontvangen 2D-programmabeeld; positieve PCM bij de toetredingscontrole, maar de opgeslagen 103 seconden bevatten volgens de audiosamples stilte. Geen complete show of uurproef.",
+  "startedAt": 1797424207649,
+  "endedAt": 1797424310713,
+  "seconds": 103.064,
+  "recording": {
+    "complete": true,
+    "format": "video/webm;codecs=vp8,opus",
+    "bytes": 27206303,
+    "sha256": "ca5e633f716c5e387b4bbd193a3f465791f4642a53e59d5825f4f8f70b6a3465",
+    "width": 1280,
+    "height": 720,
+    "sources": [
+      "2d"
+    ]
+  },
+  "actualPcm": {
+    "readinessRmsMax": 0.11326950086713516,
+    "recordingRmsMax": 0,
+    "recordingAudioSamples": 1030,
+    "meaning": "De testtoon activeerde de ontvangergereedheid vóór opname; geen positieve PCM in de 103 seconden opgenomen materiaal."
+  },
+  "hourTest": {
+    "requiredSeconds": 3600,
+    "executedSeconds": 103.064,
+    "status": "niet geslaagd",
+    "reason": "Bewust graceful beëindigd vóór nieuwe serverrelease; wordt vanaf nul opnieuw gemeten."
+  },
+  "termination": {
+    "signal": "SIGTERM",
+    "ownReceiverOnly": true,
+    "mediaRecorderFlushed": true,
+    "publisherStoppedByThisProcess": false
+  },
+  "safety": {
+    "receiveOnly": true,
+    "publications": 0,
+    "apiWrites": 0,
+    "cookies": 0,
+    "realParticipants": 0,
+    "officialBallsDrawn": 0
+  },
+  "limitations": [
+    "Alleen 2D; nog geen 3D-bronwissel in deze opname.",
+    "Geen uurproef, volledige show, call, fysieke OBS- of tv-proef.",
+    "De complete onbewerkte WebM en oorspronkelijke metriekbestanden zijn privé bewaard.",
+    "De testtoon mag niet als hoorbaar opgenomen geluid worden geclaimd; het PCM-bewijs hoort bij de toetredingscontrole vóór opname."
+  ]
+}

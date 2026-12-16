@@ -1,5 +1,5 @@
 import {drawFrameTime} from '../load/timecode.mjs';
-import {nativeFrameMeetsRequirement,privatePublisherRun,private2dCallScope,PRIVATE_2D_CALL_PROFILE} from './private-programme-contract.mjs';
+import {nativeFrameMeetsRequirement,privatePublisherRun,private2dCallScope,PRIVATE_2D_CALL_PROFILE,privateProgrammeEpochAllowed} from './private-programme-contract.mjs';
 import {runNativeFramePrefetch} from './private-native-prefetch.mjs';
 import {CALL_AUDIO_PRIVATE_FIXTURE_GAME,BROADCAST_READY_PLINGO_GAME,BROADCAST_READY_FULL_GAME} from './private-fixture-targets.mjs';
 
@@ -110,7 +110,7 @@ export async function start(settings){
  return {route:'private-whip-rehearsal',gameId:capture.gameId,generation:capture.generation};
  }catch(error){if(runs.current(run))await stop();throw error;}finally{starting=false;}
 }
-export function updateEpoch(epoch){if(!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(epoch||''))throw Error('De actuele spelperiode ontbreekt.');currentEpoch=epoch;}
+export function updateEpoch(epoch,snapshot){if(!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(epoch||'')&&!(source==='2d'&&snapshot?.epoch===epoch&&privateProgrammeEpochAllowed({origin:location.origin,gameId:capture?.gameId,generation:capture?.generation},snapshot,{previousEpoch:currentEpoch})))throw Error('De actuele spelperiode ontbreekt.');currentEpoch=epoch;}
 export async function setSource(next,requirement){
  if(!['2d','3d'].includes(next)||stopped)throw Error('Onbekende of gestopte bron.');
  if(twoDimensionalOnly&&next!=='2d')throw Error('Deze afzonderlijke oproepproef ondersteunt uitsluitend de bestaande 2D-uitzending.');
