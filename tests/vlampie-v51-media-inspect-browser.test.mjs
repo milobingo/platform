@@ -20,7 +20,16 @@ async function recordSyntheticCanvas(page,variable){
  return page.evaluate(async variable=>{
   const canvas=document.createElement('canvas');canvas.width=1280;canvas.height=720;
   const context=canvas.getContext('2d'),audio=new AudioContext(),oscillator=audio.createOscillator(),gain=audio.createGain(),destination=audio.createMediaStreamDestination();gain.gain.value=.05;oscillator.frequency.value=523;oscillator.connect(gain);gain.connect(destination);oscillator.start();await audio.resume();
-  const video=canvas.captureStream(30),track=video.getVideoTracks()[0],stream=new MediaStream([track,...destination.stream.getAudioTracks()]),chunks=[],painted=[],recorder=new MediaRecorder(stream,{mimeType:'video/webm;codecs=vp8,opus',videoBitsPerSecond:1500000}),base=1797400000000;
+  // This is a decoder fixture, not a capture-throughput benchmark. Admit each
+  // actual captured frame before changing the canvas so a busy CI renderer
+  // cannot coalesce several timer-driven paints into a single source frame.
+  const video=canvas.captureStream(0),track=video.getVideoTracks()[0],stream=new MediaStream([track,...destination.stream.getAudioTracks()]),chunks=[],painted=[],captured=[],recorder=new MediaRecorder(stream,{mimeType:'video/webm;codecs=vp8,opus',videoBitsPerSecond:1500000}),base=1797400000000;
+  const monitor=document.createElement('video');monitor.muted=true;monitor.playsInline=true;monitor.srcObject=new MediaStream([track]);document.body.append(monitor);
+  const nextFrame=()=>new Promise((resolve,reject)=>{
+   const timeout=setTimeout(()=>reject(new Error('The synthetic capture did not present a requested frame')),5000);
+   monitor.requestVideoFrameCallback((_,metadata)=>{clearTimeout(timeout);resolve({presentedFrames:metadata.presentedFrames,width:metadata.width,height:metadata.height});});
+  });
+  const initialFrame=nextFrame(),playing=monitor.play();context.fillStyle='#452849';context.fillRect(0,0,1280,720);context.fillStyle='#d99a22';context.fillRect(0,610,100,28);window.drawV51Time(context,base);track.requestFrame();await Promise.all([playing,initialFrame]);
   recorder.ondataavailable=event=>{if(event.data.size)chunks.push(event.data);};recorder.start(100);
   const paint=async(width,height,source)=>{
    if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
@@ -28,11 +37,14 @@ async function recordSyntheticCanvas(page,variable){
     const at=base+painted.length*37;context.fillStyle='#452849';context.fillRect(0,0,width,height);
     if(width===1280){context.fillStyle=source==='2d'?'#d99a22':'#22d99a';context.fillRect(0,610,100,28);window.drawV51Time(context,at);}
     else{context.fillStyle='black';context.fillRect(0,0,width,height);}
-    painted.push({at,width,height,source});track.requestFrame();await new Promise(resolve=>setTimeout(resolve,[23,47,71][index%3]));
+    const observed=nextFrame();track.requestFrame();const frame=await observed;
+    if(frame.width!==width||frame.height!==height)throw new Error('The captured fixture dimensions did not match the requested source frame');
+    if(captured.length&&frame.presentedFrames<=captured.at(-1).presentedFrames)throw new Error('The synthetic capture repeated an observed frame');
+    captured.push(frame);painted.push({at,width,height,source});await new Promise(resolve=>setTimeout(resolve,[23,47,71][index%3]));
    }
   };
-  try{await paint(1280,720,'2d');if(variable)await paint(2,2,'unknown');await paint(1280,720,'3d');await new Promise(resolve=>setTimeout(resolve,150));const stopped=new Promise(resolve=>{recorder.onstop=resolve;});recorder.stop();await stopped;return {bytes:Array.from(new Uint8Array(await new Blob(chunks,{type:recorder.mimeType}).arrayBuffer())),painted,synthetic:true,staging:false};}
-  finally{for(const t of stream.getTracks())t.stop();oscillator.stop();await audio.close();}
+  try{await paint(1280,720,'2d');if(variable)await paint(2,2,'unknown');await paint(1280,720,'3d');await new Promise(resolve=>setTimeout(resolve,150));const stopped=new Promise(resolve=>{recorder.onstop=resolve;});recorder.stop();await stopped;return {bytes:Array.from(new Uint8Array(await new Blob(chunks,{type:recorder.mimeType}).arrayBuffer())),painted,captured,synthetic:true,staging:false};}
+  finally{for(const t of stream.getTracks())t.stop();monitor.remove();oscillator.stop();await audio.close();}
  },variable);
 }
 for(const variable of [false,true])test('actual MediaRecorder '+(variable?'1280×720 → 2×2 → 1280×720':'unchanged 1280×720')+' preserves every original PTS and diagnoses pixels without frame interpolation',{
@@ -41,6 +53,7 @@ for(const variable of [false,true])test('actual MediaRecorder '+(variable?'1280�
  const directory=await mkdtemp(join(tmpdir(),'v51-media-inspect-fixture-'));await chmod(directory,0o700);t.after(()=>process.env.V51_KEEP_MEDIA_FIXTURE?t.diagnostic('Synthetic fixture retained: '+directory):rm(directory,{recursive:true,force:true}));
  const browser=await chromium.launch({headless:true,args:['--autoplay-policy=no-user-gesture-required','--disable-dev-shm-usage']});t.after(()=>browser.close());const context=await browser.newContext();let networkRequests=0;await context.route('**/*',route=>{networkRequests++;return route.abort();});const page=await context.newPage();await page.setContent('<p>Synthetic local decoder regression</p>');
  const recorded=await recordSyntheticCanvas(page,variable),bytes=Buffer.from(recorded.bytes),before=hash(bytes),file=join(directory,'synthetic.webm');await writeFile(file,bytes,{mode:0o600});
+ assert.equal(recorded.captured.length,recorded.painted.length);assert.equal(recorded.captured.length,variable?72:48,'each synthetic source paint was actually presented before the next paint');
  const original=JSON.parse((await execute(ffprobe,['-v','error','-select_streams','v:0','-show_frames','-show_entries','frame=best_effort_timestamp_time,width,height','-of','json',file],{timeout:15000,maxBuffer:1024*1024})).stdout).frames;
  assert(original.length>35);assert(original.some(frame=>frame.width===1280&&frame.height===720));if(variable)assert(original.some(frame=>frame.width===2&&frame.height===2),'the actual encoder, not a mock, must have emitted the 2×2 frames');else assert(original.every(frame=>frame.width===1280&&frame.height===720));
  const decoded=await inspectV51ReceivedMedia({file,ffmpeg,ffprobe,timeoutMs:30000});
