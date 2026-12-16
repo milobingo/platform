@@ -15,6 +15,10 @@ test('new private R3 source closure includes offline first-film inspection and t
   assert(V51_R3_RUNTIME_ENTRIES.includes(name));assert.equal(manifest.entries[name],join(root,'source/scripts/vlampie-v51',name));
   const path='scripts/vlampie-v51/'+name,bytes=await readFile(join(root,'source',path));assert.equal(createHash('sha256').update(bytes).digest('hex'),manifest.files[path].sha256);
  }
+ assert(manifest.files['scripts/load/browser-probe.mjs'],'the actual programme builder needs its browser receiver entry');
+ const programme=await import(pathToFileURL(join(root,'source/scripts/vlampie-v51/build-r3-programme.mjs'))),telemetry=await import(pathToFileURL(join(root,'source/scripts/vlampie-v51/build-r3-telemetry.mjs')));
+ const builtProgramme=await programme.buildPrivateProgramme(join(parent,'programme')),builtTelemetry=await telemetry.buildV51TelemetryBundle(join(parent,'telemetry.mjs'));
+ assert.deepEqual(builtProgramme.files.map(f=>f.name),['publisher.js','receiver.js','run.mjs']);assert(builtProgramme.files.every(f=>f.bytes>1000));assert.equal(builtTelemetry.libraryEntryInert,true);assert.equal(builtTelemetry.providerRequests,0);
  assert(manifest.files['scripts/load/timecode.mjs']);assert(manifest.files['scripts/vlampie-v51/rehearsal-full.mjs'],'the hour-gate dependency closure must be copied too');
  const inspector=await import(pathToFileURL(manifest.entries['rehearsal-media-inspect.mjs'])),gate=await import(pathToFileURL(manifest.entries['rehearsal-fault-soak-gate.mjs'])),clock=await import(pathToFileURL(join(root,'source/scripts/load/timecode.mjs')));
  const at=1797400000123,pixels=Buffer.alloc(1280*2*3);for(const [index,bit]of clock.encodeFrameTime(at).entries())if(bit)pixels.fill(255,(16+index*19)*3,(16+(index+1)*19)*3);pixels[(1280+10)*3+1]=230;assert.deepEqual(inspector.v51RecordedPixels(pixels),{sourceAt:at,source:'3d'});
