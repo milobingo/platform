@@ -18,6 +18,13 @@ export async function observeV51AdapterRequest(action,operation,{now=Date.now}={
  }
 }
 
+/** Trusted request provenance only; matching arbitrary error fields is not
+ * sufficient to turn a native, ACK, revocation or unrelated failure into retry. */
+export function observedV51HeartbeatTimeout(error){
+ const request=error&&typeof error==='object'?REQUEST_FAILURES.get(error):null;
+ return error instanceof DOMException&&error.name==='TimeoutError'&&error.upstreamStatus==null&&request?.action==='heartbeat'&&request.elapsedMs>=5000&&request.elapsedMs<=7000?{action:'heartbeat',elapsedMs:request.elapsedMs}:null;
+}
+
 export function v51AdapterExitDiagnostic(error,{config,grantExpiresAt,at=Date.now()}={}){
  if(config?.gameId!==GAME||config.environment!==ORIGIN||config.generation!==9||![0,EXPIRY].includes(grantExpiresAt)||!Number.isSafeInteger(at))return null;
  const request=error&&typeof error==='object'?REQUEST_FAILURES.get(error):null;

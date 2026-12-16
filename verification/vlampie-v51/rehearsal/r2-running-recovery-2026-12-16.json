@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "kind": "actual-running-recovery-checkpoint",
+  "recordedAt": 1797444510696,
+  "environment": "private-staging",
+  "gameId": "ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6",
+  "generation": 9,
+  "expiresAt": 1797448310363,
+  "realParticipants": 0,
+  "productionChanged": false,
+  "scopeExtended": false,
+  "attempts": [
+    {
+      "attempt": 2,
+      "startedAt": 1797442628330,
+      "failedAt": 1797442814970,
+      "status": "failed-preserved",
+      "failureCode": "ordinary-speech-admission-rejected",
+      "description": "The browser test port rejected admission before speech. A bounded read-only wait for the exact canonical commit was added; a historical in-flight refresh race was inferred from source, not directly logged at failure.",
+      "failureArtifactSha256": "52005d145917eb66d0eac5c553eaba355b822000ae9ff799f8150ff289eadd1c",
+      "originalIntentPreserved": true,
+      "scopeExtended": false
+    },
+    {
+      "attempt": 3,
+      "startedAt": 1797443125554,
+      "failedAt": 1797443128441,
+      "status": "failed-preserved",
+      "failureCode": "received-media-observation-window-exceeded",
+      "description": "The ordinary speech completed and its ended acknowledgement was received. Measurement then failed because it used the earlier failed intent timestamp, more than the actual 240-second receiver observation bound.",
+      "failureArtifactSha256": "3189e82f63c48ad725b3faacf12ea497c19f9fb08b8ab9dcf791fa03d64d7527",
+      "originalIntentPreserved": true,
+      "scopeExtended": false
+    },
+    {
+      "attempt": 4,
+      "startedAt": 1797443685615,
+      "failedAt": 1797443772903,
+      "status": "failed-preserved",
+      "failureCode": "conflict",
+      "description": "The ordinary server action returned conflict after 17 completed official ball observations. A later client-only retry retains the same UUID request and body, accepts only HTTP409/conflict and is bounded to three attempts.",
+      "failureArtifactSha256": "5e7bbecd1b8398bcde15c3fe371d45b0ea32ef2ff60ac781c927f63682b95546",
+      "originalIntentPreserved": true,
+      "scopeExtended": false
+    }
+  ],
+  "historicalBall8MeasurementImport": {
+    "appliedAt": 1797443551838,
+    "status": "actual-measurement-imported-no-playback",
+    "originalCompletedRequestId": "6538530f-1fc6-4cad-901d-e8e7c88dbf4a",
+    "officialCommitId": "461cd557-69f5-4e8d-bda6-10b09c034e02",
+    "voiceId": "c41c0fc6-c120-498e-b211-f08ac39e2f1b",
+    "recordingId": "c4795fb2-514d-46e6-9374-9a958226fe7c",
+    "sourceMeasuredAt": 1797443187601,
+    "receivedFrames": 1684,
+    "positiveAudioSamples": 7,
+    "actualOutputAcknowledgement": "ended",
+    "sourceSha256": "9d48197ae0c28e40110b4e40eded31c9d11d5092f2e83eec662d9c813ce418fa",
+    "journalBeforeSha256": "85b8aad45f0b1dbc2bb13b749fe401cec202bc5f3ed08612210126fd4f205c2a",
+    "journalAfterSha256": "95d341e4ca0d4829f2eac40f407a7cfe66f5334fddee73778bca2d91218f0542",
+    "serverWrites": 0,
+    "playbackActions": 0,
+    "providerRequests": 0,
+    "description": "The already captured real audio/video measurement was attached through a scoped validated import. The official ball was not spoken again; the earlier failed attempts remain preserved."
+  },
+  "attempt5": {
+    "startedAt": 1797444364707,
+    "pid": 1003046,
+    "startTicks": 63083222,
+    "commandSha256": "a995a406133f22e7a834af17c1913cff2eb9a3fc46b4d338f46a1c55244c770f",
+    "status": "running-at-checkpoint",
+    "sameShowAndJournal": true,
+    "scopeExtended": false,
+    "ballEntriesAtCheckpoint": 26,
+    "completedReceivedBallEvidenceAtCheckpoint": 25,
+    "resultEntriesAtCheckpoint": 0
+  },
+  "receiverCheckpoint": {
+    "observedAt": 1797444509716,
+    "recordingStartedAt": 1797442582007,
+    "recordingId": "c4795fb2-514d-46e6-9374-9a958226fe7c",
+    "source": "2d",
+    "width": 1280,
+    "height": 720,
+    "observedFrameCallbacks": 54418,
+    "uniqueObservedSourceFrames": 54347,
+    "recordingActive": true,
+    "matchingCurrentTracks": true,
+    "failures": 0,
+    "reconnects": 0,
+    "disconnects": 0,
+    "rtpStats": [
+      {
+        "kind": "audio",
+        "bytesReceived": 5144796,
+        "packetsReceived": 96803,
+        "packetsLost": 0,
+        "jitter": 0.002,
+        "totalAudioEnergy": 0
+      },
+      {
+        "kind": "video",
+        "bytesReceived": 135569763,
+        "packetsReceived": 143870,
+        "packetsLost": 0,
+        "jitter": 0.002,
+        "framesDecoded": 57906,
+        "framesDropped": 0,
+        "freezeCount": 20,
+        "totalFreezesDuration": 5.119
+      }
+    ],
+    "displayFrameRateClaim": false
+  },
+  "notYetDemonstrated": [
+    "complete-show-finale",
+    "complete-82-second-Plingo-with-sound",
+    "all-seven-received-native-game-videos",
+    "current-one-hour-soak",
+    "physical-OBS-Chromecast-AirPlay",
+    "two-human-general-rehearsals"
+  ],
+  "testResultsIncluded": false,
+  "secretsOrFutureReservedNumbersIncluded": false
+}

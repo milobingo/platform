@@ -71,9 +71,23 @@ def owned(path, maximum=4 * 1024 * 1024):
 
 
 def validate_checkpoint(value, now):
-    require(value.get('version') == 1 and value.get('profile') == 'vlampie-v51-r2-normal-end-cleanup' and value.get('gameId') == GAME and value.get('marker') == MARKER and value.get('ownerId') == OWNER and value.get('generation') == 9 and value.get('expiresAt') == EXPIRY and value.get('origin') == 'https://milo-staging.dgwebservices.nl', 'Only the issued R2 shutdown is permitted')
+    closed_media = value.get('profile') == 'vlampie-v51-r2-closed-media-end-cleanup'
+    require(value.get('version') == 1 and value.get('profile') in ['vlampie-v51-r2-normal-end-cleanup', 'vlampie-v51-r2-closed-media-end-cleanup'] and value.get('gameId') == GAME and value.get('marker') == MARKER and value.get('ownerId') == OWNER and value.get('generation') == 9 and value.get('expiresAt') == EXPIRY and value.get('origin') == 'https://milo-staging.dgwebservices.nl', 'Only the issued R2 shutdown is permitted')
     require(type(value.get('at')) is int and now - 30000 <= value['at'] <= now + 500 and now < EXPIRY, 'Fresh unextended shutdown checkpoint required')
-    require(value.get('normalApiOnly') is True and value.get('scopeExtended') is False and value.get('programmeSourceBeforeRevoke') == '2d' and value.get('programmeOutputBeforeRevoke') == 'verified', 'Ordinary owner shutdown after verified 2D required')
+    require(value.get('normalApiOnly') is True and value.get('scopeExtended') is False and value.get('programmeSourceBeforeRevoke') == '2d', 'Ordinary owner shutdown of the same 2D source required')
+    if closed_media:
+        require(value.get('mediaRecovered') is False and value.get('outputVerifiedNow') is False and value.get('historical2Donly') is True and value.get('programmeOutputBeforeRevoke') == 'unavailable', 'The failed-media shutdown must not claim recovered or verified output')
+        failed = value.get('failedMedia', {})
+        receiver = failed.get('receiver', {})
+        publisher = failed.get('publisher', {})
+        require(receiver.get('rawSha256') == '5fceebec000981d74d8510f4604645788d4cac59f0731c1ed2ac6822f4515dbb' and receiver.get('bytes') == 797142549 and receiver.get('recordingId') == 'c4795fb2-514d-46e6-9374-9a958226fe7c', 'Only the actual failed R2 receiver recording may be closed')
+        require(all(receiver.get(key) is True for key in ['failed', 'containerFinalized', 'rawRehashConfirmed', 'browserClosed', 'receiverKernelExitConfirmed']) and receiver.get('flushedAt') == 1797445090179 and receiver['flushedAt'] <= value['at'], 'The failed recording must be flushed, rehashed and closed')
+        require(publisher.get('identity') == {'pid': 232628, 'uid': 1000, 'startTicks': '255562331', 'cmdSha256': '914e543e95920d3e769a3f6d4d8483e000b5921c9ae048bd53ffd436b109ff97'} and publisher.get('kernelExitObserved') is True and publisher.get('kernelExitMethod') == 'proc-stat-enoent' and type(publisher.get('observedAt')) is int and 1797444931057 <= publisher['observedAt'] <= value['at'] and publisher.get('reportedFailureAt') == 1797444931057 and publisher.get('diagnosticSha256') == '17dd215eb10f1081721026e69d7e7d0e71b7b3f0f35dd479401216539539fa23', 'Actual sole-publisher absence and immutable failure evidence required')
+        official = value.get('officialStateSeal', {})
+        require(official == {'drawnCount': 51, 'epoch': '727ead9a-a55b-4351-8960-dbb58e5394e9', 'drawCommitId': '6da151dc-8e50-48e2-a655-5a6458b03e66', 'lastNumber': 23, 'officialAudioStarted': True, 'officialAudioEnded': False}, 'The partial official announcement must remain explicitly incomplete')
+        require(value.get('preserved', {}).get('partialOfficialAudio') is True, 'Partial audio must not be reported as completed')
+    else:
+        require(value.get('programmeOutputBeforeRevoke') == 'verified', 'Ordinary owner shutdown after verified 2D required')
     for key in ['broadcastEnded', 'engineGrantRevoked', 'compositorGrantRevoked', 'obsAccessRevoked', 'controlExpired', 'producerExpired']:
         require(value.get(key) is True, 'Server shutdown/revocation is not complete: ' + key)
     preserved = value.get('preserved', {})
@@ -82,7 +96,13 @@ def validate_checkpoint(value, now):
     require(is_sha(value.get('canonicalBeforeSha256')) and value.get('canonicalBeforeSha256') == value.get('canonicalAfterSha256'), 'Normal cleanup must preserve the official state')
     actions = value.get('actions', [])
     require(len(actions) == 4 and [a.get('name') for a in actions] == ['broadcast-stop', 'revoke-engine', 'revoke-compositor', 'revoke-obs'], 'Four ordinary API results are required')
-    require(all(a.get('status') == 200 and type(a.get('at')) is int and a['at'] <= a.get('responseAt', 0) <= value['at'] and value['at'] - a['at'] <= 180000 for a in actions), 'The normal API operations did not succeed')
+    action_reference = value['at']
+    if closed_media and 'originalCleanupAt' in value:
+        require(value.get('originalCleanupAt') == 1797445416261 and value.get('originalCleanupCheckpointSha256') == '8d341c83081617a45954acfb98d7f0bfddc86daf40caa5b66b84ecf9bf4e005c' and value.get('revalidatedAt') == value['at'], 'Only the actual completed cleanup may be read-only revalidated')
+        observation = value.get('revalidation', {})
+        require(observation.get('method') == 'same-existing-context-inert-readonly-tab' and observation.get('ordinaryGetRequests') == 6 and all(observation.get(key) is False for key in ['appBundleLoaded', 'producerBooted', 'scopeExtended']) and observation.get('apiMutations') == 0, 'Current revocation must be revalidated without replaying API actions')
+        action_reference = value['originalCleanupAt']
+    require(all(a.get('status') == 200 and type(a.get('at')) is int and a['at'] <= a.get('responseAt', 0) <= action_reference and action_reference - a['at'] <= 180000 for a in actions), 'The original normal API operations did not succeed within their original shutdown window')
     return value
 
 

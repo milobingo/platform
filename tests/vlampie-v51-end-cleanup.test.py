@@ -38,6 +38,38 @@ class EndCleanup(unittest.TestCase):
         with self.assertRaises(ValueError):
             guard.validate_checkpoint({**value, 'actions': value['actions'][:3]}, now)
 
+    def test_closed_media_requires_real_failed_recording_and_known_publisher_absence_without_claiming_recovery(self):
+        value, _ = self.checkpoint()
+        now = guard.EXPIRY - 600000
+        value.update(profile='vlampie-v51-r2-closed-media-end-cleanup', at=now, programmeOutputBeforeRevoke='unavailable', mediaRecovered=False, outputVerifiedNow=False, historical2Donly=True,
+            failedMedia={'receiver': {'rawSha256': '5fceebec000981d74d8510f4604645788d4cac59f0731c1ed2ac6822f4515dbb', 'bytes': 797142549, 'recordingId': 'c4795fb2-514d-46e6-9374-9a958226fe7c', 'flushedAt': 1797445090179, 'failed': True, 'containerFinalized': True, 'rawRehashConfirmed': True, 'browserClosed': True, 'receiverKernelExitConfirmed': True}, 'publisher': {'identity': {'pid': 232628, 'uid': 1000, 'startTicks': '255562331', 'cmdSha256': '914e543e95920d3e769a3f6d4d8483e000b5921c9ae048bd53ffd436b109ff97'}, 'kernelExitObserved': True, 'kernelExitMethod': 'proc-stat-enoent', 'observedAt': 1797445250529, 'reportedFailureAt': 1797444931057, 'diagnosticSha256': '17dd215eb10f1081721026e69d7e7d0e71b7b3f0f35dd479401216539539fa23'}},
+            officialStateSeal={'drawnCount': 51, 'epoch': '727ead9a-a55b-4351-8960-dbb58e5394e9', 'drawCommitId': '6da151dc-8e50-48e2-a655-5a6458b03e66', 'lastNumber': 23, 'officialAudioStarted': True, 'officialAudioEnded': False})
+        value['preserved']['partialOfficialAudio'] = True
+        guard.validate_checkpoint(value, now)
+        revalidated = copy.deepcopy(value)
+        revalidated.update(at=1797446000000, originalCleanupAt=1797445416261, originalCleanupCheckpointSha256='8d341c83081617a45954acfb98d7f0bfddc86daf40caa5b66b84ecf9bf4e005c', revalidatedAt=1797446000000, revalidation={'method': 'same-existing-context-inert-readonly-tab', 'ordinaryGetRequests': 6, 'appBundleLoaded': False, 'producerBooted': False, 'scopeExtended': False, 'apiMutations': 0})
+        revalidated['actions'] = [{'name': a['name'], 'status': 200, 'at': 1797445397486, 'responseAt': 1797445400677} for a in value['actions']]
+        guard.validate_checkpoint(revalidated, revalidated['at'])
+        for key, bad in [('originalCleanupAt', 1797445416262), ('originalCleanupCheckpointSha256', 'd' * 64), ('revalidatedAt', 1797445999999)]:
+            with self.assertRaises(ValueError):
+                guard.validate_checkpoint({**revalidated, key: bad}, revalidated['at'])
+        replayed = copy.deepcopy(revalidated); replayed['revalidation']['apiMutations'] = 1
+        with self.assertRaises(ValueError):
+            guard.validate_checkpoint(replayed, revalidated['at'])
+        variants = []
+        for key in ['mediaRecovered', 'outputVerifiedNow']:
+            changed = copy.deepcopy(value); changed[key] = True; variants.append(changed)
+        for key, bad in [('rawSha256', 'b' * 64), ('bytes', 1), ('rawRehashConfirmed', False), ('browserClosed', False), ('receiverKernelExitConfirmed', False)]:
+            changed = copy.deepcopy(value); changed['failedMedia']['receiver'][key] = bad; variants.append(changed)
+        for key, bad in [('kernelExitMethod', 'pidfd'), ('kernelExitObserved', False), ('diagnosticSha256', 'c' * 64), ('observedAt', now + 1)]:
+            changed = copy.deepcopy(value); changed['failedMedia']['publisher'][key] = bad; variants.append(changed)
+        changed = copy.deepcopy(value); changed['failedMedia']['publisher']['identity']['pid'] += 1; variants.append(changed)
+        changed = copy.deepcopy(value); changed['officialStateSeal']['officialAudioEnded'] = True; variants.append(changed)
+        changed = copy.deepcopy(value); changed['preserved']['pending'] = True; variants.append(changed)
+        for changed in variants:
+            with self.assertRaises(ValueError):
+                guard.validate_checkpoint(changed, now)
+
     def test_exact_scoped_process_vectors_reject_foreign_project_and_arbitrary_roles(self):
         args = [guard.NODE, str(guard.TOOLS / 'bridge/adapter.mjs'), str(guard.RUNTIME / 'private/adapter.json')]
         guard.validate_argv('adapter', args)

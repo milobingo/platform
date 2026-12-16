@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "profile": "vlampie-v51-r2-closed-eighth-fallback-board-only",
+  "gameId": "ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6",
+  "generation": 9,
+  "expiresAt": 1797448310363,
+  "files": [
+    {
+      "name": "baseline-actual-4a2a.mjs",
+      "bytes": 99346,
+      "sha256": "4a2a311e46d0f258f16c30970e6426b6065e156ab898adeabbf7fe30c7d9cfe4"
+    },
+    {
+      "name": "adapter.mjs",
+      "bytes": 102010,
+      "sha256": "086a18dff17075914fc24ff029b6ef4c6ef8b7ae5a231d205d26f49ecd46c200"
+    }
+  ],
+  "activeRuntimeChanged": false,
+  "authorizationChanged": false,
+  "retryPolicyChanged": false,
+  "scopeExtended": false,
+  "launchAuthorized": false,
+  "preparedAt": 1797444586202,
+  "sourceFiles": [
+    {
+      "file": "scripts/vlampie-v5/adapter.mjs",
+      "bytes": 44486,
+      "sha256": "2a01ecd26b5d941946a6896cc29b94c02b31d24a07a26df4340c3aa4bf033c84"
+    },
+    {
+      "file": "scripts/vlampie-v51/native-fallback-board-recovery.mjs",
+      "bytes": 2464,
+      "sha256": "3a92a250de54d5b99da1e161902fbf79ea6157a30ca1a71efa7388f6a0d87d0f"
+    },
+    {
+      "file": "tests/vlampie-v51-native-fallback-board-recovery.test.mjs",
+      "bytes": 7120,
+      "sha256": "248341ad025c11f9b1852e7bb7d3e7411f9eab65274384f5e6231ef1a7c66eb6"
+    }
+  ],
+  "protocolTests": {
+    "passed": 51,
+    "failed": 0,
+    "skipped": 0,
+    "simulated": true
+  },
+  "actualUnrealRecoveryTested": false,
+  "actualProgrammeChanged": false,
+  "actualAdapterReplaced": false,
+  "originalProjectChanged": false
+}

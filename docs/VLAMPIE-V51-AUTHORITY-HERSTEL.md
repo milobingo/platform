@@ -124,3 +124,19 @@ werkelijke autoriteitsproef vóór de uitzending; het bewijst geen overname of
 beeld-/audioherstel midden in een actieve spelronde. De eerste mislukte
 cookielege tweede-tabpoging blijft apart bewaard. De echte latere
 sessieverversing wordt pas na uitvoering apart afgetekend.
+
+## Werkelijke gewone sessievernieuwing tijdens R2
+
+Op 16 december 2026 om 18:08:57–58 UTC zijn de drie bestaande fictieve
+identiteiten opnieuw met zes gewone sessieaanvragen gecontroleerd. De
+sessiemetadata was al vóór deze controle vernieuwd: regie om 18:08:43 en beide
+gezinnen om 18:08:44, met respectievelijk 19:08:43 en 19:08:44 als vervaltijd.
+De metadata veranderde tijdens de controle niet. Welke eerdere gewone
+appaanvraag de vernieuwing veroorzaakte, is niet afzonderlijk geïnstrumenteerd.
+
+Deze controle deed geen aanmelding, export, cookie-installatie of herlading.
+Er kwam geen derde handmatige verversingsronde. De bestaande generatie9 en de
+oorspronkelijke showmachtiging tot **19:11:50.363 UTC** bleven behouden.
+Het [geschoonde meetrapport](../verification/rehearsal/r2-normal-session-renewal-2026-12-16.json)
+bevat alleen rollen, tijdstippen, controle-uitkomsten en herkomsthashes; de
+oorspronkelijke ontvangstbewijzen blijven privé.
