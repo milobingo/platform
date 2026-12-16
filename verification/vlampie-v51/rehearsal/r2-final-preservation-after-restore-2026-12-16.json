@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "profile": "vlampie-v51-r2-final-preservation-after-staging-restore",
+  "at": 1797446617969,
+  "readOnly": true,
+  "sqlWrites": 0,
+  "r3FixtureCreated": false,
+  "r3ScopeIssued": false,
+  "originalStrictFailurePreserved": true,
+  "originalStrictFailureSha256": "cc8949de3e282122fa578ea62d58127eab76aa83157726d5911ceb92447e3efa",
+  "actualVerifiedReceiptSha256": "eb0d7b5cc6c09a0897bac10d4018a28b5aca0bb042a2a399298584726046c04e",
+  "originalStrictCheckerUnchanged": true,
+  "preservation": {
+    "totalGames": 19,
+    "priorGameDocumentsAndRevisionsByteIdentical": 18,
+    "closedR2RawRevision": 13414,
+    "closedR2RawDocumentSha256": "84c97a4f697746070125b351b04c1196643bc6fb4f1799aff193a316bb14d791",
+    "closedR2CanonicalSha256": "698ba381c2b364a7aac4f3e46bcd3be61487a9da85fb252b55807594c8d5e62b",
+    "closedR2CanonicalAndRevisionUnchanged": true,
+    "currentRaw19DocumentsHash": "1a4a34b31f9b015f96ae9e7966b74e250cffa3ec5f0d07aed9164767a23f3fb1",
+    "sameAppRoles": 3,
+    "sameFictionalChildProfiles": 2,
+    "oldOrdersPreservedByRawDocuments": true,
+    "newR2Orders": 0
+  },
+  "explicitOrdinaryRegisterTimerEvidence": [
+    {
+      "accountId": "f9ac0e4b-4e4f-4b33-8ec9-1ff0a78f7394",
+      "profileId": "afc9210f-7a10-46e0-924f-ce5623eac9a0",
+      "bookId": "411795f1-06fd-4389-bcd2-9c0190ea6913",
+      "requestId": "86a15cb5-4730-4873-9d36-a6c6e409a813",
+      "requestAt": 1797434586284,
+      "completedAt": 1797434586665,
+      "oldUntil": 1797423722750,
+      "newUntil": 1797435186487,
+      "derivedExecutionAt": 1797434586487,
+      "executionTimeIndependentlyObserved": false,
+      "derivation": "observed codeAttempts.until minus server register 600000ms; inside immutable completed request interval",
+      "countBefore": 0,
+      "countAfter": 0
+    },
+    {
+      "accountId": "882b84ae-7025-4f2f-b1ec-5bed94c551c6",
+      "profileId": "15f2116c-6b6f-4bf0-ac61-028d775f01f9",
+      "bookId": "3c7e8c6c-4b58-4463-beb2-cce70b574b81",
+      "requestId": "040d60d1-e1f4-4f96-9133-fecd49dd4d77",
+      "requestAt": 1797434587023,
+      "completedAt": 1797434587389,
+      "oldUntil": 1797423723450,
+      "newUntil": 1797435187226,
+      "derivedExecutionAt": 1797434587226,
+      "executionTimeIndependentlyObserved": false,
+      "derivation": "observed codeAttempts.until minus server register 600000ms; inside immutable completed request interval",
+      "countBefore": 0,
+      "countAfter": 0
+    }
+  ],
+  "limitations": [
+    "The two codeAttempts.count values stayed zero. Only individually validated expired-until updates from completed ordinary R2 register requests were normalized in memory, then the original strict checker ran unchanged.",
+    "Derived server execution time is observed timer minus the server fixed 600000 ms interval and lies within each saved request interval; there is no independently saved server execution timestamp.",
+    "Closed R2 comparison uses the existing hostGame projection (brand/default normalization, hidden deck omitted) and canonical control omission; raw revision 13414 and current raw SHA are reported separately.",
+    "Three existing fake authentication subjects were reused with no signup in the bounded action history. No pre-R2 global auth.users snapshot was available.",
+    "The show remains a failed partial rehearsal: 51 official balls, 50 completed speech proofs, partial final 23, 0 official results. No full show, one hour, complete 82 seconds or physical device pass is claimed."
+  ],
+  "stagingAfterRestore": {
+    "revision": "ce8b67ee8f83bce3733f8701f228e4128423d308",
+    "releaseId": "49872908152-1",
+    "configVersion": "staging-vlampie-v5-2026-12-15",
+    "status": "ok"
+  },
+  "productionUnchanged": {
+    "revision": "d7d14958afe1b000d6da4f4310c0aab02c88da36",
+    "releaseId": "45229874387-1",
+    "configVersion": "production-2026-11-15-v1"
+  }
+}

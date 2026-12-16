@@ -1,0 +1,326 @@
+{
+  "version": 1,
+  "profile": "vlampie-v51-r2-actual-received-file-offline-analysis",
+  "status": "partial-failed-rehearsal-analyzed",
+  "gameId": "ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6",
+  "generation": 9,
+  "startedAt": 1797447090963,
+  "finishedAt": 1797447313451,
+  "sourceSha256": "5fceebec000981d74d8510f4604645788d4cac59f0731c1ed2ac6822f4515dbb",
+  "sourceSha256After": "5fceebec000981d74d8510f4604645788d4cac59f0731c1ed2ac6822f4515dbb",
+  "sourceBytes": 797142549,
+  "sourceUnchanged": true,
+  "provenanceSha256": "5e2e4344f1e7b972eb98c193060423dfca024745c7656a89644d11af20f4860b",
+  "decodedArtifactSha256": "946a82f7c895489fd028ca1fe48a50e22f1110bd39b0e27b52b5a09d8258c3d9",
+  "decodedFrames": 70072,
+  "firstSeconds": 0,
+  "lastSeconds": 2363.89,
+  "observedSeconds": 2363.89,
+  "decodedFps": 29.642242236313873,
+  "crcValidFrames": 70066,
+  "uniqueSourceFrames": 70066,
+  "invalidTimecodes": 6,
+  "duplicateSourceFrames": 0,
+  "incompatibleDimensionFrames": 6,
+  "actualIncompatibleFrames": [
+    {
+      "seconds": 2363.742,
+      "sourceAt": null,
+      "source": "unknown",
+      "uniqueSourceFrame": false,
+      "originalWidth": 2,
+      "originalHeight": 2,
+      "formatCompatible": false
+    },
+    {
+      "seconds": 2363.775,
+      "sourceAt": null,
+      "source": "unknown",
+      "uniqueSourceFrame": false,
+      "originalWidth": 2,
+      "originalHeight": 2,
+      "formatCompatible": false
+    },
+    {
+      "seconds": 2363.808,
+      "sourceAt": null,
+      "source": "unknown",
+      "uniqueSourceFrame": false,
+      "originalWidth": 2,
+      "originalHeight": 2,
+      "formatCompatible": false
+    },
+    {
+      "seconds": 2363.841,
+      "sourceAt": null,
+      "source": "unknown",
+      "uniqueSourceFrame": false,
+      "originalWidth": 2,
+      "originalHeight": 2,
+      "formatCompatible": false
+    },
+    {
+      "seconds": 2363.858,
+      "sourceAt": null,
+      "source": "unknown",
+      "uniqueSourceFrame": false,
+      "originalWidth": 2,
+      "originalHeight": 2,
+      "formatCompatible": false
+    },
+    {
+      "seconds": 2363.89,
+      "sourceAt": null,
+      "source": "unknown",
+      "uniqueSourceFrame": false,
+      "originalWidth": 2,
+      "originalHeight": 2,
+      "formatCompatible": false
+    }
+  ],
+  "decodedFrameDurationMs": {
+    "count": 70071,
+    "p50": 33.00000000001546,
+    "p95": 37.00000000003456,
+    "p99": 57.999999999992724,
+    "max": 15115.000000000236
+  },
+  "uniqueSourceFrameDurationMs": {
+    "count": 70065,
+    "p50": 33,
+    "p95": 36,
+    "p99": 66,
+    "max": 231
+  },
+  "decodedGapsOver100ms": 12,
+  "decodedGaps": [
+    {
+      "index": 1679,
+      "fromSeconds": 55.947,
+      "toSeconds": 56.083,
+      "gapMs": 135.99999999999568
+    },
+    {
+      "index": 2076,
+      "fromSeconds": 69.309,
+      "toSeconds": 69.438,
+      "gapMs": 129.0000000000049
+    },
+    {
+      "index": 15557,
+      "fromSeconds": 520.959,
+      "toSeconds": 521.061,
+      "gapMs": 102.00000000008913
+    },
+    {
+      "index": 15590,
+      "fromSeconds": 522.243,
+      "toSeconds": 522.467,
+      "gapMs": 223.9999999999327
+    },
+    {
+      "index": 38607,
+      "fromSeconds": 1293.559,
+      "toSeconds": 1293.66,
+      "gapMs": 101.00000000011278
+    },
+    {
+      "index": 42423,
+      "fromSeconds": 1421.648,
+      "toSeconds": 1421.748,
+      "gapMs": 100.00000000013642
+    },
+    {
+      "index": 42458,
+      "fromSeconds": 1423.018,
+      "toSeconds": 1423.196,
+      "gapMs": 177.99999999988358
+    },
+    {
+      "index": 60073,
+      "fromSeconds": 2013.626,
+      "toSeconds": 2013.726,
+      "gapMs": 100.00000000013642
+    },
+    {
+      "index": 69263,
+      "fromSeconds": 2321.338,
+      "toSeconds": 2321.44,
+      "gapMs": 101.99999999986176
+    },
+    {
+      "index": 69264,
+      "fromSeconds": 2321.44,
+      "toSeconds": 2321.566,
+      "gapMs": 125.99999999974898
+    },
+    {
+      "index": 69296,
+      "fromSeconds": 2322.66,
+      "toSeconds": 2322.86,
+      "gapMs": 200.00000000027285
+    },
+    {
+      "index": 70066,
+      "fromSeconds": 2348.627,
+      "toSeconds": 2363.742,
+      "gapMs": 15115.000000000236
+    }
+  ],
+  "sourceGapsOver100ms": 7,
+  "sourceGaps": [
+    {
+      "index": 1679,
+      "source": "2d",
+      "fromSourceAt": 1797442637862,
+      "toSourceAt": 1797442637993,
+      "gapMs": 131
+    },
+    {
+      "index": 2076,
+      "source": "2d",
+      "fromSourceAt": 1797442651227,
+      "toSourceAt": 1797442651366,
+      "gapMs": 139
+    },
+    {
+      "index": 15561,
+      "source": "2d",
+      "fromSourceAt": 1797443103161,
+      "toSourceAt": 1797443103263,
+      "gapMs": 102
+    },
+    {
+      "index": 15590,
+      "source": "2d",
+      "fromSourceAt": 1797443104184,
+      "toSourceAt": 1797443104415,
+      "gapMs": 231
+    },
+    {
+      "index": 42458,
+      "source": "2d",
+      "fromSourceAt": 1797444004965,
+      "toSourceAt": 1797444005141,
+      "gapMs": 176
+    },
+    {
+      "index": 69264,
+      "source": "2d",
+      "fromSourceAt": 1797444903377,
+      "toSourceAt": 1797444903510,
+      "gapMs": 133
+    },
+    {
+      "index": 69296,
+      "source": "2d",
+      "fromSourceAt": 1797444904598,
+      "toSourceAt": 1797444904796,
+      "gapMs": 198
+    }
+  ],
+  "sourceSegments": [
+    {
+      "source": "2d",
+      "firstSeconds": 0,
+      "lastSeconds": 2348.627,
+      "frames": 70066,
+      "uniqueSourceFrames": 70066,
+      "duplicateSourceFrames": 0,
+      "invalidTimecodes": 0,
+      "seconds": 2348.627,
+      "decodedFps": 29.832323310598063,
+      "uniqueSourceFps": 29.832323310598063
+    },
+    {
+      "source": "unknown",
+      "firstSeconds": 2363.742,
+      "lastSeconds": 2363.89,
+      "frames": 6,
+      "uniqueSourceFrames": 0,
+      "duplicateSourceFrames": 0,
+      "invalidTimecodes": 6,
+      "seconds": 0.1479999999996835,
+      "decodedFps": 33.78378378385603,
+      "uniqueSourceFps": 0
+    }
+  ],
+  "completedHourTest": false,
+  "completedShow": false,
+  "fullPlingo82": false,
+  "exportAttempted": false,
+  "summarySha256": "3e192bb39a782218e7408c7901cbaa23fdaad29b144e9d11bc96aae3592a0cbb",
+  "audio": {
+    "positiveBins": 1002,
+    "durationSeconds": 2363.7,
+    "intervalCount": 87
+  },
+  "sourceTimestampPrecisionPreserved": true,
+  "diagnosticPixelPaddingOnly": true,
+  "formatInvalidFramesExcludedFromSourceMetrics": true,
+  "forcedFrameRate": false,
+  "interpolatedFrames": 0,
+  "physicalOBS": false,
+  "physicalCast": false,
+  "clockSynchronizationVerified": false,
+  "latencyMeasurementApproved": false,
+  "stable30fpsPassed": false,
+  "firstFailedScanPreserved": true,
+  "analysisOnly": true,
+  "privateEvidence": "full-runtime-r2/closed-offline-media-attempt2",
+  "actualBrowserRegression": {
+    "localSyntheticOnly": true,
+    "staging": false,
+    "suites": [
+      "tests/vlampie-v51-rehearsal.test.mjs",
+      "tests/vlampie-v51-media-inspect-browser.test.mjs"
+    ],
+    "passed": 26,
+    "skipped": 0,
+    "variableResolution": "1280x720 -> 2x2 -> 1280x720",
+    "sourceFiles": [
+      {
+        "path": "scripts/vlampie-v51/rehearsal-media-inspect.mjs",
+        "sha256": "3b8d652bfe63ecb01bb0e13a57c4197700bb4866f06cf6eed91f574df7fae7b5",
+        "bytes": 7336
+      },
+      {
+        "path": "tests/vlampie-v51-media-inspect-browser.test.mjs",
+        "sha256": "37dbf02922b24645692fc0a175c9e3d8e7fd6aa644999ae2c26565f674bda4f4",
+        "bytes": 7959
+      }
+    ]
+  },
+  "sourceFiles": [
+    {
+      "name": "rehearsal-media-inspect.mjs",
+      "sha256": "3b8d652bfe63ecb01bb0e13a57c4197700bb4866f06cf6eed91f574df7fae7b5"
+    },
+    {
+      "name": "rehearsal-frame-summary.mjs",
+      "sha256": "64c4e8003f35ac8295540656cbb684e0fb5f2a00e5ebd2812600335b8a42ff89"
+    }
+  ],
+  "decoderTools": [
+    {
+      "name": "ffmpeg",
+      "sha256": "e7e7fb30477f717e6f55f9180a70386c62677ef8a4d4d1a5d948f4098aa3eb99"
+    },
+    {
+      "name": "ffprobe",
+      "sha256": "576c21674291ec1948d507ea8ab0d78eb6621a0be8c6f1a6db0f50c5fcb1e0f9"
+    }
+  ],
+  "decoderExecution": {
+    "cpuCore": 2,
+    "nice": 10,
+    "decoderThreads": 1,
+    "filterThreads": 1
+  },
+  "liveBrowserCallbackCounters": {
+    "displayedCallbacks": 66203,
+    "uniqueSourceCallbacks": 66122,
+    "basis": "Root reviewed the original browser recording report; distinct from offline decoded source frames",
+    "sameCounterAsOfflineDecode": false
+  }
+}
