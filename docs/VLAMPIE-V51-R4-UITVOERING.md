@@ -1,0 +1,38 @@
+# V5.1 — actuele besloten R4-proef
+
+Dit is een uitvoeringslog, geen vrijgave. Productie, bestaande shows en `approvedGames=[]` blijven behouden. Een opname of duurproef telt pas na werkelijk ontvangen beeld en geluid.
+
+## Werkelijk bevestigd op 16 december 2026
+
+- Beschermde staginguitrol [49930657531](https://github.com/milobingo/platform/actions/runs/49930657531) is geslaagd: app `0753e2edf7cf87aad0e40fa966c24fea8b698a82`, release `49930657531-1`, configuratie `staging-vlampie-v51-full-r4-2026-12-16`.
+- Productie-health bevestigt ongewijzigd `d7d14958afe1b000d6da4f4310c0aab02c88da36`, release `45229874387-1` en `production-2026-11-15-v1`.
+- Eén nieuwe besloten show `6927c706-5b2c-4170-8499-9d9a90af449e` heeft vier proefboekjes. Twintig oudere spelrecords, twee fictieve kindprofielen en drie rollen zijn bij aanmaak ongewijzigd gecontroleerd. Er zijn geen echte deelnemers uitgenodigd.
+- De scope is daadwerkelijk uitgegeven om **23:21:12.196 UTC** en vervalt op **17 december 03:21:12.196 UTC**. Deze eindtijd is niet verlengd.
+- De gewone browserbediening doorliep claim (generatie 13), overname in een tweede tab (14) en herladen (15). Daarna is dezelfde bestaande regiehouder via de gewone API gekoppeld aan engine, compositor en OBS; geen nieuwe producerclaim of wijziging van spelcontrole.
+- De show is gewoon gestart en gepauzeerd, met nul getrokken ballen en nul uitslagen op het koppelmeetpunt.
+- Alle 127 vaste audiofragmenten zijn cache-only hergebruikt: nul nieuwe fragmenten en nul providerverzoeken. Voor de 24 bel-/naamclips zijn 24 nieuwe showbindingen gemaakt, zonder oude goedkeuring over te nemen. Volledige afspeelcontrole loopt afzonderlijk; dit is geen menselijke uitspraakgoedkeuring.
+- De helperbundel is apart bewaard op `c978556c5419e2f24839026ee738e7ec30550321`. De echte scopegebonden bundel bevat 202 gehashte bestanden, manifest `578b5b5cd30c2a4eacb6988db4ab95bd753c0fb0dbb52aaec1196fb02eef8f7b`. Een afzonderlijke importderivaat maakt alleen de receiver geschikt voor zijn exacte private SHM-profielmap; de oorspronkelijke 202 bestanden blijven behouden.
+- Onafhankelijke read-only NTP-pakketparen van GPU-machine en ontvangende machine worden werkelijk opgeslagen. Dit verandert geen systeemklok en bewijst op zichzelf geen beeldvertraging.
+
+Het [openbare koppelbewijs](../verification/vlampie-v51/rehearsal/r4-actual-authority-and-pairing-2026-12-16.json) bevat uitsluitend technische metadata en hashes. Toegangsmiddelen en opnames staan buiten Git.
+
+## Nog niet als geslaagd geteld
+
+De nieuwe volledige officiële Plingo-opname van 82 seconden plus bronwissels, alle zeven ontvangen spellen, volledige proefuitzending, daadwerkelijke 7200-secondencontinuïteit en de resterende gesprekken/storingen zijn op dit checkpoint nog open. De eerdere directe GPU-component ontving circa 83 seconden synthetisch materiaal; dit vervangt geen officiële proefuitslag of showmix. De ontvangende CPU-browser presenteerde daarin circa 27 fps; stabiele 30 fps is daarmee niet bewezen.
+
+Fysieke OBS, Chromecast/Google TV, AirPlay en twee menselijke generale repetities zijn voorbereid maar niet uitgevoerd. Zie [operatorrepetities](VLAMPIE-V51-OPERATORREPETITIES.md).
+
+## Exact hervatpunt voor dezelfde werkomgeving
+
+Privéwerkmap: `/home/codex/repos/milobingo/.local/v51-broadcast-private-20261216/full-runtime-r4`.
+
+- Actuele machtiging: `issued-scope.json`; normale browserautoriteit: `bootstrap-authority/final-binding.json`.
+- Werkelijke koppeling: `adopt-broadcast-confirmed.json`; beperkte credentials: `adopted/`.
+- Immutable oorspronkelijke runtimebron: `runtime-tools-actual/source/`; echte bronpin: `runtime-tools-actual/runtime-manifest.json`.
+- Gewone volledige-showconfig: `full-config.json`; iedere toegestane wijziging heeft een apart origineel en amendmentbewijs.
+- Afzonderlijk technisch 83s-ontvangerplan: `technical83-preparation/`; dit start geen recorder of duurproef.
+- Reguliere 7200s-ontvangerderivaat: `receiver-shm-entry-overlay/`, manifest `5eb19b46ab7a2cf560b915bcab70b78708226a51f5745b966f45472c547e4485`.
+- Klokcollector: `clock-watch-attempt1-process.json`; bronpulscontroller: `clock-mcp-pulse-attempt2-controller.json`, functions-cel `2260`. De eerste cel `2258` is gestopt na een lokale fout vóór de eerste inboxpublicatie; die fout is behouden.
+- Native-runtime op RunPod: `/tmp/vlampie-v51-staging-full-show-r4-20261216`; eigen IPC: `/dev/shm/vlampie-v51-staging-full-show-r4-20261216/ipc`; originele 490 bestanden blijven onder `/workspace/Vlampie/DuindorpLiveV22/project`.
+
+Controleer vóór een vervolg eerst de oorspronkelijke eindtijd en daadwerkelijke PID/starttijd/commandofingerprints. Herstart geen verlopen scope, herhaal geen officiële onthulling en neem oude mislukte duurvensters niet over. Gebruik na afloop de gewone beperkte intrekkingen, stop uitsluitend eigen geverifieerde processen, bewaar de opnames en herstel staging via de beschermde uitrolroute naar de normale configuratie. De [R3-uitvoering](VLAMPIE-V51-R3-UITVOERING.md) blijft als afzonderlijke mislukte historie behouden.
