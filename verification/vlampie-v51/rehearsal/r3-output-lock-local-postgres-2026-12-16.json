@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "profile": "local-fictitious-postgresql-mixed-output",
+  "startedAt": 1797452666747,
+  "finishedAt": 1797452667278,
+  "gameWrites": 43,
+  "outputWrites": 83,
+  "heartbeats": 2,
+  "durations": {
+    "gameCommit": {
+      "count": 40,
+      "p50Ms": 11.905,
+      "p95Ms": 16.668,
+      "maximumMs": 18.599
+    },
+    "publication": {
+      "count": 40,
+      "p50Ms": 11.629,
+      "p95Ms": 18.532,
+      "maximumMs": 23.503
+    },
+    "audioStart": {
+      "count": 2,
+      "p50Ms": 30.3,
+      "p95Ms": 33.312,
+      "maximumMs": 33.312
+    }
+  },
+  "networkMediaTest": false,
+  "stagingTest": false,
+  "proof": {
+    "logs": {
+      "baseline.log": "c0770f344aaa06bd1f527e0c394a078642bcc6a938b2efd856bd5e6d0e200825",
+      "candidate1.log": "6bdf9803c958e71c8682f4507f151d5be37f3ab5f381f67583abe7da8cdd37cf",
+      "candidate-regression.log": "1fc9499078b740af7fef5560d956d91cc3a90b7d6bee65315273a35878fd91f7",
+      "final-output-guard.log": "52cc04dbd250c7c2578c8a1f07e00c79632180403e266ba5fa775d02f7797724"
+    },
+    "candidateCommit": "d4b98e6655d6205109fec2b08fbba119811f3989",
+    "guardTests": 24,
+    "guardPassed": 24,
+    "guardSkipped": 0,
+    "combinedStorageQueueGuardPassed": 44,
+    "combinedSkipped": 0,
+    "image": "postgres:17-alpine@sha256:266d3c257594e195b309ae9d1805e54c788f1d7b375f56bf6c367aac6c917e7b",
+    "memoryBytes": 536870912,
+    "cpus": 1,
+    "dataTmpfsBytes": 268435456,
+    "defaultSerializableActualConflict": true,
+    "forcedAfterSnapshotRaceAdmissions": 20,
+    "forceRaceGameCommits": 20,
+    "productionChanged": false,
+    "stagingChanged": false
+  }
+}
