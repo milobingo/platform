@@ -1,0 +1,188 @@
+{
+  "version": 1,
+  "observedAt": 1797435778275,
+  "gameId": "ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6",
+  "generation": 9,
+  "expiresAt": 1797448310363,
+  "processReceipt": {
+    "version": 1,
+    "gameId": "ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6",
+    "generation": 9,
+    "expiresAt": 1797448310363,
+    "startedAt": 1797435728109,
+    "readOnly": true,
+    "periodSeconds": 10,
+    "localObserver": {
+      "pid": 2197170,
+      "uid": 1001,
+      "startTicks": "62219559",
+      "cmdSha256": "26c6e2b2684266b8b2e87b581df702d0f71d746ca88bd89c002091b58dedf09b"
+    },
+    "ssh": {
+      "pid": 2197171,
+      "uid": 1001,
+      "startTicks": "62219562",
+      "cmdSha256": "39f856eae581bc2c8a64090cef470ac7ad15ffa88d2aa2fd90835b6a22bed413"
+    },
+    "remoteSourceSha256": "30d99642282bafd842fda482c300f56a733a0a2d5a9743373dcce0945a7a297f",
+    "helperSha256": "b62a1c0102bc5cfc4fad6194d3e9fb3b45fcbfd35e7ff2c73713c3a0874cc9b4",
+    "output": "/home/codex/repos/milobingo/.local/v51-broadcast-private-20261216/full-runtime-r2/host-samples.jsonl"
+  },
+  "firstSample": {
+    "version": 1,
+    "format": "vlampie-v51-r2-read-only-host",
+    "gameId": "ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6",
+    "generation": 9,
+    "expiresAt": 1797448310363,
+    "sequence": 0,
+    "observedAtMs": 1797435729292,
+    "completedAtMs": 1797435731358,
+    "host": "dg-nxttrack-01",
+    "observerIdentity": {
+      "pid": 2884333,
+      "uid": 1006,
+      "startTicks": "173242514",
+      "cmdSha256": "3c29bbbf9dc023a32706a1cf1220e718bf41ee08e673a2093948a831a79745ec"
+    },
+    "sourceSha256": "30d99642282bafd842fda482c300f56a733a0a2d5a9743373dcce0945a7a297f",
+    "periodSeconds": 10,
+    "cpuCount": 4,
+    "cpuTotal": 687884874,
+    "cpuIdle": 601598382,
+    "cpuUtilizationPercent": null,
+    "memTotalBytes": 8121925632,
+    "memAvailableBytes": 4272291840,
+    "interfaces": {
+      "eth0": {
+        "rxBytes": 455162304000,
+        "rxPackets": 107347330,
+        "rxErrors": 0,
+        "rxDropped": 0,
+        "txBytes": 80145555064,
+        "txPackets": 107506074,
+        "txErrors": 0,
+        "txDropped": 0
+      }
+    },
+    "rxBytes": 455162304000,
+    "txBytes": 80145555064,
+    "rxMbps": null,
+    "txMbps": null,
+    "docker": {
+      "measured": true,
+      "scope": "three-staging-containers-only",
+      "containers": {
+        "milo-media-staging-livekit-1": {
+          "CPUPerc": "6.95%",
+          "MemUsage": "82.94MiB / 768MiB",
+          "MemPerc": "10.80%",
+          "NetIO": "0B / 0B",
+          "BlockIO": "172MB / 0B",
+          "PIDs": "9"
+        },
+        "milo-media-staging-ingress-1": {
+          "CPUPerc": "0.15%",
+          "MemUsage": "24.89MiB / 512MiB",
+          "MemPerc": "4.86%",
+          "NetIO": "0B / 0B",
+          "BlockIO": "72MB / 0B",
+          "PIDs": "9"
+        },
+        "milo-media-staging-egress-1": {
+          "CPUPerc": "58.42%",
+          "MemUsage": "449.9MiB / 1.5GiB",
+          "MemPerc": "29.29%",
+          "NetIO": "0B / 0B",
+          "BlockIO": "367MB / 4.55GB",
+          "PIDs": "52"
+        }
+      },
+      "networkLimitation": "host-network container NetIO can remain0; use host netdev totals only as shared-host data"
+    },
+    "servicesChanged": false,
+    "firewallChanged": false,
+    "systemClockChanged": false,
+    "scopeLimitation": "CPU/RAM/netdev are whole shared VPS, including other projects; not per-show or exclusive staging attribution"
+  },
+  "latestSampleAtStartVerification": {
+    "version": 1,
+    "format": "vlampie-v51-r2-read-only-host",
+    "gameId": "ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6",
+    "generation": 9,
+    "expiresAt": 1797448310363,
+    "sequence": 4,
+    "observedAtMs": 1797435769292,
+    "completedAtMs": 1797435771344,
+    "host": "dg-nxttrack-01",
+    "observerIdentity": {
+      "pid": 2884333,
+      "uid": 1006,
+      "startTicks": "173242514",
+      "cmdSha256": "3c29bbbf9dc023a32706a1cf1220e718bf41ee08e673a2093948a831a79745ec"
+    },
+    "sourceSha256": "30d99642282bafd842fda482c300f56a733a0a2d5a9743373dcce0945a7a297f",
+    "periodSeconds": 10,
+    "cpuCount": 4,
+    "cpuTotal": 687900347,
+    "cpuIdle": 601608825,
+    "cpuUtilizationPercent": 33.59073359073359,
+    "memTotalBytes": 8121925632,
+    "memAvailableBytes": 4272652288,
+    "interfaces": {
+      "eth0": {
+        "rxBytes": 455521736732,
+        "rxPackets": 107396910,
+        "rxErrors": 0,
+        "rxDropped": 0,
+        "txBytes": 80204589187,
+        "txPackets": 107548192,
+        "txErrors": 0,
+        "txDropped": 0
+      }
+    },
+    "rxBytes": 455521736732,
+    "txBytes": 80204589187,
+    "rxMbps": 73.53464683020337,
+    "txMbps": 12.343341415229354,
+    "docker": {
+      "measured": true,
+      "scope": "three-staging-containers-only",
+      "containers": {
+        "milo-media-staging-livekit-1": {
+          "CPUPerc": "7.08%",
+          "MemUsage": "77.07MiB / 768MiB",
+          "MemPerc": "10.03%",
+          "NetIO": "0B / 0B",
+          "BlockIO": "172MB / 0B",
+          "PIDs": "9"
+        },
+        "milo-media-staging-ingress-1": {
+          "CPUPerc": "0.16%",
+          "MemUsage": "24.89MiB / 512MiB",
+          "MemPerc": "4.86%",
+          "NetIO": "0B / 0B",
+          "BlockIO": "72MB / 0B",
+          "PIDs": "9"
+        },
+        "milo-media-staging-egress-1": {
+          "CPUPerc": "61.42%",
+          "MemUsage": "451.3MiB / 1.5GiB",
+          "MemPerc": "29.38%",
+          "NetIO": "0B / 0B",
+          "BlockIO": "367MB / 4.55GB",
+          "PIDs": "51"
+        }
+      },
+      "networkLimitation": "host-network container NetIO can remain0; use host netdev totals only as shared-host data"
+    },
+    "servicesChanged": false,
+    "firewallChanged": false,
+    "systemClockChanged": false,
+    "scopeLimitation": "CPU/RAM/netdev are whole shared VPS, including other projects; not per-show or exclusive staging attribution"
+  },
+  "sampleCountAtVerification": 5,
+  "activeObserver": true,
+  "scopeLimitation": "Only the3 named staging containers are separately measured. HostCPU/RAM/eth0totals include other VPS projects. DockerCPUpercent uses one-core units and host-network NetIOzeros are not absence of media traffic.",
+  "configurationChanged": false,
+  "credentialsPrinted": false
+}

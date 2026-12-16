@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "at": "2026-12-16T15:47:57.509964+00:00",
+  "kind": "local-regression-tests-not-runtime-acceptance",
+  "node": {
+    "passed": 24,
+    "failed": 0,
+    "skipped": 0,
+    "outputSha256": "55796f8464af431baa001025ddabacaeb052352d14d691f625baa803b2635220",
+    "includesRealIsolatedChromiumContextTests": true,
+    "includesMockFullShowHandlerTests": true,
+    "actualStagingFullShowClaimed": false
+  },
+  "python": {
+    "passed": 10,
+    "failed": 0,
+    "groups": {
+      "eighthProcessIdentityAndKernelPidfdExit": 5,
+      "recoveryPacketObserver": 3,
+      "readOnlyVpsObserver": 2
+    },
+    "actualProcessSignalClaimed": false
+  },
+  "eslint": "passed-for-modified-node-helper-and-test-files",
+  "sources": {
+    "scripts/vlampie-v51/rehearsal-page-context.mjs": "29f3eff6ec10a2a1b243749c84af0bcbb8cfa6a4b18ebde8200b994f1894e7cd",
+    "scripts/vlampie-v51/rehearsal-auth-refresh.mjs": "acb7f747bdcade8ecb23298430967159a7d7335c4d79b909f102d6b1e86e4990",
+    "scripts/vlampie-v51/rehearsal-call-import-review.mjs": "f4e2910babd5b7dbf8655ac8ed0c1859a69588349708e5fe1fe0a972d9085a58",
+    "scripts/vlampie-v51/rehearsal-call-silence.mjs": "a32057e9ba76218104000bf50948ab9799eba3284a2a1212ed8cf5e80960ec8e",
+    "scripts/vlampie-v51/rehearsal-encrypt-transfer.mjs": "7f03ea371297a8d5207de9bc4faf3502602f69191e0bd79cc79bd8a5cf253679",
+    "scripts/vlampie-v51/rehearsal-targets.mjs": "65db610c26d5687b85a7d2dd1f9eff91c21aaa2dd94ee7d279bbcd359461407b",
+    "scripts/vlampie-v51/video-r2-eighth-process-control.py": "e1bce0d970a8bb9d36be2fe1087699983b60e6d4d80fe1e9b6336ae928718b7d",
+    "scripts/vlampie-v51/video-r2-recovery-observe.py": "9aac8fb6c006479a2e22e8f6f6874745a21b7fd63f61dffdce2cb2a464757eda",
+    "scripts/vlampie-v51/video-r2-host-observe.py": "b62a1c0102bc5cfc4fad6194d3e9fb3b45fcbfd35e7ff2c73713c3a0874cc9b4"
+  },
+  "scope": {
+    "gameId": "ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6",
+    "generation": 9,
+    "expiresAt": 1797448310363,
+    "fixedExpiryExtended": false
+  },
+  "productionChanged": false
+}

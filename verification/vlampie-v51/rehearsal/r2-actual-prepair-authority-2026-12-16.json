@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "observedAt": 1797434489063,
+  "gameId": "ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6",
+  "generation": 9,
+  "expiresAt": 1797448310363,
+  "conditions": "draft-before-AV-pairing",
+  "canonicalSha256": "33943e462ac3f08e0a32d34f08d60ad6687b3586e331859718bb704a97602cdb",
+  "actualSecondTabTakeover": true,
+  "actualActivePageReload": true,
+  "oldGenerationStudioWritesRejected": true,
+  "stages": [
+    {
+      "kind": "second-tab-takeover",
+      "status": "passed",
+      "previousGeneration": 7,
+      "newGeneration": 8,
+      "oldGenerationRejected": "producer_required"
+    },
+    {
+      "kind": "active-page-reload",
+      "status": "passed",
+      "previousGeneration": 8,
+      "newGeneration": 9,
+      "oldGenerationRejected": "producer_required"
+    }
+  ],
+  "firstAttempt": {
+    "status": "failed-before-takeover",
+    "cause": "CDP-created-second-tab-in-anonymous-default-context",
+    "originalClaimGeneration": 7,
+    "automaticRetry": false
+  },
+  "secondAttempt": "explicit same-incognito-target helper after actual Chromium regression",
+  "runtimePinInitiallyIssued": true,
+  "oldR1ScopeChanged": false,
+  "scopeExtended": false,
+  "AVPairingOccurred": false,
+  "showStarted": false,
+  "productionChanged": false,
+  "credentialsPrinted": false
+}

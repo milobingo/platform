@@ -1,0 +1,9 @@
+// Local cryptographic roundtrip only; no provider/network or real grants.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp,writeFile,rm,chmod} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {generateKeyPairSync,createPublicKey,diffieHellman,createHash,createDecipheriv} from 'node:crypto';
+import {encryptV51PrivateTransfer} from '../scripts/vlampie-v51/rehearsal-encrypt-transfer.mjs';
+test('private transfer emits only authenticated encrypted bytes and preserves source hashes without disclosing plaintext',async()=>{const dir=await mkdtemp(join(tmpdir(),'v51-encrypt-'));try{const file=join(dir,'session.json'),bytes=Buffer.from('{"secret":"LOCAL-TEST-ONLY-DO-NOT-USE"}\n');await writeFile(file,bytes,{mode:0o600});const pair=generateKeyPairSync('x25519'),pub=pair.publicKey.export({format:'der',type:'spki'}).toString('base64'),e=await encryptV51PrivateTransfer([file],pub);assert(!JSON.stringify(e).includes('LOCAL-TEST'));const key=createHash('sha256').update(diffieHellman({privateKey:pair.privateKey,publicKey:createPublicKey({key:Buffer.from(e.ephemeralPublicKey,'base64'),format:'der',type:'spki'})})).digest(),d=createDecipheriv('aes-256-gcm',key,Buffer.from(e.iv,'base64'));d.setAuthTag(Buffer.from(e.tag,'base64'));const plain=Buffer.concat([d.update(Buffer.from(e.ciphertext,'base64')),d.final()]);assert.equal(createHash('sha256').update(plain).digest('hex'),e.plaintextSha256);const p=JSON.parse(plain);assert.equal(p.files[0].name,'session.json');assert.deepEqual(Buffer.from(p.files[0].base64,'base64'),bytes);assert.equal(p.files[0].sha256,createHash('sha256').update(bytes).digest('hex'));await chmod(file,0o644);await assert.rejects(encryptV51PrivateTransfer([file],pub));}finally{await rm(dir,{recursive:true});}});

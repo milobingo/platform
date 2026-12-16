@@ -7,8 +7,8 @@ export const V51_FULL_REHEARSAL_IDS=Object.freeze([
 ]);
 export const V51_FULL_REHEARSAL_SCOPES=Object.freeze({
  '25adab81-caf4-4f25-b6c0-2cc3a30ba93a':Object.freeze({generation:6,expiresAt:1797433053321}),
- // Intentionally unavailable until root issues a NEW bounded R2 grant.
- 'ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6':null,
+ // Actual separate scope and final ordinary UI authority, 2026-12-16.
+ 'ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6':Object.freeze({generation:9,expiresAt:1797448310363}),
 });
 /** Two separately provisioned full shows, never a wildcard or grant renewal.
  * Both the private provisioner and public app must agree on marker and owner. */

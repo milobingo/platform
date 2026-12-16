@@ -77,12 +77,50 @@ Deze voorbereidingshelper wijzigt geen runtime-allowlist en autoriseert geen
 publisher, token, opname of nieuwe spelhandeling. Hij vormt daarom geen
 bewijs van een uitgevoerde overname tijdens de uitzending.
 
-## Lokaal bewijs
+## Vernieuwen van bestaande gezins- en regiesessies
+
+De gewone nieuwe aanmelding van dezelfde drie fictieve accounts staat los van
+showmachtigingen. Bewaar de oude exports en breng de drie verse exports naar
+een nieuwe private map. [rehearsal-auth-refresh.mjs](../scripts/vlampie-v51/rehearsal-auth-refresh.mjs)
+maakt zelf geen login, account, rol, grant of scopeverlenging. De helper vereist
+dezelfde daadwerkelijk gepinde R2-binding en een werkelijk gepauzeerd
+checkpoint zonder reservering, open meldvenster of gesprek.
+
+Bij een CDP-verbinding kan `page.context()` bestaande incognitotabs tonen terwijl
+`newPage()` of `addCookies()` feitelijk de cookielege Chrome-defaultcontext
+gebruikt. Een nieuwe tweede regietab wordt daarom met `Target.createTarget`
+expliciet in de bestaande `Target.browserContextId` geopend. Cookieverversing
+gebruikt `Storage.setCookies` met diezelfde werkelijk gecontroleerde
+incognitocontext. Er worden geen cookies naar een andere context gekopieerd.
+Vervallen chunknamen van uitsluitend dezelfde Supabase-authcookie worden
+verwijderd; overige cookies blijven behouden.
+
+Vóór en na het toepassen moeten alle drie echte `/api/auth/session`- en
+`/api/player/session`-antwoorden dezelfde accountrol en kindprofielen bevestigen.
+De bestaande pagina's blijven geopend. Er is geen reload of producerclaim;
+controle-ID, instance, generatie, epoch, spelinhoud en proefvervaltijd blijven
+behouden. Normale heartbeatverlenging van dezelfde lease mag doorgaan. De
+private receipt bewaart inputhashes, cookiehashes zonder waarden, echte
+doelcontext, identiteit en canonieke voor/na-controle. Een fout wordt bewaard
+zonder automatische herhaling.
+
+## Bewijs en grenzen
 
 [vlampie-v51-authority.test.mjs](../tests/vlampie-v51-authority.test.mjs)
-controleert vijf gerichte scenario's: scope-/AV-weigeringen, de lokale
-UI-protocolvolgorde, canonieke lineage, weigering van een actieve oude writer
-en feitelijke private bestandshashes/kopieën. De browserpoort in deze tests is
-een uitdrukkelijke lokale double. Opaque `.mp4`-testbytes bewijzen alleen
-hashcontrole, geen decodeerbaar spel. Echte stagingovername, werkelijke reload
-en mediaherstel worden pas na uitvoering apart afgetekend.
+controleert zes gerichte scenario's: vijf lokale protocol- en bestandstests,
+plus een echte geïsoleerde Chromium-proef die de defaultcontextfout reproduceert
+en herstel via de oorspronkelijke incognitocontext aantoont. Opaque
+`.mp4`-testbytes bewijzen alleen hashcontrole, geen decodeerbaar spel.
+[vlampie-v51-auth-refresh.test.mjs](../tests/vlampie-v51-auth-refresh.test.mjs)
+voegt drie controles toe, waaronder feitelijk toepassen en verifiëren van
+synthetische cookies in een echte geïsoleerde Chromecontext zonder reload of
+wijziging van de defaultcontext.
+
+De echte R2-overname en herlading vóór AV-pairing zijn afzonderlijk uitgevoerd
+op het nieuwe concept: gewone claim naar generatie7, bewuste tweede-tabovername
+naar8, echte herlading en bewuste herstelovername naar9. Beide oude generaties
+kregen aantoonbaar `409 producer_required` zonder canonieke mutatie. Dit is een
+werkelijke autoriteitsproef vóór de uitzending; het bewijst geen overname of
+beeld-/audioherstel midden in een actieve spelronde. De eerste mislukte
+cookielege tweede-tabpoging blijft apart bewaard. De echte latere
+sessieverversing wordt pas na uitvoering apart afgetekend.

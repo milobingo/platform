@@ -89,6 +89,8 @@ jobs:
           python3 -B tests/vlampie-v51-r2-process-control.test.py
           python3 -B tests/vlampie-v51-postshow-resource.test.py
           python3 -B tests/vlampie-v51-eighth-process-control.test.py
+          python3 -B tests/vlampie-v51-r2-recovery-observe.test.py
+          python3 -B tests/vlampie-v51-r2-host-observe.test.py
       - name: Protected deployment and one-time handoff boundaries
         run: |
           python3 -B tests/check-protected-deployer.py

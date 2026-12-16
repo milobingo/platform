@@ -46,9 +46,18 @@ class EighthGuard(unittest.TestCase):
             send.assert_not_called()
             close.assert_called_once_with(42)
 
+    def test_changed_argv_or_pid_lookup_failure_is_not_kernel_exit_evidence(self):
+        value = {'identitySha256': 'a' * 64}
+        with mock.patch.object(module, 'inspect', return_value=value), mock.patch.object(module.os, 'pidfd_open', return_value=42), mock.patch.object(module.os, 'close'), mock.patch.object(module.signal, 'pidfd_send_signal') as send, mock.patch.object(module.base, 'process_identity', side_effect=ValueError('exec changed argv')) as identity, mock.patch.object(module.select, 'select', return_value=([], [], [])), mock.patch.object(module.time, 'monotonic', side_effect=[100, 100, 100, 109]):
+            proof = module.terminate(123, '100', pathlib.Path('/private/checkpoint'), 'a' * 64)
+            self.assertFalse(proof['processExited'])
+            self.assertFalse(proof['forced'])
+            identity.assert_not_called()
+            send.assert_called_once_with(42, module.signal.SIGTERM, None, 0)
+
     def test_exit_is_observed_and_only_one_pidfd_sigterm_is_permitted(self):
         value = {'identitySha256': 'a' * 64}
-        with mock.patch.object(module, 'inspect', return_value=value), mock.patch.object(module.os, 'pidfd_open', return_value=42), mock.patch.object(module.os, 'close'), mock.patch.object(module.signal, 'pidfd_send_signal') as send, mock.patch.object(module.base, 'process_identity', side_effect=FileNotFoundError):
+        with mock.patch.object(module, 'inspect', return_value=value), mock.patch.object(module.os, 'pidfd_open', return_value=42), mock.patch.object(module.os, 'close'), mock.patch.object(module.signal, 'pidfd_send_signal') as send, mock.patch.object(module.select, 'select', return_value=([42], [], [])):
             proof = module.terminate(123, '100', pathlib.Path('/private/checkpoint'), 'a' * 64)
             self.assertTrue(proof['actualFault'])
             self.assertTrue(proof['processExited'])

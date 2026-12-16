@@ -81,3 +81,17 @@ python3 tests/vlampie-v51-eighth-process-control.test.py -v
 ```
 
 Nog uit te voeren: alle werkelijke stop-/herstelhandelingen, de onafhankelijke ontvangen storingsfilm en de hervatte spellen 9/10. Geen native binary, v2-bundel, app/servergate of bestaande show is door deze bronvoorbereiding gewijzigd.
+
+### Eerste toegepaste recoverypacket werkelijk vastleggen
+
+De gewone adapter kan na nativeverlies blijven wachten en herstellen; beëindig hem dan niet. Zijn eerste recoverypacket kan na ongeveer250–500ms alweer door een normale packet zijn vervangen. Alleen later `recoveryRequired:true` uit een journal lezen bewijst geen werkelijk toegepaste eerste herstelpacket.
+
+De afzonderlijke read-only helper `video-r2-recovery-observe.py` kan daarom vóór de eigen nativeherstart worden gestart met het vers uit het recoververzoek overgenomen checkpoint:
+
+```sh
+python3 -B /tmp/vlampie-v51-r2-eighth-incident-tools-20261216/video-r2-recovery-observe.py --checkpoint /een/werkelijk/privaat/recover-checkpoint.json --observe
+```
+
+Voer hem als UID1000 uit; de bestaande92a9companion staat in dezelfde map. Zonder `--observe` valideert hij alleen. Met de vlag leest hij maximaal420seconden uitsluitend de bestaande private snapshot-,ACK- en capturering, iedere20ms. Hij schrijft eenmaal `R2/private/native-recovery-<presentationId>.json` wanneer de nieuwe capture-ID, dezelfde epoch/stand, pauze/2D, verse bijpassende toepassing, niet-vrijgegeven uitslag en `recovery:true/reveal:null/replayAudio:false` plus herstelde commando's echt tegelijk zijn waargenomen. De helper kan geen proces starten of signaleren, geen API aanroepen en geen grant of spelstaat wijzigen. De receipt blijft nadrukkelijk `programmeReceived:false`; de normale resultaatpoort controleert daarna zelfstandig nieuwe native-observatie en ontvangen2D-uitvoer.
+
+Drie gerichte lokale tests controleren de binding en afwijzing van oude, onjuiste of replayende samples. De helper is voorbereid; een werkelijke recovery-observatie staat nog open. Hij wijzigt de B5-binary en de v2-bundel niet.

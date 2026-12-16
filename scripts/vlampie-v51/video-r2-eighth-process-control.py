@@ -13,6 +13,7 @@ import json
 import os
 import pathlib
 import signal
+import select
 import time
 
 BASE_PATH = pathlib.Path(__file__).with_name('video-r2-process-control.py')
@@ -82,11 +83,11 @@ def terminate(pid, ticks, checkpoint, approved):
         signal.pidfd_send_signal(fd, signal.SIGTERM, None, 0)
         deadline = time.monotonic() + 8
         while time.monotonic() < deadline:
-            try:
-                base.process_identity(pid, 'native')
-            except (FileNotFoundError, ProcessLookupError, ValueError):
+            # PID reuse, exec or a changed argv is not exit evidence. The kernel
+            # makes this exact pidfd readable only when its process has exited.
+            ready, _, _ = select.select([fd], [], [], min(.05, max(0, deadline - time.monotonic())))
+            if fd in ready:
                 return {**first, 'at': int(time.time() * 1000), 'actualFault': True, 'signalled': True, 'processExited': True, 'forced': False}
-            time.sleep(.05)
         return {**first, 'at': int(time.time() * 1000), 'actualFault': True, 'signalled': True, 'processExited': False, 'forced': False}
     finally:
         os.close(fd)

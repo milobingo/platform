@@ -6,6 +6,7 @@ import {join,resolve,dirname} from 'node:path';
 import {installV51ShowBrowser} from './rehearsal-show-browser.mjs';
 import {rehearsalBinding} from './rehearsal-show.mjs';
 import {rehearsalRequire as check,rehearsalHash} from './rehearsal-journal.mjs';
+import {createV51SameContextPage} from './rehearsal-page-context.mjs';
 import {v51ExpectedInterruption,V51_EIGHTH_FAULT,v51FirstSevenEvidence,v51EighthIdentity,v51EighthFaultReady,v51EighthFaultReceipt,v51OfficialResultSeal,assertV51InterruptedEighth} from './rehearsal-eighth-interruption.mjs';
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 export async function hashV51ReceivedPrefix(file,{directory,minimumBytes=100000,exactBytes}={}){
@@ -103,7 +104,7 @@ export function createV51ShowPorts({config,probes,ownerPage,receiverPage,read,wr
    check(rehearsalHash(first.result||first.command||null)===rehearsalHash(second.result||second.command||null),'v51_full_duplicate_response');return {actualFault:true,actualInterruption:'duplicate-normal-camera-prepare-request',commandId:current.command.id,oneQueuedCommand:true,nativeApplied:true,programmeSource:current.view.programme.source,oldCueReplayed:false};
   }
   if(['second-tab','reload'].includes(input.name)){
-   const before=await api(studioPath),tab=await ownerPage.context().newPage();let writesBlocked=0;
+   const before=await api(studioPath),created=await createV51SameContextPage(ownerPage.context().browser(),ownerPage,{signal,now,sleep}),tab=created.page;let writesBlocked=0;
    try{await tab.route('**/*',route=>{if(!['GET','HEAD'].includes(route.request().method())){writesBlocked++;return route.abort();}return route.continue();});await tab.goto(config.origin+'/#/vlampie-v5/'+binding.gameId+'/screen/board',{waitUntil:'domcontentloaded'});await tab.locator('.v5-workspace').waitFor({timeout:30000});if(input.name==='reload'){await tab.reload({waitUntil:'domcontentloaded'});await tab.locator('.v5-workspace').waitFor({timeout:30000});}await sleep(1000);const after=await api(studioPath);const identity=value=>({id:value?.id,instanceId:value?.instanceId,generation:value?.generation});check(rehearsalHash(identity(before.producer))===rehearsalHash(identity(after.producer))&&after.producer.until>now(),'v51_full_second_tab_changed_producer');return {actualFault:true,actualInterruption:input.name==='reload'?'read-only-monitor-reload':'read-only-second-regie-tab',readOnly:true,writesBlocked,producerReloadTested:false,oldCueReplayed:false};}finally{await tab.close();}
   }
   check(false,'v51_port_actual_'+input.name.replaceAll('-','_')+'_unavailable');
