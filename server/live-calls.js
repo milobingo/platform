@@ -1,6 +1,6 @@
 import {v51PresenterConfiguration,v51CallAllowed,assertV51CallStartWindow,VLAMPIE_V51_CALL_PROFILE} from './vlampie-v51-presenter-scope.js';
 import {assertV51CallSpeech,assertV51PreparedCallBudget} from './vlampie-v51-call-media.js';
-import {LIVE_CALL_REACTIONS} from '../public/vlampie-v51-call-script.js';
+import {LIVE_CALL_REACTIONS,V51_CALL_MAGIC_VISUAL_MS} from '../public/vlampie-v51-call-script.js';
 import {handleOpenAI} from './openai.js';
 import {callEntryAvailability,reserveCallCue,scheduleCallCue,skipCallCue,completeCallCue,winnerAnnouncementText,winnerCallGreeting,WINNER_SPEECH_VERSION,ensureWinnerCallCue} from './call-cues.js';
 import {playerIdentity} from './player-identity.js';
@@ -325,7 +325,7 @@ export async function handleLiveCalls(request,env,fetcher=fetch){
    const claim=crypto.randomUUID();await change(current=>{if(current.phase!=='live'||current.magic?.id!==body.magicId)throw livekitError('De toverkeuze is intussen beëindigd.');if(!current.magic.effectClaim&&!current.magic.playedAt)current.magic.effectClaim={id:claim,outputId:clientId,claimedAt:Date.now()};});return json({call:safe(c,role,clientId),effectGranted:c.magic?.effectClaim?.id===claim,serverTime:Date.now()});
   }else if(action==='magic-played'&&v51){
    await change(current=>transitionLiveCall(current,action,role,{...body,clientId},Date.now()));
-   await bingo.mutate(c.gameId,{},game=>{if(!v51PresenterConfiguration(env,game)||!matchingHold(game,c)||c.phase!=='live'||!c.magic?.effectClaim||!c.magic.playedAt)throw livekitError('Het bevestigde magie-effect hoort niet meer bij dit livegesprek.');if(game.v51CallPresentation?.magicId===c.magic.id)return;game.v51CallPresentation={version:1,callId:c.id,magicId:c.magic.id,choice:c.magic.choice,effectId:c.magic.effectId,startedAt:c.magic.playedAt,durationMs:c.magic.choice==='stars'?9000:6000};});
+   await bingo.mutate(c.gameId,{},game=>{if(!v51PresenterConfiguration(env,game)||!matchingHold(game,c)||c.phase!=='live'||!c.magic?.effectClaim||!c.magic.playedAt)throw livekitError('Het bevestigde magie-effect hoort niet meer bij dit livegesprek.');if(game.v51CallPresentation?.magicId===c.magic.id)return;game.v51CallPresentation={version:1,callId:c.id,magicId:c.magic.id,choice:c.magic.choice,effectId:c.magic.effectId,startedAt:c.magic.playedAt,durationMs:V51_CALL_MAGIC_VISUAL_MS[c.magic.choice]};});
   }else if(action==='withdraw-consent'){
    if(role!=='player')throw livekitError('Alleen het geselecteerde gezin kan deze toestemming intrekken.',403);
    await bingo.mutate(c.gameId,{},game=>{const entry=game.participation?.find(e=>e.id===c.entryId&&e.accountId===identity.user);if(entry){entry.callStatus='withdrawn';entry.callConsentEnabled=false;entry.callPresenceAt=null;entry.callConsentAt=null;entry.parentConsent=false;}game.events.push({type:'call-consent-withdrawn',callId:c.id,at:Date.now()});});
