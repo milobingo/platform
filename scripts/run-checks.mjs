@@ -52,6 +52,7 @@ checks.unshift('tests/vlampie-v51-clock.test.mjs','tests/vlampie-v51-video-nativ
 checks.unshift('tests/vlampie-v51-hls-rehearsal.test.mjs','tests/vlampie-v51-call-failure-rehearsal.test.mjs');
 checks.unshift('tests/vlampie-v51-telemetry.test.mjs');
 checks.unshift('tests/vlampie-v51-script-number-spacing.test.mjs');
+checks.unshift('tests/private-publication-hold.test.mjs','tests/vlampie-v51-r4-app-scope.test.mjs');
 await mkdir('verification/local-testlogs',{recursive:true});
 const results=[];
 for(const path of checks){
