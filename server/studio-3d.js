@@ -4,7 +4,7 @@ import {receiveV51Preview,readV51Preview} from './vlampie-v51-preview.js';
 import {platformIdentity} from './player-identity.js';
 import {brandId} from './show-brands.js';
 import {isVlampieV5Show,isVlampieV5BroadcastShow,vlampieV5Configuration,VLAMPIE_V5_PROFILE} from './vlampie-v5-policy.js';
-import {prepareVlampieV5Result,fallbackVlampieV5Presentation,privateVlampieV5Presentation,acknowledgeVlampieV5Presentation} from './vlampie-v5-results.js';
+import {prepareVlampieV5Result,recoverV51NativePresentation,fallbackVlampieV5Presentation,privateVlampieV5Presentation,acknowledgeVlampieV5Presentation} from './vlampie-v5-results.js';
 import {initialStudioShow,studioShow,studioEnvironment,studioOnline,studioProblem,studioHash,studioLog,studioGrant,studioTokenBinding,verifyStudioGrant,validateStudioCapabilities,validateStudioCommand,studioStatus,studio3dProjection,studioVersion,studioCameraMove,settleStudioCameraMove,VLAMPIE_GRAND_MOVES,validateStudioOutputProof,validStudioUuid} from './studio-3d-model.js';
 
 const json=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'}});
@@ -153,6 +153,8 @@ export async function handleStudio3D(request,env={}){
     }else if(body.action==='prepare-result'){
      if(game.studioProfile!==VLAMPIE_V5_PROFILE)throw studioProblem('Deze uitslagvoorbereiding hoort bij de besloten Vlampie-proef.',403,'studio_profile');
      const prep=prepareVlampieV5Result(game,show,body.resultId,now);result={presentationId:prep.id,resultId:prep.resultId};studioLog(show,'show','result.prepare','prepared','',now);
+    }else if(body.action==='recover-native-result'){
+     const prep=recoverV51NativePresentation(game,show,body,{env,operator:user,generation:state.producer.generation},now);result={presentationId:prep.id,resultId:prep.resultId,recovered:true};studioLog(show,'show','result.recover-native','prepared',body.reason,now);
     }else if(body.action==='fallback-result'){
      if(game.studioProfile!==VLAMPIE_V5_PROFILE)throw studioProblem('Deze uitslagvoorbereiding hoort bij de besloten Vlampie-proef.',403,'studio_profile');
      const prep=fallbackVlampieV5Presentation(game,show,body.resultId,body.presentationId);result={presentationId:prep.id,resultId:prep.resultId};studioLog(show,'show','result.fallback','prepared','',now);

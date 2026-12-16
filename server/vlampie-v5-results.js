@@ -23,6 +23,24 @@ export function prepareVlampieV5Result(game,show,resultId,now=Date.now()){
  const preparation={version:1,id:crypto.randomUUID(),profile:'duindorp-v22',gameId:game.id,resultId,roundIndex:result.roundIndex,goalIndex:result.goalIndex,epoch:result.epoch,gameCode:fits?entry.id:null,durationSeconds:fits?({plingo:60,race:55,stack:75,wheel:40,case:60,pusher:75,midnight:30}[entry.id]):null,mode:native?'native':'announcement',...(rehearsalOnly?{rehearsalOnly:true}:{}),fallbackReason:native?null:!fits?'Geen ingeschakeld V22-spel past bij alle officiële finalisten.':'De gekoppelde studio meldt geen werkende uitvoering voor dit beslisspel.',entrants,winnerId,seed,preparedAt:now,nativeStatus:'prepared',receivedAt:null,appliedAt:null,error:null};
  show.resultPresentations={...(show.resultPresentations||{}),[resultId]:preparation};return preparation;
 }
+/** Conscious recovery of a preparation that never reached native playback.
+ * This changes presentation readiness only; the original draw, mapping, seed
+ * and official outcome stay byte-for-byte unchanged. No timeline is started. */
+export function recoverV51NativePresentation(game,show,body,{env,operator,generation},now=Date.now()){
+ if(!isVlampieV51BroadcastShow(env,game)||game.status!=='running'||game.cancelledAt)fail('Dit herstel hoort alleen bij de actieve besloten V5.1-show.','v51_result_recovery_scope',403);
+ const allowed=['action','requestId','clientId','instanceId','generation','resultId','presentationId','confirmed','reason'];
+ if(body.confirmed!==true||typeof body.reason!=='string'||!body.reason.trim()||body.reason.length>200||/[\p{Cc}]/u.test(body.reason)||Object.keys(body).some(key=>!allowed.includes(key)))fail('Bevestig het herstel van dezelfde uitslag met een korte reden.','v51_result_recovery_confirmation',400);
+ const result=current(game,body.resultId),prep=show.resultPresentations?.[result.id];
+ if(!prep||typeof prep.id!=='string'||prep.id!==body.presentationId||prep.gameId!==game.id||prep.resultId!==result.id||prep.mode!=='announcement'||prep.nativeStatus!=='prepared'||prep.receivedAt||prep.appliedAt||prep.nativeGeometry||prep.nativeComplete||game.v51ResultTimeline?.resultId===result.id||prep.epoch!==result.epoch||prep.roundIndex!==result.roundIndex||prep.goalIndex!==result.goalIndex||prep.gameCode!==result.minigame)fail('Deze uitslag is al native voorbereid of gestart. Herstel kan haar niet opnieuw afspelen.','v51_result_recovery_state');
+ const entry=VLAMPIE_V22_GAMES.find(entry=>entry.id===result.minigame),winnerIndex=result.entrants?.findIndex(entrant=>entrant.bookId===result.winner?.bookId);
+ if(!entry||winnerIndex<0||!Number.isSafeInteger(prep.seed)||prep.seed<0||prep.seed>0xffffffff||!Array.isArray(prep.entrants)||prep.entrants.length!==result.entrants.length||prep.entrants.some((entrant,index)=>entrant.label!==String(result.entrants[index].name||'Deelnemer').slice(0,100)||entrant.ticket!==String(result.entrants[index].ticket||'').slice(0,20))||prep.winnerId!==prep.entrants[winnerIndex]?.id||result.entrants.length<entry.minimumEntrants||result.entrants.length>entry.maximumEntrants)fail('De vastgelegde voorbereiding komt niet overeen met de officiële uitslag.','v51_result_recovery_binding');
+ const engine=show.engine,grant=show.grants?.engine,approved=engine?.capabilities?.minigames?.some(capability=>capability.id===entry.id),rehearsal=engine?.capabilities?.rehearsalMinigames?.some(capability=>capability.id===entry.id);
+ if(!engine?.id||!Number.isSafeInteger(engine.lastSeen)||engine.lastSeen<=now-10000||engine.lastSeen>now+1000||grant?.generation!==generation||!Number.isSafeInteger(grant.expiresAt)||grant.expiresAt<=now||!approved&&!rehearsal)fail('Herstel eerst de echte Unreal-koppeling met dit beslisspel. De 2D-bekendmaking blijft beschikbaar.','v51_result_recovery_engine');
+ const previous={mode:prep.mode,fallbackReason:prep.fallbackReason,preparedAt:prep.preparedAt};
+ prep.recoveries=[...(prep.recoveries||[]),{at:now,operator,generation,reason:body.reason.trim(),previous,engineId:engine.id}].slice(-10);
+ prep.mode='native';prep.fallbackReason=null;prep.error=null;if(approved)delete prep.rehearsalOnly;else prep.rehearsalOnly=true;
+ return prep;
+}
 export function publicVlampieV5Presentation(game,show){
  if(!vlampieV22Profile(game))return null;
  const resultId=game.state.resultId||[...(game.results||[])].reverse().find(result=>result.acknowledged&&show.resultPresentations?.[result.id])?.id,preparation=show.resultPresentations?.[resultId];if(!preparation)return null;
