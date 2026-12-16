@@ -9,7 +9,7 @@
     int64 PlatformGeometryBytes=0;uint32 PlatformGeometryCRC=0;int32 PlatformGeometryObjects=0;
     FDict PlatformResultReceiptV5() const
     {
-        FDict R=MakeShared<FJsonObject>();R->SetBoolField(TEXT("loaded"),PlatformResultLoaded);R->SetBoolField(TEXT("visible"),PlatformResultVisible);R->SetBoolField(TEXT("released"),PlatformResultReleased);R->SetNumberField(TEXT("frame"),Frame);R->SetNumberField(TEXT("frameCount"),Count);R->SetStringField(TEXT("gameCode"),PlatformResultKind);R->SetStringField(TEXT("presentationId"),PlatformPreparationId);R->SetStringField(TEXT("resultId"),PlatformResultId);R->SetStringField(TEXT("geometrySha256"),PlatformGeometryHash);R->SetStringField(TEXT("preparationHash"),PlatformPreparationHash);R->SetBoolField(TEXT("localAudio"),false);int32 Visible=0;for(auto M:Objects)if(M.IsValid()&&M->IsVisible())++Visible;R->SetNumberField(TEXT("visibleMeshes"),Visible);R->SetNumberField(TEXT("objectCount"),Objects.Num());return R;
+        FDict R=MakeShared<FJsonObject>();R->SetBoolField(TEXT("loaded"),PlatformResultLoaded);R->SetBoolField(TEXT("visible"),PlatformResultVisible);R->SetBoolField(TEXT("released"),PlatformResultReleased);R->SetNumberField(TEXT("frame"),Frame);R->SetNumberField(TEXT("frameCount"),Count);R->SetStringField(TEXT("gameCode"),PlatformResultKind);R->SetStringField(TEXT("presentationId"),PlatformPreparationId);R->SetStringField(TEXT("resultId"),PlatformResultId);R->SetStringField(TEXT("geometrySha256"),PlatformGeometryHash);R->SetStringField(TEXT("preparationHash"),PlatformPreparationHash);R->SetBoolField(TEXT("localAudio"),false);R->SetNumberField(TEXT("positionMs"),double(PlatformResultTime)*1000.);R->SetBoolField(TEXT("finalFrameApplied"),PlatformResultReleased&&Count>0&&Frame==Count-1);float CP=0;bool CF=false;R->SetBoolField(TEXT("externalClockBound"),PlatformResultClockV51(Time13(),false,CP,CF));R->SetBoolField(TEXT("externalClockFresh"),CF);int32 Visible=0;for(auto M:Objects)if(M.IsValid()&&M->IsVisible())++Visible;R->SetNumberField(TEXT("visibleMeshes"),Visible);R->SetNumberField(TEXT("objectCount"),Objects.Num());return R;
     }
     void ClearPlatformResultV5()
     {
@@ -72,6 +72,7 @@
         R->SetStringField(TEXT("status"),Status);R->SetStringField(TEXT("preparationHash"),(*Artifact)->GetStringField(TEXT("preparationHash")));
         R->SetStringField(TEXT("geometrySha256"),(*Artifact)->GetStringField(TEXT("sha256")));R->SetNumberField(TEXT("frame"),0);
         R->SetNumberField(TEXT("resultProtocolVersion"),1);R->SetStringField(TEXT("nativeBuildSha256"),PlatformNativeBuildHash);
+        R->SetNumberField(TEXT("frameCount"),Count);R->SetNumberField(TEXT("frameRate"),30);
         R->SetBoolField(TEXT("visible"),false);R->SetBoolField(TEXT("localAudio"),false);R->SetBoolField(TEXT("programmeConfirmed"),false);
         FString Raw;FJsonSerializer::Serialize(R.ToSharedRef(),TJsonWriterFactory<>::Create(&Raw));const FString Temp=PlatformDirectory/TEXT("private-result-response-v5.tmp");
         if(FFileHelper::SaveStringToFile(Raw,*Temp,FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM))IFileManager::Get().Move(*(PlatformDirectory/TEXT("private-result-response-v5.json")),*Temp,true);
@@ -136,7 +137,7 @@
         if(Round!=PlatformRound||Goal!=PlatformGoal||Epoch!=PlatformEpoch){ClearPlatformResultV5();return;}
         const FDict* Result=nullptr;const FDict* Cue=nullptr;bool Announced=false,Presenting=false;
         if(!PlatformSnapshot->TryGetObjectField(TEXT("result"),Result)||!Result||!Result->IsValid()||
-            !(*Result)->TryGetBoolField(TEXT("acknowledged"),Announced)||!Announced||!(*Result)->TryGetBoolField(TEXT("presenting"),Presenting)||!Presenting||
+            !(*Result)->TryGetBoolField(TEXT("acknowledged"),Announced)||(!Announced&&!(PlatformV51Packet(PlatformPacket)&&(*Result)->TryGetBoolField(TEXT("presentationAuthorized"),Announced)&&Announced))||!(*Result)->TryGetBoolField(TEXT("presenting"),Presenting)||!Presenting||
             (*Result)->GetStringField(TEXT("id"))!=PlatformResultId||!PlatformPacket->TryGetObjectField(TEXT("resultPresentation"),Cue)||!Cue||!Cue->IsValid())
         {for(auto M:Objects)if(M.IsValid())M->SetVisibility(false);PlatformResultVisible=false;return;}
         const FDict* WinnerObj=nullptr;FString WinnerName,WinnerTicket;
@@ -148,12 +149,18 @@
         FString Id,Rid,Mode;if(!(*Cue)->TryGetStringField(TEXT("id"),Id)||Id!=PlatformPreparationId||!(*Cue)->TryGetStringField(TEXT("resultId"),Rid)||Rid!=PlatformResultId||!(*Cue)->TryGetStringField(TEXT("mode"),Mode)||(Mode!=TEXT("start")&&Mode!=TEXT("continue")&&Mode!=TEXT("restore")))return;
         const bool Hold=Lost||PlatformHold==TEXT("pause")||PlatformHold==TEXT("call")||PlatformHold==TEXT("bingo-window")||PlatformHold==TEXT("cancelled")||PlatformHold==TEXT("ended");
         const bool RestoreEnd=Mode==TEXT("restore")||(!PlatformResultReleased&&Mode==TEXT("continue"));
-        if(RestoreEnd)PlatformResultTime=PlatformResultTotal-1.f/30.f;
+        float ClockPosition=PlatformResultTime;bool ClockFresh=false;
+        const bool ClockBound=PlatformResultClockV51(Time13(),Hold,ClockPosition,ClockFresh);
+        // Explicit V51 authorisation without the same output-clock identity
+        // cannot fall back to a locally running animation.
+        if(PlatformV51Packet(PlatformPacket)&&!ClockBound)return;
+        if(ClockBound){if(!Hold&&ClockFresh)PlatformResultTime=FMath::Max(PlatformResultTime,ClockPosition);}
+        else if(RestoreEnd)PlatformResultTime=PlatformResultTotal-1.f/30.f;
         PlatformResultReleased=true;
-        if(!Hold)PlatformResultTime=FMath::Min(PlatformResultTotal-1.f/30.f,PlatformResultTime+Dt);
-        const int32 Target=RestoreEnd||PlatformResultTime>=PlatformResultTotal-1.f/30.f?Count-1:FMath::Clamp(FMath::FloorToInt(PlatformResultTime*30),0,Count-1);
+        if(!ClockBound&&!Hold)PlatformResultTime=FMath::Min(PlatformResultTotal-1.f/30.f,PlatformResultTime+Dt);
+        const int32 Target=(!ClockBound&&RestoreEnd)||PlatformResultTime>=PlatformResultTotal-1.f/30.f?Count-1:FMath::Clamp(FMath::FloorToInt(PlatformResultTime*30),0,Count-1);
         if(!PlatformResultVisible&&Frame>=0){for(auto M:Objects)if(M.IsValid())M->DestroyComponent();Objects.Empty();Frame=-1;if(!ReadObjectsData())return;}
         if(Target>=Frame&&!Advance(Target)){for(auto M:Objects)if(M.IsValid())M->SetVisibility(false);PlatformResultVisible=false;return;}
         PlatformResultVisible=true;
-        if(auto* H=Cast<AV13Titels>(Player->GetHUD())){H->bGroot=false;H->Boven=PlatformResultTitle;H->Midden=PlatformResultTime>=PlatformResultTotal-12?WinnerName:FString(TEXT("De officiële ontknoping"));H->Onder=Hold?FString(TEXT("Gepauzeerd")):PlatformResultRule;}
+        if(auto* H=Cast<AV13Titels>(Player->GetHUD())){H->bGroot=false;H->Boven=PlatformResultTitle;H->Midden=(*Result)->GetBoolField(TEXT("acknowledged"))&&PlatformResultTime>=PlatformResultTotal-12?WinnerName:FString(TEXT("De officiële ontknoping"));H->Onder=Hold?FString(TEXT("Gepauzeerd")):PlatformResultRule;}
     }

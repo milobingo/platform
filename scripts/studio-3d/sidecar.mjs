@@ -9,12 +9,12 @@ import {readPrivateFile} from './private-file.mjs';
 export {readPrivateFile};
 import {validateNativeControl,validateNativeMove} from '../vlampie-v5/native-controls.mjs';
 import {V22_RESULT_GAMES} from '../vlampie-v5/result-artifacts.mjs';
-import {isV51NativeBinding,validateNativeCallMagic} from '../vlampie-v51/native-call-projection.mjs';
+import {isV51NativeBinding,validateNativeCallMagic,validateNativeResultTimeline,validateNativeResultObservation} from '../vlampie-v51/native-call-projection.mjs';
 
 const MAX_REQUEST = 350 * 1024;
 const MAX_RESPONSE = 256 * 1024;
 const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
-const ACTIONS = new Set(['poll', 'heartbeat', 'ack', 'presentation', 'presentation-ack', 'preview-frame']);
+const ACTIONS = new Set(['poll', 'heartbeat', 'ack', 'presentation', 'presentation-ack', 'presentation-complete', 'preview-frame']);
 const COMMANDS = new Set(['camera.prepare', 'camera.framing', 'camera.take', 'camera.move', 'camera.move.prepare', 'camera.move.take', 'camera.move.pause', 'camera.move.resume', 'camera.move.cancel', 'camera.reset', 'light.preset', 'light.intensity', 'light.pulse', 'light.mode', 'actor.action', 'actor.look', 'actor.expression', 'actor.caption', 'actor.stop', 'decor.visibility', 'guest.door', 'scene.cue', 'effect.play']);
 const problem = (message, status = 400) => Object.assign(new Error(message), { status });
 const ENGINE_ERROR_CODES = new Map([
@@ -72,13 +72,15 @@ function selected(value, keys) { return Object.fromEntries(keys.filter(key => Ob
 
 export function nativeRequest(value, config) {
   if (!value || typeof value !== 'object' || !ACTIONS.has(value.action) || value.engineId !== config.engineId || !Number.isSafeInteger(value.sequence) || value.sequence < 1) throw problem('Invalid native request.');
-  const allowed = value.action === 'preview-frame' ? ['frame'] : value.action === 'heartbeat' ? ['build', 'capabilities', 'appliedVersion'] : value.action === 'ack' ? ['commandId', 'status', 'error', 'appliedVersion', 'observed'] : value.action === 'presentation' ? ['resultId'] : value.action === 'presentation-ack' ? ['presentationId', 'resultId', 'status', 'error'] : [];
+  const allowed = value.action === 'preview-frame' ? ['frame'] : value.action === 'heartbeat' ? ['build', 'capabilities', 'appliedVersion'] : value.action === 'ack' ? ['commandId', 'status', 'error', 'appliedVersion', 'observed'] : value.action === 'presentation' ? ['resultId'] : value.action === 'presentation-complete' ? ['presentationId','resultId','observed'] : value.action === 'presentation-ack' ? ['presentationId', 'resultId', 'status', 'error','observed'] : [];
   if(value.action==='preview-frame'&&(!isV51NativeBinding(config)||!value.frame||JSON.stringify(value.frame).length>350000||value.frame.role!=='preview'||value.frame.independentCamera!==true||value.frame.width!==640||value.frame.height!==360||!UUID.test(value.frame.captureId||'')))throw problem('Invalid independent Preview frame.');
   if (value.action === 'ack' && (!UUID.test(value.commandId || '') || !['accepted', 'applied', 'failed'].includes(value.status) || value.proof)) throw problem('Invalid native acknowledgement.');
   if (value.action === 'presentation' && !UUID.test(value.resultId || '')) throw problem('An official result identity is required.');
   if (value.action === 'presentation-ack' && (!UUID.test(value.presentationId || '') || !UUID.test(value.resultId || '') || !['accepted', 'applied', 'failed'].includes(value.status) || value.proof || value.error !== undefined && (typeof value.error !== 'string' || value.error.length > 200))) throw problem('Invalid private presentation acknowledgement.');
+  if(value.action==='presentation-complete'&&(!isV51NativeBinding(config)||!UUID.test(value.presentationId||'')||!UUID.test(value.resultId||'')||!value.observed))throw problem('Invalid native presentation completion.');
   if (value.appliedVersion !== undefined && !validVersion(value.appliedVersion)) throw problem('Invalid applied version.');
-  if (value.observed !== undefined && (!value.observed || Object.keys(value.observed).some(key => key !== 'camera') || typeof value.observed.camera !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,79}$/.test(value.observed.camera))) throw problem('Invalid native camera observation.');
+  if(value.observed!==undefined&&['presentation-ack','presentation-complete'].includes(value.action)){if(!isV51NativeBinding(config))throw problem('Unexpected native result observation.');try{validateNativeResultObservation(value.observed,{complete:value.action==='presentation-complete'});}catch{throw problem('Invalid native result observation.');}}
+  else if (value.observed !== undefined && (!value.observed || Object.keys(value.observed).some(key => key !== 'camera') || typeof value.observed.camera !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,79}$/.test(value.observed.camera))) throw problem('Invalid native camera observation.');
   if (value.error !== undefined && (typeof value.error !== 'string' || value.error.length > 300)) throw problem('Invalid native error.');
   if (value.build !== undefined && (typeof value.build !== 'string' || value.build.length > 120)) throw problem('Invalid native build.');
   return { action: value.action, engineId: config.engineId, sequence: value.sequence, ...selected(value, allowed) };
@@ -98,6 +100,7 @@ export function nativePacket(value, config, { requestAction = 'poll' } = {}) {
   }
   snapshot.programme = selected(input.programme || {}, ['source','camera','framing']);
   snapshot.preview = selected(input.preview || {}, ['camera','framing']);
+  if(input.resultTimeline!==undefined){if(input.resultTimeline?.gameId!==undefined&&input.resultTimeline.gameId!==config.gameId)throw problem('Foreign native result timeline.',502);snapshot.resultTimeline=validateNativeResultTimeline(input.resultTimeline===null?null:selected(input.resultTimeline,['version','presentationId','resultId','epoch','clockId','positionMs','durationMs','playing','sampledAt']),{binding:config,now:value.serverTime});}
   if(input.preview?.move!==undefined){if(snapshot.profile!=='duindorp-v22')throw problem('Grand preview requires the explicit V22 profile.',502);snapshot.preview.move=validateNativeMove(input.preview.move,{preview:true});}
   if(input.cameraMove!==undefined){if(snapshot.profile!=='duindorp-v22')throw problem('Grand state requires the explicit V22 profile.',502);snapshot.cameraMove=validateNativeMove(input.cameraMove);}
   if(input.privateBroadcast!==undefined){
@@ -105,7 +108,7 @@ export function nativePacket(value, config, { requestAction = 'poll' } = {}) {
     if(snapshot.profile!=='duindorp-v22'||!b||Object.keys(b).some(k=>!keys.includes(k))||b.version!==1||!UUID.test(b.id||'')||b.gameId!==config.gameId||b.engineId!==config.engineId||b.generation!==config.generation||b.mode!=='private-rehearsal'||!Number.isSafeInteger(b.expiresAt)||b.expiresAt<=value.serverTime||b.expiresAt>value.grant.expiresAt)throw problem('The private broadcast permission does not fit this engine binding.',502);
     snapshot.privateBroadcast=selected(b,keys);
   }
-  if (input.result&&(!snapshot.profile||input.result.acknowledged===true)) snapshot.result = { ...selected(input.result, ['id', 'type', 'roundIndex', 'goalIndex', 'minigame', 'acknowledged', 'acknowledgedAt', 'presenting']), pattern: selected(input.result.pattern || {}, ['id', 'title']), prize: selected(input.result.prize || {}, ['title']), winner: selected(input.result.winner || {}, ['name', 'ticket']), entrants: (input.result.entrants || []).map(entry => selected(entry, ['name', 'ticket'])) };
+  if (input.result&&(!snapshot.profile||input.result.acknowledged===true||isV51NativeBinding(config)&&input.result.presentationAuthorized===true)) snapshot.result = { ...selected(input.result, ['id', 'type', 'roundIndex', 'goalIndex', 'minigame', 'acknowledged', 'acknowledgedAt', 'presenting', ...(isV51NativeBinding(config)?['presentationAuthorized']:[])]), pattern: selected(input.result.pattern || {}, ['id', 'title']), prize: selected(input.result.prize || {}, ['title']), winner: selected(input.result.winner || {}, ['name', 'ticket']), entrants: (input.result.entrants || []).map(entry => selected(entry, ['name', 'ticket'])) };
   if (input.pattern) snapshot.pattern = selected(input.pattern, ['id', 'title', 'cells', 'freeCenter', 'variant']);
   if (input.studio) snapshot.studio = { light: selected(input.studio.light || {}, ['mode', 'preset', 'intensity', 'overrideCueId']), actors: Object.fromEntries(Object.entries(input.studio.actors || {}).map(([id, state]) => [id, selected(state, ['look', 'expression', 'caption'])])), decor: Object.fromEntries(Object.entries(input.studio.decor || {}).filter(([, visible]) => typeof visible === 'boolean')), door: input.studio.door };
   if (input.currentCue) snapshot.currentCue = { ...selected(input.currentCue, ['id', 'type']), ...(input.currentCue.studio3d ? { studio3d: selected(input.currentCue.studio3d, ['camera', 'light', 'action', 'expression', 'effect', 'transition', 'transitionMs']) } : {}) };

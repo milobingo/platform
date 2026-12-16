@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "pod": "4gfnut4nr5l0xr",
+  "runs": [
+    {
+      "version": 1,
+      "scope": "owned-short-local-GPU-diagnostic",
+      "webGL": true,
+      "vendor": "WebKit",
+      "renderer": "WebKit WebGL",
+      "unmaskedVendor": "Google Inc. (Google)",
+      "unmaskedRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+      "externalNetwork": false,
+      "file": "gpu-default-diagnostic.json",
+      "fileModifiedAt": "2026-12-16T10:57:49.135815+00:00"
+    },
+    {
+      "version": 1,
+      "scope": "owned-short-local-GPU-diagnostic",
+      "webGL": true,
+      "unmaskedVendor": "Google Inc. (Google)",
+      "unmaskedRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+      "externalNetwork": false,
+      "args": [
+        "--no-sandbox",
+        "--disable-dev-shm-usage",
+        "--enable-gpu",
+        "--use-angle=vulkan"
+      ],
+      "file": "gpu-vulkan-diagnostic.json",
+      "fileModifiedAt": "2026-12-16T11:01:41.463292+00:00"
+    },
+    {
+      "version": 1,
+      "scope": "owned-short-local-GPU-diagnostic",
+      "webGL": true,
+      "unmaskedVendor": "Google Inc. (NVIDIA Corporation)",
+      "unmaskedRenderer": "ANGLE (NVIDIA Corporation, NVIDIA RTX PRO 4000 Blackwell/PCIe/SSE2, OpenGL ES 3.2)",
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+      "externalNetwork": false,
+      "args": [
+        "--no-sandbox",
+        "--disable-dev-shm-usage",
+        "--enable-gpu",
+        "--use-angle=gl-egl"
+      ],
+      "file": "gpu-nvidia-egl-diagnostic.json",
+      "fileModifiedAt": "2026-12-16T11:02:04.899139+00:00"
+    }
+  ],
+  "actualWHIPComparisonPerformed": false,
+  "runtimeFPSClaim": null,
+  "productionChanged": false,
+  "officialReference": "https://chromium.googlesource.com/chromium/src/+/refs/heads/main/docs/gpu/using-gpu-hardware-in-headless-chrome.md",
+  "pinnedLoaderDirectory": "/tmp/vlampie-v5-vulkan-loader-20261215/deps/usr/lib/x86_64-linux-gnu",
+  "candidateShow": "25adab81-caf4-4f25-b6c0-2cc3a30ba93a"
+}

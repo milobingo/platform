@@ -144,5 +144,7 @@
         const float EffectTime=CallStars?float(Now-PlatformCallMagicStartedAt):Held?-1.f:float(Now-PlatformEffectAt);
         Sign.SetMode(Held?TEXT("steady"):SignMode,Global);Sign.PlatformVisible(PlatformSignVisible);
         Licht.Tick(Global,LightKind,true,Time,Span,0,Balls.Num(),Sign,Held,false,false,PlatformMaster*Pulse,EffectTime<5.f?(CallStars?FString(TEXT("sparks")):PlatformEffect):FString(),EffectTime);
+        if(CallStars)Licht.TickPlatformCallStarsV51(EffectTime);
+        TickPlatformCallBubblesV51(Now,Lost);
         Sign.Tick(Global,LightKind,true,Time,Span,0);
     }

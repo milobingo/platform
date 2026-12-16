@@ -9,7 +9,7 @@ import {NATIVE_CAMERAS,NATIVE_EXPRESSIONS,NATIVE_ACTIONS,NATIVE_LIGHTS,NATIVE_SC
 import {canonicalPrivateResult,resultFingerprint,verifiedResultSource,resultSourceCapabilities,loadResultArtifact,validateResultReceipt,privateResultPath} from './result-artifacts.mjs';
 import {verifyGeometrySource} from './geometry-worker.mjs';
 import {createNativePreviewReader} from '../vlampie-v51/native-preview-uploader.mjs';
-import {isV51NativeBinding,validateNativeCallMagic} from '../vlampie-v51/native-call-projection.mjs';
+import {isV51NativeBinding,validateNativeCallMagic,validateNativeResultTimeline,validateNativeResultObservation} from '../vlampie-v51/native-call-projection.mjs';
 import {duplicateProbeEnabled,duplicateDigest,validateDuplicateResultRequest,duplicateResultReceiptUnchanged} from './duplicate-result-probe.mjs';
 
 export const PROFILE='duindorp-v22';
@@ -99,11 +99,12 @@ export class DuindorpProjection {
   if(commands.length>64)fail('Too many queued native commands.');
   let result=null;
   const r=s.result;
-  if(r?.acknowledged===true&&UUID.test(r.id||'')&&r.roundIndex===s.roundIndex&&r.goalIndex===s.goalIndex&&typeof r.winner?.name==='string'&&typeof r.winner?.ticket==='string'&&Array.isArray(r.entrants)&&r.entrants.length<=128){
-   result={id:r.id,roundIndex:r.roundIndex,goalIndex:r.goalIndex,minigame:r.minigame,prize:{title:String(r.prize?.title||'').slice(0,100)},acknowledged:true,presenting:r.presenting===true,winner:selected(r.winner,['name','ticket']),entrants:r.entrants.map(e=>selected(e,['name','ticket']))};
+  if((r?.acknowledged===true||isV51NativeBinding(b)&&r?.presentationAuthorized===true)&&UUID.test(r.id||'')&&r.roundIndex===s.roundIndex&&r.goalIndex===s.goalIndex&&typeof r.winner?.name==='string'&&typeof r.winner?.ticket==='string'&&Array.isArray(r.entrants)&&r.entrants.length<=128){
+   result={id:r.id,roundIndex:r.roundIndex,goalIndex:r.goalIndex,minigame:r.minigame,prize:{title:String(r.prize?.title||'').slice(0,100)},acknowledged:r.acknowledged===true,...(isV51NativeBinding(b)&&r.presentationAuthorized===true?{presentationAuthorized:true}:{}),presenting:r.presenting===true,winner:selected(r.winner,['name','ticket']),entrants:r.entrants.map(e=>selected(e,['name','ticket']))};
   }
   const audible=!s.hold||s.hold==='call'&&isV51NativeBinding(b);
   const snapshot={roundIndex:s.roundIndex,round:s.roundIndex<0?null:s.roundIndex+1,goalIndex:s.goalIndex,goal:s.goalIndex+1,epoch:s.epoch,version:s.version,drawn:[...s.drawn],lastNumber:s.lastNumber,commitId:s.commitId,phase:String(s.phase).slice(0,40),hold:s.hold===null?null:String(s.hold).slice(0,40),scene:String(s.scene).slice(0,40),camera:CAMERAS.includes(s.programme.camera)?s.programme.camera:'wide',preview:CAMERAS.includes(s.preview?.camera)?s.preview.camera:null,...(s.programme.framing!==undefined?{framing:validateNativeFraming(s.programme.framing)}:{}),...(s.preview?.framing!==undefined?{previewFraming:validateNativeFraming(s.preview.framing)}:{}),rig:nativeRigSnapshot({...s,result}),pattern:s.pattern?selected(s.pattern,['id','title','cells','variant','freeCenter']):null,...(result?{result}:{}),audio:{owner:'existing-output',speaking:audible&&s.audio?.speaking===true,mouth:audible&&s.audio?.speaking===true?Math.max(0,Math.min(1,Number(s.audio?.mouth)||0)):0}};
+  if(s.resultTimeline!==undefined)snapshot.resultTimeline=validateNativeResultTimeline(s.resultTimeline,{binding:b,now:packet.serverTime});
   if(s.callMagic!==undefined)snapshot.callMagic=validateNativeCallMagic(s.callMagic,{binding:b,hold:s.hold,now:packet.serverTime});
   snapshot.previewMove=validateNativeMove(s.preview?.move??null,{preview:true});
   snapshot.cameraMove=validateNativeMove(s.cameraMove??null);
@@ -240,7 +241,10 @@ export async function createAdapter(raw,{fetchImpl=fetch,nativeApply,nativePrepa
    projection.journal.results[p.id]={...projection.journal.results[p.id],fingerprint,status:'pending',resultId:p.resultId,gameCode:p.gameCode,epoch:p.epoch};await persist();
    const receipt=validateResultReceipt(await resultApply(nativePacket),nativePacket);
    projection.journal.results[p.id]={...projection.journal.results[p.id],status:'loaded',runtimeSession:projection.sessionId,...(UUID.test(lastNativeReceipt?.captureId||'')?{runtimeCaptureId:lastNativeReceipt.captureId}:{})};await persist();
-   await upstream('presentation-ack',{presentationId:p.id,resultId,status:'applied'});
+   const observed=isV51NativeBinding(config)?validateNativeResultObservation({frameCount:receipt.frameCount,frameRate:receipt.frameRate,geometrySha256:receipt.geometrySha256,nativeBuildSha256:receipt.nativeBuildSha256}):null;
+   if(observed&&observed.frameCount!==artifact.frameCount)fail('Actual native geometry frame count differs.');
+   if(observed){Object.assign(projection.journal.results[p.id],{frameCount:observed.frameCount,geometrySha256:observed.geometrySha256,nativeBuildSha256:observed.nativeBuildSha256});await persist();}
+   await upstream('presentation-ack',{presentationId:p.id,resultId,status:'applied',...(observed?{observed}:{})});
    return {id:p.id,resultId,status:'loaded',visible:false,simulated:receipt.simulated===true};
   }catch(error){
    if(error.retryableNative){projection.journal.results[p.id]={...projection.journal.results[p.id],fingerprint,status:'pending',resultId:p.resultId,gameCode:p.gameCode,epoch:p.epoch};await persist();throw error;}
@@ -293,6 +297,14 @@ export async function createAdapter(raw,{fetchImpl=fetch,nativeApply,nativePrepa
     const pending=Object.entries(projection.journal.results||{}).find(([,e])=>['preparing','pending'].includes(e.status)&&e.epoch===p.snapshot.epoch);
     if(pending){const request=JSON.parse(await readPrivateFile(resolve(config.nativeDirectory,'artifact-preparation-request.json'))),privateResult=canonicalPrivateResult(request.canonical,config,projection.last);if(privateResult.id!==pending[0]||resultFingerprint(privateResult)!==pending[1].fingerprint)fail('The queued V22 geometry request changed content.');await applyPreparedResult(privateResult,pending[1]);}
     else if(packet.presentationRequest&&!projection.journal.results?.[packet.presentationRequest.id])await prepareResult(packet.presentationRequest.resultId);
+   }
+   if(isV51NativeBinding(config)&&receipt.resultState?.loaded&&receipt.resultState.released&&receipt.resultState.frame===receipt.resultState.frameCount-1){
+    const r=receipt.resultState,entry=projection.journal.results?.[r.presentationId];
+    if(entry?.status==='loaded'&&entry.resultId===r.resultId&&!entry.nativeCompleteReported){
+     const observed=validateNativeResultObservation({presentationId:r.presentationId,resultId:r.resultId,captureId:receipt.captureId,frame:r.frame,frameCount:r.frameCount,geometrySha256:r.geometrySha256,nativeBuildSha256:receipt.nativeBuildSha256,capturedAt:receipt.capturedAt},{complete:true});
+     if(observed.frameCount!==entry.frameCount||observed.geometrySha256!==entry.geometrySha256||observed.nativeBuildSha256!==entry.nativeBuildSha256)fail('Native result completion differs from its actual preparation.');
+     await upstream('presentation-complete',{presentationId:r.presentationId,resultId:r.resultId,observed});entry.nativeCompleteReported=true;await persist();
+    }
    }
    await applyDuplicateProbe(p,receipt);
    return {presentation:p,receipt,status:{...status}};

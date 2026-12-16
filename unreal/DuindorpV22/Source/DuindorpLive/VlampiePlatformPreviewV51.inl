@@ -48,8 +48,8 @@
     }
     void TickPlatformPreviewV51(double Now,bool Lost)
     {
-        if(!PlatformPreviewCapture||!PlatformPreviewActor.IsValid()||!PlatformPreviewTarget.IsValid()||Lost||Now<PlatformPreviewSampleAt)return;
-        PlatformPreviewSampleAt=Now+1./30.;PlatformPreviewCapture->BindAppliedState(PlatformPacket);
+        if(!PlatformPreviewCapture||!PlatformPreviewActor.IsValid()||!PlatformPreviewTarget.IsValid()||Lost||Now+.001<PlatformPreviewSampleAt)return;
+        PlatformPreviewSampleAt=FMath::Max(PlatformPreviewSampleAt+1./30.,Now);PlatformPreviewCapture->BindAppliedState(PlatformPacket);
         FVector P,A;float Fov;PreviewPoseV51(Now,P,A,Fov);
         PlatformPreviewActor->SetActorLocationAndRotation(P,(A-P).Rotation());
         auto* C=PlatformPreviewActor->GetCaptureComponent2D();C->FOVAngle=Fov;
@@ -62,7 +62,7 @@
     {
         FDict R=MakeShared<FJsonObject>();R->SetBoolField(TEXT("available"),PlatformPreviewCapture.IsValid()&&PlatformPreviewActor.IsValid());
         R->SetBoolField(TEXT("independentCamera"),true);R->SetBoolField(TEXT("localAudio"),false);R->SetBoolField(TEXT("programmeConfirmed"),false);
-        R->SetStringField(TEXT("camera"),PlatformPreview);R->SetNumberField(TEXT("width"),640);R->SetNumberField(TEXT("height"),360);
+        R->SetStringField(TEXT("camera"),PlatformPreview.IsEmpty()?FString(TEXT("wide")):PlatformPreview);R->SetNumberField(TEXT("width"),640);R->SetNumberField(TEXT("height"),360);
         R->SetNumberField(TEXT("captureRequests"),double(PlatformPreviewSamples));
         if(PlatformPreviewCapture)R->SetStringField(TEXT("captureId"),PlatformPreviewCapture->GetCaptureId());
         return R;

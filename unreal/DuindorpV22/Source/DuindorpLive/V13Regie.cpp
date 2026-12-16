@@ -216,7 +216,7 @@ struct FStudioV13
     }
     void Close()
     {
-        StopPlatformPreviewV51();
+        StopPlatformPreviewV51();StopPlatformCallBubblesV51();
         if(PlatformCapture){PlatformCapture->Stop();PlatformCapture.Reset();}
         Clear();
         if(V22)Licht.Restore();

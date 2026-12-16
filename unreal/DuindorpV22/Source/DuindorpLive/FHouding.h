@@ -282,6 +282,22 @@ public:
         }
     }
 
+    // Read the values actually installed on the bound host material components.
+    // This is actor/material application evidence, never a rendered-pixel ACK.
+    TSharedPtr<FJsonObject> PlatformMouthReceiptV51() const
+    {
+        auto R=MakeShared<FJsonObject>();int32 Components=0;float Min=2.f,Max=-1.f;
+        for(const auto& D:Delen)if(D.bHost)if(const auto* C=D.Mesh.Get())
+        {
+            const auto& Data=C->GetCustomPrimitiveData().Data;
+            if(Data.IsValidIndex(12)){const float Jaw=Data[12];Min=FMath::Min(Min,Jaw);Max=FMath::Max(Max,Jaw);++Components;}
+        }
+        R->SetBoolField(TEXT("actorBound"),bReady&&Components>0);R->SetNumberField(TEXT("appliedComponents"),Components);
+        R->SetNumberField(TEXT("jawMinimum"),Components?Min:0.f);R->SetNumberField(TEXT("jawMaximum"),Components?Max:0.f);
+        R->SetBoolField(TEXT("speakingApplied"),Components>0&&Max>.001f);R->SetNumberField(TEXT("mouthApplied"),Components?FMath::Clamp(Max/1.31f,0.f,1.f):0.f);
+        R->SetStringField(TEXT("audioOwner"),TEXT("existing-output"));R->SetBoolField(TEXT("displayConfirmed"),false);return R;
+    }
+
     void Restore()
     {
         bReady = false;

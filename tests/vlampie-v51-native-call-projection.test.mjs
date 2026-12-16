@@ -17,3 +17,30 @@ test('actual sidecar projection then adapter preserves public visual and call li
  const old={...b,gameId:ORIGINAL_PRIVATE_FIXTURE_GAME},legacy=structuredClone(value);legacy.gameId=legacy.snapshot.gameId=old.gameId;delete legacy.snapshot.callMagic;
  assert.deepEqual(new DuindorpProjection(old,{now:()=>now}).translate(nativePacket(legacy,old)).snapshot.audio,{owner:'existing-output',speaking:false,mouth:0});
 });
+import {validateNativeResultTimeline,validateNativeResultObservation} from '../scripts/vlampie-v51/native-call-projection.mjs';
+import {nativeRequest} from '../scripts/studio-3d/sidecar.mjs';
+const timeline={version:1,presentationId:v.callId,resultId:v.magicId,epoch:'10000000-0000-4000-8000-000000000004',clockId:'10000000-0000-4000-8000-000000000006',positionMs:82000,durationMs:82000,playing:false,sampledAt:now};
+test('external result clock is confined to the new fixtures and rejects malformed position, identity and hidden data',()=>{
+ assert.deepEqual(validateNativeResultTimeline(timeline,{binding,now}),timeline);
+ for(const change of [{positionMs:82001},{positionMs:-1},{durationMs:112001},{durationMs:82501},{clockId:'bad'},{epoch:'bad'},{playing:1},{sampledAt:now+201},{privateWinner:'PRIVATE'}])assert.throws(()=>validateNativeResultTimeline({...timeline,...change},{binding,now}));
+ assert.throws(()=>validateNativeResultTimeline(timeline,{binding:{...binding,gameId:ORIGINAL_PRIVATE_FIXTURE_GAME},now}));
+});
+test('actual native geometry preparation and completed actor receipt use distinct narrow observations',()=>{
+ const prepared={frameCount:2460,frameRate:30,geometrySha256:'a'.repeat(64),nativeBuildSha256:'b'.repeat(64)};
+ const complete={presentationId:timeline.presentationId,resultId:timeline.resultId,captureId:timeline.clockId,frame:2459,frameCount:2460,geometrySha256:prepared.geometrySha256,nativeBuildSha256:prepared.nativeBuildSha256,capturedAt:now};
+ assert.deepEqual(validateNativeResultObservation(prepared),prepared);assert.deepEqual(validateNativeResultObservation(complete,{complete:true}),complete);
+ for(const change of [{frame:2458},{frameCount:2461},{capturedAt:0},{captureId:'wrong'},{fakeReceived:true}])assert.throws(()=>validateNativeResultObservation({...complete,...change},{complete:true}));
+ const config={...binding,engineId:'10000000-0000-4000-8000-000000000007',generation:5};
+ assert.deepEqual(nativeRequest({action:'presentation-complete',engineId:config.engineId,sequence:1,presentationId:timeline.presentationId,resultId:timeline.resultId,observed:complete},config).observed,complete);
+ assert.throws(()=>nativeRequest({action:'presentation-complete',engineId:config.engineId,sequence:2,presentationId:timeline.presentationId,resultId:timeline.resultId,observed:complete},{...config,gameId:ORIGINAL_PRIVATE_FIXTURE_GAME}));
+});
+test('pre-announcement native presentation travels through actual relay and adapter only with explicit V51 authorisation',()=>{
+ const b={...binding,engineId:'10000000-0000-4000-8000-000000000003',generation:5};
+ const value={version:1,gameId:b.gameId,environment:b.environment,generation:b.generation,serverTime:now,grant:{role:'engine',expiresAt:now+60000},snapshot:{schemaVersion:1,profile:'duindorp-v22',brandId:'vlampie',gameId:b.gameId,environment:b.environment,generation:5,version:{game:1,studio:1},roundIndex:0,goalIndex:0,epoch:timeline.epoch,drawn:[15],lastNumber:15,commitId:'10000000-0000-4000-8000-000000000005',phase:'result',hold:'result',scene:'checking',programme:{source:'2d',camera:'wide'},preview:{camera:'host'},audio:{owner:'existing-output',speaking:false,mouth:0},resultTimeline:{...timeline,gameId:b.gameId,gameCode:'plingo'},result:{id:timeline.resultId,roundIndex:0,goalIndex:0,acknowledged:false,presentationAuthorized:true,presenting:true,winner:{name:'Fictieve winnaar',ticket:'TEST'},entrants:[{name:'Fictieve winnaar',ticket:'TEST'}]},replayEffects:false},commands:[]};
+ const output=new DuindorpProjection(b,{now:()=>now}).translate(nativePacket(value,b));
+ assert.equal(output.snapshot.result.acknowledged,false);assert.equal(output.snapshot.result.presentationAuthorized,true);assert.equal(output.snapshot.hold,'result');assert.deepEqual(output.snapshot.resultTimeline,timeline);assert.equal(output.reveal,null);
+ const unauthorised=structuredClone(value);delete unauthorised.snapshot.result.presentationAuthorized;delete unauthorised.snapshot.resultTimeline;
+ assert.equal(new DuindorpProjection(b,{now:()=>now}).translate(nativePacket(unauthorised,b)).snapshot.result,undefined);
+ const old={...b,gameId:ORIGINAL_PRIVATE_FIXTURE_GAME},legacy=structuredClone(value);legacy.gameId=legacy.snapshot.gameId=old.gameId;delete legacy.snapshot.resultTimeline;
+ assert.equal(new DuindorpProjection(old,{now:()=>now}).translate(nativePacket(legacy,old)).snapshot.result,undefined);
+});
