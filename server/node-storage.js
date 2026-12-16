@@ -5,6 +5,7 @@ import { mkdir, readFile } from 'node:fs/promises';
 import { dirname, resolve, join } from 'node:path';
 import { postgresTlsOptions } from './node-postgres-tls.js';
 import { createGameMutationQueue } from './node-game-queue.js';
+import { AsyncLocalStorage } from 'node:async_hooks';
 
 // next start/dev run from the project root; webpack must not treat this path
 // as a directory asset when bundling the server route.
@@ -17,6 +18,9 @@ const checksum = value => createHash('sha256').update(value).digest('hex');
 // A failed compare-and-swap must undo earlier statements too. The stores retry
 // an empty result, so conflicts are returned in the same shape as D1 results.
 class CompareAndSwapConflict extends Error {}
+// Shared across adapters solely to reject nested guarded transactions that
+// could otherwise wait for each other's game/output locks.
+const guardedGameMutation = new AsyncLocalStorage();
 
 function prepared(database, sql, args = []) {
   return {
@@ -187,34 +191,63 @@ export async function createPostgresDatabase(connectionString, { caBase64, allow
     } },
   });
   pool.on('error', () => { /* Individual queries report failures without logging connection secrets. */ });
-  const execute = async (sql, args, client = pool) => {
+  const transactionOwner = Symbol('postgresAdapter');
+  const currentTransaction = () => {
+    const frame = guardedGameMutation.getStore();
+    if (frame?.owner !== transactionOwner) return null;
+    if (frame && !frame.active) throw new Error('De afgesloten uitvoertransactie mag niet opnieuw worden gebruikt.');
+    return frame;
+  };
+  const execute = async (sql, args, client) => {
+    client ??= currentTransaction()?.client ?? pool;
     const result = await client.query(postgresSql(sql), args);
     return { success: true, results: result.rows, meta: { changes: result.command === 'SELECT' ? 0 : result.rowCount ?? 0 } };
   };
   const database = {
     kind: 'postgres',
     withGameMutation(id, operation) { return gameQueue.run(id, operation); },
+    async withGameOutputGuard(id, operation) {
+      if (typeof id !== 'string' || !id || id.length > 100 || typeof operation !== 'function' || guardedGameMutation.getStore()?.active) throw new TypeError('Ongeldige of geneste uitvoertransactie.');
+      const client = await pool.connect(), frame = { client, owner: transactionOwner, active: true };
+      try {
+        await client.query('BEGIN ISOLATION LEVEL SERIALIZABLE');
+        // Same order as studio-3d and output publication: game, then output.
+        // Normal UPDATE writers in every process wait for these real row locks.
+        const row = await client.query('SELECT owner_id FROM bingo_games WHERE id = $1 FOR UPDATE', [id]);
+        if (row.rows[0]) await client.query('SELECT owner_id FROM studio_outputs WHERE owner_id = $1 FOR UPDATE', [row.rows[0].owner_id]);
+        const result = await guardedGameMutation.run(frame, operation);
+        frame.active = false;
+        await client.query('COMMIT');
+        return result;
+      } catch (error) {
+        try { await client.query('ROLLBACK'); } catch { /* Preserve the original storage or authorization failure. */ }
+        throw error;
+      } finally { frame.active = false; client.release(); }
+    },
     gameMutationQueueStats() { return gameQueue.snapshot(); },
     prepare(sql) { return prepared(database, sql); },
     execute,
     async batch(statements) {
       if (statements.some(statement => statement.database !== database)) throw new TypeError('Batch bevat een statement van een andere database.');
-      const client = await pool.connect();
+      const frame = currentTransaction(), client = frame?.client ?? await pool.connect();
       try {
-        await client.query('BEGIN ISOLATION LEVEL SERIALIZABLE');
+        await client.query(frame ? 'SAVEPOINT milo_guarded_batch' : 'BEGIN ISOLATION LEVEL SERIALIZABLE');
         const results = [];
         for (const statement of statements) {
           const result = await execute(statement.sql, statement.args, client);
           if (casUpdate(statement.sql) && !result.results.length) throw new CompareAndSwapConflict();
           results.push(result);
         }
-        await client.query('COMMIT');
+        await client.query(frame ? 'RELEASE SAVEPOINT milo_guarded_batch' : 'COMMIT');
         return results;
       } catch (error) {
-        await client.query('ROLLBACK');
+        await client.query(frame ? 'ROLLBACK TO SAVEPOINT milo_guarded_batch' : 'ROLLBACK');
+        // Serialization/deadlock retries must restart the complete guarded
+        // transaction and reauthorize; a savepoint is not a fresh snapshot.
+        if (frame && ['40001', '40P01'].includes(error.code)) throw error;
         if (error instanceof CompareAndSwapConflict || ['40001', '40P01'].includes(error.code) || (error.code === '23505' && error.constraint === 'bingo_codes_pkey')) return statements.map(empty);
         throw error;
-      } finally { client.release(); }
+      } finally { if (!frame) client.release(); }
     },
     async withObjectLock(key, operation, { idleTimeoutMs = 45_000 } = {}) {
       if (!Number.isInteger(idleTimeoutMs) || idleTimeoutMs < 45_000 || idleTimeoutMs > 180_000) throw new RangeError('Ongeldige objectlocktermijn.');

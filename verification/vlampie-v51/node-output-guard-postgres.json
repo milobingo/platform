@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "at": "2026-12-16T13:42:50.167144+00:00",
+  "profile": "local-postgres-output-guard-structural-regression",
+  "postgresVersion": "17.11 (Debian17.11-1.pgdg12+2)",
+  "imageId": "sha256:3645570cccdfa447589da9f57dd740faa29b30938e861289a5574b6ca6b03826",
+  "cpuLimit": 1,
+  "memoryLimitBytes": 268435456,
+  "network": "127.0.0.1 only; isolated disposable database",
+  "realCrosswriterConnections": true,
+  "fullRegression": {
+    "tests": 31,
+    "passed": 31,
+    "skipped": 0,
+    "durationMs": 3803.625551
+  },
+  "finalTargeted": {
+    "tests": 11,
+    "passed": 11,
+    "skipped": 0,
+    "durationMs": 1954.819385
+  },
+  "healthyWriterStress": {
+    "guardedCommits": 20,
+    "outputWriterWaitBetweenRequestsMs": 2,
+    "allCommitsSucceeded": true,
+    "notAThroughputBenchmark": true
+  },
+  "databaseSqlStateFaultInjection": [
+    "40001",
+    "40P01"
+  ],
+  "containerRemoved": true,
+  "ownAnonymousVolumeRemoved": true,
+  "liveRuntimeModified": false,
+  "productionModified": false,
+  "schemaChanges": false,
+  "guardConditionsRemoved": false,
+  "retryBudget": 8,
+  "files": {
+    "server/bingo-store.js": "76c56e3676d20c72dc26aea7c9c71b221094939f1bb24df2839154ea269d1f2b",
+    "server/node-storage.js": "4557e2630d3bb6fcb76286549945cad460f9981994c7c55b382ddb360ca2cbea",
+    "tests/check-node-output-guard.mjs": "5ec1315b66d212199a61c39598fbe28413e9402928b252c02ba79991b6096add",
+    "verification/vlampie-v51/node-output-guard-postgres-regression.log": "bcd3e6f1a99e4ae556ff649f9c3454a6d81cb638f4ff460345e0efeeea59bb05",
+    "verification/vlampie-v51/node-output-guard-postgres-final.log": "7dbabd6ce0dee3c6ee9f73b75a100161d880a0b0530be2c24e96afea2edadaf8"
+  }
+}
