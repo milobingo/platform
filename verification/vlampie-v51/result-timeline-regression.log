@@ -1,0 +1,15 @@
+✔ V51 start uses actual2460frame geometry (82s), retains official result/hold, is idempotent and keeps unknown/old scopes closed (13.960776ms)
+✔ the existing durable server clock pauses, resumes and restores without missed-time catch-up; every other game hold wins (8.031146ms)
+✔ early/wrong native final and merely loaded geometry never release; actual bound native+independent received end evidence does (8.626821ms)
+✔ only the authorized engine sees the canonical unannounced result; generic output gets an effects clock and never a winner (5.607574ms)
+✔ 82second soundtrack uses the existing show bus, is silent before start/while held, drops seeks and never replays recovered beats (1.368393ms)
+✔ the actual authenticated bingo handler starts one durable clock across two tabs and forbids premature finish and old producer generation (73.584157ms)
+✔ normal V51 presentation resume restarts only the existing output bus while ShowDirector stays held (5.706031ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 425.051528

@@ -1,10 +1,11 @@
+import {v51ResultAudioPosition,v51ResultSoundEvents} from './vlampie-v51-result-timeline.js';
 import {gameEvents} from './bingo-choreography.js?v=36';
 // Original broadcast music and cues, generated locally. This graph contains
 // public show sound only; microphone/backstage audio never enters this mix.
 export function createShowAudio({Context=globalThis.AudioContext||globalThis.webkitAudioContext}={}){
  let musicBus,effectMeter,musicMeter,programDestination,muted=false,levels={voice:100,music:25,effects:50},lastMusic=-1;
  let brand='vlampie';
- let context,bus,enabled=true,volume=.32,ducked=false,numberDucked=false,effectNodes=new Set(),musicNodes=new Set(),timers=new Set(),paused=false,disposed=false,backgroundEnabled=false,musicAllowed=false,gameKey='',gameTime=-1,gameCues=[];
+ let context,bus,enabled=true,volume=.32,ducked=false,numberDucked=false,effectNodes=new Set(),musicNodes=new Set(),timers=new Set(),paused=false,disposed=false,backgroundEnabled=false,musicAllowed=false,gameKey='',gameTime=-1,gameCues=[],nativeKey='',nativeTime=-1,nativeCues=[];
  function level(){return enabled&&!muted&&!paused?volume*(levels.effects/50)*(ducked?.2:1):0;}
  function gain(){if(musicBus)musicBus.gain.setTargetAtTime(enabled&&!muted&&!paused&&musicAllowed?levels.music/100*(ducked||numberDucked?.055:brand==='milo'?.32:.45):0,context.currentTime,.12);if(bus){bus.gain.cancelScheduledValues(context.currentTime);bus.gain.setTargetAtTime(level(),context.currentTime,.08);}}
  async function unlock(){if(!enabled||disposed||!Context)return false;try{context??=new Context();if(!bus){programDestination=context.createMediaStreamDestination();bus=context.createGain();bus.gain.value=level();effectMeter=context.createAnalyser();effectMeter.fftSize=256;bus.connect(effectMeter);effectMeter.connect(context.destination);effectMeter.connect(programDestination);musicBus=context.createGain();musicMeter=context.createAnalyser();musicMeter.fftSize=256;musicBus.connect(musicMeter);musicMeter.connect(context.destination);musicMeter.connect(programDestination);gain();}await context.resume();return !disposed&&enabled&&context.state==='running';}catch{return false;}}
@@ -48,6 +49,14 @@ export function createShowAudio({Context=globalThis.AudioContext||globalThis.web
    if(beat!==lastMusic){lastMusic=beat;const chords=brand==='milo'?[[220,329.63,523.25],[196,293.66,493.88],[174.61,261.63,440],[164.81,246.94,392],[174.61,261.63,440],[196,293.66,493.88],[220,329.63,523.25],[196,293.66,392]]:brand==='rocco'?[[261.63,329.63,493.88],[220,329.63,392],[174.61,261.63,329.63],[196,293.66,440]]:[[261.63,329.63,392],[220,261.63,329.63],[174.61,220,261.63],[196,246.94,293.66]];const chord=chords[beat%chords.length];chord.forEach((hz,i)=>tone(hz,context.currentTime+i*(brand==='milo'?.12:.18),brand==='milo'?3.55:1.8,'sine',brand==='milo'?.04:.05,musicBus));}
   }
 
+  const native=show?.nativeResultTimeline,position=v51ResultAudioPosition(native);
+  if(native&&position!==null){
+   const key=native.presentationId+':'+native.clockId;if(key!==nativeKey){nativeKey=key;nativeCues=v51ResultSoundEvents(native);nativeTime=position>.3?position:-1;}
+   if(!native.playing||show.cancelledAt||show.callHold||paused||!enabled||muted||disposed){stopEffects();nativeTime=Math.max(nativeTime,position);return;}
+   for(const event of nativeCues)if(event.time>nativeTime&&event.time<=position&&position-event.time<.25)gameSound(event.kind);
+   nativeTime=Math.max(nativeTime,position);return;
+  }
+  if(nativeKey){stopEffects();nativeKey='';nativeTime=-1;nativeCues=[];}
   if(show?.scene!=='minigame'||show.gameStage?.type!=='minigame'){gameKey='';gameTime=-1;return;}
   const s=show.gameStage,key=s.playId||`${s.result.id}:${s.result.minigame}`,age=show.age||0;
   if(key!==gameKey){gameKey=key;gameCues=gameEvents(s);gameTime=age>.3?age-.02:-1;}

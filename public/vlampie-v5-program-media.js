@@ -1,15 +1,16 @@
+import {v51ResultClockRunning} from './vlampie-v51-result-timeline.js';
 import {vlampieV5MediaHold} from './vlampie-v5-media-state.js';
 import {vlampieV22Profile} from './vlampie-v5-minigames.js';
 const fail=(message,code='media_program',status=409)=>{throw Object.assign(Error(message),{status,code});};
 const terminal=c=>['ended','skipped','aborted'].includes(c.status);
 export function programMediaClock(game,now=Date.now()){
- const clock=game.vlampieV5Media?.clock||{elapsedMs:0,lastAt:now,running:false},running=game.status==='running'&&!vlampieV5MediaHold(game);
+ const clock=game.vlampieV5Media?.clock||{elapsedMs:0,lastAt:now,running:false},running=game.status==='running'&&(!vlampieV5MediaHold(game)||v51ResultClockRunning(game));
  return {version:1,elapsedMs:Math.min(21600000,Math.max(0,clock.elapsedMs||0)+(clock.running&&running?Math.max(0,now-(clock.lastAt||now)):0)),at:now,running};
 }
 export function syncProgramMediaClock(before,game,now=Date.now()){
  const media=game.vlampieV5Media;if(media?.version!==1||!vlampieV22Profile(game))return;
  const source=before.vlampieV5Media?.clock,elapsed=source?programMediaClock(before,now).elapsedMs:0;
- media.clock={version:1,elapsedMs:elapsed,lastAt:now,running:game.status==='running'&&!vlampieV5MediaHold(game)};
+ media.clock={version:1,elapsedMs:elapsed,lastAt:now,running:game.status==='running'&&(!vlampieV5MediaHold(game)||v51ResultClockRunning(game))};
  if(vlampieV5MediaHold(game))disarmProgramMedia(game,vlampieV5MediaHold(game),now);
 }
 export function disarmProgramMedia(game,reason,now=Date.now()){

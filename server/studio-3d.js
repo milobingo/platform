@@ -1,3 +1,5 @@
+import {completeV51NativeResult} from './vlampie-v51-result.js';
+import {isVlampieV51BroadcastShow} from './vlampie-v51-policy.js';
 import {receiveV51Preview,readV51Preview} from './vlampie-v51-preview.js';
 import {platformIdentity} from './player-identity.js';
 import {brandId} from './show-brands.js';
@@ -250,7 +252,7 @@ export async function handleStudio3DEngine(request,env={}){
    const context=await revalidate();return json(await receiveV51Preview(request,{...context,revalidate}));
   }
   const body=await readBody(request);
-  if(!validStudioUuid(body.engineId)||!Number.isSafeInteger(body.sequence)||body.sequence<1||!['poll','heartbeat','ack','presentation','presentation-ack'].includes(body.action))throw studioProblem('De studio-aanvraag heeft geen geldige identiteit of volgorde.',400,'engine_request');
+  if(!validStudioUuid(body.engineId)||!Number.isSafeInteger(body.sequence)||body.sequence<1||!['poll','heartbeat','ack','presentation','presentation-ack','presentation-complete'].includes(body.action))throw studioProblem('De studio-aanvraag heeft geen geldige identiteit of volgorde.',400,'engine_request');
   for(let attempt=0;attempt<8;attempt++){
    const {row:gameRow,game}=await readGame(env,binding.g,binding.o),row=await env.DB.prepare('SELECT * FROM studio_outputs WHERE owner_id = ?').bind(binding.o).first();if(!row)throw studioProblem('De studiokoppeling is niet meer beschikbaar.',401,'grant_expired');
    const state=JSON.parse(row.document),show=studioShow(state,game.id),now=Date.now(),grant=verifyStudioGrant(token,show,state,environment,now),peer=show[grant.role],recovering=grant.role==='engine'&&!studioOnline(peer,now);
@@ -274,9 +276,10 @@ export async function handleStudio3DEngine(request,env={}){
    }
    if(body.action==='ack')confirmCommand(show,game,state,body,grant,now);
    let privatePresentation=null;
-   if(['presentation','presentation-ack'].includes(body.action)){
+   if(['presentation','presentation-ack','presentation-complete'].includes(body.action)){
     if(game.studioProfile!==VLAMPIE_V5_PROFILE||grant.role!=='engine')throw studioProblem('Alleen de gekoppelde Duindorp-studio kan deze private voorbereiding ophalen.',403,'studio_profile');
     if(body.action==='presentation')privatePresentation=privateVlampieV5Presentation(game,show,body.resultId);
+    else if(body.action==='presentation-complete'){if(!isVlampieV51BroadcastShow(env,game))throw studioProblem('Deze eindmelding hoort alleen bij de nieuwe besloten V5.1-show.',403,'studio_profile');completeV51NativeResult(game,show,body,now);}
     else acknowledgeVlampieV5Presentation(game,show,body,now);
    }
    // A compositor poll cannot consume the native cue-entry baseline.
