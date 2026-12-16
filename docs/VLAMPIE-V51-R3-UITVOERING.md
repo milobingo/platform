@@ -54,9 +54,66 @@ bestaande programmamix. Alle 42 gemeten uitvoerverzoeken waren HTTP200 en de
 publicatie/producer waren vers. Een afzonderlijke gewone herlezing bevestigde
 `routing=false` terwijl de bestaande captureguard `routing=true` vereist.
 De geplande volgorde was dus circulair: eerst publisher-ready afwachten,
-daarna pas routing toestaan. De volgende poging gebruikt eerst de gewone
-routingwachtactie en vervolgens de nieuwe sole publisher. Alle eerste logs en
-configuraties blijven bewaard; er wordt geen guard uitgeschakeld.
+daarna pas routing toestaan. De gewone routingactie en de volgende sole
+publisher hebben vervolgens daadwerkelijk een werkende 720p-uitzending
+opgeleverd. Een tussenpoging met een lege compositorjournal is vóór media
+terecht geweigerd wegens een oude sequence. De volgende exclusieve werkmap
+nam uitsluitend de gehashte bestaande journal over; de sequence bleef
+oplopend. Alle eerste logs en configuraties blijven bewaard.
+
+## Lopende ontvangen proef, stand 20:12 UTC
+
+De externe ontvanger schrijft sinds **19:43:16.466 UTC** dezelfde echte
+programmavideo en -audio. De opening, het welkom, de uitleg en de eerste
+nummeruitspraken zijn daadwerkelijk ontvangen. Dit is nog geen complete show
+of kwalificerende Plingo-film.
+
+Bij de twaalfde officiële bal, nummer 38, mislukte de audioreservering. De
+gewone regie bewaarde precies de servermelding “De uitzendverbinding is
+bezig. Probeer opnieuw.” Een onafhankelijk ontvangen interval bevatte 363
+beelden en 122 stille audiosamples. Een verse, geserialiseerde read-only
+controle bevestigde bovendien dat deze officiële uitspraak nooit duurzaam
+was gestart. Na één gewone veiligheidspauze heeft de bestaande
+`recover-ball`-route dezelfde officiële bal één keer voltooid: 373 ontvangen
+beelden, twintig positieve audiosamples en geen nieuwe trekking. De volgende
+ballen lopen weer via de normale route. De oorspronkelijke fout blijft in
+de proefjournal staan.
+
+De afzonderlijke appcorrectie herhaalt alleen de expliciet getypeerde,
+teruggedraaide opslagconflictrespons; nooit een onbekend antwoord, verloren
+netwerkantwoord, geweigerde bevoegdheid of reeds gestarte uitspraak. De
+achttien gerichte audiocontroles zijn geslaagd. Deze correctie is nog niet
+in de lopende browser geïnjecteerd of tijdens een cue uitgerold.
+
+De eerste strenge uurmeting heeft om **19:45:20.621 UTC** een werkelijke
+beeldstilstand geregistreerd. Dat venster blijft mislukt; een gemiddelde
+frequentie of latere goede beelden wissen deze fout niet. Een tweede,
+afzonderlijk geregistreerd venster meet sinds **19:47:42.909 UTC** dezelfde
+doorlopende recorder, zonder nieuwe opname, spelactie of langere rechten.
+Het wordt pas na een werkelijk voltooid ononderbroken uur beoordeeld.
+
+Om **20:03:54.926 UTC** stopte de 3D-adapter op de lokale sidecarrespons
+`409 native_request_inflight`. Dit is een afzonderlijke onvoorziene fout,
+geen geplande uitvalproef of upstream-timeout. De native executable bleef
+leven, maar zijn geldige presentatiepakket verliep en het 3D-beeld bevroor.
+De actieve 2D-programmabron met geluid bleef werken. De oorspronkelijke
+adapterlog, het pakket, ACK en laatste frame zijn apart gehasht bewaard.
+Een begrensde, uitsluitend voor deze lokale afwijzing bedoelde correctie
+wordt op een nieuw bronpad getest; de oorspronkelijke 42 bestanden blijven
+bytegelijk. Een herstel geldt pas na een echte nieuwe procesidentiteit en
+bijpassende verse native toepassing.
+
+De gelijktijdige 2D-meting van 20:06:55–20:07:03 laat het onderscheid tussen
+tellers zien: circa 30,07 gecodeerde beelden/s, 29,93 gedecodeerde beelden/s
+en 28,16 browserpresentatiecallbacks/s. Dat bewijst **geen stabiele ontvangst
+op 30 fps** en is geen meting van bewegend 3D-programma. Voor de verdere
+analyse blijven unieke bronframes, presentatiegaten en de exacte bron
+afzonderlijk gerapporteerd.
+
+De gewone SSR-sessies vernieuwden zichzelf omstreeks 20:09:47/48 UTC. De
+drie oorspronkelijke fictieve identiteiten en rollen zijn daarna via hun
+normale identity-GET gecontroleerd. De proefmachtiging eindigt nog steeds
+om 23:06:36.789 UTC; er is geen scope of recht verlengd.
 
 ## Nog afzonderlijk te bewijzen
 
