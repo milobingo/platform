@@ -203,8 +203,8 @@ export async function handleBingo(request,env={}){
      const windows=[g.state.window,...g.events.filter(event=>event.type==='window-closed')];
      for(const window of windows){const records=action==='claim'?window?.claims:window?.announcements;for(const record of records||[])if(record.operation?.key===operationKey){if(record.accountId!==user||record.operation.binding!==bindingHash)throw new BingoError('Dit verzoek is met andere invoer gebruikt. Bevestig opnieuw.',409,'request_conflict');return {result:record};}}return null;
     };
-    const authorize=g=>{assertShowNotCancelled(g);if(action==='claim')assertOwnedBook(g,user,body.bookId);else if(!g.books.some(book=>book.accountId===user&&bookCanParticipate(g,book)))throw new BingoError('Koppel eerst een boekje voor deze show.',403,'book_forbidden');};
-    const result=await store.mutate(id,{...ownOptions,serializeLocal:true,binding,authorize,durableReplay},(g,f,now)=>{
+    const privateFamilyClaim=isVlampieV5BroadcastShow(env,row.data),authorize=g=>{if(privateFamilyClaim){assertVlampieV5FixtureAccess(env,g,{user,admin});if(!isVlampieV5BroadcastShow(env,g))throw new BingoError('Deze besloten claim hoort niet meer bij de actieve fixture.',404,'not_found');}assertShowNotCancelled(g);if(action==='claim')assertOwnedBook(g,user,body.bookId);else if(!g.books.some(book=>book.accountId===user&&bookCanParticipate(g,book)))throw new BingoError('Koppel eerst een boekje voor deze show.',403,'book_forbidden');};
+    const result=await store.mutate(id,{...ownOptions,serializeLocal:true,lockedFamilyState:privateFamilyClaim,binding,authorize,durableReplay},(g,f,now)=>{
      assertClaimContext(g,context,{claim:action==='claim'});
      const record=action==='claim'?claimBook(g,f,user,body.bookId,now):beginBingo(g,f,user,requestId,now);
      record.operation??={key:operationKey,binding:bindingHash};return record;

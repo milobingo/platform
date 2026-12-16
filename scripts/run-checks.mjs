@@ -42,6 +42,7 @@ checks.unshift('tests/vlampie-v51-host-fixture.test.mjs','tests/vlampie-v51-bund
 checks.unshift('tests/vlampie-v51-video-build-bridge.test.mjs','tests/vlampie-v51-presenter-rehearsal.test.mjs');
 checks.unshift('tests/vlampie-v51-programme-gpu.test.mjs','tests/vlampie-v51-result-timeline.test.mjs');
 checks.unshift('tests/vlampie-v51-preservation.test.mjs');
+checks.unshift('tests/check-node-family-guard.mjs');
 checks.unshift('tests/check-node-output-guard.mjs','tests/check-studio-3d-output-lock.mjs');
 checks.unshift('tests/vlampie-v51-fresh-fixture.test.mjs');
 checks.unshift('tests/vlampie-v51-result-recovery.test.mjs');
