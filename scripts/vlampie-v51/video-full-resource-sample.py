@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only resource observations for the one actual private V5.1 full show.
+"""Read-only resource observations for one of two exact private V5.1 full shows.
 
 No renderer, game, provider or process-control operations. GPU counters describe
 the whole shared device, rather than attributing other applications to Unreal.
@@ -17,6 +17,10 @@ import time
 ROOT = pathlib.Path('/tmp/vlampie-v51-staging-full-show-20261216')
 GAME = '25adab81-caf4-4f25-b6c0-2cc3a30ba93a'
 MARKER = 'c5b67543-005d-42cc-9b80-1c0c36305683'
+TARGETS = {
+    str(ROOT): {'gameId': GAME, 'marker': MARKER},
+    '/tmp/vlampie-v51-staging-full-show-r2-20261216': {'gameId': 'ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6', 'marker': 'b4fdfca3-8e7d-496a-b6cb-36ddcb0213d0'}
+}
 BUILD = '08493698fa0ea027a2f06af5f3bd62bec4d536e008f2a47ddd000bb2bd3b46a6'
 ORIGIN = 'https://milo-staging.dgwebservices.nl'
 
@@ -39,17 +43,26 @@ def private_json(path):
         os.close(fd)
 
 
-def validate_metadata(value, now):
-    require(value.get('version') == 1 and value.get('origin') == ORIGIN and value.get('gameId') == GAME and value.get('fixtureMarker') == MARKER and value.get('nativeBuildSha256') == BUILD and value.get('ownerId') == '23258f80-b4b4-490b-84a3-81cf5ae0416e')
+def resource_target(runtime):
+    path = pathlib.Path(runtime)
+    require(path.resolve() == path and str(path) in TARGETS)
+    return TARGETS[str(path)]
+
+
+def validate_metadata(value, now, root=ROOT):
+    target = resource_target(root)
+    require(value.get('version') == 1 and value.get('origin') == ORIGIN and value.get('gameId') == target['gameId'] and value.get('fixtureMarker') == target['marker'] and value.get('nativeBuildSha256') == BUILD and value.get('ownerId') == '23258f80-b4b4-490b-84a3-81cf5ae0416e')
     require(type(value.get('generation')) is int and value['generation'] > 0 and type(value.get('expiresAt')) is int and now < value['expiresAt'] <= now + 4 * 3600000)
     require(isinstance(value.get('engineId'), str) and re.fullmatch(r'[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}', value['engineId']) is not None)
     return value
 
 
-def process_sample(process, expected_ticks):
+def process_sample(process, expected_ticks, root=ROOT):
+    resource_target(root)
     require(process.stat().st_uid == 1000)
     argv = (process / 'cmdline').read_bytes().split(b'\0')
-    require(b'-VlampiePlatformV5' in argv and b'-VlampieV51ShadowQueue' in argv and b'-VlampiePlatformDirectory=' + str(ROOT / 'ipc').encode() in argv)
+    bindings = [arg for arg in argv if arg.startswith(b'-VlampiePlatformDirectory=')]
+    require(b'-VlampiePlatformV5' in argv and b'-VlampieV51ShadowQueue' in argv and bindings == [b'-VlampiePlatformDirectory=' + str(pathlib.Path(root) / 'ipc').encode()])
     fields = (process / 'stat').read_text().rsplit(') ', 1)[1].split()
     require(int(fields[19]) == expected_ticks)
     cpu = (int(fields[11]) + int(fields[12])) / os.sysconf('SC_CLK_TCK')
@@ -68,31 +81,34 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--pid', required=True, type=int)
     parser.add_argument('--start-ticks', required=True, type=int)
+    parser.add_argument('--runtime', choices=list(TARGETS), default=str(ROOT))
     args = parser.parse_args()
     require(os.getuid() == 1000 and args.pid > 1 and args.start_ticks > 0)
-    for path in [ROOT, ROOT / 'private', ROOT / 'capture']:
+    root = pathlib.Path(args.runtime)
+    target = resource_target(root)
+    for path in [root, root / 'private', root / 'capture']:
         info = path.lstat()
         require(path.resolve() == path and not path.is_symlink() and path.is_dir() and info.st_uid == 1000 and info.st_mode & 0o777 == 0o700)
-    metadata, metadata_hash = private_json(ROOT / 'private/session-metadata.json')
-    validate_metadata(metadata, int(time.time() * 1000))
+    metadata, metadata_hash = private_json(root / 'private/session-metadata.json')
+    validate_metadata(metadata, int(time.time() * 1000), root)
     process = pathlib.Path('/proc') / str(args.pid)
-    process_sample(process, args.start_ticks)
+    process_sample(process, args.start_ticks, root)
     os.umask(0o077)
     previous = None
     sampler_hash = hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest()
-    output = ROOT / ('resource-observations-' + str(args.pid) + '-' + str(args.start_ticks) + '-' + sampler_hash[:12] + '.jsonl')
+    output = root / ('resource-observations-' + str(args.pid) + '-' + str(args.start_ticks) + '-' + sampler_hash[:12] + '.jsonl')
     with output.open('x') as out:
         while int(time.time() * 1000) < metadata['expiresAt']:
             began = time.monotonic()
             try:
-                current, current_hash = private_json(ROOT / 'private/session-metadata.json')
+                current, current_hash = private_json(root / 'private/session-metadata.json')
                 require(current_hash == metadata_hash and current == metadata)
-                cpu, rss = process_sample(process, args.start_ticks)
+                cpu, rss = process_sample(process, args.start_ticks, root)
                 now = int(time.time() * 1000)
-                row = {'version': 1, 'at': now, 'gameId': GAME, 'engineId': metadata['engineId'], 'generation': metadata['generation'], 'nativeBuildSha256': BUILD, 'expiresAt': metadata['expiresAt'], 'metadataSha256': metadata_hash, 'samplerSha256': sampler_hash, 'pid': args.pid, 'processStartTicks': args.start_ticks, 'rssBytes': rss, 'cpuCores': (cpu - previous[1]) / (began - previous[0]) if previous else None, 'gpuCountersScope': 'whole-shared-gpu', 'gpu': None, 'sourceFresh': False, 'programmeReceived': False, 'audio': False}
+                row = {'version': 1, 'at': now, 'gameId': target['gameId'], 'engineId': metadata['engineId'], 'generation': metadata['generation'], 'nativeBuildSha256': BUILD, 'expiresAt': metadata['expiresAt'], 'metadataSha256': metadata_hash, 'samplerSha256': sampler_hash, 'pid': args.pid, 'processStartTicks': args.start_ticks, 'rssBytes': rss, 'cpuCores': (cpu - previous[1]) / (began - previous[0]) if previous else None, 'gpuCountersScope': 'whole-shared-gpu', 'gpu': None, 'sourceFresh': False, 'programmeReceived': False, 'audio': False}
                 previous = (began, cpu)
                 try:
-                    frame, _ = private_json(ROOT / 'capture/frame.json')
+                    frame, _ = private_json(root / 'capture/frame.json')
                     row.update(frame_observation(frame, metadata, now))
                 except (FileNotFoundError, ValueError, json.JSONDecodeError):
                     pass

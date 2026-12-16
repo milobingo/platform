@@ -1,3 +1,4 @@
+import {v51FullRuntimeScope} from './rehearsal-targets.mjs';
 /** One ordinary fixed family's short-lived receive-only tokens for the existing
  * independent full-show receiver. No owner cookie, session export or publisher. */
 import {open,lstat,realpath,rename,unlink} from 'node:fs/promises';
@@ -11,10 +12,10 @@ import {PRIVATE_FIXTURE_ACCOUNTS} from '../vlampie-v5/private-fixture-targets.mj
 import {loopbackCdpEndpoint} from '../vlampie-v5/private-browser-endpoint.mjs';
 import {localV51ViewerSession} from './rehearsal-local-receiver.mjs';
 import {rehearsalRequire as check} from './rehearsal-journal.mjs';
-const GAME='25adab81-caf4-4f25-b6c0-2cc3a30ba93a',MARKER='c5b67543-005d-42cc-9b80-1c0c36305683',ORIGIN='https://milo-staging.dgwebservices.nl',EXPIRY=1797433053321;
+const ORIGIN='https://milo-staging.dgwebservices.nl';
 const canonical=p=>typeof p==='string'&&p.startsWith('/')&&resolve(p)===p&&!p.includes('\0');
 export function v51ViewerKeeperConfig(c,{now=Date.now()}={}){
- check(c?.version===1&&c.origin===ORIGIN&&c.gameId===GAME&&c.marker===MARKER&&c.generation===6&&c.expiresAt===EXPIRY&&c.expiresAt>now+125000&&c.realParticipants===0&&c.syntheticFamilies===true&&canonical(c.familyBrowserFile)&&canonical(c.workDirectory)&&basename(c.workDirectory)==='full-runtime','v51_viewer_keeper_scope');return c;
+ check(c?.version===1&&c.origin===ORIGIN&&v51FullRuntimeScope(c)&&c.expiresAt>now+125000&&c.realParticipants===0&&c.syntheticFamilies===true&&canonical(c.familyBrowserFile)&&canonical(c.workDirectory)&&basename(c.workDirectory)===(c.gameId==='25adab81-caf4-4f25-b6c0-2cc3a30ba93a'?'full-runtime':'full-runtime-r2'),'v51_viewer_keeper_scope');return c;
 }
 export function v51ViewerKeeperSession(raw,c,{now=Date.now()}={}){
  const session=localV51ViewerSession({...raw,origin:c.origin,gameId:c.gameId},c,{now});let claims;try{claims=JSON.parse(Buffer.from(raw.token.split('.')[1],'base64url'));}catch{check(false,'v51_viewer_keeper_token');}

@@ -1,5 +1,6 @@
 import importlib.util
 import pathlib
+import types
 import unittest
 
 PATH = pathlib.Path(__file__).resolve().parents[1] / 'scripts/vlampie-v51/video-full-resource-sample.py'
@@ -30,6 +31,21 @@ class FullResourceScope(unittest.TestCase):
             with self.subTest(expiry=expiry), self.assertRaises(ValueError):
                 module.validate_metadata({**self.metadata, 'expiresAt': expiry}, self.now)
 
+    def test_second_fullshow_is_exactly_separate_and_cannot_reuse_old_marker_or_runtime(self):
+        root = '/tmp/vlampie-v51-staging-full-show-r2-20261216'
+        target = module.resource_target(root)
+        self.assertEqual(target, {'gameId': 'ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6', 'marker': 'b4fdfca3-8e7d-496a-b6cb-36ddcb0213d0'})
+        metadata = {**self.metadata, 'gameId': target['gameId'], 'fixtureMarker': target['marker'], 'generation': 1}
+        self.assertEqual(module.validate_metadata(metadata, self.now, root), metadata)
+        for value, runtime in [(metadata, module.ROOT), (self.metadata, root),
+                               ({**metadata, 'fixtureMarker': module.MARKER}, root),
+                               ({**metadata, 'expiresAt': self.now + 4 * 3600000 + 1}, root)]:
+            with self.subTest(runtime=runtime), self.assertRaises(ValueError):
+                module.validate_metadata(value, self.now, runtime)
+        for runtime in ['/tmp/other', '/tmp/vlampie-v51-staging-full-show-r2-20261216/../vlampie-v51-staging-full-show-r2-20261216']:
+            with self.subTest(runtime=runtime), self.assertRaises(ValueError):
+                module.resource_target(runtime)
+
     def frame(self):
         return {key: self.metadata[key] for key in ['gameId', 'engineId', 'generation', 'nativeBuildSha256']} | {
             'environment': module.ORIGIN, 'role': 'programme', 'audio': False,
@@ -51,6 +67,37 @@ class FullResourceScope(unittest.TestCase):
                            ('nativeBuildSha256', 'old'), ('role', 'preview'), ('audio', True), ('width', 640)]:
             with self.subTest(key=key), self.assertRaises(ValueError):
                 module.frame_observation({**self.frame(), key: value}, self.metadata, self.now)
+
+    def test_pinned_pid_cannot_sample_the_other_runtime_or_ambiguous_ipc_binding(self):
+        root = '/tmp/vlampie-v51-staging-full-show-r2-20261216'
+        class File:
+            def __init__(self, value):
+                self.value = value
+            def read_bytes(self):
+                return self.value
+            def read_text(self):
+                return self.value.decode()
+        class Process:
+            argv = b'UnrealEditor\0-VlampiePlatformV5\0-VlampieV51ShadowQueue\0-VlampiePlatformDirectory=' + root.encode() + b'/ipc\0'
+            def stat(self):
+                return types.SimpleNamespace(st_uid=1000)
+            def __truediv__(self, key):
+                if key == 'cmdline':
+                    return File(self.argv)
+                if key == 'status':
+                    return File(b'VmRSS:\t123 kB\n')
+                fields = ['S'] + ['0'] * 25
+                fields[11], fields[12], fields[19] = '20', '30', '12345'
+                return File(('321 (Unreal Editor) ' + ' '.join(fields)).encode())
+        process = Process()
+        self.assertEqual(module.process_sample(process, 12345, root)[1], 123 * 1024)
+        with self.assertRaises(ValueError):
+            module.process_sample(process, 12345, module.ROOT)
+        with self.assertRaises(ValueError):
+            module.process_sample(process, 54321, root)
+        process.argv += b'-VlampiePlatformDirectory=' + str(module.ROOT).encode() + b'/ipc\0'
+        with self.assertRaises(ValueError):
+            module.process_sample(process, 12345, root)
 
 
 if __name__ == '__main__':

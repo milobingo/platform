@@ -1,8 +1,9 @@
 /** Public visual envelope only. No caller name, track, prompt or game authority. */
-import {BROADCAST_READY_PLINGO_GAME,BROADCAST_READY_FULL_GAME,PRIVATE_FIXTURE_ORIGIN} from '../vlampie-v5/private-fixture-targets.mjs';
+import {BROADCAST_READY_PLINGO_GAME,PRIVATE_FIXTURE_ORIGIN} from '../vlampie-v5/private-fixture-targets.mjs';
+import {fullNativeTarget} from './full-native-targets.mjs';
 const UUID=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const KEYS=['version','callId','magicId','choice','startedAt','durationMs','elapsedMs','boundToLiveCall'];
-export function isV51NativeBinding(binding){return binding?.environment===PRIVATE_FIXTURE_ORIGIN&&[BROADCAST_READY_PLINGO_GAME,BROADCAST_READY_FULL_GAME].includes(binding.gameId);}
+export function isV51NativeBinding(binding){return binding?.environment===PRIVATE_FIXTURE_ORIGIN&&(binding.gameId===BROADCAST_READY_PLINGO_GAME||!!fullNativeTarget(binding.gameId));}
 export function validateNativeCallMagic(value,{binding,hold,now=Date.now()}={}){
  if(value===undefined||value===null)return null;
  const fail=()=>{throw Error('The public V5.1 call visual is unbound or stale.');};

@@ -1,9 +1,8 @@
-const origin='https://milo-staging.dgwebservices.nl';
-const fullShow='25adab81-caf4-4f25-b6c0-2cc3a30ba93a';
+import {FULL_NATIVE_ORIGIN,fullNativeTarget} from './full-native-targets.mjs';
 // The first recording and earlier R1–R4 senders retain their measured setup.
 // This candidate was probed on the existing NVIDIA RunPod before live use.
 export function programmeGpuArguments(config){
- return config?.origin===origin&&config?.gameId===fullShow?['--enable-gpu','--use-angle=gl-egl']:[];
+ return config?.origin===FULL_NATIVE_ORIGIN&&fullNativeTarget(config.gameId)?['--enable-gpu','--use-angle=gl-egl']:[];
 }
 export async function inspectProgrammeGpu(page){
  return page.evaluate(()=>{

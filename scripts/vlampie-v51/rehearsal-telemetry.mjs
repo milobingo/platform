@@ -1,3 +1,4 @@
+import {v51FullRuntimeScope} from './rehearsal-targets.mjs';
 /** Temporary, receive-only V51 telemetry on the ALREADY provisioned RunPod
  * proxy19123. Never exports CDP, cookies, credentials, snapshots or control RPC.
  * It expires at the existing fixture deadline and never extends that deadline. */
@@ -11,11 +12,11 @@ import {sampleNativeObservation,nativeObservationConfig} from './video-native-ob
 import {installV51PresenterOutputObserver} from './rehearsal-presenter-stimulus.mjs';
 import {loopbackCdpEndpoint} from '../vlampie-v5/private-browser-endpoint.mjs';
 import {rehearsalRequire as check} from './rehearsal-journal.mjs';
-const GAME='25adab81-caf4-4f25-b6c0-2cc3a30ba93a',MARKER='c5b67543-005d-42cc-9b80-1c0c36305683',ORIGIN='https://milo-staging.dgwebservices.nl',PROXY='https://4gfnut4nr5l0xr-19123.proxy.runpod.net',EXPIRY=1797433053321;
+const ORIGIN='https://milo-staging.dgwebservices.nl',PROXY='https://4gfnut4nr5l0xr-19123.proxy.runpod.net';
 const UUID=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/,HASH=/^[a-f0-9]{64}$/,MAX_BYTES=65536;
 const path=value=>typeof value==='string'&&value.startsWith('/')&&resolve(value)===value&&!value.includes('\0');
 export function v51TelemetryConfig(c,{now=Date.now(),server=false}={}){
- check(c?.version===1&&c.gameId===GAME&&c.marker===MARKER&&c.origin===ORIGIN&&c.generation===6&&c.expiresAt===EXPIRY&&c.expiresAt>now&&c.proxyOrigin===PROXY&&HASH.test(c.secret||''),'v51_telemetry_scope');
+ check(c?.version===1&&v51FullRuntimeScope(c)&&c.origin===ORIGIN&&c.expiresAt>now&&c.proxyOrigin===PROXY&&HASH.test(c.secret||''),'v51_telemetry_scope');
  if(server)check(path(c.nativeConfigFile)&&path(c.outputBrowserFile),'v51_telemetry_private_paths');return c;
 }
 const integer=value=>Number.isSafeInteger(value)&&value>=0,finite=value=>Number.isFinite(value)&&Math.abs(value)<=1e15,bool=value=>typeof value==='boolean',uuid=value=>UUID.test(value||''),hash=value=>HASH.test(value||''),tag=value=>typeof value==='string'&&/^[a-zA-Z0-9_-]{0,80}$/.test(value),nullableUuid=value=>value===null||uuid(value);

@@ -1,3 +1,4 @@
+import {v51FullRehearsalTarget} from './rehearsal-targets.mjs';
 /** Chromium's packetLoss is WebRTC loss, unlike HTTP offline. A successful CDP
  * command is still only setup: actual RTP/ICE measurements must prove loss.
  * https://chromedevtools.github.io/devtools-protocol/tot/Network/#method-emulateNetworkConditions */
@@ -12,7 +13,7 @@ export function v51CallMediaLossVerdict({before,during,gameId,generation,callId,
  return {version:1,passed:flows.length>0&&(events.length>0||stalls.length>0),baselineRtpFlows:flows,iceInterruptions:events,receivedRtpStalls:stalls,httpFailureAcceptedAsMediaLoss:false,closedPeerAloneAccepted:false,localSentCounterAcceptedAsDelivery:false};
 }
 export function createV51FamilyPacketLoss({config,page,now=Date.now,sleep=wait,signal}){
- const binding=v51PresenterRehearsalBinding(config,now());check(binding.gameId==='25adab81-caf4-4f25-b6c0-2cc3a30ba93a'&&page&&typeof page.context==='function','v51_packet_loss_scope');let cdp,applied=false;
+ const binding=v51PresenterRehearsalBinding(config,now());check(v51FullRehearsalTarget(binding.gameId)&&page&&typeof page.context==='function','v51_packet_loss_scope');let cdp,applied=false;
  const live=()=>check(!signal?.aborted&&now()<binding.expiresAt,'v51_packet_loss_expired');
  async function sample(callId){live();const value=await page.evaluate(callId=>window.vlampieV51RehearsalCall.networkStats({callId}),callId);check(value?.gameId===binding.gameId&&value.generation===binding.generation&&value.callId===callId&&value.at>now()-1500&&value.at<=now()+500,'v51_packet_loss_sample');return value;}
  async function baseline(callId){const a=await sample(callId);await sleep(1000);return [a,await sample(callId)];}

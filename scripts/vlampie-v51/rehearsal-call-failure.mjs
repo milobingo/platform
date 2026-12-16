@@ -1,3 +1,4 @@
+import {v51FullRehearsalTarget} from './rehearsal-targets.mjs';
 import {createV51FamilyPacketLoss,v51CallMediaLossVerdict} from './rehearsal-call-network.mjs';
 import {randomUUID} from 'node:crypto';
 import {installV51RehearsalCallBrowser} from './rehearsal-presenter-browser.mjs';
@@ -11,7 +12,7 @@ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
  * Real context.setOffline is not assumed to stop UDP: the ordinary server/media
  * failure and resource closure must actually be observed before return. */
 export function createV51CallFailureRehearsal({config,ownerPage,familyPages,read,write,observeProgramme,observeSoak,crashOwnNetwork,now=Date.now,sleep=wait,signal}){
- const binding=v51PresenterRehearsalBinding(config,now());check(binding.gameId==='25adab81-caf4-4f25-b6c0-2cc3a30ba93a'&&ownerPage&&Array.isArray(familyPages)&&familyPages.length===2&&typeof read==='function'&&typeof write==='function','v51_failure_scope');let journal;
+ const binding=v51PresenterRehearsalBinding(config,now());check(v51FullRehearsalTarget(binding.gameId)&&ownerPage&&Array.isArray(familyPages)&&familyPages.length===2&&typeof read==='function'&&typeof write==='function','v51_failure_scope');let journal;
  const live=()=>check(!signal?.aborted&&now()<binding.expiresAt,'v51_failure_expired'),save=()=>write('manual-call-failure',journal);
  async function initialize(){live();if(journal)return;try{journal=await read('manual-call-failure');}catch(error){if(error.code!=='ENOENT')throw error;journal={version:1,binding,requests:{},incidents:{},createdAt:now()};await save();}check(rehearsalHash(journal.binding)===rehearsalHash(binding),'v51_failure_journal');}
  async function install(){await initialize();for(const [index,page]of [ownerPage,...familyPages].entries()){const url=new URL(page.url()),account=PRIVATE_FIXTURE_ACCOUNTS[index];check(url.origin===config.origin&&(index===0?url.pathname==='/'&&url.hash==='#/vlampie-v5/'+binding.gameId:url.pathname==='/spelen'&&url.searchParams.get('spel')===binding.gameId),'v51_failure_page');const value=await page.evaluate(async()=>{const r=await fetch('/api/player/session',{credentials:'same-origin',cache:'no-store'});return {ok:r.ok,value:await r.json()};});check(value.ok&&value.value.authenticated===true&&value.value.accountId===account.id&&value.value.host===(index===0),'v51_failure_identity');await page.evaluate(installV51RehearsalCallBrowser,{...binding,role:index===0?'host':'family',familyIndex:index===0?null:index-1});}return {installed:true,automaticMutation:false,providerRequests:0};}

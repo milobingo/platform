@@ -1,4 +1,4 @@
-import {CALL_AUDIO_PRIVATE_FIXTURE_GAME,BROADCAST_READY_FULL_GAME,PRIVATE_FIXTURE_OWNER,privateFixtureBinding} from './private-fixture-targets.mjs';
+import {CALL_AUDIO_PRIVATE_FIXTURE_GAME,BROADCAST_READY_FULL_GAME,BROADCAST_READY_FULL_R2_GAME,PRIVATE_FIXTURE_OWNER,privateFixtureBinding} from './private-fixture-targets.mjs';
 
 /** Shared local video boundary. Does not connect, publish or alter programme. */
 const uuid=value=>/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value||'');
@@ -9,7 +9,7 @@ export function privateProgrammeSourceAllowed(value,source){return value?.gameId
  * 2D lobby only; it grants no native-frame or source-switch evidence. */
 export function privateProgrammeEpochAllowed(config,snapshot,{previousEpoch=null}={}){
  if(uuid(snapshot?.epoch))return true;
- return config?.origin==='https://milo-staging.dgwebservices.nl'&&config.gameId===BROADCAST_READY_FULL_GAME&&snapshot?.gameId===config.gameId&&snapshot.environment===config.origin&&snapshot.generation===config.generation&&snapshot.profile==='duindorp-v22'&&snapshot.scope==='private-rehearsal'&&snapshot.epoch===''&&!uuid(previousEpoch)&&snapshot.roundIndex===-1&&['lobby','interlude'].includes(snapshot.phase)&&Array.isArray(snapshot.drawn)&&snapshot.drawn.length===0&&snapshot.lastNumber===null&&snapshot.commitId===null&&snapshot.result===null&&!snapshot.resultTimeline&&!snapshot.pending&&snapshot.scene!=='spin'&&snapshot.programme?.source==='2d';
+ return config?.origin==='https://milo-staging.dgwebservices.nl'&&[BROADCAST_READY_FULL_GAME,BROADCAST_READY_FULL_R2_GAME].includes(config.gameId)&&snapshot?.gameId===config.gameId&&snapshot.environment===config.origin&&snapshot.generation===config.generation&&snapshot.profile==='duindorp-v22'&&snapshot.scope==='private-rehearsal'&&snapshot.epoch===''&&!uuid(previousEpoch)&&snapshot.roundIndex===-1&&['lobby','interlude'].includes(snapshot.phase)&&Array.isArray(snapshot.drawn)&&snapshot.drawn.length===0&&snapshot.lastNumber===null&&snapshot.commitId===null&&snapshot.result===null&&!snapshot.resultTimeline&&!snapshot.pending&&snapshot.scene!=='spin'&&snapshot.programme?.source==='2d';
 }
 /** Local publisher diagnostics select booleans/enums only. They are never a
  * permission, source or epoch fallback and contain no URL, token or SDP. */

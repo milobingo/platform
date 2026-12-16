@@ -47,6 +47,7 @@ test('fresh/late/wrong-source TAKE proof is identical; cropped readback never we
 });
 test('only an explicit full staging opt-in can enable the candidate; other old profiles and production refuse it',async()=>{
  const scope={origin,publisherIdentity:'programme-'+gameId,profile:FULL_PROOF_READBACK_PROFILE};assert.equal(fullProofReadbackAllowed(scope),true);assert.equal(fullProofReadbackConfig({origin,gameId}),true);
+ const next='ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6';assert.equal(fullProofReadbackAllowed({...scope,publisherIdentity:'programme-'+next}),true);assert.equal(fullProofReadbackConfig({origin,gameId:next}),true);
  for(const changed of [{origin:'https://milo.dgwebservices.nl'},{publisherIdentity:'programme-d4d434d0-1339-475c-b207-36c41fbbb735'},{profile:undefined},{profile:'default'}])assert.equal(fullProofReadbackAllowed({...scope,...changed}),false);
  for(const config of [{origin,gameId:'d4d434d0-1339-475c-b207-36c41fbbb735'},{origin:'https://milo.dgwebservices.nl',gameId}])await assert.rejects(runFullStripCandidate(config),/Only the separate full staging fixture/);
 });

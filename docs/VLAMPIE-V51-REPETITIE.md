@@ -264,11 +264,13 @@ Storingen worden alleen op uitdrukkelijk ingestelde veilige momenten ingevoegd:
 ```json
 {
   "afterGoal": [
-    {"roundIndex": 0, "goalIndex": 0, "incidents": ["duplicate-command", "pause-resume"]},
-    {"roundIndex": 3, "goalIndex": 0, "incidents": ["call-live-network-loss", "call-backstage-network-loss"]}
+    {"roundIndex": 0, "goalIndex": 0, "incidents": ["duplicate-command", "pause-resume"]}
   ],
   "afterRound": [
     {"roundIndex": 1, "incidents": ["second-tab", "reload"]}
+  ],
+  "afterCall": [
+    {"callIndex": 1, "incidents": ["call-live-network-loss", "call-backstage-network-loss"]}
   ]
 }
 ```
@@ -276,9 +278,15 @@ Storingen worden alleen op uitdrukkelijk ingestelde veilige momenten ingevoegd:
 Deze configuratie geldt uitsluitend voor de nieuwe volledige fictieve show.
 Standaard zijn alle hooks leeg; iedere incidentnaam kan hoogstens eenmaal
 voorkomen. Elke hook vereist de officiële afgehandelde uitslag, handmatige
-pauze en geverifieerde 2D-uitvoer. De twee extra handmatige netwerkproeven zijn
-uitsluitend na alle tien prijsstappen toegestaan en veranderen de twee geplande
-belmomenten niet. Ze gebruiken werkelijk browsernetwerkverlies en eisen normale
+pauze en geverifieerde 2D-uitvoer. De twee extra handmatige netwerkproeven volgen
+het tweede voltooide geplande belblok, na precies negen erkende prijsstappen en
+vóór de finale. Beide geplande gesprekken moeten duurzaam voltooid zijn en de
+onafhankelijke ontvanger moet zijn eerste echte uurmeting geslaagd hebben
+afgerond. De oudere expliciete positie na tien prijsstappen blijft ondersteund.
+Vóór iedere extra oproep doet fictief gezin B opnieuw de gewone echte
+microfoon-/LiveKit-preflight; een eigen duurzaam verzoek bewaart de eerdere
+belgeschiedenis en wacht op de normale beschikbare regiequeue. Dit verandert de
+twee geplande belmomenten niet. Ze gebruiken werkelijk browsernetwerkverlies en eisen normale
 serverfoutafhandeling, gesloten resources, hersteld beeld/geluid en gecontroleerde
 gezinsretour. Een timer of veronderstelde UDP-uitval telt niet als netwerkbewijs.
 
@@ -297,8 +305,8 @@ de verse native-toepassing, bestaande outputmeter en werkelijke GPT-inputdelta's
 door. Cookies, CDP, serverkeys en bedienings-RPC's worden niet geëxporteerd.
 Regie- en gezinsacties blijven op hun bestaande aangemelde browserpagina's.
 
-De twaalf technische voorbereidingsreviews (tien vaste Vlampie-belteksten en
-twee Milo-reacties) krijgen een fingerprint van tekst, stemrevisie, snelheid,
+De 24 technische voorbereidingsreviews (tien vaste teksten en twee reacties
+voor ieder van Vlampie en Milo) krijgen een fingerprint van tekst, stemrevisie, snelheid,
 clip, SHA-256, duur en omvang. Een hervatte voorbereiding behoudt reeds volledig
 afgespeelde en goedgekeurde karakterreviews. Een afgeronde onveranderde bank
 wordt niet opnieuw gegenereerd, afgespeeld of goedgekeurd; een gewijzigde bank

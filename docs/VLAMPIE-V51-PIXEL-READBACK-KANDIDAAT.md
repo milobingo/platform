@@ -8,9 +8,10 @@ gemeten.
 ## Wijziging en begrenzing
 
 `scripts/vlampie-v51/private-full-strip-candidate.mjs` is een afzonderlijk,
-expliciet opt-in startpunt. Alleen de bestaande besloten
-`BROADCAST_READY_FULL_GAME` (`25adab81-caf4-4f25-b6c0-2cc3a30ba93a`) op
-`https://milo-staging.dgwebservices.nl` kan dit gebruiken. De normale
+expliciet opt-in startpunt. Alleen de twee afzonderlijke besloten fullshow-fixtures
+`BROADCAST_READY_FULL_GAME` (`25adab81-caf4-4f25-b6c0-2cc3a30ba93a`) en
+`BROADCAST_READY_FULL_R2_GAME` (`ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6`) op
+`https://milo-staging.dgwebservices.nl` kunnen dit gebruiken. De normale
 `runPrivateProgramme()` blijft standaard het bestaande pad gebruiken. De browser
 controleert aanvullend de bestaande publisher-identiteit en het expliciete
 profiel `vlampie-v51-full-strip-v1`. Alle bestaande configuratie-, grant-,
@@ -28,7 +29,10 @@ tijdcode. Dezelfde bronpixel en drempels bepalen `2d`, `3d` of onbekend. Een
 afwijkende videomaat wordt geweigerd. De kandidaat schrijft uitsluitend naar de
 scratch-canvassen: programmabeeld, programme-canvas, videotracks, bitrate,
 framerate, encoder, audio, browserrechten en geldigheid van ontvangstbewijs
-veranderen niet. Andere profielen blijven het bestaande pad gebruiken.
+veranderen niet. De exacte UUID/marker/runtime-tuples staan gedeeld in
+`scripts/vlampie-v51/full-native-targets.mjs`. De nieuwe tuple verlengt geen
+bestaande machtiging en activeert de kandidaat niet automatisch. Andere
+profielen blijven het bestaande pad gebruiken.
 
 Dit verkleint de aangevraagde kopie naar 1280 of 1 pixels. Het bewijst niet dat
 de browser of GPU intern alleen die pixels converteert of terugleest. Alleen de
@@ -53,6 +57,56 @@ gekopieerd en uitgelezen. Productie en de eerdere Plingo-fixture kunnen de
 opt-in niet gebruiken.
 
 Deze CPU-tests zijn geen browser-, decodeer- of prestatietest.
+
+## Uitgevoerde begrensde DEV-microproef
+
+```bash
+node scripts/vlampie-v51/video-pixel-readback-cpu-bench.mjs \
+  --execute-dev-cpu-only \
+  verification/vlampie-v51/native/pixel-readback-dev-cpu-abba.json
+```
+
+Deze afzonderlijke proef is werkelijk uitgevoerd op DEV met CPU-canvas, zonder
+browser, decoder, netwerk of GPU. A is de bestaande volledige kopie; B is de
+kandidaat. Per componentpaar wordt één CRC en één bronmarker uit dezelfde
+1280 × 720-proefpixels gelezen. Vier reeksen van32 componentparen, met50ms
+wachttijd tussen paren, duurden samen6,989s. Het proces gebruikte223,858ms CPU,
+gemiddeld circa3,2% van één core. Dit belastte geen RunPod-proces.
+
+| Reeks | Paar p50 | Paar p95 | Maximum |
+| --- | --- | --- | --- |
+| A1 |2,692ms |5,941ms |6,401ms |
+| B1 |0,257ms |0,377ms |0,405ms |
+| B2 |0,248ms |0,316ms |0,421ms |
+| A2 |1,089ms |1,770ms |2,300ms |
+
+Alle128 uitkomsten kwamen overeen met de canonieke CRC en bronmarker. De
+bronpixelhashes bleven gelijk. Het verschil tussen A1 en A2 laat tevens
+opwarming/cachevariatie zien. Dit is bewijs van lagere kosten voor deze
+CPU-component, niet van winst in Chromium, de GPU, videodecodering of de echte
+uitzending. Het simuleert niet de werkelijke frequentie van ontvangstcontroles.
+
+De reproduceerbare browserfile-harness staat in
+`scripts/vlampie-v51/video-pixel-readback-file-bench.mjs`. Hij is nog niet
+uitgevoerd. Hij accepteert uitsluitend de gepinde fictieve MP4 hieronder, werkt
+alleen op DEV na expliciete postshow-vrijgave en gebruikt softwaredecodering,
+geen GPU. De server bindt uitsluitend aan loopback; de browser blokkeert andere
+bestemmingen. Er zijn geen show-, grant-, API-, publisher- of ACK-paden.
+
+```bash
+node scripts/vlampie-v51/video-pixel-readback-file-bench.mjs \
+  --after-show-cpu-browser \
+  /absoluut/pad/naar/de/gecontroleerde/fictieve-video-candidate.mp4 \
+  /nieuwe/lokale/proefmap/readback-file-abba.json
+```
+
+De positieve CPU-proef en de afzonderlijke helperguards hebben eigen gerichte
+tests. De browserharness houdt HTML-videocounters, rVFC-callbacks,
+`metadata.presentedFrames`, processingDuration, readbackduur en long tasks apart.
+Een ontbrekende RTP-decoderstatistiek wordt niet ingevuld of afgeleid uit
+callbacks. Dezelfde daadwerkelijk gedecodeerde eindpixels worden buiten de
+timingmeting met beide readers vergeleken. De ongestempelde MP4 levert normaal
+geen bruikbare CRC/bronmarker: dat wordt niet als geslaagd uitzendbewijs gemeld.
 
 ## Afzonderlijke proef na de show — nog niet uitgevoerd
 

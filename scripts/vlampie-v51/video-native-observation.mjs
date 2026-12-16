@@ -6,13 +6,15 @@ import {resolve,join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
 import {V51_REHEARSAL_TARGETS} from '../../server/vlampie-v51-fixture.js';
+import {fullNativeTarget} from './full-native-targets.mjs';
 const ORIGIN='https://milo-staging.dgwebservices.nl',UUID=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/,HASH=/^[a-f0-9]{64}$/;
 const check=(condition)=>{if(!condition)throw Error('The actual V5.1 native observation is unbound or stale.');};
 const selected=(value,keys)=>Object.fromEntries(keys.filter(k=>Object.hasOwn(value||{},k)).map(k=>[k,value[k]]));
 export function nativeObservationConfig(c,now=Date.now()){
- check(c?.version===1&&c.origin===ORIGIN&&Object.hasOwn(V51_REHEARSAL_TARGETS,c.gameId||'')&&c.marker===V51_REHEARSAL_TARGETS[c.gameId]&&UUID.test(c.engineId||'')&&(UUID.test(c.epoch||'')||c.gameId==='25adab81-caf4-4f25-b6c0-2cc3a30ba93a'&&c.followEpoch===true&&c.epoch==='')&&Number.isSafeInteger(c.generation)&&c.generation>0&&HASH.test(c.nativeBuildSha256||'')&&Number.isSafeInteger(c.expiresAt)&&c.expiresAt>now&&c.expiresAt<=now+4*3600000);
- const name=c.gameId==='25adab81-caf4-4f25-b6c0-2cc3a30ba93a'?'full-show':'plingo',runtime='/tmp/vlampie-v51-staging-'+name+'-20261216';
- check(c.nativeDirectory===runtime+'/ipc'&&c.captureDirectory===runtime+'/capture'&&(c.followEpoch===undefined||c.followEpoch===false||name==='full-show'&&c.followEpoch===true));return c;
+ const full=fullNativeTarget(c?.gameId);
+ check(c?.version===1&&c.origin===ORIGIN&&Object.hasOwn(V51_REHEARSAL_TARGETS,c.gameId||'')&&c.marker===V51_REHEARSAL_TARGETS[c.gameId]&&(!full||c.marker===full.marker)&&UUID.test(c.engineId||'')&&(UUID.test(c.epoch||'')||full&&c.followEpoch===true&&c.epoch==='')&&Number.isSafeInteger(c.generation)&&c.generation>0&&HASH.test(c.nativeBuildSha256||'')&&Number.isSafeInteger(c.expiresAt)&&c.expiresAt>now&&c.expiresAt<=now+4*3600000);
+ const runtime=full?.runtime||'/tmp/vlampie-v51-staging-plingo-20261216';
+ check(c.nativeDirectory===runtime+'/ipc'&&c.captureDirectory===runtime+'/capture'&&(c.followEpoch===undefined||c.followEpoch===false||full&&c.followEpoch===true));return c;
 }
 async function privateJson(path){const file=await open(path,constants.O_RDONLY|constants.O_NOFOLLOW);try{const before=await file.stat();check(before.isFile()&&before.nlink===1&&before.uid===process.getuid()&&!(before.mode&0o077)&&before.size>=2&&before.size<=131072);const raw=await file.readFile(),after=await file.stat();check(before.ino===after.ino&&before.mtimeMs===after.mtimeMs&&before.size===after.size);return {value:JSON.parse(raw.toString()),sha256:createHash('sha256').update(raw).digest('hex')};}finally{await file.close();}}
 export function normaliseNativeObservation(c,p,r,f,now=Date.now()){

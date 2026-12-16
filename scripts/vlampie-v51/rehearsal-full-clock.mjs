@@ -1,3 +1,4 @@
+import {v51FullRuntimeScope} from './rehearsal-targets.mjs';
 /** Read-only NTP evidence for the one isolated full-show receiver. This file
  * never disciplines a clock, changes networking, attaches CDP or contacts an
  * app/provider API. RunPod source samples arrive through the existing MCP. */
@@ -14,11 +15,11 @@ import {validateNtpClockProbe,commonNtpClockBounds} from '../vlampie-v5/private-
 import {rehearsalRequire as check} from './rehearsal-journal.mjs';
 export const V51_NTP_SCRIPT_SHA256='cadcc6af1d3390104ad748c5e2c33e5fd46619d222952e669181d383e6c481c3';
 export const V51_NTP_SOURCE_PATH='/tmp/vlampie-v51-browser-20261216/ntp-clock-v51.py';
-const GAME='25adab81-caf4-4f25-b6c0-2cc3a30ba93a',MARKER='c5b67543-005d-42cc-9b80-1c0c36305683',ORIGIN='https://milo-staging.dgwebservices.nl',EXPIRY=1797433053321;
+const ORIGIN='https://milo-staging.dgwebservices.nl';
 const localScript=fileURLToPath(new URL('../vlampie-v5/private-clock-ntp.py',import.meta.url)),run=promisify(execFile),PPM=.000015,MAX_PAIR_MS=300000;
 const canonical=p=>typeof p==='string'&&p.startsWith('/')&&resolve(p)===p&&!p.includes('\0');
 export function v51FullClockConfig(c,{now=Date.now(),active=true}={}){
- check(c?.version===1&&c.origin===ORIGIN&&c.gameId===GAME&&c.marker===MARKER&&c.generation===6&&c.expiresAt===EXPIRY&&c.realParticipants===0&&c.syntheticFamilies===true&&canonical(c.workDirectory)&&basename(c.workDirectory)==='full-runtime'&&(!active||now<c.expiresAt),'v51_full_clock_scope');return c;
+ check(c?.version===1&&c.origin===ORIGIN&&v51FullRuntimeScope(c)&&c.realParticipants===0&&c.syntheticFamilies===true&&canonical(c.workDirectory)&&basename(c.workDirectory)===(c.gameId==='25adab81-caf4-4f25-b6c0-2cc3a30ba93a'?'full-runtime':'full-runtime-r2')&&(!active||now<c.expiresAt),'v51_full_clock_scope');return c;
 }
 /** Fixed argv, no secret, shell, remote CDP or remote command parameter. */
 export function v51ClockSourceArgv(){return ['python3','-c',"import hashlib,json,subprocess,sys\np="+JSON.stringify(V51_NTP_SOURCE_PATH)+"\ns="+JSON.stringify(V51_NTP_SCRIPT_SHA256)+"\nif hashlib.sha256(open(p,'rb').read()).hexdigest()!=s: raise SystemExit('v51_ntp_source_hash')\nr=subprocess.run([sys.executable,p],capture_output=True,text=True,timeout=8,check=True)\nprint(json.dumps({'version':1,'scriptSha256':s,'sourcePath':p,'probe':json.loads(r.stdout)}))"];}

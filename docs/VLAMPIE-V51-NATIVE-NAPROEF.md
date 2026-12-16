@@ -74,6 +74,45 @@ een niet gestopte renderer blijft als open herstelpunt gelogd. Geen forcekill
 en geen acties tegen andere processen. Reken op circa9–15minuten, afhankelijk
 van koude shader-/PSO-opbouw; het script begrenst zijn eigen levensduur.
 
+### Alleen bij een open eigen postshow-cleanup
+
+De normale diagnose gebruikt zijn eigen `Popen`-kind en verstuurt hoogstens een
+normale SIGTERM. Er zijn geen `killall`, procesnaam-, groep- of forcekill-acties.
+Voor een achtergebleven **eigen koude of warme naproef** is daarnaast lokaal
+`scripts/vlampie-v51/video-postshow-native-cleanup.py` voorbereid. Deze nieuwe
+helper is niet naar de actieve Podtools geüpload en niet uitgevoerd. Kopieer en
+controleer hem pas bij de afzonderlijke naproef; de huidige runtime blijft
+ongemoeid.
+
+De standaardactie inspecteert alleen. De helper accepteert uitsluitend de twee
+exacte koude/warme runtimepaden uit dit document, hun eigen private
+`intent.json`, UID1000, de B5-build, het werkelijke Unreal-executablepad en exact
+dezelfde argv met hun eigen IPC-, Program- en Previewpaden. De live
+stagingruntime kan niet worden geselecteerd.
+
+```bash
+runuser -u ubuntu -- python3 \
+  /tmp/vlampie-v51-native-20261216/tools/postshow/video-postshow-native-cleanup.py \
+  --profile cold
+```
+
+Een handmatige SIGTERM vereist daarna de zojuist geïnspecteerde
+`identitySha256`, die PID, Linux-startticks, commandohash en runtime bindt:
+
+```bash
+runuser -u ubuntu -- python3 \
+  /tmp/vlampie-v51-native-20261216/tools/postshow/video-postshow-native-cleanup.py \
+  --profile cold --sigterm-own <exacte-identitySha256-uit-de-inspectie>
+```
+
+Er wordt een Linux-pidfd geopend en de volledige identiteit wordt opnieuw
+gecontroleerd vóór signalering. PID-hergebruik of een andere argv weigert de
+actie. De helper signaleert uitsluitend deze pidfd met SIGTERM, wacht maximaal
+45s en meldt een open herstelpunt als het proces blijft draaien. Er is geen
+SIGKILL of PID-only terugval. Voor de warme naproef geldt uitsluitend
+`--profile warm`. Dit is geen commando om de actieve stagingrenderer vrij te
+maken. Zes gerichte tests toetsen deze grenzen zonder een proces te signaleren.
+
 ## Vervolgens warm, uit exact die koude cache
 
 Voer de preflight opnieuw uit met `--profile warm`. Hij accepteert de cache pas

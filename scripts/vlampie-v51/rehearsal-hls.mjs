@@ -1,3 +1,4 @@
+import {v51FullRuntimeScope} from './rehearsal-targets.mjs';
 import {open,lstat,realpath,mkdir,writeFile} from 'node:fs/promises';
 import {constants} from 'node:fs';
 import {resolve,join} from 'node:path';
@@ -12,7 +13,7 @@ import {rehearsalRequire as check} from './rehearsal-journal.mjs';
 export const V51_HLS_GAME='25adab81-caf4-4f25-b6c0-2cc3a30ba93a',V51_HLS_MARKER='c5b67543-005d-42cc-9b80-1c0c36305683';
 const canonical=value=>typeof value==='string'&&value.startsWith('/')&&resolve(value)===value&&!value.includes('\0');
 export function v51HlsRehearsalConfig(raw,{now=Date.now()}={}){
- check(raw?.version===1&&raw.origin===PRIVATE_FIXTURE_ORIGIN&&raw.gameId===V51_HLS_GAME&&raw.marker===V51_HLS_MARKER&&raw.ownerId===PRIVATE_FIXTURE_OWNER&&raw.realParticipants===0&&raw.syntheticFamilies===true&&[0,1].includes(raw.familyIndex)&&raw.generation===6&&raw.expiresAt===1797433053321&&raw.expiresAt>now+110000&&raw.expiresAt<=now+4*3600000&&Number.isInteger(raw.seconds)&&raw.seconds>=20&&raw.seconds<=90&&canonical(raw.familyBrowserFile)&&canonical(raw.workRoot),'v51_hls_scope');
+ check(raw?.version===1&&raw.origin===PRIVATE_FIXTURE_ORIGIN&&v51FullRuntimeScope(raw)&&raw.ownerId===PRIVATE_FIXTURE_OWNER&&raw.realParticipants===0&&raw.syntheticFamilies===true&&[0,1].includes(raw.familyIndex)&&raw.expiresAt>now+110000&&raw.expiresAt<=now+4*3600000&&Number.isInteger(raw.seconds)&&raw.seconds>=20&&raw.seconds<=90&&canonical(raw.familyBrowserFile)&&canonical(raw.workRoot),'v51_hls_scope');
  check((raw.receiverClockFile===undefined)===(raw.sourceClockFile===undefined)&&(!raw.receiverClockFile||canonical(raw.receiverClockFile)&&canonical(raw.sourceClockFile)),'v51_hls_clock_paths');return raw;
 }
 async function readPrivate(file,maximumBytes=32768){check(canonical(file),'v51_hls_private_path');const input=await open(file,constants.O_RDONLY|constants.O_NOFOLLOW);try{const st=await input.stat();check(st.isFile()&&st.uid===process.getuid()&&st.nlink===1&&(st.mode&0o777)===0o600&&st.size>1&&st.size<=maximumBytes&&await realpath(file)===file,'v51_hls_private_file');return JSON.parse(await input.readFile('utf8'));}finally{await input.close();}}

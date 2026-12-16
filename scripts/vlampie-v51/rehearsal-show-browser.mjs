@@ -1,9 +1,9 @@
 /** Test-only controller access on the already authenticated full-show page.
  * It invokes ordinary controllers and never creates another game/producer. */
 export function installV51ShowBrowser(binding){
- const gameId='25adab81-caf4-4f25-b6c0-2cc3a30ba93a',marker='c5b67543-005d-42cc-9b80-1c0c36305683',owner='23258f80-b4b4-490b-84a3-81cf5ae0416e',uuid=value=>/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value||'');
+ const targets={'25adab81-caf4-4f25-b6c0-2cc3a30ba93a':'c5b67543-005d-42cc-9b80-1c0c36305683','ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6':'b4fdfca3-8e7d-496a-b6cb-36ddcb0213d0'},gameId=binding.gameId,marker=targets[gameId],owner='23258f80-b4b4-490b-84a3-81cf5ae0416e',uuid=value=>/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value||'');
  const fail=()=>{throw Error('De gewone bediening hoort niet bij deze actuele besloten V5.1-show.');};
- if(binding.gameId!==gameId||binding.marker!==marker||binding.ownerId!==owner||!Number.isSafeInteger(binding.expiresAt)||binding.expiresAt<=Date.now()||!Number.isInteger(binding.generation)||binding.generation<1||!uuid(binding.clientId)||!uuid(binding.instanceId))fail();
+ if(!Object.hasOwn(targets,gameId)||binding.marker!==marker||binding.ownerId!==owner||!Number.isSafeInteger(binding.expiresAt)||binding.expiresAt<=Date.now()||!Number.isInteger(binding.generation)||binding.generation<1||!uuid(binding.clientId)||!uuid(binding.instanceId))fail();
  function engine(){
   if(Date.now()>=binding.expiresAt||location.origin!=='https://milo-staging.dgwebservices.nl'||location.hash!=='#/vlampie-v5/'+gameId)fail();
   const element=document.querySelector('.v5-workspace');if(!element)fail();let root=element[Object.keys(element).find(key=>key.startsWith('__reactFiber$'))];while(root?.return)root=root.return;const queue=[root],seen=new Set();let e;

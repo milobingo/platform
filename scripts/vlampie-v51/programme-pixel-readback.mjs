@@ -1,12 +1,13 @@
 import {decodeFrameTime} from '../load/timecode.mjs';
+import {FULL_NATIVE_ORIGIN,fullNativeTarget} from './full-native-targets.mjs';
 
 export const FULL_PROOF_READBACK_PROFILE='vlampie-v51-full-strip-v1';
-const origin='https://milo-staging.dgwebservices.nl',gameId='25adab81-caf4-4f25-b6c0-2cc3a30ba93a';
 export function fullProofReadbackAllowed({origin:actualOrigin,publisherIdentity,profile}={}){
- return actualOrigin===origin&&publisherIdentity==='programme-'+gameId&&profile===FULL_PROOF_READBACK_PROFILE;
+ const target=typeof publisherIdentity==='string'&&publisherIdentity.startsWith('programme-')?fullNativeTarget(publisherIdentity.slice(10)):null;
+ return actualOrigin===FULL_NATIVE_ORIGIN&&!!target&&publisherIdentity==='programme-'+target.gameId&&profile===FULL_PROOF_READBACK_PROFILE;
 }
 export function fullProofReadbackConfig(config){
- return config?.origin===origin&&config?.gameId===gameId;
+ return config?.origin===FULL_NATIVE_ORIGIN&&!!fullNativeTarget(config?.gameId);
 }
 const dimensions=source=>[source?.videoWidth??source?.width,source?.videoHeight??source?.height];
 const valid=source=>{const [width,height]=dimensions(source);return width===1280&&height===720;};

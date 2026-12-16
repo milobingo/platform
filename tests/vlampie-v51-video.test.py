@@ -46,6 +46,11 @@ class VideoV51(unittest.TestCase):
         self.assertEqual(F.ASSETS, '71b2cd54b8a38c27d9bd6574fe7186a7917d2b8d8975664c7afd98831bebefc0')
         self.assertEqual(F.PLUGIN, '7e5fa0e603e86656dab4034a26cf4371b145c509f274712a6e56c5df28a58a5b')
         self.assertEqual(F.SHADERS, 'd0f10a9f534701af162978a29248c2137633383806672245b88dc23f6794b3b8')
+        second = F.native_target_v51('/tmp/vlampie-v51-staging-full-show-r2-20261216')
+        self.assertEqual(second['gameId'], 'ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6')
+        self.assertEqual(second['marker'], 'b4fdfca3-8e7d-496a-b6cb-36ddcb0213d0')
+        self.assertEqual(second['nativeBuildSha256'], target['nativeBuildSha256'])
+        self.assertEqual(target['marker'], 'c5b67543-005d-42cc-9b80-1c0c36305683')
         for path in ['/tmp/vlampie-v51-staging-plingo-20261216', '/tmp/vlampie-v5-vervolg-20261215', '/tmp/vlampie-v51-staging-full-show-20261216/../vlampie-v51-staging-full-show-20261216']:
             with self.subTest(path=path), self.assertRaises(ValueError):
                 F.native_target_v51(path)

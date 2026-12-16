@@ -6,7 +6,7 @@
  * human intelligibility/voice-quality review and never approves imports.
  */
 export function installV51PresenterBrowser({gameId,generation,fixtureMarker}){
- const targets={'d4d434d0-1339-475c-b207-36c41fbbb735':'1a01ef1f-20c2-4bab-bcdb-744dde6cd6c2','25adab81-caf4-4f25-b6c0-2cc3a30ba93a':'c5b67543-005d-42cc-9b80-1c0c36305683'};
+ const targets={'d4d434d0-1339-475c-b207-36c41fbbb735':'1a01ef1f-20c2-4bab-bcdb-744dde6cd6c2','25adab81-caf4-4f25-b6c0-2cc3a30ba93a':'c5b67543-005d-42cc-9b80-1c0c36305683','ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6':'b4fdfca3-8e7d-496a-b6cb-36ddcb0213d0'};
  if(targets[gameId]!==fixtureMarker||!Number.isSafeInteger(generation)||generation<1)throw Error('Deze browserproef hoort niet bij de nieuwe besloten V5.1-show.');
  void window.vlampieV51PresenterProbe?.dispose();
  const paused=ms=>new Promise(resolve=>setTimeout(resolve,ms));let stopped=false,context=null,currentAudio=null,recorder=null,chunks=[],recording=null;

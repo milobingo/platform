@@ -1,3 +1,4 @@
+import {v51FullRehearsalTarget} from './rehearsal-targets.mjs';
 /** Offline exports from a completed, actually received recording. This does
  * not render a minigame, invent media, change its speed or touch the show. */
 import {execFile} from 'node:child_process';
@@ -11,7 +12,7 @@ import {rehearsalRequire as check} from './rehearsal-journal.mjs';
 const execute=promisify(execFile),UUID=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const CODES=new Set(['plingo','race','stack','wheel','case','pusher','midnight']);
 export function v51ReceivedClipPlan({gameId,journal,recordings}){
- check(gameId==='25adab81-caf4-4f25-b6c0-2cc3a30ba93a'&&journal?.version===1&&journal.binding?.gameId===gameId&&journal.results&&Array.isArray(recordings),'v51_clip_scope');
+ check(!!v51FullRehearsalTarget(gameId)&&journal?.version===1&&journal.binding?.gameId===gameId&&journal.results&&Array.isArray(recordings),'v51_clip_scope');
  const clips=[],open=[];for(const [resultId,entry]of Object.entries(journal.results)){
   const proof=entry.evidence;if(!proof)continue;const clip=proof.clip;check(UUID.test(resultId)&&proof.version===1&&proof.gameId===gameId&&proof.officialResultId===resultId&&proof.passed===true&&proof.simulated===false&&proof.fullAnimation===true&&proof.returned2D===true&&CODES.has(proof.gameCode)&&clip&&['from','animationStartedAt','animationCompletedAt','to'].every(key=>Number.isSafeInteger(clip[key]))&&clip.from<clip.animationStartedAt&&clip.animationStartedAt<clip.animationCompletedAt&&clip.animationCompletedAt<clip.to,'v51_clip_evidence');
   const recording=recordings.find(r=>r.version===1&&r.receiver===true&&r.simulated===false&&r.complete===true&&!r.error&&r.startedAt<=clip.from&&r.endedAt>=clip.to&&/^[a-f0-9]{64}$/.test(r.sha256||''));
@@ -25,7 +26,7 @@ export function v51ClipArguments(plan,temporary){const args=v51Mp4Arguments(plan
 async function privatePath(file,directory=false){check(typeof file==='string'&&file.startsWith('/')&&resolve(file)===file,'v51_clip_path');const st=await lstat(file);check((directory?st.isDirectory():st.isFile()&&st.nlink===1)&&!st.isSymbolicLink()&&st.uid===process.getuid()&&!(st.mode&0o077)&&await realpath(file)===file,'v51_clip_private_file');return st;}
 async function digest(file){const sha=createHash('sha256');for await(const chunk of createReadStream(file))sha.update(chunk);return sha.digest('hex');}
 export async function exportV51ReceivedClip(plan,{ffmpeg='ffmpeg',ffprobe='ffprobe',timeoutMs=1200000}={}){
- check(plan?.version===1&&plan.gameId==='25adab81-caf4-4f25-b6c0-2cc3a30ba93a'&&UUID.test(plan.resultId||'')&&CODES.has(plan.gameCode)&&plan.input?.endsWith('.webm')&&plan.output?.endsWith('.mp4')&&dirname(plan.input)===dirname(plan.output)&&Number.isFinite(plan.fromSeconds)&&plan.fromSeconds>=0&&Number.isFinite(plan.seconds)&&plan.seconds>1&&plan.seconds<600&&/^[a-f0-9]{64}$/.test(plan.inputSha256||'')&&Number.isSafeInteger(timeoutMs)&&timeoutMs>0&&timeoutMs<=3600000,'v51_clip_export_scope');
+ check(plan?.version===1&&!!v51FullRehearsalTarget(plan.gameId)&&UUID.test(plan.resultId||'')&&CODES.has(plan.gameCode)&&plan.input?.endsWith('.webm')&&plan.output?.endsWith('.mp4')&&dirname(plan.input)===dirname(plan.output)&&Number.isFinite(plan.fromSeconds)&&plan.fromSeconds>=0&&Number.isFinite(plan.seconds)&&plan.seconds>1&&plan.seconds<600&&/^[a-f0-9]{64}$/.test(plan.inputSha256||'')&&Number.isSafeInteger(timeoutMs)&&timeoutMs>0&&timeoutMs<=3600000,'v51_clip_export_scope');
  await privatePath(plan.input);await privatePath(dirname(plan.input),true);check(await digest(plan.input)===plan.inputSha256,'v51_clip_input_hash');try{await lstat(plan.output);check(false,'v51_clip_exists');}catch(error){if(error.code!=='ENOENT')throw error;}
  const lock=plan.output+'.conversion.lock',temporary=plan.output+'.'+randomUUID()+'.tmp.mp4';await mkdir(lock,{mode:0o700});
  try{

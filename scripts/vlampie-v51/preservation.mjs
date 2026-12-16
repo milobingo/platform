@@ -1,13 +1,30 @@
 import {createHash} from 'node:crypto';
-import {PRIVATE_FIXTURE_ACCOUNTS,BROADCAST_READY_FULL_GAME,BROADCAST_READY_PLINGO_GAME} from '../vlampie-v5/private-fixture-targets.mjs';
+import {PRIVATE_FIXTURE_ACCOUNTS,BROADCAST_READY_FULL_GAME,BROADCAST_READY_FULL_R2_GAME,BROADCAST_READY_PLINGO_GAME,privateFixtureTarget} from '../vlampie-v5/private-fixture-targets.mjs';
 const require=(ok,code)=>{if(!ok)throw Object.assign(Error('De oorspronkelijke staginggegevens zijn niet bevestigd.'),{safeCode:'v51_preservation_'+code});};
 const hash=v=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
-function familyBusiness(row){
+function familyBusiness(row,gameId=BROADCAST_READY_FULL_GAME){
  const value=JSON.parse(row.document);delete value.ops;
  // Only ordinary participation in the newly created full show can update
  // these per-show counters. Existing child profiles/other shows stay exact.
- for(const name of ['blockedGames','falseCounts','cooldowns'])if(value[name])delete value[name][BROADCAST_READY_FULL_GAME];
+ for(const name of ['blockedGames','falseCounts','cooldowns'])if(value[name])delete value[name][gameId];
  return value;
+}
+
+/** The second full show preserves the stopped first full show byte for byte.
+ * Only counters belonging to this new, separately provisioned show may differ. */
+export function verifyV51R2Preservation({first,full,r2,games,families,roles}){
+ require(first?.version===1&&first.gameId===BROADCAST_READY_PLINGO_GAME&&first.games?.length===16&&full?.version===1&&full.gameId===BROADCAST_READY_FULL_GAME&&full.games?.length===17&&r2?.version===1&&r2.gameId===BROADCAST_READY_FULL_R2_GAME&&r2.games?.length===18,'r2_baseline');
+ require(Array.isArray(games)&&games.length===19&&new Set(games.map(g=>g.id)).size===19,'r2_game_set');
+ const actual=new Map(games.map(g=>[g.id,g])),expected=new Set([...r2.games.map(g=>g.id),BROADCAST_READY_FULL_R2_GAME]);
+ require(expected.size===19&&games.every(g=>expected.has(g.id))&&r2.games.some(g=>g.id===BROADCAST_READY_PLINGO_GAME)&&r2.games.some(g=>g.id===BROADCAST_READY_FULL_GAME),'r2_game_set');
+ for(const baseline of [first,full,r2])for(const old of baseline.games){const current=actual.get(old.id);require(current?.owner_id===old.owner_id&&current.revision===old.revision&&current.document===old.document,'r2_old_game_changed');}
+ require(Array.isArray(roles)&&roles.length===3&&new Set(roles.map(r=>r.user_id)).size===3,'r2_roles');
+ for(const baseline of [first,full,r2])for(const old of baseline.roles)require(roles.some(r=>r.user_id===old.user_id&&r.role===old.role),'r2_roles');
+ require(Array.isArray(families)&&families.length===2&&new Set(families.map(f=>f.account_id)).size===2,'r2_families');
+ for(const old of r2.families){const current=families.find(f=>f.account_id===old.account_id);require(current&&JSON.stringify(familyBusiness(current,BROADCAST_READY_FULL_R2_GAME))===JSON.stringify(familyBusiness(old,BROADCAST_READY_FULL_R2_GAME)),'r2_family_changed');}
+ const current=JSON.parse(actual.get(BROADCAST_READY_FULL_R2_GAME).document),target=privateFixtureTarget(BROADCAST_READY_FULL_R2_GAME);
+ require(current.ownerId===target.ownerId&&current.technicalFixture?.marker===target.marker&&current.testOnly===true&&current.technicalFixture.hidden===true,'r2_new_game');
+ return {version:1,status:'passed',preservedOriginalGames:16,preservedCompletedFirstPlingo:true,preservedFirstFullShow:true,preservedGameDocuments:18,totalGames:19,preservedFakeChildProfiles:2,preservedRoles:3,gameDocumentsSha256:hash(r2.games),ordinaryR2ShowFamilyCountersExcluded:true,databaseWrites:0,credentialsPrinted:false};
 }
 /** Read-only comparison against the two immutable pre-insert baselines. This
  * does not expand any historical V5 checker's permitted set of fixtures. */

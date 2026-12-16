@@ -1,3 +1,4 @@
+import {v51FullRehearsalTarget} from './rehearsal-targets.mjs';
 import {randomUUID,createHash} from 'node:crypto';
 import {open,lstat,writeFile,realpath} from 'node:fs/promises';
 import {constants} from 'node:fs';
@@ -16,7 +17,7 @@ export async function hashV51ReceivedPrefix(file,{directory,minimumBytes=100000}
 /** Ordinary UI/API ports. No host administration, DB/seed writes, provider
  * client, fabricated receipt or replacement media is implemented here. */
 export function createV51ShowPorts({config,probes,ownerPage,receiverPage,read,write,observeNative,faults={},now=Date.now,sleep=pause,signal}){
- const binding=rehearsalBinding(config,{now:now()});check(binding.gameId==='25adab81-caf4-4f25-b6c0-2cc3a30ba93a'&&ownerPage&&probes?.length===3&&typeof config.receiverWorkDirectory==='string'&&config.receiverWorkDirectory.startsWith('/')&&typeof config.workDirectory==='string','v51_full_ports_scope');
+ const binding=rehearsalBinding(config,{now:now()});check(v51FullRehearsalTarget(binding.gameId)&&ownerPage&&probes?.length===3&&typeof config.receiverWorkDirectory==='string'&&config.receiverWorkDirectory.startsWith('/')&&typeof config.workDirectory==='string','v51_full_ports_scope');
  const gamePath='/api/bingo/games/'+binding.gameId,studioPath='/api/studio-3d?game='+binding.gameId,api=probes[0].api;let journal,installed=false;
  const live=()=>check(!signal?.aborted&&now()<binding.expiresAt,'v51_full_ports_expired'),save=()=>write('full-show-ports',journal),evidence=fields=>({version:1,gameId:binding.gameId,generation:binding.generation,measuredAt:now(),simulated:false,passed:true,...fields});
  async function initialize(){live();if(!journal){try{journal=await read('full-show-ports');}catch(error){if(error.code!=='ENOENT')throw error;journal={version:1,binding,startedAt:now(),requests:{},results:{},ball:{},blocks:{}};await save();}check(rehearsalHash(journal.binding)===rehearsalHash(binding),'v51_full_ports_journal');}if(!installed){await ownerPage.evaluate(installV51ShowBrowser,{...binding,ownerId:config.ownerId});installed=true;}}
