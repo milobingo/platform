@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "recordedAt": "2026-12-16T11:30:56.893Z",
+  "scope": "local-regression-only",
+  "testCommand": "V51_FFMPEG_BINARY=<private ffmpeg7.0.2> V51_FFPROBE_BINARY=<private ffprobe5.2.0> node24 --test tests/vlampie-v51-rehearsal.test.mjs tests/vlampie-v51-receiver-browser.test.mjs tests/vlampie-v51-result-driver.test.mjs tests/vlampie-v51-presenter-rehearsal.test.mjs",
+  "testResults": {
+    "total": 34,
+    "passed": 34,
+    "failed": 0,
+    "skipped": 0
+  },
+  "actualComponents": [
+    "Chromium MediaRecorder with actual decoded local synthetic canvas video and PCM",
+    "actual SIGTERM child-process recording finalization",
+    "ffmpeg WebM to H264/AAC MP4 and bounded received-clip export",
+    "offline decoding of CRC timing stripe and source marker",
+    "in-memory SQLite and ordinary bingo/studio HTTP handlers"
+  ],
+  "explicitLocalDoubles": [
+    "native application and end acknowledgement in handler tests",
+    "received-frame/audio result evidence in handler tests",
+    "call/network/media observers in presenter unit tests",
+    "elapsed clock in the four-round local integration"
+  ],
+  "testedRegressions": [
+    "four rounds and ten official price steps",
+    "all seven published decision games",
+    "one top row rejected for top-and-bottom goal",
+    "30-second ordinary claim windows with false claim and tied valid claims",
+    "durable request identity after lost response",
+    "two-phase native start and delayed official result confirmation",
+    "foreign capture and old one-phase result release rejected",
+    "15-second minimum after previous official ball, goal activation and closed window",
+    "safe full-only afterGoal/afterRound incident planning and deduplication",
+    "native mouth/effect evidence bound to matching actual call epoch",
+    "no forced frame rate in MP4 or clip export",
+    "completed/partial presenter audio preparation reused only for unchanged exact WAV bank"
+  ],
+  "separateActualRuntimeEvidence": "first-received-plingo-2026-12-16.json",
+  "notProvenByTheseTests": [
+    "complete actual staging show",
+    "one-hour staging continuity",
+    "seven actual received gameplay MP4 clips",
+    "actual GPT-Live call and network-loss incident",
+    "physical OBS, Chromecast or AirPlay",
+    "human voice intelligibility review",
+    "two human general rehearsals"
+  ],
+  "productionChanged": false,
+  "credentialsIncluded": false
+}

@@ -289,3 +289,18 @@ nog niet getest. De actieve regie-identiteit en generatie moeten gelijk blijven.
 bovendien een afzonderlijke, gecontroleerde actie op de betreffende echte
 proefprocessen. Zonder zo'n actie blijft de port geblokkeerd. Geen hook heft
 andere spelblokkades op of trekt tijdens herstel een bal.
+
+Wanneer de uitzendbrowser uitsluitend op de GPU-machine bereikbaar is, kan het
+private dossier `telemetryFile` aanwijzen. De beperkte GET-waarnemer controleert
+exact dezelfde show, generatie en eindtijd als de regierunner. Hij geeft alleen
+de verse native-toepassing, bestaande outputmeter en werkelijke GPT-inputdelta's
+door. Cookies, CDP, serverkeys en bedienings-RPC's worden niet geëxporteerd.
+Regie- en gezinsacties blijven op hun bestaande aangemelde browserpagina's.
+
+De twaalf technische voorbereidingsreviews (tien vaste Vlampie-belteksten en
+twee Milo-reacties) krijgen een fingerprint van tekst, stemrevisie, snelheid,
+clip, SHA-256, duur en omvang. Een hervatte voorbereiding behoudt reeds volledig
+afgespeelde en goedgekeurde karakterreviews. Een afgeronde onveranderde bank
+wordt niet opnieuw gegenereerd, afgespeeld of goedgekeurd; een gewijzigde bank
+vereist een nieuwe bewuste beoordeling. Technische afspeelcontrole vervangt
+de menselijke beoordeling van verstaanbaarheid en presentatiestijl niet.

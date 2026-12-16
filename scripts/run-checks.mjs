@@ -43,6 +43,7 @@ checks.unshift('tests/vlampie-v51-programme-gpu.test.mjs','tests/vlampie-v51-res
 checks.unshift('tests/vlampie-v51-preservation.test.mjs');
 checks.unshift('tests/vlampie-v51-clock.test.mjs','tests/vlampie-v51-video-native-observation.test.mjs');
 checks.unshift('tests/vlampie-v51-hls-rehearsal.test.mjs','tests/vlampie-v51-call-failure-rehearsal.test.mjs');
+checks.unshift('tests/vlampie-v51-telemetry.test.mjs');
 await mkdir('verification/local-testlogs',{recursive:true});
 const results=[];
 for(const path of checks){

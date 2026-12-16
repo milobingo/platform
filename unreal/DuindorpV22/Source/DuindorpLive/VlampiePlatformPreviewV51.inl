@@ -43,7 +43,9 @@
         if(PlatformPreview==TEXT("game")){P=FVector(-1210.,0.,350.);A=FVector(-337.,0.,244.);Fov=57;}
         // A prepared Grand camera has its own monitor clock. It does not start,
         // pause or advance the confirmed programme move or official result.
-        if(!PlatformPreviewMove.IsEmpty())PlatformGrandPoseFor(PlatformPreviewMove,FMath::Fmod(float(Now),float(PlatformMoveDuration(PlatformPreviewMove))/1000.f),P,A,Fov);
+        // Unix seconds cannot be represented as float at frame precision.
+        // Reduce the double clock first; the camera curve accepts seconds.
+        if(!PlatformPreviewMove.IsEmpty())PlatformGrandPoseFor(PlatformPreviewMove,float(FMath::Fmod(Now,double(PlatformMoveDuration(PlatformPreviewMove))/1000.)),P,A,Fov);
         if(PlatformHasPreviewFraming){P+=PlatformPreviewOffset;Fov=PlatformPreviewFov;}
     }
     void TickPlatformPreviewV51(double Now,bool Lost)
@@ -65,6 +67,13 @@
         R->SetStringField(TEXT("camera"),PlatformPreview.IsEmpty()?FString(TEXT("wide")):PlatformPreview);R->SetNumberField(TEXT("width"),640);R->SetNumberField(TEXT("height"),360);
         R->SetNumberField(TEXT("captureRequests"),double(PlatformPreviewSamples));
         if(PlatformPreviewCapture)R->SetStringField(TEXT("captureId"),PlatformPreviewCapture->GetCaptureId());
+        R->SetBoolField(TEXT("programmeViewTargetUnchanged"),Player.IsValid()&&Camera.IsValid()&&Player->GetViewTarget()==Camera.Get());
+        if(PlatformPreviewActor.IsValid())
+        {
+            const FVector NativePreviewPosition=PlatformPreviewActor->GetActorLocation();FDict Position=MakeShared<FJsonObject>();
+            Position->SetNumberField(TEXT("x"),NativePreviewPosition.X);Position->SetNumberField(TEXT("y"),NativePreviewPosition.Y);Position->SetNumberField(TEXT("z"),NativePreviewPosition.Z);
+            R->SetObjectField(TEXT("position"),Position);R->SetNumberField(TEXT("fov"),PlatformPreviewActor->GetCaptureComponent2D()->FOVAngle);
+        }
         return R;
     }
     static bool DiagnosticBoolV51(const UObject* Object,const FName Name)

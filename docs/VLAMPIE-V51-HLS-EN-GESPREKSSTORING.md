@@ -134,3 +134,49 @@ Leg bij echte uitvoering per poging appcommit, native modulehash, generatie,
 begin/eind, netwerksoort, originele meetbestanden en opname-SHA-256 vast.
 Menselijke beoordeling van verstaanbaarheid, fysieke tv-apparaten en de twee
 generale repetities houden hun eigen aftekening.
+
+## Alleen-lezen telemetrie vanaf de bestaande RunPod-proxy
+
+De volledige repetitie kan `telemetryFile` gebruiken wanneer de devmachine de
+loopback-CDP-poort van de bestaande programmabrowser niet kan bereiken.
+[`rehearsal-telemetry.mjs`](../scripts/vlampie-v51/rehearsal-telemetry.mjs)
+gebruikt uitsluitend de al ingerichte RunPod-HTTP-proxy op poort `19123`.
+Er worden geen extra poort, SSH-sleutel, infrastructuurdienst of browserlogin
+ingericht. CDP blijft op de GPU-machine aan loopback gebonden.
+
+Root controleert eerst dat deze bestaande poort ongebruikt is en maakt een
+willekeurig 256-bits autorisatiegeheim. Het geheim staat uitsluitend in twee
+private `0600`-configuratiebestanden: één op dev, één op de GPU-machine.
+Beide bevatten `version: 1`, de bovenstaande volledige show/marker/origin,
+`generation: 6`, de bestaande vaste eindtijd `1797433053321`,
+`proxyOrigin: "https://4gfnut4nr5l0xr-19123.proxy.runpod.net"` en
+`secret` als 64 kleine hexadecimale tekens. De serverconfig bevat daarnaast
+`nativeConfigFile` en `outputBrowserFile`: bestaande private lokale bestanden.
+De native-config moet dezelfde scope/eindtijd en `followEpoch: true` gebruiken.
+Deze vaste proefconfiguratie geeft geen recht op een latere of andere generatie.
+
+```sh
+/home/codex/.nvm/versions/node/v24.18.0/bin/node scripts/vlampie-v51/build-telemetry.mjs /private/v51/telemetry.mjs
+node /private/v51/telemetry.mjs /private/v51/telemetry-server.json
+```
+
+De builder schrijft een nieuw `0600`-bestand en rapporteert alleen de bundlehash
+en bronbestanden. Zijn expliciete entry en inerte `import.meta.url` voorkomen
+dat een geïmporteerde native inspectie-CLI per ongeluk mee start. Een gerichte
+subprocessregressie bouwt en executeert deze echte bundel.
+
+De server biedt alleen `GET /observations` met het juiste `Authorization`-
+geheim aan. Queries, POST, RPC, cookies en browser-Origin zijn geblokkeerd;
+CORS wordt niet geopend. TLS loopt via de bestaande HTTPS-proxy. Header,
+verbindingen, aanvraagtempo en antwoordgrootte zijn begrensd. De response bevat
+alleen geselecteerde actuele native frame-/mond-/effectwaarden, publieke
+spreekstatus en begrensde daadwerkelijke GPT-invoertranscriptdelta's uit het
+lopende fictieve gesprek. Hij bevat geen CDP-adres, authcookie, providersleutel,
+gereserveerde bal, winnaarnaam, backstage-audio of bedieningsfunctie.
+
+Een oude native meting krijgt geen nieuwe bewijstijd. Een ontbrekende of te
+oude meting blijft onbevestigd. Op de vaste eindtijd stopt de listener zelf;
+afsluiten verwijdert alleen de eigen observer en verbreekt de eigen
+CDP-observatieverbinding. De programmabrowser, publicatie en audio-eigenaar
+worden niet afgesloten. De devclient heeft alleen `readNative`, `readOutput`,
+`markInput` en `inputSince`: markeren is een lokale leescursor, geen remoteactie.
