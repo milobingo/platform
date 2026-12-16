@@ -1,0 +1,529 @@
+{
+  "cold": {
+    "at": "2026-12-16T14:42:06.889811+00:00",
+    "firstCompletedObserved": {
+      "stage": "empty-studio",
+      "observedAt": 1797431711146,
+      "version": 1,
+      "role": "programme",
+      "independentCamera": false,
+      "captureId": "01a27f47-491e-74c9-a899-2cd9f0b6b731",
+      "sequence": 3,
+      "slot": 0,
+      "file": "frame-0.bgra",
+      "width": 1280,
+      "height": 720,
+      "fps": 30,
+      "capturedAt": 1797431710947,
+      "writtenAt": 1797431711108,
+      "monotonicSeconds": 2544813.77435928,
+      "droppedFrames": 0,
+      "pixelFormat": "BGRA8",
+      "nativeBuildSha256": "08493698fa0ea027a2f06af5f3bd62bec4d536e008f2a47ddd000bb2bd3b46a6",
+      "audio": false,
+      "gameId": "872ae65a-5e20-42f2-9ece-3dbe63e1101a",
+      "engineId": "f8700d76-d5f0-4702-91eb-9166946f1b14",
+      "environment": "staging",
+      "generation": 1,
+      "epoch": "e67aab85-e060-458b-bb7e-3864f55bf742",
+      "expiresAt": 1797431720643,
+      "appliedVersion": {
+        "game": 1,
+        "studio": 1
+      }
+    },
+    "inventory": {
+      "sha256": "9c60eee5df5c91804b2cf0a71709190d333e242cae42883227b0efd254edfe0c",
+      "primitives": 962,
+      "staticVisibleShadowCasters": 336,
+      "lights": 169,
+      "visibleShadowLights": 4,
+      "lightClasses": [
+        "RectLightComponent",
+        "RectLightComponent",
+        "RectLightComponent",
+        "RectLightComponent"
+      ],
+      "diagnosticChangedComponents": 0,
+      "flagsSha256": "5b10fef520b2dbeb5eea983e005813d8433f91580237bb5347b5387c20dff187"
+    }
+  },
+  "warm": {
+    "at": "2026-12-16T14:49:32.747867+00:00",
+    "firstCompletedObserved": {
+      "stage": "empty-studio",
+      "observedAt": 1797432227459,
+      "version": 1,
+      "role": "programme",
+      "independentCamera": false,
+      "captureId": "01a27f4f-2a0a-7225-9923-28dd15d277b3",
+      "sequence": 2,
+      "slot": 2,
+      "file": "frame-2.bgra",
+      "width": 1280,
+      "height": 720,
+      "fps": 30,
+      "capturedAt": 1797432226989,
+      "writtenAt": 1797432227341,
+      "monotonicSeconds": 2545329.815926565,
+      "droppedFrames": 0,
+      "pixelFormat": "BGRA8",
+      "nativeBuildSha256": "08493698fa0ea027a2f06af5f3bd62bec4d536e008f2a47ddd000bb2bd3b46a6",
+      "audio": false,
+      "gameId": "872ae65a-5e20-42f2-9ece-3dbe63e1101a",
+      "engineId": "f5b1de96-6cd7-4a58-ae29-4bf6bcd8f0b4",
+      "environment": "staging",
+      "generation": 1,
+      "epoch": "e67aab85-e060-458b-bb7e-3864f55bf742",
+      "expiresAt": 1797432236701,
+      "appliedVersion": {
+        "game": 1,
+        "studio": 1
+      }
+    },
+    "inventory": {
+      "sha256": "5916652cf7981e9ef08dc6e55e1397deb58e01057206d7985eefb8158b8fe808",
+      "primitives": 962,
+      "staticVisibleShadowCasters": 336,
+      "lights": 169,
+      "visibleShadowLights": 4,
+      "lightClasses": [
+        "RectLightComponent",
+        "RectLightComponent",
+        "RectLightComponent",
+        "RectLightComponent"
+      ],
+      "diagnosticChangedComponents": 0,
+      "flagsSha256": "5b10fef520b2dbeb5eea983e005813d8433f91580237bb5347b5387c20dff187"
+    },
+    "ddcManifestProof": {
+      "manifestSha256": "4740dc4e8c3dc61ee66ed4557309bbe2f58b50f7ca06127682bbbb7d77f4c107",
+      "files": 1867,
+      "bytes": 225192159
+    },
+    "shaderCount": 0
+  },
+  "finalPreflight": {
+    "version": 1,
+    "profile": "warm",
+    "pinsVerified": true,
+    "originalFilesUnchanged": 490,
+    "canRunAfterFullShowRelease": false,
+    "activeNativePids": [],
+    "blockedReasons": [
+      "The diagnostic runtime already exists; preserve its evidence"
+    ],
+    "commandAsUid1000": [
+      "python3",
+      "/tmp/vlampie-v51-native-20261216/tools/postshow/video-native-diagnostic.py",
+      "--runtime",
+      "/tmp/vlampie-v51-video-B5-original-A-queue32-warm-grand-case82-20261216",
+      "--native-project",
+      "/tmp/vlampie-v51-native-20261216/project",
+      "--preview",
+      "--full-grand",
+      "--case82",
+      "--render-fps",
+      "60",
+      "--shadow-queue",
+      "--cache-seed",
+      "/tmp/vlampie-v51-video-B5-original-A-queue32-cold-grand-case82-20261216/ddc",
+      "--execute-local-only"
+    ],
+    "startsRenderer": false,
+    "stopsProcesses": false,
+    "api": false,
+    "audio": false,
+    "programmeReceived": false
+  },
+  "artifacts": {
+    "cold": {
+      "intent.json": {
+        "sha256": "2b8f705ac83395b46b20a42c769080f1b9c4e4e909b6395476327a3e952fca5f",
+        "bytes": 1556
+      },
+      "receipt-case82-mid.json": {
+        "sha256": "983b1e1c5c6aba414a44758b0fed37d6c1b74b314fa9678875dad19b2cdfc585",
+        "bytes": 2870
+      },
+      "programme-empty-studio-image.json": {
+        "sha256": "9b17530f57cc8c738cc8be02cb8f9f608cd9cf288edef6117becfbe4d9b66f33",
+        "bytes": 787
+      },
+      "receipt-empty-studio-mid.json": {
+        "sha256": "de1b6f451ca7e8f649690af850eafd380f81d655f48b9f94e0a1ae4eb4ef3b28",
+        "bytes": 2596
+      },
+      "programme-case82-image.json": {
+        "sha256": "7a3b4308a19046ada6457f4eba69d953b990f628da61319810738c00d0fdf82b",
+        "bytes": 789
+      },
+      "preview-empty-studio-image.json": {
+        "sha256": "255d01436fd674e39b3a22e81e2d3fe983c720ee31adbf445339d60d995a550c",
+        "bytes": 783
+      },
+      "stage-empty-studio.json": {
+        "sha256": "4494ac529b786950b9046c15371a05a58bcab5fbd57fa8188c316761936e0afc",
+        "bytes": 571
+      },
+      "receipt-grand-finale-prepare-mid.json": {
+        "sha256": "d08a2fd07b97e1c2d89749e5ff96bc3f1c7390e8302eadd81dcdf6f0123881c3",
+        "bytes": 2645
+      },
+      "receipt-preview-independent-before.json": {
+        "sha256": "ab5b549636f369c1541200ca8a7f74e680b31be198eae652f95cf302146b6549",
+        "bytes": 2595
+      },
+      "stage-grand-intro.json": {
+        "sha256": "07a34118f7c1c725240908631fffb1b634ea1438e3ef8920e63ff875a11898b9",
+        "bytes": 569
+      },
+      "programme-preview-independent-grand-intro-image.json": {
+        "sha256": "03d7295ad779e7bb8bb1b0d55aefb1cc0236a46b3ea9ddc7126d143684b5862a",
+        "bytes": 788
+      },
+      "receipt-preview-independent-grand-intro-mid.json": {
+        "sha256": "2364f4f19790ef9b2b01003360ab64de3d10758fd7c8b9b9ac1a1ddb0312402e",
+        "bytes": 2641
+      },
+      "receipt-grand-intro.json": {
+        "sha256": "a329f7a48993da2195540e8d2a6378087d94a4c1cb8d6a05b3ac9c69a8e1e677",
+        "bytes": 2695
+      },
+      "preview-preview-independent-grand-intro-image.json": {
+        "sha256": "857e0eb15d4e8a0c898b3611085af12cd2bebbd0fdad0dbe28673f7a98fa3f36",
+        "bytes": 784
+      },
+      "preview-grand-finale-prepare-image.json": {
+        "sha256": "386ac2279378b0c0731a30740bfb94f16834f9f0a4eff9ba5d444d5db82e8f5c",
+        "bytes": 784
+      },
+      "stage-preview-independent-grand-intro.json": {
+        "sha256": "85c58f9d91527285dec7dfcdaa128f17efe9019da2e63fdf1506a279bf51001c",
+        "bytes": 595
+      },
+      "receipt-preview-independent-after.json": {
+        "sha256": "cb8daa9b3d982e6e3ee429869f98d48bc335dcc01e489fb4da4d585dad43772f",
+        "bytes": 2643
+      },
+      "programme-grand-finale-prepare-image.json": {
+        "sha256": "6bdbb54beeeab131a09f26f9937639321daba96f1c84e683b3ce999e67f02b8a",
+        "bytes": 789
+      },
+      "preview-grand-opening-prepare-image.json": {
+        "sha256": "80973b52e8f41cefde2c69e1f7bf0ad868566687d097c8c652c47613242cb558",
+        "bytes": 785
+      },
+      "stage-grand-finale-prepare.json": {
+        "sha256": "2ed2f9e719f3e080cbb695bb8048826cbad421784a255774907df016197beb5c",
+        "bytes": 569
+      },
+      "programme-grand-opening-prepare-image.json": {
+        "sha256": "e2c9574f3b85b0ba0f98e50296e8fe21aba77948d146df4a84dc5bcd46da0985",
+        "bytes": 789
+      },
+      "receipt-grand-opening-prepare-mid.json": {
+        "sha256": "44fe3a77c18986b11f6e0985fcebde32a5e5101ee69d46550f2947d8313476ad",
+        "bytes": 2644
+      },
+      "stage-case82.json": {
+        "sha256": "4ce1949ce1c163bc95ecfd01aa4fd71c94271de86fb48cf709dd1defd81b59d3",
+        "bytes": 566
+      },
+      "stage-grand-opening-prepare.json": {
+        "sha256": "6c65f8b6e7c8f9199c7bb6cd7f4d3a5746284e19aed9b721f1378833ea14a815",
+        "bytes": 572
+      },
+      "receipt-case82-last.json": {
+        "sha256": "dbbda06627ef253a2cd296894dce528469d5529366637e11e6737c73ca8a839b",
+        "bytes": 2866
+      },
+      "preview-grand-opening-image.json": {
+        "sha256": "6d24518bf96f86397642821f72afd0d61ddf12b91950431831bd98b1e6363ccd",
+        "bytes": 785
+      },
+      "diagnostic-result.json": {
+        "sha256": "fab51ce29516ed2a1b0b169172519371bd9f4d0ae72929a6e37eb7925e37983b",
+        "bytes": 5535
+      },
+      "programme-grand-opening-image.json": {
+        "sha256": "95ec2f3206261b40c64da6aadad1b292dc7694bfb9521caf07c66f39c56ef461",
+        "bytes": 789
+      },
+      "receipt-grand-opening-mid.json": {
+        "sha256": "1e7ae8421ddcff7302ee8ddbca76aeb5cc594d32b2fe592680eb2b4cf93f3018",
+        "bytes": 2729
+      },
+      "stage-grand-opening.json": {
+        "sha256": "a862c367749ce0ce0aef61ec61a298666822e371db9c66115349650666d81217",
+        "bytes": 574
+      },
+      "receipt-grand-opening.json": {
+        "sha256": "f33924288db7cea26b5194bd05d3b5758fc83406ac2ef07ff352302353e1f14c",
+        "bytes": 2687
+      },
+      "programme-grand-intro-prepare-image.json": {
+        "sha256": "03176383a2b49f801328182a367f6d8e804ba320b57cf84b3a331af22409da70",
+        "bytes": 789
+      },
+      "resource-complete-v51-postshow.json": {
+        "sha256": "8916526914059d4dcec8f696c8432a9a8ccb424c58cfbf426db4febe050f8045",
+        "bytes": 372
+      },
+      "receipt-grand-intro-prepare-mid.json": {
+        "sha256": "a89fb0c94f31e88cce1121cd9dddf10dac765e172bfe9af18357d34f23daf4d0",
+        "bytes": 2644
+      },
+      "preview-grand-intro-prepare-image.json": {
+        "sha256": "530ca0311e0d37f487c56298ec7ddbf8c54166b47629c9806a27160947255f01",
+        "bytes": 785
+      },
+      "stage-grand-intro-prepare.json": {
+        "sha256": "12026792e0583a5b2eec19788c50468c3aaef02b41e39a23220d30683fa13346",
+        "bytes": 561
+      },
+      "preview-grand-intro-image.json": {
+        "sha256": "d3055bb887b8c82316e314591963c4e22e085c13272cd7c74260cbcbb45c9252",
+        "bytes": 785
+      },
+      "programme-grand-intro-image.json": {
+        "sha256": "d8bfc50e6f2c563b9c57c947ae04723b5d8fc1a82be22f3ff2468bed48652021",
+        "bytes": 789
+      },
+      "receipt-grand-intro-mid.json": {
+        "sha256": "a269931506fd4cee9fa51401c4566a34c037114274c8fb672437253ea814bbe3",
+        "bytes": 2709
+      },
+      "programme-grand-finale-image.json": {
+        "sha256": "f3dae2ab2488fa5002abe9aacf7a83fe5e081c729aa70a14b44a03d99710c444",
+        "bytes": 789
+      },
+      "receipt-grand-finale-mid.json": {
+        "sha256": "24be6003ab35f97fcc2af9cd2eb82fdce9bc577fe4933f80245d52579fb9d3e4",
+        "bytes": 2697
+      },
+      "preview-grand-finale-image.json": {
+        "sha256": "0655f4fb717c153c8bf0e7b220d0afbdc9d31ec6b03ee3cd2f4fcb4289305205",
+        "bytes": 785
+      },
+      "stage-grand-finale.json": {
+        "sha256": "d44911c660a5d1b37ee5756c605733b9a2a448901d8fdda9f300c66c5190b56d",
+        "bytes": 567
+      },
+      "receipt-grand-finale.json": {
+        "sha256": "79e8e37b4f2340508e7149f5602e6568d07e7b2736a1c1cff5c81e0adac41968",
+        "bytes": 2681
+      },
+      "preview-case82-image.json": {
+        "sha256": "b919b92ea7a5929709872e316f0e0822a313879e65c254a8ab3e6c1ce0755367",
+        "bytes": 785
+      },
+      "resource-observations-v51-postshow.jsonl": {
+        "sha256": "70b62fbcb42baa3248f82d1726ec3237006118b015c368e2fd1677874bdb5761",
+        "bytes": 106316
+      },
+      "native-vulkan.log": {
+        "sha256": "aaae8aa98bea789a8bbf5c1e45364c70d6c14a8bf8aeb6a305576dcb44a0795e",
+        "bytes": 393207
+      },
+      "capture-samples.jsonl": {
+        "sha256": "7a6b9ae6bff15c14179ae0ab6c69e29c30a27938176f3a89a8cd313caffdfd18",
+        "bytes": 9751468
+      }
+    },
+    "warm": {
+      "intent.json": {
+        "sha256": "3e3c2a2944cba94e61e0962ca565922ac4219f0355556bf3243b37f99cae32fe",
+        "bytes": 1556
+      },
+      "receipt-case82-mid.json": {
+        "sha256": "87f61ddceec1d16aa67a2cf6244f44d192aef1733655279f2789697e5524b594",
+        "bytes": 2871
+      },
+      "programme-empty-studio-image.json": {
+        "sha256": "68c85580987646b089b22f2d2bd1eeb5defab4decd798d1e0167f025af8c2e33",
+        "bytes": 787
+      },
+      "receipt-empty-studio-mid.json": {
+        "sha256": "860c51dd5013cae93c4c7d7ba2bc9f921d0e23e7c8fd08cafdc3992d832d45f2",
+        "bytes": 2596
+      },
+      "stage-case82.json": {
+        "sha256": "ceada1543de0fd3ae2e2d5d3a816090dec6484d7b38878a4836212f0e13c1cb3",
+        "bytes": 566
+      },
+      "preview-empty-studio-image.json": {
+        "sha256": "72176968128877fd7e4b85f37ff0264b8aa035cb15d4a256a3f530715daf98ee",
+        "bytes": 783
+      },
+      "stage-empty-studio.json": {
+        "sha256": "40cc51d336f9885ed18ff6884d8406c702966ecdb97dd51d124e9d50e709b3cb",
+        "bytes": 569
+      },
+      "receipt-grand-finale-prepare-mid.json": {
+        "sha256": "65ae91cc6b5728ac389713aaa85b5a0c4d9d17bee6ee261eace3ae014d13094f",
+        "bytes": 2644
+      },
+      "receipt-preview-independent-before.json": {
+        "sha256": "ef73527343c20926ca84e1436c8d0082fe91091e2074671da998aea5ec5dd8d8",
+        "bytes": 2594
+      },
+      "stage-grand-intro.json": {
+        "sha256": "57935462c24463725d49f8e74bf6732fc326b5941bcdc85b09d43ac5bb25509d",
+        "bytes": 571
+      },
+      "preview-preview-independent-grand-intro-image.json": {
+        "sha256": "e6feadc7484bbd88a8880e05d96400af11b61ede762cdd8840f72abd957a6a88",
+        "bytes": 784
+      },
+      "programme-preview-independent-grand-intro-image.json": {
+        "sha256": "266d2a2dbaa684465c02e67e96ed664eb10c66d03cee0bc9ef3bd3d1be5e505b",
+        "bytes": 789
+      },
+      "receipt-grand-intro.json": {
+        "sha256": "acee7640d2e3bbc0cc2362a9e96d9ed8e1a8263709805b0672c00449c6a50487",
+        "bytes": 2711
+      },
+      "receipt-preview-independent-grand-intro-mid.json": {
+        "sha256": "67559caa4bc36a94bb017bb316583ef1e61981664bc84bce8d78db0d216aa67d",
+        "bytes": 2656
+      },
+      "programme-grand-finale-prepare-image.json": {
+        "sha256": "8a06247b888620d9361681f41aa7697ac614ba5dcde785b722e1dc77b7e6e980",
+        "bytes": 789
+      },
+      "stage-preview-independent-grand-intro.json": {
+        "sha256": "7f4879b9cc4fe7db38c44efd558740a63b3f3894d03c693e2638f4cd4ffb961e",
+        "bytes": 586
+      },
+      "stage-grand-finale-prepare.json": {
+        "sha256": "3bab8afd9827da81215909df421570c3f1388321a6156cdfa943f82df1cf1963",
+        "bytes": 569
+      },
+      "receipt-preview-independent-after.json": {
+        "sha256": "81b3d688fe3b12fe7bfb3c956f25c2536d79987cceab2d5c90c65cfdbe7aec5d",
+        "bytes": 2643
+      },
+      "programme-grand-opening-prepare-image.json": {
+        "sha256": "bdf218ee8432a7c28c8bd57dae1ef7180320a212b52bae0d259b937142e9ec04",
+        "bytes": 788
+      },
+      "preview-grand-finale-prepare-image.json": {
+        "sha256": "9f45b9fb59222fc74a1982593cd5dee6696fd51c06f58893839c09238e18f666",
+        "bytes": 784
+      },
+      "receipt-grand-opening-prepare-mid.json": {
+        "sha256": "67c25c5b2af99cff33caafee7e95a18357009af29e486937bdca8628676b265d",
+        "bytes": 2661
+      },
+      "preview-grand-opening-prepare-image.json": {
+        "sha256": "bce09491fe190fcc4c4f2d714d9abd1e6b8397315e7765bb078619f481ab8ba9",
+        "bytes": 784
+      },
+      "preview-case82-image.json": {
+        "sha256": "b9ccc9e74b755212d93c7d12959062717281e00e7239d855df164139ed808925",
+        "bytes": 784
+      },
+      "stage-grand-opening-prepare.json": {
+        "sha256": "0648a02c243248f28c729b6925bfc8873308546ab8d4f05834729f961128dbdc",
+        "bytes": 569
+      },
+      "receipt-case82-last.json": {
+        "sha256": "ee0a1fd28c20567e23f7c05b721281a79f6c0bd26a31da5c416cde1dc39f52af",
+        "bytes": 2867
+      },
+      "preview-grand-opening-image.json": {
+        "sha256": "5cb0022c9e01f080754d3b2703c483d36828870be5edbb0779825d4f1f202c30",
+        "bytes": 784
+      },
+      "diagnostic-result.json": {
+        "sha256": "51b4efff26ccd9c7cfd19a574c1d1483fc323d2182ddae93b480065c56133c65",
+        "bytes": 5597
+      },
+      "programme-grand-opening-image.json": {
+        "sha256": "7c22cc13eb8226ff16150d126af74c4db049243a46dcd88f31390d54cfa4ae16",
+        "bytes": 789
+      },
+      "receipt-grand-opening-mid.json": {
+        "sha256": "4f2ba5ef3174930125927084c494fda0c63837328bc143286b09b79446568fc2",
+        "bytes": 2714
+      },
+      "stage-grand-opening.json": {
+        "sha256": "65b882b8b42aedf5ace2ce07c2c5b8af29456a59ca8ba6d8742925c7a6c09a64",
+        "bytes": 570
+      },
+      "receipt-grand-opening.json": {
+        "sha256": "45c8efe77e0d72683ddf8912149c7623aedee3fd48cc44dd1d3efd55575ce741",
+        "bytes": 2702
+      },
+      "programme-grand-intro-prepare-image.json": {
+        "sha256": "481055274eda83dab7a072ebcfa137e372aa5ef61e2e89e2e40a2b4de39bc7d6",
+        "bytes": 789
+      },
+      "resource-complete-v51-postshow.json": {
+        "sha256": "8d3b714af1862f97ccde8c8128fa3bdfb7e7111af2e33dc0e0776bcaaaf8a0cd",
+        "bytes": 372
+      },
+      "receipt-grand-intro-prepare-mid.json": {
+        "sha256": "7ab2425cb630a6fe26af8998d5238052d2f70ee8d33c14c8baedb218275c2efd",
+        "bytes": 2656
+      },
+      "preview-grand-intro-prepare-image.json": {
+        "sha256": "6f58e84954a68ca8ded04c2a3b6b537dfea0fdfafc16b9727fd68575d8211f32",
+        "bytes": 784
+      },
+      "stage-grand-intro-prepare.json": {
+        "sha256": "26f2fe7de01aaebb04c3bf930501479be7866512550f224ceb4428d3da795821",
+        "bytes": 566
+      },
+      "preview-grand-intro-image.json": {
+        "sha256": "20256086995dfdff678c4fe4204f49039e621af9761b4d97345bc2a2c3c68b6d",
+        "bytes": 784
+      },
+      "programme-grand-intro-image.json": {
+        "sha256": "d44e446fb187f99b349a70cc198b2785f4a81b60ff6cc6388c78d92cbd6bee1c",
+        "bytes": 789
+      },
+      "receipt-grand-intro-mid.json": {
+        "sha256": "3399b417be8acd93fe82c0c067a2878ff893d8f284b8eb89dabac95f6910a1f2",
+        "bytes": 2696
+      },
+      "programme-grand-finale-image.json": {
+        "sha256": "11aa39193aeb07917dde5f6f85d7a10a2393a0a31c0cbad66fc751976e2be71d",
+        "bytes": 789
+      },
+      "receipt-grand-finale-mid.json": {
+        "sha256": "5521d5ef3d3f44a6e849ab0ad049e446f0eb76a4bf495d9de8e3fd2e103b222a",
+        "bytes": 2682
+      },
+      "preview-grand-finale-image.json": {
+        "sha256": "1f0b92729f9fd93ee7c3b91b45d33420416da6b104eb77be5ab44acfbf0df057",
+        "bytes": 784
+      },
+      "stage-grand-finale.json": {
+        "sha256": "165cc79bd6368024b3b4f57175069c7d96a22cd03d3748c57df6bc020cf1b6a0",
+        "bytes": 566
+      },
+      "receipt-grand-finale.json": {
+        "sha256": "ea8be1787ea2d73d40c10fe23189b771c25ac9036b865dc81d9a74f2358f8aff",
+        "bytes": 2681
+      },
+      "programme-case82-image.json": {
+        "sha256": "432107d98604ba474af85879d52de73b74b54ebcb1c2d76ec202d5758251c4a6",
+        "bytes": 789
+      },
+      "resource-observations-v51-postshow.jsonl": {
+        "sha256": "c91f555801a8e76fb3525088b8223fe9728a1512e46922c3333adae5528486bd",
+        "bytes": 90208
+      },
+      "native-vulkan.log": {
+        "sha256": "c7af37daddb9ee3fe474e9bf61181f91193b4987e658a51ce6acd09b52a6db8e",
+        "bytes": 356558
+      },
+      "capture-samples.jsonl": {
+        "sha256": "e525758cd9274ae268c7bd9b6fbbcda933f71e531df7f8f50a13266da36e4b5a",
+        "bytes": 10771674
+      }
+    }
+  }
+}

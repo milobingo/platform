@@ -1,0 +1,824 @@
+{
+  "version": 1,
+  "reportedAt": "2026-12-16T14:50:36.823183+00:00",
+  "nativeBuildSha256": "08493698fa0ea027a2f06af5f3bd62bec4d536e008f2a47ddd000bb2bd3b46a6",
+  "pins": {
+    "nativeBuildSha256": "08493698fa0ea027a2f06af5f3bd62bec4d536e008f2a47ddd000bb2bd3b46a6",
+    "renderAssetManifestSha256": "71b2cd54b8a38c27d9bd6574fe7186a7917d2b8d8975664c7afd98831bebefc0",
+    "shadowQueuePluginSha256": "7e5fa0e603e86656dab4034a26cf4371b145c509f274712a6e56c5df28a58a5b",
+    "shadowQueueManifestSha256": "d0f10a9f534701af162978a29248c2137633383806672245b88dc23f6794b3b8",
+    "engineChangelist": 60738873,
+    "contentFiles": 468,
+    "nativeSources": 29,
+    "pluginSources": 3,
+    "privateShaders": 40,
+    "originalManifestSha256": "625654d7d2f1a75fada3850399bb095a7bfd8847b094af8402e9d066d98ae2c4",
+    "originalFilesSha256": "5971ccc3a7e0b7a4cd798e17d682994b5dbdbd5bfcc48a24d24a2f99ac530f00",
+    "originalFiles": 490
+  },
+  "postshowFinalPreflight": {
+    "version": 1,
+    "profile": "warm",
+    "pinsVerified": true,
+    "originalFilesUnchanged": 490,
+    "canRunAfterFullShowRelease": false,
+    "activeNativePids": [],
+    "blockedReasons": [
+      "The diagnostic runtime already exists; preserve its evidence"
+    ],
+    "commandAsUid1000": [
+      "python3",
+      "/tmp/vlampie-v51-native-20261216/tools/postshow/video-native-diagnostic.py",
+      "--runtime",
+      "/tmp/vlampie-v51-video-B5-original-A-queue32-warm-grand-case82-20261216",
+      "--native-project",
+      "/tmp/vlampie-v51-native-20261216/project",
+      "--preview",
+      "--full-grand",
+      "--case82",
+      "--render-fps",
+      "60",
+      "--shadow-queue",
+      "--cache-seed",
+      "/tmp/vlampie-v51-video-B5-original-A-queue32-cold-grand-case82-20261216/ddc",
+      "--execute-local-only"
+    ],
+    "startsRenderer": false,
+    "stopsProcesses": false,
+    "api": false,
+    "audio": false,
+    "programmeReceived": false
+  },
+  "profiles": {
+    "cold": {
+      "kind": "isolated-native-offline-file-IPC",
+      "runtime": "/tmp/vlampie-v51-video-B5-original-A-queue32-cold-grand-case82-20261216",
+      "status": "completed",
+      "startedAt": 1797431284240,
+      "firstCompletedObservedAt": 1797431711146,
+      "firstCompletedCapturedAt": 1797431710947,
+      "firstCompletedCaptureSequence": 3,
+      "launchToFirstObservedCompletedSourceCaptureSeconds": 426.707,
+      "inventory": {
+        "sha256": "9c60eee5df5c91804b2cf0a71709190d333e242cae42883227b0efd254edfe0c",
+        "primitives": 962,
+        "staticVisibleShadowCasters": 336,
+        "lights": 169,
+        "visibleShadowLights": 4,
+        "lightClasses": [
+          "RectLightComponent",
+          "RectLightComponent",
+          "RectLightComponent",
+          "RectLightComponent"
+        ],
+        "diagnosticChangedComponents": 0,
+        "flagsSha256": "5b10fef520b2dbeb5eea983e005813d8433f91580237bb5347b5387c20dff187"
+      },
+      "vsmQueueOverflowCount": 0,
+      "queueMappingLog": [
+        "LogTemp: Display: V51_SHADOW_QUEUE_MAPPED factor=32 engineCL=60738873 files=40 stockOverflowDiagnostics=true"
+      ],
+      "missingCachedShaderMapLogCount": 4,
+      "highestPsoCreationHitchesLogged": 350,
+      "stages": [
+        {
+          "stage": "empty-studio",
+          "durationSeconds": 30.01359770493582,
+          "source": {
+            "programme": {
+              "measured": true,
+              "observedFrames": 800,
+              "measurementSeconds": 29.916,
+              "observedCompletedFps": 26.708116058296564,
+              "sourceSequenceDelta": 806,
+              "nativeDroppedDelta": 6,
+              "intervalMs": {
+                "p50": 33,
+                "p95": 78,
+                "p99": 102,
+                "max": 294
+              },
+              "receiverMeasurement": false,
+              "readbackRequestRate": 26.94210455943308,
+              "unobservedOrDroppedSequenceCount": 7
+            },
+            "preview": {
+              "measured": true,
+              "observedFrames": 800,
+              "measurementSeconds": 30.033,
+              "observedCompletedFps": 26.604068857589983,
+              "sourceSequenceDelta": 802,
+              "nativeDroppedDelta": 1,
+              "intervalMs": {
+                "p50": 33,
+                "p95": 80,
+                "p99": 100,
+                "max": 274
+              },
+              "receiverMeasurement": false,
+              "readbackRequestRate": 26.70395897845703,
+              "unobservedOrDroppedSequenceCount": 3
+            }
+          }
+        },
+        {
+          "stage": "preview-independent-grand-intro",
+          "durationSeconds": 20.020976487081498,
+          "source": {
+            "programme": {
+              "measured": true,
+              "observedFrames": 241,
+              "measurementSeconds": 20.006,
+              "observedCompletedFps": 11.996401079676097,
+              "sourceSequenceDelta": 253,
+              "nativeDroppedDelta": 13,
+              "intervalMs": {
+                "p50": 86,
+                "p95": 174,
+                "p99": 299,
+                "max": 360
+              },
+              "receiverMeasurement": false,
+              "readbackRequestRate": 12.646206138158552,
+              "unobservedOrDroppedSequenceCount": 13
+            },
+            "preview": {
+              "measured": true,
+              "observedFrames": 240,
+              "measurementSeconds": 19.965,
+              "observedCompletedFps": 11.970949161031806,
+              "sourceSequenceDelta": 252,
+              "nativeDroppedDelta": 13,
+              "intervalMs": {
+                "p50": 87,
+                "p95": 183,
+                "p99": 222,
+                "max": 377
+              },
+              "receiverMeasurement": false,
+              "readbackRequestRate": 12.622088655146506,
+              "unobservedOrDroppedSequenceCount": 13
+            }
+          }
+        },
+        {
+          "stage": "grand-opening",
+          "durationSeconds": 31.028870894107968,
+          "source": {
+            "programme": {
+              "measured": true,
+              "observedFrames": 720,
+              "measurementSeconds": 31.084,
+              "observedCompletedFps": 23.130871187749324,
+              "sourceSequenceDelta": 733,
+              "nativeDroppedDelta": 12,
+              "intervalMs": {
+                "p50": 34,
+                "p95": 89,
+                "p99": 259,
+                "max": 729
+              },
+              "receiverMeasurement": false,
+              "readbackRequestRate": 23.581263672629007,
+              "unobservedOrDroppedSequenceCount": 14
+            },
+            "preview": {
+              "measured": true,
+              "observedFrames": 719,
+              "measurementSeconds": 31.026,
+              "observedCompletedFps": 23.141881003029717,
+              "sourceSequenceDelta": 726,
+              "nativeDroppedDelta": 6,
+              "intervalMs": {
+                "p50": 33,
+                "p95": 88,
+                "p99": 216,
+                "max": 869
+              },
+              "receiverMeasurement": false,
+              "readbackRequestRate": 23.399729259330883,
+              "unobservedOrDroppedSequenceCount": 8
+            }
+          }
+        },
+        {
+          "stage": "grand-intro",
+          "durationSeconds": 46.02272219769657,
+          "source": {
+            "programme": {
+              "measured": true,
+              "observedFrames": 1374,
+              "measurementSeconds": 46.015,
+              "observedCompletedFps": 29.83809627295447,
+              "sourceSequenceDelta": 1380,
+              "nativeDroppedDelta": 7,
+              "intervalMs": {
+                "p50": 33,
+                "p95": 45,
+                "p99": 55,
+                "max": 74
+              },
+              "receiverMeasurement": false,
+              "readbackRequestRate": 29.990220580245573,
+              "unobservedOrDroppedSequenceCount": 7
+            },
+            "preview": {
+              "measured": true,
+              "observedFrames": 1371,
+              "measurementSeconds": 46.016,
+              "observedCompletedFps": 29.772253129346314,
+              "sourceSequenceDelta": 1370,
+              "nativeDroppedDelta": 0,
+              "intervalMs": {
+                "p50": 33,
+                "p95": 40,
+                "p99": 59,
+                "max": 69
+              },
+              "receiverMeasurement": false,
+              "readbackRequestRate": 29.772253129346314,
+              "unobservedOrDroppedSequenceCount": 0
+            }
+          }
+        },
+        {
+          "stage": "grand-finale",
+          "durationSeconds": 21.01615378400311,
+          "source": {
+            "programme": {
+              "measured": true,
+              "observedFrames": 626,
+              "measurementSeconds": 21.029,
+              "observedCompletedFps": 29.720861667221456,
+              "sourceSequenceDelta": 631,
+              "nativeDroppedDelta": 6,
+              "intervalMs": {
+                "p50": 33,
+                "p95": 49,
+                "p99": 57,
+                "max": 64
+              },
+              "receiverMeasurement": false,
+              "readbackRequestRate": 30.00618193922678,
+              "unobservedOrDroppedSequenceCount": 6
+            },
+            "preview": {
+              "measured": true,
+              "observedFrames": 627,
+              "measurementSeconds": 20.984,
+              "observedCompletedFps": 29.832253145253524,
+              "sourceSequenceDelta": 626,
+              "nativeDroppedDelta": 0,
+              "intervalMs": {
+                "p50": 33,
+                "p95": 40,
+                "p99": 57,
+                "max": 63
+              },
+              "receiverMeasurement": false,
+              "readbackRequestRate": 29.832253145253524,
+              "unobservedOrDroppedSequenceCount": 0
+            }
+          }
+        },
+        {
+          "stage": "case82",
+          "durationSeconds": 83.0235103261657,
+          "source": {
+            "programme": {
+              "measured": true,
+              "observedFrames": 2481,
+              "measurementSeconds": 83.256,
+              "observedCompletedFps": 29.787642932641493,
+              "sourceSequenceDelta": 2482,
+              "nativeDroppedDelta": 2,
+              "intervalMs": {
+                "p50": 32,
+                "p95": 52,
+                "p99": 62,
+                "max": 299
+              },
+              "receiverMeasurement": false,
+              "readbackRequestRate": 29.811665225329104,
+              "unobservedOrDroppedSequenceCount": 2
+            },
+            "preview": {
+              "measured": true,
+              "observedFrames": 2470,
+              "measurementSeconds": 83.245,
+              "observedCompletedFps": 29.659439005345664,
+              "sourceSequenceDelta": 2469,
+              "nativeDroppedDelta": 0,
+              "intervalMs": {
+                "p50": 32,
+                "p95": 49,
+                "p99": 59,
+                "max": 291
+              },
+              "receiverMeasurement": false,
+              "readbackRequestRate": 29.659439005345664,
+              "unobservedOrDroppedSequenceCount": 0
+            }
+          }
+        }
+      ],
+      "nativeNaturalGrandEnds": {
+        "grand-opening": {
+          "id": "f04e3508-d4aa-4ff7-9b4a-e3e962696eae",
+          "move": "grand-opening",
+          "status": "finished",
+          "positionMs": 30000,
+          "durationMs": 30000,
+          "previewMove": "grand-opening",
+          "previewMoveId": "f04e3508-d4aa-4ff7-9b4a-e3e962696eae"
+        },
+        "grand-intro": {
+          "id": "7856b54b-89ef-4525-a7a9-3b90be96daef",
+          "move": "grand-intro",
+          "status": "finished",
+          "positionMs": 45000,
+          "durationMs": 45000,
+          "previewMove": "grand-intro",
+          "previewMoveId": "7856b54b-89ef-4525-a7a9-3b90be96daef"
+        },
+        "grand-finale": {
+          "id": "28891e23-c439-4ddd-944a-158703b46693",
+          "move": "grand-finale",
+          "status": "finished",
+          "positionMs": 20000,
+          "durationMs": 20000,
+          "previewMove": "grand-finale",
+          "previewMoveId": "28891e23-c439-4ddd-944a-158703b46693"
+        }
+      },
+      "actualFinalCase": {
+        "loaded": true,
+        "visible": true,
+        "released": true,
+        "frame": 2459,
+        "frameCount": 2460,
+        "gameCode": "case",
+        "presentationId": "9a7616cd-0983-4f85-9105-639d1b986747",
+        "resultId": "5cef9562-9257-4f42-8e04-ef089f9f92b9",
+        "geometrySha256": "ab98957d8983cc0d866dd58d9b8cdf7af0632b1f1eba7f33865cb06a34387875",
+        "preparationHash": "8921b95607fa48e6ac89074b1b279007141c199437cf9c3066f580ef1ea2afc1",
+        "localAudio": false,
+        "positionMs": 81966.66717529297,
+        "finalFrameApplied": true,
+        "externalClockBound": false,
+        "externalClockFresh": false,
+        "visibleMeshes": 0,
+        "objectCount": 622,
+        "geometryBuilds": 1,
+        "geometryRewinds": 0
+      },
+      "actualMidCaseVisibleMeshes": 386,
+      "independentPreview": {
+        "distinctCaptureIds": true,
+        "programWideAndFovPreserved": true,
+        "programViewTargetUnchanged": true,
+        "previewMidPosition": {
+          "x": -1510,
+          "y": 37.734057784080505,
+          "z": 365
+        },
+        "previewFinalPosition": {
+          "x": -1510,
+          "y": 9.503669261932373,
+          "z": 365
+        },
+        "previewMidFov": 64,
+        "previewFinalFov": 64,
+        "nativeApplicationOnly": true
+      },
+      "resources": {
+        "allSampledNativeParent": {
+          "samples": 276,
+          "firstAt": 1797431395859,
+          "lastAt": 1797431945984,
+          "rssMaxBytes": 6088585216,
+          "cpuCoreP95": 9.842594629265568,
+          "sharedGpuUtilP95": 64,
+          "sharedGpuMemoryMaxMiB": 2791
+        },
+        "afterCompletedFrames": {
+          "samples": 118,
+          "firstAt": 1797431711956,
+          "lastAt": 1797431945984,
+          "rssMaxBytes": 6088585216,
+          "cpuCoreP95": 4.839390902524525,
+          "sharedGpuUtilP95": 67,
+          "sharedGpuMemoryMaxMiB": 2791
+        }
+      },
+      "resourceSamplingInitialGapSeconds": 111.619,
+      "resourceScope": "native parent process/all its threads, excluding separate ShaderCompileWorker children; whole shared GPU, not exclusive GPU attribution",
+      "nativeExited": true,
+      "api": false,
+      "audio": false,
+      "officialServerResult": false,
+      "programmeReceived": false
+    },
+    "warm": {
+      "kind": "isolated-native-offline-file-IPC",
+      "runtime": "/tmp/vlampie-v51-video-B5-original-A-queue32-warm-grand-case82-20261216",
+      "status": "completed",
+      "startedAt": 1797431981355,
+      "firstCompletedObservedAt": 1797432227459,
+      "firstCompletedCapturedAt": 1797432226989,
+      "firstCompletedCaptureSequence": 2,
+      "launchToFirstObservedCompletedSourceCaptureSeconds": 245.634,
+      "inventory": {
+        "sha256": "5916652cf7981e9ef08dc6e55e1397deb58e01057206d7985eefb8158b8fe808",
+        "primitives": 962,
+        "staticVisibleShadowCasters": 336,
+        "lights": 169,
+        "visibleShadowLights": 4,
+        "lightClasses": [
+          "RectLightComponent",
+          "RectLightComponent",
+          "RectLightComponent",
+          "RectLightComponent"
+        ],
+        "diagnosticChangedComponents": 0,
+        "flagsSha256": "5b10fef520b2dbeb5eea983e005813d8433f91580237bb5347b5387c20dff187"
+      },
+      "vsmQueueOverflowCount": 0,
+      "queueMappingLog": [
+        "LogTemp: Display: V51_SHADOW_QUEUE_MAPPED factor=32 engineCL=60738873 files=40 stockOverflowDiagnostics=true"
+      ],
+      "missingCachedShaderMapLogCount": 0,
+      "highestPsoCreationHitchesLogged": 350,
+      "stages": [
+        {
+          "stage": "empty-studio",
+          "durationSeconds": 30.022952649742365,
+          "source": {
+            "programme": {
+              "measured": true,
+              "observedFrames": 869,
+              "measurementSeconds": 30.43,
+              "observedCompletedFps": 28.52448241866579,
+              "sourceSequenceDelta": 880,
+              "nativeDroppedDelta": 10,
+              "intervalMs": {
+                "p50": 33,
+                "p95": 47,
+                "p99": 64,
+                "max": 896
+              },
+              "receiverMeasurement": false,
+              "readbackRequestRate": 28.91883010187315,
+              "unobservedOrDroppedSequenceCount": 12
+            },
+            "preview": {
+              "measured": true,
+              "observedFrames": 874,
+              "measurementSeconds": 29.773,
+              "observedCompletedFps": 29.321868807308636,
+              "sourceSequenceDelta": 875,
+              "nativeDroppedDelta": 1,
+              "intervalMs": {
+                "p50": 33,
+                "p95": 45,
+                "p99": 62,
+                "max": 273
+              },
+              "receiverMeasurement": false,
+              "readbackRequestRate": 29.3890437644846,
+              "unobservedOrDroppedSequenceCount": 2
+            }
+          }
+        },
+        {
+          "stage": "preview-independent-grand-intro",
+          "durationSeconds": 20.024113961029798,
+          "source": {
+            "programme": {
+              "measured": true,
+              "observedFrames": 599,
+              "measurementSeconds": 19.992,
+              "observedCompletedFps": 29.911964785914364,
+              "sourceSequenceDelta": 600,
+              "nativeDroppedDelta": 2,
+              "intervalMs": {
+                "p50": 33,
+                "p95": 44,
+                "p99": 51,
+                "max": 62
+              },
+              "receiverMeasurement": false,
+              "readbackRequestRate": 30.012004801920767,
+              "unobservedOrDroppedSequenceCount": 2
+            },
+            "preview": {
+              "measured": true,
+              "observedFrames": 600,
+              "measurementSeconds": 19.993,
+              "observedCompletedFps": 29.96048617015956,
+              "sourceSequenceDelta": 599,
+              "nativeDroppedDelta": 0,
+              "intervalMs": {
+                "p50": 33,
+                "p95": 40,
+                "p99": 55,
+                "max": 61
+              },
+              "receiverMeasurement": false,
+              "readbackRequestRate": 29.96048617015956,
+              "unobservedOrDroppedSequenceCount": 0
+            }
+          }
+        },
+        {
+          "stage": "grand-opening",
+          "durationSeconds": 31.024697289802134,
+          "source": {
+            "programme": {
+              "measured": true,
+              "observedFrames": 916,
+              "measurementSeconds": 30.992,
+              "observedCompletedFps": 29.52374806401652,
+              "sourceSequenceDelta": 924,
+              "nativeDroppedDelta": 9,
+              "intervalMs": {
+                "p50": 33,
+                "p95": 49,
+                "p99": 59,
+                "max": 210
+              },
+              "receiverMeasurement": false,
+              "readbackRequestRate": 29.814145585957665,
+              "unobservedOrDroppedSequenceCount": 9
+            },
+            "preview": {
+              "measured": true,
+              "observedFrames": 922,
+              "measurementSeconds": 31.014,
+              "observedCompletedFps": 29.696266202360224,
+              "sourceSequenceDelta": 921,
+              "nativeDroppedDelta": 0,
+              "intervalMs": {
+                "p50": 33,
+                "p95": 40,
+                "p99": 60,
+                "max": 206
+              },
+              "receiverMeasurement": false,
+              "readbackRequestRate": 29.696266202360224,
+              "unobservedOrDroppedSequenceCount": 0
+            }
+          }
+        },
+        {
+          "stage": "grand-intro",
+          "durationSeconds": 46.00857484200969,
+          "source": {
+            "programme": {
+              "measured": true,
+              "observedFrames": 1369,
+              "measurementSeconds": 46.011,
+              "observedCompletedFps": 29.732020603768664,
+              "sourceSequenceDelta": 1380,
+              "nativeDroppedDelta": 12,
+              "intervalMs": {
+                "p50": 33,
+                "p95": 48,
+                "p99": 58,
+                "max": 68
+              },
+              "receiverMeasurement": false,
+              "readbackRequestRate": 29.992827802047334,
+              "unobservedOrDroppedSequenceCount": 12
+            },
+            "preview": {
+              "measured": true,
+              "observedFrames": 1376,
+              "measurementSeconds": 45.982,
+              "observedCompletedFps": 29.903005523900656,
+              "sourceSequenceDelta": 1375,
+              "nativeDroppedDelta": 0,
+              "intervalMs": {
+                "p50": 33,
+                "p95": 40,
+                "p99": 57,
+                "max": 67
+              },
+              "receiverMeasurement": false,
+              "readbackRequestRate": 29.903005523900656,
+              "unobservedOrDroppedSequenceCount": 0
+            }
+          }
+        },
+        {
+          "stage": "grand-finale",
+          "durationSeconds": 21.0207683830522,
+          "source": {
+            "programme": {
+              "measured": true,
+              "observedFrames": 629,
+              "measurementSeconds": 20.997,
+              "observedCompletedFps": 29.909034623993904,
+              "sourceSequenceDelta": 630,
+              "nativeDroppedDelta": 2,
+              "intervalMs": {
+                "p50": 33,
+                "p95": 42,
+                "p99": 53,
+                "max": 61
+              },
+              "receiverMeasurement": false,
+              "readbackRequestRate": 30.00428632661809,
+              "unobservedOrDroppedSequenceCount": 2
+            },
+            "preview": {
+              "measured": true,
+              "observedFrames": 628,
+              "measurementSeconds": 20.998,
+              "observedCompletedFps": 29.859986665396704,
+              "sourceSequenceDelta": 627,
+              "nativeDroppedDelta": 0,
+              "intervalMs": {
+                "p50": 33,
+                "p95": 39,
+                "p99": 57,
+                "max": 67
+              },
+              "receiverMeasurement": false,
+              "readbackRequestRate": 29.859986665396704,
+              "unobservedOrDroppedSequenceCount": 0
+            }
+          }
+        },
+        {
+          "stage": "case82",
+          "durationSeconds": 83.02444473095238,
+          "source": {
+            "programme": {
+              "measured": true,
+              "observedFrames": 2481,
+              "measurementSeconds": 83.02,
+              "observedCompletedFps": 29.872319922910144,
+              "sourceSequenceDelta": 2483,
+              "nativeDroppedDelta": 2,
+              "intervalMs": {
+                "p50": 31,
+                "p95": 54,
+                "p99": 61,
+                "max": 104
+              },
+              "receiverMeasurement": false,
+              "readbackRequestRate": 29.908455793784633,
+              "unobservedOrDroppedSequenceCount": 3
+            },
+            "preview": {
+              "measured": true,
+              "observedFrames": 2474,
+              "measurementSeconds": 82.972,
+              "observedCompletedFps": 29.805235501132913,
+              "sourceSequenceDelta": 2473,
+              "nativeDroppedDelta": 0,
+              "intervalMs": {
+                "p50": 31,
+                "p95": 50,
+                "p99": 59,
+                "max": 100
+              },
+              "receiverMeasurement": false,
+              "readbackRequestRate": 29.805235501132913,
+              "unobservedOrDroppedSequenceCount": 0
+            }
+          }
+        }
+      ],
+      "nativeNaturalGrandEnds": {
+        "grand-opening": {
+          "id": "3e830ca4-05c7-4204-8ab4-fcd2692caef3",
+          "move": "grand-opening",
+          "status": "finished",
+          "positionMs": 30000,
+          "durationMs": 30000,
+          "previewMove": "grand-opening",
+          "previewMoveId": "3e830ca4-05c7-4204-8ab4-fcd2692caef3"
+        },
+        "grand-intro": {
+          "id": "93378d2d-3ee8-4e05-a4e8-00bd6a50d2c9",
+          "move": "grand-intro",
+          "status": "finished",
+          "positionMs": 45000,
+          "durationMs": 45000,
+          "previewMove": "grand-intro",
+          "previewMoveId": "93378d2d-3ee8-4e05-a4e8-00bd6a50d2c9"
+        },
+        "grand-finale": {
+          "id": "4bbd394c-f9ea-46d7-84d2-cfd8bafa2a45",
+          "move": "grand-finale",
+          "status": "finished",
+          "positionMs": 20000,
+          "durationMs": 20000,
+          "previewMove": "grand-finale",
+          "previewMoveId": "4bbd394c-f9ea-46d7-84d2-cfd8bafa2a45"
+        }
+      },
+      "actualFinalCase": {
+        "loaded": true,
+        "visible": true,
+        "released": true,
+        "frame": 2459,
+        "frameCount": 2460,
+        "gameCode": "case",
+        "presentationId": "9a7616cd-0983-4f85-9105-639d1b986747",
+        "resultId": "5cef9562-9257-4f42-8e04-ef089f9f92b9",
+        "geometrySha256": "ab98957d8983cc0d866dd58d9b8cdf7af0632b1f1eba7f33865cb06a34387875",
+        "preparationHash": "8921b95607fa48e6ac89074b1b279007141c199437cf9c3066f580ef1ea2afc1",
+        "localAudio": false,
+        "positionMs": 81966.66717529297,
+        "finalFrameApplied": true,
+        "externalClockBound": false,
+        "externalClockFresh": false,
+        "visibleMeshes": 0,
+        "objectCount": 622,
+        "geometryBuilds": 1,
+        "geometryRewinds": 0
+      },
+      "actualMidCaseVisibleMeshes": 386,
+      "independentPreview": {
+        "distinctCaptureIds": true,
+        "programWideAndFovPreserved": true,
+        "programViewTargetUnchanged": true,
+        "previewMidPosition": {
+          "x": -1510,
+          "y": 15.50921481847763,
+          "z": 499.1179885864258
+        },
+        "previewFinalPosition": {
+          "x": -212,
+          "y": -376.2130566078551,
+          "z": 360
+        },
+        "previewMidFov": 64,
+        "previewFinalFov": 52,
+        "nativeApplicationOnly": true
+      },
+      "resources": {
+        "allSampledNativeParent": {
+          "samples": 234,
+          "firstAt": 1797431996043,
+          "lastAt": 1797432462074,
+          "rssMaxBytes": 5323923456,
+          "cpuCoreP95": 4.838900963995667,
+          "sharedGpuUtilP95": 65,
+          "sharedGpuMemoryMaxMiB": 2794
+        },
+        "afterCompletedFrames": {
+          "samples": 118,
+          "firstAt": 1797432228059,
+          "lastAt": 1797432462074,
+          "rssMaxBytes": 5323923456,
+          "cpuCoreP95": 4.884099958711546,
+          "sharedGpuUtilP95": 68,
+          "sharedGpuMemoryMaxMiB": 2794
+        }
+      },
+      "resourceSamplingInitialGapSeconds": 14.688,
+      "resourceScope": "native parent process/all its threads, excluding separate ShaderCompileWorker children; whole shared GPU, not exclusive GPU attribution",
+      "nativeExited": true,
+      "api": false,
+      "audio": false,
+      "officialServerResult": false,
+      "programmeReceived": false
+    }
+  },
+  "counterSemantics": {
+    "observedCompletedFps": "Actually read unique atomically published completed frame metadata per capturedAt interval; possible observer undercount. Never a remote receiver measurement.",
+    "readbackRequestRate": "sourceSequenceDelta/time; sequence is allocated when GPU readback is enqueued, before possible writerBusy drop. This is NOT a completed-pixel or successful-frame count.",
+    "unobservedOrDroppedSequenceCount": "Sequence gaps include both actual native drops and frames overwritten before the observer read. Do not call all of them observer skips.",
+    "intervalMs": "Intervals between capture timestamps of observed completed frames, not a histogram of every GPU frame."
+  },
+  "qualityResult": {
+    "vsmQueueOverflowLocalColdAndWarm": "passed-zero-log-occurrences-with-stock-diagnostic-retained",
+    "originalPremiumAssetsAndShadowFlags": "passed-native-inventory-and-full-pinned-bytes",
+    "independentNativePreview": "passed-actual-separate-capture-and-pose-receipts",
+    "allNaturalGrandEnds": "passed-both-repetitions-30-45-20-seconds",
+    "completeLocalCase82": "passed-both-actual-frame2459-of2460",
+    "instantColdReadiness": "failed-cold-images-contain-Preparing-Shaders-and-incomplete-materials",
+    "stableThirtyCompletedFpsEverywhere": "open-startup-hitches-and-under30-stage-observations",
+    "endToEndThirtyFps": "not-tested-in-these-offline-runs"
+  },
+  "warmCachePrepared": {
+    "source": "/tmp/vlampie-v51-video-B5-original-A-queue32-warm-grand-case82-20261216/ddc",
+    "files": 1867,
+    "bytes": 225192159,
+    "manifestPath": "/tmp/vlampie-v51-postshow-native-release-20261216/warm-ddc-manifest.json",
+    "manifestSha256": "4740dc4e8c3dc61ee66ed4557309bbe2f58b50f7ca06127682bbbb7d77f4c107",
+    "r2Copied": false
+  },
+  "limitations": [
+    "These local native tests contain no sound, provider, API, official game result or RTC/HLS receiver.",
+    "The two programmes are synthetic read-only offline fixture playback; the real staging game was not replayed.",
+    "Initial cold images are negative quality evidence; they were retained without suppressing overlays.",
+    "The first cold/warm completed frame is the first captured frame actually observed, not necessarily native sequence1.",
+    "Separate ShaderCompileWorkers are excluded from native-parent CPU; initial sampling gaps are explicit.",
+    "No R2 credentials, generation, expiry or runtime were created."
+  ]
+}

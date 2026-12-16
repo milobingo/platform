@@ -43,6 +43,7 @@ checks.unshift('tests/vlampie-v51-programme-gpu.test.mjs','tests/vlampie-v51-res
 checks.unshift('tests/vlampie-v51-preservation.test.mjs');
 checks.unshift('tests/check-node-output-guard.mjs');
 checks.unshift('tests/vlampie-v51-frame-summary.test.mjs');
+checks.unshift('tests/vlampie-v51-authority.test.mjs');
 checks.unshift('tests/vlampie-v51-native-heartbeat-recovery.test.mjs');
 checks.unshift('tests/vlampie-v51-winner-speech.test.mjs');
 checks.unshift('tests/vlampie-v51-result-recovery.test.mjs');

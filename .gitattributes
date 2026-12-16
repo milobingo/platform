@@ -1,0 +1,4 @@
+
+
+# Preserve exact Unreal evidence bytes, including original CRLF and whitespace.
+verification/vlampie-v51/native/postshow-*/native-vulkan.log -text -diff

@@ -17,7 +17,7 @@ function observer(config,{readPrivate=readV51PrivateJson,readWarmup=readV51HlsWa
     const pointer=await readPrivate(pointerFile);check(pointer.version===1&&pointer.gameId===config.gameId&&pointer.generation===config.generation&&pointer.expiresAt===config.expiresAt&&[pointer.configFile,pointer.progressFile].every(file=>typeof file==='string'&&file.startsWith('/')&&resolve(file)===file),'v51_first_native_pointer');
     const hls=v51HlsRehearsalConfig(await readPrivate(pointer.configFile),{now:now()});check(hls.origin===config.origin&&hls.ownerId===config.ownerId&&hls.gameId===config.gameId&&hls.marker===config.marker&&hls.generation===config.generation&&hls.expiresAt===config.expiresAt,'v51_first_native_hls_binding');
     return await readWarmup(hls,pointer.progressFile,{notBefore,now:now()});
-   }catch(error){if(error.code!=='ENOENT'&&!['v51_hls_warmup_unconfirmed','v51_hls_decoder_not_started'].includes(error.safeCode))throw error;}
+   }catch(error){if(error.code!=='ENOENT'&&!['v51_hls_warmup_unconfirmed','v51_hls_decoders_not_started'].includes(error.safeCode))throw error;}
    await sleep(Math.min(250,deadline-now()));
   }
   check(false,'v51_first_native_hls_timeout');

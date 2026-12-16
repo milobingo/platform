@@ -150,3 +150,110 @@ native receipts, logs, meetduren, bronsequences en drop-/intervalcounters bewaar
 De preparatie is gecontroleerd met5 nieuwe postshow-guardtests, de bestaande
 13 native-videotests en4 full-resource-tests. Geen koude of warme naproef wordt
 als uitgevoerd gemeld voordat zijn daadwerkelijke eindrapport en beelden bestaan.
+
+## Werkelijk uitgevoerd: 16 december, 14:28–14:48 UTC
+
+Na de normale platformafsluiting van R1 zijn uitsluitend de zes exact
+geïdentificeerde eigen oude native-/brughelpers met pidfd/SIGTERM gestopt.
+UID, PID, startticks en commandohash zijn onmiddellijk vóór signalering opnieuw
+gecontroleerd; alle zes waren daarna daadwerkelijk weg. Er was geen forcekill,
+procesgroepsactie of wijziging aan root-owned programma-/telemetrieprocessen.
+Het auditbewijs staat in
+`verification/vlampie-v51/native/r1-native-runtime-cleanup.json`.
+
+Beide hierboven vastgelegde commando's zijn vervolgens echt uitgevoerd op
+dezelfde B5-module, oorspronkelijke A-assets en queue32-plugin. Koud begon
+om14:28:04, warm om14:39:41. De warme proef kopieerde uitsluitend de zojuist
+afgesloten koude DDC. Beide proeven eindigden normaal; hun nativeprocessen
+zijn daadwerkelijk verdwenen. Er is geen R2-show, grant, API, audio of officiële
+uitslag gebruikt. De oorspronkelijke490 bestanden én alle native-/content-/
+plugin-/shaderpins zijn na afloop opnieuw gecontroleerd en ongewijzigd.
+
+Het volledige samenvattende bewijs staat in
+`verification/vlampie-v51/native/08493698-postshow-cold-warm-summary.json`.
+Ruwe stages, echte receipts, framemetadata, logboeken, resources en beelden
+staan in `postshow-cold/` en `postshow-warm/` daarnaast. De bewaarde
+capture-JSONL op RunPod is via SHA-256 aan het rapport gekoppeld.
+
+| Fase | Koud Program / Preview, waargenomen voltooide fps | Warm Program / Preview, waargenomen voltooide fps |
+| --- | --- | --- |
+| Lege studio30s |26,708 /26,604 |28,524 /29,322 |
+| Onafhankelijke Preview20s |11,996 /11,971 |29,912 /29,960 |
+| Grand-opening30s plus eindvenster |23,131 /23,142 |29,524 /29,696 |
+| Grand-intro45s plus eindvenster |29,838 /29,772 |29,732 /29,903 |
+| Grand-finale20s plus eindvenster |29,721 /29,832 |29,909 /29,860 |
+| Case82s plus eindvenster |29,788 /29,659 |29,872 /29,805 |
+
+Alle drie Grand-bewegingen bereikten in **beide** reeksen hun natuurlijke
+native-eindstatus `finished`, met exact30000,45000 en20000ms. Beide Case-proeven
+bereikten werkelijk frame2459/2460 met `finalFrameApplied:true`, één
+geometrieopbouw en zichtbare spelmeshes tijdens het middendeel. Het zijn
+dezelfde fictieve lokale geometrie en bestaande winnaarindex; er is geen nieuwe
+officiële selectie of onthulling uitgevoerd.
+
+De onafhankelijke Preview gebruikte zijn eigen640×360-capture-ID en werkelijk
+veranderende camera-/FOV-/positiereceipts. Program behield zijn wide-camera,
+FOV64 en viewtarget. De bestaande lichte wide-sway blijft toegestaan; het
+Program-beeld is dus niet kunstmatig bevroren om onafhankelijkheid te claimen.
+In de warme20s-proef waren de grootste waargenomen captureafstanden62ms
+voor Program en61ms voor Preview. Dit is nativebewijs, geen bewijs dat een
+browser of OBS deze frames daadwerkelijk heeft getoond.
+
+Beide volledige reeksen hebben **nul gelogde VSM-queueoverflows**. De originele
+inventory bleef336 zichtbare static-shadowcasters en vier schaduwgevende
+RectLights, met dezelfde flagshash en nul door de diagnose gewijzigde componenten.
+De premium A-materialen en aanwezige schaduwen zijn visueel gecontroleerd.
+Er zijn geen waarschuwingen onderdrukt en geen schaduwgroepen uitgezet.
+
+De koude start is nadrukkelijk **geen directe kwaliteits-/30fps-pass**. Het
+eerste daadwerkelijk waargenomen voltooide bronframe kwam na426,707s en de
+eerste foto's bevatten `Preparing Shaders`, onvolledige materialen en duidelijke
+PSO-/shaderhaperingen. Die negatieve foto's zijn bewaard. De warme kopie gaf
+zijn eerste waargenomen voltooide bronframe na245,634s zonder ontbrekende
+cached shadermaps. Ook warm vond bij het eerste viewportbeeld PSO-opbouw plaats:
+de initiële30s bevatten een896ms Program-gap. De latere warme Case82 had een
+maximale waargenomen afstand104ms; koud was dat299ms. Het eerdere282/307ms
+restoreprobleem wordt hiermee niet als opgelost gemeld: deze twee naproeven
+bevatten geen restore-incident.
+
+De startmetingen tellen vanaf de werkelijke native-intent tot de capturetijd
+van het eerste daadwerkelijk door de observer gelezen voltooide bronframe,
+niet tot een verzonnen engine-readinesssignaal. Een read-only controle zag
+tijdens warme module-initialisatie een mainthread in `request_wait_answer`
+en een UE-installatie op `/workspace` via `fuse/mfs`. Dat ondersteunt
+I/O-wachttijd als verklaring; het bewijst geen exclusieve bottleneck en is geen
+gemeten startupversnelling door een gewijzigde engine-installatie.
+
+`capture.sequence` wordt al bij GPU-readback-enqueue toegekend. Een latere
+writerBusy-drop kan dus een sequence overslaan. **Sequenceverschil/tijd is een
+readbackrequest-rate en geen telling voltooide pixels.** De tabel gebruikt
+werkelijk gelezen unieke gepubliceerde frame-JSON's; een observer kan daarbij
+frames missen. De raw sequence-, native-drop- en observerwaarden blijven los
+beschikbaar. Geen van deze getallen bewijst30fps aan een RTC/HLS-ontvanger.
+
+De resourcecurves meten alle threads van het nativeparentproces; aparte
+ShaderCompileWorkers vallen buiten zijn CPU-telling. GPUwaarden gelden voor de
+hele gedeelde GPU. De eerste111,619s koud en14,688s warm zijn niet door de
+nieuwe resourceobserver bemonsterd; de precieze gaten staan in het rapport.
+
+## Warme cache voor de nog uit te geven R2-koppeling
+
+De afgesloten warme DDC telt1867 reguliere bestanden,225192159 bytes.
+Zijn private volledige bestandmanifest staat op de Pod in
+`/tmp/vlampie-v51-postshow-native-release-20261216/warm-ddc-manifest.json`,
+SHA-256`4740dc4e8c3dc61ee66ed4557309bbe2f58b50f7ca06127682bbbb7d77f4c107`.
+De bron is uitsluitend
+`/tmp/vlampie-v51-video-B5-original-A-queue32-warm-grand-case82-20261216/ddc`.
+
+Na de **werkelijke** nieuwe R2-metadata kan deze gesloten bron naar een nog
+ontbrekende R2-`ddc` worden gekopieerd. Controleer het volledige manifest vóór
+en na kopiëren, alle pins, eigen0700/0600-rechten, voldoende vrije ruimte,
+afwezigheid van symlinks/hardlinks en van een actieve eigen renderer. Wijzig of
+deel de broncache niet. Maak geen nieuwe generatie of expiry om de kopie mogelijk
+te maken. De bestaande ongewijzigde v2-launcher gebruikt een reeds aanwezige
+private DDC en hoeft hiervoor niet te worden aangepast.
+
+Bij deze rapportage is de R2-DDC **niet** aangemaakt of gekopieerd. De cache
+verkort aantoonbaar deze gemeten startup, maar is geen belofte van een directe
+ready-status of een haperingsvrije eerste nieuwe PSO. De nieuwe integratieproef
+moet de werkelijke start, nativeweergave en uitzendontvangst opnieuw controleren.
