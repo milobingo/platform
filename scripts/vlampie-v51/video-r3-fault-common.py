@@ -13,7 +13,7 @@ import select
 import signal
 import time
 
-PINS = {'video-r3-process-control.py': 'a0699a2cd6848048fd33c2913ac86d286a893cdcc552bf5edd406d20b9e7085c', 'video-r3-end-cleanup.py': 'd56b8e585ba8ad95a798219c35821549d3136ef4333181bf9a172c6e6083b661'}
+PINS = {'video-r3-process-control.py': 'a0699a2cd6848048fd33c2913ac86d286a893cdcc552bf5edd406d20b9e7085c', 'video-r3-end-cleanup.py': 'ace02310a6e58ff4ddacdf019030fd44afc677e6fb2084929144b684294e83d8'}
 
 
 def load(name):

@@ -123,7 +123,12 @@ def validate_argv(role, args):
         'telemetry': [NODE, str(TELEMETRY / 'telemetry.mjs'), str(TELEMETRY / 'private/config.json')],
         'output-observer': [NODE, str(OBSERVER / 'observer.mjs'), str(OBSERVER / 'private/config.json')],
     }
-    if role in fixed:
+    if role in ['programme', 'telemetry']:
+        # Finite operator-created configurations; no glob or arbitrary path.
+        owner = PROGRAMME if role == 'programme' else TELEMETRY
+        configs = [str(owner / 'private' / name) for name in ['config.json', 'config-attempt2.json', 'config-after-planned-loss.json']]
+        require(len(args) == 3 and args[:2] == fixed[role][:2] and args[2] in configs, 'Foreign role/source/config or unplanned attempt rejected')
+    elif role in fixed:
         require(args == fixed[role], 'Foreign role/source/config or old runtime rejected')
     elif role == 'native':
         helper('video-r3-process-control.py').validate_argv(role, args)
