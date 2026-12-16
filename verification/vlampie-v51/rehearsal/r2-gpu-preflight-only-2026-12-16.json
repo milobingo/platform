@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "status": "geslaagd",
+  "environment": "besloten RunPod staging",
+  "profile": "blank-network-blocked-gpu-preflight",
+  "gameId": "ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6",
+  "generation": 9,
+  "expiresAt": 1797448310363,
+  "startedAt": 1797439365546,
+  "startedAtUtc": "2026-12-16T16:42:45.546Z",
+  "finishedAt": 1797439366319,
+  "finishedAtUtc": "2026-12-16T16:42:46.319Z",
+  "measurementMs": 773,
+  "gpu": {
+    "webGL": true,
+    "vendor": "Google Inc. (NVIDIA Corporation)",
+    "renderer": "ANGLE (NVIDIA Corporation, NVIDIA RTX PRO 4000 Blackwell/PCIe/SSE2, OpenGL ES 3.2)",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36"
+  },
+  "actualNvidia": true,
+  "network": {
+    "blocked": true,
+    "requests": 0
+  },
+  "browserCloseResolved": true,
+  "privateEvidence": {
+    "file": "/tmp/vlampie-v51-programme-full-r2-recovery-20261216/gpu-preflight-only.json",
+    "bytes": 1070,
+    "sha256": "281c42d690ee9885ce5a022d52e9c8980bdf963314b15f39cc8fe432916e8a78",
+    "uid": 1000,
+    "mode": "0o600"
+  },
+  "sourceSha256": "4d39e58af107f63b012e33793a308ab21c04811dc3941ae774f6f9609b24c190",
+  "mediaPublished": false,
+  "programmeStarted": false,
+  "audio": false,
+  "controlRequested": false,
+  "nativeChanged": false,
+  "finalViewerConfigWritten": false,
+  "previousEnvironmentReconstructed": false,
+  "hardwareEncoderProven": false,
+  "endToEndFrameRateMeasured": false,
+  "preparedHistoricalEvidenceChanged": false
+}
