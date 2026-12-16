@@ -36,6 +36,17 @@ function assertScopedOutput(state,access,now=Date.now()){
  if(!access)return;const saved=state?.obsAccess;
  if(!saved||saved.id!==access.id||saved.hash!==access.hash||saved.gameId!==access.gameId||saved.expiresAt<=now)throw Object.assign(new Error('De OBS-link is ingetrokken of verlopen.'),{status:401});
 }
+// Discover only an owned game to select the lock; no authority decision or
+// output payload from this read survives into the guarded transaction.
+async function outputTransactionGame(env,owner,body){
+ if(!['producer-claim','publish','output-audio-start'].includes(body.action))return null;
+ let gameId;
+ if(body.action!=='output-audio-start'&&Object.hasOwn(body,'gameId'))gameId=body.gameId;
+ else{const row=await env.DB.prepare('SELECT document FROM studio_outputs WHERE owner_id = ?').bind(owner).first(),state=row?JSON.parse(row.document):null;gameId=body.action==='output-audio-start'?state?.voice?.officialBall?.gameId||state?.voice?.bingoWindow?.gameId:state?.producer?.gameId||state?.snapshot?.gameId;}
+ if(typeof gameId!=='string'||!gameId||gameId.length>100)return null;
+ const row=await env.DB.prepare('SELECT owner_id FROM bingo_games WHERE id = ?').bind(gameId).first();
+ return row?.owner_id===owner?gameId:null;
+}
 export async function handleOutput(request,env){
  const url=new URL(request.url),access=env.OBS_ACCESS,{user,admin}=access?{user:access.ownerId,admin:false}:platformIdentity(request,env);
  if(!user||!admin&&!access)return json({error:'Alleen de host kan het uitzendvenster openen.'},403);
@@ -48,7 +59,7 @@ export async function handleOutput(request,env){
   if(access&&!['output-heartbeat','output-audio-start'].includes(body.action))return json({error:'Deze OBS-link kan alleen het uitzendvenster verbinden.'},403);
   if(typeof id!=='string'||!/^[a-f0-9-]{36}$/.test(id))return json({error:'Ongeldig uitzendvenster.'},400);
   await env.DB.prepare('INSERT INTO studio_outputs (owner_id,revision,document) VALUES (?,0,?) ON CONFLICT(owner_id) DO NOTHING').bind(user,JSON.stringify({producer:null,output:null,snapshot:null,seq:0,events:[],voice:null,mixer:{voice:100,music:25,effects:50},routing:false})).run();
-  for(let i=0;i<6;i++){
+  const executeAttempt=async(guardedGameId=null)=>{
    const row=await env.DB.prepare('SELECT * FROM studio_outputs WHERE owner_id = ?').bind(user).first(),s=JSON.parse(row.document),now=Date.now();let gameGuard=null,audioStart=null,rehearsalGame=null;
    assertScopedOutput(s,access,now);
    const current=await currentOutputState(env,user,s);
@@ -56,6 +67,7 @@ export async function handleOutput(request,env){
    if(access&&(s.producer?.gameId!==access.gameId||s.snapshot?.gameId!==access.gameId||s.producer?.until<=now))return json({error:'De OBS-link wacht op het actuele uitzendbeeld van de gekozen show.'},409);
    if(['producer-claim','publish'].includes(body.action)){
     const gameId=Object.hasOwn(body,'gameId')?body.gameId:s.producer?.gameId||s.snapshot?.gameId;let controlsGame=false,renewalAllowed=false;
+    if(guardedGameId!==null&&gameId!==guardedGameId)return json({error:'De gekozen uitzending is intussen gewijzigd.'},409);
     if(gameId){const game=await env.DB.prepare('SELECT owner_id,revision,document FROM bingo_games WHERE id = ?').bind(gameId).first();if(!game||game.owner_id!==user)return json({error:'Spel niet beschikbaar.'},403);const g=JSON.parse(game.document);assertVlampieV5FixtureAccess(env,g,{user,admin:true});if(isVlampieV5Show(env,g,user))rehearsalGame=g;if(g.cancelledAt)return json({error:cancelledMessage,code:'show_cancelled',state:publicOutputState(cancelledOutput(s,g)),serverTime:now},409);gameGuard={id:gameId,revision:game.revision};controlsGame=g.state.control?.until>now&&g.state.control.id===id;renewalAllowed=controlsGame&&g.status==='running'&&(g.state.paused===true||isVlampieV5BroadcastShow(env,g));if(g.status==='running'&&!controlsGame)return json({error:'Neem eerst bevoegd de spelregie over voordat je het uitzendbeeld levert.'},409);}
     if(s.producer&&s.producer.id!==id&&s.producer.until>now&&!(body.action==='producer-claim'&&body.takeover===true&&controlsGame))return json({error:'Een ander regievenster levert het uitzendbeeld.'},409);
     if(typeof body.instanceId!=='string'||!/^[a-f0-9-]{36}$/.test(body.instanceId))return json({error:'Open het regievenster opnieuw.'},400);
@@ -74,9 +86,10 @@ export async function handleOutput(request,env){
    }else if(body.action==='output-audio-start'){
     if(s.output?.id!==id||s.output.until<=now||!s.output.audioReady||s.output.generation!==s.producer?.generation||!s.output.seq||s.producer.until<=now||s.voice?.id!==body.voiceId||s.voice.phase!=='play'||!s.routing||!officialVoiceMatches(s.voice,s.snapshot))return json({error:'De officiële uitspraak wacht op de huidige, geactiveerde uitzendbron.'},409);
     const ball=s.voice.officialBall,window=s.voice.bingoWindow,game=await env.DB.prepare('SELECT owner_id,revision,document FROM bingo_games WHERE id = ?').bind(ball?.gameId||window?.gameId||'').first(),g=game?.owner_id===user?JSON.parse(game.document):null,key=ball?officialBallKey(ball):window?'window:'+window.gameId+':'+window.id:null;
+    if(guardedGameId!==null&&g?.id!==guardedGameId)return json({error:'De officiële uitspraak hoort intussen bij een andere show.'},409);
     const permittedBrand=g&&(brandId(g)==='milo'||isVlampieV5Show(env,g,user));
     const exact=permittedBrand&&(ball&&!window?sameOfficialBall(ball,officialBallBinding(g))&&s.voice.text===bingoNumberText(ball.number,brandId(g))&&g?.audioCues?.[key]&&body.commitId===ball.commitId:window&&!ball&&window.policyVersion===SPEECH_POLICY_VERSION&&s.voice.preparedOnly===true&&s.voice.text===bingoWindowText(brandId(g))&&g?.state.window?.id===window.id&&g.state.window.status==='open'&&g.state.window.endsAt>now&&g.audioCues?.['window:'+window.id]&&body.windowId===window.id);
-    if(!g||g.cancelledAt||g.status!=='running'||g.state.paused||g.state.drawHold||g.state.callId||ball&&(g.state.window?.status==='open'||g.state.resultId||g.state.phase!=='running')||!exact)return json({error:'Deze uitspraak hoort niet meer bij de actuele, vrijgegeven officiële bal of het meldvenster.'},409);
+    if(!g||g.cancelledAt||g.status!=='running'||g.state.paused||g.state.drawHold||g.state.callId||g.state.control?.id!==s.producer.id||g.state.control.until<=now||ball&&(g.state.window?.status==='open'||g.state.resultId||g.state.phase!=='running')||!exact)return json({error:'Deze uitspraak hoort niet meer bij de actuele, vrijgegeven officiële bal of het meldvenster.'},409);
     if(s.officialAudioStarted?.[key])return json({state:publicOutputState(s),audioStart:{allowed:false,voiceId:body.voiceId},serverTime:now});
     gameGuard={id:g.id,revision:game.revision};s.officialAudioStarted={...(s.officialAudioStarted||{}),[key]:{at:now,voiceId:body.voiceId}};const entries=Object.entries(s.officialAudioStarted);if(entries.length>500)s.officialAudioStarted=Object.fromEntries(entries.slice(-500));audioStart={allowed:true,voiceId:body.voiceId};
    }else if(body.action==='output-heartbeat'){
@@ -91,6 +104,18 @@ export async function handleOutput(request,env){
    // Cancellation either follows this packet and removes it, or wins the CAS
    // and makes this entire stale publication roll back.
    let saved;if(gameGuard){const result=await env.DB.batch([env.DB.prepare('UPDATE bingo_games SET revision = revision WHERE id = ? AND owner_id = ? AND revision = ? RETURNING revision').bind(gameGuard.id,user,gameGuard.revision),update]);saved=result[0]?.results?.length&&result[1]?.results?.length;}else saved=await update.first();if(saved)return json({state:publicOutputState(await currentOutputState(env,user,s)),...(audioStart?{audioStart}:{}),serverTime:now});
-  }return json({error:'De uitzendverbinding is bezig. Probeer opnieuw.'},409);
+   return null;
+  };
+  for(let i=0;i<6;i++){
+   try{
+    const guardedGameId=env.DB.kind==='postgres'&&typeof env.DB.withGameOutputGuard==='function'?await outputTransactionGame(env,user,body):null;
+    // Fresh authority, game revision, official cue and lease checks run after
+    // both actual rows are locked, in the same order used by BingoStore.
+    const response=guardedGameId?await env.DB.withGameOutputGuard(guardedGameId,()=>executeAttempt(guardedGameId)):await executeAttempt();
+    if(response)return response;
+   }catch(error){if(!['40001','40P01'].includes(error?.code))throw error;}
+   if(i<5)await new Promise(resolve=>setTimeout(resolve,Math.min(32,2**i)));
+  }
+  return json({error:'De uitzendverbinding is bezig. Probeer opnieuw.'},409);
  }catch(error){return json({error:error.status?error.message:'De uitzendverbinding is onderbroken.'},error.status||503);}
 }

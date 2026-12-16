@@ -4,7 +4,10 @@ import {randomUUID} from 'node:crypto';
 import {Pool} from 'pg';
 import {createPostgresDatabase,createSqliteDatabase} from '../server/node-storage.js';
 import {BingoStore} from '../server/bingo-store.js';
-import {BingoError,assertDrawAvailable} from '../server/bingo-model.js';
+import {BingoError,assertDrawAvailable,makeGame,activateBlock,reserveBall,commitBall} from '../server/bingo-model.js';
+import {handleOutput} from '../server/output.js';
+import {officialBallBinding,officialBallKey} from '../public/official-audio.js';
+import {bingoNumberText} from '../public/bingo-speech.js';
 import {loadManifest} from '../scripts/deploy/database.mjs';
 
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -128,4 +131,66 @@ test('a publication batch in game-then-output order completes or safely loses CA
  const mutation=store.mutate(g.id,{outputGuard:guard},async game=>{entered.resolve();await release.promise;game.counter++;});await entered.promise;
  const writing=other.batch([other.prepare('UPDATE bingo_games SET revision=revision WHERE id=? AND revision=? RETURNING revision').bind(g.id,before.revision),other.prepare('UPDATE studio_outputs SET revision=?,document=? WHERE owner_id=? AND revision=? RETURNING revision').bind(out.revision+1,JSON.stringify(output),g.ownerId,out.revision)]);
  await wait(20);release.resolve();await mutation;const result=await writing;assert.equal(result[0].results.length,0);assert.equal((await store.game(g.id)).data.counter,1);
+});
+
+// Real public output handler, ordinary fictitious show and disposable localPG.
+// These tests authorize no network media or provider operation.
+async function publicationShow(){
+ const {db}=fixture,owner=randomUUID(),clientId=randomUUID(),instanceId=randomUUID(),outputId=randomUUID(),origin='https://publication.example',store=new BingoStore(db),g=makeGame({title:'Fictieve publicatieproef',brandId:'milo',date:'2027-12-16T18:00:00Z'},owner,origin),now=Date.now();
+ g.status='running';activateBlock(g,g.plan.blocks.findIndex(b=>b.type==='round'),0,now-40000);const pending=reserveBall(g,now-20000);commitBall(g,pending.token,now-20000);g.state.control={id:clientId,until:now+120000};const ball=officialBallBinding(g);g.audioCues={[officialBallKey(ball)]:{at:now,commitId:ball.commitId}};await store.create(g);
+ const state={generation:1,seq:1,publishedAt:now,producer:{id:clientId,instanceId,generation:1,gameId:g.id,until:now+120000},output:{id:outputId,until:now+120000,generation:1,seq:1,audioReady:true},snapshot:{gameId:g.id,production:'milo',officialBall:ball,lastNumber:ball.number,drawn:[...g.state.drawn]},voice:{id:randomUUID(),phase:'play',preparedOnly:true,officialBall:ball,text:bingoNumberText(ball.number),clip:'a'.repeat(64)},routing:true,events:[]};await db.prepare('INSERT INTO studio_outputs(owner_id,revision,document) VALUES(?,0,?)').bind(owner,JSON.stringify(state)).run();
+ const env={DB:db,AUTH_IDENTITY:{user:owner,admin:true}},request=body=>new Request(origin+'/api/output',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json','X-Vlampie-Output':'1'},body:JSON.stringify(body)}),publish=(seq=2,extra={})=>({action:'publish',clientId,instanceId,generation:1,gameId:g.id,seq,snapshot:state.snapshot,voice:state.voice,routing:true,events:[],...extra}),start=()=>({action:'output-audio-start',clientId:outputId,voiceId:state.voice.id,commitId:ball.commitId}),invoke=async body=>{const response=await handleOutput(request(body),env);return{status:response.status,data:await response.json()};},readOutput=async()=>JSON.parse((await db.prepare('SELECT document FROM studio_outputs WHERE owner_id=?').bind(owner).first()).document);
+ return{g,state,store,env,owner,clientId,instanceId,outputId,origin,publish,start,invoke,readOutput};
+}
+
+test('real PostgreSQL publication locks before rereading authority; benign game heartbeats cannot exhaust the six CAS attempts',pg,async()=>{
+ const {db,other}=fixture,h=await publicationShow(),otherStore=new BingoStore(other),execute=db.execute,waiting=[];let injected=0,writerCompleted=0;
+ db.execute=async(sql,args,client)=>{const value=await execute(sql,args,client);if(sql==='SELECT owner_id,revision,document FROM bingo_games WHERE id = ?'&&args[0]===h.g.id){injected++;const writer=otherStore.mutate(h.g.id,{},game=>{game.state.control.until=Date.now()+120000;game.participation=[{id:'fictitious-presence',callPresenceAt:Date.now()}];}).then(()=>writerCompleted++);waiting.push(writer);await wait(15);assert.equal(writerCompleted,0,'game heartbeat waits behind the real game lock, rather than invalidating a read revision');}return value;};
+ try{const response=await h.invoke(h.publish());assert.equal(response.status,200,JSON.stringify(response.data));assert.equal(response.data.state.seq,2);assert.equal(response.data.state.producer.generation,1);}finally{db.execute=execute;await Promise.all(waiting);}
+ assert.equal(injected,1);assert.equal(writerCompleted,1);assert.deepEqual((await h.store.game(h.g.id)).data.state.drawn,h.g.state.drawn);
+});
+
+test('real PostgreSQL continuous healthy game/output heartbeats do not starve sequential programme publications',pg,async()=>{
+ const h=await publicationShow(),otherStore=new BingoStore(fixture.other);let writing=true,writes=0,heartbeats=0;
+ const gameWriter=(async()=>{while(writing){await otherStore.mutate(h.g.id,{},g=>{g.state.control.until=Date.now()+120000;});writes++;await wait(5);}})(),outputWriter=(async()=>{while(writing){const r=await h.invoke({action:'output-heartbeat',clientId:h.outputId,generation:1,seq:1,audioReady:true});if(r.status===200)heartbeats++;await wait(5);}})();
+ try{for(let seq=2;seq<=16;seq++){const response=await h.invoke(h.publish(seq));assert.equal(response.status,200,JSON.stringify(response.data));assert.equal(response.data.state.seq,seq);}}
+ finally{writing=false;await Promise.all([gameWriter,outputWriter]);}
+ assert(writes>0);assert(heartbeats>0);assert.equal((await h.readOutput()).seq,16);assert.equal((await h.store.game(h.g.id)).data.results.length,0);
+});
+
+test('real PostgreSQL two official audio starts are reauthorized and record exactly one durable permission',pg,async()=>{
+ const h=await publicationShow(),responses=await Promise.all([h.invoke(h.start()),h.invoke(h.start())]);assert(responses.every(r=>r.status===200));assert.equal(responses.filter(r=>r.data.audioStart.allowed).length,1);const output=await h.readOutput();assert.equal(Object.keys(output.officialAudioStarted).length,1);assert.equal(Object.values(output.officialAudioStarted)[0].voiceId,h.state.voice.id);
+});
+
+test('real PostgreSQL publication rechecks takeover, controller expiry and cancellation after waiting, without overwriting the changed state',pg,async()=>{
+ for(const change of ['producer-generation','producer-instance','controller','controller-expiry','cancelled']){
+  const h=await publicationShow(),client=await fixture.source.connect();await client.query('BEGIN');await client.query('SELECT id FROM bingo_games WHERE id=$1 FOR UPDATE',[h.g.id]);await client.query('SELECT owner_id FROM studio_outputs WHERE owner_id=$1 FOR UPDATE',[h.owner]);const game=(await h.store.game(h.g.id)).data,output=structuredClone(h.state);
+  if(change==='producer-generation')output.producer.generation=2;else if(change==='producer-instance')output.producer.instanceId=randomUUID();else if(change==='controller')game.state.control.id=randomUUID();else if(change==='controller-expiry')game.state.control.until=Date.now()-1;else game.cancelledAt=Date.now();
+  await client.query('UPDATE bingo_games SET revision=revision+1,document=$1 WHERE id=$2',[JSON.stringify(game),h.g.id]);await client.query('UPDATE studio_outputs SET revision=revision+1,document=$1 WHERE owner_id=$2',[JSON.stringify(output),h.owner]);let done=false;const request=h.invoke(h.publish()).then(r=>{done=true;return r;});try{await wait(30);assert.equal(done,false);}finally{await client.query('COMMIT');client.release();}const response=await request;assert.equal(response.status,409,change+JSON.stringify(response.data));assert.equal((await h.readOutput()).seq,1);assert.deepEqual((await h.store.game(h.g.id)).data.state.drawn,game.state.drawn);
+ }
+});
+
+test('real PostgreSQL official audio rejects new epochs, confirmed draws, holds and expired controllers committed while it waits',pg,async()=>{
+ for(const change of ['epoch','draw','hold','controller-expiry']){
+  const h=await publicationShow(),client=await fixture.source.connect(),game=(await h.store.game(h.g.id)).data;await client.query('BEGIN');await client.query('SELECT id FROM bingo_games WHERE id=$1 FOR UPDATE',[h.g.id]);
+  if(change==='epoch')game.state.epoch=randomUUID();else if(change==='draw'){const pending=reserveBall(game,Date.now());commitBall(game,pending.token,Date.now());}else if(change==='hold')game.state.drawHold={callId:randomUUID()};else game.state.control.until=Date.now()-1;
+  await client.query('UPDATE bingo_games SET revision=revision+1,document=$1 WHERE id=$2',[JSON.stringify(game),h.g.id]);const request=h.invoke(h.start());await wait(20);await client.query('COMMIT');client.release();const response=await request;assert.equal(response.status,409,change+JSON.stringify(response.data));assert.equal((await h.readOutput()).officialAudioStarted,undefined);
+ }
+});
+
+test('real PostgreSQL server time is read only after acquiring both rows; expired producer leases cannot play audio',pg,async()=>{
+ const h=await publicationShow(),out={...h.state,producer:{...h.state.producer,until:Date.now()+60}};await fixture.db.prepare('UPDATE studio_outputs SET document=? WHERE owner_id=?').bind(JSON.stringify(out),h.owner).run();const client=await fixture.source.connect();await client.query('BEGIN');await client.query('SELECT owner_id FROM studio_outputs WHERE owner_id=$1 FOR UPDATE',[h.owner]);const request=h.invoke(h.start());await wait(90);await client.query('COMMIT');client.release();const response=await request;assert.equal(response.status,409);assert.equal((await h.readOutput()).officialAudioStarted,undefined);
+});
+
+test('real PostgreSQL output serialization retry restarts the full authorization once and retains a bounded six-attempt budget',pg,async()=>{
+ const {db}=fixture,h=await publicationShow(),guard=db.withGameOutputGuard.bind(db);let attempts=0;
+ db.withGameOutputGuard=async(...args)=>{attempts++;if(attempts===1)throw Object.assign(Error('explicit local serialization fixture'),{code:'40001'});return guard(...args);};try{assert.equal((await h.invoke(h.publish())).status,200);}finally{db.withGameOutputGuard=guard;}assert.equal(attempts,2);
+ attempts=0;db.withGameOutputGuard=async()=>{attempts++;throw Object.assign(Error('explicit local repeated deadlock fixture'),{code:'40P01'});};try{assert.equal((await h.invoke(h.publish(3))).status,409);}finally{db.withGameOutputGuard=guard;}assert.equal(attempts,6);assert.equal((await h.readOutput()).seq,2);
+});
+
+test('real PostgreSQL a changed bound game is rejected under the originally selected lock, never silently retargeted',pg,async()=>{
+ const {db,other}=fixture,h=await publicationShow(),otherGame=makeGame({title:'Andere fictieve show',brandId:'milo',date:'2027-12-17T18:00:00Z'},h.owner,h.origin);await h.store.create(otherGame);const guard=db.withGameOutputGuard.bind(db),body=h.publish();delete body.gameId;let selected;
+ db.withGameOutputGuard=async(id,fn)=>{selected=id;const output=structuredClone(h.state);output.producer.gameId=otherGame.id;output.snapshot.gameId=otherGame.id;await other.prepare('UPDATE studio_outputs SET revision=revision+1,document=? WHERE owner_id=?').bind(JSON.stringify(output),h.owner).run();return guard(id,fn);};
+ try{const response=await h.invoke(body);assert.equal(response.status,409);assert.match(response.data.error,/uitzending.*gewijzigd/);}finally{db.withGameOutputGuard=guard;}
+ assert.equal(selected,h.g.id);assert.equal((await h.readOutput()).seq,1);assert.equal((await h.readOutput()).producer.gameId,otherGame.id);
 });
