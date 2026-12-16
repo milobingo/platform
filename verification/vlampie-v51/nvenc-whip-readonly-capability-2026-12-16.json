@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "measuredAt": "2026-12-16T11:51:50Z",
+  "podId": "4gfnut4nr5l0xr",
+  "environment": "private-staging",
+  "method": "read-only executable lookup, ffmpeg -version/-muxers/-h muxer=whip/-encoders",
+  "ffmpeg": {
+    "path": "/usr/bin/ffmpeg",
+    "version": "6.1.1-3ubuntu5",
+    "h264NvencAdvertised": true,
+    "whipMuxerAdvertised": false,
+    "whipHelpResult": "Unknown format 'whip'."
+  },
+  "gstreamer": {
+    "gstLaunchPath": null,
+    "gstInspectPath": null
+  },
+  "additionalFfmpegPathsSearched": [
+    "/tmp/*/bin/ffmpeg",
+    "/opt/*/bin/ffmpeg"
+  ],
+  "additionalFfmpegPathsFound": [],
+  "directNvencWhipUsingCurrentTools": false,
+  "encodePerformed": false,
+  "gpuLoadTestPerformed": false,
+  "tokenRequested": false,
+  "configurationChanged": false,
+  "installationPerformed": false,
+  "limitations": [
+    "Encoder availability was read from the binary; no extra GPU encode was run.",
+    "The existing raw-frame NVENC file candidate is not a WHIP publisher."
+  ]
+}

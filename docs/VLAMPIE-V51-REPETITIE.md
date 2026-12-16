@@ -304,3 +304,19 @@ afgespeelde en goedgekeurde karakterreviews. Een afgeronde onveranderde bank
 wordt niet opnieuw gegenereerd, afgespeeld of goedgekeurd; een gewijzigde bank
 vereist een nieuwe bewuste beoordeling. Technische afspeelcontrole vervangt
 de menselijke beoordeling van verstaanbaarheid en presentatiestijl niet.
+
+De netwerkproef bewaart eerst de werkelijke RTP-metingen bij zowel de oude
+CDP-pakketverliesmethode als `ByRule/blockP2P`. Een geaccepteerd CDP-commando
+is geen geslaagde storing. De lokale Chromium-proef liet bij beide methoden
+gewoon oplopende ontvangen RTP-tellers zien. De begrensde terugval crasht
+uitsluitend het eigen fictieve gezinsvenster zijn `NetworkService`-child;
+PID, UID, starttijd, commandohash, synthetische microfoon en afstamming worden
+vooraf en direct vóór het signaal gecontroleerd. De hoofd-Chromium blijft
+actief. Dit heet een netwerkservicecrash, geen losgetrokken netwerkkabel.
+Ontvangen RTP moet daadwerkelijk stilstaan of ICE moet daadwerkelijk
+onderbroken zijn voordat HTTP offline en de normale foutafhandeling volgen.
+Beide aanvullende handmatige gesprekstests gebruiken fictief gezin B, zodat
+de onafhankelijke kijkersessie van gezin A online blijft. De lokale negatieve
+en positieve metingen staan in
+[het netwerkproefrapport](../verification/vlampie-v51/rehearsal/network-loss-local-validation-2026-12-16.json);
+ze bewijzen nog geen geslaagde storing of retour van een staginggesprek.

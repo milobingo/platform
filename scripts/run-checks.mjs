@@ -44,6 +44,9 @@ checks.unshift('tests/vlampie-v51-preservation.test.mjs');
 checks.unshift('tests/vlampie-v51-clock.test.mjs','tests/vlampie-v51-video-native-observation.test.mjs');
 checks.unshift('tests/vlampie-v51-hls-rehearsal.test.mjs','tests/vlampie-v51-call-failure-rehearsal.test.mjs');
 checks.unshift('tests/vlampie-v51-telemetry.test.mjs');
+checks.unshift('tests/vlampie-v51-viewer-keeper.test.mjs');
+checks.unshift('tests/vlampie-v51-full-clock.test.mjs');
+checks.unshift('tests/vlampie-v51-network-process.test.mjs');
 await mkdir('verification/local-testlogs',{recursive:true});
 const results=[];
 for(const path of checks){
