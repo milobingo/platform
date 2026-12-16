@@ -11,6 +11,12 @@ export function privateProgrammeEpochAllowed(config,snapshot,{previousEpoch=null
  if(uuid(snapshot?.epoch))return true;
  return config?.origin==='https://milo-staging.dgwebservices.nl'&&config.gameId===BROADCAST_READY_FULL_GAME&&snapshot?.gameId===config.gameId&&snapshot.environment===config.origin&&snapshot.generation===config.generation&&snapshot.profile==='duindorp-v22'&&snapshot.scope==='private-rehearsal'&&snapshot.epoch===''&&!uuid(previousEpoch)&&snapshot.roundIndex===-1&&['lobby','interlude'].includes(snapshot.phase)&&Array.isArray(snapshot.drawn)&&snapshot.drawn.length===0&&snapshot.lastNumber===null&&snapshot.commitId===null&&snapshot.result===null&&!snapshot.resultTimeline&&!snapshot.pending&&snapshot.scene!=='spin'&&snapshot.programme?.source==='2d';
 }
+/** Local publisher diagnostics select booleans/enums only. They are never a
+ * permission, source or epoch fallback and contain no URL, token or SDP. */
+export function privateProgrammeEpochDiagnostic({stopped,source,currentEpoch,requestedEpoch,capture,sessionBinding,snapshot,lastStopReason,tracks=[]}={}){
+ const reasons=['requested','scope-expired','audio-track-ended','video-track-ended','capture-track-ended','start-failed'];
+ return {version:1,stopped:stopped===true,source:['2d','3d'].includes(source)?source:null,currentEpoch:currentEpoch===''?'':uuid(currentEpoch)?currentEpoch:null,requestedEpoch:requestedEpoch===''?'':uuid(requestedEpoch)?requestedEpoch:null,captureActive:!!capture,captureGameMatches:!!capture&&capture.gameId===snapshot?.gameId,captureGenerationMatches:!!capture&&capture.generation===snapshot?.generation,sessionGameMatches:!!sessionBinding&&sessionBinding.gameId===snapshot?.gameId,sessionGenerationMatches:!!sessionBinding&&sessionBinding.generation===snapshot?.generation,lastStopReason:reasons.includes(lastStopReason)?lastStopReason:null,tracks:tracks.slice(0,4).map(track=>({kind:['audio','video'].includes(track?.kind)?track.kind:null,readyState:['live','ended'].includes(track?.readyState)?track.readyState:null}))};
+}
 export function privatePublisherRun(){let generation=0;return {begin:()=>++generation,invalidate:()=>++generation,current:id=>id===generation};}
 export function nativeFrameMeetsRequirement(frame,requirement,{now=Date.now(),maxAgeMs=1000}={}){
  return !!frame&&!!requirement&&uuid(requirement.epoch)&&frame.epoch===requirement.epoch&&

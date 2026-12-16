@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "profile": "vlampie-v51-postshow-native-quality",
+  "project": "/tmp/vlampie-v51-native-20261216/project",
+  "engine": "/workspace/Vlampie/apps/UE_5.9.0-preview-2",
+  "diagnostic": "/tmp/vlampie-v51-native-20261216/tools/postshow/video-native-diagnostic.py",
+  "diagnosticSha256": "1ed2fd93dbb17426901e04491c8b5bf6f31b80098611b7555d9444656444652c",
+  "originalProject": "/workspace/Vlampie/DuindorpLiveV22/project",
+  "originalManifest": "/workspace/Vlampie/Codex-V51-20261216/originals-before.json",
+  "runAsUid": 1000,
+  "pins": {
+    "nativeBuildSha256": "08493698fa0ea027a2f06af5f3bd62bec4d536e008f2a47ddd000bb2bd3b46a6",
+    "renderAssetManifestSha256": "71b2cd54b8a38c27d9bd6574fe7186a7917d2b8d8975664c7afd98831bebefc0",
+    "shadowQueuePluginSha256": "7e5fa0e603e86656dab4034a26cf4371b145c509f274712a6e56c5df28a58a5b",
+    "shadowQueueManifestSha256": "d0f10a9f534701af162978a29248c2137633383806672245b88dc23f6794b3b8",
+    "engineChangelist": 60738873,
+    "contentFiles": 468,
+    "nativeSources": 29,
+    "pluginSources": 3,
+    "privateShaders": 40,
+    "originalManifestSha256": "625654d7d2f1a75fada3850399bb095a7bfd8847b094af8402e9d066d98ae2c4",
+    "originalFilesSha256": "5971ccc3a7e0b7a4cd798e17d682994b5dbdbd5bfcc48a24d24a2f99ac530f00",
+    "originalFiles": 490
+  },
+  "safety": {
+    "fullShowMustBeReleasedFirst": true,
+    "noActiveOwnRenderer": true,
+    "neverStopOtherProcesses": true,
+    "freshRuntimeOnly": true,
+    "originalAssets": true,
+    "shadowFlagsUnchanged": true,
+    "warningSuppression": false,
+    "api": false,
+    "officialServerResult": false,
+    "audio": false,
+    "programmeReceived": false
+  },
+  "runs": {
+    "cold": {
+      "runtime": "/tmp/vlampie-v51-video-B5-original-A-queue32-cold-grand-case82-20261216",
+      "cacheSeed": null,
+      "flags": ["--cold", "--preview", "--full-grand", "--case82", "--render-fps", "60", "--shadow-queue"]
+    },
+    "warm": {
+      "runtime": "/tmp/vlampie-v51-video-B5-original-A-queue32-warm-grand-case82-20261216",
+      "cacheSeed": "/tmp/vlampie-v51-video-B5-original-A-queue32-cold-grand-case82-20261216/ddc",
+      "flags": ["--preview", "--full-grand", "--case82", "--render-fps", "60", "--shadow-queue"]
+    }
+  }
+}

@@ -4,7 +4,7 @@
   "gameId": "25adab81-caf4-4f25-b6c0-2cc3a30ba93a",
   "generation": 6,
   "status": "onderbroken-voor-gevalideerde-serverfix",
-  "claim": "Werkelijk ontvangen 2D-programmabeeld; positieve PCM bij de toetredingscontrole, maar de opgeslagen 103 seconden bevatten volgens de audiosamples stilte. Geen complete show of uurproef.",
+  "claim": "Werkelijk ontvangen2D-programmabeeld en een heel korte rest van het activeringstestgeluid aan het begin; geen complete show of uurproef.",
   "startedAt": 1797424207649,
   "endedAt": 1797424310713,
   "seconds": 103.064,
@@ -23,7 +23,21 @@
     "readinessRmsMax": 0.11326950086713516,
     "recordingRmsMax": 0,
     "recordingAudioSamples": 1030,
-    "meaning": "De testtoon activeerde de ontvangergereedheid vóór opname; geen positieve PCM in de 103 seconden opgenomen materiaal."
+    "meaning": "De100ms-browsermetingen na opnamestart waren0. Een aanvullende offline decode van de echte WebM vond slechts373 positieve samples aan het begin; dit is geen volledige hoorbare testtoon of spelgeluid.",
+    "offlineFullDecode": {
+      "method": "offline-ffmpeg-actual-webm-pcm",
+      "sampleRate": 24000,
+      "samples": 2472480,
+      "seconds": 103.02,
+      "peak": 0.15296530723571777,
+      "rms": 0.0005935927241652333,
+      "positiveSamplesAbove0001": 373,
+      "stderrBytes": 0,
+      "providerRequests": 0,
+      "rawOriginalKept": true,
+      "firstPositiveSecond": 0.002958333333333333,
+      "lastPositiveSecond": 0.019416666666666665
+    }
   },
   "hourTest": {
     "requiredSeconds": 3600,
@@ -49,6 +63,6 @@
     "Alleen 2D; nog geen 3D-bronwissel in deze opname.",
     "Geen uurproef, volledige show, call, fysieke OBS- of tv-proef.",
     "De complete onbewerkte WebM en oorspronkelijke metriekbestanden zijn privé bewaard.",
-    "De testtoon mag niet als hoorbaar opgenomen geluid worden geclaimd; het PCM-bewijs hoort bij de toetredingscontrole vóór opname."
+    "De toetsbare PCM-rest aan het begin vervangt geen volledig opgenomen testtoon; een nieuwe normale testtoon is pas ná de nieuwe opnamestart gepland."
   ]
 }

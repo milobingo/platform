@@ -81,6 +81,7 @@ jobs:
           python3 -B tests/test_vlampie_v51_full_config.py
           python3 -B tests/vlampie-v51-video.test.py
           python3 -B tests/vlampie-v51-full-resource.test.py
+          python3 -B tests/vlampie-v51-postshow-native.test.py
       - name: Protected deployment and one-time handoff boundaries
         run: |
           python3 -B tests/check-protected-deployer.py

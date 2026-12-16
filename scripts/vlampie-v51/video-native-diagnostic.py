@@ -84,7 +84,7 @@ def main():
     p.add_argument('--call-effects', action='store_true')
     p.add_argument('--execute-local-only', action='store_true')
     p.add_argument('--cold', action='store_true')
-    p.add_argument('--cache-seed', choices=[str(SEED), '/tmp/vlampie-v51-video-baseline-cold-20261216/ddc', '/tmp/vlampie-v51-video-B4-static-A2-20261216/ddc', '/tmp/vlampie-v51-nanite-candidate-20261216/ddc'], default=str(SEED))
+    p.add_argument('--cache-seed', choices=[str(SEED), '/tmp/vlampie-v51-video-baseline-cold-20261216/ddc', '/tmp/vlampie-v51-video-B4-static-A2-20261216/ddc', '/tmp/vlampie-v51-nanite-candidate-20261216/ddc', '/tmp/vlampie-v51-video-B5-original-A-queue32-cold-grand-case82-20261216/ddc'], default=str(SEED))
     p.add_argument('--shadow-group', choices=['rect-lights','spot-lights','directional-lights','static-studio'])
     a = p.parse_args()
     root = pathlib.Path(a.runtime)
