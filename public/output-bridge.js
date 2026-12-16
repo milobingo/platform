@@ -35,7 +35,7 @@ export class OutputBridge{
  preparedCallClip(key,characterId,callId){
   const call=this.getLiveCall?.(),custom=!!call?.sourceBlockId&&typeof call.preparedLines?.[key]==='string',item=this.preparedCallClips?.get(custom?`${characterId}:${call.sourceBlockId}:${key}`:characterId+':'+key),fingerprint=this.lastSnapshot?.audioPreparation?.fingerprint;
   if(!this.isOutput||!callId||call?.id!==callId||call.phase!=='live'||call.mode!=='prepared'||call.characterId!==characterId&&!(call.callProfile==='vlampie-v51-presenter-v1'&&call.secondPresenterId===characterId&&Object.hasOwn(LIVE_CALL_REACTIONS,key))||this.isCancelled()||!this.active||!this.audioReady||!item||!this.preparedVoiceAvailable({clip:item.clip,preparedFingerprint:fingerprint}))throw Error('De voorbereide belaudio is nog niet beschikbaar voor dit gesprek.');
-  return {bytes:this.preloadedClips.get(item.clip).slice(0),text:custom?call.preparedLines[key]:callLineText(key),fingerprint,clip:item.clip};
+  return {bytes:this.preloadedClips.get(item.clip).slice(0),text:custom?call.preparedLines[key]:callLineText(key,call.callProfile),fingerprint,clip:item.clip};
  }
  preloadOutputAudio(state){
   const preparation=state.snapshot?.audioPreparation;

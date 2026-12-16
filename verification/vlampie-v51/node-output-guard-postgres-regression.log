@@ -1,0 +1,39 @@
+✔ native FIFO is fair per game, independent across games, and exposes only aggregate metrics (142.770203ms)
+✔ per-game and adapter admission bounds return retriable503 without discarding accepted FIFO slots (1.882273ms)
+✔ waiting TTL rejects before callback entry and later work still executes; source error does not poison the queue (23.165221ms)
+✔ nested same-key, cross-key and cross-adapter waits fail immediately instead of forming lock cycles (1.937078ms)
+✔ closing rejects pending work and new admission, then drains the active operation before resolving (3.075454ms)
+✔ SQLite does not acquire the native queue, including when an unrelated hook is present (10.017196ms)
+✔ actual PostgreSQL explicitly selected family writes serialize100 requests across store instances with no local CAS retries (526.334369ms)
+✔ actual PostgreSQL waiting does not consume pool connections or block another game (19.766981ms)
+✔ actual PostgreSQL authority is refreshed after waiting and before an existing durable replay (4.928767ms)
+✔ another real PostgreSQL adapter bypasses the local FIFO safely: original CAS retries and rejects the newly committed call hold (82.912441ms)
+✔ an ordinary mutation on the same native adapter bypasses a busy family FIFO and still forces a safe fresh CAS retry (50.322683ms)
+✔ a real PostgreSQL adapter facade without the optional hook retains the original concurrent CAS contract (58.394899ms)
+✔ actual PostgreSQL transaction failure after the first statement rolls back game/family and releases the FIFO for a successful retry (11.904987ms)
+✔ SQLite and adapters without a guarded-transaction hook retain the existing path (164.899ms)
+✔ real PostgreSQL guard, callback, final CAS and batch share one connection; another outputwriter waits (68.242239ms)
+✔ real PostgreSQL repeated healthy outputwrites cannot starve guarded game commits (325.655631ms)
+✔ takeover/revoke committed while a guard waits is reauthorized before callback and replay (320.520207ms)
+✔ server time and call hold are refreshed after waiting for the actual game row (132.739117ms)
+✔ lease expiry during the guarded callback still rejects the final mutation and rolls back (106.864689ms)
+✔ savepoint failure rolls back the first game write and preserves the enclosing guarded transaction (9.56445ms)
+✔ serialization fault after the actual guarded CAS restarts the whole transaction with one final effect (65.040691ms)
+✔ nested guard refuses promptly; local FIFO can wrap a guard; detached work cannot reuse a committed client (16.566985ms)
+✔ guarded serialization retries retain the original total budget of eight and no callback effect (1137.084738ms)
+✔ a publication batch in game-then-output order completes or safely loses CAS without a deadlock (31.4433ms)
+✔ Supabase missing-object envelopes allow first-open mail templates and conditional creation (61.95956ms)
+✔ Supabase object reads preserve bucket, permission, server and malformed-response failures (2.794784ms)
+✔ durable SQLite adapter preserves CAS, game/family/code transactions and chat JSON behavior (1130.168853ms)
+✔ local data, private objects and roles survive a new storage instance (31.066069ms)
+✔ local object CAS coordinates separate processes and recovers a process-killed lock (135.794563ms)
+✔ PostgreSQL translator numbers placeholders outside quoted literals and rejects unknown JSON shapes (1.225285ms)
+✔ PostgreSQL adapter executes the same persistence/concurrency contract with RLS and shared object CAS (2317.742763ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3803.625551

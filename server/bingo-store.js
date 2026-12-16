@@ -6,6 +6,9 @@ import {vlampieV5MediaHold,holdVlampieV5Media} from './vlampie-v5-media-state.js
 // Interpret inherited stock copy once at the shared read boundary. GET performs
 // no write; an authorized mutation persists the same repaired cue IDs/order.
 const decode=row=>{if(!row)return null;const data=JSON.parse(row.document);if(data.brandId==='milo'&&Array.isArray(data.plan?.blocks)&&Array.isArray(data.books))data.plan=repairLegacyPlanBrand(data.plan,data);return {...row,data};};
+const storageConflict=Symbol('bingoStorageConflict');
+const conflict=()=>Object.assign(new BingoError('Het spel wordt tegelijk bijgewerkt. Probeer opnieuw.',409,'conflict'),{[storageConflict]:true});
+const retryDelay=tries=>new Promise(resolve=>setTimeout(resolve,25+crypto.getRandomValues(new Uint32Array(1))[0]%Math.min(400,50*(tries+1))));
 export class BingoStore{
  constructor(db){this.db=db;}
  async game(id){return decode(await this.db.prepare('SELECT * FROM bingo_games WHERE id = ?').bind(id).first());}
@@ -19,13 +22,23 @@ export class BingoStore{
  async create(game){game.revision=1;await this.db.prepare('INSERT INTO bingo_games (id,owner_id,revision,document,updated_at) VALUES (?,?,1,?,?)').bind(game.id,game.ownerId,this.serialize(game),Date.now()).run();return game;}
  async editFamily(id,email,operation){for(let tries=0;tries<8;tries++){const row=await this.family(id,email),data=structuredClone(row.data),result=await operation(data);const saved=await this.db.prepare('UPDATE bingo_families SET revision = ?, document = ? WHERE account_id = ? AND revision = ? RETURNING revision').bind(row.revision+1,this.serialize(data),id,row.revision).first();if(saved)return {family:data,result};}throw new BingoError('Een andere wijziging loopt nog. Probeer opnieuw.',409,'conflict');}
  async mutate(id,options={},operation){
+  if(options.requestId===undefined)options={...options,requestId:crypto.randomUUID()};
   // Only explicitly selected internal family actions use the native queue.
   // Other writers remain concurrent and every original CAS guard still runs.
-  if(options.serializeLocal===true&&this.db.kind==='postgres'&&typeof this.db.withGameMutation==='function')return this.db.withGameMutation(id,()=>this.#mutateCurrent(id,options,operation));
-  return this.#mutateCurrent(id,options,operation);
+  const run=async()=>{
+   if(!options.outputGuard||this.db.kind!=='postgres'||typeof this.db.withGameOutputGuard!=='function')return this.#mutateCurrent(id,options,operation);
+   // Keep the original eight-attempt budget. Every retry obtains a new
+   // SERIALIZABLE snapshot, then rechecks authority and idempotence after locks.
+   for(let tries=0;tries<8;tries++){
+    try{return await this.db.withGameOutputGuard(id,()=>this.#mutateCurrent(id,options,operation,1));}
+    catch(error){if(!error?.[storageConflict]&&!['40001','40P01'].includes(error?.code))throw error;if(tries===7)throw conflict();await retryDelay(tries);}
+   }
+  };
+  if(options.serializeLocal===true&&this.db.kind==='postgres'&&typeof this.db.withGameMutation==='function')return this.db.withGameMutation(id,run);
+  return run();
  }
- async #mutateCurrent(id,{accountId=null,email='',requestId=crypto.randomUUID(),binding=null,authorize=null,receiptClaim=null,durableReplay=null,outputGuard=null,chatGuard=null}={},operation){
-  for(let tries=0;tries<8;tries++){
+ async #mutateCurrent(id,{accountId=null,email='',requestId=crypto.randomUUID(),binding=null,authorize=null,receiptClaim=null,durableReplay=null,outputGuard=null,chatGuard=null}={},operation,maxTries=8){
+  for(let tries=0;tries<maxTries;tries++){
    const row=await this.game(id);if(!row)throw new BingoError('Dit spel bestaat niet.',404);
    // Authorization always precedes replay lookup, including an exact retry.
    if(authorize)await authorize(row.data);
@@ -69,7 +82,7 @@ export class BingoStore{
      ...extra,
     ]);saved=results[0]?.results?.length&&results[1]?.results?.length;
    }else if(codes.length||payment||newReferences.length){const results=await this.db.batch([this.db.prepare('UPDATE bingo_games SET revision = ?,document = ?,updated_at = ? WHERE id = ? AND revision = ?'+codeGuard+receiptGuard+orderGuard+' RETURNING revision').bind(revision,serialized,Date.now(),id,row.revision,...codeValues,...receiptValues,...orderValues),...extra]);saved=results[0]?.results?.length;}else saved=await this.db.prepare('UPDATE bingo_games SET revision = ?,document = ?,updated_at = ? WHERE id = ? AND revision = ?'+chatPredicate+' RETURNING revision').bind(revision,serialized,Date.now(),id,row.revision,...chatValues).first();
-   if(saved)return {game,family,result};await new Promise(resolve=>setTimeout(resolve,25+crypto.getRandomValues(new Uint32Array(1))[0]%Math.min(400,50*(tries+1))));
-  }throw new BingoError('Het spel wordt tegelijk bijgewerkt. Probeer opnieuw.',409,'conflict');
+   if(saved)return {game,family,result};if(tries+1<maxTries)await retryDelay(tries);
+  }throw conflict();
  }
 }
