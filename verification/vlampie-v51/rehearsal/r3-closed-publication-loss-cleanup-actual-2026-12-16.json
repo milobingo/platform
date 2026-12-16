@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "profile": "vlampie-v51-r3-actual-closed-media-process-cleanup",
+  "at": 1797461706546,
+  "gameId": "fe57ac30-6154-4f65-8c5a-59709715438b",
+  "generation": 12,
+  "checkpointSha256": "616aedd744b32e690881635b46a00cb8b4b02757c6f4c6e7799c7444dfc1ff2d",
+  "identitySha256": "2632cfece04b3dcdf00139d8972f32e8ed70a8a40113ecdc8aa53400e0d01261",
+  "inspectionSha256": "c0cea469a40e4b8dc7381522a7f108e87a4b25436d089d541fbf7969170d2a94",
+  "resultSha256": "babe20a5325dfe1fd09116a7230692e74539529652b3e92a3344b78b33f57426",
+  "signalled": [
+    {
+      "role": "sidecar",
+      "pid": 234905,
+      "signalled": true,
+      "kernelExitConfirmed": true,
+      "forced": false
+    },
+    {
+      "role": "geometry",
+      "pid": 234906,
+      "signalled": true,
+      "kernelExitConfirmed": true,
+      "forced": false
+    },
+    {
+      "role": "programme-jpeg",
+      "pid": 234907,
+      "signalled": true,
+      "kernelExitConfirmed": true,
+      "forced": false
+    },
+    {
+      "role": "preview-jpeg",
+      "pid": 234908,
+      "signalled": true,
+      "kernelExitConfirmed": true,
+      "forced": false
+    },
+    {
+      "role": "native",
+      "pid": 235678,
+      "signalled": true,
+      "kernelExitConfirmed": true,
+      "forced": false
+    },
+    {
+      "role": "telemetry",
+      "pid": 241744,
+      "signalled": true,
+      "kernelExitConfirmed": true,
+      "forced": false
+    }
+  ],
+  "alreadyGone": [
+    {
+      "role": "adapter",
+      "pid": 240135
+    },
+    {
+      "role": "programme",
+      "pid": 241561
+    }
+  ],
+  "preservationBefore": {
+    "originalFilesUnchanged": 490,
+    "originalManifestSha256": "625654d7d2f1a75fada3850399bb095a7bfd8847b094af8402e9d066d98ae2c4",
+    "nativeBuildSha256": "08493698fa0ea027a2f06af5f3bd62bec4d536e008f2a47ddd000bb2bd3b46a6"
+  },
+  "preservationAfter": {
+    "originalFilesUnchanged": 490,
+    "originalManifestSha256": "625654d7d2f1a75fada3850399bb095a7bfd8847b094af8402e9d066d98ae2c4",
+    "nativeBuildSha256": "08493698fa0ea027a2f06af5f3bd62bec4d536e008f2a47ddd000bb2bd3b46a6"
+  },
+  "allSignalledProcessesExited": true,
+  "logsAndRuntimeFilesPreserved": true,
+  "forced": false,
+  "restart": false,
+  "showAccepted": false,
+  "hourPassed": false,
+  "actualM1Claimed": false,
+  "earlierInspection": {
+    "status": "mislukt-no-signals",
+    "reason": "original checkpoint became older than30s during full hash verification; actual six-GET reseal retained original API timestamps before successful admission"
+  }
+}

@@ -70,6 +70,7 @@ checks.unshift('tests/vlampie-v51-network-process.test.mjs');
 checks.unshift('tests/vlampie-v51-script-number-spacing.test.mjs','tests/vlampie-v51-script-diagnostic.test.mjs');
 checks.unshift('tests/vlampie-v51-r3-official-ball-recovery.test.mjs','tests/vlampie-v51-r3-continued-soak.test.mjs');
 checks.unshift('tests/private-publication-hold.test.mjs','tests/vlampie-v51-r4-preparation.test.mjs','tests/vlampie-v51-r4-readonly-observer.test.mjs','tests/vlampie-v51-r4-official-ball-recovery.test.mjs','tests/vlampie-v51-r4-fault-soak.test.mjs','tests/vlampie-v51-r4-continuity-order.test.mjs','tests/vlampie-v51-r4-native-heartbeat.test.mjs','tests/vlampie-v51-r4-programme-recovery.test.mjs');
+checks.unshift('tests/vlampie-v51-direct-whip-probe.test.mjs','tests/vlampie-v51-direct-whip-ice.test.mjs','tests/vlampie-v51-direct-whip-consent.test.mjs');
 await mkdir('verification/local-testlogs',{recursive:true});
 const results=[];
 for(const path of checks){

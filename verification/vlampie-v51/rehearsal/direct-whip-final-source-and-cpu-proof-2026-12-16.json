@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "at": 1797461637578,
+  "profile": "vlampie-v51-direct-whip-final-source-preparation",
+  "sourceOnly83sLauncher": true,
+  "gpuExecuted": false,
+  "actualM1Claimed": false,
+  "stable30fpsClaimed": false,
+  "newStagingPublisherStarted": false,
+  "tests": {
+    "node": {
+      "command": "node --test tests/vlampie-v51-direct-whip-loopback.test.mjs tests/vlampie-v51-direct-whip-probe.test.mjs",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "actualWholeCpuWhip": true
+    },
+    "python": {
+      "buildCandidates": 18,
+      "transfer": 3,
+      "closedCleanup": 7
+    },
+    "eslint": "passed"
+  },
+  "wholeCpuWhip": {
+    "reportSha256": "052c35af964f7775e1173559b0c82ce9bf0f38dcc193ceac07de3b08cc58845e",
+    "recordingSha256": "67f88fc8b4abbf77ace8ca180e875006b44073a59dfbf780572c728dcdd71a93",
+    "recordingBytes": 49209,
+    "actual": {
+      "at": 1797461614716,
+      "connectionState": "connected",
+      "iceConnectionState": "connected",
+      "width": 1280,
+      "height": 720,
+      "frames": 30,
+      "firstFrameAt": 1797461613716,
+      "lastFrameAt": 1797461614660,
+      "recordingStartedAt": 1797461613716,
+      "recordingStoppedAt": 1797461614716,
+      "recordingBytes": 49209,
+      "audioSamples": 11,
+      "positivePcmSamples": 10,
+      "quality": {
+        "totalVideoFrames": 31,
+        "droppedVideoFrames": 0,
+        "corruptedVideoFrames": 0
+      },
+      "tracks": [
+        {
+          "kind": "audio",
+          "readyState": "live",
+          "muted": false
+        },
+        {
+          "kind": "video",
+          "readyState": "live",
+          "muted": false
+        }
+      ],
+      "error": null
+    },
+    "ownTracksClosed": true,
+    "ownPeerClosed": true,
+    "gpuUsed": false,
+    "officialShow": false
+  },
+  "preservedEarlierProof": "direct-whip-local-cpu-runtime-2026-12-16.json",
+  "earlierCpuFinding": "Adding an audio track and then a video track originally reset srcObject and recorded a transient autoplay error despite real frames. The original proof remains; the final source assigns srcObject once, plays when video arrives and tests require both error fields null.",
+  "files": [
+    {
+      "path": "docs/VLAMPIE-V51-DIRECTE-VIDEOROUTE.md",
+      "bytes": 6290,
+      "sha256": "621f9ee8cc6c93cd2ccc007d75eb2e42170e59e0e8d31ca11d0c5d15b9d60d82"
+    },
+    {
+      "path": "scripts/vlampie-v51/video-direct-whip-build.py",
+      "bytes": 11421,
+      "sha256": "36bfbbd9005400c5714bc1c650baa4e91adfd19d992c42fd62f036f9206f37ef"
+    },
+    {
+      "path": "scripts/vlampie-v51/video-direct-whip-codec-candidate.py",
+      "bytes": 4816,
+      "sha256": "7053534a12cbea82b937ecb2c488d6539e8618146fd3fc6f068e6f587c3bf9d0"
+    },
+    {
+      "path": "scripts/vlampie-v51/video-direct-whip-dtls-candidate.py",
+      "bytes": 5346,
+      "sha256": "310d6bf0fe5c7ca8ea75bf907dbfb4d04d3951e320291a4f99ccc3e56e41a864"
+    },
+    {
+      "path": "scripts/vlampie-v51/video-direct-whip-loopback.mjs",
+      "bytes": 14592,
+      "sha256": "2565b9407f2b8c777fd3a886878a1ebb826b37cc4dd0191138a948f58bc3f279"
+    },
+    {
+      "path": "scripts/vlampie-v51/video-direct-whip-probe.mjs",
+      "bytes": 11685,
+      "sha256": "ba735e02d678e3f0582d74f9d469d2f402b89dd18903d87c512c4f1a1d10fbe3"
+    },
+    {
+      "path": "scripts/vlampie-v51/video-direct-whip-static-candidate.py",
+      "bytes": 6317,
+      "sha256": "a1594d8fc19f9eddf0fc1181283b5eda6eda5992b6c7e5d44cb0165b1a55f961"
+    },
+    {
+      "path": "scripts/vlampie-v51/video-direct-whip-transfer.py",
+      "bytes": 3826,
+      "sha256": "e3c73a287dfda61850e0a63042616de28de3ee76c6f7bb92a7fdce947e962992"
+    },
+    {
+      "path": "scripts/vlampie-v51/video-r3-closed-media-end-cleanup.py",
+      "bytes": 7922,
+      "sha256": "a12fff8a6aed09d091ce1ce5afd96b5570d2075bbcb2a8a22455b54c6e937c33"
+    },
+    {
+      "path": "tests/test_vlampie_v51_direct_whip_build.py",
+      "bytes": 5162,
+      "sha256": "3e7c5a3bc250cde7f3e36f50f5d3c2ec40cc5cd6fc1c0f9024126c88743e5459"
+    },
+    {
+      "path": "tests/test_vlampie_v51_direct_whip_codec_candidate.py",
+      "bytes": 1477,
+      "sha256": "308479d73fe6bc0b7ff75ee2d7e075487e70c52d6475f707c712964aa8e66f25"
+    },
+    {
+      "path": "tests/test_vlampie_v51_direct_whip_dtls_candidate.py",
+      "bytes": 1501,
+      "sha256": "a6d9ea9079aef51b9688f5c0a467a0e7c24d636bd54d3333f0d41cc6e70c0ccb"
+    },
+    {
+      "path": "tests/test_vlampie_v51_direct_whip_static_candidate.py",
+      "bytes": 2008,
+      "sha256": "df44d185d34883c8c56f75c67b03d5ad7d3b17b34b7a819031cfe11a24d9e8fe"
+    },
+    {
+      "path": "tests/test_vlampie_v51_direct_whip_transfer.py",
+      "bytes": 3129,
+      "sha256": "345a3bd7c8b418bc931212170fe46ac3ac25ac881cf0ec5483dab23389da2263"
+    },
+    {
+      "path": "tests/vlampie-v51-direct-whip-loopback.test.mjs",
+      "bytes": 9429,
+      "sha256": "3e490a86e98ab9cfad0f9e734d299f103653df32b9e52a35049f0398a432e690"
+    },
+    {
+      "path": "tests/vlampie-v51-direct-whip-probe.test.mjs",
+      "bytes": 3510,
+      "sha256": "e317031d1b06148bd54d12cb6c674468faa21b9b5ceed83fb426951bdf84c637"
+    },
+    {
+      "path": "tests/vlampie-v51-r3-closed-media-end-cleanup.test.py",
+      "bytes": 7504,
+      "sha256": "dd35b40027f5af5f9133c90919db6b5d61446f597468f1e7e9c5a46582519f39"
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "at": 1797462280426,
+  "profile": "vlampie-v51-direct-whip-ice-repair-preparation",
+  "status": "cpu-component-passed-gpu-open",
+  "binary": {
+    "bytes": 6547744,
+    "sha256": "c472c15d452e1aa2760620b90aa95e05047313d9e349e00cc6c761c6621c4fa7",
+    "buildReceiptSha256": "0dbf4dd13549aa37f7b70f016c18647a327e5a034b9d517dbcc980a31984f55e"
+  },
+  "patch": {
+    "originalWhipSha256": "b67021f05416cc21b356c191e2e88d90db2754089ffa7e999882cc9f63e6c94c",
+    "patchedWhipSha256": "f13d0bd050117986c52fb507fa2f1bfbe57ae56fcb1733b2fb9c2fdbf74a0ea1",
+    "onlyChanges": [
+      "STUN PRIORITY",
+      "one stable ICE-CONTROLLING tie breaker per session",
+      "explicit RTP muxer configure selection"
+    ],
+    "certificateOrHmacRelaxation": false,
+    "handshakeTimeoutChanged": false
+  },
+  "actualCpuWhip": {
+    "synthetic": true,
+    "h264VideoCopiedNoGpu": true,
+    "opusSoftware": true,
+    "receiverReportSha256": "800ee41aa7041fd29c3c9606470d1a6b5d282deb17306682d6785dffa9c7c405",
+    "recordingSha256": "886757dedb3bc9cc3b537d6b6e1d2e3870cca404fd39d539973c857514d22867",
+    "recordingBytes": 1102355,
+    "snapshot": {
+      "at": 1797462208300,
+      "connectionState": "connected",
+      "iceConnectionState": "connected",
+      "width": 1280,
+      "height": 720,
+      "frames": 65,
+      "firstFrameAt": 1797462206055,
+      "lastFrameAt": 1797462208285,
+      "recordingStartedAt": 1797462206056,
+      "recordingStoppedAt": 1797462208300,
+      "recordingBytes": 1102355,
+      "audioSamples": 24,
+      "positivePcmSamples": 22,
+      "quality": {
+        "totalVideoFrames": 90,
+        "droppedVideoFrames": 24,
+        "corruptedVideoFrames": 0
+      },
+      "tracks": [
+        {
+          "kind": "audio",
+          "readyState": "live",
+          "muted": false
+        },
+        {
+          "kind": "video",
+          "readyState": "live",
+          "muted": false
+        }
+      ],
+      "error": null
+    },
+    "ownTracksClosed": true,
+    "ownPeerClosed": true,
+    "exitCode": 0
+  },
+  "tests": {
+    "python": 3,
+    "node": 3,
+    "eslint": "passed"
+  },
+  "earlierGpuFailurePreserved": true,
+  "gpuExecutedWithThisCandidate": false,
+  "externalPublication": false,
+  "actualM1Claimed": false,
+  "stable30fpsClaimed": false,
+  "sourceFiles": [
+    {
+      "path": "scripts/vlampie-v51/video-direct-whip-ice-candidate.py",
+      "sha256": "fea63139a4bf8479fb8144843c94de6e241dab8eb322654316b4b5e23c05f22e"
+    },
+    {
+      "path": "scripts/vlampie-v51/video-direct-whip-ice-transfer.py",
+      "sha256": "f785e8938bf3cc478cd2116468567ec971225c419e915fb901af24e3cd7f5696"
+    },
+    {
+      "path": "scripts/vlampie-v51/video-direct-whip-ice-probe.mjs",
+      "sha256": "bb9837368fd6bed3cf87844a902c75f01d745234f4d9aebc60655a8eaa87ff92"
+    },
+    {
+      "path": "scripts/vlampie-v51/direct-whip-ice-source-derivation.json",
+      "sha256": "1fe2a8518b0e28467c91bd7f1db6025b4d560d7211fdc3e6d9a529b4228ca1a7"
+    },
+    {
+      "path": "tests/test_vlampie_v51_direct_whip_ice_candidate.py",
+      "sha256": "8c7b4fea1c8f9b3e09cb904963029ad85d70771a15fa510469472ed9088a3f10"
+    },
+    {
+      "path": "tests/vlampie-v51-direct-whip-ice.test.mjs",
+      "sha256": "dd6684a412a2e29862207954cc377baf7c32be27cd69b67987c514caf87d536b"
+    }
+  ]
+}

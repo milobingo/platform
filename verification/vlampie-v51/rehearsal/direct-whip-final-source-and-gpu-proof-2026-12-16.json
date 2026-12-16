@@ -1,0 +1,260 @@
+{
+  "version": 1,
+  "profile": "vlampie-v51-direct-whip-selected-review-ready",
+  "at": 1797463016881,
+  "sourceFrozen": true,
+  "files": [
+    {
+      "path": "scripts/vlampie-v51/direct-whip-consent-source-derivation.json",
+      "bytes": 1329,
+      "sha256": "d4ab92ff96fd46ea418d2e1660efb189d9eaa359efe3f23422b2d1a34201c41e"
+    },
+    {
+      "path": "scripts/vlampie-v51/direct-whip-ice-source-derivation.json",
+      "bytes": 1313,
+      "sha256": "1fe2a8518b0e28467c91bd7f1db6025b4d560d7211fdc3e6d9a529b4228ca1a7"
+    },
+    {
+      "path": "scripts/vlampie-v51/video-direct-whip-build.py",
+      "bytes": 11421,
+      "sha256": "36bfbbd9005400c5714bc1c650baa4e91adfd19d992c42fd62f036f9206f37ef"
+    },
+    {
+      "path": "scripts/vlampie-v51/video-direct-whip-codec-candidate.py",
+      "bytes": 4816,
+      "sha256": "7053534a12cbea82b937ecb2c488d6539e8618146fd3fc6f068e6f587c3bf9d0"
+    },
+    {
+      "path": "scripts/vlampie-v51/video-direct-whip-consent-candidate.py",
+      "bytes": 3678,
+      "sha256": "acd53adc484ed3bfe7380ac3323c8bf625f4b77a057993b61dd4930df5ddfa5c"
+    },
+    {
+      "path": "scripts/vlampie-v51/video-direct-whip-consent-probe.mjs",
+      "bytes": 11701,
+      "sha256": "590e9d7d046006278aaab4b27ded36c49877747b81bc77520ec2661c4fe641f4"
+    },
+    {
+      "path": "scripts/vlampie-v51/video-direct-whip-consent-transfer.py",
+      "bytes": 3834,
+      "sha256": "0e8a53c3057a7d8bb905290922c740923491be414c3124f598110a07809ad9a9"
+    },
+    {
+      "path": "scripts/vlampie-v51/video-direct-whip-dtls-candidate.py",
+      "bytes": 5346,
+      "sha256": "310d6bf0fe5c7ca8ea75bf907dbfb4d04d3951e320291a4f99ccc3e56e41a864"
+    },
+    {
+      "path": "scripts/vlampie-v51/video-direct-whip-ice-candidate.py",
+      "bytes": 5029,
+      "sha256": "fea63139a4bf8479fb8144843c94de6e241dab8eb322654316b4b5e23c05f22e"
+    },
+    {
+      "path": "scripts/vlampie-v51/video-direct-whip-ice-probe.mjs",
+      "bytes": 11693,
+      "sha256": "bb9837368fd6bed3cf87844a902c75f01d745234f4d9aebc60655a8eaa87ff92"
+    },
+    {
+      "path": "scripts/vlampie-v51/video-direct-whip-ice-transfer.py",
+      "bytes": 3830,
+      "sha256": "f785e8938bf3cc478cd2116468567ec971225c419e915fb901af24e3cd7f5696"
+    },
+    {
+      "path": "scripts/vlampie-v51/video-direct-whip-loopback.mjs",
+      "bytes": 14592,
+      "sha256": "2565b9407f2b8c777fd3a886878a1ebb826b37cc4dd0191138a948f58bc3f279"
+    },
+    {
+      "path": "scripts/vlampie-v51/video-direct-whip-probe.mjs",
+      "bytes": 11685,
+      "sha256": "ba735e02d678e3f0582d74f9d469d2f402b89dd18903d87c512c4f1a1d10fbe3"
+    },
+    {
+      "path": "scripts/vlampie-v51/video-direct-whip-static-candidate.py",
+      "bytes": 6317,
+      "sha256": "a1594d8fc19f9eddf0fc1181283b5eda6eda5992b6c7e5d44cb0165b1a55f961"
+    },
+    {
+      "path": "scripts/vlampie-v51/video-direct-whip-transfer.py",
+      "bytes": 3826,
+      "sha256": "e3c73a287dfda61850e0a63042616de28de3ee76c6f7bb92a7fdce947e962992"
+    },
+    {
+      "path": "tests/test_vlampie_v51_direct_whip_build.py",
+      "bytes": 5162,
+      "sha256": "3e7c5a3bc250cde7f3e36f50f5d3c2ec40cc5cd6fc1c0f9024126c88743e5459"
+    },
+    {
+      "path": "tests/test_vlampie_v51_direct_whip_codec_candidate.py",
+      "bytes": 1477,
+      "sha256": "308479d73fe6bc0b7ff75ee2d7e075487e70c52d6475f707c712964aa8e66f25"
+    },
+    {
+      "path": "tests/test_vlampie_v51_direct_whip_consent_candidate.py",
+      "bytes": 1144,
+      "sha256": "4e66e749921a294d2467a971aa108e7fa350889927a740f563f177ad6ed8cb4b"
+    },
+    {
+      "path": "tests/test_vlampie_v51_direct_whip_dtls_candidate.py",
+      "bytes": 1501,
+      "sha256": "a6d9ea9079aef51b9688f5c0a467a0e7c24d636bd54d3333f0d41cc6e70c0ccb"
+    },
+    {
+      "path": "tests/test_vlampie_v51_direct_whip_ice_candidate.py",
+      "bytes": 1511,
+      "sha256": "8c7b4fea1c8f9b3e09cb904963029ad85d70771a15fa510469472ed9088a3f10"
+    },
+    {
+      "path": "tests/test_vlampie_v51_direct_whip_static_candidate.py",
+      "bytes": 2008,
+      "sha256": "df44d185d34883c8c56f75c67b03d5ad7d3b17b34b7a819031cfe11a24d9e8fe"
+    },
+    {
+      "path": "tests/test_vlampie_v51_direct_whip_transfer.py",
+      "bytes": 3129,
+      "sha256": "345a3bd7c8b418bc931212170fe46ac3ac25ac881cf0ec5483dab23389da2263"
+    },
+    {
+      "path": "tests/vlampie-v51-direct-whip-consent.test.mjs",
+      "bytes": 2440,
+      "sha256": "1965ec2fe3a6c5bfb8f0a0fd493f6419b38127f2a936a49213554b9c8b56556b"
+    },
+    {
+      "path": "tests/vlampie-v51-direct-whip-ice.test.mjs",
+      "bytes": 2428,
+      "sha256": "dd6684a412a2e29862207954cc377baf7c32be27cd69b67987c514caf87d536b"
+    },
+    {
+      "path": "tests/vlampie-v51-direct-whip-loopback.test.mjs",
+      "bytes": 9429,
+      "sha256": "3e490a86e98ab9cfad0f9e734d299f103653df32b9e52a35049f0398a432e690"
+    },
+    {
+      "path": "tests/vlampie-v51-direct-whip-probe.test.mjs",
+      "bytes": 3510,
+      "sha256": "e317031d1b06148bd54d12cb6c674468faa21b9b5ceed83fb426951bdf84c637"
+    },
+    {
+      "path": "scripts/vlampie-v51/video-r3-closed-media-end-cleanup.py",
+      "bytes": 7922,
+      "sha256": "a12fff8a6aed09d091ce1ce5afd96b5570d2075bbcb2a8a22455b54c6e937c33"
+    },
+    {
+      "path": "tests/vlampie-v51-r3-closed-media-end-cleanup.test.py",
+      "bytes": 7504,
+      "sha256": "dd35b40027f5af5f9133c90919db6b5d61446f597468f1e7e9c5a46582519f39"
+    },
+    {
+      "path": "docs/VLAMPIE-V51-DIRECTE-VIDEOROUTE.md",
+      "bytes": 10524,
+      "sha256": "eb5c1584905738fde338f1981deb1e818cba3352e991dc80264a2bce71f5d2bb"
+    },
+    {
+      "path": "verification/vlampie-v51/rehearsal/direct-whip-consent-repair-preparation-2026-12-16.json",
+      "bytes": 3737,
+      "sha256": "e59f9afb65f600c9915bfc888cf593c8622b97dc087118a33ac65b0456dd4836"
+    },
+    {
+      "path": "verification/vlampie-v51/rehearsal/direct-whip-final-source-and-cpu-proof-2026-12-16.json",
+      "bytes": 5329,
+      "sha256": "7e3e02cdaaf6ae152755731779876a359e9da52efa425548d6f4cc8f93edf270"
+    },
+    {
+      "path": "verification/vlampie-v51/rehearsal/direct-whip-gpu-attempt1-2026-12-16.json",
+      "bytes": 1383,
+      "sha256": "2c998cb273a721d71fb953cd3dc6b0893380a74afd679a382ed945ae6100d1cc"
+    },
+    {
+      "path": "verification/vlampie-v51/rehearsal/direct-whip-gpu-candidate7-2026-12-16.json",
+      "bytes": 2092,
+      "sha256": "abb6cc4809c1e2d6d73df05d9ff997e7fe83783751798da7e304dca4c239ec4b"
+    },
+    {
+      "path": "verification/vlampie-v51/rehearsal/direct-whip-gpu-candidate8-2026-12-16.json",
+      "bytes": 8575,
+      "sha256": "cd812f71f4165ef35b2926e7d221214bf2b7cb4c2366ece8b9c4bbdef9240504"
+    },
+    {
+      "path": "verification/vlampie-v51/rehearsal/direct-whip-ice-cpu-diagnosis-2026-12-16.json",
+      "bytes": 1852,
+      "sha256": "121316c9c74cf2cec2cda79a98dd091b94a57af3d7086b7c0a510c648ea1754f"
+    },
+    {
+      "path": "verification/vlampie-v51/rehearsal/direct-whip-ice-repair-preparation-2026-12-16.json",
+      "bytes": 3295,
+      "sha256": "2ec9db42224c125ec9d504b0ca8ebae9a35b74596464f130f3aa864180916f92"
+    },
+    {
+      "path": "verification/vlampie-v51/rehearsal/direct-whip-local-cpu-runtime-2026-12-16.json",
+      "bytes": 2466,
+      "sha256": "6b5d26a710149af1c1e956587a8858aaa3075349ad26bdbc9433ee590a26bfce"
+    },
+    {
+      "path": "verification/vlampie-v51/rehearsal/direct-whip-pod-abi-2026-12-16.json",
+      "bytes": 1342,
+      "sha256": "cf43ed98094bcc6d13dbbcf05d7c9da01d59c995b8ed4a30e1b7ad8c916478c6"
+    },
+    {
+      "path": "verification/vlampie-v51/rehearsal/direct-whip-toolchain-build-2026-12-16.json",
+      "bytes": 4996,
+      "sha256": "1d2f237e6748af76dcf3947432d0dc61a10c2f5660bf1c2424b67c572c3169d5"
+    },
+    {
+      "path": "verification/vlampie-v51/rehearsal/direct-whip-transfer-actual-2026-12-16.json",
+      "bytes": 650,
+      "sha256": "239fe0c3b20c7b32b309de4942b7920f217cd64f447868f8da8c7d6b6b0c652a"
+    },
+    {
+      "path": "verification/vlampie-v51/rehearsal/direct-whip-transfer-preparation-2026-12-16.json",
+      "bytes": 961,
+      "sha256": "5f09c225ba3da97840dd73fac3aeecd377b9aa776177de70a279ff2483cdfb48"
+    },
+    {
+      "path": "verification/vlampie-v51/rehearsal/r3-closed-publication-loss-cleanup-preparation-2026-12-16.json",
+      "bytes": 1357,
+      "sha256": "4458ae867fe6ce3c3f63f4e678bd10171869fb8bf5b67eeeea84488dcbd26b17"
+    },
+    {
+      "path": "verification/vlampie-v51/rehearsal/r3-closed-publication-loss-cleanup-actual-2026-12-16.json",
+      "bytes": 2499,
+      "sha256": "39397a0da3a9ece953e7048575f76f2540c92048b193ca06003bc9b4ef83c11b"
+    }
+  ],
+  "tests": {
+    "offlineNode": {
+      "tests/vlampie-v51-direct-whip-probe.test.mjs": 4,
+      "tests/vlampie-v51-direct-whip-ice.test.mjs": 3,
+      "tests/vlampie-v51-direct-whip-consent.test.mjs": 3
+    },
+    "actualChromiumNode": {
+      "tests/vlampie-v51-direct-whip-loopback.test.mjs": 5
+    },
+    "offlinePython": {
+      "tests/test_vlampie_v51_direct_whip_build.py": 8,
+      "tests/test_vlampie_v51_direct_whip_static_candidate.py": 4,
+      "tests/test_vlampie_v51_direct_whip_codec_candidate.py": 3,
+      "tests/test_vlampie_v51_direct_whip_dtls_candidate.py": 3,
+      "tests/test_vlampie_v51_direct_whip_transfer.py": 3,
+      "tests/test_vlampie_v51_direct_whip_ice_candidate.py": 3,
+      "tests/test_vlampie_v51_direct_whip_consent_candidate.py": 3,
+      "tests/vlampie-v51-r3-closed-media-end-cleanup.test.py": 7
+    },
+    "targetedTotal": 49,
+    "status": "passed",
+    "eslint": "passed",
+    "scope": "focused suites executed individually during implementation; no GPU or external staging test in CI"
+  },
+  "localMetadataArchive": {
+    "bytes": 189058,
+    "sha256": "4ee120a14aba114092060dcbe76ff71ffaac4581bfa03021c57379746b760976",
+    "files": 9,
+    "eachFileRehashedAfterTransfer": true,
+    "private": true
+  },
+  "actual83SecondComponent": "continuous local NVENC-WHIP transport passed; CPU receiver presentation30fps failed",
+  "actualM1Claimed": false,
+  "externalStagingPublicationExecuted": false,
+  "newAuthorityIssued": false,
+  "oldFailedReceiptsPreserved": true,
+  "fourthSyntheticGpuRunPermitted": false
+}

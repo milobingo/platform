@@ -21,8 +21,9 @@ private runtimebestanden en toegangsmiddelen staan buiten Git.
   Deze proef is normaal afgesloten; de tijdelijke scope is op
   **16 december 2026, 19:11:50.363 UTC** vervallen. Heropen of verleng deze
   scope niet. Gebruik geen lopende echte show als vervanging.
-- Actuele afzonderlijke R3-show `fe57ac30-6154-4f65-8c5a-59709715438b`, generatie 12.
-  De oorspronkelijke scope eindigt op **16 december 2026, 23:06:36.789 UTC**.
+- Afgesloten afzonderlijke R3-show `fe57ac30-6154-4f65-8c5a-59709715438b`, generatie 12.
+  De oorspronkelijke scope is zonder verlenging vervallen op
+  **16 december 2026, 23:06:36.789 UTC**.
 - [PR #31](https://github.com/milobingo/platform/pull/31) is samengevoegd naar
   `43db3e3672c5523e85276dbb513b5b017b30b23a`; de
   [exacte main-CI 49901814096](https://github.com/milobingo/platform/actions/runs/49901814096)
@@ -32,11 +33,12 @@ private runtimebestanden en toegangsmiddelen staan buiten Git.
 - [PR #32](https://github.com/milobingo/platform/pull/32) heeft de
   [volledige CI 49917753439](https://github.com/milobingo/platform/actions/runs/49917753439)
   doorlopen en is samengevoegd naar
-  `35fb808bc8a2024b95fe5a007adfd0de20ca1ac8`. De exacte main-CI
-  `49921379938` loopt nog. Dit is nog geen stagingactivatie van die correctie.
+  `35fb808bc8a2024b95fe5a007adfd0de20ca1ac8`. Exacte main-CI
+  `49921379938` en de daaropvolgende R3-uitrol `49924526991` zijn geslaagd;
+  de correctie is alleen voor de gewone afsluiting gebruikt.
 - Productie blijft op de afzonderlijke release `d7d1495`; geen productie-uitrol.
 
-## Actuele R3-gate, stand 22:43 UTC
+## Afgesloten R3-proef, stand 23:22 UTC
 
 De bewaarde stand heeft 66 bevestigde en werkelijk uitgesproken ballen,
 nul uitslagen en nog geen volledige ontvangen Plingo-film. FULL4 en FULL5
@@ -85,13 +87,54 @@ slagen, inclusief de echte gewone `StudioEngine.pause`-methode. Alleen na
 review kan een zo nodig gewone pauze, werkelijke ontvangerflush en vier
 gewone intrekkingen volgen. Deze variant rapporteert expliciet geen
 actuele geverifieerde 2D, mediaherstel of geslaagde uurmeting. De bestaande
-normale afsluitroute met werkelijk verse 2D blijft ongewijzigd. Er is met
-het voorbereiden van deze bron nog geen pauze of cleanup gedaan.
-De oorspronkelijke scope eindigt onveranderd op **23:06:36.789 UTC**.
+normale afsluitroute met werkelijk verse 2D blijft ongewijzigd. De bronvoorbereiding zelf voerde geen actie uit. Na volledige uitrol en
+exacte healthbevestiging van `35fb808` is om **22:51:38.165 UTC** de gewone
+afsluiting werkelijk bevestigd: vier HTTP200-intrekkingen, eigen views
+gesloten en natuurlijk verlopen regie-/producerleases. De stand bleef
+gepauzeerd op 66 ballen, nul uitslagen en geen open werk. Beide RAWs zijn
+volledig geflusht en gehasht: 376.016.222 en 140.945.998 bytes. Het eindrapport
+blijft mislukt. De nativeprocesafsluiting is daarna bevestigd voor zes
+normaal gestopte eigen rollen en twee al afwezige rollen. De eigen DEV-helpers
+en NTP-pulsloop zijn eveneens normaal beëindigd; metadata en 62 klokparen
+blijven bewaard. De normale stagingrestore is vervolgens afzonderlijk
+geslaagd; de oorspronkelijke scope is onverlengd op **23:06:36.789 UTC**
+vervallen.
 De familie-/broadcastcorrectie is via PR32 naar `35fb808` samengevoegd;
 [exacte main-CI 49921379938](https://github.com/milobingo/platform/actions/runs/49921379938)
-is volledig geslaagd bevestigd om 22:46 UTC. Dit is nog geen bewijs van
-een nieuwe stagingactivatie, claim, mediaherstel of cleanup.
+is volledig geslaagd bevestigd om 22:46 UTC. De daaropvolgende
+[beschermde uitrol 49924526991](https://github.com/milobingo/platform/actions/runs/49924526991)
+is eveneens volledig geslaagd, met health exact `35fb808` / release
+`49924526991-1` en dezelfde R3-configuratie. De uitrol is gebruikt voor de
+gewone afsluiting; geen nieuwe claim of mediaherstart.
+De eerste normale stagingrestore `49925374832` mislukte om 22:55:20 UTC
+na succesvolle bouw en vóór activatie. Health bleef op de R3-configuratie;
+de exacte oorzaak is nog niet bewezen. Capaciteitsreview blijft nodig vóór
+grote RAW-archivering naar de VPS, ook na een geslaagde normale uitrol.
+Twee oude eigen CODE-kopieën zijn daarna volledig reconstrueerbaar
+gearchiveerd en door root verwijderd; actuele release, normale baseline,
+configuratie en alle media/data bleven behouden. Het nieuwe archief bevat
+26.365.790 bytes en alle 6.611 leden/metadata zijn gecontroleerd.
+[Normale hersteluitrol 49927192004](https://github.com/milobingo/platform/actions/runs/49927192004)
+is volledig geslaagd; health om 23:06:37.768 UTC bevestigt `35fb808`, release
+`49927192004-1` en `staging-vlampie-v5-2026-12-15`. Het afzonderlijke passieve
+venster eindigde zelfstandig na 153,644 seconden: minimaal 4.633.399.296 vrije
+bytes en na verdwenen eigen buildwerk 7.338.160.128 bytes. De asynchrone
+metingen bewijzen geen exact guardmoment of oorzaak van de eerdere fout.
+Beide RAWs blijven in SHM; de twee komende R4-/einduitrollen krijgen voorrang
+in de hostbegroting. Daarna is uitsluitend de eigen verlopen R3-CODE-release
+`49924526991-1` volledig reconstrueerbaar gearchiveerd en door root verwijderd:
+3.306 leden/301.480.660 logische bytes, 13.272.962 bytes incrementeel archief.
+Actuele normale release, oudere baseline en alle data blijven behouden.
+Twee eerdere eigen CODE-archieven zijn met exacte delen en reconstructiemanifest
+privé in Drive opgeslagen; Google-SHA-256, grootte en eigenaarstoegang zijn
+voor ieder deel gecontroleerd. Alleen het door root opnieuw gecontroleerde
+lokale duplicaat van het 1 GB-archief is verwijderd. De deduplicatiereferentie,
+SHM-delen en oorspronkelijke opnames blijven behouden.
+De HLS-retentie is 48 uur. De R4-helper vraagt slechts twee eerste vensters van
+90 seconden en geen 7.200 seconden HLS-feed. Na daadwerkelijke 2D–3D–2D-proef
+kan de gewone encoderstop de groei begrenzen terwijl WebRTC blijft opnemen.
+De eigen afgesloten R3-HLS-namespace is alleen-lezen geïnventariseerd; er zijn
+geen HLS-bestanden gearchiveerd, verwijderd of instellingen gewijzigd.
 
 De eerste twee pogingen van
 [beschermde uitrol 49904956465](https://github.com/milobingo/platform/actions/runs/49904956465)
@@ -186,8 +229,9 @@ blijven nodig.
    normaal flushen, nieuwe RAW met SHA in de eigen SHM-map bewaren, gewone
    intrekking van eigen tijdelijke rechten en alleen eigen processen normaal
    stoppen. Herstel daarna eerst normale staging via de beschermde deployroute.
-   Kopieer een grote nieuwe RAW pas na geslaagde uitrol/health en verdwenen
-   buildwerk naar de VPS, met behoud van de 4 GiB-vloer en hash/fsync/readback.
+   Kopieer een grote nieuwe RAW pas na geslaagde uitrol/health, verdwenen
+   buildwerk én expliciete begroting van komende uitrollen en HLS-opslag naar
+   de VPS, met behoud van de 4 GiB-vloer en hash/fsync/readback.
    Houd de bron totdat duurzame opslag bewezen is. Verifieer de oorspronkelijke
    shows, rollen, orders, uitslagen, opnames en alle 490 Unreal-bestanden.
 

@@ -314,6 +314,111 @@ Alle bronnen zijn op dit meetpunt alleen voorbereid en gereviewd waar vermeld;
 er is hierdoor nog geen pauze, intrekking of processtop uitgevoerd.
 De oorspronkelijke eindtijd blijft **23:06:36.789 UTC**.
 
+## Werkelijke gewone afsluiting en normale restore, stand 23:22 UTC
+
+De [beschermde uitrol 49924526991](https://github.com/milobingo/platform/actions/runs/49924526991)
+is volledig geslaagd. De onafhankelijke healthcheck bevestigde exact
+`35fb808bc8a2024b95fe5a007adfd0de20ca1ac8`, release `49924526991-1`
+en dezelfde oorspronkelijke R3-configuratie. Er is geen nieuwe claim of
+publisher gestart en de eerste-goaladmissie is niet gematerialiseerd.
+
+De bestaande externe ontvanger is normaal via zijn gecontroleerde pidfd en
+SIGTERM gestopt. Beide ontvangen RAW-hoofdstukken zijn volledig geflusht en
+hergehasht: **376.016.222 bytes** met SHA-256
+`a863777093de4b2c4a3c7510ba1ecf3ce77f482dbcfce2871be5188d9eb02746`
+en **140.945.998 bytes** met SHA-256
+`ef27a72ad48d5112cabc2948baa7b5729cf2fd602065159f1504130d20a7e36f`.
+Het echte eindrapport blijft **mislukt**; de latere afsluiting wist de
+stilstanden, trackwissels of mislukte uurvensters niet.
+
+Om **22:51:38.165 UTC** was de gewone API-afsluiting bevestigd: precies vier
+HTTP200-antwoorden voor broadcast-stop en intrekking van de eigen engine-,
+compositor- en OBS-rechten. Eigen regie-/gezinsviews zijn gesloten en de
+regie- en producerlease zijn natuurlijk verlopen. De canonieke stand bleef
+gepauzeerd op 66 ballen, nul uitslagen en geen open officieel werk. Het
+canonieke SHA vóór en na is
+`47835e672af452dd6ef837e30cfaee6c14e5aa6521fc2e47c70bb893d8a3e21b`.
+Het checkpoint rapporteert uitdrukkelijk `mediaRecovered=false`,
+`outputVerifiedNow=false` en geen actuele recorderclaim.
+
+De eerste nativeprocesinspectie weigerde terecht het inmiddels meer dan
+30 seconden oude checkpoint; daarbij werd geen signaal verstuurd. De aparte
+read-only herlezing bewaart de originele vier actietijden en alle mislukte
+mediafeiten. Alleen zes gewone GETs vanuit een inerte tab leveren een nieuw
+observatietijdstip; geen appstart, producerboot of API-herhaling. Daarna is de nativeprocesafsluiting werkelijk bevestigd: zes eigen rollen
+kregen normale pidfd-gebonden SIGTERM en twee bekende rollen waren al
+afwezig. De eigen DEV-helpers zijn om 22:56:42 UTC normaal beëindigd en hun
+CDP-metadata is vooraf behouden; ook de bijbehorende remote sampler is
+afwezig bevestigd. De afzonderlijke NTP-pulsloop is onder eigen expliciete
+stopopdracht beëindigd, met 62 klokparen en de laatste werkelijke puls om
+22:56:39.644 UTC bewaard. Dit zijn afsluitbewijzen, geen film- of uuracceptatie.
+De oorspronkelijke machtiging is op **23:06:36.789 UTC** zonder verlenging
+vervallen. De normale stagingrestore is hieronder afzonderlijk bevestigd.
+
+De eerste normale stagingrestore via
+[49925374832](https://github.com/milobingo/platform/actions/runs/49925374832)
+is om **22:55:20 UTC** na succesvolle bouw/standalone en vóór activatie
+mislukt. De publieke health bleef daarom op `35fb808` met R3-configuratie.
+De concrete oorzaak is nog niet bewezen; opslagdruk is een hypothese, geen
+vastgestelde foutmelding. Het volledige log blijft bewaard. Het afzonderlijke
+bronplan voor twee inmiddels inactieve eigen codekopieën is daarna pas na
+expliciete review uitgevoerd, zoals hieronder vastgelegd.
+
+Daarna is uitsluitend voor de twee oude eigen R3-codekopieën `9004aca` en
+`43db3e3` een apart gecontroleerd archief uitgevoerd: **6.611 leden**,
+**602.936.228 logische bytes**, volledig reconstrueerbaar uit de ongewijzigde
+geverifieerde referentie en **195 nieuwe blobs** met 5.226 hergebruikte
+bestanden. Het nieuwe archief is **26.365.790 bytes**, SHA-256
+`a800636bcdf11adfa7ed730b91e5f41f0b813c6af8a8ebc61401ced91c414d94`.
+Na volledige hash-/metadata-/reconstructiecontrole en fsync heeft root precies
+deze twee CODE-mappen verwijderd. Actuele `35fb808`, de oude normale baseline,
+alle andere releases en alle runtime-, env-, configuratie-, spel- en mediadata
+bleven behouden. Dit is geen algemene schijfopruiming.
+De [afzonderlijke normale hersteluitrol 49927192004](https://github.com/milobingo/platform/actions/runs/49927192004)
+is volledig geslaagd. De onafhankelijke health om **23:06:37.768 UTC** bevestigt
+`35fb808bc8a2024b95fe5a007adfd0de20ca1ac8`, release `49927192004-1`,
+configuratie `staging-vlampie-v5-2026-12-15` en status `ok`. Eén toegestaan
+passief venster eindigde zelfstandig na 153,644 seconden, uitsluitend voor
+deze bouw. Het laagste gemeten vrije volume was **4.633.399.296 bytes**;
+na verdwenen eigen buildwerk resteerden **7.338.160.128 bytes**. De asynchrone
+bestandsmeting is geen bewijs van het exacte guardmoment en verandert de
+oorspronkelijke restorefout niet in een bewezen capaciteitsfout.
+
+Beide nieuwe RAWs blijven gehasht in tijdelijke SHM-opslag; een duurzame
+kopie is nog niet bevestigd. Een grote hostkopie is uitgesteld:
+er zijn nog een R4-uitrol en latere normale afsluituitrol nodig. De extra
+verlopen R3-codekopie `35fb808` / `49924526991-1` is daarna afzonderlijk volledig
+gearchiveerd en door root verwijderd: **3.306 leden**, **301.480.660 logische
+bytes**, 102 nieuwe blobs en 2.614 hergebruikte bestanden. Het reconstrueerbare
+archief bevat **13.272.962 bytes**, SHA-256
+`b6b73e58be7cd594c2cb22f5a4c7bc0c076a2c1ddcd285c4e7befa8e51440425`.
+Actuele normale release, oude baseline, oorspronkelijke release en alle data
+blijven behouden.
+
+Twee eerder volledig gecontroleerde eigen CODE-archieven zijn tevens in een
+nieuwe privé-Drive-map bewaard: het archief van 1.004.691.352 bytes in tien
+exacte delen en de referentie van 251.138.197 bytes in drie delen. Elk deel
+en reconstructiemanifest is met de daadwerkelijke Google-SHA-256, grootte en
+uitsluitend eigenaarstoegang gecontroleerd; één lokale reconstructiepass
+behoudt de oorspronkelijke hele hashes. Na onafhankelijke herhash/review is
+alleen het lokale duplicaat van het eerste archief verwijderd. De lokale
+referentie voor verdere deduplicatie en alle SHM-delen blijven behouden.
+Er zijn geen sessies of configuratiegeheimen naar Drive gekopieerd.
+
+Ook HLS telt mee in de begroting. De bestaande stagingopslag is ongeveer
+1,407 GB; de geïnstalleerde onderhoudstaak bewaart bestanden 48 uur. De exacte
+afgesloten eigen R3-namespace bevat 478.464.483 logische bytes; beide playlists
+hebben een eindmarkering, de werkelijke provider meldt nul actieve encoders
+voor alleen deze room en de bestanden bleven stabiel. Dit is uitsluitend
+alleen-lezen vastgesteld: geen HLS-archief of verwijdering is uitgevoerd.
+De R4-helper vereist HLS alleen bij de eerste kwalificerende bal en eerste
+3D-overgang en meet twee vensters van 90 seconden. Na die werkelijke proef en
+2D-retour kan een afzonderlijke gewone stopactie de encoder beëindigen terwijl
+WebRTC 7.200 seconden blijft meten. Een feed van 10–15 minuten heeft circa
+93,75–140,625 MB nominale payload, vóór overhead en bitratevariatie. Een latere
+uitrol blijft aan de gewone capaciteitsguard gebonden; retentie en guards zijn
+niet veranderd.
+
 ## Afzonderlijke familieclaim-broncorrectie
 
 De twee `409/conflict`-uitkomsten worden niet als ongeldige kaarten of een
@@ -339,9 +444,9 @@ doorlopen op `93900bb920f85b6ab2fd67dff9472904e52220e5` en is om 22:30:20 UTC
 samengevoegd naar `35fb808bc8a2024b95fe5a007adfd0de20ca1ac8`.
 De [exacte main-CI 49921379938](https://github.com/milobingo/platform/actions/runs/49921379938)
 is om 22:46 UTC als volledig geslaagd bevestigd. De daadwerkelijke uitrol
-naar de oorspronkelijke R3-configuratie moet daarna afzonderlijk worden
-bevestigd; er is op dit meetpunt geen nieuwe staging- of claimuitkomst met
-deze correctie.
+naar de oorspronkelijke R3-configuratie is daarna via `49924526991` volledig
+bevestigd. Er volgde uitsluitend de gewone afsluiting, geen nieuwe claim
+of filmacceptatie met deze correctie.
 
 De beperkte eerste-prijsstapbron is vóór de derde bronuitval voorbereid en
 lokaal tien keer gecontroleerd. Hij wordt nu niet uitgevoerd: de toekomstige

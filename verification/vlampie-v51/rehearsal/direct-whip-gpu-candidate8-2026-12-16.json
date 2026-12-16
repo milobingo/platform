@@ -1,0 +1,274 @@
+{
+  "version": 1,
+  "profile": "vlampie-v51-direct-whip-consent-gpu-component-actual",
+  "at": 1797462962919,
+  "startedAt": 1797462878503,
+  "finishedAt": 1797462962919,
+  "status": "geslaagd",
+  "binarySha256": "29c9e332ebf867bcb960d22e7f5235d59d8f7324cfdd8cf4649f160ccb49c2f0",
+  "binaryBytes": 6547744,
+  "configSha256": "d671b53ebe8fda2c35a52fe20934e83a9795d58d4244b509d7b2b0863b09be99",
+  "sourceSha256": "590e9d7d046006278aaab4b27ded36c49877747b81bc77520ec2661c4fe641f4",
+  "loopbackSourceSha256": "2565b9407f2b8c777fd3a886878a1ebb826b37cc4dd0191138a948f58bc3f279",
+  "fixture": {
+    "sha256": "628c5cf966281400f8a0537cbfe30d87d8ea0e59451a087b52a72000a1b310e1",
+    "bytes": 36006392,
+    "durationSeconds": 82.833333,
+    "decodedFrames": 2466,
+    "decodedUniqueFrames": 2466,
+    "decodedUniqueRate": 29.770623862256034,
+    "alreadyEncodedFictitiousComponent": true,
+    "approvedLiveStudioImage": false
+  },
+  "encoder": {
+    "name": "h264_nvenc",
+    "exit": {
+      "code": 0,
+      "signal": null
+    },
+    "frames": 2466,
+    "duplicatedFrames": 0,
+    "droppedFrames": 0,
+    "outTimeUs": 82820000,
+    "forcedOutputFps": false,
+    "interpolation": false
+  },
+  "receiver": {
+    "scope": "owned-loopback-only",
+    "browserFlags": [
+      "--disable-gpu",
+      "--autoplay-policy=no-user-gesture-required",
+      "--disable-features=WebRtcHideLocalIpsWithMdns"
+    ],
+    "gpuAccelerationClaimed": false,
+    "cpuAffinityExplicitlyPinned": false,
+    "historicalAffinityCaptured": false,
+    "snapshot": {
+      "at": 1797462962024,
+      "connectionState": "connected",
+      "iceConnectionState": "connected",
+      "width": 1280,
+      "height": 720,
+      "frames": 2126,
+      "firstFrameAt": 1797462880281,
+      "lastFrameAt": 1797462962010,
+      "recordingStartedAt": 1797462880282,
+      "recordingStoppedAt": 1797462962024,
+      "recordingBytes": 37294633,
+      "audioSamples": 821,
+      "positivePcmSamples": 818,
+      "quality": {
+        "totalVideoFrames": 2450,
+        "droppedVideoFrames": 250,
+        "corruptedVideoFrames": 0
+      },
+      "tracks": [
+        {
+          "kind": "audio",
+          "readyState": "live",
+          "muted": false
+        },
+        {
+          "kind": "video",
+          "readyState": "live",
+          "muted": false
+        }
+      ],
+      "error": null
+    },
+    "lastRtp": {
+      "at": 1797462962010,
+      "inbound": [
+        {
+          "kind": "audio",
+          "packetsReceived": 4142,
+          "packetsLost": 0,
+          "bytesReceived": 871437,
+          "jitter": 0.02,
+          "totalProcessingDelay": 760372.06368
+        },
+        {
+          "kind": "video",
+          "packetsReceived": 13878,
+          "packetsLost": 0,
+          "bytesReceived": 12265746,
+          "framesReceived": 2466,
+          "framesDecoded": 2450,
+          "framesDropped": 0,
+          "freezeCount": 0,
+          "totalFreezesDuration": 0,
+          "jitter": 0.022,
+          "totalDecodeTime": 4.683129,
+          "totalProcessingDelay": 396.533571
+        }
+      ],
+      "observation": {
+        "at": 1797462962010,
+        "connectionState": "connected",
+        "iceConnectionState": "connected",
+        "width": 1280,
+        "height": 720,
+        "frames": 2126,
+        "firstFrameAt": 1797462880281,
+        "lastFrameAt": 1797462962010,
+        "recordingStartedAt": 1797462880282,
+        "recordingStoppedAt": null,
+        "recordingBytes": 37222717,
+        "audioSamples": 821,
+        "positivePcmSamples": 818,
+        "quality": {
+          "totalVideoFrames": 2450,
+          "droppedVideoFrames": 250,
+          "corruptedVideoFrames": 0
+        },
+        "tracks": [
+          {
+            "kind": "audio",
+            "readyState": "live",
+            "muted": false
+          },
+          {
+            "kind": "video",
+            "readyState": "live",
+            "muted": false
+          }
+        ],
+        "error": null
+      }
+    },
+    "requestVideoFrameCallbacks": 2126,
+    "distinctMediaTimestamps": 2126,
+    "callbackSpanSeconds": 81.729,
+    "callbackRate": 26.00056283571315,
+    "presentedFrameDelta": 2206,
+    "presentedFrameRate": 26.991643113215627,
+    "missedCallbacksByPresentedFrameDelta": 81,
+    "callbackWallGapMs": {
+      "count": 2125,
+      "p50": 49,
+      "p95": 67,
+      "p99": 84,
+      "max": 134
+    },
+    "mediaTimestampGapMs": {
+      "count": 2125,
+      "p50": 33.00000000000125,
+      "p95": 67.00000000000017,
+      "p99": 67.00000000000728,
+      "max": 129.9999999999999
+    },
+    "receiverFrameCountersAreDifferentMeasurements": true,
+    "sixteenReceivedFramesNotDecodedAtImmediateFinish": true
+  },
+  "audio": {
+    "source": "labelled-synthetic-440Hz-stereo-48kHz",
+    "samples": 821,
+    "positivePcmSamples": 818,
+    "rms": {
+      "count": 821,
+      "p50": 0.1415201211325022,
+      "p95": 0.14276699986251384,
+      "p99": 0.14296316665959374,
+      "max": 0.14435028729899763
+    }
+  },
+  "recording": {
+    "bytes": 37294633,
+    "sha256": "7e2102540ead01a07dbc9685c4e68160822fb37bf220e4098157fa0f0e51673c",
+    "localMetadataArchiveSha256": "4ee120a14aba114092060dcbe76ff71ffaac4581bfa03021c57379746b760976",
+    "retainedOnOwnedPod": true,
+    "durableExternalArchive": false,
+    "ephemeralContainerStorage": true
+  },
+  "cleanup": {
+    "ownTracksClosed": true,
+    "ownPeerClosed": true,
+    "ownBrowserClosed": true,
+    "controllerPid": 245666,
+    "controllerUid": 1000,
+    "controllerStartTicks": "257598118",
+    "controllerCmdSha256": "6baa78b8c17fcf9a4778362d7da6487c4832f1894daeccb8c95c5279f459c94f",
+    "encoderPid": 245768,
+    "bothKernelAbsentObservedAt": 1797463016881,
+    "kernelExitMethod": "proc-stat-enoent-after-known-start",
+    "signalEscalationUsed": false
+  },
+  "preservation": {
+    "original490Unchanged": true,
+    "b5ModuleUnchanged": true,
+    "preflightReceiptSha256": "48c8b2f93196fc4818fe3c627633192964c5e6bc04b740ab27383008bd6a864f",
+    "ordinaryClosedR3CheckpointSha256": "616aedd744b32e690881635b46a00cb8b4b02757c6f4c6e7799c7444dfc1ff2d"
+  },
+  "privateEvidenceFiles": [
+    {
+      "name": "encoder-progress.txt",
+      "bytes": 31193,
+      "sha256": "00cab0181e38ea1fdef8ffe154152f309cb076ca7c81dbb42de0fad7a11055da"
+    },
+    {
+      "name": "encoder-start.json",
+      "bytes": 680,
+      "sha256": "e71affb9472e7fe158237c441b434496c630f14598df389035eb2ac13bb44147"
+    },
+    {
+      "name": "encoder-stderr.txt",
+      "bytes": 69,
+      "sha256": "ee3b9519ada77a5463e9b9a2855a51ca2c304126823f12ef7911af29c7c20e9a"
+    },
+    {
+      "name": "metadata-archive-candidate8.tar.gz",
+      "bytes": 189058,
+      "sha256": "4ee120a14aba114092060dcbe76ff71ffaac4581bfa03021c57379746b760976"
+    },
+    {
+      "name": "original-preservation-before-probe.json",
+      "bytes": 214,
+      "sha256": "48c8b2f93196fc4818fe3c627633192964c5e6bc04b740ab27383008bd6a864f"
+    },
+    {
+      "name": "probe-config.json",
+      "bytes": 491,
+      "sha256": "d671b53ebe8fda2c35a52fe20934e83a9795d58d4244b509d7b2b0863b09be99"
+    },
+    {
+      "name": "probe-report.json",
+      "bytes": 1098749,
+      "sha256": "2227f739ecfe82d29864235b129f188762edf653cc1b9017e2889fccb9bd8402"
+    },
+    {
+      "name": "probe-start-receipt.json",
+      "bytes": 504,
+      "sha256": "fdae1229dd04dcf9e7dd1b7d1783d820436cc0c5e710f8aaf7a6d940068f7422"
+    },
+    {
+      "name": "probe-start.log",
+      "bytes": 229,
+      "sha256": "6a251a27ed79516ffacd2e13ccb124a06dc2db0bf3facb54310bf389b2271dbb"
+    },
+    {
+      "name": "receiver.json",
+      "bytes": 1098008,
+      "sha256": "39d7419d28b4c6f0aef4b3583ae05a2ada26d268c17026f2657d0185e45c73ed"
+    }
+  ],
+  "acceptance": {
+    "continuousLocalTransport": "geslaagd",
+    "presentationStable30fps": "mislukt",
+    "realStagingWhip": "open",
+    "liveUnrealDirectSource": "open",
+    "officialPlingoMilestone": "open",
+    "officialShow": false,
+    "actualM1Claimed": false,
+    "qualityComparisonClaimed": false,
+    "endToEnd30fpsClaimed": false,
+    "externalPublication": false,
+    "existingShowAudioUsed": false
+  },
+  "limitations": [
+    "CPU-only loopback receiver; no receiver hardware-acceleration proof.",
+    "The preserved source already has fewer than30 unique frames per second.",
+    "RTP received, decoder, HTML dropped, presentedFrames and callbacks are separate counters.",
+    "The recording ends immediately after sender completion; remaining decoder pipeline frames are not claimed as rendered.",
+    "This is a re-encode of an existing offline file, not live Unreal BGRA or zero-copy."
+  ]
+}

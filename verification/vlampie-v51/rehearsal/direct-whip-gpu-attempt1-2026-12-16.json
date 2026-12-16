@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "profile": "vlampie-v51-direct-whip-first-actual-gpu-component",
+  "status": "mislukt",
+  "startedAt": 1797461778893,
+  "finishedAt": 1797461785760,
+  "durationMs": 6867,
+  "binarySha256": "42fa0a5faf817f473e3e94f7166856219cfc661f65e5476d21beb2232193303a",
+  "fixtureSha256": "628c5cf966281400f8a0537cbfe30d87d8ea0e59451a087b52a72000a1b310e1",
+  "configSha256": "d45bb8e8f1aa47fdf1afb6a94e06d1e71c8991cf41863c0b1820fb2ae9544001",
+  "normalCleanupCheckpointSha256": "616aedd744b32e690881635b46a00cb8b4b02757c6f4c6e7799c7444dfc1ff2d",
+  "probeReportSha256": "1acd8670752198a5dfb91ad5edb38aa8d75b0e08a1ee52e4be9dcc395865d2ca",
+  "receiverReportSha256": "6d3ab714e1e54885af0b195cdd3f2aa59abde0fde2713e2330bd8fde5540bba8",
+  "encoderStderrSha256": "0fc5c3ebe6a0d24da59565399e079a1c1838d6be71030fbd34b15962780de9d0",
+  "exit": {
+    "code": 146,
+    "signal": null
+  },
+  "frames": 0,
+  "positivePcmSamples": 0,
+  "recordingBytes": 0,
+  "reportedFailure": "DTLS handshake timeout=5000ms, state=6",
+  "sourceCodeClassification": {
+    "whipState6": "ICE_CONNECTING",
+    "dtlsStarted": false,
+    "networkCauseClaimed": false
+  },
+  "ownTracksClosed": true,
+  "ownPeerClosed": true,
+  "officialShow": false,
+  "syntheticAudio": true,
+  "externalPublication": false,
+  "actualM1Claimed": false,
+  "stable30fpsClaimed": false,
+  "allOriginalFailureFilesPreserved": true
+}

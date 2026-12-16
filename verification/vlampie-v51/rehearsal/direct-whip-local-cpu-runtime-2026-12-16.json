@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "at": 1797461049979,
+  "profile": "vlampie-v51-direct-whip-local-cpu-runtime",
+  "fixture": "synthetic moving canvas with test oscillator, separate owned local browsercontexts",
+  "gpuUsed": false,
+  "externalWhipEndpointUsed": false,
+  "officialShow": false,
+  "officialResult": false,
+  "actualWhipHttp201": true,
+  "actualCodecSelection": "H264/Opus only",
+  "actualReceived": {
+    "at": 1797461015274,
+    "connectionState": "connected",
+    "iceConnectionState": "connected",
+    "width": 1280,
+    "height": 720,
+    "frames": 30,
+    "firstFrameAt": 1797461014211,
+    "lastFrameAt": 1797461015216,
+    "recordingStartedAt": 1797461014212,
+    "recordingStoppedAt": 1797461015274,
+    "recordingBytes": 55303,
+    "audioSamples": 12,
+    "positivePcmSamples": 11,
+    "quality": {
+      "totalVideoFrames": 33,
+      "droppedVideoFrames": 0,
+      "corruptedVideoFrames": 0
+    },
+    "tracks": [
+      {
+        "kind": "audio",
+        "readyState": "live",
+        "muted": false
+      },
+      {
+        "kind": "video",
+        "readyState": "live",
+        "muted": false
+      }
+    ],
+    "error": "local-video-autoplay-failed"
+  },
+  "recordingBytes": 55303,
+  "recordingSha256": "a24ae54fb64e7ee185dbbbd9761979cbb67e6d7e3ea0ad4cc9707b8121a3b56f",
+  "actualOwnTracksClosed": true,
+  "actualOwnPeerClosed": true,
+  "ownHttpEndpointConfirmedClosed": true,
+  "normalNodeTestExit": true,
+  "testsPassed": 4,
+  "testsFailed": 0,
+  "command": "node --test tests/vlampie-v51-direct-whip-loopback.test.mjs",
+  "fixtureSenderPolicy": {
+    "maxBitrate": 3500000,
+    "degradationPreference": "maintain-resolution",
+    "note": "Synthetic runtime plumbing test, not the production1.25Mbit profile"
+  },
+  "priorFailurePreserved": "Initial real synthetic sender adapted to320p; strict720p recorder correctly refused it. Only synthetic sender profile was fixed, plus ownserver close onfailure.",
+  "sourceFiles": {
+    "scripts/vlampie-v51/video-direct-whip-loopback.mjs": "c8f988baec281884988a97e8154aebe51c041ae8226c31f125adde37857ac7de",
+    "tests/vlampie-v51-direct-whip-loopback.test.mjs": "ed299ec95477e84ae1918b6095a341b2dbed60ad86fe7464953e4c311865d933"
+  },
+  "limitations": [
+    "NVENC has not encoded a frame in this test",
+    "The83second offline native fixture has not been published or received through this component yet",
+    "This is neither the requested Plingo milestone nor stable30fps/latency/quality evidence"
+  ]
+}
