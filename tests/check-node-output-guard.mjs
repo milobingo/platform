@@ -171,9 +171,9 @@ test('real PostgreSQL publication rechecks takeover, controller expiry and cance
 });
 
 test('real PostgreSQL official audio rejects new epochs, confirmed draws, holds and expired controllers committed while it waits',pg,async()=>{
- for(const change of ['epoch','draw','hold','controller-expiry']){
+ for(const change of ['epoch','draw','hold','controller-expiry','missing-control-until']){
   const h=await publicationShow(),client=await fixture.source.connect(),game=(await h.store.game(h.g.id)).data;await client.query('BEGIN');await client.query('SELECT id FROM bingo_games WHERE id=$1 FOR UPDATE',[h.g.id]);
-  if(change==='epoch')game.state.epoch=randomUUID();else if(change==='draw'){const pending=reserveBall(game,Date.now());commitBall(game,pending.token,Date.now());}else if(change==='hold')game.state.drawHold={callId:randomUUID()};else game.state.control.until=Date.now()-1;
+  if(change==='epoch')game.state.epoch=randomUUID();else if(change==='draw'){const pending=reserveBall(game,Date.now());commitBall(game,pending.token,Date.now());}else if(change==='hold')game.state.drawHold={callId:randomUUID()};else if(change==='missing-control-until')delete game.state.control.until;else game.state.control.until=Date.now()-1;
   await client.query('UPDATE bingo_games SET revision=revision+1,document=$1 WHERE id=$2',[JSON.stringify(game),h.g.id]);const request=h.invoke(h.start());await wait(20);await client.query('COMMIT');client.release();const response=await request;assert.equal(response.status,409,change+JSON.stringify(response.data));assert.equal((await h.readOutput()).officialAudioStarted,undefined);
  }
 });
