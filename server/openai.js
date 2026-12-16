@@ -1,3 +1,4 @@
+import {bytesHash,v51ImportedClipKey} from './vlampie-v51-call-media.js';
 import {showBrand,brandText} from './show-brands.js';
 import {MAX_SPEECH_REQUEST_CHARACTERS,speechCharacterCount} from '../public/speech-text.js';
 import {fixedSpeechFor,voiceKey,voicePath,characterCacheStyle,waveDurationMs} from './voice-cache.js';
@@ -84,7 +85,7 @@ export async function handleOpenAI(request,env={},fetcher=fetch){
    try{const body=await readBody(request),manifest=await buildShowAudioManifest(env,user,body.gameId),fresh=await buildShowAudioManifest(env,user,body.gameId,{includeReadiness:false});if(manifest.fingerprint!==fresh.fingerprint)return fail(409,'show_audio_changed','Het draaiboek of personage is gewijzigd. Laad de actuele stemvoorbereiding opnieuw.');return json(manifest);}catch(error){return fail(error.status||503,error.code||'show_audio_unavailable',error.status?error.message:'De stemvoorbereiding kan nu niet worden gelezen. Probeer opnieuw.');}
   }
   if(route==='validate'){try{const body=await readBody(request),context=await presentationContext(env,user,body,{source:true});return json({valid:true,message:context.message});}catch(error){return fail(error.status||400,error.code||'invalid',error.message||'Dit bericht is niet beschikbaar.');}}
-  let preparedBody,preparedContext,preparedCharacter,cacheKey,cacheStyle,preparedSpeed;
+  let preparedBody,preparedContext,preparedCharacter,cacheKey,cacheStyle,preparedSpeed,importedSpeech=false;
   if(route==='director-whisper'){
    if(request.headers.get('origin')!==url.origin||request.headers.get('x-milo-director')!=='1'||request.headers.get('x-vlampie-player')==='1'||url.searchParams.get('player')==='1')return fail(403,'whisper_forbidden','Een privéaanwijzing kan alleen vanuit de regie worden verstuurd.');
    try{preparedBody=await readBody(request);preparedContext=await directorWhisperContext(env,user,preparedBody);}catch(error){return fail(error instanceof DirectorWhisperError?error.status:400,error instanceof DirectorWhisperError?error.code:'invalid_body',error instanceof DirectorWhisperError?error.message:'De aanwijzing is ongeldig of te groot.');}
@@ -101,12 +102,13 @@ export async function handleOpenAI(request,env={},fetcher=fetch){
     if(route==='library'){const items=[];for(const item of fixedSpeechFor(preparedContext?.game?.brandId||preparedBody.brandId||preparedCharacter?.brandId)){const key=await voiceKey(user,model,voice,cacheStyle,speed,item.text),file=await speechCache(env,'head',voicePath(user,key));items.push({...item,key,ready:!!file});}return json({items,ready:items.filter(i=>i.ready).length,total:items.length,policyVersion:SPEECH_POLICY_VERSION,...(preparedCharacter?{characterId:preparedCharacter.id,voice,characterRevision:preparedCharacter.revision}:{})});}
     if(preparedBody.cacheOnly!==undefined&&typeof preparedBody.cacheOnly!=='boolean')return fail(400,'invalid_cache_mode','Kies een geldige stemvoorbereiding.');
     if(preparedBody.expectedKey!==undefined&&!/^[a-f0-9]{64}$/.test(preparedBody.expectedKey))return fail(400,'invalid_clip_key','Het gekozen stemfragment is ongeldig.');
-    cacheKey=await voiceKey(user,model,voice,cacheStyle,speed,preparedBody.text);
+    cacheKey=await voiceKey(user,model,voice,cacheStyle,speed,preparedBody.text);if(preparedContext?.game&&preparedCharacter){const resolved=await v51ImportedClipKey(env,preparedContext.game,preparedCharacter.id,preparedBody.text,cacheKey);cacheKey=resolved.clip;importedSpeech=resolved.imported;}
     if(preparedBody.expectedKey!==undefined&&preparedBody.expectedKey!==cacheKey)return fail(409,'speech_profile_changed','Het personage of draaiboek is gewijzigd. Bereid de actuele stemfragmenten opnieuw voor.');
     if(preparedBody.cacheOnly&&(!preparedCharacter||!preparedContext?.game))return fail(400,'invalid_cache_context','Kies de opgeslagen show en het bijbehorende personage.');
     const clip=await speechCache(env,'get',voicePath(user,cacheKey));
-    if(preparedBody.cacheOnly){const fresh=await presentationContext(env,user,preparedBody);if(fresh.game?.cancelledAt||fresh.game?.status==='finished')return fail(409,'show_cancelled','Deze show is beëindigd. De presentator blijft stil.');const character=await savedCharacter(env,user,preparedCharacter.id),freshKey=await voiceKey(user,model,JSON.stringify(liveVoice(character)),characterCacheStyle(character),speed,preparedBody.text);if(freshKey!==cacheKey)return fail(409,'speech_profile_changed','Het personage is intussen gewijzigd. Bereid de actuele stemfragmenten opnieuw voor.');}
+    if(preparedBody.cacheOnly){const fresh=await presentationContext(env,user,preparedBody);if(fresh.game?.cancelledAt||fresh.game?.status==='finished')return fail(409,'show_cancelled','Deze show is beëindigd. De presentator blijft stil.');const character=await savedCharacter(env,user,preparedCharacter.id),freshBaseKey=await voiceKey(user,model,JSON.stringify(liveVoice(character)),characterCacheStyle(character),speed,preparedBody.text),freshKey=(await v51ImportedClipKey(env,fresh.game,character.id,preparedBody.text,freshBaseKey)).clip;if(freshKey!==cacheKey)return fail(409,'speech_profile_changed','Het personage is intussen gewijzigd. Bereid de actuele stemfragmenten opnieuw voor.');}
     if(clip&&(!preparedBody.cacheOnly||clip.customMetadata?.policyVersion===SPEECH_POLICY_VERSION&&clip.customMetadata?.scriptVerified==='true')){return new Response(clip.body,{headers:{...headers,'Content-Type':clip.httpMetadata?.contentType||'audio/mpeg','X-Vlampie-Clip':cacheKey,'X-Vlampie-Cached':'1','X-Milo-Speech-Policy':SPEECH_POLICY_VERSION,...(clip.customMetadata?.durationMs?{'X-Milo-Audio-Duration-Ms':String(clip.customMetadata.durationMs)}:{}),...(preparedCharacter?{'X-Milo-Character':preparedCharacter.id}:{})}});}
+    if(importedSpeech)return fail(409,'speech_import_unapproved','Keur eerst de volledige geïmporteerde WAV-opname goed bij Presentator → Vaste belspraak. Een import start geen nieuwe provideropname.');
     if(preparedBody.cacheOnly)return fail(409,'speech_not_prepared','Dit stemfragment is nog niet voorbereid. Ga naar Uitzending testen en laat de voorbereiding afronden.');
    }catch(error){if(error instanceof PresentationError||error.status)return fail(error.status,error.code,error.message);return fail(400,'invalid_body','De stemaanvraag kon niet worden voorbereid. Controleer de verbinding en probeer opnieuw.');}
   }
@@ -208,7 +210,7 @@ export async function handleOpenAI(request,env={},fetcher=fetch){
        if(currentKey!==cacheKey)return fail(409,'speech_profile_changed','Het personage is tijdens de voorbereiding gewijzigd. Bereid de actuele stemfragmenten opnieuw voor.');
        const durationMs=waveDurationMs(audio);
        await assertSpeechCredential(request,env,key);
-       if(env.SETTINGS?.put)await speechCache(env,'put',voicePath(user,cacheKey),audio,{httpMetadata:{contentType:'audio/wav'},customMetadata:{createdAt:String(Date.now()),engine:LIVE_MODEL,policyVersion:SPEECH_POLICY_VERSION,scriptVerified:'true',durationMs:String(durationMs||'')}});
+       if(env.SETTINGS?.put)await speechCache(env,'put',voicePath(user,cacheKey),audio,{httpMetadata:{contentType:'audio/wav'},customMetadata:{createdAt:String(Date.now()),engine:LIVE_MODEL,policyVersion:SPEECH_POLICY_VERSION,scriptVerified:'true',durationMs:String(durationMs||''),sha256:await bytesHash(audio)}});
        await assertSpeechCredential(request,env,key);
        return new Response(audio,{headers:{...headers,'Content-Type':'audio/wav','X-Vlampie-Clip':cacheKey,'X-Milo-Character':preparedCharacter.id,'X-Milo-Speech-Engine':LIVE_MODEL,'X-Milo-Speech-Policy':SPEECH_POLICY_VERSION,...(durationMs?{'X-Milo-Audio-Duration-Ms':String(durationMs)}:{})}});
       }

@@ -8,6 +8,7 @@ import {receivedProgrammeProof,private2dCallScope,PRIVATE_2D_CALL_PROFILE,privat
 import {privateBrowserCdpEndpoint} from './private-browser-endpoint.mjs';
 import {sendPrivateProgrammePacket,programmeTransportProblem,programmeFailureReport} from './private-programme-transport.mjs';
 import {CALL_AUDIO_PRIVATE_FIXTURE_GAME} from './private-fixture-targets.mjs';
+import {programmeGpuArguments,inspectProgrammeGpu} from '../vlampie-v51/programme-gpu.mjs';
 
 const origin='https://milo-staging.dgwebservices.nl',uuid=value=>/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value||'');
 const fail=()=>{throw Error('De besloten uitzendconfiguratie of ontvangstcontrole is ongeldig.');};
@@ -57,11 +58,12 @@ export async function runPrivateProgramme(raw,{signal}={}){
   if(journal.gameId!==config.gameId||journal.generation!==config.generation||journal.engineId!==config.engineId||!privateProgrammeSourceAllowed(config,journal.source))fail();
   step='connect-compositor';const initial=await send({action:'poll'});currentEpoch=initial.snapshot?.epoch;if(!uuid(currentEpoch)||twoDimensional&&initial.snapshot?.programme?.source!=='2d')fail();
   const {chromium}=await import('playwright-core').catch(()=>import('@playwright/test'));
-  step='launch-browser';browserServer=await chromium.launchServer({host:'127.0.0.1',headless:true,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required','--disable-dev-shm-usage','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows','--remote-debugging-address=127.0.0.1','--remote-debugging-port=0']});
+  step='launch-browser';browserServer=await chromium.launchServer({host:'127.0.0.1',headless:true,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required','--disable-dev-shm-usage','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows','--remote-debugging-address=127.0.0.1','--remote-debugging-port=0',...programmeGpuArguments(config)]});
   browser=await chromium.connect(browserServer.wsEndpoint());
   const cdpEndpoint=await privateBrowserCdpEndpoint(browserServer);
   await privateSave(browserPath,{version:1,gameId:config.gameId,generation:config.generation,wsEndpoint:browserServer.wsEndpoint(),cdpEndpoint,expiresAt:config.expiresAt});
   const context=await browser.newContext({viewport:{width:1280,height:720}});publisher=await context.newPage();receiver=await context.newPage();
+  if(programmeGpuArguments(config).length)await privateSave(resolve(config.workDirectory,'gpu-diagnostic.json'),{at:Date.now(),gameId:config.gameId,...await inspectProgrammeGpu(publisher)});
   const publisherBundle=await readFile(config.publisherBundleFile),receiverBundle=await readFile(config.receiverBundleFile);
   await publisher.route(origin+'/__vlampie_private_capture__/latest',async route=>{if(twoDimensional)return route.fulfill({status:404});try{const frame=await readNativeFrame(config.nativeDirectory,{binding:{gameId:config.gameId,engineId:config.nativeEngineId,generation:config.generation,epoch:currentEpoch,nativeBuildSha256:config.nativeBuildSha256}});if(!frame)return await route.fulfill({status:204});await route.fulfill({status:200,contentType:frame.metadata.encoding==='jpeg'?'image/jpeg':'application/octet-stream',headers:{'Cache-Control':'no-store','X-Frame-Sequence':String(frame.metadata.sequence),'X-Frame-At':String(frame.metadata.capturedAt),'X-Frame-Format':frame.metadata.pixelFormat,'X-Frame-Encoding':frame.metadata.encoding||'raw','X-Frame-Capture':frame.metadata.captureId,'X-Frame-Epoch':frame.metadata.epoch,'X-Frame-Game-Version':String(frame.metadata.appliedVersion.game),'X-Frame-Studio-Version':String(frame.metadata.appliedVersion.studio)},body:frame.bytes});}catch{await route.fulfill({status:204});}});
   await publisher.route(origin+'/__vlampie_private_capture__/publisher.js',route=>route.fulfill({contentType:'text/javascript',body:publisherBundle}));

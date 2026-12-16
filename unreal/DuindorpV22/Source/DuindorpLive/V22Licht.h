@@ -362,6 +362,12 @@ public:
         for(auto& G:Groups)G.Update(State,Master);
         Effects.Tick(State);
     }
+    // An approved live-call visual can use the existing effects while every
+    // light and gameplay hold remains unchanged. No general held cue is freed.
+    void TickPlatformCallStarsV51(float Elapsed)
+    {
+        V22Score::State State;State.K=Elapsed;State.Stars=1.f;State.Sparks=Elapsed;Effects.Tick(State);
+    }
     void Restore()
     {
         Effects.Restore();

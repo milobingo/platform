@@ -1,0 +1,27 @@
+{
+  "width": 320,
+  "disabled": false,
+  "synthetic": true,
+  "actualProvider": false,
+  "actualSpeech": false,
+  "actualWavPlayback": true,
+  "actions": [
+    {
+      "action": "call-approve",
+      "body": {
+        "characterId": "vlampie",
+        "callKey": "winnerGreeting",
+        "listened": true,
+        "textHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "clip": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "durationMs": 300
+      }
+    }
+  ],
+  "prepares": 1,
+  "apiRequests": [],
+  "overflow": [],
+  "errors": [],
+  "external": []
+}

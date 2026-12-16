@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "startedAt": "2026-12-16T10:43:07Z",
+  "finishedAt": "2026-12-16T10:43:08Z",
+  "node": "v24.18.0",
+  "command": [
+    "/home/codex/.nvm/versions/node/v24.18.0/bin/node",
+    "--test",
+    "tests/vlampie-v51-presenter.test.mjs",
+    "scripts/check-live-call-output.mjs",
+    "tests/vlampie-v5-results.mjs"
+  ],
+  "exitCode": 0,
+  "passed": 35,
+  "fixes": [
+    "V51-only minimal live marker survives output sanitizer; native mouth/magic stays bound to canonical call hold and current output meter",
+    "Each subsequent AI guest requires its own greeting before magic-ready",
+    "New V51 preparation, live transition and AI session require more than 135 seconds of protected binding lifetime",
+    "V51 rehearsal geometry is labeled without promoting approved capabilities"
+  ],
+  "provider": "fictitious injected provider only; no external API request",
+  "gameData": "isolated in-memory SQLite fixture only; no staging/production mutation",
+  "actualProviderTested": false,
+  "actualUnrealCaptureTested": false,
+  "physicalOBSTested": false
+}

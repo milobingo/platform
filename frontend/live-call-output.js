@@ -1,3 +1,4 @@
+import {callLineText,magicChoiceProposal} from '../public/vlampie-v51-call-script.js';
 import {LiveCallAudio} from './live-call-audio.js';
 import {liveCallLine} from '../public/live-call-script.js';
 
@@ -12,7 +13,7 @@ export class LiveCallOutput {
  constructor({engine,media,api,onChange=noop,Audio=LiveCallAudio,Peer=globalThis.RTCPeerConnection,Stream=globalThis.MediaStream,now=()=>Date.now()}={}){
   if(!engine||!media||!api)throw Error('De live-uitvoer mist de studioverbinding.');
   Object.assign(this,{engine,media,api,onChange,Audio,Peer,Stream,now});this.call=null;this.sessionCall=null;this.epoch=0;this.level=0;this.status='inactive';this.error='';this.transcript='';this.disposed=false;this.playing=false;this.generating=false;
-  if(engine.bridge){this.oldGetLiveCall=engine.bridge.getLiveCall;this.getLiveCall=()=>this.call;engine.bridge.getLiveCall=this.getLiveCall;}
+  if(engine.bridge){this.oldGetLiveCall=engine.bridge.getLiveCall;this.oldGetLiveCallMeter=engine.bridge.getLiveCallMeter;engine.bridge.getLiveCallMeter=()=>live(this.call)&&this.sessionCall&&!this.call.aiMuted?this.meter():0;this.getLiveCall=()=>this.call;engine.bridge.getLiveCall=this.getLiveCall;}
   const oldTrack=media.onRemoteTrack,oldState=media.onState,oldFailure=media.onFailure;
   this.trackHandler=(track,meta)=>{oldTrack?.(track,meta);this.remoteTrack(track,meta);};
   this.stateHandler=state=>{oldState?.(state);if(this.sessionCall&&!state.connected&&['failed','disconnected','reconnecting'].includes(state.phase))void this.fail(Error('De live-verbinding is onderbroken. De nummertrekking blijft geblokkeerd.'));this.emit();};
@@ -58,9 +59,9 @@ export class LiveCallOutput {
    if(this.sessionCall)void this.fail(Error('Het uitzendgeluid is niet meer actief. De trekking blijft geblokkeerd.'));
    else{this.status='waiting-audio';this.render();this.emit();}return Promise.resolve();
   }
-  if(this.sessionCall?.id===call.id){this.audio?.setSession(call,{enabled:true,voice:(this.engine.bridge.mixer?.voice??100)/100});this.setVAD(call.mode!=='prepared'&&!call.aiMuted);this.checkGuestReady();this.maybePrepared();this.render();return this.starting||Promise.resolve();}
+  if(this.sessionCall?.id===call.id){if((call.preparedFallbackRequestedAt||call.callProfile==='vlampie-v51-presenter-v1'&&call.magic?.choice)&&call.mode==='ai')void this.usePreparedFallback();this.audio?.setSession(call,{enabled:true,voice:(this.engine.bridge.mixer?.voice??100)/100});this.setVAD(call.mode!=='prepared'&&!call.aiMuted);this.checkGuestReady();this.maybePrepared();this.render();return this.starting||Promise.resolve();}
   if(this.starting)return this.starting;
-  const token=++this.epoch;this.sessionCall={...call,context:call.context?{...call.context}:null};this.status='connecting';this.error='';this.transcript='';this.level=0;
+  const token=++this.epoch;this.sessionCall={...call,context:call.context?{...call.context}:null};this.status='connecting';this.error='';this.transcript='';this.guestTranscript='';this.guestTranscriptEnd=null;this.guestTranscriptAt=0;this.lastGuestSpeech=0;this.guestTranscriptIds=new Set();this.proposedChoice=null;this.activeSpeakerId=null;this.magicReadyRequested=false;this.lastPresenterSpeech=0;this.level=0;
   const promise=this.start(call,token).catch(error=>{if(this.current(call.id,token))return this.fail(error);}).finally(()=>{if(this.starting===promise)this.starting=null;});
   this.starting=promise;this.render();this.emit();return promise;
  }
@@ -87,7 +88,7 @@ export class LiveCallOutput {
   peer.ontrack=event=>{if(!this.current(call.id,token)||this.peer!==peer)return;audio.attachPresenter(event.track);this.emit();};
   peer.onconnectionstatechange=()=>{
    if(!this.current(call.id,token)||this.peer!==peer)return;
-   if(['failed','disconnected','closed'].includes(peer.connectionState))void this.fail(Error('De presentator is niet meer verbonden. De trekking blijft geblokkeerd.'));
+   if(['failed','disconnected','closed'].includes(peer.connectionState)){if(call.callProfile==='vlampie-v51-presenter-v1'&&this.realtimeId)void this.usePreparedFallback('De spontane stemverbinding is onderbroken.');else void this.fail(Error('De presentator is niet meer verbonden. De trekking blijft geblokkeerd.'));}
    else if(peer.connectionState==='connected'){this.status='live';this.render();this.emit();}
   };
   const channel=this.channel=peer.createDataChannel('oai-events');
@@ -111,14 +112,15 @@ export class LiveCallOutput {
  }
  stopRemote(call){return this.request('/api/live-calls/realtime-stop',{},call);}
  callAction(action,body={},call=this.call){return this.api.action?this.api.action(action,body):this.request('/api/live-calls',{action,...body},call);}
- async playPreparedLine(key,call,token){
+ async playPreparedLine(key,call,token,characterId=call.characterId){
   if(!this.current(call.id,token))return;
   while(this.current(call.id,token)&&this.call.aiMuted)await new Promise(resolve=>setTimeout(resolve,100));
   if(!this.current(call.id,token))return;
-  const clip=await this.engine.bridge.preparedCallClip?.(key,call.characterId,call.id);
+  const binding=call.callProfile==='vlampie-v51-presenter-v1'?(await this.callAction('prepared-line',{callKey:key,characterId},call)).binding:null;
+  const clip=await this.engine.bridge.preparedCallClip?.(key,characterId,call.id);
   if(!this.current(call.id,token))return;
-  if(!clip?.bytes||clip.text!==(call.preparedLines?.[key]||liveCallLine(key)))throw Error('Het vaste belletje is nog niet vooraf geladen. Sluit het gesprek veilig af en laad de showaudio bij de voorbereiding.');
-  this.transcript=clip.text;this.emit();
+  if(!clip?.bytes||clip.text!==(call.preparedLines?.[key]||callLineText(key))||binding&&binding.clip!==clip.clip)throw Error('Het vaste belletje is nog niet vooraf geladen. Sluit het gesprek veilig af en laad de showaudio bij de voorbereiding.');
+  this.activeSpeakerId=characterId;this.transcript=clip.text;this.emit();
   await this.audio.playPrepared(clip.bytes,{isCurrent:()=>this.current(call.id,token),onStart:()=>{this.playing=true;this.emit();}});
   if(this.current(call.id,token)){this.playing=false;this.emit();}
  }
@@ -137,6 +139,7 @@ export class LiveCallOutput {
     const receipt=await this.callAction('magic-claim',{magicId:magic.id,effectId:magic.effectId},latest);if(!this.current(id,token)||receipt?.effectGranted!==true)return;
     let playedReceipt;const sound=this.audio.playMagicEffect(magic.choice,{isCurrent:()=>this.current(id,token),onStart:()=>{this.effect={id:magic.choice==='stars'?'star-shower':'wonder',instanceId:magic.id,startedAt:this.now(),duration:magic.choice==='stars'?9:6};this.emit();playedReceipt=this.callAction('magic-played',{magicId:magic.id,effectId:magic.effectId},latest);void playedReceipt.catch(noop);}});
     await sound;if(playedReceipt)await playedReceipt;
+    if(this.current(id,token)&&latest.secondPresenterId)await this.playPreparedLine(magic.choice==='stars'?'reactionStars':'reactionBubbles',latest,token,latest.secondPresenterId);
     if(this.current(id,token))this.transcript='Wat een mooie '+(magic.choice==='stars'?'sterren':'bubbels')+'!';
    }
   })().catch(error=>{if(this.current(id,token))return this.fail(error);}).finally(()=>{if(this.preparedTask===task)this.preparedTask=null;});
@@ -162,14 +165,24 @@ export class LiveCallOutput {
   // GPT-Live starts from the server's greeting context, with no response.create.
   this.greetingStarted=true;this.generating=false;this.setVAD(true);
  }
- async usePreparedFallback(){
+ async usePreparedFallback(reason='De spontane stem week af van het Nederlands.'){
   if(this.fallingBack||!live(this.call)||this.call.mode!=='ai')return;this.fallingBack=true;
   this.audio?.setListening(false);this.audio?.setSession({...this.call,aiMuted:true},{enabled:true});this.audio?.clearPresenter();this.playing=false;this.generating=false;
   const peer=this.peer,channel=this.channel;if(peer){peer.ontrack=null;peer.onconnectionstatechange=null;}if(channel){channel.onmessage=null;channel.onclose=null;channel.onopen=null;}channel?.close?.();peer?.close?.();this.peer=null;this.channel=null;
-  try{const response=await this.callAction('prepared-fallback');if(!response?.fallback||!live(response.call))throw Error('De veilige spraakovergang is niet bevestigd.');this.call=response.call;this.sessionCall={...response.call};this.sessionReady=true;this.preparedGreetingDone=false;this.error='De spontane stem week af van het Nederlands. De voorbereide Nederlandse dialoog neemt over.';this.audio.setSession(this.call,{enabled:true,voice:(this.engine.bridge.mixer?.voice??100)/100});this.maybePrepared();this.emit();}
+  try{const response=await this.callAction('prepared-fallback');if(!response?.fallback||!live(response.call))throw Error('De veilige spraakovergang is niet bevestigd.');this.call=response.call;this.sessionCall={...response.call};this.sessionReady=true;this.preparedGreetingDone=!!response.call.magicReadyAt;this.fallbackNotice=reason+' De voorbereide Nederlandse dialoog neemt over.';this.error='';this.audio.setSession(this.call,{enabled:true,voice:(this.engine.bridge.mixer?.voice??100)/100});this.maybePrepared();this.emit();}
   catch(error){await this.fail(error);}finally{this.fallingBack=false;}
  }
  event(event){
+  if(this.call?.callProfile==='vlampie-v51-presenter-v1'&&event.type==='session.input_transcript.delta'){
+   // GPT-Live has no input-transcript-complete event. Source intervals separate
+   // utterances; arrival gaps do not, because delta delivery can be uneven.
+   const start=event.start_ms,end=event.end_ms,id=event.event_id;
+   if(Number.isFinite(start)&&Number.isFinite(end)&&start>=0&&end>=start&&typeof event.delta==='string'&&(!id||!this.guestTranscriptIds?.has(id))){
+    if(this.guestTranscriptEnd===null||start-this.guestTranscriptEnd>=800)this.guestTranscript='';
+    if(id){this.guestTranscriptIds??=new Set();this.guestTranscriptIds.add(id);if(this.guestTranscriptIds.size>128)this.guestTranscriptIds.delete(this.guestTranscriptIds.values().next().value);}
+    this.guestTranscript=((this.guestTranscript||'')+event.delta).slice(-300);this.guestTranscriptEnd=Math.max(this.guestTranscriptEnd??0,end);this.guestTranscriptAt=this.now();
+   }
+  }
   if(event.type==='session.started'){this.sessionReady=true;this.greet();}
   if(event.type==='session.output_transcript.delta'){this.transcript=(this.transcript+String(event.delta||'')).slice(-700);if(/\b(?:hello there|how are you|congratulations|you have won|are you happy|what do you|tell me about|let us count|thank you for)\b/iu.test(this.transcript)){void this.usePreparedFallback();return;}if(/\b(?:je|jij|jullie)\b.{0,35}\b(?:bingo|gewonnen|winnaar|wint|winnen)\b|\b(?:prijs|bingo)\b.{0,30}\b(?:gewonnen|winnaar|voor jou|voor jullie)\b/iu.test(this.transcript)){if(this.call?.source==='winner'){void this.usePreparedFallback();return;}void this.fail(Error('De vrije AI-reactie bevat een onbevestigde speluitspraak. Alleen de vaste spelserveraankondiging mag een prijs of bingo bevestigen.'));return;}}
   if(event.type==='session.closed'){if(this.sessionCall)void this.fail(Error('GPT-Live heeft het gesprek beëindigd. Controleer de terugkeer naar de show.'));return;}
@@ -188,7 +201,13 @@ export class LiveCallOutput {
    if(this.api.lastOK&&this.now()-this.api.lastOK>7500){void this.fail(Error('De belstatus kan niet meer worden gecontroleerd. De trekking blijft geblokkeerd.'));return;}
    if(this.greetingPending&&this.now()>this.greetingDeadline){void this.fail(Error('De begroeting kon niet hoorbaar worden afgerond. Controleer het uitzendgeluid.'));return;}
   }
-  this.level=this.meter();return this.state();
+  if(this.call?.callProfile==='vlampie-v51-presenter-v1'&&this.call.mode==='ai'&&this.sessionReady){
+   if((this.audio?.meter('guest')||0)>.035)this.lastGuestSpeech=this.now();
+   // A partial first word must not immediately become a choice. Only offer a
+   // proposal after both measured microphone silence and settled transcript.
+   if(this.guestTranscriptAt&&this.now()-this.guestTranscriptAt>=900&&this.now()-this.lastGuestSpeech>=900&&this.call.magicReadyAt&&!this.call.magic&&!this.proposedChoice){const choice=magicChoiceProposal(this.guestTranscript);if(choice){this.proposedChoice=choice;void this.callAction('magic-proposal',{choice,inputSource:'speech'}).catch(()=>{this.proposedChoice=null;});}}
+  }
+  this.level=this.meter();if(this.call?.callProfile==='vlampie-v51-presenter-v1'&&this.call.mode==='ai'&&this.sessionReady&&!this.call.magicReadyAt&&!this.magicReadyRequested){if(this.level>.035)this.lastPresenterSpeech=this.now();else if(this.lastPresenterSpeech&&this.now()-this.lastPresenterSpeech>=600){this.magicReadyRequested=true;void this.callAction('magic-ready').catch(()=>{this.magicReadyRequested=false;});}}return this.state();
  }
  render(){
   if(!this.overlay)return;const active=live(this.call)&&!!this.sessionCall&&!this.error;
@@ -200,7 +219,7 @@ export class LiveCallOutput {
   // Read the local analyser for every rendered studio snapshot. Server polling
   // and heartbeats are deliberately slower and must not determine mouth motion.
   this.level=this.meter();const speaking=this.speaking&&!this.call.aiMuted,name=this.call.context?.callName||this.call.name||'Deelnemer',effect=this.effect,elapsed=effect?(this.now()-effect.startedAt)/1000:0,showCue=effect&&elapsed<effect.duration?{...effect,elapsed,hostId:this.call.characterId,source:'live-call',paused:!!this.call.aiMuted}:null;
-  return {...base,hostId:this.call.characterId||base.hostId,speakerId:this.call.characterId||base.speakerId,camera:showCue?.id==='star-shower'?'wide':'host',speaking,mouth:speaking?Math.min(.95,this.level*1.25):0,motion:speaking?'speak':'listen',paused:false,caption:this.transcript,roundTitle:'In gesprek met '+name,pattern:null,showCue,liveCall:{id:this.call.id,gameId:this.call.gameId,name,phase:this.call.phase,mode:this.call.mode,characterId:this.call.characterId},show:{...base.show,scene:'call',liveCall:true,paused:false}};
+  return {...base,hostId:this.activeSpeakerId||this.call.characterId||base.hostId,speakerId:this.activeSpeakerId||this.call.characterId||base.speakerId,camera:showCue?.id==='star-shower'?'wide':'host',speaking,mouth:speaking?Math.min(.95,this.level*1.25):0,motion:speaking?'speak':'listen',paused:false,caption:this.transcript,roundTitle:'In gesprek met '+name,pattern:null,showCue,liveCall:{id:this.call.id,gameId:this.call.gameId,name,phase:this.call.phase,mode:this.call.mode,characterId:this.call.characterId},show:{...base.show,scene:'call',liveCall:true,paused:false}};
  }
  async fail(error){
   if(this.failing||!this.sessionCall)return;this.failing=true;const call=this.sessionCall;this.error=error?.message||'De live-verbinding is onderbroken.';this.status='failed';
@@ -211,7 +230,7 @@ export class LiveCallOutput {
   const call=this.sessionCall;this.epoch++;if(block&&call)this.blockedId=call.id;
   clearTimeout(this.guestWaitTimer);const wait=this.guestWait;this.guestWait=null;wait?.resolve();
   const hadRealtime=!!this.realtimeId||!!this.peer;
-  this.audio?.stopSession();this.sessionCall=null;this.level=0;this.playing=false;this.generating=false;this.greetingStarted=false;this.greetingPending=false;this.greetingGenerated=false;this.greetingPlaybackEnded=false;this.transcript='';this.realtimeId=null;this.sessionReady=false;this.preparedTask=null;this.preparedGreetingDone=false;this.preparedOutroDone=false;this.preparedMagicId=null;this.effect=null;
+  this.audio?.stopSession();this.sessionCall=null;this.level=0;this.playing=false;this.generating=false;this.greetingStarted=false;this.greetingPending=false;this.greetingGenerated=false;this.greetingPlaybackEnded=false;this.transcript='';this.guestTranscript='';this.guestTranscriptEnd=null;this.guestTranscriptAt=0;this.lastGuestSpeech=0;this.guestTranscriptIds?.clear();this.proposedChoice=null;this.realtimeId=null;this.sessionReady=false;this.preparedTask=null;this.preparedGreetingDone=false;this.preparedOutroDone=false;this.preparedMagicId=null;this.magicReadyRequested=false;this.lastPresenterSpeech=0;this.effect=null;
   const peer=this.peer,channel=this.channel;this.peer=null;this.channel=null;
   if(channel){try{if(channel.readyState==='open')channel.send(JSON.stringify({type:'session.close'}));}catch{}channel.onmessage=null;channel.onopen=null;channel.onclose=null;try{channel.close();}catch{}}
   if(peer){peer.ontrack=null;peer.onconnectionstatechange=null;try{peer.close();}catch{}}
@@ -226,7 +245,7 @@ export class LiveCallOutput {
   if(this.media.onRemoteTrack===this.trackHandler)this.media.onRemoteTrack=oldTrack;
   if(this.media.onState===this.stateHandler)this.media.onState=oldState;
   if(this.media.onFailure===this.failureHandler)this.media.onFailure=oldFailure;
-  if(this.engine.bridge?.getLiveCall===this.getLiveCall)this.engine.bridge.getLiveCall=this.oldGetLiveCall;
+  if(this.engine.bridge?.getLiveCall===this.getLiveCall){this.engine.bridge.getLiveCall=this.oldGetLiveCall;this.engine.bridge.getLiveCallMeter=this.oldGetLiveCallMeter;}
   for(const track of this.programMediaStream?.getTracks?.()||[])track.stop();this.programMediaStream=null;
   await this.audio?.dispose();this.overlay?.remove();this.overlay=null;
  }

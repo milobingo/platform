@@ -1,3 +1,6 @@
+import {v51ImportedClipKey} from './vlampie-v51-call-media.js';
+import {v51PresenterConfiguration} from './vlampie-v51-presenter-scope.js';
+import {LIVE_CALL_REACTIONS} from '../public/vlampie-v51-call-script.js';
 import {BingoStore} from './bingo-store.js';
 import {CharacterSettingsStore} from './character-settings.js';
 import {characterVoiceKey,voicePath,fixedSpeechFor} from './voice-cache.js';
@@ -13,9 +16,9 @@ import {assertVlampieV5FixtureAccess} from './vlampie-v5-fixture.js';
 const problem=(message,status=409,code='show_audio_unavailable')=>Object.assign(new Error(message),{status,code});
 const hash=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(value)))),byte=>byte.toString(16).padStart(2,'0')).join('');
 export const MAX_SHOW_AUDIO_ITEMS=3000;
-export function showCallPresenters(game){
- const plan=game.plan,presenters=new Set(),v5=!!vlampieV22Profile(game),add=id=>{if(v5?id==='vlampie':CHARACTER_IDS.includes(id))presenters.add(id);};
- add(plan.leadId||(v5?'vlampie':'milo'));add(plan.cohostId);
+export function showCallPresenters(game,{presenterIds=[]}={}){
+ const plan=game.plan,presenters=new Set(),v5=!!vlampieV22Profile(game),add=id=>{if(v5?id==='vlampie'||presenterIds.includes(id):CHARACTER_IDS.includes(id))presenters.add(id);};
+ add(plan.leadId||(v5?'vlampie':'milo'));add(plan.cohostId);for(const id of presenterIds)add(id);
  for(const block of plan.blocks){add(block.speakerId);for(const turn of block.dialogue||[])add(turn.speakerId);}
  for(const cue of plan.manualCues||[])add(cue.speakerId);
  // Keep deliberately chosen presenters for the rest of this show, including
@@ -24,7 +27,7 @@ export function showCallPresenters(game){
  for(const cue of game.callCues||[])add(cue.characterId);
  return [...presenters];
 }
-export function showAudioScripts(game){
+export function showAudioScripts(game,{presenterIds=[]}={}){
  const plan=game.plan,lead=plan.leadId||(game.brandId==='vlampie'?'vlampie':'milo'),brand=game.brandId==='vlampie'?'vlampie':'milo',scripts=[],roundSpeakers=new Set([lead]);
  const add=(text,characterId=lead,kind='plan',id=null)=>{if(typeof text==='string'&&text.trim())for(const [chunkIndex,chunk] of splitSpeechText(text).entries())scripts.push({text:chunk.trim(),characterId,kind,id,chunkIndex});};
  add(showBrand(brand).intro,lead,'opening','brand-opening');
@@ -44,7 +47,8 @@ export function showAudioScripts(game){
  // Prepare only this show's chosen cast, including a deliberately scheduled
   // manual presenter. Other profiles remain available for an explicit change.
  // These scripts never contain a child's name or information from backstage.
- if(brand==='milo'||vlampieV22Profile(game))for(const speaker of showCallPresenters(game))for(const [key,text] of Object.entries(LIVE_CALL_LINES))add(text,speaker,'live-call',key);
+ if(brand==='milo'||vlampieV22Profile(game))for(const speaker of showCallPresenters(game,{presenterIds}))for(const [key,text] of Object.entries(LIVE_CALL_LINES))add(text,speaker,'live-call',key);
+ if(presenterIds.length)for(const speaker of presenterIds)for(const [key,text]of Object.entries(LIVE_CALL_REACTIONS))add(text,speaker,'live-call-reaction',key);
  return scripts;
 }
 export async function buildShowAudioManifest(env,owner,gameId,{includeReadiness=true}={}){
@@ -52,11 +56,11 @@ export async function buildShowAudioManifest(env,owner,gameId,{includeReadiness=
  const row=await new BingoStore(env.DB).game(gameId);if(!row||row.owner_id!==owner)throw problem('Deze show hoort niet bij jouw regie.',403,'forbidden');
  const game=row.data;assertVlampieV5FixtureAccess(env,game,{user:owner,admin:true});if(game.cancelledAt||game.status==='finished')throw problem('Deze show is beëindigd. De presentator blijft stil.',409,'show_cancelled');
  const settings=await new CharacterSettingsStore(env.DB).read(owner),characters=new Map(settings.characters.map(character=>[character.id,character])),items=[],seen=new Map();
- for(const script of showAudioScripts(game)){
+ for(const script of showAudioScripts(game,{presenterIds:v51PresenterConfiguration(env,game)?.presenters||[]})){
   const character=characters.get(script.characterId);if(!character)throw problem('Een spreker uit het draaiboek is niet beschikbaar.',400,'invalid_character');
-  const speed=character.speed,key=await characterVoiceKey(owner,character,speed,script.text),previous=seen.get(key);
+  const speed=character.speed,baseKey=await characterVoiceKey(owner,character,speed,script.text),resolved=await v51ImportedClipKey(env,game,character.id,script.text,baseKey),key=resolved.clip,previous=seen.get(key);
   if(previous){previous.sources.push({kind:script.kind,id:script.id,chunkIndex:script.chunkIndex});continue;}
-  const item={key,clip:key,characterId:character.id,characterRevision:character.revision,speed,text:script.text,kind:script.kind,id:script.id,sources:[{kind:script.kind,id:script.id,chunkIndex:script.chunkIndex}],ready:false,durationMs:null};seen.set(key,item);items.push(item);
+  const item={key,clip:key,characterId:character.id,characterRevision:character.revision,speed,text:script.text,kind:script.kind,id:script.id,sources:[{kind:script.kind,id:script.id,chunkIndex:script.chunkIndex}],ready:false,durationMs:null,...(resolved.imported?{requiresImportApproval:true}:{})};seen.set(key,item);items.push(item);
   if(items.length>MAX_SHOW_AUDIO_ITEMS)throw problem('Het draaiboek bevat te veel verschillende stemfragmenten. Verdeel het over meerdere shows.',413,'show_audio_capacity');
  }
  const fingerprint=await hash([SPEECH_POLICY_VERSION,game.id,game.preparationRevision||0,items.map(item=>[item.key,item.sources])]);
@@ -66,4 +70,4 @@ export async function buildShowAudioManifest(env,owner,gameId,{includeReadiness=
  const ready=items.filter(item=>item.ready).length;
  return {version:1,gameId:game.id,policyVersion:SPEECH_POLICY_VERSION,fingerprint,items,total:items.length,ready,complete:includeReadiness&&ready===items.length};
 }
-export function scopedShowAudioManifest(manifest){return {version:manifest.version,gameId:manifest.gameId,policyVersion:manifest.policyVersion,fingerprint:manifest.fingerprint,total:manifest.total,ready:manifest.ready,complete:manifest.complete,items:manifest.items.map(({key,clip,durationMs,ready,characterId,sources})=>{const call=sources.find(source=>source.kind==='live-call'),callBindings=sources.filter(source=>source.kind==='live-call-block').map(source=>{const split=source.id.lastIndexOf(':');return {callBlockId:source.id.slice(0,split),callKey:source.id.slice(split+1),characterId};}),number=sources.find(source=>source.kind==='number'&&/^ball-\d+$/.test(source.id||''));return {key,clip,durationMs,ready,...(callBindings.length?{callBindings}:{}),...(number?{officialNumber:Number(number.id.slice(5))}:{}),...(call?{callKey:call.id,characterId}: {})};})};}
+export function scopedShowAudioManifest(manifest){return {version:manifest.version,gameId:manifest.gameId,policyVersion:manifest.policyVersion,fingerprint:manifest.fingerprint,total:manifest.total,ready:manifest.ready,complete:manifest.complete,items:manifest.items.map(({key,clip,durationMs,ready,characterId,sources})=>{const call=sources.find(source=>['live-call','live-call-reaction'].includes(source.kind)),callBindings=sources.filter(source=>source.kind==='live-call-block').map(source=>{const split=source.id.lastIndexOf(':');return {callBlockId:source.id.slice(0,split),callKey:source.id.slice(split+1),characterId};}),number=sources.find(source=>source.kind==='number'&&/^ball-\d+$/.test(source.id||''));return {key,clip,durationMs,ready,...(callBindings.length?{callBindings}:{}),...(number?{officialNumber:Number(number.id.slice(5))}:{}),...(call?{callKey:call.id,characterId}: {})};})};}

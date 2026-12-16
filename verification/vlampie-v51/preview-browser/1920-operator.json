@@ -1,0 +1,38 @@
+{
+  "width": 1920,
+  "role": "operator",
+  "synthetic": true,
+  "actualUnreal": false,
+  "actualProgramme": false,
+  "actualJpegDecode": true,
+  "image": {
+    "complete": true,
+    "width": 640,
+    "height": 360
+  },
+  "mediaAttempts": [],
+  "api": [
+    {
+      "method": "GET",
+      "game": "d4d434d0-1339-475c-b207-36c41fbbb735",
+      "preview": "1"
+    },
+    {
+      "method": "GET",
+      "game": "d4d434d0-1339-475c-b207-36c41fbbb735",
+      "preview": "1"
+    },
+    {
+      "method": "GET",
+      "game": "d4d434d0-1339-475c-b207-36c41fbbb735",
+      "preview": "1"
+    },
+    {
+      "method": "GET",
+      "game": "d4d434d0-1339-475c-b207-36c41fbbb735",
+      "preview": "1"
+    }
+  ],
+  "errors": [],
+  "external": []
+}

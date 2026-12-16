@@ -54,6 +54,6 @@
             if(Camera22==TEXT("game")){P=FVector(-1210.,0.,Kind==TEXT("pusher")?505.:350.);A=FVector(-337.,0.,244.);Fov=57;}
         }
         // Integrated camera framing only affects the confirmed native programme camera.
-        // Preview is metadata until TAKE; this build has no separate preview render target.
+        // V5.1 Preview uses its own SceneCapture2D; it never enters this programme path.
         if(bPlatformV5)PlatformGrandPose(PlatformMoveTime(Time13()),P,A,Fov);
         if(bPlatformV5&&PlatformHasFraming){P+=PlatformFramingOffset;Fov=PlatformFramingFov;}

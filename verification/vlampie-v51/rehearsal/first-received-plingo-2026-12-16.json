@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "measuredAt": "2026-12-16",
+  "environment": "private staging",
+  "applicationCommit": "8f0d8a3",
+  "gameId": "d4d434d0-1339-475c-b207-36c41fbbb735",
+  "generation": 5,
+  "nativeBuildSha256": "c4957c9d02215083c1f7ca646b38956313f1aee91f0306d4c461dda94c109340",
+  "browserVersion": "156.0.8078.4",
+  "realParticipants": 0,
+  "orders": 0,
+  "recording": {
+    "fileName": "Vlampie-V51-Plingo82-ontvangen.mp4",
+    "sha256": "d6f7f7060d0250a2590b4f10a0eda58689ca07c48a84a34e7e80a321fb6a3cc6",
+    "bytes": 56930339,
+    "seconds": 354.924333,
+    "video": {
+      "codec_name": "h264",
+      "codec_type": "video",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "87800/3549"
+    },
+    "audio": {
+      "codec_name": "aac",
+      "codec_type": "audio",
+      "avg_frame_rate": "0/0"
+    },
+    "actualReceivedWebRTC": true,
+    "interpolatedFrames": 0,
+    "originalWebM": {
+      "fileName": "received-programme-1797417779251.webm",
+      "sha256": "339e264a44a10f54bd3d8610b61192023006a07624cb59223af62c421dbf562c",
+      "bytes": 124459126
+    },
+    "keptOutsideGit": true
+  },
+  "offlineDecode": {
+    "decodedFrames": 8780,
+    "durationSeconds": 354.924333,
+    "invalidTimecodes": 0,
+    "sourceSegments": [
+      {
+        "source": "2d",
+        "firstSeconds": 0,
+        "lastSeconds": 144.368,
+        "frames": 3302,
+        "uniqueSourceFrames": 3302,
+        "invalidTimecodes": 0,
+        "seconds": 144.368,
+        "uniqueSourceFps": 22.865177878754295
+      },
+      {
+        "source": "3d",
+        "firstSeconds": 144.432,
+        "lastSeconds": 311.356,
+        "frames": 4481,
+        "uniqueSourceFrames": 4481,
+        "invalidTimecodes": 0,
+        "seconds": 166.924,
+        "uniqueSourceFps": 26.838561261412377
+      },
+      {
+        "source": "2d",
+        "firstSeconds": 311.41,
+        "lastSeconds": 354.903,
+        "frames": 997,
+        "uniqueSourceFrames": 997,
+        "invalidTimecodes": 0,
+        "seconds": 43.492999999999995,
+        "uniqueSourceFps": 22.900236819718117
+      }
+    ],
+    "positiveAudioIntervals": [
+      {
+        "firstSeconds": 0,
+        "lastSeconds": 0,
+        "positiveBins": 1,
+        "maxRms": 0.019386948448147312
+      },
+      {
+        "firstSeconds": 54.6,
+        "lastSeconds": 55.3,
+        "positiveBins": 8,
+        "maxRms": 0.1603928011424292
+      },
+      {
+        "firstSeconds": 334,
+        "lastSeconds": 334.7,
+        "positiveBins": 8,
+        "maxRms": 0.16054660562378487
+      }
+    ],
+    "positiveAudioBins": 17,
+    "audioDurationSeconds": 354.92266666666666,
+    "clockSynchronizationVerified": false,
+    "latencyMeasurementApproved": false
+  },
+  "nativeFinal": {
+    "frame": 2459,
+    "frameCount": 2460,
+    "geometrySha256": "e3ea9a5f0c9941a81607ed0a983e16ace42021f69b2df3ffc52e1cec9ab00dbd",
+    "resultId": "80a2ab1a-7ca1-412a-9596-ccb1ecf92c4b",
+    "presentationId": "fd0b0af1-7950-4933-b72f-e8592e6868e2"
+  },
+  "observed": {
+    "wholePlingoAnimationInRecording": true,
+    "leading2D": true,
+    "trailing2D": true,
+    "nativeGameVisuallyConfirmedAtSeconds": [
+      190,
+      230,
+      267
+    ],
+    "winnerVisible": "Proefkind A",
+    "actualTestChimes": true,
+    "gameplaySpeechOrMusic": false,
+    "vsmWarningVisible": true,
+    "stable30fpsPassed": false,
+    "physicalOBS": false,
+    "physicalChromecast": false,
+    "physicalAirPlay": false,
+    "completeShow": false
+  },
+  "receiverTermination": {
+    "recordingFinalizationFailed": true,
+    "cause": "Playwright default signal handler raced recorder flush",
+    "rawWebMChunksPreserved": true,
+    "offlineMP4ConversionPassed": true,
+    "fix": "Receiver explicitly disables Playwright process signal handlers; actual child-process Chromium SIGTERM regression passed."
+  },
+  "soak": {
+    "requiredSeconds": 3600,
+    "observedSeconds": 356.114,
+    "status": "incomplete, intentionally interrupted after first milestone",
+    "passed": false,
+    "receiverStalls": 0
+  },
+  "priorAttemptsPreserved": [
+    {
+      "attempt": 1,
+      "failure": "SDK script route used Uint8Array rather than Buffer; no receiving media or recordings"
+    },
+    {
+      "attempt": 2,
+      "failure": "connected but publisher not online; no tracks, media or recordings; own receiver safely stopped"
+    }
+  ],
+  "missing": [
+    "warning-free native repetition",
+    "stable received 720p30",
+    "native minigame sound and correctly timed winner announcement",
+    "full four-round show and seven separate received minigame videos",
+    "actual hour soak",
+    "physical OBS, Chromecast and AirPlay",
+    "two human general rehearsals"
+  ]
+}

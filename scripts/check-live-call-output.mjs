@@ -98,3 +98,24 @@ test('a pending resume cannot resurrect scripted speech over a live caller; paus
  bridge.setLiveCallActive(false);Object.assign(bridge,{voiceId:'scripted-c',loadToken:'scripted-c',buffer:{duration:4},ack:{id:'scripted-c',status:'playing'},source:{stop(){},disconnect(){}},started:6,playbackOffset:0});
  await bridge.applyVoice({id:'scripted-c',phase:'pause'});assert.equal(suspends,0);assert.equal(bridge.ack.status,'paused');assert.equal(bridge.voiceElapsed,1000);
 });
+
+
+test('two consecutive V51 GPT-Live calls each wait for their own actual greeting before enabling magic',async()=>{
+ const h=setup();let now=1000;h.output.now=()=>now;
+ for(const [index,name]of ['Sophie','Daan'].entries()){
+  const c={...call('v51-ai-'+index,name),callProfile:'vlampie-v51-presenter-v1',mode:'ai'};await ready(h.output,c);assert.equal(h.output.magicReadyRequested,false);assert.equal(h.output.lastPresenterSpeech,0);
+  h.output.audio.presenterAnalyser.sample=128;h.output.tick();assert.equal(h.calls.filter(item=>item.action==='magic-ready').length,index,'silence or the previous caller never counts as a new greeting');
+  h.output.audio.presenterAnalyser.sample=145;h.output.tick();now+=700;h.output.audio.presenterAnalyser.sample=128;h.output.tick();await flush();assert.equal(h.calls.filter(item=>item.action==='magic-ready').length,index+1);assert.equal(h.output.magicReadyRequested,true);
+  await h.output.sync({...c,phase:'returning'});await flush();assert.equal(h.output.magicReadyRequested,false);assert.equal(h.output.lastPresenterSpeech,0);now+=2000;
+ }
+ assert.equal(h.calls.filter(item=>item.path?.endsWith('/realtime')).length,2);assert.equal(h.calls.filter(item=>item.action==='resume-draw').length,0);await h.output.dispose();
+});
+
+// Local provider/audio test doubles; this is not a real GPT-Live rehearsal.
+test('V51 fragmented ambiguous speech never proposes; a later source-separated clear utterance can propose after actual silence',async()=>{
+ const h=setup();let now=1000;h.output.now=()=>now;const c={...call('v51-input','Sophie'),callProfile:'vlampie-v51-presenter-v1',mode:'ai',magicReadyAt:900};await ready(h.output,c);
+ h.output.event({type:'session.input_transcript.delta',event_id:'input-1',delta:'Sterren',start_ms:1000,end_ms:1300});h.output.audio.guestAnalyser.sample=145;h.output.tick();assert.equal(h.calls.some(item=>item.action==='magic-proposal'),false);
+ now+=250;h.output.event({type:'session.input_transcript.delta',event_id:'input-2',delta:' of bubbels? Ik weet het nog niet.',start_ms:1300,end_ms:2200});h.output.audio.guestAnalyser.sample=128;now+=1200;h.output.tick();assert.equal(h.calls.some(item=>item.action==='magic-proposal'),false);
+ h.output.event({type:'session.input_transcript.delta',event_id:'input-3',delta:'Bubbels graag!',start_ms:3600,end_ms:4200});h.output.event({type:'session.input_transcript.delta',event_id:'input-3',delta:'Bubbels graag!',start_ms:3600,end_ms:4200});h.output.audio.guestAnalyser.sample=145;h.output.tick();now+=1200;h.output.tick();assert.equal(h.calls.some(item=>item.action==='magic-proposal'),false,'a still audible caller cannot be treated as finished');
+ h.output.audio.guestAnalyser.sample=128;now+=1000;h.output.tick();await flush();assert.equal(h.output.guestTranscript,'Bubbels graag!');assert.deepEqual(h.calls.filter(item=>item.action==='magic-proposal').map(item=>item.body),[{choice:'bubbles',inputSource:'speech'}]);assert.equal(h.calls.some(item=>item.action==='magic-choice'),false);await h.output.dispose();assert.equal(h.output.guestTranscript,'');assert.equal(h.output.proposedChoice,null);
+});

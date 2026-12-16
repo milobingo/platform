@@ -18,6 +18,9 @@
 
     #include "VlampiePlatformControlsV5.inl"
     #include "VlampiePlatformCameraV5.inl"
+    #include "VlampiePlatformPreviewV51.inl"
+    #include "VlampiePlatformCallV51.inl"
+    #include "VlampiePlatformTimelineV51.inl"
     bool ValidatePlatformBroadcast(const FDict& P,const FString& Source,double Now,double& Until) const
     {
         Until=0;if(Source==TEXT("2d"))return true;
@@ -45,6 +48,8 @@
         TArray<uint8> ModuleBytes;const FString Module=FModuleManager::Get().GetModuleFilename(TEXT("DuindorpLive"));if(!FFileHelper::LoadFileToArray(ModuleBytes,*Module)||ModuleBytes.IsEmpty())return false;PlatformNativeBuildHash=PlatformSHA256(ModuleBytes);
         PlatformCapture=FVlampiePlatformCaptureV5::Start(PlatformDirectory,PlatformNativeBuildHash);
         FString CaptureArgument;if(FParse::Value(FCommandLine::Get(),TEXT("VlampiePlatformCaptureDirectory="),CaptureArgument)&&!PlatformCapture)return false;
+        if(!InitPlatformPreviewV51())return false;
+        InitPlatformCallBubblesV51();
         StopTracks();if(Music.IsValid())Music->Stop();
         UE_LOG(LogTemp,Display,TEXT("Duindorp V22 platform mode: read-only projection; no local audio or local cue transport."));
         return true;
@@ -72,7 +77,7 @@
             R->SetStringField(FieldKey,PlatformPacket->GetStringField(FieldKey));
         R->SetNumberField(TEXT("generation"),PlatformPacket->GetNumberField(TEXT("generation")));
         R->SetNumberField(TEXT("sequence"),double(PlatformSequence));
-        R->SetStringField(TEXT("status"),Applied?TEXT("applied"):TEXT("failed"));
+        R->SetStringField(TEXT("status"),Applied?TEXT("applied"):TEXT("failed"));R->SetNumberField(TEXT("capturedAt"),FMath::FloorToDouble(Time13()*1000.));
         R->SetObjectField(TEXT("appliedVersion"),PlatformSnapshot->GetObjectField(TEXT("version")));
         R->SetArrayField(TEXT("drawn"),PlatformSnapshot->GetArrayField(TEXT("drawn")));
         R->SetField(TEXT("lastNumber"),PlatformSnapshot->Values[TEXT("lastNumber")]);
@@ -84,6 +89,8 @@
         R->SetNumberField(TEXT("resultProtocolVersion"),1);R->SetStringField(TEXT("nativeBuildSha256"),PlatformNativeBuildHash);
         TArray<TSharedPtr<FJsonValue>> Moves;for(const TCHAR* Move:{TEXT("grand-opening"),TEXT("grand-intro"),TEXT("grand-finale")}){FDict M=MakeShared<FJsonObject>();M->SetStringField(TEXT("id"),Move);M->SetNumberField(TEXT("durationMs"),PlatformMoveDuration(Move));Moves.Add(MakeShared<FJsonValueObject>(M));}R->SetArrayField(TEXT("supportedMoves"),Moves);
         TArray<TSharedPtr<FJsonValue>> ResultGames;for(const TCHAR* Game:{TEXT("plingo"),TEXT("race"),TEXT("stack"),TEXT("wheel"),TEXT("case"),TEXT("pusher"),TEXT("midnight")})ResultGames.Add(MakeShared<FJsonValueString>(Game));R->SetArrayField(TEXT("supportedResultGames"),ResultGames);
+        R->SetObjectField(TEXT("previewState"),PlatformPreviewReceiptV51());R->SetObjectField(TEXT("callVisualState"),PlatformCallReceiptV51());
+        const auto Mouth=Host.PlatformMouthReceiptV51();Mouth->SetNumberField(TEXT("audioEnvelopeAgeMs"),FMath::Max(0.,(Time13()-PlatformReceived)*1000.));R->SetObjectField(TEXT("presenterVisualState"),Mouth);
         R->SetObjectField(TEXT("cameraMove"),PlatformMoveReceipt(Time13()));R->SetObjectField(TEXT("resultState"),PlatformResultReceiptV5());
         TArray<TSharedPtr<FJsonValue>> Supported;
         for(const TCHAR* CommandType:{TEXT("camera.prepare"),TEXT("camera.framing"),TEXT("camera.take"),TEXT("camera.reset"),TEXT("camera.move.prepare"),TEXT("camera.move.take"),TEXT("camera.move.pause"),TEXT("camera.move.resume"),TEXT("camera.move.cancel"),TEXT("light.preset"),TEXT("light.intensity"),TEXT("light.pulse"),TEXT("light.mode"),TEXT("actor.action"),TEXT("actor.expression"),TEXT("actor.look"),TEXT("actor.caption"),TEXT("actor.stop"),TEXT("decor.visibility"),TEXT("effect.play"),TEXT("scene.cue")})Supported.Add(MakeShared<FJsonValueString>(CommandType));
@@ -145,7 +152,7 @@
         if(Empty ? !(*S)->HasTypedField<EJson::Null>(TEXT("lastNumber")) :
             !(*S)->TryGetNumberField(TEXT("lastNumber"),Last)||Last!=Confirmed.Last())return false;
         if(Round<0&&!Empty)return false;
-        if(!ReadPlatformRig(*S,false)||!ReadPlatformMove(*S,false,Now,false))return false;
+        if(!ReadPlatformRig(*S,false)||!ReadPlatformMove(*S,false,Now,false)||!ValidatePlatformCallMagicV51(*S,Now)||!ValidatePlatformResultTimelineV51(*S,P,Now))return false;
         bool HasFrame=false,HasPreviewFrame=false;FVector FrameOffset,PreviewOffset;float FrameAngle=64.f,PreviewAngle=64.f;
         if(!ReadPlatformFraming(*S,TEXT("framing"),HasFrame,FrameOffset,FrameAngle)||!ReadPlatformFraming(*S,TEXT("previewFraming"),HasPreviewFrame,PreviewOffset,PreviewAngle))return false;
         const bool Boundary=NewSession||Epoch!=PlatformEpoch||int32(Round)!=PlatformRound;
@@ -177,7 +184,7 @@
         if(Boundary)ResetPlatformMoveV5();
         if(NewSession){ClearPlatformResultV5();PlatformPrivateSequence=0;PlatformSeenCommands.Empty();ResetPlatformControlsV5();}
         if(Recovery){PlatformAction.Empty();PlatformEffect.Empty();PlatformManualScene.Empty();PlatformSceneRecovered=true;PlatformRecoverPending=true;PlatformSceneAt=Now-30.;PlatformSceneKey.Empty();}
-        ReadPlatformRig(*S,true);ReadPlatformMove(*S,true,Now,Recovery);
+        ReadPlatformRig(*S,true);ReadPlatformMove(*S,true,Now,Recovery);ApplyPlatformCallMagicV51(*S,Now,Recovery);
         PlatformHasFraming=HasFrame;PlatformFramingOffset=FrameOffset;PlatformFramingFov=FrameAngle;PlatformHasPreviewFraming=HasPreviewFrame;PlatformPreviewOffset=PreviewOffset;PlatformPreviewFov=PreviewAngle;
         PlatformProgrammeSource=Source;PlatformPrivateBroadcastExpires=BroadcastUntil;
         PlatformPacket=P;PlatformSnapshot=*S;PlatformSequence=int64(Seq);PlatformSession=Session;
@@ -248,7 +255,7 @@
         const float DrawT=Spin?FMath::Min(3.499f,float(Now-PlatformSpinAt)):RevealT;
         FDict MouthMeta=MakeShared<FJsonObject>();float Open=0;
         const FDict* Audio=nullptr;bool Speaking=false;double Value=0;
-        if(!Held&&Now-PlatformReceived<=1.5&&PlatformSnapshot&&PlatformSnapshot->TryGetObjectField(TEXT("audio"),Audio)&&Audio&&Audio->IsValid()&&(*Audio)->TryGetBoolField(TEXT("speaking"),Speaking)&&Speaking&&(*Audio)->TryGetNumberField(TEXT("mouth"),Value))Open=FMath::Clamp(float(Value),0.f,1.f);
+        if(!Lost&&(!Held||PlatformHold==TEXT("call"))&&Now-PlatformReceived<=1.5&&PlatformSnapshot&&PlatformSnapshot->TryGetObjectField(TEXT("audio"),Audio)&&Audio&&Audio->IsValid()&&(*Audio)->TryGetBoolField(TEXT("speaking"),Speaking)&&Speaking&&(*Audio)->TryGetNumberField(TEXT("mouth"),Value))Open=FMath::Clamp(float(Value),0.f,1.f);
         PlatformVisualsV5(Now,Held,Lost,Spin,DrawT,Open);
         Draw.Tick(DrawT,Balls.IsEmpty()?0:Balls.Last());
         View(0);
@@ -266,6 +273,7 @@
             H->Onder=Held?TEXT("Gepauzeerd"):Spin?TEXT("De molen draait"):PlatformCaption;
         }
         TickPlatformResultV5(Dt,Lost);
+        TickPlatformPreviewV51(Now,Lost);WritePlatformInventoryV51(Now);
         // Actor-state ACK, separate from a rendered frame, OBS proof or any programme-source change.
         if(PlatformAwaitingReceipt&&!Lost&&PlatformBlendSeconds<=0)PlatformReplyV5(true);
     }

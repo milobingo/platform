@@ -3,7 +3,10 @@ import {createHash} from 'node:crypto';
 import {PRIVATE_FIXTURE_ORIGIN,PRIVATE_FIXTURE_TARGETS,ORIGINAL_PRIVATE_FIXTURE_GAME,SECOND_PRIVATE_FIXTURE_GAME,PLINGO_REPEAT_PRIVATE_FIXTURE_GAME,CALL_AUDIO_PRIVATE_FIXTURE_GAME,privateFixtureTarget,privateFixtureBinding,privateFixtureAccountsMatch} from './private-fixture-targets.mjs';
 const uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value),sha=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
 const requireValue=condition=>{if(!condition)throw Error('Read-only preservation check refused');};
-export const PRESERVATION_BROADCAST_MANIFESTS=Object.freeze(Object.values(PRIVATE_FIXTURE_TARGETS).map(target=>Object.freeze({gameId:target.gameId,path:target.root+'/fixture.json'})));
+// Historical checker remains limited to its four original manifests. New V5.1
+// data is checked against its own complete pre-provisioning snapshot.
+const historicalIds=Object.freeze([ORIGINAL_PRIVATE_FIXTURE_GAME,SECOND_PRIVATE_FIXTURE_GAME,PLINGO_REPEAT_PRIVATE_FIXTURE_GAME,CALL_AUDIO_PRIVATE_FIXTURE_GAME]);
+export const PRESERVATION_BROADCAST_MANIFESTS=Object.freeze(historicalIds.map(gameId=>{const target=PRIVATE_FIXTURE_TARGETS[gameId];return Object.freeze({gameId,path:target.root+'/fixture.json'});}));
 const reusedTargets=[SECOND_PRIVATE_FIXTURE_GAME,PLINGO_REPEAT_PRIVATE_FIXTURE_GAME,CALL_AUDIO_PRIVATE_FIXTURE_GAME];
 const preservedGameIds=gameId=>gameId===PLINGO_REPEAT_PRIVATE_FIXTURE_GAME?[ORIGINAL_PRIVATE_FIXTURE_GAME,SECOND_PRIVATE_FIXTURE_GAME]:gameId===CALL_AUDIO_PRIVATE_FIXTURE_GAME?[ORIGINAL_PRIVATE_FIXTURE_GAME,SECOND_PRIVATE_FIXTURE_GAME,PLINGO_REPEAT_PRIVATE_FIXTURE_GAME]:[];
 function preservationBindingsMatch(manifest){
@@ -21,7 +24,7 @@ export function validatePreservationManifests(legacy,broadcasts){
  requireValue(legacy?.version===1&&legacy.origin===PRIVATE_FIXTURE_ORIGIN&&uuid(legacy.gameId)&&!privateFixtureTarget(legacy.gameId)&&uuid(legacy.marker)&&legacy.mode!=='private-broadcast'&&Array.isArray(legacy.accounts)&&legacy.accounts.length===3&&legacy.accounts.every(account=>uuid(account.id))&&legacy.accounts[0].role==='regie'&&legacy.accounts.slice(1).every(account=>account.role==='player'));
  requireValue(Array.isArray(broadcasts)&&broadcasts.length<=4);
  const seen=new Set([legacy.gameId]),result=[legacy];
- for(const entry of broadcasts){const m=entry?.manifest,target=privateFixtureTarget(entry?.gameId);requireValue(target&&m?.version===1&&m.origin===target.origin&&m.mode==='private-broadcast'&&['prepared','ready'].includes(m.status)&&m.gameId===target.gameId&&!seen.has(m.gameId)&&privateFixtureBinding(m.gameId,m.marker,m.accounts?.[0]?.id)&&privateFixtureAccountsMatch(m.accounts));
+ for(const entry of broadcasts){const m=entry?.manifest,target=privateFixtureTarget(entry?.gameId);requireValue(target&&historicalIds.includes(entry.gameId)&&m?.version===1&&m.origin===target.origin&&m.mode==='private-broadcast'&&['prepared','ready'].includes(m.status)&&m.gameId===target.gameId&&!seen.has(m.gameId)&&privateFixtureBinding(m.gameId,m.marker,m.accounts?.[0]?.id)&&privateFixtureAccountsMatch(m.accounts));
   if(reusedTargets.includes(m.gameId)){const source=m.reusedSource;requireValue(m.authFixtureGameId===ORIGINAL_PRIVATE_FIXTURE_GAME&&source?.version===1&&source.gameId===ORIGINAL_PRIVATE_FIXTURE_GAME&&uuid(source.resultId)&&sha(source.gameSha256)&&sha(source.resultSha256)&&sha(source.booksSha256)&&source.families&&Object.keys(source.families).length===2&&target.accounts.slice(1).every(account=>source.families[account.id]?.profileId===account.profileId&&sha(source.families[account.id]?.sha256)));}
   if(preservedGameIds(m.gameId).length)requireValue(preservationBindingsMatch(m));
   seen.add(m.gameId);result.push(m);

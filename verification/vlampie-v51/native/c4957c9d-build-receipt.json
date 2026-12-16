@@ -1,0 +1,136 @@
+{
+  "version": 1,
+  "profile": "duindorp-v22",
+  "at": "2026-12-16T10:36:00.134813+00:00",
+  "compiled": true,
+  "runtimeTested": false,
+  "engineBuild": {
+    "MajorVersion": 5,
+    "MinorVersion": 9,
+    "PatchVersion": 0,
+    "Changelist": 60738873,
+    "CompatibleChangelist": 0,
+    "IsLicenseeVersion": 0,
+    "IsPromotedBuild": 1,
+    "BranchName": "++UE5+Release-5.9"
+  },
+  "binary": {
+    "path": "/tmp/vlampie-v51-native-20261216/project/Binaries/Linux/libUnrealEditor-DuindorpLive.so",
+    "bytes": 860016,
+    "sha256": "c4957c9d02215083c1f7ca646b38956313f1aee91f0306d4c461dda94c109340"
+  },
+  "source": [
+    {
+      "path": "Source/DuindorpLive/DuindorpLive.Build.cs",
+      "sha256": "1961f9eff18401fb2a3e669d96cc5bcfec9822c47381ee74fde81fdad9715de4"
+    },
+    {
+      "path": "Source/DuindorpLive/DuindorpLive.cpp",
+      "sha256": "68676784fed15fd2932a4c343cfff3437847687109aae6002138a26f391bd61a"
+    },
+    {
+      "path": "Source/DuindorpLive/FBord.h",
+      "sha256": "3a37266beffcac840c693457f6636420966a20c0a3aa5a91f9114f4ce3312ca2"
+    },
+    {
+      "path": "Source/DuindorpLive/FHouding.h",
+      "sha256": "fc01e4d95d39bf6ac056b6b9f814f646be9c49dac1eb6dfa010e63d7152ffd12"
+    },
+    {
+      "path": "Source/DuindorpLive/FTrekking.h",
+      "sha256": "71559b46b0ef644a4c2d3a5d96ff28fe9097c770fbf7e4977d418ba76ce4610d"
+    },
+    {
+      "path": "Source/DuindorpLive/V13Regie.cpp",
+      "sha256": "0534d22d8ab43617c6cfa0cd0b45e00658b27e45ab2fa7a890e4fdaa15326426"
+    },
+    {
+      "path": "Source/DuindorpLive/V13Regie.h",
+      "sha256": "319f80438018e65a08244549b6f64fe9cd1749dedbe15a3a62d72ec6bfe99e69"
+    },
+    {
+      "path": "Source/DuindorpLive/V14Film.h",
+      "sha256": "6bf31a8864508b78d825b5af4f1d019568677331b492bc86c7713cb9caad8c1d"
+    },
+    {
+      "path": "Source/DuindorpLive/V14Sign.h",
+      "sha256": "9c31451062d85a6f7385f9e7ac5967f02e15c251efd7af605bc15b07620ec328"
+    },
+    {
+      "path": "Source/DuindorpLive/V22Acting.h",
+      "sha256": "fdbb8f9699ead1073f3965243ad9a8b35c6df1863d5b58fa85ab2ad5ddb10bb6"
+    },
+    {
+      "path": "Source/DuindorpLive/V22Camera.inl",
+      "sha256": "69b5faa191143f00c988198b9006e7d2f0f2525f93fdf627938a620d727d8ae4"
+    },
+    {
+      "path": "Source/DuindorpLive/V22CueTiming.h",
+      "sha256": "969ff4a9c53ea07751da399291738746e74e3d40d1810ef5578729846f291e23"
+    },
+    {
+      "path": "Source/DuindorpLive/V22Gala.h",
+      "sha256": "ad3beaa43d83d01129c12d7d5eca3fc7df2c663f2652ffe2913ad7bb125ccdfe"
+    },
+    {
+      "path": "Source/DuindorpLive/V22Licht.h",
+      "sha256": "978e1082638f1d5e1922a133bcb6a1a928e2cbedac8413a2c05cbb2608ae87fb"
+    },
+    {
+      "path": "Source/DuindorpLive/V22Partituur.h",
+      "sha256": "a539a7c31d893f28083bae02a11424db8b60e3da9de1b11794ee090b4fa44d66"
+    },
+    {
+      "path": "Source/DuindorpLive/V22Speler.inl",
+      "sha256": "4bccf5ae8309b64145a5fa2596a5d2d9ad6d85a34a6bee4ef507f24c0685149c"
+    },
+    {
+      "path": "Source/DuindorpLive/V22Wand.h",
+      "sha256": "33ff3b7fa9caec924824c45b558b935491ca175f0e07adbb5ed04cbcd76b7382"
+    },
+    {
+      "path": "Source/DuindorpLive/VLicht.h",
+      "sha256": "38eb3cc551ac20f09482bdd0e4a2ff40c8dffc33185b9fb83428e253f570453e"
+    },
+    {
+      "path": "Source/DuindorpLive/VlampiePlatformCallV51.inl",
+      "sha256": "6ebd900ba469ec65ceb17d01d66b2b2a1f088334ade5e30b3124799ab7a1cd76"
+    },
+    {
+      "path": "Source/DuindorpLive/VlampiePlatformCameraV5.inl",
+      "sha256": "93e9e412ab2b5159ce452c3172c5f28552cfd1188a2e39917b9976511af0b9fe"
+    },
+    {
+      "path": "Source/DuindorpLive/VlampiePlatformCaptureV5.h",
+      "sha256": "dd59ff02e9a5b6314e9cc0af01e920228066c0b793e492c3984bbb6e644d089a"
+    },
+    {
+      "path": "Source/DuindorpLive/VlampiePlatformControlsV5.inl",
+      "sha256": "bbfe56cd40a41c5716f8dff7f3bf0cab66fbd9e93d7bc82916d0e6ed313811b8"
+    },
+    {
+      "path": "Source/DuindorpLive/VlampiePlatformGamesV5.inl",
+      "sha256": "55e2db2808a03f6864aeeb701341755d91d125423cd4676baeb93a7911346bfd"
+    },
+    {
+      "path": "Source/DuindorpLive/VlampiePlatformPreviewV51.inl",
+      "sha256": "d5face9214d37dfdc9bde4576255aff851b8d8ffd175456be0da45c52ada0d0e"
+    },
+    {
+      "path": "Source/DuindorpLive/VlampiePlatformV5.inl",
+      "sha256": "3fb8d0ac30a041b173835833062493048a7db7b34baf451bafa88092e251a115"
+    },
+    {
+      "path": "Source/DuindorpLive/VlampieSHA256.h",
+      "sha256": "dc44e30016e189b148eec1febbc5b0c2c89d2ce2aa85983f4c28ab0fba78a27d"
+    },
+    {
+      "path": "Source/DuindorpLive.Target.cs",
+      "sha256": "896a1f1a274737b25afb5366aa487c6d821020623d6ff24e64503cb2a187288c"
+    },
+    {
+      "path": "Source/DuindorpLiveEditor.Target.cs",
+      "sha256": "bc7794af460eb7495710d278305b1f72aebe0d3e121505c2f01a5d9a256d94e0"
+    }
+  ]
+}

@@ -1,6 +1,11 @@
 #include "V13Regie.h"
 #include "VlampieSHA256.h"
 #include "VlampiePlatformCaptureV5.h"
+#include "Engine/SceneCapture2D.h"
+#include "Components/SceneCaptureComponent2D.h"
+#include "Engine/TextureRenderTarget2D.h"
+#include "TextureResource.h"
+#include "Components/LightComponent.h"
 #include "Modules/ModuleManager.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
@@ -211,6 +216,7 @@ struct FStudioV13
     }
     void Close()
     {
+        StopPlatformPreviewV51();StopPlatformCallBubblesV51();
         if(PlatformCapture){PlatformCapture->Stop();PlatformCapture.Reset();}
         Clear();
         if(V22)Licht.Restore();

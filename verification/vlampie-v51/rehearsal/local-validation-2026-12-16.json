@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "measuredAt": "2026-12-16T10:31:53.503368+00:00",
+  "status": "geslaagd",
+  "environment": "isolated development VPS",
+  "baselineHead": "8f0d8a3168d338036bc421ef290490c12381a6c7",
+  "runtime": "v24.22.1",
+  "tests": {
+    "files": [
+      "tests/vlampie-v51-rehearsal.test.mjs",
+      "tests/vlampie-v51-receiver-browser.test.mjs",
+      "tests/vlampie-v51-native-receipt.test.mjs",
+      "tests/vlampie-v51-result-driver.test.mjs",
+      "tests/vlampie-v51-soak.test.mjs"
+    ],
+    "passed": 21,
+    "failed": 0,
+    "skipped": 0,
+    "durationMs": 23568.185342
+  },
+  "actualLocalAV": {
+    "chromiumDecodedVideo": true,
+    "actualPCM": true,
+    "twoConsecutiveMediaRecorders": true,
+    "originalTracksRemainLive": true,
+    "offlineWebMToH264AACMP4": true,
+    "ffprobeVerified1280x720AndAudio": true,
+    "ffmpegVersion": "7.0.2",
+    "ffprobeVersion": "5.2.0",
+    "temporarySyntheticMediaRemovedAfterTest": true,
+    "realStagingRecording": false
+  },
+  "serverCoverage": {
+    "actualSqliteAndHttpHandlers": true,
+    "completeFourRoundTenPrizeStepFlow": true,
+    "falseClaim": true,
+    "validClaims": 20,
+    "officialResults": 10,
+    "allSevenMinigames": true,
+    "prizeDeliveries": 10,
+    "finale": true,
+    "duplicateLostResponseRecovery": true,
+    "nativeAndMediaPortsAreLocalDoubles": true,
+    "testClockIsInjected": true
+  },
+  "soak": {
+    "actualHourRun": false,
+    "unitClockModelOnly": true,
+    "incompleteRunCannotPass": true
+  },
+  "existingV5Regression": {
+    "passed": 39,
+    "failed": 0,
+    "durationMs": 13449.773512
+  },
+  "lint": {
+    "targeted": "passed"
+  },
+  "productionChanged": false,
+  "externalMessages": 0,
+  "orders": 0,
+  "realParticipants": 0,
+  "approvedGames": [],
+  "files": [
+    {
+      "path": "server/vlampie-v5-minigames.js",
+      "sha256": "133ac839aad8a1be2e2de3092e9bcf665449b2d4a15ae2efff64aeb455cd51a9"
+    },
+    {
+      "path": "scripts/vlampie-v51/rehearsal-browser-api.mjs",
+      "sha256": "ef0995e3a70c03aca0747a5a13803f7f65f17a9541a1fcc3368673db78d0eb34"
+    },
+    {
+      "path": "scripts/vlampie-v51/rehearsal-fixture.mjs",
+      "sha256": "5b820f548d98ef5b8f56f851d1959a24d7b885cabc5038960a743719e8841c48"
+    },
+    {
+      "path": "scripts/vlampie-v51/rehearsal-journal.mjs",
+      "sha256": "1e6d28083ef9e34bc1bbf364735a5a7754f77ce191a68a638f869df214c0f112"
+    },
+    {
+      "path": "scripts/vlampie-v51/rehearsal-mp4.mjs",
+      "sha256": "d36e612ee8632eda536cb058356b2d1292821f218279d971fecc11df40eb5e30"
+    },
+    {
+      "path": "scripts/vlampie-v51/rehearsal-native-receipt.mjs",
+      "sha256": "ed217217c8656b9f53ff8fd16ad6373d39a1092e8eb31ac2f6e8cbab36e4ce55"
+    },
+    {
+      "path": "scripts/vlampie-v51/rehearsal-receiver-browser.mjs",
+      "sha256": "9f916a1f3b0dbefe6f21a876d815d42b83de6a06d9502493126147a4d02d296f"
+    },
+    {
+      "path": "scripts/vlampie-v51/rehearsal-receiver.mjs",
+      "sha256": "61699374b5b980903ead31a96a2f148c2df217df4708352d66580d09da0f6e95"
+    },
+    {
+      "path": "scripts/vlampie-v51/rehearsal-result-cli.mjs",
+      "sha256": "7fe1c214fabd3147df65690be814043868c179cdee837acfd05a6a2029b6b3d1"
+    },
+    {
+      "path": "scripts/vlampie-v51/rehearsal-result.mjs",
+      "sha256": "8e0deaedf4c19681f4f11e88cc52690eeb65ab49ed5202b5baaab14b539ee2c7"
+    },
+    {
+      "path": "scripts/vlampie-v51/rehearsal-show.mjs",
+      "sha256": "2ba0e6ed22d9ef67deb501a291227635241a2a50540f6cbbe5203ea5379f5229"
+    },
+    {
+      "path": "scripts/vlampie-v51/rehearsal-soak.mjs",
+      "sha256": "17c6b0ce538e164579891b70af7ad064345067dbe50fc8696009903c5c20bd98"
+    },
+    {
+      "path": "tests/vlampie-v51-native-receipt.test.mjs",
+      "sha256": "8150eb3881515e16c36570d693c606c2b4c3c13034936b8d824ae4a85177ece3"
+    },
+    {
+      "path": "tests/vlampie-v51-receiver-browser.test.mjs",
+      "sha256": "9f7d86eac3fd480568602ef29937c76867f54a1a7bb8baed695d297208e38b63"
+    },
+    {
+      "path": "tests/vlampie-v51-rehearsal.test.mjs",
+      "sha256": "1500b4e9918e1fc3e6c664433863704f3a18880569b7d6151127f5282c0b5871"
+    },
+    {
+      "path": "tests/vlampie-v51-result-driver.test.mjs",
+      "sha256": "51a722b85dc38fba69e0602134b4e35c66fa0c2a4282c97be84201b02aed9a38"
+    },
+    {
+      "path": "tests/vlampie-v51-soak.test.mjs",
+      "sha256": "bb2907085945763cad79a290a8ae072a75800082f63bc7b14a27a2a3a7df3deb"
+    }
+  ]
+}
