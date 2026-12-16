@@ -1,6 +1,7 @@
 import {v51ImportedClipKey} from './vlampie-v51-call-media.js';
 import {v51PresenterConfiguration} from './vlampie-v51-presenter-scope.js';
-import {LIVE_CALL_REACTIONS} from '../public/vlampie-v51-call-script.js';
+import {LIVE_CALL_REACTIONS,V51_CALL_LINES,V51_CALL_REACTIONS} from '../public/vlampie-v51-call-script.js';
+import {isVlampieV51Fixture} from './vlampie-v51-fixture.js';
 import {BingoStore} from './bingo-store.js';
 import {CharacterSettingsStore} from './character-settings.js';
 import {characterVoiceKey,voicePath,fixedSpeechFor} from './voice-cache.js';
@@ -28,7 +29,7 @@ export function showCallPresenters(game,{presenterIds=[]}={}){
  return [...presenters];
 }
 export function showAudioScripts(game,{presenterIds=[]}={}){
- const plan=game.plan,lead=plan.leadId||(game.brandId==='vlampie'?'vlampie':'milo'),brand=game.brandId==='vlampie'?'vlampie':'milo',scripts=[],roundSpeakers=new Set([lead]);
+ const plan=game.plan,lead=plan.leadId||(game.brandId==='vlampie'?'vlampie':'milo'),brand=game.brandId==='vlampie'?'vlampie':'milo',scripts=[],roundSpeakers=new Set([lead]),v51=presenterIds.length>0&&isVlampieV51Fixture(game);
  const add=(text,characterId=lead,kind='plan',id=null)=>{if(typeof text==='string'&&text.trim())for(const [chunkIndex,chunk] of splitSpeechText(text).entries())scripts.push({text:chunk.trim(),characterId,kind,id,chunkIndex});};
  add(showBrand(brand).intro,lead,'opening','brand-opening');
  for(const block of plan.blocks){
@@ -47,8 +48,8 @@ export function showAudioScripts(game,{presenterIds=[]}={}){
  // Prepare only this show's chosen cast, including a deliberately scheduled
   // manual presenter. Other profiles remain available for an explicit change.
  // These scripts never contain a child's name or information from backstage.
- if(brand==='milo'||vlampieV22Profile(game))for(const speaker of showCallPresenters(game,{presenterIds}))for(const [key,text] of Object.entries(LIVE_CALL_LINES))add(text,speaker,'live-call',key);
- if(presenterIds.length)for(const speaker of presenterIds)for(const [key,text]of Object.entries(LIVE_CALL_REACTIONS))add(text,speaker,'live-call-reaction',key);
+ if(brand==='milo'||vlampieV22Profile(game))for(const speaker of showCallPresenters(game,{presenterIds}))for(const [key,text] of Object.entries(v51?V51_CALL_LINES:LIVE_CALL_LINES))add(text,speaker,'live-call',key);
+ if(presenterIds.length)for(const speaker of presenterIds)for(const [key,text]of Object.entries(v51?V51_CALL_REACTIONS:LIVE_CALL_REACTIONS))add(text,speaker,'live-call-reaction',key);
  return scripts;
 }
 export async function buildShowAudioManifest(env,owner,gameId,{includeReadiness=true}={}){

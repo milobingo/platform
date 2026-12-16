@@ -1,5 +1,4 @@
-import {LIVE_CALL_LINES} from '../public/live-call-script.js';
-import {LIVE_CALL_REACTIONS,V51_CALL_SCRIPT_VERSION,CALL_LINE_LABELS} from '../public/vlampie-v51-call-script.js';
+import {V51_CALL_LINES,V51_CALL_REACTIONS,V51_CALL_SCRIPT_VERSION,CALL_LINE_LABELS,v51PreparedCallBudget} from '../public/vlampie-v51-call-script.js';
 import {savedCharacter} from './character-settings.js';
 import {characterVoiceKey,voicePath,waveDurationMs} from './voice-cache.js';
 import {SPEECH_POLICY_VERSION} from '../public/bingo-speech.js';
@@ -9,13 +8,13 @@ export const bytesHash=async bytes=>Array.from(new Uint8Array(await crypto.subtl
 const textHash=text=>bytesHash(new TextEncoder().encode(text));
 export async function v51ImportedClipKey(env,game,characterId,text,baseClip){
  if(!v51PresenterConfiguration(env,game))return {clip:baseClip,imported:false};
- const key=Object.entries({...LIVE_CALL_LINES,...LIVE_CALL_REACTIONS}).find(([,line])=>line===text.trim())?.[0],draft=game.v5Presenter?.callDrafts?.find(row=>row.characterId===characterId&&row.callKey===key);
+ const key=Object.entries({...V51_CALL_LINES,...V51_CALL_REACTIONS}).find(([,line])=>line===text.trim())?.[0],draft=game.v5Presenter?.callDrafts?.find(row=>row.characterId===characterId&&row.callKey===key);
  if(!key||!draft?.assetId)return {clip:baseClip,imported:false};
  return {clip:await textHash(JSON.stringify(['vlampie-v51-import-v1',game.id,key,baseClip,draft.assetId])),imported:true};
 }
 export async function callSpeechItem(env,game,characterId,callKey){
  const config=v51PresenterConfiguration(env,game);if(!config||!config.presenters.includes(characterId))throw problem('Deze belspraak hoort niet bij deze besloten V5.1-show.','not_found',404);
- const text=LIVE_CALL_LINES[callKey]||LIVE_CALL_REACTIONS[callKey];if(!text)throw problem('Kies een vaste beltekst.');
+ const text=V51_CALL_LINES[callKey]||V51_CALL_REACTIONS[callKey];if(!text)throw problem('Kies een vaste beltekst.');
  const character=await savedCharacter(env,game.ownerId,characterId),clip=await characterVoiceKey(game.ownerId,character,character.speed,text),hash=await textHash(text),resolved=await v51ImportedClipKey(env,game,characterId,text,clip);
  return {version:1,scriptVersion:V51_CALL_SCRIPT_VERSION,callKey,label:CALL_LINE_LABELS[callKey],text,textHash:hash,characterId,characterName:character.name,characterRevision:character.revision,speed:character.speed,clip:resolved.clip};
 }
@@ -35,13 +34,14 @@ async function inspectAudio(env,game,item,draft){
 export async function v51CallSpeechView(env,game){
  const config=v51PresenterConfiguration(env,game);if(!config)return null;
  const entries=[];
- for(const characterId of config.presenters)for(const callKey of [...Object.keys(LIVE_CALL_LINES),...Object.keys(LIVE_CALL_REACTIONS)]){
+ for(const characterId of config.presenters)for(const callKey of [...Object.keys(V51_CALL_LINES),...Object.keys(V51_CALL_REACTIONS)]){
   const item=await callSpeechItem(env,game,characterId,callKey),draft=game.v5Presenter?.callDrafts?.find(row=>row.characterId===characterId&&row.callKey===callKey);let asset=null,error='';
   try{asset=await inspectAudio(env,game,item,draft);}catch(cause){error=cause.message;}
   const approved=!!asset&&draft?.approval?.binding===await textHash(callSpeechBinding(item,asset));
   entries.push({...item,ready:!!asset,approved,status:error?'invalid':!asset?'missing':approved?'approved':'review',error,...(asset?{sha256:asset.sha256,durationMs:asset.durationMs,size:asset.size,quality:asset.quality,source:asset.source}:{}),assetId:draft?.assetId||null,url:draft?.assetId?`/api/vlampie-v5/media/assets/${draft.assetId}?game=${game.id}`:`/api/openai/clips/${item.clip}`});
  }
- return {version:1,available:true,allowAI:config.allowAI,presenters:[...config.presenters],fixedCount:Object.keys(LIVE_CALL_LINES).length,entries,ready:entries.filter(item=>item.ready).length,approved:entries.filter(item=>item.approved).length,expiresAt:config.expiresAt};
+ const budgets=config.presenters.map(characterId=>v51PreparedCallBudget(entries,{characterId,secondPresenterId:config.presenters.find(id=>id!==characterId),maxSeconds:45}));
+ return {version:1,scriptVersion:V51_CALL_SCRIPT_VERSION,available:true,allowAI:config.allowAI,presenters:[...config.presenters],fixedCount:Object.keys(V51_CALL_LINES).length,entries,budgets,ready:entries.filter(item=>item.ready).length,approved:entries.filter(item=>item.approved).length,expiresAt:config.expiresAt};
 }
 export async function changeV51CallSpeech(env,game,body,now){
  if(game.state.drawHold||game.state.callId)throw problem('Rond eerst het actieve belmoment af voordat je belspraak wijzigt.');
@@ -64,4 +64,11 @@ export async function assertV51CallSpeech(env,game,characterId,callKey){
  const item=await callSpeechItem(env,game,characterId,callKey),draft=game.v5Presenter?.callDrafts?.find(row=>row.characterId===characterId&&row.callKey===callKey),asset=await inspectAudio(env,game,item,draft);
  if(!asset||draft?.approval?.binding!==await textHash(callSpeechBinding(item,asset)))throw problem('Deze vaste beltekst is nog niet beluisterd en goedgekeurd voor de actuele stem en tekst.');
  return {...item,sha256:asset.sha256,durationMs:asset.durationMs};
+}
+export async function assertV51PreparedCallBudget(env,game,{characterId,secondPresenterId,maxSeconds=45}){
+ const entries=[];for(const callKey of Object.keys(V51_CALL_LINES))entries.push(await assertV51CallSpeech(env,game,characterId,callKey));
+ if(secondPresenterId)for(const callKey of Object.keys(V51_CALL_REACTIONS))entries.push(await assertV51CallSpeech(env,game,secondPresenterId,callKey));
+ const budget=v51PreparedCallBudget(entries,{characterId,secondPresenterId,maxSeconds});
+ if(!budget.fits)throw problem('De voorbereide belspraak past niet binnen de gesprekstijd met 15 seconden ruimte voor verbinding en keuze. Maak kortere opnames en bereid de belspraak opnieuw voor.','v51_call_audio_budget');
+ return budget;
 }

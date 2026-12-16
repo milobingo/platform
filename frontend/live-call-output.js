@@ -119,7 +119,7 @@ export class LiveCallOutput {
   const binding=call.callProfile==='vlampie-v51-presenter-v1'?(await this.callAction('prepared-line',{callKey:key,characterId},call)).binding:null;
   const clip=await this.engine.bridge.preparedCallClip?.(key,characterId,call.id);
   if(!this.current(call.id,token))return;
-  if(!clip?.bytes||clip.text!==(call.preparedLines?.[key]||callLineText(key))||binding&&binding.clip!==clip.clip)throw Error('Het vaste belletje is nog niet vooraf geladen. Sluit het gesprek veilig af en laad de showaudio bij de voorbereiding.');
+  if(!clip?.bytes||clip.text!==(call.preparedLines?.[key]||callLineText(key,call.callProfile))||binding&&binding.clip!==clip.clip)throw Error('Het vaste belletje is nog niet vooraf geladen. Sluit het gesprek veilig af en laad de showaudio bij de voorbereiding.');
   this.activeSpeakerId=characterId;this.transcript=clip.text;this.emit();
   await this.audio.playPrepared(clip.bytes,{isCurrent:()=>this.current(call.id,token),onStart:()=>{this.playing=true;this.emit();}});
   if(this.current(call.id,token)){this.playing=false;this.emit();}
