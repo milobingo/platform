@@ -272,18 +272,46 @@ verkeerd beschrijvend schemalabel en de daarop geweigerde controle zijn bewaard;
 alleen de expliciet gecorrigeerde lijst is als geldig bewijs gebruikt.
 Dit herstel is geen geplande storingsproef en opent geen uur- of filmgate.
 
-De nieuwe afsluitbron vereist dat laatste opnamehoofdstuk, werkelijk verse 2D,
-geen open officieel werk en normale ontvangerflush vóór de vier gewone
-intrekkingen. De oude en nieuwe RAW worden samen hergehasht; oorspronkelijke
-mislukte uurreports blijven exact gepind en krijgen geen uurcredit. Zeven
-negatieve/positieve lokale controles en een echte inerte import slagen.
-Een afzonderlijke kleine voorbereidingsstap mag bij een stille, inactieve
-show zonder open officieel werk één gewone `pause(true)` uitvoeren, met eigen
-duurzame intentie en behoud van de canonieke stand. Bij een al gepauzeerde
-stand doet deze stap geen mutatie. Acht lokale controles met de echte
-`StudioEngine.pause`-methode slagen; oude spraak, actieve cues, runner of ander
-spelwerk worden geweigerd. De afsluitbronnen zijn alleen voorbereid; hiermee
-is geen pauze of cleanup uitgevoerd.
+De normale afsluitbron voor werkelijk verse 2D en de afzonderlijke gewone
+pauzevoorbereiding blijven onveranderd bewaard. Hun zeven respectievelijk
+acht lokale controles bewijzen bronwerking, geen uitgevoerde cleanup.
+
+## Derde bronuitval en afsluitvoorbereiding, stand 22:43 UTC
+
+De laatst herstelde publisher verloor om **22:21:59.552 UTC** opnieuw zijn
+capturemachtiging: de originele guard meldde `publication-stale` met een
+publicatieleeftijd van **8.126 ms**. Het native proces, de adapter en de
+read-only telemetry zijn niet herstart. Een afzonderlijke kernelobservatie
+om **22:36:06.029 UTC** bevestigde dat exact de bekende publisher niet meer
+bestond en de andere zeven bekende kernprocessen nog hun juiste identiteit
+hadden. De fouttijd en de latere waargenomen afwezigheid blijven afzonderlijk;
+er wordt geen exacte exittijd of pidfd-stop voor dit proces verzonnen.
+De oorspronkelijke diagnostiek en laatste HTTP-metingen zijn gehasht bewaard.
+
+Het tweede opnamehoofdstuk heeft zijn laatste frame om 22:22:00.426 UTC
+geobserveerd en meldt daarna `recordingActive=false` en
+`matchingCurrentTracks=false`. Een doorlopende lokale recorder is daarmee
+geen bewijs van actuele ontvangst. De historische positieve 2D-/PCM-controle
+van 22:14 blijft behouden en krijgt geen nieuwe media-, uur- of filmcredit.
+De eerste volledige Plingo is nog niet uitgevoerd. De beperkte eerste-goalbron
+blijft inert, zonder gematerialiseerde claimadmissie; R3 krijgt geen derde
+publisher. Het visuele doel wordt in een nieuwe zelfstandige R4-proef hervat,
+pas na behoud en normale afsluiting van R3.
+
+Een nieuwe, afzonderlijk benoemde afsluitbron vereist de exacte remote
+publisher-afwezigheid, de oorspronkelijke diagnostiek, het daadwerkelijk
+beëindigde opnamehoofdstuk en een verse canonieke stand van 66 ballen,
+nul uitslagen en geen open spelwerk. Een gewone `pause(true)` kan alleen
+bij aantoonbare huidige bevoegdheid en volledig inactieve spraak/runner;
+een al gepauzeerde stand geeft uitsluitend een read-only bevestiging.
+Daarna zijn echte normale ontvangerflush, hashes van **beide** hoofdstukken
+en de vier gewone intrekkingen vereist. Vijftien gerichte Node-controles
+slagen, waaronder de echte `StudioEngine.pause`; negatieve gevallen omvatten
+actieve spraak, open werk, gewijzigde identiteit, levende publisher en een
+verkeerd of nog actief opnamehoofdstuk. De aparte Pythoncompaan behoudt de
+process-/expiry-/490-bestanden- en B5-controles en claimt geen actuele 2D.
+Alle bronnen zijn op dit meetpunt alleen voorbereid en gereviewd waar vermeld;
+er is hierdoor nog geen pauze, intrekking of processtop uitgevoerd.
 De oorspronkelijke eindtijd blijft **23:06:36.789 UTC**.
 
 ## Afzonderlijke familieclaim-broncorrectie
@@ -305,6 +333,22 @@ broadcast-PG-regressies zijn dat **elf werkelijke PostgreSQL-broncases**;
 ze zijn geen actuele staging- of media-acceptatie. De oude fouten en normale
 vensterduur van 30 seconden blijven ongewijzigd. Deze broncorrecties zijn
 nog geen onderdeel van de werkelijke `43db`-uitrol.
+[PR #32](https://github.com/milobingo/platform/pull/32) heeft inmiddels de
+[volledige CI 49917753439](https://github.com/milobingo/platform/actions/runs/49917753439)
+doorlopen op `93900bb920f85b6ab2fd67dff9472904e52220e5` en is om 22:30:20 UTC
+samengevoegd naar `35fb808bc8a2024b95fe5a007adfd0de20ca1ac8`.
+De [exacte main-CI 49921379938](https://github.com/milobingo/platform/actions/runs/49921379938)
+is om 22:46 UTC als volledig geslaagd bevestigd. De daadwerkelijke uitrol
+naar de oorspronkelijke R3-configuratie moet daarna afzonderlijk worden
+bevestigd; er is op dit meetpunt geen nieuwe staging- of claimuitkomst met
+deze correctie.
+
+De beperkte eerste-prijsstapbron is vóór de derde bronuitval voorbereid en
+lokaal tien keer gecontroleerd. Hij wordt nu niet uitgevoerd: de toekomstige
+app-/claimadmissie is niet gematerialiseerd. De voltooide FULL7-hervatting en
+alle oudere IDs blijven bewaard. Een latere volledige show vereist een
+zelfstandige nieuwe R4-proef nadat R3 normaal is afgesloten; de bestaande
+machtiging wordt daarvoor niet vernieuwd.
 
 ## Afzonderlijke HLS-broncorrectie, nog niet uitgerold
 

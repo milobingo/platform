@@ -29,9 +29,14 @@ private runtimebestanden en toegangsmiddelen staan buiten Git.
   is geslaagd. De
   [volledige PR23-CI 49905134931](https://github.com/milobingo/platform/actions/runs/49905134931)
   is geslaagd op `033d5802c8c02f4b2a7ff1d3fdada054742533f1`.
+- [PR #32](https://github.com/milobingo/platform/pull/32) heeft de
+  [volledige CI 49917753439](https://github.com/milobingo/platform/actions/runs/49917753439)
+  doorlopen en is samengevoegd naar
+  `35fb808bc8a2024b95fe5a007adfd0de20ca1ac8`. De exacte main-CI
+  `49921379938` loopt nog. Dit is nog geen stagingactivatie van die correctie.
 - Productie blijft op de afzonderlijke release `d7d1495`; geen productie-uitrol.
 
-## Actuele R3-gate, stand 22:22 UTC
+## Actuele R3-gate, stand 22:43 UTC
 
 De bewaarde stand heeft 66 bevestigde en werkelijk uitgesproken ballen,
 nul uitslagen en nog geen volledige ontvangen Plingo-film. FULL4 en FULL5
@@ -58,12 +63,35 @@ legacyretry terwijl de afzonderlijke familieclaim-broncorrectie nog niet is
 uitgerold. De elf echte lokale PostgreSQL-broncases omvatten zeven
 familieclaim- en vier broadcastcases; zij bewijzen geen staging-uitkomst.
 
+Om **22:21:59.552 UTC** trok de bestaande captureguard opnieuw de
+programmabron in wegens `publication-stale` na 8.126 ms. De latere gewone
+kernelobservatie om **22:36:06.029 UTC** bevestigde dat exact deze publisher
+niet meer bestond; de zeven andere bekende kernprocessen leefden nog. Dit
+is geen nauwkeurig gemeten proces-exittijd en geen uitgevoerde stopactie.
+Het nieuwe opnamehoofdstuk eindigde daadwerkelijk met inactieve, niet meer
+bij de actuele tracks passende ontvangst; de positieve controle van 22:14
+blijft uitsluitend historisch transportbewijs.
+
 De eerste volledige Plingo-film, alle zeven ontvangen spellen, de volledige
-show en een werkelijk ononderbroken uur blijven open. De nieuwe normale
-afsluitbron bewaart beide opnamehoofdstukken en alle mislukte uurreports,
-vereist een echte actuele veilige 2D-pauze en voert alleen na afzonderlijke
-review de vier gewone intrekkingen uit. Er is hiermee nog geen cleanup gedaan.
+show en een werkelijk ononderbroken uur blijven open. Het beperkte
+`goal(3,0)`-vervolg is alleen bronmatig voorbereid en **niet uitgevoerd**;
+er is geen nieuwe app-/claimadmissie aangemaakt. R3 krijgt geen derde
+publisher of nieuwe claimpoging. Het eerste Plingo-doel verhuist naar een
+nieuwe zelfstandige R4-proef, pas na gecontroleerde afsluiting van R3.
+
+Een afzonderlijke afsluitbron voor deze bewezen bronuitval bewaart beide
+RAW-hoofdstukken en alle mislukte uurreports. Vijftien lokale controles
+slagen, inclusief de echte gewone `StudioEngine.pause`-methode. Alleen na
+review kan een zo nodig gewone pauze, werkelijke ontvangerflush en vier
+gewone intrekkingen volgen. Deze variant rapporteert expliciet geen
+actuele geverifieerde 2D, mediaherstel of geslaagde uurmeting. De bestaande
+normale afsluitroute met werkelijk verse 2D blijft ongewijzigd. Er is met
+het voorbereiden van deze bron nog geen pauze of cleanup gedaan.
 De oorspronkelijke scope eindigt onveranderd op **23:06:36.789 UTC**.
+De familie-/broadcastcorrectie is via PR32 naar `35fb808` samengevoegd;
+[exacte main-CI 49921379938](https://github.com/milobingo/platform/actions/runs/49921379938)
+is volledig geslaagd bevestigd om 22:46 UTC. Dit is nog geen bewijs van
+een nieuwe stagingactivatie, claim, mediaherstel of cleanup.
 
 De eerste twee pogingen van
 [beschermde uitrol 49904956465](https://github.com/milobingo/platform/actions/runs/49904956465)
@@ -137,11 +165,10 @@ blijven nodig.
    nieuwe ontvanger. Bewaar ieder eerder mislukt bestand en rapport. Controleer vóór de eerste
    uitspraak alle voorbereide clips in de daadwerkelijke outputclient.
 5. Alle huidige 66 ballen hebben afspeelbewijs. Speel geen van die ballen
-   opnieuw af en herhaal de al voltooide FULL7-hervatting niet. Een eventueel
-   nieuw meldvenster krijgt pas een afzonderlijke gewone actie na werkelijk
-   gecontroleerde staginghealth met de familieclaimcorrectie, een verse
-   canonieke stand en expliciete review. Bewaar alle mislukte IDs en de normale
-   30 seconden; geen legacyretry op de oude app en geen nieuwe trekking.
+   opnieuw af en herhaal de al voltooide FULL7-hervatting niet. R3 is na de
+   derde bronuitval voor normale afsluiting bestemd; materialiseer geen
+   nieuwe claimadmissie en start geen derde publisher. Een nieuwe R4-show
+   krijgt pas na afsluiting eigen boekjes, rechten, journals en meetvensters.
 6. Exporteer de eerste volledige Plingo-film zodra echte animatie, audio,
    bronwissels en recorderflush bewezen zijn. Bewaar vóór processtoringen alle
    zeven werkelijke spelopnames én bewijs van de eerste werkelijk ononderbroken
@@ -153,7 +180,9 @@ blijven nodig.
 8. Sluit vóór de oorspronkelijke R3-deadline tijdig af. De voltooide
    FULL7-hervatting kan de stand ongepauzeerd hebben achtergelaten: controleer
    eerst stilstand en geen open officieel werk, en gebruik zo nodig één gewone
-   pauzeactie; al gepauzeerd betekent alleen-lezen bevestigen. Daarna de actuele ontvanger
+   pauzeactie; al gepauzeerd betekent alleen-lezen bevestigen. Bij bewezen
+   bronuitval gebruikt alleen de afzonderlijk gereviewde afsluitvariant het
+   echte bronverliesbewijs, zonder actuele 2D te claimen. Daarna de ontvanger
    normaal flushen, nieuwe RAW met SHA in de eigen SHM-map bewaren, gewone
    intrekking van eigen tijdelijke rechten en alleen eigen processen normaal
    stoppen. Herstel daarna eerst normale staging via de beschermde deployroute.
