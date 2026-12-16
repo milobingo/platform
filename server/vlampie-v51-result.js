@@ -29,4 +29,13 @@ export function assertV51ResultEnd(game,show,body,now=Date.now()){
  return {version:1,method:e.method,nativeCompleteAt:n.at,receivedAt:e.receivedAt,...(e.method==='receiver-measurement'?{audioMeasuredAt:e.audioMeasuredAt,audioRms:e.audioRms}:{}),confirmedAt:now};
 }
 
-export function assertV51ResultProducer(game,state,body,now=Date.now()){if(!v51ActiveResultTimeline(game))return;const p=state.producer;if(!p||p.id!==body.regieId||p.instanceId!==body.instanceId||p.generation!==body.generation||p.generation!==game.v51ResultTimeline.generation||p.gameId!==game.id||p.until<=now)fail('Neem eerst bewust de actuele regie over en controleer de resultaatpresentatie.','v51_result_producer');}
+export function assertV51ResultProducer(game,state,body,now=Date.now()){
+ const t=v51ActiveResultTimeline(game);if(!t)return;const p=state.producer;
+ if(!p||p.id!==body.regieId||p.instanceId!==body.instanceId||p.generation!==body.generation||p.gameId!==game.id||p.until<=now)fail('Neem eerst bewust de actuele regie over en controleer de resultaatpresentatie.','v51_result_producer');
+ if(p.generation===t.generation)return;
+ // A conscious takeover cannot replay/rebind an old native timeline. It may
+ // finish that same official result through the existing explicit 2D fallback.
+ // The normal output revision CAS and V5 result-release guards still apply.
+ const s=game.state,show=state.studio3d?.shows?.[game.id],prep=show?.resultPresentations?.[body.resultId];
+ if(game.status!=='running'||game.cancelledAt||s.pending||s.callId||s.drawHold||s.window?.status==='open'||body.resultId!==t.resultId||body.v5PresentationId!==t.presentationId||body.revealConfirmed!==true||body.fallbackConfirmed!==true||prep?.id!==t.presentationId||prep.resultId!==t.resultId||prep.epoch!==t.epoch||prep.mode!=='announcement'||prep.fallbackReason!=='De regie kiest bewust de gewone 2D-bekendmaking.'||show.programme?.source!=='2d')fail('Neem eerst bewust de actuele regie over en bevestig de gewone 2D-bekendmaking voor deze uitslag.','v51_result_producer');
+}

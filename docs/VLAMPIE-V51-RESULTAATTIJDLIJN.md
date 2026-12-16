@@ -13,6 +13,8 @@ De UI kent een expliciete `operator-confirmation` met checkbox. De geautomatisee
 
 Controle en exclusief producerbezit blijven vereist. De normale BingoStore-CAS koppelt starten en afronden aan de actuele outputrevisie, producerinstantie en generatie. Een andere generatie krijgt geen actieve engineprojectie van de oude tijdlijn. Bij een mislukte bron of ontbrekend eindbewijs blijft de officiële uitslag open; bewust terugvallen op de bestaande 2D-bekendmaking blijft beschikbaar.
 
+Bij een bewuste regieovername midden in een native spel mag uitsluitend de nieuwe actuele producer diezelfde officiële uitslag via de normale 2D-terugval afronden. Daarvoor moet `fallback-result` de exact passende voorbereiding op `announcement` hebben gezet, 2D moet de gekozen programmabron zijn en de regie bevestigt zowel onthullen als de 2D-bekendmaking. Resultaat, voorbereiding en epoch blijven exact gekoppeld. Pending bal, gesprek, andere drawhold of open meldvenster verhinderen ook deze route. De oude producer blijft geweigerd; de nieuwe producer mag de oude native tijdlijn niet opnieuw starten of aan zijn generatie verbinden. De gewone resultaat- en outputrevisiecontroles blijven actief.
+
 Gerichte lokale controles:
 
 ```sh
