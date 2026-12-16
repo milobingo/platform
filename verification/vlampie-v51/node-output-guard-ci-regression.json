@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "createdAt": "2026-12-16T13:57:45.887669+00:00",
+  "database": "PostgreSQL 17.11 (Debian 17.11-1.pgdg12+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit",
+  "realDatabase": true,
+  "loopbackOnly": true,
+  "tests": 52,
+  "passed": 52,
+  "failed": 0,
+  "skipped": 0,
+  "testFiles": [
+    "tests/check-vlampie-v5-community.mjs",
+    "tests/vlampie-v5-program-media.mjs",
+    "tests/check-node-output-guard.mjs",
+    "tests/check-node-game-queue.mjs",
+    "tests/check-node-storage.mjs"
+  ],
+  "command": "node --test --test-concurrency=1 tests/check-vlampie-v5-community.mjs tests/vlampie-v5-program-media.mjs tests/check-node-output-guard.mjs tests/check-node-game-queue.mjs tests/check-node-storage.mjs",
+  "earlierFailure": {
+    "ciRun": 49811211658,
+    "cause": "Nested batch-hook test competitors shared the new transaction and rolled back; hooks now commit competitors before lock admission. Rejection assertions retained.",
+    "initialLocalParallelRun": "Failed due to concurrent CREATE ROLE from separate scratch schemas; preserved private log. Sequential execution matches CI."
+  },
+  "logSha256": "ca73250b984a7ee9c95cbbad1f3c6e7fdc1340116586d3ab030540328acd7153",
+  "ownContainerRemoved": true,
+  "ownVolumesRemoved": true,
+  "stagingRuntimeVerification": "pending",
+  "productionChanged": false
+}

@@ -126,7 +126,10 @@ test('real PostgreSQL preserves moderation and atomic chat/output/game guards on
  assert.equal((await h.chat(h.familyB)).messages.length,0);await h.community({action:'approve',messageId:sent.message.id});assert.equal((await h.chat(h.familyB)).messages.length,1);
  await h.community({action:'announce',messageId:sent.message.id,target:'both'});assert(activeV5Announcement((await h.store.game(h.game.id)).data,'program'));
  await h.chat(h.owner,{},'/messages/'+sent.message.id+'/delete',200);assert.equal(activeV5Announcement((await h.store.game(h.game.id)).data,'players'),null);
- h.advance();const next=await h.send(h.owner,'Concurrent verdwijnen'),batch=h.DB.batch;let injected=false;
- h.DB.batch=async statements=>{if(!injected&&statements.some(statement=>statement.sql.startsWith('UPDATE bingo_games SET revision = ?'))){injected=true;await h.chat(h.owner,{},'/messages/'+next.message.id+'/delete',200);}return batch(statements);};
+ h.advance();const next=await h.send(h.owner,'Concurrent verdwijnen'),guard=h.DB.withGameOutputGuard.bind(h.DB);let injected=false;
+ // A separate HTTP request has no ambient transaction. Commit its deletion
+ // before lock admission; a nested batch-hook write would be rolled back with
+ // the transaction under test and cannot model a committed concurrent actor.
+ h.DB.withGameOutputGuard=async(id,operation)=>{if(!injected){injected=true;await h.chat(h.owner,{},'/messages/'+next.message.id+'/delete',200);}return guard(id,operation);};
  await h.community({action:'announce',messageId:next.message.id,target:'both'},409);assert(injected);assert.equal(activeV5Announcement((await h.store.game(h.game.id)).data,'program'),null);
 });
