@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "sourceCaptureId": "01a27eb1-5997-7c8c-85fa-144ee9e9e579",
+  "beganAtNativeFrame": 0,
+  "nativeBuildSha256": "55febab46e39257435c7b89a3b8389af06bfb7eade270ae27458548ade2a5dfc",
+  "results": {
+    "nvenc": {
+      "exitCode": 0
+    },
+    "jpeg": {
+      "exitCode": 0
+    }
+  },
+  "sameConcurrentSource": true,
+  "audio": false,
+  "network": false,
+  "receiverMeasured": false
+}

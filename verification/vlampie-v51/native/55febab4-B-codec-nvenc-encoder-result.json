@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "profile": "720p30-h264-nvenc-3.5Mbit",
+  "measurementSeconds": 83.19265837268904,
+  "counters": {
+    "readFrames": 2472,
+    "submittedFrames": 2466,
+    "queuedFramesDropped": 6,
+    "sourceSequenceSkipped": 6,
+    "snapshotRaces": 0,
+    "invalidPolls": 187
+  },
+  "encoderExitCode": 0,
+  "errors": [],
+  "network": false,
+  "audio": false,
+  "officialServerResult": false,
+  "receiverMeasured": false,
+  "encoderTimestamps": "wallclock-input-passthrough-no-duplicate-frames",
+  "nativeBinding": {
+    "gameId": "872ae65a-5e20-42f2-9ece-3dbe63e1101a",
+    "engineId": "d273ff12-a2b2-468d-b0c7-e5c90fea0632",
+    "generation": 1,
+    "environment": "staging",
+    "nativeBuildSha256": "55febab46e39257435c7b89a3b8389af06bfb7eade270ae27458548ade2a5dfc"
+  },
+  "videoSha256": "628c5cf966281400f8a0537cbfe30d87d8ea0e59451a087b52a72000a1b310e1"
+}
