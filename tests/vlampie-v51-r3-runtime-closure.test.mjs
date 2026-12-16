@@ -11,10 +11,11 @@ import {buildV51R3Runtime,V51_R3_RUNTIME_ENTRIES} from '../scripts/vlampie-v51/b
 
 test('new private R3 source closure includes offline first-film inspection and the unchanged pure hour gate',async t=>{
  const parent=await mkdtemp(join(tmpdir(),'v51-r3-complete-package-'));await chmod(parent,0o700);t.after(()=>rm(parent,{recursive:true,force:true}));const root=join(parent,'unissued'),manifest=await buildV51R3Runtime(root);
- for(const name of ['rehearsal-fault-soak-gate.mjs','rehearsal-media-inspect.mjs']){
+ for(const name of ['rehearsal-fault-soak-gate.mjs','rehearsal-media-inspect.mjs','rehearsal-r3-full-clock.mjs']){
   assert(V51_R3_RUNTIME_ENTRIES.includes(name));assert.equal(manifest.entries[name],join(root,'source/scripts/vlampie-v51',name));
   const path='scripts/vlampie-v51/'+name,bytes=await readFile(join(root,'source',path));assert.equal(createHash('sha256').update(bytes).digest('hex'),manifest.files[path].sha256);
  }
+ const clockEntry=await import(pathToFileURL(manifest.entries['rehearsal-r3-full-clock.mjs']));assert.equal(clockEntry.V51_CLOCK_PAIR_LIMIT,96);const ntpPath='scripts/vlampie-v5/private-clock-ntp.py';assert.equal(createHash('sha256').update(await readFile(join(root,'source',ntpPath))).digest('hex'),clockEntry.V51_NTP_SCRIPT_SHA256);
  assert(manifest.files['scripts/load/browser-probe.mjs'],'the actual programme builder needs its browser receiver entry');
  const programme=await import(pathToFileURL(join(root,'source/scripts/vlampie-v51/build-r3-programme.mjs'))),telemetry=await import(pathToFileURL(join(root,'source/scripts/vlampie-v51/build-r3-telemetry.mjs')));
  const builtProgramme=await programme.buildPrivateProgramme(join(parent,'programme')),builtTelemetry=await telemetry.buildV51TelemetryBundle(join(parent,'telemetry.mjs'));
