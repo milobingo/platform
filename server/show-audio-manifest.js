@@ -13,6 +13,7 @@ import {CHARACTER_IDS} from './characters.js';
 import {LIVE_CALL_LINES} from '../public/live-call-script.js';
 import {vlampieV22Profile} from './vlampie-v5-minigames.js';
 import {assertVlampieV5FixtureAccess} from './vlampie-v5-fixture.js';
+import {v51WinnerSpeechCandidates,V51_WINNER_SPEECH_VERSION} from './vlampie-v51-winner-speech.js';
 
 const problem=(message,status=409,code='show_audio_unavailable')=>Object.assign(new Error(message),{status,code});
 const hash=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(value)))),byte=>byte.toString(16).padStart(2,'0')).join('');
@@ -50,6 +51,7 @@ export function showAudioScripts(game,{presenterIds=[]}={}){
  // These scripts never contain a child's name or information from backstage.
  if(brand==='milo'||vlampieV22Profile(game))for(const speaker of showCallPresenters(game,{presenterIds}))for(const [key,text] of Object.entries(v51?V51_CALL_LINES:LIVE_CALL_LINES))add(text,speaker,'live-call',key);
  if(presenterIds.length)for(const speaker of presenterIds)for(const [key,text]of Object.entries(v51?V51_CALL_REACTIONS:LIVE_CALL_REACTIONS))add(text,speaker,'live-call-reaction',key);
+ if(v51)for(const [index,text]of v51WinnerSpeechCandidates(game).entries())add(text,lead,'official-winner',V51_WINNER_SPEECH_VERSION+':'+index);
  return scripts;
 }
 export async function buildShowAudioManifest(env,owner,gameId,{includeReadiness=true}={}){
