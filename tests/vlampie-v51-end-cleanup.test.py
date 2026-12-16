@@ -46,6 +46,20 @@ class EndCleanup(unittest.TestCase):
                 guard.validate_argv(role, changed)
         guard.validate_argv('programme', [guard.NODE, str(guard.PROGRAMMES[1] / 'launch-recovery-gpu-checked.mjs')])
 
+    def test_exact_actual_recovery2_vectors_and_observer_are_admitted_without_globs(self):
+        good = {'adapter': [guard.NODE, str(guard.DIAGNOSTIC_ADAPTER / 'adapter.mjs'), str(guard.RUNTIME / 'private/adapter.json')], 'programme': [guard.NODE, str(guard.CURRENT_PROGRAMME / 'launch-recovery-gpu-checked-v3.mjs')], 'telemetry': [guard.NODE, str(guard.TELEMETRY / 'telemetry-gen9.mjs'), str(guard.CURRENT_PROGRAMME / 'private/telemetry-config-recovery.json')], 'output-observer': [guard.NODE, str(guard.OUTPUT_OBSERVER / 'observer.mjs'), str(guard.OUTPUT_OBSERVER / 'private/config.json')]}
+        for role, args in good.items():
+            guard.validate_argv(role, args)
+            for index in range(1, len(args)):
+                changed = list(args)
+                changed[index] = changed[index].replace('/tmp/', '/tmp/other/', 1)
+                with self.subTest(role=role, index=index), self.assertRaises(ValueError):
+                    guard.validate_argv(role, changed)
+        for bad in ['launch-recovery-gpu-checked-v2.mjs', 'launch-recovery-gpu-checked.mjs']:
+            with self.assertRaises(ValueError):
+                guard.validate_argv('programme', [guard.NODE, str(guard.CURRENT_PROGRAMME / bad)])
+        self.assertIn('output-observer', guard.REQUIRED_ROLES)
+
     def test_pidfd_batch_rechecks_before_signal_and_requires_kernel_exit(self):
         first = {'identitySha256': 'a' * 64, 'processes': [{'role': 'native', 'pid': 321, 'alreadyGone': False}, {'role': 'adapter', 'pid': 322, 'alreadyGone': True}]}
         for exited in [True, False]:

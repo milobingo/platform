@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "profile": "vlampie-v51-r2-actual-v3-reproduction",
+  "actualRunnerBytes": 55086,
+  "actualRunnerSha256": "4b108c5980893755f0d293528a38cd4f516fbab9290e84783333c152035a8184",
+  "historicalTimingSourceSha256": "e8f240023c9577e27075699e9fb4da094c84cbd42693b014c5a0e140c9cd2e3b",
+  "currentTimingSourceSha256": "1f68c5b585571a406269ee1cc69d482a58bf218c685a6142c9c513ec9ea96c1a",
+  "historicalSourceTransform": {
+    "path": "scripts/vlampie-v51/rehearsal-output-timing.mjs",
+    "from": "['/api/output','/api/obs/output'].includes(u.pathname)",
+    "to": "u.pathname==='/api/output'"
+  },
+  "build": {
+    "entry": "scripts/vlampie-v5/private-programme.mjs",
+    "bundle": true,
+    "format": "esm",
+    "platform": "node",
+    "target": "node24",
+    "external": [
+      "playwright-core",
+      "@playwright/test"
+    ],
+    "selectedHistoricalSourceViaEsbuildOnLoad": true
+  },
+  "reproducedExactly": true,
+  "privateArchivedHistoricalSource": true,
+  "podBytesChanged": false,
+  "programmeRestarted": false,
+  "purpose": "Historical offline reproducibility only. Current source fixes the OBS filter; existing v3 remains immutable and uses the separate passive observer."
+}

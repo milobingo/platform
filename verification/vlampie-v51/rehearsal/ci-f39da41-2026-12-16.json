@@ -1,0 +1,129 @@
+{
+  "databaseId": 49861156335,
+  "headSha": "f39da41dd4e14bedb87893070b369352bd346582",
+  "status": "completed",
+  "conclusion": "success",
+  "createdAt": "2026-12-16T17:36:03Z",
+  "updatedAt": "2026-12-16T17:51:46Z",
+  "url": "https://github.com/milobingo/platform/actions/runs/49861156335",
+  "jobs": [
+    {
+      "name": "verify",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Initialize containers",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Checkout exact event commit",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install pnpm",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install Node",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install locked dependencies",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Validate build configuration",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Lint",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Prepare digest-capable sudoers parser",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install browser",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Offline contract tests",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Native deployment boundary and rollback checks",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Protected deployment and one-time handoff boundaries",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build Next.js",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Typecheck",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Browser acceptance",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "V51 recovery component acceptance",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Install Node",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Install pnpm",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Checkout exact event commit",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Stop containers",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "scope": "Exact revision CI; no claim about later uncommitted changes or physical broadcast tests"
+}

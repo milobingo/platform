@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "observedAt": 1797444414075,
+  "environment": "local DEV only",
+  "node": "24.18.0",
+  "nodeChecks": {
+    "status": "passed",
+    "tests": 69,
+    "failed": 0,
+    "skipped": 0,
+    "files": [
+      "tests/vlampie-v51-browser-api-retry.test.mjs",
+      "tests/vlampie-v51-presenter-rehearsal.test.mjs",
+      "tests/vlampie-v51-official-ball-recovery.test.mjs",
+      "tests/vlampie-v51-output-timing.test.mjs",
+      "tests/vlampie-v51-output-timing-attach.test.mjs",
+      "tests/vlampie-v51-observed-ball-import.test.mjs",
+      "tests/vlampie-v51-native-end.test.mjs",
+      "tests/vlampie-v51-eighth-interruption.test.mjs"
+    ]
+  },
+  "pythonChecks": {
+    "status": "passed",
+    "tests": 17,
+    "files": [
+      "tests/vlampie-v51-after-seven-current.test.py",
+      "tests/vlampie-v51-end-cleanup.test.py",
+      "tests/vlampie-v51-eighth-process-control.test.py"
+    ]
+  },
+  "eslint": {
+    "status": "passed",
+    "exitCode": 0
+  },
+  "sourceSha256": {
+    "scripts/vlampie-v51/rehearsal-browser-api.mjs": "406e959facc9aed731bf27aa625f5392c65eb78bc9738b006f572165ed915bc9",
+    "scripts/vlampie-v51/rehearsal-show-browser.mjs": "66f7523400459826f2f683fe925eea393c4bb9a5dc1b9caed5d12863b2749555",
+    "scripts/vlampie-v51/rehearsal-show-ports.mjs": "8adbefb7a2c49d65888e0e8c552e542a521a2768932326d75b8e1f144799d88d",
+    "scripts/vlampie-v51/rehearsal-presenter.mjs": "fbf1420d4522f42a25daaa8fe95f4942312b418e4d4c8e821d3b7c2a624c691d",
+    "scripts/vlampie-v51/rehearsal-output-timing.mjs": "1f68c5b585571a406269ee1cc69d482a58bf218c685a6142c9c513ec9ea96c1a",
+    "scripts/vlampie-v51/rehearsal-output-timing-attach.mjs": "81ed713af8b4af535ce3102d10ed79e9fc7a3fa5f5cd864e211a45eae50bb724",
+    "scripts/vlampie-v51/rehearsal-observed-ball-import.mjs": "7abd1d80fdf25c3233d02e33ced468b58eaffad2bade5eacba8861b810f25fdd",
+    "scripts/vlampie-v51/rehearsal-native-end.mjs": "68d62c41c065641c24257fc15ffdd8951f326ca178107d958b3b0ffd57f86451",
+    "scripts/vlampie-v51/rehearsal-eighth-received.mjs": "cff68cd71c00bc05f93da8e4df4c30f5c1326e829c1a184d119482d04a7c69b1",
+    "scripts/vlampie-v51/video-r2-after-seven-current.py": "bcb2192281455426454347604385880a99f51955572755e2e4aa4be2f45b1700",
+    "scripts/vlampie-v51/video-r2-end-cleanup.py": "b08598e848d33dde9de1c2c229dd9829659ccfb0939c2b86a36b4bb2f02e7754"
+  },
+  "scope": "Component regressions only. No actual 82-second film, full-show, live-call, soak or physical device acceptance implied. New full app CI is required for the resulting commit.",
+  "productionChanged": false,
+  "approvedGames": []
+}

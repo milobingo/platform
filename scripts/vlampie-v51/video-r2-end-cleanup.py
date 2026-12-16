@@ -34,7 +34,10 @@ PROGRAMMES = [pathlib.Path('/tmp/' + name) for name in [
     'vlampie-v51-programme-full-r2-recovery-20261216',
     'vlampie-v51-programme-full-r2-after-seven-20261216']]
 TELEMETRY = pathlib.Path('/tmp/vlampie-v51-telemetry-r2-gen9-20261216')
-REQUIRED_ROLES = {'native', 'adapter', 'sidecar', 'geometry', 'programme-jpeg', 'preview-jpeg', 'programme', 'telemetry'}
+CURRENT_PROGRAMME = pathlib.Path('/tmp/vlampie-v51-programme-full-r2-recovery2-20261216')
+DIAGNOSTIC_ADAPTER = pathlib.Path('/tmp/vlampie-v51-r2-adapter-exitdiag-20261216')
+OUTPUT_OBSERVER = pathlib.Path('/tmp/vlampie-v51-output-observer-r2-20261216')
+REQUIRED_ROLES = {'native', 'adapter', 'sidecar', 'geometry', 'programme-jpeg', 'preview-jpeg', 'programme', 'telemetry', 'output-observer'}
 
 
 def require(value, message):
@@ -88,12 +91,15 @@ def validate_argv(role, args):
     fixed = {
         'sidecar': [NODE, str(TOOLS / 'bridge/sidecar.mjs'), str(RUNTIME / 'private/sidecar.json')],
         'geometry': [NODE, str(TOOLS / 'bridge/geometry-worker.mjs'), str(RUNTIME / 'private/geometry.json')],
-        'adapter': [NODE, str(TOOLS / 'bridge/adapter.mjs'), str(RUNTIME / 'private/adapter.json')],
         'programme-jpeg': ['python3', '-B', str(TOOLS / 'native/private-jpeg-capture-v51.py'), '--runtime', str(RUNTIME)],
         'preview-jpeg': ['python3', '-B', str(TOOLS / 'native/private-preview-jpeg-v51.py'), '--runtime', str(RUNTIME), '--fps', '8'],
     }
     if role in fixed:
         require(args == fixed[role], 'Another runtime or command is not eligible')
+    elif role == 'adapter':
+        require(args in [[NODE, str(TOOLS / 'bridge/adapter.mjs'), str(RUNTIME / 'private/adapter.json')], [NODE, str(DIAGNOSTIC_ADAPTER / 'adapter.mjs'), str(RUNTIME / 'private/adapter.json')]], 'Another adapter/runtime is not eligible')
+    elif role == 'output-observer':
+        require(args == [NODE, str(OUTPUT_OBSERVER / 'observer.mjs'), str(OUTPUT_OBSERVER / 'private/config.json')], 'Only the actual separate passive observer is eligible')
     elif role == 'native':
         require(args[:2] == [ENGINE, str(PROJECT / 'DuindorpLive.uproject')], 'Another Unreal project is not eligible')
         for token in ['-game', '-VlampiePlatformV5', '-VlampiePrivateBroadcastV5', '-VlampieV51ShadowQueue', '-nosound', '-VlampiePlatformDirectory=' + str(RUNTIME / 'ipc'), '-VlampiePlatformCaptureDirectory=' + str(RUNTIME / 'capture'), '-VlampiePlatformPreviewCaptureDirectory=' + str(RUNTIME / 'preview-capture')]:
@@ -102,9 +108,9 @@ def validate_argv(role, args):
     elif role == 'resources':
         require(len(args) == 9 and args[:5] == ['python3', '-B', str(TOOLS / 'diagnostics/video-full-resource-sample.py'), '--runtime', str(RUNTIME)] and args[5] == '--pid' and args[6].isdigit() and args[7] == '--start-ticks' and args[8].isdigit(), 'Another resource observer is not eligible')
     elif role == 'programme':
-        require(len(args) == 2 and args[0] == NODE and any(args[1] == str(p / name) for p in PROGRAMMES for name in ['launch-route-ready.mjs', 'launch-recovery-gpu-checked.mjs']), 'Another programme is not eligible')
+        require(len(args) == 2 and args[0] == NODE and (any(args[1] == str(p / name) for p in PROGRAMMES for name in ['launch-route-ready.mjs', 'launch-recovery-gpu-checked.mjs']) or args[1] == str(CURRENT_PROGRAMME / 'launch-recovery-gpu-checked-v3.mjs')), 'Another programme is not eligible')
     elif role == 'telemetry':
-        require(len(args) == 3 and args[:2] == [NODE, str(TELEMETRY / 'telemetry-gen9.mjs')] and (args[2] == str(TELEMETRY / 'server-config-full-r2.json') or any(args[2] == str(p / 'private/telemetry-config-recovery.json') for p in PROGRAMMES)), 'Another telemetry service is not eligible')
+        require(len(args) == 3 and args[:2] == [NODE, str(TELEMETRY / 'telemetry-gen9.mjs')] and (args[2] == str(TELEMETRY / 'server-config-full-r2.json') or any(args[2] == str(p / 'private/telemetry-config-recovery.json') for p in [*PROGRAMMES, CURRENT_PROGRAMME])), 'Another telemetry service is not eligible')
     else:
         require(False, 'Unknown process role')
 

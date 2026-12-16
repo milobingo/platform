@@ -10,7 +10,33 @@ export function installV51ShowBrowser(binding){
   while(queue.length&&seen.size<50000){const node=queue.pop();if(!node||seen.has(node))continue;seen.add(node);if(node.memoizedProps?.engine?.game?.id===gameId){e=node.memoizedProps.engine;break;}if(node.child)queue.push(node.child);if(node.sibling)queue.push(node.sibling);}
   const g=e?.game,p=e?.bridge?.latest?.producer;if(!e||e.demo||e.isOutput||!e.vlampieV51Presenter||g.ownerId!==owner||g.brandId!=='vlampie'||g.technicalFixture?.marker!==marker||g.technicalFixture.broadcastReadyVersion!==51||g.technicalFixture.v51?.kind!=='complete-show'||JSON.stringify(g.technicalFixture.capabilities)!=='["presenter","gpt-live","rehearsal"]'||e.clientId!==binding.clientId||e.bridge.id!==binding.instanceId||p?.id!==binding.clientId||p.instanceId!==binding.instanceId||p.generation!==binding.generation||p.until<=Date.now()||g.state.control?.id!==binding.clientId||g.state.control.until<=Date.now())fail();return e;
  }
- let advanceGate=null;
+ let advanceGate=null,lastBallAdmission=null;
+ async function admitOfficialBall(input){
+  const startedAt=Date.now(),deadline=Math.min(binding.expiresAt,startedAt+5000),keys=['gameId','roundIndex','epoch','commitId','index','number','at'];let refreshPromise=null,verified=null,e=engine();
+  const snapshot=()=>{const s=e.game.state,b=e.stage().officialBall;return {at:Date.now(),refreshing:e.refreshing===true,working:e.working===true,epoch:s.epoch,commitId:s.lastCommit?.token??null,number:s.lastCommit?.number??null,index:s.lastCommit?.index??null,pending:!!s.pending,resultId:s.resultId||null,drawHold:!!s.drawHold,callId:s.callId||null,windowOpen:s.window?.status==='open',paused:s.paused,officialBall:b?{...b}:null};};
+  const ready=()=>{const s=e.game.state,b=e.stage().officialBall;return !!b&&s.lastCommit?.token===input.commitId&&s.lastCommit.number===input.number&&s.epoch===input.epoch&&!s.paused&&!s.pending&&!s.resultId&&!s.drawHold&&!s.callId&&s.window?.status!=='open'&&e.voicePhase==='idle'&&(!verified||keys.every(key=>b[key]===verified[key]));};
+  async function authoritative(){
+   if(Date.now()>=deadline)fail();const response=await fetch('/api/bingo/games/'+gameId,{credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(Math.max(1,deadline-Date.now()))});if(!response.ok)fail();const g=(await response.json()).game,s=g?.state,c=s?.lastCommit;
+   if(g?.id!==gameId||g.ownerId!==owner||g.technicalFixture?.marker!==marker||g.status!=='running'||g.cancelledAt||!s||s.epoch!==input.epoch||c?.token!==input.commitId||c.number!==input.number||!Number.isInteger(c.index)||s.drawn?.length!==c.index||s.drawn.at(-1)!==c.number||s.paused||s.pending||s.resultId||s.drawHold||s.callId||s.window?.status==='open'||s.control?.id!==binding.clientId||s.control.until<=Date.now())fail();
+   return {gameId,roundIndex:s.roundIndex,epoch:s.epoch,commitId:c.token,index:c.index,number:c.number,at:c.at};
+  }
+  lastBallAdmission={version:1,gameId,generation:binding.generation,commitId:input.commitId,number:input.number,epoch:input.epoch,startedAt,status:'checking',ordinaryRefreshOnly:true,initial:snapshot(),authoritativeReads:0};
+  try{
+   let timer;try{await Promise.race([e.refresh(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('De gewone bediening hoort niet bij deze actuele besloten V5.1-show.')),Math.max(1,deadline-Date.now()));})]);}finally{clearTimeout(timer);}if(Date.now()>=deadline)fail();e=engine();lastBallAdmission.afterFirstRefresh=snapshot();
+   if(ready()){lastBallAdmission.status='admitted-current';lastBallAdmission.admittedAt=Date.now();return {e,ball:e.stage().officialBall};}
+   verified=await authoritative();lastBallAdmission.authoritativeReads++;lastBallAdmission.canonical={...verified};
+   while(Date.now()<deadline){
+    e=engine();if(ready()){
+     const final=await authoritative();lastBallAdmission.authoritativeReads++;if(!keys.every(key=>final[key]===verified[key]))fail();e=engine();if(!ready())continue;
+     lastBallAdmission.status='admitted-after-readonly-wait';lastBallAdmission.admittedAt=Date.now();lastBallAdmission.final=snapshot();return {e,ball:e.stage().officialBall};
+    }
+    const s=e.game.state;if(s.epoch!==input.epoch||s.lastCommit?.index>verified.index||s.lastCommit?.index===verified.index&&s.lastCommit.token!==verified.commitId)fail();
+    if(!e.refreshing&&!e.working&&!refreshPromise){refreshPromise=Promise.resolve(e.refresh()).catch(()=>{}).finally(()=>{refreshPromise=null;});}
+    await new Promise(resolve=>setTimeout(resolve,Math.min(50,Math.max(1,deadline-Date.now()))));
+   }
+   fail();
+  }catch(error){lastBallAdmission.status='blocked';lastBallAdmission.failedAt=Date.now();lastBallAdmission.final=snapshot();throw error;}
+ }
  function read(){const e=engine(),s=e.game.state;return {version:1,gameId,generation:binding.generation,at:Date.now(),status:e.game.status,epoch:s.epoch,blockIndex:s.blockIndex,roundIndex:s.roundIndex,goalIndex:s.goalIndex,drawn:[...s.drawn],lastNumber:s.lastCommit?.number??null,lastCommitId:s.lastCommit?.token??null,paused:s.paused,pending:!!s.pending,windowOpen:s.window?.status==='open',resultId:s.resultId||null,goalWon:s.goalWon===true,holdId:s.drawHold?.id||null,voicePhase:e.voicePhase,speechFailed:!!e.failedSpeech,caption:e.caption||'',directorFlow:!!e.director.flow,outputConnected:!!e.bridge.connected,outputRouting:!!e.bridge.routing,audioPreparation:e.preparedAudio?.state?{complete:e.preparedAudio.state.complete,fingerprint:e.preparedAudio.state.fingerprint,ready:e.preparedAudio.state.ready,total:e.preparedAudio.state.total}:null,outputAudioPreparation:e.bridge.latest?.output?.audioPreparation||null,runner:{active:e.runner.active,index:e.runner.index,phase:e.runner.phase,autoDraw:e.runner.autoDraw===true}};}
  async function action(input){
   const e=engine();if(!uuid(input?.requestId))fail();
@@ -30,8 +56,7 @@ export function installV51ShowBrowser(binding){
    const original=e.post;let pauses=0;e.post=function(action,body={}){if(action==='pause'){pauses++;return original.call(this,action,{...body,requestId:input.requestId});}return original.call(this,action,body);};try{if(await e.pause(false)!==true||pauses!==1)fail();}finally{e.post=original;}return read();
   }
   if(input.name==='speak-ball'){
-   await e.refresh();const ball=e.stage().officialBall;if(!ball||e.game.state.lastCommit?.token!==input.commitId||e.game.state.lastCommit.number!==input.number||e.game.state.epoch!==input.epoch||e.game.state.pending||e.game.state.resultId||e.game.state.drawHold)fail();
-   await e.speakOfficialBall(ball);return read();
+   const admitted=await admitOfficialBall(input);await admitted.e.speakOfficialBall(admitted.ball);return read();
   }
   if(input.name==='block-line'){
    const block=e.game.plan.blocks[e.game.state.blockIndex];if(!block||block.type==='round'||block.type==='call'||block.id!==input.blockId||!Number.isInteger(input.turnIndex)||input.turnIndex<0)fail();const turn=block.dialogue?.[input.turnIndex]||(input.turnIndex===0?{text:block.text,speakerId:block.speakerId}:null);if(!turn?.text?.trim()||e.voicePhase!=='idle')fail();e.speak(turn.text,turn.speakerId||e.hostId,e.voiceMode,true,{preparedOnly:true});return read();
@@ -48,5 +73,5 @@ export function installV51ShowBrowser(binding){
   }
   fail();
  }
- window.vlampieV51ShowRehearsal={read,action};return {installed:true,gameId,generation:binding.generation,automaticMutation:false};
+ window.vlampieV51ShowRehearsal={read,action,ballAdmission:()=>lastBallAdmission?structuredClone(lastBallAdmission):null};return {installed:true,gameId,generation:binding.generation,automaticMutation:false};
 }

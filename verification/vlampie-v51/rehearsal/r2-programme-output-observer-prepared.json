@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "gameId": "ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6",
+  "generation": 9,
+  "expiresAt": 1797448310363,
+  "files": [
+    {
+      "file": "run-v3.mjs",
+      "bytes": 55086,
+      "sha256": "4b108c5980893755f0d293528a38cd4f516fbab9290e84783333c152035a8184"
+    },
+    {
+      "file": "publisher.js",
+      "bytes": 30083,
+      "sha256": "e833bfceec926800dd6b3d94e47a36629a96fe968397be66b421b2373d54c680"
+    },
+    {
+      "file": "receiver.js",
+      "bytes": 2484433,
+      "sha256": "418ae95feda9e70d6eedd79977b9d15e8f6f0810e328932bebbaff30c370a369"
+    }
+  ],
+  "nativeBuildSha256": "08493698fa0ea027a2f06af5f3bd62bec4d536e008f2a47ddd000bb2bd3b46a6",
+  "baselineRunnerSha256": "41ab3013c54d3e6eece39ae3890d6c57e16d2fd525e226bd375fb6a38365f2ed",
+  "change": "Passive bounded rolling output-response timing only; publisher, receiver, pacing, audio capture, authorization and network routes unchanged. Explicit foreign marker/owner admission is rejected. Actual unresolved JSON parses remain limited to four after body-read timeouts.",
+  "tests": {
+    "passed": 42,
+    "failed": 0,
+    "skipped": 0
+  },
+  "programmeStarted": false,
+  "supersedesUnlaunchedRunnerSha256": "1d9bbec6dfa685c2344f33ba4d2f645cd1480d9a55ca3827820b2330cba96c98",
+  "profile": "vlampie-v51-r2-output-observer-prepared",
+  "podDirectory": "/tmp/vlampie-v51-programme-full-r2-recovery2-20261216",
+  "actualTransferredAndVerified": true,
+  "launcher": {
+    "file": "launch-recovery-gpu-checked-v3.mjs",
+    "bytes": 3682,
+    "sha256": "70992a3756e2662e1e3fc000337a7a54f664889a11eabf284b16e510f586c19f"
+  },
+  "oldCandidatesPreserved": [
+    "4af9771aec9e2c3bab039dd338753a417184e577d05828af2539f5215a2d26b2",
+    "1d9bbec6dfa685c2344f33ba4d2f645cd1480d9a55ca3827820b2330cba96c98"
+  ],
+  "templateSha256": "5924a38e5e3a3e66c2f8caa74a38fb14100af3faf4e227ba0627681e75c8d35e",
+  "preservedCompositorSequence": 1710,
+  "preservedCompositorJournalSha256": "ac14ead9c66345a0349fdde779bc2065a05be3eb06ef173bfa40a05d47178aac",
+  "observer": {
+    "rollingWindowMs": 120000,
+    "maximumEntries": 500,
+    "maximumBytes": 10485760,
+    "maximumActuallyUnresolvedBodyParses": 4,
+    "bodyWaitMs": 2000,
+    "extraHttpRequests": 0,
+    "requestMutation": false
+  },
+  "sources": [
+    {
+      "path": "scripts/vlampie-v5/private-programme.mjs",
+      "bytes": 21092,
+      "sha256": "f511615fb22c17d4895996e8424f3ba1717fd4b9a6a08b1811c36255a5a47a16"
+    },
+    {
+      "path": "scripts/vlampie-v51/rehearsal-output-timing.mjs",
+      "bytes": 9323,
+      "sha256": "e8f240023c9577e27075699e9fb4da094c84cbd42693b014c5a0e140c9cd2e3b"
+    },
+    {
+      "path": "tests/vlampie-v51-output-timing.test.mjs",
+      "bytes": 7080,
+      "sha256": "e13e5a4da49297b2800db6148e04185a3363051ef23a6a09c68e7b7dd958123d"
+    }
+  ]
+}
