@@ -1,0 +1,23 @@
+✔ receiver configuration rejects production, other shows, publishers and non-private HLS grants (4.088635ms)
+✔ network allowlist accepts only scoped read-only HLS and the exact viewer signalling token (0.622482ms)
+✔ actual decode counters and PCM determine playback; RTP or an old audio peak cannot pass (1.158932ms)
+✔ paced HLS follower fetches live segments and refuses a sibling capability path (57.296443ms)
+✔ reports remove bearer credentials and do not claim a verified clock without evidence (1.028331ms)
+✔ second fixed fixture requires its own marker, token room and HLS capability (0.414383ms)
+✔ private progress reports the actual hold timing without copying credentials, URLs or media samples (0.743588ms)
+✔ manual failure runner is full-only, read-only on install and unavailable before actual observation ports (2.401752ms)
+✔ one prepared manual live fault uses actual adapter ports, distinct durable parent/director confirmations and restores offline before releasing (147.887817ms)
+✔ an interrupted offline attempt restores network but never repeats the uncertain incident or claims a return (0.900395ms)
+✔ a separate prepared backstage fault uses family B without ever making its private audio live (33.389393ms)
+✔ HLS repeat is exact fullfixture/dev intent and never upgrades prior fixture or production rights (1.097838ms)
+✔ normal receive credentials feed the unchanged receiver validator without extending either capability (1.820888ms)
+✔ collector uses only the existing fictional family session plus ordinary token/cast routes and never exports a cookie (20.777041ms)
+✔ decoder comparison distinguishes actual frame recovery and PCM from mere reconnect status and unverified clocks (0.396057ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 277.240724

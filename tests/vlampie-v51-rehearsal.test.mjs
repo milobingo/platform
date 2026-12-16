@@ -5,17 +5,17 @@ import {createHash} from 'node:crypto';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {makeV51RehearsalFixture,V51_REHEARSAL_TARGETS} from '../scripts/vlampie-v51/rehearsal-fixture.mjs';
-import {PRIVATE_FIXTURE_ACCOUNTS,privateFixtureTarget} from '../scripts/vlampie-v5/private-fixture-targets.mjs';
+import {PRIVATE_FIXTURE_ACCOUNTS,PRIVATE_FIXTURE_TARGETS,privateFixtureTarget} from '../scripts/vlampie-v5/private-fixture-targets.mjs';
 import {vlampieV22Eligible,vlampieV51PlannedMinigame} from '../server/vlampie-v5-minigames.js';
 import {completionIndex,activateBlock,settleWindow,beginBingo,claimBook,reserveBall,commitBall,familyDefault} from '../server/bingo-model.js';
 import {openRehearsalJournal,rehearsalHash} from '../scripts/vlampie-v51/rehearsal-journal.mjs';
-import {createV51ShowRehearsal,rehearsalBinding} from '../scripts/vlampie-v51/rehearsal-show.mjs';
+import {createV51ShowRehearsal,rehearsalBinding,v51RehearsalHooks} from '../scripts/vlampie-v51/rehearsal-show.mjs';
 import {plingo82RecordingVerdict} from '../scripts/vlampie-v51/rehearsal-receiver.mjs';
 import {v51BrowserRequestAllowed} from '../scripts/vlampie-v51/rehearsal-browser-api.mjs';
 import {localV51ReceiverConfig,localV51ViewerSession,v51ReceiverNetworkAllowed,v51ReceivedTrackSignature} from '../scripts/vlampie-v51/rehearsal-local-receiver.mjs';
 import {v51RecordedPixels} from '../scripts/vlampie-v51/rehearsal-media-inspect.mjs';
 import {encodeFrameTime} from '../scripts/load/timecode.mjs';
-import {v51FullRuntimeConfig} from '../scripts/vlampie-v51/rehearsal-full.mjs';
+import {v51FullRuntimeConfig,v51CallNativeObservation} from '../scripts/vlampie-v51/rehearsal-full.mjs';
 import {hashV51ReceivedPrefix,createV51ShowPorts} from '../scripts/vlampie-v51/rehearsal-show-ports.mjs';
 import {installV51ShowBrowser} from '../scripts/vlampie-v51/rehearsal-show-browser.mjs';
 
@@ -51,7 +51,7 @@ test('journal persists restrictive private intents, never steals a lock and reje
 test('binding refuses an old fixture, expired grant or foreign family before any API operation',()=>{
  const full=make('complete-show'),now=1797400000000,config={version:1,gameId:full.id,marker:full.technicalFixture.marker,ownerId:full.ownerId,origin:full.origin,testOnly:true,realParticipants:0,environment:'staging',expiresAt:now+3600000,generation:1,clientId:crypto.randomUUID(),instanceId:crypto.randomUUID(),accounts:PRIVATE_FIXTURE_ACCOUNTS};
  assert.equal(rehearsalBinding(config,{now}).gameId,full.id);for(const mutate of [value=>value.expiresAt=now,value=>value.realParticipants=1,value=>value.origin='https://milo.dgwebservices.nl',value=>value.marker=crypto.randomUUID(),value=>value.accounts=[...value.accounts].reverse()]){const altered=structuredClone(config);mutate(altered);assert.throws(()=>rehearsalBinding(altered,{now}),{safeCode:'v51_scope'});}
- assert(privateFixtureTarget(full.id));
+ assert(privateFixtureTarget(full.id));const old=Object.values(PRIVATE_FIXTURE_TARGETS).find(target=>target.gameId!==full.id&&target.gameId!==make('plingo82').id);assert(old);assert.throws(()=>rehearsalBinding({...config,gameId:old.gameId,marker:old.marker},{now}),{safeCode:'v51_scope'});
 });
 test('a missing real PDF/media port blocks instead of claiming a complete rehearsal; every retry reuses its ordinary API request IDs',async()=>{
  const value=make('complete-show'),clock=1797400000000,clientId=crypto.randomUUID(),instanceId=crypto.randomUUID();value.state.control={id:clientId,until:clock+3600000};const memory=new Map(),posts=[];
@@ -77,6 +77,7 @@ test('independent long receiver requires a new V5.1 target, enough immutable tim
  const video={room:'programme-'+game.id,roomJoin:true,canSubscribe:true,canPublish:false,canPublishData:false,canUpdateOwnMetadata:false,canPublishSources:[]},header={alg:'HS256',typ:'JWT'},claims={iss:'nonsecret-test-key-name',sub:'viewer-'+'1'.repeat(32),nbf:Math.floor(now/1000)-10,exp:Math.floor(now/1000)+120,video},encode=value=>Buffer.from(JSON.stringify(value)).toString('base64url'),tokenFor=value=>encode(header)+'.'+encode(value)+'.'+'a'.repeat(43),session={origin:game.origin,gameId:game.id,url:game.origin.replace('https:','wss:'),room:video.room,publisherIdentity:video.room,token:tokenFor(claims),programTrackNames:{video:'synthesized-camera',audio:'synthesized-microphone'}};const accepted=localV51ViewerSession(session,config,{now});assert.equal(accepted.room,video.room);
  for(const change of [value=>value.video.canPublish=true,value=>value.video.canPublishData=true,value=>value.video.canPublishSources=['camera'],value=>value.video.room='programme-'+crypto.randomUUID(),value=>value.exp+=1000]){const changed=structuredClone(claims);change(changed);assert.throws(()=>localV51ViewerSession({...session,token:tokenFor(changed)},config,{now}),{safeCode:'v51_viewer_grants'});}
  assert.throws(()=>localV51ReceiverConfig({...config,seconds:60},{now}),{safeCode:'v51_receiver_config'});assert.throws(()=>localV51ReceiverConfig({...config,expiresAt:now+3599000},{now}),{safeCode:'v51_receiver_config'});
+ assert.equal(localV51ReceiverConfig({...config,continueAfterSoak:true},{now}).expiresAt,config.expiresAt);assert.throws(()=>localV51ReceiverConfig({...config,continueAfterSoak:'true'},{now}),{safeCode:'v51_receiver_config'});assert.throws(()=>localV51ReceiverConfig({...config,seconds:60,continueAfterSoak:true},{now}),{safeCode:'v51_receiver_config'});
  assert(v51ReceiverNetworkAllowed('wss://milo-staging.dgwebservices.nl/rtc?access_token='+session.token,{config,token:session.token,websocket:true}));assert(!v51ReceiverNetworkAllowed('wss://example.invalid/rtc?access_token='+session.token,{config,token:session.token,websocket:true}));assert(!v51ReceiverNetworkAllowed(game.origin+'/api/openai',{config,token:session.token}));
 });
 test('receiver recognizes new decoder tracks after rejoin even if LiveKit publication IDs are unchanged',()=>{
@@ -101,4 +102,23 @@ test('full result port stops before release when the real native observer is mis
  const game=make('complete-show'),now=1797400000000,config={version:1,gameId:game.id,marker:game.technicalFixture.marker,ownerId:game.ownerId,origin:game.origin,testOnly:true,realParticipants:0,environment:'staging',expiresAt:now+7200000,generation:6,clientId:crypto.randomUUID(),instanceId:crypto.randomUUID(),accounts:PRIVATE_FIXTURE_ACCOUNTS,workDirectory:'/private/run',receiverWorkDirectory:'/private/receiver'},memory=new Map();let calls=0;
  const ports=createV51ShowPorts({config,probes:Array.from({length:3},()=>({api:async()=>{calls++;return{};}})),ownerPage:{evaluate:async()=>({installed:true})},receiverPage:{},read:async name=>{if(!memory.has(name))throw Object.assign(Error(),{code:'ENOENT'});return memory.get(name);},write:async(name,value)=>memory.set(name,structuredClone(value)),now:()=>now});
  await assert.rejects(ports.result({resultId:crypto.randomUUID(),notBefore:now}),{safeCode:'v51_port_native_unavailable'});assert.equal(calls,0);
+});
+
+test('full-only incident hooks run each incident at most once and reject an impossible final price step',()=>{
+ const gameId=make('complete-show').id;assert.deepEqual(v51RehearsalHooks({gameId}),{afterGoal:[],afterRound:[]});
+ const config={gameId,afterGoal:[{roundIndex:0,goalIndex:0,incidents:['duplicate-command','pause-resume']}],afterRound:[{roundIndex:1,incidents:['second-tab','reload']}]};
+ assert.deepEqual(v51RehearsalHooks(config),{afterGoal:config.afterGoal,afterRound:config.afterRound});assert.equal(v51RehearsalHooks({gameId,afterGoal:[{roundIndex:3,goalIndex:0,incidents:['call-live-network-loss','call-backstage-network-loss']}]}).afterGoal.length,1);
+ for(const changed of [{...config,gameId:make('plingo82').id},{gameId,afterGoal:[{roundIndex:3,goalIndex:1,incidents:['reload']}]},{gameId,afterGoal:[{roundIndex:0,goalIndex:0,incidents:['reload']}],afterRound:[{roundIndex:2,incidents:['reload']}]},{gameId,afterRound:[{roundIndex:4,incidents:['reload']}]},{gameId,afterRound:[{roundIndex:1,incidents:['external-host']}]},{gameId,afterRound:[{roundIndex:0,incidents:['reload'],automaticTakeover:true}]},{gameId,afterGoal:[{roundIndex:0,goalIndex:0,incidents:['call-live-network-loss']}]}])assert.throws(()=>v51RehearsalHooks(changed));
+});
+test('call observations require an actual fresh applied mouth receipt bound to this live call and preserve the native effect status',()=>{
+ const now=1797400000000,gameId=make('complete-show').id,epoch=crypto.randomUUID(),callId=crypto.randomUUID(),native={version:1,gameId,generation:6,epoch,nativeObservedAt:now-50,sourceCapturedAt:now-30,audioOwner:'existing-output',programmeReceived:false,projection:{hold:'call'},presenterVisualState:{actorBound:true,appliedComponents:1,audioOwner:'existing-output',mouthApplied:.4,speakingApplied:true,audioEnvelopeAgeMs:30},callVisualState:{status:'native-bubbles',visibleBubbleComponents:12}},host={gameId,generation:6,epoch,call:{id:callId}},actual=v51CallNativeObservation(native,host,{now});
+ assert.equal(actual.callId,callId);assert.equal(actual.mouthApplied,.4);assert.equal(actual.callVisualState.status,'native-bubbles');assert.equal(actual.programmeReceived,false);
+ for(const mutate of [value=>value.generation++,value=>value.epoch=crypto.randomUUID(),value=>value.nativeObservedAt=now-2000,value=>value.sourceCapturedAt=now-2000,value=>value.projection.callId=crypto.randomUUID(),value=>value.presenterVisualState.actorBound=false,value=>value.audioOwner='native',value=>value.programmeReceived=true]){const changed=structuredClone(native);mutate(changed);assert.throws(()=>v51CallNativeObservation(changed,host,{now}),{safeCode:'v51_full_call_native_binding'});}
+});
+
+test('seven-game clip plan requires complete actual received chapters covering both source changes; export never forces frame rate',async()=>{
+ const {v51ReceivedClipPlan,v51ClipArguments}=await import('../scripts/vlampie-v51/rehearsal-clips.mjs'),gameId=make('complete-show').id,resultId=crypto.randomUUID(),start=1797400000000,recording={version:1,receiver:true,simulated:false,complete:true,file:'/private/received.webm',sha256:'a'.repeat(64),startedAt:start,endedAt:start+100000},proof={version:1,gameId,officialResultId:resultId,passed:true,simulated:false,fullAnimation:true,returned2D:true,gameCode:'plingo',clip:{from:start+1000,animationStartedAt:start+3000,animationCompletedAt:start+85000,to:start+88000}},journal={version:1,binding:{gameId},results:{[resultId]:{evidence:proof}}},plan=v51ReceivedClipPlan({gameId,journal,recordings:[recording]});
+ assert.equal(plan.clips.length,1);assert.equal(plan.allSevenGames,false);assert.equal(plan.clips[0].fromSeconds,1);assert.equal(plan.clips[0].seconds,87);const args=v51ClipArguments(plan.clips[0],'/private/export.tmp.mp4');assert(!args.includes('-r'));assert(args.includes('passthrough'));assert.equal(args[args.indexOf('-t')+1],'87');
+ assert.equal(v51ReceivedClipPlan({gameId,journal,recordings:[{...recording,complete:false}]}).open.length,1);assert.equal(v51ReceivedClipPlan({gameId,journal,recordings:[{...recording,endedAt:start+86000}]}).open.length,1);assert.throws(()=>v51ReceivedClipPlan({gameId:make('plingo82').id,journal,recordings:[recording]}));
+ const changed=structuredClone(journal);changed.results[resultId].evidence.simulated=true;assert.throws(()=>v51ReceivedClipPlan({gameId,journal:changed,recordings:[recording]}));
 });

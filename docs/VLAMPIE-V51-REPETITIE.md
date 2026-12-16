@@ -248,3 +248,44 @@ Een tussentijds duurzaam gehashte WebM-prefix is herkenbaar als prefix; de
 zeven losse MP4-spellen worden pas uit de definitieve opname opgeleverd.
 Een ontbrekende echte observer of storingsactie blokkeert die controle en
 wordt nooit vervangen door een verzonnen ACK, afspeelstatus of timerbewijs.
+
+De bootstrapvolgorde is `cards` → `start` in hetzelfde private werkdossier,
+voordat de host de besloten uitzending overneemt. `run` hergebruikt de duurzaam
+voltooide stappen. De voorbereiding leest of verbindt de ontvanger nog niet;
+die ontstaat pas nadat de echte uitzending beschikbaar is.
+
+De ontvangerrunner kan met `seconds: 3600, continueAfterSoak: true` de echte
+uurmeting afronden en dezelfde opname daarna laten doorlopen. Stop hem expliciet
+na de finale. De oorspronkelijke eindtijd blijft hard gelden; dit verlengt geen
+recht, sessie of proef. Bij onderbreking blijft het onvolledige uurresultaat bewaard.
+
+Storingen worden alleen op uitdrukkelijk ingestelde veilige momenten ingevoegd:
+
+```json
+{
+  "afterGoal": [
+    {"roundIndex": 0, "goalIndex": 0, "incidents": ["duplicate-command", "pause-resume"]},
+    {"roundIndex": 3, "goalIndex": 0, "incidents": ["call-live-network-loss", "call-backstage-network-loss"]}
+  ],
+  "afterRound": [
+    {"roundIndex": 1, "incidents": ["second-tab", "reload"]}
+  ]
+}
+```
+
+Deze configuratie geldt uitsluitend voor de nieuwe volledige fictieve show.
+Standaard zijn alle hooks leeg; iedere incidentnaam kan hoogstens eenmaal
+voorkomen. Elke hook vereist de officiële afgehandelde uitslag, handmatige
+pauze en geverifieerde 2D-uitvoer. De twee extra handmatige netwerkproeven zijn
+uitsluitend na alle tien prijsstappen toegestaan en veranderen de twee geplande
+belmomenten niet. Ze gebruiken werkelijk browsernetwerkverlies en eisen normale
+serverfoutafhandeling, gesloten resources, hersteld beeld/geluid en gecontroleerde
+gezinsretour. Een timer of veronderstelde UDP-uitval telt niet als netwerkbewijs.
+
+`second-tab` en `reload` openen een apart meekijkscherm dat alle schrijfacties
+blokkeert. `reload` herlaadt dit meekijkscherm; een herladen producer is hiermee
+nog niet getest. De actieve regie-identiteit en generatie moeten gelijk blijven.
+`unreal-loss`, `adapter-restart`, `programme-loss` en `network-loss` vereisen
+bovendien een afzonderlijke, gecontroleerde actie op de betreffende echte
+proefprocessen. Zonder zo'n actie blijft de port geblokkeerd. Geen hook heft
+andere spelblokkades op of trekt tijdens herstel een bal.

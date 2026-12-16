@@ -12,6 +12,7 @@ import {build} from 'esbuild';
 import {chromium} from '@playwright/test';
 import {startRehearsalRecording} from '../scripts/vlampie-v51/rehearsal-receiver.mjs';
 import {convertV51Recording} from '../scripts/vlampie-v51/rehearsal-mp4.mjs';
+import {exportV51ReceivedClip} from '../scripts/vlampie-v51/rehearsal-clips.mjs';
 import {inspectV51ReceivedMedia} from '../scripts/vlampie-v51/rehearsal-media-inspect.mjs';
 
 test('real private receiver browser module loads from the fulfilled SDK bundle and installs without auth, publisher or network work',async t=>{
@@ -37,6 +38,7 @@ test('receiver records actual decoded A/V twice, keeps the original playback ali
   if(index===0&&process.env.V51_FFMPEG_BINARY&&process.env.V51_FFPROBE_BINARY){
    const converted=await convertV51Recording({input:file,output:join(directory,'received-0.mp4'),ffmpeg:process.env.V51_FFMPEG_BINARY,ffprobe:process.env.V51_FFPROBE_BINARY,minimumSeconds:1,timeoutMs:60000});assert.equal(converted.video.width,1280);assert.equal(converted.video.height,720);assert.equal(converted.audio.codec_name,'aac');assert.equal(converted.originalKept,true);assert(converted.seconds>=1);assert.equal((await stat(converted.output)).mode&0o777,0o600);
    const decoded=await inspectV51ReceivedMedia({file:converted.output,ffmpeg:process.env.V51_FFMPEG_BINARY,ffprobe:process.env.V51_FFPROBE_BINARY,timeoutMs:60000});assert(decoded.decodedFrames>10);assert(decoded.positiveAudioBins>1);assert.equal(decoded.invalidTimecodes,0);assert(decoded.sourceSegments.every(segment=>segment.source==='2d'));assert.equal(decoded.interpolatedFrames,0);assert.equal(decoded.clockSynchronizationVerified,false);
+   const clip=await exportV51ReceivedClip({version:1,gameId:'25adab81-caf4-4f25-b6c0-2cc3a30ba93a',resultId:crypto.randomUUID(),gameCode:'plingo',input:file,inputSha256:report.sha256,output:join(directory,'synthetic-clip.mp4'),fromSeconds:.1,seconds:1.05,simulated:true,receiver:true},{ffmpeg:process.env.V51_FFMPEG_BINARY,ffprobe:process.env.V51_FFPROBE_BINARY,timeoutMs:60000});assert.equal(clip.originalKept,true);assert.equal(clip.frameRateForced,false);assert.equal(clip.simulated,true);assert.equal(clip.audio.codec_name,'aac');assert(Math.abs(clip.seconds-1.05)<.5);assert.equal((await stat(clip.output)).mode&0o777,0o600);
   }
  }
  await assert.rejects(startRehearsalRecording(page,{file:join(directory,'refused.webm'),expiresAt:Date.now()-1}),{safeCode:'v51_recording_scope'});

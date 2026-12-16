@@ -15,7 +15,7 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 export const V51_RECEIVER_BROWSER_SIGNALS=Object.freeze({handleSIGINT:false,handleSIGTERM:false,handleSIGHUP:false});
 export function localV51ReceiverConfig(raw,{now=Date.now()}={}){
  const target=privateFixtureTarget(raw?.gameId);check(raw?.version===1&&raw.origin===PRIVATE_FIXTURE_ORIGIN&&Object.hasOwn(V51_REHEARSAL_TARGETS,raw.gameId||'')&&target&&raw.marker===target.marker&&Number.isSafeInteger(raw.generation)&&raw.generation>0&&Number.isSafeInteger(raw.expiresAt)&&raw.expiresAt>now+30000&&raw.expiresAt<=now+4*3600000&&Number.isInteger(raw.seconds)&&raw.seconds>=3600&&raw.seconds<=4*3600&&raw.expiresAt>now+(raw.seconds+20)*1000,'v51_receiver_config');
- for(const key of ['viewerSessionFile','workDirectory'])check(typeof raw[key]==='string'&&raw[key].startsWith('/')&&resolve(raw[key])===raw[key],'v51_receiver_path');return raw;
+ check(raw.continueAfterSoak===undefined||typeof raw.continueAfterSoak==='boolean','v51_receiver_config');for(const key of ['viewerSessionFile','workDirectory'])check(typeof raw[key]==='string'&&raw[key].startsWith('/')&&resolve(raw[key])===raw[key],'v51_receiver_path');return raw;
 }
 export function localV51ViewerSession(raw,config,{now=Date.now()}={}){
  check(raw?.origin===config.origin&&raw.gameId===config.gameId&&raw.url==='wss://milo-staging.dgwebservices.nl'&&raw.room==='programme-'+config.gameId&&raw.publisherIdentity===raw.room&&raw.programTrackNames?.video==='synthesized-camera'&&raw.programTrackNames?.audio==='synthesized-microphone'&&typeof raw.token==='string'&&raw.token.length<6000,'v51_viewer_session');
@@ -76,6 +76,13 @@ export async function runV51LocalReceiver(raw,{signal}={}){
   };
   report.soak=await runV51RehearsalSoak({gameId:config.gameId,generation:config.generation,seconds:config.seconds,expiresAt:config.expiresAt,sample:measured,save:value=>save(join(work,'soak-progress.json'),value),signal,onProgress:value=>{if(Math.floor(value.elapsedSeconds)%30===0)process.stdout.write(JSON.stringify({...value,receiveOnly:true})+'\n');}});
   report.status=report.soak.status;await snapshot();
+  if(config.continueAfterSoak){
+   // A four-round show can exceed the required one-hour soak. Keep the same
+   // actual recording running after that completed measurement, until an
+   // explicit stop or shortly before the immutable grant expires.
+   report.stage='recording-after-soak';process.stdout.write(JSON.stringify({version:1,gameId:config.gameId,generation:config.generation,soakComplete:true,soakStatus:report.soak.status,observedSeconds:report.soak.observedSeconds,recordingContinues:true,credentialsPrinted:false})+'\n');
+   while(!signal?.aborted&&Date.now()<config.expiresAt-5000){await measured();await sleep(Math.min(1000,Math.max(1,config.expiresAt-5000-Date.now())));}
+  }
  }catch(error){report.status='mislukt';report.failures.push({at:Date.now(),stage:report.stage,code:/^v51_[a-z0-9_]+$/.test(error.safeCode||'')?error.safeCode:'v51_receiver_run_failed'});}
  finally{
   if(recorder)try{const finished=await recorder.stop();await save(join(work,'recording-'+report.recordings.length+'.json'),finished);report.recordings.push(finished);}catch{report.failures.push({at:Date.now(),code:'recording-finalization-failed'});report.status='mislukt';}
