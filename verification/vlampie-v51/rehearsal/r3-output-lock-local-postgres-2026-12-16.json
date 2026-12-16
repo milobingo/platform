@@ -1,29 +1,29 @@
 {
   "version": 1,
   "profile": "local-fictitious-postgresql-mixed-output",
-  "startedAt": 1797452823639,
-  "finishedAt": 1797452824286,
-  "gameWrites": 42,
-  "outputWrites": 122,
-  "heartbeats": 40,
+  "startedAt": 1797452928520,
+  "finishedAt": 1797452929090,
+  "gameWrites": 43,
+  "outputWrites": 125,
+  "heartbeats": 43,
   "durations": {
     "gameCommit": {
       "count": 40,
-      "p50Ms": 14.859,
-      "p95Ms": 20.351,
-      "maximumMs": 26.839
+      "p50Ms": 13.011,
+      "p95Ms": 18.392,
+      "maximumMs": 27.732
     },
     "publication": {
       "count": 40,
-      "p50Ms": 15.244,
-      "p95Ms": 22.466,
-      "maximumMs": 24.579
+      "p50Ms": 13.033,
+      "p95Ms": 17.682,
+      "maximumMs": 30.896
     },
     "audioStart": {
       "count": 2,
-      "p50Ms": 25.755,
-      "p95Ms": 30.682,
-      "maximumMs": 30.682
+      "p50Ms": 25.25,
+      "p95Ms": 43.737,
+      "maximumMs": 43.737
     }
   },
   "networkMediaTest": false,
@@ -35,12 +35,14 @@
       "candidate-regression.log": "1fc9499078b740af7fef5560d956d91cc3a90b7d6bee65315273a35878fd91f7",
       "final-output-guard.log": "52cc04dbd250c7c2578c8a1f07e00c79632180403e266ba5fa775d02f7797724",
       "explicit-compatible.log": "010dbe8b1d4fd1d7cc458203b3713f10a61d2a61b52a30a5be05a5503ec4767f",
-      "final-compatible-regression.log": "4fed23257c38eee747fa1ffcdff2a435409d3d75e1c008b69153c8228962f733"
+      "final-compatible-regression.log": "4fed23257c38eee747fa1ffcdff2a435409d3d75e1c008b69153c8228962f733",
+      "final-v5-handler.log": "3db12d16ca7191b5dea192d744845ef3e6469eb34d77ef90e2c0bc6cb2d3fcfe",
+      "final-expanded-regression.log": "fe10270359da8201696dd685de026c9e7c3ee4db6fb7b82aaa634e887291b2b4"
     },
-    "guardTests": 28,
-    "guardPassed": 28,
+    "guardTests": 29,
+    "guardPassed": 29,
     "guardSkipped": 0,
-    "combinedStorageQueueGuardPassed": 48,
+    "combinedStorageQueueGuardPassed": 49,
     "combinedSkipped": 0,
     "nullableFamilyMissingOutputPassed": true,
     "ordinaryMiloWhipHlsBeforeOutputPassed": true,
@@ -54,6 +56,17 @@
     "forcedAfterSnapshotRaceAdmissions": 20,
     "forceRaceGameCommits": 20,
     "productionChanged": false,
-    "stagingChanged": false
+    "stagingChanged": false,
+    "expandedRegressionTests": 85,
+    "expandedPassed": 85,
+    "expandedSkipped": 0,
+    "realPrivateV5ReserveHandlerSelectedOptIn": true,
+    "sourceSha256": {
+      "server/node-storage.js": "5e33a3c4c656f25d4726f1277d6d4b3da430105b56563366222454c9150d065a",
+      "server/bingo-store.js": "7fcd3a2232f0973a2497917e5faca37384f28dff3794013b4bf186c608b1bca9",
+      "server/bingo.js": "af305f2ba01187756f8046274ec5b12ead85a47272689c7cbecddc58335c6851",
+      "server/output.js": "ef7faf5a86aefc1c3eb1b91262fc265b7479acc2bf39ac9f7c2f6e3f4ae5cb2f",
+      "tests/check-node-output-guard.mjs": "f6eb86c260e163f7f20deefbb076d9b44a1e20375db89aeb40cddf2aa077e5e0"
+    }
   }
 }
