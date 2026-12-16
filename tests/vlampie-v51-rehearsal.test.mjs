@@ -15,7 +15,7 @@ import {v51BrowserRequestAllowed} from '../scripts/vlampie-v51/rehearsal-browser
 import {localV51ReceiverConfig,localV51ViewerSession,v51ReceiverNetworkAllowed,v51ReceivedTrackSignature} from '../scripts/vlampie-v51/rehearsal-local-receiver.mjs';
 import {v51RecordedPixels} from '../scripts/vlampie-v51/rehearsal-media-inspect.mjs';
 import {encodeFrameTime} from '../scripts/load/timecode.mjs';
-import {v51FullRuntimeConfig,v51CallNativeObservation} from '../scripts/vlampie-v51/rehearsal-full.mjs';
+import {v51FullRuntimeConfig,v51CallNativeObservation,v51ReceiverSoakObservation} from '../scripts/vlampie-v51/rehearsal-full.mjs';
 import {hashV51ReceivedPrefix,createV51ShowPorts} from '../scripts/vlampie-v51/rehearsal-show-ports.mjs';
 import {installV51ShowBrowser} from '../scripts/vlampie-v51/rehearsal-show-browser.mjs';
 
@@ -105,10 +105,16 @@ test('full result port stops before release when the real native observer is mis
 });
 
 test('full-only incident hooks run each incident at most once and reject an impossible final price step',()=>{
- const gameId=make('complete-show').id;assert.deepEqual(v51RehearsalHooks({gameId}),{afterGoal:[],afterRound:[]});
+ const gameId=make('complete-show').id;assert.deepEqual(v51RehearsalHooks({gameId}),{afterGoal:[],afterRound:[],afterCall:[]});
  const config={gameId,afterGoal:[{roundIndex:0,goalIndex:0,incidents:['duplicate-command','pause-resume']}],afterRound:[{roundIndex:1,incidents:['second-tab','reload']}]};
- assert.deepEqual(v51RehearsalHooks(config),{afterGoal:config.afterGoal,afterRound:config.afterRound});assert.equal(v51RehearsalHooks({gameId,afterGoal:[{roundIndex:3,goalIndex:0,incidents:['call-live-network-loss','call-backstage-network-loss']}]}).afterGoal.length,1);
- for(const changed of [{...config,gameId:make('plingo82').id},{gameId,afterGoal:[{roundIndex:3,goalIndex:1,incidents:['reload']}]},{gameId,afterGoal:[{roundIndex:0,goalIndex:0,incidents:['reload']}],afterRound:[{roundIndex:2,incidents:['reload']}]},{gameId,afterRound:[{roundIndex:4,incidents:['reload']}]},{gameId,afterRound:[{roundIndex:1,incidents:['external-host']}]},{gameId,afterRound:[{roundIndex:0,incidents:['reload'],automaticTakeover:true}]},{gameId,afterGoal:[{roundIndex:0,goalIndex:0,incidents:['call-live-network-loss']}]}])assert.throws(()=>v51RehearsalHooks(changed));
+ assert.deepEqual(v51RehearsalHooks(config),{afterGoal:config.afterGoal,afterRound:config.afterRound,afterCall:[]});assert.equal(v51RehearsalHooks({gameId,afterGoal:[{roundIndex:3,goalIndex:0,incidents:['call-live-network-loss','call-backstage-network-loss']}]}).afterGoal.length,1);assert.equal(v51RehearsalHooks({gameId,afterCall:[{callIndex:1,incidents:['call-live-network-loss','call-backstage-network-loss']}]}).afterCall.length,1);
+ for(const changed of [{gameId,afterCall:[{callIndex:0,incidents:['call-live-network-loss']}]},{gameId,afterCall:[{callIndex:1,incidents:['reload']}]},{gameId,afterCall:[{callIndex:1,roundIndex:2,incidents:['call-live-network-loss']}]},{...config,gameId:make('plingo82').id},{gameId,afterGoal:[{roundIndex:3,goalIndex:1,incidents:['reload']}]},{gameId,afterGoal:[{roundIndex:0,goalIndex:0,incidents:['reload']}],afterRound:[{roundIndex:2,incidents:['reload']}]},{gameId,afterRound:[{roundIndex:4,incidents:['reload']}]},{gameId,afterRound:[{roundIndex:1,incidents:['external-host']}]},{gameId,afterRound:[{roundIndex:0,incidents:['reload'],automaticTakeover:true}]},{gameId,afterGoal:[{roundIndex:0,goalIndex:0,incidents:['call-live-network-loss']}]}])assert.throws(()=>v51RehearsalHooks(changed));
+});
+test('heavy call incidents require a completed measured hour and a still-fresh independent receiver',()=>{
+ const now=1797420000000,binding={gameId:make('complete-show').id,generation:6},current={version:1,...binding,at:now-50,stage:'recording-after-soak'},soak={version:1,...binding,executed:true,startedAt:now-3600000,finishedAt:now,requiredSeconds:3600,observedSeconds:3600,durationPassed:true,receiverContinuityPassed:true,status:'geslaagd',failures:[],positiveAudioSamples:1};
+ assert.equal(v51ReceiverSoakObservation(current,soak,binding,{now}).passed,true);
+ for(const change of [value=>delete value.finishedAt,value=>value.observedSeconds=3599,value=>value.receiverContinuityPassed=false,value=>value.status='mislukt',value=>value.failures.push({code:'receiver-stalled'}),value=>value.positiveAudioSamples=0]){const changed=structuredClone(soak);change(changed);assert.equal(v51ReceiverSoakObservation(current,changed,binding,{now}).passed,false);}
+ assert.equal(v51ReceiverSoakObservation({...current,stage:'recording-and-soak'},soak,binding,{now}).passed,false);assert.throws(()=>v51ReceiverSoakObservation({...current,at:now-2000},soak,binding,{now}),{safeCode:'v51_full_soak_binding'});assert.throws(()=>v51ReceiverSoakObservation(current,{...soak,generation:5},binding,{now}),{safeCode:'v51_full_soak_binding'});
 });
 test('call observations require an actual fresh applied mouth receipt bound to this live call and preserve the native effect status',()=>{
  const now=1797400000000,gameId=make('complete-show').id,epoch=crypto.randomUUID(),callId=crypto.randomUUID(),native={version:1,gameId,generation:6,epoch,nativeObservedAt:now-50,sourceCapturedAt:now-30,audioOwner:'existing-output',programmeReceived:false,projection:{hold:'call'},presenterVisualState:{actorBound:true,appliedComponents:1,audioOwner:'existing-output',mouthApplied:.4,speakingApplied:true,audioEnvelopeAgeMs:30},callVisualState:{status:'native-bubbles',visibleBubbleComponents:12}},host={gameId,generation:6,epoch,call:{id:callId}},actual=v51CallNativeObservation(native,host,{now});

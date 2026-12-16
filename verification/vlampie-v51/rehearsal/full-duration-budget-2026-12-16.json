@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "kind": "read-only-duration-budget-not-runtime-success",
+  "gameId": "25adab81-caf4-4f25-b6c0-2cc3a30ba93a",
+  "measuredAt": 1797427463538,
+  "sourceSha256": "5776522eaf56e8f9b3ca46114d04c09dfdf512d4869a61cd287ebc034856f30a",
+  "actualUniqueNonFreeCellsPerRound": [
+    24,
+    24,
+    24,
+    24
+  ],
+  "showStartedAt": 1797427425440,
+  "immutableScopeExpiresAt": 1797433053321,
+  "availableSecondsAtStart": 5627.881,
+  "perBallSeconds": 15,
+  "numberDrawModel": "Uniform random order without replacement from 75; expected position of maximum of 24 required positions =24*76/25, not an observed draw count.",
+  "expectedBallsPerRound": 72.96,
+  "expectedFourRoundDrawSeconds": 4377.599999999999,
+  "maximumFourRoundDrawSeconds": 4500,
+  "nativeGameSeconds": [
+    82,
+    77,
+    97,
+    62,
+    82,
+    97,
+    52,
+    82,
+    77,
+    52
+  ],
+  "nativeTotalSeconds": 760,
+  "officialClaimWindows": 11,
+  "claimWindowSeconds": 30,
+  "claimTotalSeconds": 330,
+  "fixedCountdownAndPauseSeconds": 240,
+  "expectationSubtotalSeconds": 5707.599999999999,
+  "maximumDrawSubtotalSeconds": 5830,
+  "excludedAdditionalTime": [
+    "opening/rules/finale speech",
+    "ten winner announcements",
+    "two planned conversations and backstage/return checks",
+    "two extra manual network failure calls and actual recovery",
+    "ordinary prepare/TAKE/native/receiver ACK latency",
+    "API and observation latency"
+  ],
+  "conclusion": "Expected subtotal already exceeds original available time before conversations and other unmeasured overhead. This is a risk estimate; the actual current show is not stopped or accelerated. A fresh separately bounded fixture is needed if the original scope expires before completion.",
+  "clockManipulated": false,
+  "scopeExtended": false,
+  "fullRehearsalCompleted": false
+}
