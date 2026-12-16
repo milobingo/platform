@@ -1,0 +1,13 @@
+✔ real result UI 320: stopped native timeline can consciously fall back through confirmed2D without any native end evidence (661.836927ms)
+✔ real result UI 390: stopped native timeline can consciously fall back through confirmed2D without any native end evidence (454.025846ms)
+✔ real result UI 1920: stopped native timeline can consciously fall back through confirmed2D without any native end evidence (410.909976ms)
+✔ native end and fallback still require their own current confirmations; observers cannot release or take a source (425.557641ms)
+✔ a current producer stays authorized for 2D fallback when Unreal is unavailable, while stale/other producer identities remain read-only (0.636822ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2307.846421

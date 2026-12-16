@@ -99,3 +99,5 @@ jobs:
           node --test tests/vlampie-v5-browser-attach.test.mjs tests/livekit-native-timers.test.mjs tests/vlampie-v5-native-prefetch-browser.test.mjs tests/vlampie-v5-webrtc-audio-pull.test.mjs tests/vlampie-v5-call-only-publisher-browser.test.mjs
           node --test tests/vlampie-v51-programme-pacing-browser.test.mjs tests/vlampie-v51-receiver-browser.test.mjs
           pnpm test:browser
+      - name: V51 recovery component acceptance
+        run: node --test tests/vlampie-v51-result-ui.test.mjs
