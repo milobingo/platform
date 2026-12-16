@@ -1,7 +1,7 @@
 /** Test-only controller access on the already authenticated full-show page.
  * It invokes ordinary controllers and never creates another game/producer. */
 export function installV51ShowBrowser(binding){
- const targets={'25adab81-caf4-4f25-b6c0-2cc3a30ba93a':'c5b67543-005d-42cc-9b80-1c0c36305683','ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6':'b4fdfca3-8e7d-496a-b6cb-36ddcb0213d0'},gameId=binding.gameId,marker=targets[gameId],owner='23258f80-b4b4-490b-84a3-81cf5ae0416e',uuid=value=>/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value||'');
+ const targets={'25adab81-caf4-4f25-b6c0-2cc3a30ba93a':'c5b67543-005d-42cc-9b80-1c0c36305683','ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6':'b4fdfca3-8e7d-496a-b6cb-36ddcb0213d0','fe57ac30-6154-4f65-8c5a-59709715438b':'b2a9ee00-4733-4992-b3c3-497dc70d7112'},gameId=binding.gameId,marker=targets[gameId],owner='23258f80-b4b4-490b-84a3-81cf5ae0416e',uuid=value=>/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value||'');
  const fail=()=>{throw Error('De gewone bediening hoort niet bij deze actuele besloten V5.1-show.');};
  if(!Object.hasOwn(targets,gameId)||binding.marker!==marker||binding.ownerId!==owner||!Number.isSafeInteger(binding.expiresAt)||binding.expiresAt<=Date.now()||!Number.isInteger(binding.generation)||binding.generation<1||!uuid(binding.clientId)||!uuid(binding.instanceId))fail();
  function engine(){

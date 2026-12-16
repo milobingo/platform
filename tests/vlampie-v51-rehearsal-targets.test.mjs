@@ -8,8 +8,8 @@ import {v51FullRuntimeConfig} from '../scripts/vlampie-v51/rehearsal-full.mjs';
 import {localV51ReceiverConfig} from '../scripts/vlampie-v51/rehearsal-local-receiver.mjs';
 import {installV51ShowBrowser} from '../scripts/vlampie-v51/rehearsal-show-browser.mjs';
 
-test('only two exact separately provisioned full identities can match both canonical registries',()=>{
- assert.deepEqual(V51_FULL_REHEARSAL_IDS,['25adab81-caf4-4f25-b6c0-2cc3a30ba93a','ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6']);
+test('only three exact separately provisioned full identities can match both canonical registries',()=>{
+ assert.deepEqual(V51_FULL_REHEARSAL_IDS,['25adab81-caf4-4f25-b6c0-2cc3a30ba93a','ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6','fe57ac30-6154-4f65-8c5a-59709715438b']);
  for(const gameId of V51_FULL_REHEARSAL_IDS){const canonical=PRIVATE_FIXTURE_TARGETS[gameId];assert(canonical,'each full identity must already be separately registered by root');assert.equal(v51FullTarget(canonical),canonical);assert.equal(v51FullTarget({gameId,marker:canonical.marker}),canonical);assert.equal(v51FullTarget({...canonical,marker:crypto.randomUUID()}),null);assert.equal(v51FullTarget({...canonical,ownerId:crypto.randomUUID()}),null);}
  for(const gameId of [...Object.keys(PRIVATE_FIXTURE_TARGETS).filter(id=>!V51_FULL_REHEARSAL_IDS.includes(id)),crypto.randomUUID(),'__proto__'])assert.equal(v51FullRehearsalTarget(gameId),null);
 });

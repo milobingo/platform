@@ -8,6 +8,7 @@ export const CALL_AUDIO_PRIVATE_FIXTURE_GAME='cedb402c-8da7-4b0f-87ce-b3743ab0b2
 export const BROADCAST_READY_PLINGO_GAME='d4d434d0-1339-475c-b207-36c41fbbb735';
 export const BROADCAST_READY_FULL_GAME='25adab81-caf4-4f25-b6c0-2cc3a30ba93a';
 export const BROADCAST_READY_FULL_R2_GAME='ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6';
+export const BROADCAST_READY_FULL_R3_GAME='fe57ac30-6154-4f65-8c5a-59709715438b';
 export const PRIVATE_FIXTURE_ACCOUNTS=Object.freeze([
  Object.freeze({id:PRIVATE_FIXTURE_OWNER,role:'regie',email:'vlampie-v5-regie-e3a59cb6@example.invalid'}),
  Object.freeze({id:'f9ac0e4b-4e4f-4b33-8ec9-1ff0a78f7394',role:'player',email:'vlampie-v5-gezin-a-e3a59cb6@example.invalid',profileId:'afc9210f-7a10-46e0-924f-ce5623eac9a0',name:'Proefkind A'}),
@@ -20,7 +21,8 @@ export const PRIVATE_FIXTURE_TARGETS=Object.freeze({
  [CALL_AUDIO_PRIVATE_FIXTURE_GAME]:Object.freeze({gameId:CALL_AUDIO_PRIVATE_FIXTURE_GAME,marker:'a24da9e1-a555-45f4-9029-c2c6de0c435c',ownerId:PRIVATE_FIXTURE_OWNER,origin:PRIVATE_FIXTURE_ORIGIN,root:'/var/lib/milobingo-v5-private-broadcast-r4',authFixtureGameId:ORIGINAL_PRIVATE_FIXTURE_GAME,accounts:PRIVATE_FIXTURE_ACCOUNTS}),
  [BROADCAST_READY_PLINGO_GAME]:Object.freeze({gameId:BROADCAST_READY_PLINGO_GAME,marker:'1a01ef1f-20c2-4bab-bcdb-744dde6cd6c2',ownerId:PRIVATE_FIXTURE_OWNER,origin:PRIVATE_FIXTURE_ORIGIN,root:'/var/lib/milobingo-v51-private-broadcast-20261216',authFixtureGameId:ORIGINAL_PRIVATE_FIXTURE_GAME,accounts:PRIVATE_FIXTURE_ACCOUNTS}),
  [BROADCAST_READY_FULL_GAME]:Object.freeze({gameId:BROADCAST_READY_FULL_GAME,marker:'c5b67543-005d-42cc-9b80-1c0c36305683',ownerId:PRIVATE_FIXTURE_OWNER,origin:PRIVATE_FIXTURE_ORIGIN,root:'/var/lib/milobingo-v51-full-show-20261216',authFixtureGameId:ORIGINAL_PRIVATE_FIXTURE_GAME,accounts:PRIVATE_FIXTURE_ACCOUNTS}),
- [BROADCAST_READY_FULL_R2_GAME]:Object.freeze({gameId:BROADCAST_READY_FULL_R2_GAME,marker:'b4fdfca3-8e7d-496a-b6cb-36ddcb0213d0',ownerId:PRIVATE_FIXTURE_OWNER,origin:PRIVATE_FIXTURE_ORIGIN,root:'/var/lib/milobingo-v51-full-show-r2-20261216',authFixtureGameId:ORIGINAL_PRIVATE_FIXTURE_GAME,accounts:PRIVATE_FIXTURE_ACCOUNTS})
+ [BROADCAST_READY_FULL_R2_GAME]:Object.freeze({gameId:BROADCAST_READY_FULL_R2_GAME,marker:'b4fdfca3-8e7d-496a-b6cb-36ddcb0213d0',ownerId:PRIVATE_FIXTURE_OWNER,origin:PRIVATE_FIXTURE_ORIGIN,root:'/var/lib/milobingo-v51-full-show-r2-20261216',authFixtureGameId:ORIGINAL_PRIVATE_FIXTURE_GAME,accounts:PRIVATE_FIXTURE_ACCOUNTS}),
+ [BROADCAST_READY_FULL_R3_GAME]:Object.freeze({gameId:BROADCAST_READY_FULL_R3_GAME,marker:'b2a9ee00-4733-4992-b3c3-497dc70d7112',ownerId:PRIVATE_FIXTURE_OWNER,origin:PRIVATE_FIXTURE_ORIGIN,root:'/var/lib/milobingo-v51-full-show-r3-20261216',authFixtureGameId:ORIGINAL_PRIVATE_FIXTURE_GAME,accounts:PRIVATE_FIXTURE_ACCOUNTS})
 });
 export function privateFixtureTarget(gameId){return typeof gameId==='string'&&Object.hasOwn(PRIVATE_FIXTURE_TARGETS,gameId)?PRIVATE_FIXTURE_TARGETS[gameId]:null;}
 export function privateFixtureBinding(gameId,marker,ownerId=PRIVATE_FIXTURE_OWNER){const target=privateFixtureTarget(gameId);return !!target&&target.marker===marker&&target.ownerId===ownerId;}

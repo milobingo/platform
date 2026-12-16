@@ -11,13 +11,13 @@ import {activateBlock} from '../../server/bingo-model.js';
 import {createPostgresDatabase,createStorageEnvironment} from '../../server/node-storage.js';
 import {readSecret} from '../../server/secrets.js';
 import {validateV5FixtureTarget} from '../vlampie-v5/staging-fixture.mjs';
-import {privateFixtureTarget,privateFixtureAccountsMatch,PRIVATE_FIXTURE_ACCOUNTS,ORIGINAL_PRIVATE_FIXTURE_GAME,BROADCAST_READY_PLINGO_GAME,BROADCAST_READY_FULL_GAME,BROADCAST_READY_FULL_R2_GAME} from '../vlampie-v5/private-fixture-targets.mjs';
+import {privateFixtureTarget,privateFixtureAccountsMatch,PRIVATE_FIXTURE_ACCOUNTS,ORIGINAL_PRIVATE_FIXTURE_GAME,BROADCAST_READY_PLINGO_GAME,BROADCAST_READY_FULL_GAME,BROADCAST_READY_FULL_R2_GAME,BROADCAST_READY_FULL_R3_GAME} from '../vlampie-v5/private-fixture-targets.mjs';
 import {makeV51RehearsalFixture} from './rehearsal-fixture.mjs';
-import {verifyV51Preservation,verifyV51R2Preservation} from './preservation.mjs';
+import {verifyV51Preservation,verifyV51R2Preservation,verifyV51R3Preservation} from './preservation.mjs';
 
 const digest=value=>createHash('sha256').update(typeof value==='string'?value:JSON.stringify(value)).digest('hex');
 const fail=code=>{throw Object.assign(Error('De besloten V5.1-hoststap is geweigerd.'),{safeCode:code});};
-export function fixedV51Target(id){if(![BROADCAST_READY_PLINGO_GAME,BROADCAST_READY_FULL_GAME,BROADCAST_READY_FULL_R2_GAME].includes(id))fail('target');return privateFixtureTarget(id);}
+export function fixedV51Target(id){if(![BROADCAST_READY_PLINGO_GAME,BROADCAST_READY_FULL_GAME,BROADCAST_READY_FULL_R2_GAME,BROADCAST_READY_FULL_R3_GAME].includes(id))fail('target');return privateFixtureTarget(id);}
 /** Optional data initialization for the first visual milestone only. These
  * 24 balls are explicitly synthetic setup, not a paced draw measurement.
  * Claims, the real claim window and the winner still use the ordinary API.
@@ -60,7 +60,8 @@ export async function readV51Runtime(){
 }
 export async function collectV51Baseline(DB,target){
  const games=(await DB.prepare('SELECT id,owner_id,revision,document FROM bingo_games ORDER BY id').all()).results;
- if(!Array.isArray(games)||games.length<16||games.length>18||games.some(g=>g.id===target.gameId))fail('existing_target');
+ if(!Array.isArray(games)||games.length<16||games.length>(target.gameId===BROADCAST_READY_FULL_R3_GAME?19:18)||games.some(g=>g.id===target.gameId))fail('existing_target');
+ if(target.gameId===BROADCAST_READY_FULL_R3_GAME&&(games.length!==19||!games.some(g=>g.id===BROADCAST_READY_FULL_R2_GAME)))fail('r3_preservation_baseline');
  const families=[],roles=[];
  for(const a of PRIVATE_FIXTURE_ACCOUNTS){
   const role=await DB.prepare('SELECT user_id,role FROM app_user_roles WHERE user_id = ?').bind(a.id).first();if(role?.role!==a.role)fail('role');roles.push(role);
@@ -70,6 +71,8 @@ export async function collectV51Baseline(DB,target){
  const calls=await DB.prepare('SELECT owner_id,revision,document FROM studio_calls WHERE owner_id = ?').bind(target.ownerId).first();
  const o=output&&JSON.parse(output.document),c=calls&&JSON.parse(calls.document),now=Date.now();
  if(!o||o.producer?.until>now||c&&(c.phase!=='completed'||c.resourcesClosed!==true))fail('active_owner');
+ if(target.gameId===BROADCAST_READY_FULL_R3_GAME){const previous=JSON.parse(games.find(g=>g.id===BROADCAST_READY_FULL_R2_GAME).document),show=o?.studio3d?.shows?.[BROADCAST_READY_FULL_R2_GAME];if(previous.programBroadcast?.status!=='stopped'||previous.status==='running'&&previous.state.paused!==true||show?.grants?.engine||show?.grants?.compositor||show?.programme?.source!=='2d')fail('r2_not_normally_closed');}
+
  for(const game of games){const g=JSON.parse(game.document);if(g.ownerId===target.ownerId&&(g.state?.control?.until>now||g.state?.drawHold||g.state?.callId||g.state?.pending||g.state?.resultId||g.state?.window?.status==='open'))fail('active_game');}
  return {version:1,gameId:target.gameId,marker:target.marker,games,families,roles,output,calls,at:now};
 }
@@ -101,10 +104,11 @@ export async function fixtureHostMain(argv=process.argv.slice(2)){
  const DB=await createPostgresDatabase(env.DATABASE_URL,{caBase64:env.SUPABASE_DB_CA_BASE64});
  try{
   if(action==='verify-preservation'){
-   if(![BROADCAST_READY_FULL_GAME,BROADCAST_READY_FULL_R2_GAME].includes(id))fail('preservation_scope');
+   if(![BROADCAST_READY_FULL_GAME,BROADCAST_READY_FULL_R2_GAME,BROADCAST_READY_FULL_R3_GAME].includes(id))fail('preservation_scope');
    const first=await privateRead(fixedV51Target(BROADCAST_READY_PLINGO_GAME).root+'/baseline.json'),full=await privateRead(fixedV51Target(BROADCAST_READY_FULL_GAME).root+'/baseline.json');
    const games=(await DB.prepare('SELECT id,owner_id,revision,document FROM bingo_games ORDER BY id').all()).results,families=[],roles=[];
    for(const a of PRIVATE_FIXTURE_ACCOUNTS){roles.push(await DB.prepare('SELECT user_id,role FROM app_user_roles WHERE user_id = ?').bind(a.id).first());if(a.role==='player')families.push(await DB.prepare('SELECT account_id,revision,document FROM bingo_families WHERE account_id = ?').bind(a.id).first());}
+   if(id===BROADCAST_READY_FULL_R3_GAME){console.log(JSON.stringify(verifyV51R3Preservation({r3:await privateRead(target.root+'/baseline.json'),games,families,roles})));return;}
    console.log(JSON.stringify(id===BROADCAST_READY_FULL_R2_GAME?verifyV51R2Preservation({first,full,r2:await privateRead(target.root+'/baseline.json'),games,families,roles}):verifyV51Preservation({first,full,games,families,roles})));return;
   }
   if(action==='inspect'){const baseline=await collectV51Baseline(DB,target);console.log(JSON.stringify({version:1,action,...v51BaselineSummary(baseline),databaseWrites:0,credentialsPrinted:false}));return;}
