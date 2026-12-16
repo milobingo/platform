@@ -18,14 +18,23 @@ wachten opnieuw gecontroleerd. De gewone Milo-route zonder uitvoerrij behoudt
 haar bestaande gedrag. Het aanpassen van deelnemers en bestellingen valt
 buiten deze transactie.
 
+Ook een gezinsclaim kon tijdens de besloten proef zijn CAS-pogingen opgebruiken
+terwijl de studiobrug dezelfde spelrij bevestigde. Alleen de bestaande besloten
+begin/claim-route gebruikt nu een gezamenlijke transactie voor de actuele
+spel- en gezinsrij. De huidige rechten, boekjes, afkoeltijden, claimcontext en
+idempotentie worden opnieuw gecontroleerd. De gewone Milo-route, betalingen,
+kaartuitgifte en spelregels behouden hun eerdere pad.
+
 ## Uitgevoerde controle
 
-- 22 handlercontroles geslaagd met geïsoleerde providerantwoorden, inclusief
+- 29 handlercontroles geslaagd met geïsoleerde providerantwoorden, inclusief
   werkelijke protobuf-JSON-vorm, gewijzigde tracks, ontbrekende bron,
   encoder die nog stopt en onbekende voltooiing.
 - Vier gerichte PostgreSQL-controles geslaagd met echte gelijktijdige
   spel- en uitvoerheartbeats. Een verlopen of overgenomen regie kon geen
   provideractie of ontvangstbevestiging afdwingen.
+- Zeven aanvullende PostgreSQL-claimcontroles en 17 bestaande claimregressies
+  geslaagd, inclusief gewijzigde rechten en volledige rollback.
 - Zeven echte Chromium-controles geslaagd, inclusief 320/390/1920 pixels,
   toetsenbordbediening, alleen-meekijken en omgekeerd ontvangen statusaanvragen.
 
