@@ -1,7 +1,7 @@
 import {drawFrameTime} from '../load/timecode.mjs';
 import {nativeFrameMeetsRequirement,privatePublisherRun,private2dCallScope,PRIVATE_2D_CALL_PROFILE} from './private-programme-contract.mjs';
 import {runNativeFramePrefetch} from './private-native-prefetch.mjs';
-import {CALL_AUDIO_PRIVATE_FIXTURE_GAME} from './private-fixture-targets.mjs';
+import {CALL_AUDIO_PRIVATE_FIXTURE_GAME,BROADCAST_READY_PLINGO_GAME,BROADCAST_READY_FULL_GAME} from './private-fixture-targets.mjs';
 
 // Loaded only inside the existing, show-authorised /uitzending document.
 // The native frame endpoint is fulfilled by the local private test runner.
@@ -10,11 +10,12 @@ const seenCaptures=new Set();let captureId=null;
 const runs=privatePublisherRun();let starting=false,sourceIntent;
 let currentEpoch=null,nativeMetadata=null,sourceRequirement=null;
 let twoDimensionalOnly=false;
+let eventDrivenNative=false,lastPresentedNative=null;
 const state={frames:0,nativeFrames:0,nativeFetches:0,nativeEmpty:0,nativeFetchMs:0,nativeDecodeMs:0,lastNativeSequence:0,lastNativeAt:0,lastDrawAt:0,source:'2d',error:null};
 const wait=async(test,ms=12000)=>{const end=Date.now()+ms;while(Date.now()<end){if(test())return;await new Promise(r=>setTimeout(r,50));}throw Error('De begrensde uitzendcontrole is niet bevestigd.');};
 async function nativeLoop(run){
  const abort=new AbortController();nativeAbort=abort;const current=()=>!stopped&&runs.current(run);
- await runNativeFramePrefetch({current,cancel:()=>abort.abort(),
+ await runNativeFramePrefetch({current,cancel:()=>abort.abort(),intervalMs:eventDrivenNative?8:33,
   read:async()=>{
    const began=performance.now();state.nativeFetches++;
    const response=await fetch('/__vlampie_private_capture__/latest',{cache:'no-store',signal:AbortSignal.any([abort.signal,AbortSignal.timeout(1200)])});
@@ -46,32 +47,40 @@ async function nativeLoop(run){
    }
    state.nativeDecodeMs+=performance.now()-decodeBegan;
    nativeMetadata={epoch,appliedVersion,capturedAt:at};state.lastNativeSequence=sequence;state.lastNativeAt=at;state.nativeFrames++;
+   // The V5.1 candidate presents the completed decoded frame immediately.
+   // A second independent 30Hz compositor clock used to skip source frames.
+   if(eventDrivenNative&&source==='3d')render();
   },
   onError:()=>{if(current())state.error='Native beeldverbinding onderbroken. Bevestig herstel of kies bewust 2D.';}
  });
  if(nativeAbort===abort)nativeAbort=null;
 }
-function render(){
+function render({timerTick=false}={}){
  if(stopped)return;
  if(Date.now()>=capture.expiresAt||capture.stream.getTracks().some(track=>track.readyState==='ended')){void stop();return;}
+ if(eventDrivenNative&&source==='3d'&&timerTick)return;
  // A stale 3D source freezes; it never reveals a different source or resumes play.
  if(source==='3d'&&(!nativeFrame||nativeMetadata?.epoch!==currentEpoch||Date.now()-state.lastNativeAt>1500||sourceRequirement?.epoch===currentEpoch&&!nativeFrameMeetsRequirement(nativeMetadata,sourceRequirement,{maxAgeMs:1500})))return;
+ const nativeKey=source==='3d'?captureId+':'+state.lastNativeSequence:null;
+ if(eventDrivenNative&&nativeKey&&lastPresentedNative===nativeKey)return;
  context.drawImage(source==='3d'?nativeFrame:capture.canvas,0,0,1280,720);
  context.fillStyle=source==='3d'?'#18d5b8':'#d99a22';context.fillRect(0,610,100,28);
  context.fillStyle='#061018';context.font='bold 18px sans-serif';context.fillText(source==='3d'?'V22 · 3D':'SHOW · 2D',6,631);
  drawFrameTime(context,source==='3d'?state.lastNativeAt:Date.now());
  stream.getVideoTracks()[0].requestFrame();state.frames++;state.lastDrawAt=Date.now();state.source=source;
+ lastPresentedNative=nativeKey;
 }
 export async function start(settings){
  const {whipUrl,bearerToken,expectedGameId,expectedGeneration,profile,ownerId,fixtureMarker}=settings;
  if(!stopped||starting)throw Error('De bestaande publisher is al actief.');
  twoDimensionalOnly=private2dCallScope({profile,gameId:expectedGameId,ownerId,fixtureMarker});
+ eventDrivenNative=[BROADCAST_READY_PLINGO_GAME,BROADCAST_READY_FULL_GAME].includes(expectedGameId);
  if(expectedGameId===CALL_AUDIO_PRIVATE_FIXTURE_GAME&&!twoDimensionalOnly)throw Error('De afzonderlijke oproepproef vereist expliciet de uitsluitend 2D-machtiging.');
  if(twoDimensionalOnly&&Object.keys(settings).some(key=>!['whipUrl','bearerToken','expectedGameId','expectedGeneration','profile','ownerId','fixtureMarker'].includes(key)))throw Error('De uitsluitend 2D-opname accepteert geen native- of andere extra uitvoerinstellingen.');
  if(profile!==undefined&&(profile!==PRIVATE_2D_CALL_PROFILE||!twoDimensionalOnly))throw Error('Deze uitsluitend 2D-opname hoort niet bij de afzonderlijke technische oproepproef.');
  starting=true;const run=runs.begin();
  try{
- source='2d';nativeFrame?.close?.();nativeFrame=null;nativeMetadata=null;sourceRequirement=null;currentEpoch=null;captureId=null;seenCaptures.clear();Object.assign(state,{frames:0,nativeFrames:0,nativeFetches:0,nativeEmpty:0,nativeFetchMs:0,nativeDecodeMs:0,lastNativeSequence:0,lastNativeAt:0,lastDrawAt:0,source:'2d',error:null});
+ source='2d';lastPresentedNative=null;nativeFrame?.close?.();nativeFrame=null;nativeMetadata=null;sourceRequirement=null;currentEpoch=null;captureId=null;seenCaptures.clear();Object.assign(state,{frames:0,nativeFrames:0,nativeFetches:0,nativeEmpty:0,nativeFetchMs:0,nativeDecodeMs:0,lastNativeSequence:0,lastNativeAt:0,lastDrawAt:0,source:'2d',error:null});
  capture=null;const readyUntil=Date.now()+30000;let captureError;
  // The operator enables the existing output route after its audio activation.
  // Retry only acquisition; no second WHIP publisher or audio owner is created.
@@ -90,7 +99,7 @@ export async function start(settings){
  const v=pc.addTransceiver(stream.getVideoTracks()[0],{direction:'sendonly',sendEncodings:[{maxBitrate:1186000,maxFramerate:30,scaleResolutionDownBy:1}]}),a=pc.addTransceiver(stream.getAudioTracks()[0],{direction:'sendonly',sendEncodings:[{maxBitrate:64000}]});
  const video=RTCRtpSender.getCapabilities('video').codecs.filter(c=>c.mimeType.toLowerCase()==='video/h264'),audio=RTCRtpSender.getCapabilities('audio').codecs.filter(c=>c.mimeType.toLowerCase()==='audio/opus');
  video.sort((a,b)=>Number(/profile-level-id=42/i.test(b.sdpFmtpLine||''))-Number(/profile-level-id=42/i.test(a.sdpFmtpLine||'')));if(!video.length||!audio.length)throw Error('H.264/Opus ontbreken.');v.setCodecPreferences(video);a.setCodecPreferences(audio);
- stopped=false;timer=setInterval(()=>{if(runs.current(run))render();},1000/30);if(!twoDimensionalOnly)void nativeLoop(run);render();
+ stopped=false;timer=setInterval(()=>{if(runs.current(run))render({timerTick:true});},1000/30);if(!twoDimensionalOnly)void nativeLoop(run);render();
  const offer=await pc.createOffer();await pc.setLocalDescription(offer);await wait(()=>pc.iceGatheringState==='complete');
  const response=await fetch(whipUrl,{method:'POST',redirect:'error',headers:{'Content-Type':'application/sdp',...(bearerToken?{Authorization:'Bearer '+bearerToken}:{})},body:pc.localDescription.sdp,signal:AbortSignal.timeout(12000)});
  if(response.status!==201)throw Error('WHIP heeft de eigen uitzendbron geweigerd.');
@@ -118,7 +127,7 @@ export async function setSource(next,requirement){
  if(next==='3d')sourceRequirement=expected;
  source=next;render();if(next==='3d')activeCapture.backgroundVideo?.();return {source,at:state.lastDrawAt};
 }
-export async function sample(){const tracks=[];for(const row of (await pc?.getStats())?.values()||[])if(row.type==='outbound-rtp')tracks.push({kind:row.kind,bytesSent:row.bytesSent,framesEncoded:row.framesEncoded,framesPerSecond:row.framesPerSecond,frameWidth:row.frameWidth,frameHeight:row.frameHeight});return {...state,profile:twoDimensionalOnly?PRIVATE_2D_CALL_PROFILE:null,nativeLoopEnabled:!twoDimensionalOnly,connectionState:pc?.connectionState,tracks};}
+export async function sample(){const tracks=[];for(const row of (await pc?.getStats())?.values()||[])if(row.type==='outbound-rtp')tracks.push({kind:row.kind,bytesSent:row.bytesSent,framesEncoded:row.framesEncoded,framesPerSecond:row.framesPerSecond,frameWidth:row.frameWidth,frameHeight:row.frameHeight});return {...state,profile:twoDimensionalOnly?PRIVATE_2D_CALL_PROFILE:null,nativePacing:eventDrivenNative?'decoded-frame-event':'independent-30hz',nativeLoopEnabled:!twoDimensionalOnly,connectionState:pc?.connectionState,tracks};}
 export async function stop(){
  runs.invalidate();sourceIntent=Symbol();stopped=true;nativeAbort?.abort();nativeAbort=null;clearInterval(timer);
  // Capture resources before asynchronous DELETE: a new start must never be

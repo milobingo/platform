@@ -9,11 +9,12 @@ import {readPrivateFile} from './private-file.mjs';
 export {readPrivateFile};
 import {validateNativeControl,validateNativeMove} from '../vlampie-v5/native-controls.mjs';
 import {V22_RESULT_GAMES} from '../vlampie-v5/result-artifacts.mjs';
+import {isV51NativeBinding,validateNativeCallMagic} from '../vlampie-v51/native-call-projection.mjs';
 
-const MAX_REQUEST = 64 * 1024;
+const MAX_REQUEST = 350 * 1024;
 const MAX_RESPONSE = 256 * 1024;
 const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
-const ACTIONS = new Set(['poll', 'heartbeat', 'ack', 'presentation', 'presentation-ack']);
+const ACTIONS = new Set(['poll', 'heartbeat', 'ack', 'presentation', 'presentation-ack', 'preview-frame']);
 const COMMANDS = new Set(['camera.prepare', 'camera.framing', 'camera.take', 'camera.move', 'camera.move.prepare', 'camera.move.take', 'camera.move.pause', 'camera.move.resume', 'camera.move.cancel', 'camera.reset', 'light.preset', 'light.intensity', 'light.pulse', 'light.mode', 'actor.action', 'actor.look', 'actor.expression', 'actor.caption', 'actor.stop', 'decor.visibility', 'guest.door', 'scene.cue', 'effect.play']);
 const problem = (message, status = 400) => Object.assign(new Error(message), { status });
 const ENGINE_ERROR_CODES = new Map([
@@ -63,7 +64,7 @@ async function jsonBody(request) {
   if (!/^application\/json(?:;|$)/i.test(request.headers['content-type'] || '')) throw problem('Use application/json.', 415);
   const chunks = []; let size = 0;
   for await (const chunk of request) { size += chunk.length; if (size > MAX_REQUEST) throw problem('Request too large.', 413); chunks.push(chunk); }
-  try { return JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { throw problem('Invalid JSON.'); }
+  try { const value=JSON.parse(Buffer.concat(chunks).toString('utf8'));if(size>64*1024&&value.action!=='preview-frame')throw problem('Request too large.',413);return value; } catch(error) { if(error.status)throw error;throw problem('Invalid JSON.'); }
 }
 
 function validVersion(value) { return value && Number.isSafeInteger(value.game) && value.game >= 0 && Number.isSafeInteger(value.studio) && value.studio >= 0; }
@@ -71,7 +72,8 @@ function selected(value, keys) { return Object.fromEntries(keys.filter(key => Ob
 
 export function nativeRequest(value, config) {
   if (!value || typeof value !== 'object' || !ACTIONS.has(value.action) || value.engineId !== config.engineId || !Number.isSafeInteger(value.sequence) || value.sequence < 1) throw problem('Invalid native request.');
-  const allowed = value.action === 'heartbeat' ? ['build', 'capabilities', 'appliedVersion'] : value.action === 'ack' ? ['commandId', 'status', 'error', 'appliedVersion', 'observed'] : value.action === 'presentation' ? ['resultId'] : value.action === 'presentation-ack' ? ['presentationId', 'resultId', 'status', 'error'] : [];
+  const allowed = value.action === 'preview-frame' ? ['frame'] : value.action === 'heartbeat' ? ['build', 'capabilities', 'appliedVersion'] : value.action === 'ack' ? ['commandId', 'status', 'error', 'appliedVersion', 'observed'] : value.action === 'presentation' ? ['resultId'] : value.action === 'presentation-ack' ? ['presentationId', 'resultId', 'status', 'error'] : [];
+  if(value.action==='preview-frame'&&(!isV51NativeBinding(config)||!value.frame||JSON.stringify(value.frame).length>350000||value.frame.role!=='preview'||value.frame.independentCamera!==true||value.frame.width!==640||value.frame.height!==360||!UUID.test(value.frame.captureId||'')))throw problem('Invalid independent Preview frame.');
   if (value.action === 'ack' && (!UUID.test(value.commandId || '') || !['accepted', 'applied', 'failed'].includes(value.status) || value.proof)) throw problem('Invalid native acknowledgement.');
   if (value.action === 'presentation' && !UUID.test(value.resultId || '')) throw problem('An official result identity is required.');
   if (value.action === 'presentation-ack' && (!UUID.test(value.presentationId || '') || !UUID.test(value.resultId || '') || !['accepted', 'applied', 'failed'].includes(value.status) || value.proof || value.error !== undefined && (typeof value.error !== 'string' || value.error.length > 200))) throw problem('Invalid private presentation acknowledgement.');
@@ -107,6 +109,7 @@ export function nativePacket(value, config, { requestAction = 'poll' } = {}) {
   if (input.pattern) snapshot.pattern = selected(input.pattern, ['id', 'title', 'cells', 'freeCenter', 'variant']);
   if (input.studio) snapshot.studio = { light: selected(input.studio.light || {}, ['mode', 'preset', 'intensity', 'overrideCueId']), actors: Object.fromEntries(Object.entries(input.studio.actors || {}).map(([id, state]) => [id, selected(state, ['look', 'expression', 'caption'])])), decor: Object.fromEntries(Object.entries(input.studio.decor || {}).filter(([, visible]) => typeof visible === 'boolean')), door: input.studio.door };
   if (input.currentCue) snapshot.currentCue = { ...selected(input.currentCue, ['id', 'type']), ...(input.currentCue.studio3d ? { studio3d: selected(input.currentCue.studio3d, ['camera', 'light', 'action', 'expression', 'effect', 'transition', 'transitionMs']) } : {}) };
+  if(input.callMagic!==undefined)snapshot.callMagic=validateNativeCallMagic(input.callMagic,{binding:config,hold:input.hold,now:value.serverTime});
   snapshot.audio = { owner: 'existing-output', speaking: input.audio?.speaking === true, mouth: Math.max(0, Math.min(1, Number(input.audio?.mouth) || 0)) };
   const commands = (value.commands || []).filter(command => COMMANDS.has(command.type)).map(command => {
     if (!UUID.test(command.id || '') || command.gameId !== config.gameId || command.generation !== config.generation || !Number.isSafeInteger(command.sequence) || !validVersion(command.version) || !Number.isFinite(command.expiresAt) || command.expiresAt <= value.serverTime || !command.payload || typeof command.payload !== 'object' || Array.isArray(command.payload)) throw problem('The platform returned an invalid native command.', 502);
@@ -164,12 +167,14 @@ export async function startSidecar(rawConfig, { fetchImpl = fetch, grantToken: s
         const journal = await open(temporaryJournal, 'wx', 0o600);
         try { await journal.writeFile(JSON.stringify({ engineId: config.engineId, gameId: config.gameId, generation: config.generation, sequence: remoteSequence })); await journal.sync(); } finally { await journal.close(); }
         await rename(temporaryJournal, config.sequenceFile);
-        const upstream = await fetchImpl(config.origin + '/api/studio-3d/engine', { method: 'POST', redirect: 'error', headers: { Authorization: 'Bearer ' + grantToken, 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(6000) });
+        const upstream = await fetchImpl(config.origin + '/api/studio-3d/engine'+(body.action==='preview-frame'?'?preview=1':''), { method: 'POST', redirect: 'error', headers: { Authorization: 'Bearer ' + grantToken, 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(body.action==='preview-frame'?250:6000) });
         if (!upstream.ok) {
           const safeCode = await readEngineErrorCode(upstream);
           throw Object.assign(problem(upstream.status === 401 || upstream.status === 403 ? 'Engine grant expired or revoked. Pair this show again.' : 'The platform did not confirm the native request.', upstream.status >= 400 && upstream.status <= 599 ? upstream.status : 502), { safeCode });
         }
-        reply(200, nativePacket(await limitedJson(upstream), config, { requestAction: body.action }));
+        const value=await limitedJson(upstream);
+        if(body.action==='preview-frame'){if(value?.ok!==true||value.captureId!==body.frame.captureId||value.sequence!==body.frame.sequence)throw problem('Independent Preview was not confirmed.',502);reply(200,{ok:true,captureId:value.captureId,sequence:value.sequence});}
+        else reply(200, nativePacket(value, config, { requestAction: body.action }));
       } finally { pending = false; }
     } catch (error) { reply(error.status || 502, { error: error.status ? error.message : 'The platform connection is unavailable. The official show state is unchanged.', ...(error.safeCode ? { code: error.safeCode } : {}) }); }
   });

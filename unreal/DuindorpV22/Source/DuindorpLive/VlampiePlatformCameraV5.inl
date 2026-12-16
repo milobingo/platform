@@ -48,17 +48,19 @@
         PlatformMoveStatus=TEXT("running");PlatformMoveRecoveryHold=false;return true;
     }
     bool PlatformGrandPose(float T,FVector& P,FVector& A,float& Fov) const
+    {if(PlatformMoveStatus==TEXT("cancelled"))return false;return PlatformGrandPoseFor(PlatformMove,T,P,A,Fov);}
+    bool PlatformGrandPoseFor(const FString& Move,float T,FVector& P,FVector& A,float& Fov) const
     {
-        if(PlatformMove.IsEmpty()||PlatformMoveStatus==TEXT("cancelled"))return false;
+        if(Move.IsEmpty())return false;
         auto Wide=[&](){P=FVector(-1510.,38.*FMath::Sin(T*.22f),365.);A=FVector(95.,0.,315.);Fov=64.f;};
         auto HostShot=[&](){P=FVector(-732.,-76.+27.*FMath::Sin(.4*T),223.);A=FVector(60.,-52.,186.);Fov=20;};
         auto Prize=[&](){P=FVector(-809.,192.+48.*FMath::Sin(.4*T),301.);A=FVector(-175.,371.,178.);Fov=49;};
         auto SignShot=[&](){P=FVector(-487.,-65.+5.*T,634.);A=FVector(854.,0.,698.);Fov=61;};
         auto Sea=[&](){P=FVector(-212.,-320.+70.*FMath::Sin(.24*T),360.);A=FVector(578.,-312.,360.);Fov=52;};
         Wide();
-        if(PlatformMove==TEXT("grand-opening")){if(T<4)Sea();else if(T<9){P=FVector(-1288.,-210.+47.*(T-4),314.+36.*(T-4));A=FVector(712.,-165.,500.);Fov=46;}else if(T<14){Wide();P.Y=-300.+60.*(T-9);P.Z+=45.*(14-T);}else if(T<19){SignShot();Fov=66-6*Ease13((T-14)/3.8f);}else if(T<26)HostShot();else{Wide();P.Y=-110.;Fov=57;}}
-        else if(PlatformMove==TEXT("grand-intro")){if(T>=7&&T<15){P.Z=381.+22.*(T-7);A.Z=522.;}if(T>=15&&T<24)Sea();if(T>=24&&T<34)Prize();if(T>=41)HostShot();}
-        else if(PlatformMove==TEXT("grand-finale")){if(T>=3&&T<8)Prize();if(T>=8&&T<9.5f){P=FVector(-640.,40.,278.);A=FVector(40.,-838.,285.);Fov=45;}if(T>=12)SignShot();}
+        if(Move==TEXT("grand-opening")){if(T<4)Sea();else if(T<9){P=FVector(-1288.,-210.+47.*(T-4),314.+36.*(T-4));A=FVector(712.,-165.,500.);Fov=46;}else if(T<14){Wide();P.Y=-300.+60.*(T-9);P.Z+=45.*(14-T);}else if(T<19){SignShot();Fov=66-6*Ease13((T-14)/3.8f);}else if(T<26)HostShot();else{Wide();P.Y=-110.;Fov=57;}}
+        else if(Move==TEXT("grand-intro")){if(T>=7&&T<15){P.Z=381.+22.*(T-7);A.Z=522.;}if(T>=15&&T<24)Sea();if(T>=24&&T<34)Prize();if(T>=41)HostShot();}
+        else if(Move==TEXT("grand-finale")){if(T>=3&&T<8)Prize();if(T>=8&&T<9.5f){P=FVector(-640.,40.,278.);A=FVector(40.,-838.,285.);Fov=45;}if(T>=12)SignShot();}
         return true;
     }
     FDict PlatformMoveReceipt(double Now) const

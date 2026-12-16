@@ -140,8 +140,9 @@
         const FString SignMode=LightKind.StartsWith(TEXT("sign-"))?LightKind.Mid(5):TEXT("auto");
         if(LightKind.StartsWith(TEXT("sign-")))LightKind=Scene;
         const float Pulse=Held?1.f:1.f-.18f*FMath::Square(FMath::Sin(PI*FMath::Clamp(float(Now-PlatformPulseAt),0.f,1.f)));
-        const float EffectTime=Held?-1.f:float(Now-PlatformEffectAt);
+        const bool CallStars=PlatformCallStarsV51(Now,Lost);
+        const float EffectTime=CallStars?float(Now-PlatformCallMagicStartedAt):Held?-1.f:float(Now-PlatformEffectAt);
         Sign.SetMode(Held?TEXT("steady"):SignMode,Global);Sign.PlatformVisible(PlatformSignVisible);
-        Licht.Tick(Global,LightKind,true,Time,Span,0,Balls.Num(),Sign,Held,false,false,PlatformMaster*Pulse,EffectTime<5.f?PlatformEffect:FString(),EffectTime);
+        Licht.Tick(Global,LightKind,true,Time,Span,0,Balls.Num(),Sign,Held,false,false,PlatformMaster*Pulse,EffectTime<5.f?(CallStars?FString(TEXT("sparks")):PlatformEffect):FString(),EffectTime);
         Sign.Tick(Global,LightKind,true,Time,Span,0);
     }
