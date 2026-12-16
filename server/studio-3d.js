@@ -59,6 +59,12 @@ async function writeState(env,owner,row,state,gameRow,gameId){
  const result=await env.DB.batch([env.DB.prepare('UPDATE bingo_games SET revision = revision WHERE id = ? AND owner_id = ? AND revision = ? RETURNING revision').bind(gameId,owner,gameRow.revision),update]);
  return !!(result[0]?.results?.length&&result[1]?.results?.length);
 }
+// Only this game/output presentation path opts into locked-state admission.
+// Both rows are locked before fresh reads, authority checks or receipt replay.
+async function studioWriteAttempt(env,gameId,operation){
+ if(env.DB.kind==='postgres'&&typeof env.DB.withGameOutputGuard==='function')return env.DB.withGameOutputGuard(gameId,operation,{lockedState:true});
+ return operation();
+}
 function expireCommands(show,now){
  for(const command of show.commands||[]){
   if(['applied','failed'].includes(command.status)||command.expiresAt>now)continue;
@@ -132,7 +138,7 @@ export async function handleStudio3D(request,env={}){
   const body=await readBody(request);if(!validStudioUuid(body.requestId))throw studioProblem('Bevestig de studiostap opnieuw.',400,'request_id');
   const requestBinding=studioHash(JSON.stringify(Object.fromEntries(Object.entries(body).sort(([a],[b])=>a.localeCompare(b)))));
   await env.DB.prepare('INSERT INTO studio_outputs (owner_id,revision,document) VALUES (?,0,?) ON CONFLICT(owner_id) DO NOTHING').bind(user,JSON.stringify(emptyOutput())).run();
-  for(let attempt=0;attempt<8;attempt++){
+  const executeAttempt=async()=>{
    const {row:gameRow,game}=await readGame(env,gameId,user);row=await env.DB.prepare('SELECT * FROM studio_outputs WHERE owner_id = ?').bind(user).first();state=JSON.parse(row.document);const now=Date.now();requireProducer(body,state,game,now);
    const show=ensureShow(state,gameId),receipt=(show.receipts||[]).find(entry=>entry.id===body.requestId);
    if(receipt){if(receipt.binding!==requestBinding)throw studioProblem('Deze opdracht is al met andere invoer gebruikt.',409,'request_conflict');return json({state:studioStatus(game,state,show,environment,now),result:receipt.result,replayed:true});}
@@ -180,6 +186,11 @@ export async function handleStudio3D(request,env={}){
    const savedResult=body.action==='pair'?{expiresAt:result.expiresAt,role:result.role,oneTime:true}:result;
    show.receipts=[...(show.receipts||[]),{id:body.requestId,binding:requestBinding,result:savedResult}].slice(-150);
    if(await writeState(env,user,row,state,gameRow,gameId))return json({state:studioStatus(game,state,show,environment,now),result,...(body.action==='pair'?result:{})});
+   return null;
+  };
+  for(let attempt=0;attempt<8;attempt++){
+   try{const response=await studioWriteAttempt(env,gameId,executeAttempt);if(response)return response;}
+   catch(error){if(!['40001','40P01'].includes(error?.code))throw error;}
   }
   throw studioProblem('De studio wordt tegelijk bijgewerkt. Probeer opnieuw.',409,'conflict');
  }catch(error){return cleanError(error);}
@@ -255,7 +266,14 @@ export async function handleStudio3DEngine(request,env={}){
   }
   const body=await readBody(request);
   if(!validStudioUuid(body.engineId)||!Number.isSafeInteger(body.sequence)||body.sequence<1||!['poll','heartbeat','ack','presentation','presentation-ack','presentation-complete'].includes(body.action))throw studioProblem('De studio-aanvraag heeft geen geldige identiteit of volgorde.',400,'engine_request');
-  for(let attempt=0;attempt<8;attempt++){
+  if(env.DB.kind==='postgres'&&typeof env.DB.withGameOutputGuard==='function'){
+   // The public token locator alone must never admit an unauthenticated row
+   // lock. This cheap preflight is repeated authoritatively after admission.
+   const row=await env.DB.prepare('SELECT document FROM studio_outputs WHERE owner_id = ?').bind(binding.o).first();
+   if(!row)throw studioProblem('De studiokoppeling is niet meer beschikbaar.',401,'grant_expired');
+   const state=JSON.parse(row.document);verifyStudioGrant(token,studioShow(state,binding.g),state,environment);
+  }
+  const executeAttempt=async()=>{
    const {row:gameRow,game}=await readGame(env,binding.g,binding.o),row=await env.DB.prepare('SELECT * FROM studio_outputs WHERE owner_id = ?').bind(binding.o).first();if(!row)throw studioProblem('De studiokoppeling is niet meer beschikbaar.',401,'grant_expired');
    const state=JSON.parse(row.document),show=studioShow(state,game.id),now=Date.now(),grant=verifyStudioGrant(token,show,state,environment,now),peer=show[grant.role],recovering=grant.role==='engine'&&!studioOnline(peer,now);
    // Game-control takeover and output-producer claim are separate guarded CAS
@@ -291,6 +309,11 @@ export async function handleStudio3DEngine(request,env={}){
     const confirmed=body.action==='ack'?show.commands.find(entry=>entry.id===body.commandId):null;
     return json({version:1,gameId:game.id,environment,generation:grant.generation,serverTime:now,snapshot,commands,grant:{role:grant.role,expiresAt:grant.expiresAt},...(privatePresentation?{privatePresentation}:{}),...(grant.role==='engine'&&game.studioProfile===VLAMPIE_V5_PROFILE&&show.resultPresentations?.[game.state.resultId]?.mode==='native'&&show.resultPresentations[game.state.resultId].nativeStatus==='prepared'?{presentationRequest:{id:show.resultPresentations[game.state.resultId].id,resultId:game.state.resultId}}:{}),...(body.action==='presentation-ack'?{presentationAck:{presentationId:body.presentationId,resultId:body.resultId,status:body.status}}:{}),...(confirmed?{ack:{commandId:confirmed.id,status:confirmed.status,...(grant.role==='compositor'?{claimId:confirmed.claimId}:{})}}:{})});
    }
+   return null;
+  };
+  for(let attempt=0;attempt<8;attempt++){
+   try{const response=await studioWriteAttempt(env,binding.g,executeAttempt);if(response)return response;}
+   catch(error){if(!['40001','40P01'].includes(error?.code))throw error;}
   }
   throw studioProblem('De studio wordt tegelijk bijgewerkt. Probeer opnieuw.',409,'conflict');
  }catch(error){return cleanError(error);}
