@@ -63,8 +63,8 @@ oplopend. Alle eerste logs en configuraties blijven bewaard.
 
 ## Ontvangen deelproef en onderbreking, stand 20:33 UTC
 
-De externe ontvanger schrijft sinds **19:43:16.466 UTC** dezelfde echte
-programmavideo en -audio. De opening, het welkom, de uitleg en de eerste
+De externe ontvanger nam vanaf **19:43:16.466 UTC** dezelfde echte
+programmavideo en -audio op. De opening, het welkom, de uitleg en de eerste
 nummeruitspraken zijn daadwerkelijk ontvangen. Dit is nog geen complete show
 of kwalificerende Plingo-film.
 
@@ -156,12 +156,179 @@ naast losse schrijvers had p95 30,95 ms. Twee echte lokale Chromiumproeven
 bevestigden behoud tijdens een verzoek van 5,75 s én afwijzing bij werkelijk
 leaseverval. Dit zijn componenttests, geen vervanging van mediabewijs.
 
-[App-PR #31](https://github.com/milobingo/platform/pull/31) bundelt deze
-correcties voor de bestaande beschermde stagingroute. De volledige CI,
-exact-main-CI en nieuwe werkelijke uitzending blijven afzonderlijke gates.
-De oorspronkelijke private runtime-manifesten, fouten, scope-eindtijd en
-opnames worden niet overschreven. Productie en `approvedGames=[]` blijven
-onaangeroerd.
+[App-PR #31](https://github.com/milobingo/platform/pull/31) is samengevoegd
+naar main `43db3e3672c5523e85276dbb513b5b017b30b23a`.
+De [exacte main-CI 49901814096](https://github.com/milobingo/platform/actions/runs/49901814096)
+is volledig geslaagd. Ook de
+[volledige helper-CI 49905134931](https://github.com/milobingo/platform/actions/runs/49905134931)
+voor PR #23 op `033d5802c8c02f4b2a7ff1d3fdada054742533f1` is geslaagd,
+inclusief de daadwerkelijke media- en heartbeatcomponentproeven. Deze
+bron-/CI-bewijzen bevestigen nog geen nieuwe werkelijke uitzending.
+
+## Beschermde hersteluitrol en opslag, stand 21:56 UTC
+
+De eerste twee pogingen van
+[beschermde uitrol 49904956465](https://github.com/milobingo/platform/actions/runs/49904956465)
+hebben compile-, type- en standalonebouw afgerond, maar zijn vóór activatie
+mislukt. De generieke brokerfout benoemt geen exacte afwijzingsregel.
+Tijdens deze mislukte pogingen bleef de oorspronkelijke `9004aca` actief.
+De derde poging is inmiddels volledig geslaagd; de afzonderlijke healthcheck
+bevestigt `43db3e3672c5523e85276dbb513b5b017b30b23a`, release
+`49904956465-3` en dezelfde oorspronkelijke R3-configuratie. De bestaande
+regiepagina en generatie zijn hiermee niet opnieuw geclaimd of herladen.
+
+Een afzonderlijke passieve meting van poging twee zag de eigen buildmap
+verschijnen en verdwijnen. De laagste gemeten vrije ruimte was
+4.121.559.040 bytes, onder de ongewijzigde vloer van 4 GiB. De grootste
+werkelijk waargenomen standalone-boom was 301.470.893 bytes. De bijbehorende
+asynchrone capaciteitssnapshots waren deels onvoldoende. Dat toont
+capaciteitsdruk; het bewijst niet de exacte foutregel of een gelijktijdige
+finale artifactmeting. De bestaande helper houdt de volledige buildmap en
+het bronarchief tot na zijn postbuild-capaciteitscontrole vast.
+
+Vijf uitsluitend eigen verlopen staging-codekopieën zijn afzonderlijk volledig
+gearchiveerd met inhoudshashes, metadata en fsync/readback, en daarna via de
+expliciet begrensde opruimroute verwijderd. De actuele en vorige release,
+alle andere releases, runtimeconfiguraties, shows en opnames bleven behouden.
+De extra ruimte is geen garantie dat een volgende capaciteitstoets slaagt.
+De derde expliciete poging van dezelfde uitrol is geslaagd, met een nieuw
+passief venster voor uitsluitend poging drie. Dat venster eindigde vanzelf
+na het verschijnen en verdwijnen van de eigen buildmap: 1087 monsters,
+laagste vrije ruimte 4.419.821.568 bytes en grootste geobserveerde
+standalone-boom 301.470.810 bytes. Ook deze geslaagde poging bevatte
+asynchrone negatieve artifact-/vrije-ruimtevergelijkingen. Zulke metingen
+kunnen vóór of na de werkelijke controle vallen, bijvoorbeeld tijdens de
+candidatekopie; ze bewijzen geen weigering door de helper. De werkelijke
+workflow en healthcontrole zijn hier de uitrolgate. Geen guard of vloer is
+verlaagd.
+
+Het afzonderlijk toegestane opslagherstel is inmiddels werkelijk uitgevoerd.
+De nieuwe achtrollenlijst is alleen-lezen gecontroleerd op procesidentiteit,
+bron- en configuratiehashes. Een nieuwe ontvanger heeft werkelijk 720p-beeld
+en positief testgeluid ontvangen. Dat bewijst de nieuwe transportvoorbereiding;
+er is op dit meetpunt nog geen volledige Plingo-film of geslaagde nieuwe
+uurmeting. Alle oorspronkelijke mislukte uurvensters, de onderbroken RAW
+en alle uitrolfouten blijven bewaard.
+De oorspronkelijke private runtime-manifesten, scope-eindtijd en opnames
+worden niet overschreven. Productie en `approvedGames=[]` blijven onaangeroerd.
+
+Voor een latere afsluiting wordt de werkelijk actieve ontvanger eerst normaal
+geflusht en blijft de volledige nieuwe RAW met SHA veilig in de eigen SHM-map.
+Na de gewone intrekking van eigen rechten en eigen procesafsluiting volgt
+eerst herstel van de normale stagingconfiguratie via de beschermde route.
+Pas na geslaagde uitrol, healthcontrole en verdwenen buildwerk wordt een
+grote nieuwe RAW naar de VPS gekopieerd, met behoud van de 4 GiB-vloer en
+hash/fsync/readback. Een offline archivering na scope-einde verlengt geen
+showrechten; de bron blijft behouden totdat de duurzame kopie bewezen is.
+
+## Afzonderlijke hervatfouten vóór de nieuwe baluitspraak
+
+De eerste expliciete hervatpoging stopte bij een ontbrekende lokale
+`@playwright/test`-dependency in de private helperoverlay. De bestaande,
+gehashte dependency is daarna via een expliciete lokale koppeling bereikbaar
+gemaakt; de 177 oorspronkelijke runtimebronbestanden bleven gelijk. De echte
+module-import is afzonderlijk getoetst zonder de showfunctie uit te voeren.
+
+De volgende poging stopte tijdens de alleen-lezen controle op de bewaarde
+bal: de oude gebundelde transactie gebruikte `SERIALIZABLE` met
+`FOR UPDATE` en eindigde na zes conflicten. Er werd geen hervat- of
+spraakactie bereikt. De oorspronkelijke fout en journalmetadata blijven
+behouden. Een aparte hostobservatie gebruikt nu een begrensde
+`SERIALIZABLE READ ONLY DEFERRABLE`-snapshot, zonder rijvergrendelingen.
+De bal-, cue- en bevoegdheidsvoorwaarden zijn bytegelijk gebleven.
+Zeven gerichte lokale PostgreSQL-controles verifieerden de werkelijke
+transactie-instellingen, twaalf consistente spel-/uitvoerparen tijdens
+28 gelijktijdige schrijftransacties, de weigering van een schrijfpoging
+en het weigeren van een reeds gestarte of gewijzigde bal. Dit bronbewijs
+is geen ontvangst- of afspeelbewijs van de bewaarde bal.
+
+## Hervatpogingen en tweede mediaonderbreking, stand 22:22 UTC
+
+De pogingen blijven afzonderlijk in hun oorspronkelijke dossiers staan:
+
+| Poging | Werkelijke uitkomst |
+| --- | --- |
+| FULL4 | Stopte vóór de showfunctie op een ontbrekende lokale `@playwright/test`-dependency. De expliciete dependencykoppeling en echte inerte import zijn daarna gecontroleerd; geen bal- of spraakactie uit deze poging. |
+| FULL5 | Stopte vóór hervatten of spraak op zes `40001`-conflicten in de oude alleen-lezen hostobservatie. Geen herhaling van de bal uitgevoerd. |
+| FULL6 | De echte `READ ONLY DEFERRABLE`-observatie slaagde. De bewaarde bal werd één keer normaal uitgesproken; alle 66 bevestigde ballen hebben daadwerkelijk afspeel-/ontvangstbewijs. Het gewone eerste claimverzoek eindigde om 21:57:06.864 UTC op `409/conflict`; de eerdere gewone melding en het gesloten venster blijven behouden. Nul uitslagen. |
+| FULL7-v2 | Na nieuw mediabewijs volgde één expliciete gewone hervatting van dezelfde gepauzeerde stand, zonder trekking of spraak. Vanaf het werkelijke ACK werd 15.373 ms alleen-lezen gewacht; dit is een lokale hervatanker, geen serverklokclaim voor Vlampie. Het eerste nieuwe gewone meldverzoek eindigde om 22:18:52.274 UTC op `409/conflict`. De nieuwe intentie en alle eerdere IDs blijven bewaard; geen automatische nieuwe meldpoging. |
+
+Tijdens de tweede ontvangerpoging stopten de programmamediatracks opnieuw,
+met de laatste verse frames rond 22:02:33 UTC. De strenge uurmeting bleef
+**mislukt**: 1.331,27 werkelijk geobserveerde seconden, met stilstands- en
+verdwenen-ontvangerfouten. De opnamecontainer van het onderbroken hoofdstuk
+is afgesloten en gehasht: 376.016.222 bytes, SHA-256
+`a863777093de4b2c4a3c7510ba1ecf3ce77f482dbcfce2871be5188d9eb02746`.
+Dit is behoud van de werkelijk ontvangen media, geen volledige-showclaim.
+
+Een afzonderlijk toegestane programmeherstart met dezelfde app en oorspronkelijke
+rechten is werkelijk uitgevoerd. Native en adapter zijn daarbij gelijk gebleven.
+De bestaande ontvanger bleef draaien en nam de werkelijk nieuwe tracks op in
+een nieuw hoofdstuk vanaf 22:13:55.732 UTC. Om 22:14:48.039 UTC bevestigde een
+alleen-lezen controle 138 verse 720p-2D-frames en zes positieve PCM-monsters na
+één werkelijk gewoon testgeluid. De nieuwe achtrollenlijst is om 22:16:04.425 UTC
+gecontroleerd op kernelidentiteit en bron-/configuratiehashes. Een aanvankelijk
+verkeerd beschrijvend schemalabel en de daarop geweigerde controle zijn bewaard;
+alleen de expliciet gecorrigeerde lijst is als geldig bewijs gebruikt.
+Dit herstel is geen geplande storingsproef en opent geen uur- of filmgate.
+
+De nieuwe afsluitbron vereist dat laatste opnamehoofdstuk, werkelijk verse 2D,
+geen open officieel werk en normale ontvangerflush vóór de vier gewone
+intrekkingen. De oude en nieuwe RAW worden samen hergehasht; oorspronkelijke
+mislukte uurreports blijven exact gepind en krijgen geen uurcredit. Zeven
+negatieve/positieve lokale controles en een echte inerte import slagen.
+Een afzonderlijke kleine voorbereidingsstap mag bij een stille, inactieve
+show zonder open officieel werk één gewone `pause(true)` uitvoeren, met eigen
+duurzame intentie en behoud van de canonieke stand. Bij een al gepauzeerde
+stand doet deze stap geen mutatie. Acht lokale controles met de echte
+`StudioEngine.pause`-methode slagen; oude spraak, actieve cues, runner of ander
+spelwerk worden geweigerd. De afsluitbronnen zijn alleen voorbereid; hiermee
+is geen pauze of cleanup uitgevoerd.
+De oorspronkelijke eindtijd blijft **23:06:36.789 UTC**.
+
+## Afzonderlijke familieclaim-broncorrectie
+
+De twee `409/conflict`-uitkomsten worden niet als ongeldige kaarten of een
+verkregen uitslag behandeld. De diagnose vond de bestaande combinatie van
+een `SERIALIZABLE`-familieactie met verse compositor-ACKs die ook de spelrij
+raken. De nieuwe bronroute vergrendelt uitsluitend voor besloten `begin` en
+`claim` de bestaande spelrij en daarna de bestaande familierij, in één
+`READ COMMITTED`-transactie. Bevoegdheid, actuele fixturetoegang, annulering,
+eigen boekje en claimcontext worden na de locks gecontroleerd vóór duurzame
+replay; spel- en familie-CAS blijven atomair. Ontbrekende familierijen en
+andere mutaties krijgen deze route niet. De gewone Milo-route blijft gelijk.
+
+Zeven gerichte echte PostgreSQL-regressies slagen, inclusief gelijktijdige
+compositorvormige ACKs, rollback van beide rijen, duurzame replay zonder extra
+straf, gewijzigde bevoegdheid/context en ontbrekende rijen. Samen met de vier
+broadcast-PG-regressies zijn dat **elf werkelijke PostgreSQL-broncases**;
+ze zijn geen actuele staging- of media-acceptatie. De oude fouten en normale
+vensterduur van 30 seconden blijven ongewijzigd. Deze broncorrecties zijn
+nog geen onderdeel van de werkelijke `43db`-uitrol.
+
+## Afzonderlijke HLS-broncorrectie, nog niet uitgerold
+
+Een doorgaande afspeellijst bewijst niet dat HLS de actuele publishertracks
+gebruikt. Een afzonderlijke broncorrectie vergelijkt daarom de echte
+`EgressInfo.egress.media`-aanvraag met het huidige, uitsluitend geselecteerde
+programmabeeld en -geluid. Een verouderde of onbekende binding geeft geen
+beschikbare HLS-status en geen nieuwe casttoegang. De gewone startactie
+weigert die binding zonder een encoder automatisch te stoppen of te dupliceren.
+De bestaande bewuste route is: tv-uitvoer stoppen, de bevestiging afwachten,
+en daarna opnieuw starten. Dat maakt ook een nieuwe segmentnamespace.
+
+Bestaande ontvangerlinks blijven tot die bewuste stop hun oude feed lezen;
+statuscontrole alleen repareert geen media. Onzekere providercompletion
+houdt de bestaande begrensde lease en mag geen tweede encoder veroorzaken.
+De 22 lokale SQLite-/handlercontroles met providerdouble en lint zijn
+geslaagd. Daarnaast slagen vier gerichte echte PostgreSQL-controles:
+besloten claim/save/revoke gebruiken verse vergrendelde spel-/uitvoerrijen,
+blijven werken tijdens gewone heartbeats, en weigeren gewijzigde bevoegdheid
+vóór provideracties en bevestiging. De gewone Milo-route zonder uitvoerrij
+blijft werken. Ook `encoderActive` en `encoderStopping` onderscheiden een
+actieve, stoppende of onbevestigde encoder van beschikbare media.
+Deze bronwijziging is geen onderdeel van de werkelijke `43db`-uitrol
+en geeft geen actuele HLS-ontvangst- of herstelclaim.
 
 ## Nog afzonderlijk te bewijzen
 

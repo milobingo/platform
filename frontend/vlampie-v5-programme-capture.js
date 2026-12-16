@@ -1,5 +1,6 @@
 /** Local capture of the already authorised output, never a new audio owner. */
 import {programmeCanvasLease} from './vlampie-v5-canvas-render.js';
+import {privatePublicationTransportPolicy} from '../public/private-publication-hold.js';
 /** Selected operational fields only: no snapshot, name, URL or credential.
  * Freshness and every existing ownership/scope guard remain mandatory. */
 export function privateProgrammeGuardDiagnostic(engine,now=Date.now()){
@@ -28,6 +29,15 @@ export function bindPrivateProgrammeCapture(engine,root,{target=globalThis.windo
    const renderLease=programmeCanvasLease(canvas);
    if(!renderLease){for(const track of stream.getTracks())track.stop();throw Error('Het gecontroleerde Vlampie-uitzendcanvas is nog niet beschikbaar.');}
    const capture={...after,stream,canvas,renderLease,createdAt:time(),stoppedAt:null,stopReason:null,stopGuard:null};
+   const audioEnabled=new Map((stream.getAudioTracks?.()||[]).map(track=>[track,track.enabled!==false]));
+   capture.transportState=()=>{
+    const active=binding(),policy=privatePublicationTransportPolicy(engine.bridge,engine.bridge?.latest,time());
+    const held=policy?.held===true&&typeof engine.bridge?.keepPublicationTransport==='function';
+    if(disposed||!captures.has(capture)||engine.bridge.publicationHold&&!policy||!active&&!held||active&&JSON.stringify(active)!==JSON.stringify(after)||policy&&['gameId','generation','outputId','expiresAt'].some(key=>policy[key]!==after[key])){stop(capture);return {ready:false,held:false};}
+    if(held)engine.bridge.keepPublicationTransport();else if(engine.bridge.publicationHold&&!engine.bridge.finishPublicationHold?.()){stop(capture);return {ready:false,held:false};}
+    for(const [track,enabled]of audioEnabled)track.enabled=!held&&enabled;
+    capture.transportHeld=held;return {ready:!held,held,reason:held?'publication-stale':null,deadlineAt:held?policy.deadlineAt:null};
+   };
    capture.diagnostic=()=>({version:1,gameId:capture.gameId,generation:capture.generation,createdAt:capture.createdAt,stoppedAt:capture.stoppedAt,stopReason:capture.stopReason,guard:capture.stopGuard||privateProgrammeGuardDiagnostic(engine,time()),programMixDisposed:engine.liveCalls?.output?.audio?.disposed===true,tracks:capture.stream.getTracks().slice(0,4).map(t=>({kind:['audio','video'].includes(t.kind)?t.kind:null,readyState:['live','ended'].includes(t.readyState)?t.readyState:null}))});
    const current=()=>{const active=binding();if(disposed||!captures.has(capture)||!active||JSON.stringify(active)!==JSON.stringify(after)){stop(capture,'binding-changed');throw Error('De uitzendmachtiging is gewijzigd. Verbind de juiste show opnieuw.');}};
    capture.backgroundVideo=()=>{current();renderLease.background();};
@@ -37,6 +47,6 @@ export function bindPrivateProgrammeCapture(engine,root,{target=globalThis.windo
   }catch(error){event.detail.reject(error);}
  };
  target?.addEventListener('milo-private-programme-capture',handle);
- const timer=setTimer(()=>{const active=binding();for(const capture of captures)if(!active||active.gameId!==capture.gameId||active.generation!==capture.generation||active.outputId!==capture.outputId)stop(capture);},500);
+ const timer=setTimer(()=>{for(const capture of captures)capture.transportState();},500);
  return ()=>{disposed=true;clearTimer(timer);target?.removeEventListener('milo-private-programme-capture',handle);for(const capture of captures)stop(capture,'capture-unmounted');};
 }

@@ -85,6 +85,10 @@ jobs:
           python3 -B tests/test_vlampie_v51_full_r2_config.py
           python3 -B tests/test_vlampie_v51_full_r3_config.py
           python3 -B tests/vlampie-v51-video.test.py
+          python3 -B tests/test_vlampie_v51_r4_installer.py
+          python3 -B tests/vlampie-v51-r4-native-preparation.test.py
+          python3 -B tests/vlampie-v51-r4-fault-tools.test.py
+          python3 -B tests/vlampie-v51-r4-recover-role.test.py
           python3 -B tests/vlampie-v51-full-resource.test.py
           python3 -B tests/vlampie-v51-postshow-native.test.py
           python3 -B tests/vlampie-v51-counter-separation.test.py
@@ -121,6 +125,7 @@ jobs:
         run: |
           node --test tests/vlampie-v5-browser-attach.test.mjs tests/livekit-native-timers.test.mjs tests/vlampie-v5-native-prefetch-browser.test.mjs tests/vlampie-v5-webrtc-audio-pull.test.mjs tests/vlampie-v5-call-only-publisher-browser.test.mjs
           node --test tests/vlampie-v51-programme-pacing-browser.test.mjs tests/vlampie-v51-receiver-browser.test.mjs
+          node --test tests/private-publication-hold-browser.test.mjs
           pnpm test:browser
       - name: Install media decoder for component acceptance
         run: |
@@ -136,5 +141,6 @@ jobs:
           test -x "$V51_FFPROBE_BINARY"
           export V51_FFMPEG_BINARY V51_FFPROBE_BINARY
           node --test tests/vlampie-v51-result-ui.test.mjs tests/vlampie-v51-r3-programme-pacing-browser.test.mjs tests/vlampie-v51-r3-stimulus-browser.test.mjs tests/vlampie-v51-r3-show-browser.test.mjs tests/vlampie-v51-media-inspect-browser.test.mjs
+          node --test tests/program-broadcast-settings-ui.test.mjs
       - name: Output heartbeat timing acceptance
         run: node --test --test-concurrency=1 tests/output-heartbeat-pending-browser.test.mjs

@@ -42,6 +42,7 @@ checks.unshift('tests/vlampie-v51-host-fixture.test.mjs','tests/vlampie-v51-bund
 checks.unshift('tests/vlampie-v51-video-build-bridge.test.mjs','tests/vlampie-v51-presenter-rehearsal.test.mjs');
 checks.unshift('tests/vlampie-v51-programme-gpu.test.mjs','tests/vlampie-v51-result-timeline.test.mjs');
 checks.unshift('tests/vlampie-v51-preservation.test.mjs');
+checks.unshift('tests/check-node-family-guard.mjs');
 checks.unshift('tests/check-node-output-guard.mjs','tests/check-studio-3d-output-lock.mjs');
 checks.unshift('tests/vlampie-v51-frame-summary.test.mjs');
 checks.unshift('tests/vlampie-v51-authority.test.mjs');
@@ -68,6 +69,7 @@ checks.unshift('tests/vlampie-v51-ingress-delete.test.mjs');
 checks.unshift('tests/vlampie-v51-network-process.test.mjs');
 checks.unshift('tests/vlampie-v51-script-number-spacing.test.mjs','tests/vlampie-v51-script-diagnostic.test.mjs');
 checks.unshift('tests/vlampie-v51-r3-official-ball-recovery.test.mjs','tests/vlampie-v51-r3-continued-soak.test.mjs');
+checks.unshift('tests/private-publication-hold.test.mjs','tests/vlampie-v51-r4-preparation.test.mjs','tests/vlampie-v51-r4-readonly-observer.test.mjs','tests/vlampie-v51-r4-official-ball-recovery.test.mjs','tests/vlampie-v51-r4-fault-soak.test.mjs','tests/vlampie-v51-r4-native-heartbeat.test.mjs','tests/vlampie-v51-r4-programme-recovery.test.mjs');
 await mkdir('verification/local-testlogs',{recursive:true});
 const results=[];
 for(const path of checks){

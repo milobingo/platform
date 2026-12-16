@@ -66,6 +66,8 @@ async function nativeLoop(run){
 }
 function render({timerTick=false}={}){
  if(stopped)return;
+ const transport=capture.transportState?.();state.publicationHeld=transport?.held===true;
+ if(state.publicationHeld)return; // Keep exact last frame/timecode and the same silent audio track.
  const captureTracks=capture.stream.getTracks(),ended=captureTracks.find(track=>track.readyState==='ended');
  if(Date.now()>=capture.expiresAt||ended){void stop(Date.now()>=capture.expiresAt?'scope-expired':ended.kind==='audio'?'audio-track-ended':ended.kind==='video'?'video-track-ended':'capture-track-ended');return;}
  if(eventDrivenNative&&source==='3d'&&timerTick)return;
@@ -125,6 +127,7 @@ export async function start(settings){
 export function updateEpoch(epoch,snapshot){if(stopped||!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(epoch||'')&&!(source==='2d'&&snapshot?.epoch===epoch&&privateProgrammeEpochAllowed({origin:location.origin,gameId:capture?.gameId,generation:capture?.generation},snapshot,{previousEpoch:currentEpoch}))){lastEpochFailure=privateProgrammeEpochDiagnostic({stopped,source,currentEpoch,requestedEpoch:epoch,capture,sessionBinding,snapshot,lastStopReason,tracks:capture?.stream?.getTracks?.()||lastCaptureTracks});throw Error(stopped?'De programmabron is gestopt. Controleer de vastgelegde uitvoer- en trackstatus en verbind bewust opnieuw.':'De actuele spelperiode ontbreekt.');}currentEpoch=epoch;}
 export async function setSource(next,requirement){
  if(!['2d','3d'].includes(next)||stopped)throw Error('Onbekende of gestopte bron.');
+ if(capture.transportState?.().held)await wait(()=>!stopped&&capture?.transportState?.().ready===true,Math.min(5000,Math.max(1,capture.expiresAt-Date.now())));
  if(twoDimensionalOnly&&next!=='2d')throw Error('Deze afzonderlijke oproepproef ondersteunt uitsluitend de bestaande 2D-uitzending.');
  const intent=sourceIntent=Symbol(),activeCapture=capture;let expected;
  if(next==='3d'){

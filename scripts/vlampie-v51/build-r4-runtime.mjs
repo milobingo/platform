@@ -1,0 +1,37 @@
+/** Offline source packaging. Never installs, logs in, issues, pairs or starts.
+ * Runtime access stays closed until a NEW actual R4 scope has been pinned. */
+import {readFile,open,mkdir,lstat,symlink,realpath,readdir} from 'node:fs/promises';
+import {resolve,dirname,join,relative} from 'node:path';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {rehearsalRequire as check} from './rehearsal-journal.mjs';
+import {V51_R4} from './rehearsal-r4-binding.mjs';
+const repository=fileURLToPath(new URL('../..',import.meta.url)),sha=b=>createHash('sha256').update(b).digest('hex');
+export const V51_R4_RUNTIME_ENTRIES=Object.freeze(['rehearsal-r4-official-ball-recovery.mjs','fixture-host-r4.mjs','rehearsal-r4-pin-runtime.mjs','rehearsal-r4-bootstrap.mjs','rehearsal-r4-clients.mjs','rehearsal-r4-materialize.mjs','rehearsal-r4-normal-cleanup.mjs','build-r4-programme.mjs','video-build-bridge-r4.mjs','rehearsal-r4-registration-preservation.mjs','rehearsal-r4-full.mjs','rehearsal-r4-file-faults.mjs','rehearsal-r4-authority.mjs','rehearsal-r4-auth-refresh.mjs','rehearsal-r4-first-seven-films.mjs','rehearsal-r4-local-receiver.mjs','rehearsal-r4-presenter.mjs','rehearsal-r4-hls-watch.mjs','rehearsal-r4-viewer-keeper.mjs','rehearsal-r4-telemetry.mjs','rehearsal-r4-auth-export.mjs','rehearsal-r4-call-import.mjs','rehearsal-r4-call-cache.mjs','rehearsal-r4-hls-control.mjs','build-r4-telemetry.mjs','rehearsal-fault-soak-gate.mjs','rehearsal-media-inspect.mjs','rehearsal-r4-full-clock.mjs']);
+const companions=['scripts/load/browser-probe.mjs','scripts/vlampie-v51/private-full-strip-candidate-r4-entry.mjs','scripts/vlampie-v5/private-programme-browser-r4.mjs','scripts/vlampie-v51/rehearsal-r4-telemetry-entry.mjs','scripts/vlampie-v51/rehearsal-local-receiver-browser.mjs','scripts/vlampie-v51/rehearsal-receiver-browser.mjs','scripts/vlampie-v5/private-clock-ntp.py','scripts/vlampie-v51/install-full-r4-staging-config.py','scripts/vlampie-v51/video-r4-receiver-stop.py','scripts/vlampie-v51/video-r4-end-cleanup.py','scripts/vlampie-v51/prepare-native-r4-bundle.py','scripts/vlampie-v51/video-r4-resource-sample.py','scripts/vlampie-v51/video-r4-process-control.py','scripts/vlampie-v51/video-r4-fault-common.py','scripts/vlampie-v51/video-r4-after-seven-process.py','scripts/vlampie-v51/video-r4-eighth-process-control.py','scripts/vlampie-v51/video-r4-recover-role.py','scripts/vlampie-v51/prepare-r4-fault-tools.py','scripts/vlampie-v51/video-postshow-native-preflight.py','scripts/vlampie-v51/video-postshow-native-config.json','scripts/vlampie-v5/geometry-sandbox.py'];
+async function put(file,bytes){const f=await open(file,'wx',0o600);try{await f.writeFile(bytes);await f.sync();}finally{await f.close();}}
+/** Build a small self-contained source tree, retaining browser companion source
+ * paths used by the existing esbuild-at-runtime code. Dependencies are the
+ * existing pinned node_modules via an explicit symlink, never a new install. */
+export async function buildV51R4Runtime(directory){
+ check(typeof directory==='string'&&directory.startsWith('/')&&resolve(directory)===directory,'v51_r4_build_directory');
+ const parent=await lstat(dirname(directory));check(parent.isDirectory()&&!parent.isSymbolicLink()&&parent.uid===process.getuid()&&!(parent.mode&0o077),'v51_r4_build_parent');
+ const entries=V51_R4_RUNTIME_ENTRIES.map(n=>join(repository,'scripts/vlampie-v51',n));
+ for(const file of entries)check((await lstat(file)).isFile(),'v51_r4_build_missing_entry');
+ const {build}=await import('esbuild');const graph=await build({entryPoints:[...entries,...['scripts/studio-3d/sidecar.mjs','scripts/vlampie-v5/adapter-r4.mjs','scripts/vlampie-v5/geometry-worker.mjs'].map(n=>join(repository,n)),...companions.filter(n=>n.endsWith('.mjs')).map(n=>join(repository,n))],bundle:true,packages:'external',platform:'node',format:'esm',target:'node24',metafile:true,write:false,outdir:'unused-build-validation',logLevel:'silent'});
+ const files=new Map();for(const input of Object.keys(graph.metafile.inputs)){const absolute=resolve(repository,input),name=relative(repository,absolute);check(!name.startsWith('../')&&!name.includes('/node_modules/'),'v51_r4_build_external_source');files.set(name,await readFile(absolute));}
+ for(const name of companions)if(!files.has(name))files.set(name,await readFile(join(repository,name)));
+ async function includeTree(directory){for(const item of await readdir(join(repository,directory),{withFileTypes:true})){const name=directory+'/'+item.name;check(!item.isSymbolicLink(),'v51_r4_build_source_symlink');if(item.isDirectory()){if(item.name!=='__pycache__')await includeTree(name);}else if(item.isFile())files.set(name,await readFile(join(repository,name)));}}
+ await includeTree('unreal/DuindorpV22/runtime-v51-full-r4');await includeTree('scripts/vlampie-v5/vendor/duindorp-v22-20261215');
+ // The R4 observer is a generic inert library. It contains no historical
+ // commit, generation, timestamp or executable incident-specific CLI.
+ check(!V51_R4_RUNTIME_ENTRIES.some(n=>/observed-ball|exact.*ball/.test(n)),'v51_r4_build_historical_entry');
+ await mkdir(directory,{mode:0o700});await mkdir(join(directory,'source'),{mode:0o700});
+ for(const [name,bytes]of files){await mkdir(dirname(join(directory,'source',name)),{mode:0o700,recursive:true});await put(join(directory,'source',name),bytes);}
+ await put(join(directory,'source/package.json'),JSON.stringify({type:'module',private:true})+'\n');
+ const dependencyRoot=await realpath(join(repository,'node_modules'));await symlink(dependencyRoot,join(directory,'source/node_modules'));
+ const baseCommit=execFileSync('git',['rev-parse','HEAD'],{cwd:repository,encoding:'utf8'}).trim(),graphStatus=execFileSync('git',['status','--porcelain','--',...files.keys()],{cwd:repository,encoding:'utf8'});check(/^[a-f0-9]{40}$/.test(baseCommit),'v51_r4_build_commit');const manifest={version:1,baseCommit,sourceGraphCleanAtBuild:graphStatus.length===0,gameId:V51_R4.gameId,marker:V51_R4.marker,origin:V51_R4.origin,scopeIssued:false,processesStarted:0,providerRequests:0,hostWrites:0,productionChanged:false,node:process.version,sourceOnly:true,generation:null,issuedAt:null,expiresAt:null,dependencies:{existingPinnedNodeModules:true,realpath:dependencyRoot},entries:Object.fromEntries(V51_R4_RUNTIME_ENTRIES.map(name=>[name,join(directory,'source/scripts/vlampie-v51',name)])),files:Object.fromEntries([...files].sort(([a],[b])=>a.localeCompare(b)).map(([name,bytes])=>[name,{bytes:bytes.length,sha256:sha(bytes)}])),runtimeInstructions:'Rebuild after a future actual R4 central scope pin. This UNISSUED package cannot start R4; no previous show completion is inherited.'};
+ await put(join(directory,'build.json'),JSON.stringify(manifest,null,2)+'\n');const d=await open(directory,'r');try{await d.sync();}finally{await d.close();}return manifest;
+}
+if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){try{check(process.argv.length===3,'v51_r4_build_usage');const m=await buildV51R4Runtime(resolve(process.argv[2]));process.stdout.write(JSON.stringify({version:1,built:true,gameId:m.gameId,scopeIssued:false,sourceFiles:Object.keys(m.files).length,processesStarted:0,hostWrites:0,providerRequests:0})+'\n');}catch(error){process.stderr.write(JSON.stringify({version:1,built:false,code:error.safeCode||'v51_r4_build_unconfirmed',scopeIssued:false,credentialsPrinted:false})+'\n');process.exitCode=1;}}

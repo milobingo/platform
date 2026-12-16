@@ -1,0 +1,34 @@
+{
+  "version": 2,
+  "gameId": "6927c706-5b2c-4170-8499-9d9a90af449e",
+  "scopeIssued": false,
+  "v1ManifestSha256": "cfd747ecc46d8c0764d6ed772ca3b1642fe387ed475bd52afc517719be7f6442",
+  "v1ChangedSourcesPreservedPrivately": true,
+  "reason": "Before additional faultcalls only: passive wait in verified2D/pause for an actual completed7200second window on the same live720p/PCMrecording; retain four-minute cleanup margin. Time is never positive evidence. Re-read game after wait and keep separate live/backstage journals.",
+  "files": {
+    "scripts/vlampie-v51/rehearsal-r4-full.mjs": {
+      "beforeSha256": "4695133f3579409b58ff25bc9c696187ad53f4a1e8095e6c4ac208e65fdc0c45",
+      "afterSha256": "670d85a21673457a70837510fbb069754bc1f60d80fb526c31c5e749fa81cab0"
+    },
+    "scripts/vlampie-v51/rehearsal-r4-call-failure.mjs": {
+      "beforeSha256": "73a03ee74b4fa5c602caf96664427b0de12879d7ccf8f08b0899311de6b2281a",
+      "afterSha256": "db64ea7311f7e8f2e9159b679168f37847520badc98c582986af0a701322b405"
+    }
+  },
+  "newFiles": {
+    "scripts/vlampie-v51/rehearsal-r4-fault-soak.mjs": {
+      "sha256": "4f4070568d3f88f9cf3cf408bf2cffb74acae9f9658b581ba612e3c86a8a2dea",
+      "bytes": 4962
+    },
+    "tests/vlampie-v51-r4-fault-soak.test.mjs": {
+      "sha256": "3bb118280b9e17e8fda36c7f5824fdc3dd287d7377a87dfc80f593e311604d62",
+      "bytes": 5442
+    }
+  },
+  "tests": {
+    "localDoubleCases": 5,
+    "actualSoakClaimed": false,
+    "APIWrites": 0,
+    "providerRequests": 0
+  }
+}

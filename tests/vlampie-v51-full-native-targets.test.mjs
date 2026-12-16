@@ -7,10 +7,10 @@ import {isV51NativeBinding,validateNativeCallMagic,validateNativeResultTimeline}
 import {privateProgrammeEpochAllowed,nativeFrameMeetsRequirement} from '../scripts/vlampie-v5/private-programme-contract.mjs';
 
 const id=n=>`${n}0000000-0000-4000-8000-000000000000`,now=1000000,targets=Object.values(FULL_NATIVE_TARGETS),legacy=targets.filter(t=>!t.nativeDirectory),r3=targets.find(t=>t.nativeDirectory);
-test('three catalogued scopes retain the old two-target companion and separate exact R3 tmpfs companion',async()=>{
+test('four catalogued scopes retain the old companions and separately register the exact R4 target',async()=>{
  const native=JSON.parse(await readFile(new URL('../unreal/DuindorpV22/runtime-v51-full/private-native-targets.json',import.meta.url)));
  const next=JSON.parse(await readFile(new URL('../unreal/DuindorpV22/runtime-v51-full-r3/private-native-targets.json',import.meta.url)));
- assert.equal(targets.length,3);assert.equal(legacy.length,2);assert.deepEqual(native.targets,legacy);assert.deepEqual(next.targets,[r3]);assert.equal(next.nativeBuildSha256,native.nativeBuildSha256);assert.equal(r3.nativeDirectory,'/dev/shm/vlampie-v51-staging-full-show-r3-20261216/ipc');assert.equal(native.nativeBuildSha256,'08493698fa0ea027a2f06af5f3bd62bec4d536e008f2a47ddd000bb2bd3b46a6');
+ assert.equal(targets.length,4);assert.equal(legacy.length,2);assert.deepEqual(native.targets,legacy);assert.deepEqual(next.targets,[r3]);assert.equal(next.nativeBuildSha256,native.nativeBuildSha256);assert.equal(r3.nativeDirectory,'/dev/shm/vlampie-v51-staging-full-show-r3-20261216/ipc');assert.equal(native.nativeBuildSha256,'08493698fa0ea027a2f06af5f3bd62bec4d536e008f2a47ddd000bb2bd3b46a6');
  for(const value of targets){assert.equal(fullNativeTarget(value.gameId),value);assert.equal(Object.isFrozen(value),true);}
  for(const value of [undefined,null,'__proto__',id(1),'d4d434d0-1339-475c-b207-36c41fbbb735'])assert.equal(fullNativeTarget(value),null);
 });

@@ -10,19 +10,78 @@ private runtimebestanden en toegangsmiddelen staan buiten Git.
   PR #20 uitsluitend als bewaarde referentie.
 - Eigen werk: concept-PR #23, branch `codex/vlampie-v51-runtime-evidence`.
   Werkmap `/home/codex/.codex/worktrees/vlampie-v51/milobingo`.
-- Herstelcommit op main: `ce8b67ee8f83bce3733f8701f228e4128423d308`,
+- Historische R2-herstelcommit op main: `ce8b67ee8f83bce3733f8701f228e4128423d308`,
   samengevoegde PR #29. Beschermde staginguitrol `49852309481-1` is geslaagd;
   daadwerkelijke health gecontroleerd om 17:00:36 UTC, dezelfde R2-configuratie.
   Controleer vóór een volgende handeling opnieuw de werkelijke staginghealth.
 - RunPod `4gfnut4nr5l0xr`, Unreal 5.9 Preview 2 CL60738873,
   eigen B5-module `08493698fa0ea027a2f06af5f3bd62bec4d536e008f2a47ddd000bb2bd3b46a6`.
   Origineel: `/workspace/Vlampie/DuindorpLiveV22/project`, 490 bestanden.
-- R2-show `ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6`, producer-generatie 9.
-  De tijdelijke scope vervalt op **16 december 2026, 19:11:50.363 UTC**.
-  Verleng deze scope niet. Gebruik geen lopende echte show als vervanging.
+- Historische R2-show `ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6`, producer-generatie 9.
+  Deze proef is normaal afgesloten; de tijdelijke scope is op
+  **16 december 2026, 19:11:50.363 UTC** vervallen. Heropen of verleng deze
+  scope niet. Gebruik geen lopende echte show als vervanging.
+- Actuele afzonderlijke R3-show `fe57ac30-6154-4f65-8c5a-59709715438b`, generatie 12.
+  De oorspronkelijke scope eindigt op **16 december 2026, 23:06:36.789 UTC**.
+- [PR #31](https://github.com/milobingo/platform/pull/31) is samengevoegd naar
+  `43db3e3672c5523e85276dbb513b5b017b30b23a`; de
+  [exacte main-CI 49901814096](https://github.com/milobingo/platform/actions/runs/49901814096)
+  is geslaagd. De
+  [volledige PR23-CI 49905134931](https://github.com/milobingo/platform/actions/runs/49905134931)
+  is geslaagd op `033d5802c8c02f4b2a7ff1d3fdada054742533f1`.
 - Productie blijft op de afzonderlijke release `d7d1495`; geen productie-uitrol.
 
-## Wat de huidige bewijzen wel dekken
+## Actuele R3-gate, stand 22:22 UTC
+
+De bewaarde stand heeft 66 bevestigde en werkelijk uitgesproken ballen,
+nul uitslagen en nog geen volledige ontvangen Plingo-film. FULL4 en FULL5
+stopten vóór hun balactie op respectievelijk lokale dependencyresolutie en
+de oude alleen-lezen `SERIALIZABLE`-observatie. FULL6 gebruikte de afzonderlijk
+getoetste `READ ONLY DEFERRABLE`-snapshot, vervolgde dezelfde bal eenmalig en
+stopte daarna op `409/conflict` bij de gewone claim. Geen bal is herhaald.
+
+De tweede ontvanger verloor opnieuw zijn programmamediatracks rond 22:02:33 UTC;
+zijn oorspronkelijke strenge uurmeting blijft mislukt. Het oude opnamehoofdstuk
+is afgesloten en met hash behouden. Na een afzonderlijk toegestane herstart van
+uitsluitend programme/telemetry schreef dezelfde ontvanger echte nieuwe tracks
+naar een nieuw hoofdstuk. De actuele controle om 22:14:48.039 UTC bevestigde
+138 verse 720p-2D-frames en zes positieve PCM-monsters na gewoon testgeluid.
+De werkelijk nieuwe acht procesidentiteiten en hashes zijn gecontroleerd.
+Dit herstelt alleen de gemeten transportvoorbereiding: geen uur- of filmcredit.
+
+FULL7-v2 hervatte daarna één keer bewust de door mediaverlies gepauzeerde
+stand, zonder trekking of spraak, met een werkelijke lokale observatiewacht
+van 15.373 ms. Het eerste nieuwe gewone meldverzoek eindigde opnieuw op
+`409/conflict`, vóór een nieuwe claim of uitslag. Alle oude en nieuwe intenties,
+vensters, counters en fouten blijven behouden. Er volgt geen automatische
+legacyretry terwijl de afzonderlijke familieclaim-broncorrectie nog niet is
+uitgerold. De elf echte lokale PostgreSQL-broncases omvatten zeven
+familieclaim- en vier broadcastcases; zij bewijzen geen staging-uitkomst.
+
+De eerste volledige Plingo-film, alle zeven ontvangen spellen, de volledige
+show en een werkelijk ononderbroken uur blijven open. De nieuwe normale
+afsluitbron bewaart beide opnamehoofdstukken en alle mislukte uurreports,
+vereist een echte actuele veilige 2D-pauze en voert alleen na afzonderlijke
+review de vier gewone intrekkingen uit. Er is hiermee nog geen cleanup gedaan.
+De oorspronkelijke scope eindigt onveranderd op **23:06:36.789 UTC**.
+
+De eerste twee pogingen van
+[beschermde uitrol 49904956465](https://github.com/milobingo/platform/actions/runs/49904956465)
+zijn na de volledige bouw en vóór activatie mislukt. Vijf eigen verlopen
+codekopieën zijn volledig gehasht/gearchiveerd/gecontroleerd en daarna
+expliciet verwijderd; de actuele en vorige release, alle andere releases,
+shows en opnames zijn behouden. De derde poging is volledig geslaagd;
+de onafhankelijke healthcheck bevestigt app `43db3e3`, release
+`49904956465-3` en de oorspronkelijke R3-configuratie. Een nieuw passief
+venster bewaart de werkelijke bouwmetingen. De oorspronkelijke 4 GiB-vloer,
+autorisatie- en looptijdcontroles blijven gelijk. Een geslaagde uitrol
+bewijst nog geen herstel van native, programmabeeld, ontvangen audio of
+uurmeting.
+
+Zie [het actuele R3-uitvoeringsverslag](VLAMPIE-V51-R3-UITVOERING.md) voor de
+volledige scheiding tussen bronbewijs, CI, uitrol en echte ontvangst.
+
+## Wat de eerdere R2-bewijzen wel dekken
 
 | Controle | Status | Bewijs en beperking |
 | --- | --- | --- |
@@ -55,10 +114,15 @@ De actuele detailbewijzen staan in
 
 ## Veilig hervatten
 
-De private werkomgeving staat onder
-`/home/codex/repos/milobingo/.local/v51-broadcast-private-20261216/full-runtime-r2`.
-Lees de intenties, daadwerkelijke procesreceipts en eventuele foutbestanden
+De actuele private werkomgeving staat onder
+`/home/codex/repos/milobingo/.local/v51-broadcast-private-20261216/full-runtime-r3`.
+R2 blijft afgesloten en zijn historische bewijs wordt niet herschreven.
+Lees de actuele intenties, daadwerkelijke procesreceipts en foutbestanden
 vóór iedere vervolgstap. Toon of kopieer geen sessies, cookies of streamkeys.
+Een geslaagde appuitrol geeft niet vanzelf toestemming om een onderbroken
+uitspraak opnieuw af te spelen; actuele canonieke en audio-startcontroles,
+werkelijk nieuw beeld/geluid en de afzonderlijke expliciete herstelactie
+blijven nodig.
 
 1. Verifieer main, staginghealth, actieve producer en het werkelijk nog
    draaiende eigen proces. Herstart geen proces op basis van alleen een oud PID.
@@ -68,23 +132,34 @@ vóór iedere vervolgstap. Toon of kopieer geen sessies, cookies of streamkeys.
 3. Gebruik voor programmeherstel de afzonderlijke herstelbundel, de laatste
    bewezen compositorvolgorde en uitsluitend de bestaande begrensde rechten.
    Controleer echte NVIDIA-rendering, verse ontvangst en programmamix.
-4. Laat de nieuwe ontvanger in zijn eigen directory opnemen. Bewaar het
-   oorspronkelijke mislukte bestand en rapport. Controleer vóór de eerste
+4. Laat de bestaande ontvanger een echt nieuw trackpaar uitsluitend in een
+   nieuw opnamehoofdstuk vastleggen, of gebruik een afzonderlijk geautoriseerde
+   nieuwe ontvanger. Bewaar ieder eerder mislukt bestand en rapport. Controleer vóór de eerste
    uitspraak alle voorbereide clips in de daadwerkelijke outputclient.
-5. Gebruik de expliciete hervatpoort voor de nog onuitgesproken officiële bal.
-   Die vereist een verse read-only privécontrole dat deze bal nog niet als
-   afgespeeld is geregistreerd. Geen nieuwe trekking om een fout te omzeilen.
+5. Alle huidige 66 ballen hebben afspeelbewijs. Speel geen van die ballen
+   opnieuw af en herhaal de al voltooide FULL7-hervatting niet. Een eventueel
+   nieuw meldvenster krijgt pas een afzonderlijke gewone actie na werkelijk
+   gecontroleerde staginghealth met de familieclaimcorrectie, een verse
+   canonieke stand en expliciete review. Bewaar alle mislukte IDs en de normale
+   30 seconden; geen legacyretry op de oude app en geen nieuwe trekking.
 6. Exporteer de eerste volledige Plingo-film zodra echte animatie, audio,
    bronwissels en recorderflush bewezen zijn. Bewaar vóór processtoringen alle
    zeven werkelijke spelopnames én bewijs van de eerste werkelijk ononderbroken
-   uurmeting. De mislukte eerste en tweede meting kunnen die gate niet openen.
+   uurmeting. Geen van de bewaarde mislukte metingen kan die gate openen.
    Zie de [procesprocedure](VLAMPIE-V51-VEILIGE-PROCESSPROEVEN.md).
 7. Laat de opname en ontvangstellingen doorlopen tot de echte finale.
    Rapporteer de afzonderlijke uurmeting én de volledige werkelijke showduur,
    inclusief onderbrekingen; één uur dekt niet automatisch een langere show.
-8. Sluit tijdig af: gewone intrekking van eigen tijdelijke rechten, alleen
-   eigen processen normaal stoppen, eigen tv-feed stoppen en normale staging
-   via de beschermde deployroute herstellen. Verifieer daarna de oorspronkelijke
+8. Sluit vóór de oorspronkelijke R3-deadline tijdig af. De voltooide
+   FULL7-hervatting kan de stand ongepauzeerd hebben achtergelaten: controleer
+   eerst stilstand en geen open officieel werk, en gebruik zo nodig één gewone
+   pauzeactie; al gepauzeerd betekent alleen-lezen bevestigen. Daarna de actuele ontvanger
+   normaal flushen, nieuwe RAW met SHA in de eigen SHM-map bewaren, gewone
+   intrekking van eigen tijdelijke rechten en alleen eigen processen normaal
+   stoppen. Herstel daarna eerst normale staging via de beschermde deployroute.
+   Kopieer een grote nieuwe RAW pas na geslaagde uitrol/health en verdwenen
+   buildwerk naar de VPS, met behoud van de 4 GiB-vloer en hash/fsync/readback.
+   Houd de bron totdat duurzame opslag bewezen is. Verifieer de oorspronkelijke
    shows, rollen, orders, uitslagen, opnames en alle 490 Unreal-bestanden.
 
 Bij ontbrekend bewijs blijft een controle **niet uitgevoerd**, **mislukt** of

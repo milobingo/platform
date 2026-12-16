@@ -69,13 +69,13 @@ class R3EndCleanup(unittest.TestCase):
                 guard.validate_argv(role, vectors['adapter'])
         self.assertEqual(guard.required_files({'role': 'programme', 'argv': vectors['programme']}), [(guard.PROGRAMME / 'run.mjs', False), (guard.PROGRAMME / 'private/config.json', True)])
 
-    def test_finite_programme_and_telemetry_storage_and_planned_recovery_configs_only(self):
+    def test_finite_programme_and_telemetry_storage_publication_and_planned_recovery_configs_only(self):
         for role, owner, entry in [('programme', guard.PROGRAMME, 'run.mjs'), ('telemetry', guard.TELEMETRY, 'telemetry.mjs')]:
-            for name in ['config.json', 'config-attempt2.json', 'config-after-storage-repair.json', 'config-after-planned-loss.json']:
+            for name in ['config.json', 'config-attempt2.json', 'config-after-storage-repair.json', 'config-after-publication-repair.json', 'config-after-planned-loss.json']:
                 args = [guard.NODE, str(owner / entry), str(owner / 'private' / name)]
                 guard.validate_argv(role, args)
                 self.assertEqual(guard.required_files({'role': role, 'argv': args}), [(owner / entry, False), (owner / 'private' / name, True)])
-            for config in [str(owner / 'private/config-attempt3.json'), str(owner / 'private/config-any.json'), str(owner / 'private/../private/config-attempt2.json'), '/tmp/other-project/private/config-attempt2.json', str(guard.RUNTIME / 'private/config-after-planned-loss.json')]:
+            for config in [str(owner / 'private/config-attempt3.json'), str(owner / 'private/config-any.json'), str(owner / 'private/config-after-publication-repair2.json'), str((guard.TELEMETRY if role == 'programme' else guard.PROGRAMME) / 'private/config-after-publication-repair.json'), str(owner / 'private/../private/config-attempt2.json'), '/tmp/other-project/private/config-attempt2.json', str(guard.RUNTIME / 'private/config-after-planned-loss.json')]:
                 with self.subTest(role=role, config=config), self.assertRaises(ValueError):
                     guard.validate_argv(role, [guard.NODE, str(owner / entry), config])
             for changed in [[guard.NODE, '/tmp/other-project/' + entry, str(owner / 'private/config-attempt2.json')], [guard.NODE, str(owner / entry), str(owner / 'private/config-attempt2.json'), '--unknown']]:
