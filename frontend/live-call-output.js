@@ -1,4 +1,4 @@
-import {callLineText,magicChoiceProposal} from '../public/vlampie-v51-call-script.js';
+import {callLineText,magicChoiceProposal,V51_CALL_MAGIC_VISUAL_MS} from '../public/vlampie-v51-call-script.js';
 import {LiveCallAudio} from './live-call-audio.js';
 import {liveCallLine} from '../public/live-call-script.js';
 
@@ -119,7 +119,7 @@ export class LiveCallOutput {
   const binding=call.callProfile==='vlampie-v51-presenter-v1'?(await this.callAction('prepared-line',{callKey:key,characterId},call)).binding:null;
   const clip=await this.engine.bridge.preparedCallClip?.(key,characterId,call.id);
   if(!this.current(call.id,token))return;
-  if(!clip?.bytes||clip.text!==(call.preparedLines?.[key]||callLineText(key))||binding&&binding.clip!==clip.clip)throw Error('Het vaste belletje is nog niet vooraf geladen. Sluit het gesprek veilig af en laad de showaudio bij de voorbereiding.');
+  if(!clip?.bytes||clip.text!==(call.preparedLines?.[key]||callLineText(key,call.callProfile))||binding&&binding.clip!==clip.clip)throw Error('Het vaste belletje is nog niet vooraf geladen. Sluit het gesprek veilig af en laad de showaudio bij de voorbereiding.');
   this.activeSpeakerId=characterId;this.transcript=clip.text;this.emit();
   await this.audio.playPrepared(clip.bytes,{isCurrent:()=>this.current(call.id,token),onStart:()=>{this.playing=true;this.emit();}});
   if(this.current(call.id,token)){this.playing=false;this.emit();}
@@ -137,7 +137,7 @@ export class LiveCallOutput {
     this.preparedMagicId=magic.id;
     await this.playPreparedLine(magic.choice,latest,token);await this.playPreparedLine('countdown',latest,token);if(!this.current(id,token))return;
     const receipt=await this.callAction('magic-claim',{magicId:magic.id,effectId:magic.effectId},latest);if(!this.current(id,token)||receipt?.effectGranted!==true)return;
-    let playedReceipt;const sound=this.audio.playMagicEffect(magic.choice,{isCurrent:()=>this.current(id,token),onStart:()=>{this.effect={id:magic.choice==='stars'?'star-shower':'wonder',instanceId:magic.id,startedAt:this.now(),duration:magic.choice==='stars'?9:6};this.emit();playedReceipt=this.callAction('magic-played',{magicId:magic.id,effectId:magic.effectId},latest);void playedReceipt.catch(noop);}});
+    let playedReceipt;const sound=this.audio.playMagicEffect(magic.choice,{isCurrent:()=>this.current(id,token),onStart:()=>{this.effect={id:magic.choice==='stars'?'star-shower':'wonder',instanceId:magic.id,startedAt:this.now(),duration:latest.callProfile==='vlampie-v51-presenter-v1'?V51_CALL_MAGIC_VISUAL_MS[magic.choice]/1000:magic.choice==='stars'?9:6};this.emit();playedReceipt=this.callAction('magic-played',{magicId:magic.id,effectId:magic.effectId},latest);void playedReceipt.catch(noop);}});
     await sound;if(playedReceipt)await playedReceipt;
     if(this.current(id,token)&&latest.secondPresenterId)await this.playPreparedLine(magic.choice==='stars'?'reactionStars':'reactionBubbles',latest,token,latest.secondPresenterId);
     if(this.current(id,token))this.transcript='Wat een mooie '+(magic.choice==='stars'?'sterren':'bubbels')+'!';

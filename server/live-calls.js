@@ -1,7 +1,6 @@
 import {v51PresenterConfiguration,v51CallAllowed,assertV51CallStartWindow,VLAMPIE_V51_CALL_PROFILE} from './vlampie-v51-presenter-scope.js';
-import {assertV51CallSpeech} from './vlampie-v51-call-media.js';
-import {LIVE_CALL_LINES} from '../public/live-call-script.js';
-import {LIVE_CALL_REACTIONS} from '../public/vlampie-v51-call-script.js';
+import {assertV51CallSpeech,assertV51PreparedCallBudget} from './vlampie-v51-call-media.js';
+import {LIVE_CALL_REACTIONS,V51_CALL_MAGIC_VISUAL_MS} from '../public/vlampie-v51-call-script.js';
 import {handleOpenAI} from './openai.js';
 import {callEntryAvailability,reserveCallCue,scheduleCallCue,skipCallCue,completeCallCue,winnerAnnouncementText,winnerCallGreeting,WINNER_SPEECH_VERSION,ensureWinnerCallCue} from './call-cues.js';
 import {playerIdentity} from './player-identity.js';
@@ -219,9 +218,8 @@ export async function handleLiveCalls(request,env,fetcher=fetch){
    if(mode==='ai'&&!await secretKey(env))throw livekitError('De centrale OpenAI-koppeling is nog niet ingesteld.',503);
    const selected=body.characterId||(g.brandId==='vlampie'?'vlampie':g.plan?.leadId||'milo');
    if(!ALL_CHARACTER_IDS.includes(selected)||g.brandId==='milo'&&selected==='vlampie'||g.brandId==='vlampie'&&!(v51?v51.presenters.includes(selected):selected==='vlampie'))throw livekitError('Kies een presentator uit deze productie.',400);
-   if(v51){for(const key of Object.keys(LIVE_CALL_LINES))await assertV51CallSpeech(env,g,selected,key);if(body.secondPresenterId!==undefined&&(!v51.presenters.includes(body.secondPresenterId)||body.secondPresenterId===selected))throw livekitError('Kies de andere toegelaten presentator.',400);if(body.secondPresenterId)for(const key of Object.keys(LIVE_CALL_REACTIONS))await assertV51CallSpeech(env,g,body.secondPresenterId,key);}
+   if(v51){if(!Number.isInteger(Number(body.maxSeconds??45))||Number(body.maxSeconds??45)<30||Number(body.maxSeconds??45)>45)throw livekitError('Kies voor het korte V5.1-belletje 30 tot 45 seconden.',400);if(body.secondPresenterId!==undefined&&(!v51.presenters.includes(body.secondPresenterId)||body.secondPresenterId===selected))throw livekitError('Kies de andere toegelaten presentator.',400);await assertV51PreparedCallBudget(env,g,{characterId:selected,secondPresenterId:body.secondPresenterId,maxSeconds:Number(body.maxSeconds??45)});}
    const profile=await savedCharacter(env,owner,selected),presenter=structuredClone(profile);
-   if(v51&&(!Number.isInteger(Number(body.maxSeconds??45))||Number(body.maxSeconds??45)<30||Number(body.maxSeconds??45)>45))throw livekitError('Kies voor het korte V5.1-belletje 30 tot 45 seconden.',400);
    const next=makeLiveCall(g,e,{clientId,outputId:output.output.id,character:{id:selected,name:presenter.name,realtimeVoice:presenter.customVoiceId||presenter.voice},presenter,context:body.context,maxSeconds:Number(body.maxSeconds||(v51?45:90))},now);
    next.mode=mode;if(v5Prepared){if(!uuid(body.requestId))throw livekitError('Open de belkaart opnieuw en probeer de voorbereiding nogmaals.',400);next.callProfile=v51?VLAMPIE_V51_CALL_PROFILE:VLAMPIE_V5_CALL_PROFILE;if(v51&&body.secondPresenterId)next.secondPresenterId=body.secondPresenterId;if(isVlampieV5BroadcastShow(env,g)&&g.programBroadcast?.version===1&&g.programBroadcast.enabled===true)next.privateProgramme=true;next.prepareRequestId=body.requestId;next.prepareBinding=JSON.stringify([e.id,selected,mode,next.context,next.maxSeconds,...(v51?[next.secondPresenterId||null]:[])]);}next.source='manual';next.resumeTarget='draw';next.speechEngine='gpt-live';next.mediaCredentialFingerprint=await livekitCredentialFingerprint(settings);
    c=await store.prepare(owner,g.id,bingo,game=>{
@@ -327,7 +325,7 @@ export async function handleLiveCalls(request,env,fetcher=fetch){
    const claim=crypto.randomUUID();await change(current=>{if(current.phase!=='live'||current.magic?.id!==body.magicId)throw livekitError('De toverkeuze is intussen beëindigd.');if(!current.magic.effectClaim&&!current.magic.playedAt)current.magic.effectClaim={id:claim,outputId:clientId,claimedAt:Date.now()};});return json({call:safe(c,role,clientId),effectGranted:c.magic?.effectClaim?.id===claim,serverTime:Date.now()});
   }else if(action==='magic-played'&&v51){
    await change(current=>transitionLiveCall(current,action,role,{...body,clientId},Date.now()));
-   await bingo.mutate(c.gameId,{},game=>{if(!v51PresenterConfiguration(env,game)||!matchingHold(game,c)||c.phase!=='live'||!c.magic?.effectClaim||!c.magic.playedAt)throw livekitError('Het bevestigde magie-effect hoort niet meer bij dit livegesprek.');if(game.v51CallPresentation?.magicId===c.magic.id)return;game.v51CallPresentation={version:1,callId:c.id,magicId:c.magic.id,choice:c.magic.choice,effectId:c.magic.effectId,startedAt:c.magic.playedAt,durationMs:c.magic.choice==='stars'?9000:6000};});
+   await bingo.mutate(c.gameId,{},game=>{if(!v51PresenterConfiguration(env,game)||!matchingHold(game,c)||c.phase!=='live'||!c.magic?.effectClaim||!c.magic.playedAt)throw livekitError('Het bevestigde magie-effect hoort niet meer bij dit livegesprek.');if(game.v51CallPresentation?.magicId===c.magic.id)return;game.v51CallPresentation={version:1,callId:c.id,magicId:c.magic.id,choice:c.magic.choice,effectId:c.magic.effectId,startedAt:c.magic.playedAt,durationMs:V51_CALL_MAGIC_VISUAL_MS[c.magic.choice]};});
   }else if(action==='withdraw-consent'){
    if(role!=='player')throw livekitError('Alleen het geselecteerde gezin kan deze toestemming intrekken.',403);
    await bingo.mutate(c.gameId,{},game=>{const entry=game.participation?.find(e=>e.id===c.entryId&&e.accountId===identity.user);if(entry){entry.callStatus='withdrawn';entry.callConsentEnabled=false;entry.callPresenceAt=null;entry.callConsentAt=null;entry.parentConsent=false;}game.events.push({type:'call-consent-withdrawn',callId:c.id,at:Date.now()});});
@@ -349,6 +347,7 @@ export async function handleLiveCalls(request,env,fetcher=fetch){
    if(v51)assertV51CallStartWindow(v51);
    if(role!=='host')throw livekitError('Alleen de regie kan het gesprek live zetten.',403);needsOutput(output,clientId,role,now);
    if(modern){const entry=row.data.participation?.find(e=>e.id===c.entryId);if(!entry?.callConsentEnabled||!entry.callConsentAt||!entry.parentConsent)throw livekitError('De actuele toestemming is ingetrokken.');}
+   if(v51)await assertV51PreparedCallBudget(env,row.data,{characterId:c.characterId,secondPresenterId:c.secondPresenterId,maxSeconds:c.maxSeconds});
    const transitionId=crypto.randomUUID();await change(current=>{if(current.switchingLive)throw livekitError('Het gesprek schakelt al over.');transitionLiveCall(structuredClone(current),action,role,body);current.switchingLive=transitionId;});
    try{await closeLivekitRoom(await boundLivekitSettings(env,c),c,'backstage',fetcher);await change(current=>{if(current.switchingLive!==transitionId||current.phase!=='staged')throw livekitError('Het belmoment is tijdens het omschakelen gestopt.');current.media.host.connected=true;current.media.player.connected=true;if(v51)assertV51CallStartWindow(v51);transitionLiveCall(current,action,role,body);delete current.switchingLive;});}
    catch(error){await change(current=>{if(current.switchingLive===transitionId){delete current.switchingLive;returnLiveCall(current,'failed','De privéruimte kon niet veilig worden afgesloten. Er is niets live gezet.');}},{allowFinished:true}).catch(()=>{});await cleanup(env,store,owner,c,fetcher,{force:true});throw error;}
