@@ -135,3 +135,5 @@ jobs:
           test -x "$V51_FFPROBE_BINARY"
           export V51_FFMPEG_BINARY V51_FFPROBE_BINARY
           node --test tests/vlampie-v51-result-ui.test.mjs tests/vlampie-v51-r3-programme-pacing-browser.test.mjs tests/vlampie-v51-r3-stimulus-browser.test.mjs tests/vlampie-v51-r3-show-browser.test.mjs tests/vlampie-v51-media-inspect-browser.test.mjs
+      - name: Output heartbeat timing acceptance
+        run: node --test --test-concurrency=1 tests/output-heartbeat-pending-browser.test.mjs
