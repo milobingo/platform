@@ -116,6 +116,6 @@ export async function handleOutput(request,env){
    }catch(error){if(!['40001','40P01'].includes(error?.code))throw error;}
    if(i<5)await new Promise(resolve=>setTimeout(resolve,Math.min(32,2**i)));
   }
-  return json({error:'De uitzendverbinding is bezig. Probeer opnieuw.'},409);
+  return json({error:'De uitzendverbinding is bezig. Probeer opnieuw.',code:'output_busy'},409);
  }catch(error){return json({error:error.status?error.message:'De uitzendverbinding is onderbroken.'},error.status||503);}
 }
