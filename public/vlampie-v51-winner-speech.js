@@ -15,6 +15,10 @@ export function v51WinnerSpeechCandidates(game){
  for(const goal of goals){const matches=game.plan.prizes?.filter(item=>item.id===goal.prizeId)||[];if(matches.length!==1||!prize(matches[0].title))return [];titles.set(matches[0].id,prize(matches[0].title));}
  return [...new Set([...children.values()].flatMap(child=>[...titles.values()].map(title=>text(child,title))))];
 }
+export function v51WinnerSpeechBinding(game){
+ if(!v51WinnerSpeechCandidates(game).length)return null;
+ return {version:V51_WINNER_SPEECH_VERSION,leadId:game.plan.leadId||'vlampie',children:game.books.map(book=>[book.id,book.accountId,book.profileId,book.name]).sort((a,b)=>a[0].localeCompare(b[0])),goals:game.plan.blocks.filter(block=>block.type==='round').flatMap(round=>round.goals.map(goal=>[round.id,goal.id,goal.prizeId,game.plan.prizes.find(item=>item.id===goal.prizeId).title]))};
+}
 
 // The runtime names no winner from a preview, first claim or client proposal.
 // It consumes the one acknowledged official result, still bound to its card,

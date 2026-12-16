@@ -34,7 +34,7 @@ import {normalizeShowTime} from '../server/show-time.js';
 import {ShowCallCues} from './show-call-cues.js';
 import {ensureWinnerCallCue,winnerAnnouncementText} from '../server/call-cues.js';
 import {officialBallBinding,sameOfficialBall,officialBallKey} from '../public/official-audio.js';
-import {v51OfficialWinnerSpeech,v51WinnerSpeechCandidates} from '../server/vlampie-v51-winner-speech.js';
+import {v51OfficialWinnerSpeech,v51WinnerSpeechBinding} from '../server/vlampie-v51-winner-speech.js';
 
 export const cameraMap={establish:'establish',front:'host',desk:'host',portrait:'portrait',machine:'board',led:'board',tour:'dolly',audience:'wide',entrance:'guest',orbit:'orbit',crane:'crane',duo:'duo',magic:'magic',wide:'wide'};
 export const productionName=p=>p==='vlampie'?'Vlampie':'Milo & Friends';
@@ -107,7 +107,7 @@ export class StudioEngine{
   // Cue creation for an existing presenter, phase changes and closure do not
   // invalidate the bank or interrupt an already prepared show.
   const extraPresenters=this.production==='milo'?[...new Set((this.game.callCues||[]).map(cue=>cue.characterId).filter(id=>id!=='vlampie'&&CHARACTERS[id]&&!planned.has(id)))].sort():[];
-  return {enabled:!this.disposed&&!this.isOutput&&!this.demo&&(this.production==='milo'||this.vlampieV51Presenter)&&this.settingsReady&&(this.vlampieV51Presenter||!!this.apiStatus?.configured)&&!this.game.cancelledAt&&this.game.status!=='finished',gameId:this.game.id,identity:JSON.stringify([this.game.id,this.game.preparationRevision||0,this.game.plan,this.characterRevision,this.characters.map(c=>[c.id,c.revision,c.speed,c.voice,c.customVoiceId]),extraPresenters,...(this.vlampieV51Presenter?[v51WinnerSpeechCandidates(this.game)]:[])])};
+  return {enabled:!this.disposed&&!this.isOutput&&!this.demo&&(this.production==='milo'||this.vlampieV51Presenter)&&this.settingsReady&&(this.vlampieV51Presenter||!!this.apiStatus?.configured)&&!this.game.cancelledAt&&this.game.status!=='finished',gameId:this.game.id,identity:JSON.stringify([this.game.id,this.game.preparationRevision||0,this.game.plan,this.characterRevision,this.characters.map(c=>[c.id,c.revision,c.speed,c.voice,c.customVoiceId]),extraPresenters,...(this.vlampieV51Presenter?[v51WinnerSpeechBinding(this.game)]:[])])};
  }
  async prepareShowAudio(){const id=this.game.id;await this.flushPreparation();if(this.game.id!==id)throw Error('De gekozen show is gewijzigd. Open de voorbereiding van de juiste show.');const prepared=await this.preparedAudio?.prepare({retry:true});this.error='';this.emit();return prepared;}
  setBackgroundMusic(value){this.backgroundMusic=!!value;localStorage.setItem('mf-background-music',value?'on':'off');this.audio?.enableBackground?.(value&&this.game.status==='running'&&!this.game.cancelledAt);this.emit();this.bridge?.sendLocal();}

@@ -13,7 +13,7 @@ import {CHARACTER_IDS} from './characters.js';
 import {LIVE_CALL_LINES} from '../public/live-call-script.js';
 import {vlampieV22Profile} from './vlampie-v5-minigames.js';
 import {assertVlampieV5FixtureAccess} from './vlampie-v5-fixture.js';
-import {v51WinnerSpeechCandidates,V51_WINNER_SPEECH_VERSION} from './vlampie-v51-winner-speech.js';
+import {v51WinnerSpeechCandidates,v51WinnerSpeechBinding,V51_WINNER_SPEECH_VERSION} from './vlampie-v51-winner-speech.js';
 
 const problem=(message,status=409,code='show_audio_unavailable')=>Object.assign(new Error(message),{status,code});
 const hash=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(value)))),byte=>byte.toString(16).padStart(2,'0')).join('');
@@ -66,7 +66,7 @@ export async function buildShowAudioManifest(env,owner,gameId,{includeReadiness=
   const item={key,clip:key,characterId:character.id,characterRevision:character.revision,speed,text:script.text,kind:script.kind,id:script.id,sources:[{kind:script.kind,id:script.id,chunkIndex:script.chunkIndex}],ready:false,durationMs:null,...(resolved.imported?{requiresImportApproval:true}:{})};seen.set(key,item);items.push(item);
   if(items.length>MAX_SHOW_AUDIO_ITEMS)throw problem('Het draaiboek bevat te veel verschillende stemfragmenten. Verdeel het over meerdere shows.',413,'show_audio_capacity');
  }
- const fingerprint=await hash([SPEECH_POLICY_VERSION,game.id,game.preparationRevision||0,items.map(item=>[item.key,item.sources])]);
+ const winnerBinding=v51WinnerSpeechBinding(game),fingerprint=await hash([SPEECH_POLICY_VERSION,game.id,game.preparationRevision||0,items.map(item=>[item.key,item.sources]),...(winnerBinding?[winnerBinding]:[])]);
  if(includeReadiness){
   let index=0;await Promise.all(Array.from({length:Math.min(6,items.length)},async()=>{while(index<items.length){const item=items[index++],path=voicePath(owner,item.key),file=env.SETTINGS?.head?await env.SETTINGS.head(path):await env.SETTINGS?.get(path);item.ready=!!file&&file.customMetadata?.policyVersion===SPEECH_POLICY_VERSION&&file.customMetadata?.scriptVerified==='true';const duration=Number(file?.customMetadata?.durationMs);if(item.ready&&Number.isFinite(duration)&&duration>0&&duration<=120000)item.durationMs=duration;}}));
  }
