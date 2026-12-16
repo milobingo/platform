@@ -14,10 +14,11 @@ import {createV51CallFailureRehearsal} from './rehearsal-call-failure.mjs';
 import {crashV51OwnedFamilyNetwork} from './rehearsal-network-process.mjs';
 import {readV51PrivateJson} from './rehearsal-private-json.mjs';
 import {createV51FirstNativeTakeObserver,createV51FirstQualifyingSpeechObserver} from './rehearsal-first-native.mjs';
+import {v51ExpectedInterruption} from './rehearsal-eighth-interruption.mjs';
 
 export const readV51RuntimeJson=readV51PrivateJson;
 export function v51FullRuntimeConfig(raw,{now=Date.now()}={}){
- const config={...raw,accounts:PRIVATE_FIXTURE_ACCOUNTS},binding=rehearsalBinding(config,{now});check(v51FullRehearsalTarget(binding.gameId)&&raw.syntheticFamilies===true&&raw.realParticipants===0&&Array.isArray(raw.familyBrowserFiles)&&raw.familyBrowserFiles.length===2,'v51_full_config');
+ const config={...raw,accounts:PRIVATE_FIXTURE_ACCOUNTS},binding=rehearsalBinding(config,{now});v51ExpectedInterruption(config);check(v51FullRehearsalTarget(binding.gameId)&&raw.syntheticFamilies===true&&raw.realParticipants===0&&Array.isArray(raw.familyBrowserFiles)&&raw.familyBrowserFiles.length===2,'v51_full_config');
  for(const path of [raw.workDirectory,raw.receiverWorkDirectory,raw.ownerBrowserFile,...raw.familyBrowserFiles,raw.receiverBrowserFile,...(raw.hlsFirstNativeObservationFile?[raw.hlsFirstNativeObservationFile]:[]),...(raw.telemetryFile?[raw.telemetryFile]:[raw.nativeObservationFile,raw.outputBrowserFile||raw.outputObservationFile])])check(typeof path==='string'&&path.startsWith('/')&&resolve(path)===path,'v51_full_config_path');return config;
 }
 export function v51CallNativeObservation(native,host,{now=Date.now()}={}){

@@ -8,7 +8,7 @@ export function v51BrowserRequestAllowed(gameId,role,path,body,header){
  if(!Object.hasOwn(V51_REHEARSAL_TARGETS,gameId)||!['regie','player'].includes(role)||typeof path!=='string')return false;
  const base='/api/bingo/games/'+gameId;if(!body)return path===base||role==='regie'&&path==='/api/studio-3d?game='+gameId;
  if(header==='X-Vlampie-Bingo')return path.startsWith(base+'/')&&(role==='regie'?hostActions:familyActions).includes(path.slice(base.length+1));
- return role==='regie'&&header==='X-Milo-Studio-3D'&&path==='/api/studio-3d?game='+gameId&&['prepare-result','source-take','command'].includes(body.action);
+ return role==='regie'&&header==='X-Milo-Studio-3D'&&path==='/api/studio-3d?game='+gameId&&(['prepare-result','source-take','command'].includes(body.action)||gameId==='ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6'&&body.action==='fallback-result');
 }
 /** Ordinary fetch in the existing authenticated page. No cookie, password,
  * service key, SDK login, provider grant or new browser context is exported. */

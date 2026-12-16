@@ -4,6 +4,7 @@ import {completionIndex} from '../../server/bingo-model.js';
 import {privateFixtureTarget,privateFixtureAccountsMatch,PRIVATE_FIXTURE_ORIGIN} from '../vlampie-v5/private-fixture-targets.mjs';
 import {rehearsalHash,rehearsalRequire as check} from './rehearsal-journal.mjs';
 import {isVlampieV51Fixture,V51_REHEARSAL_TARGETS} from '../../server/vlampie-v51-policy.js';
+import {v51ExpectedInterruption,assertV51InterruptedEighth} from './rehearsal-eighth-interruption.mjs';
 
 const sleepDefault=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const UUID=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
@@ -20,7 +21,7 @@ export function rehearsalBinding(config,{now=Date.now()}={}){
  * clock mutation. Ports must perform actual playback/calls/recording and return
  * measured evidence; absence blocks that step instead of marking it passed. */
 export function createV51ShowRehearsal({config,probes,read,write,ports={},now=Date.now,sleep=sleepDefault,signal,log=()=>{}}){
- const binding=rehearsalBinding(config,{now:now()}),hooks=v51RehearsalHooks(config),gamePath='/api/bingo/games/'+binding.gameId,api=probes?.[0]?.api;
+ const binding=rehearsalBinding(config,{now:now()}),expectedInterruption=v51ExpectedInterruption(config),hooks=v51RehearsalHooks(config),gamePath='/api/bingo/games/'+binding.gameId,api=probes?.[0]?.api;
  check(probes?.length===3&&typeof api==='function'&&typeof read==='function'&&typeof write==='function','v51_dependencies');
  let journal;
  const live=()=>check(!signal?.aborted&&now()<binding.expiresAt,'v51_expired_or_interrupted');
@@ -28,8 +29,8 @@ export function createV51ShowRehearsal({config,probes,read,write,ports={},now=Da
  const report=(type,fields={})=>log({version:1,gameId:binding.gameId,type,...fields,credentialsPrinted:false,simulatedEvents:false});
  async function initialize(){
   live();if(journal)return;
-  try{journal=await read('rehearsal');}catch(error){if(error.code!=='ENOENT')throw error;journal={version:1,binding,startedAt:now(),requests:{},steps:{},officialResults:{},failures:[]};await save();}
-  check(journal.version===1&&rehearsalHash(journal.binding)===rehearsalHash(binding)&&journal.requests&&journal.steps&&journal.officialResults&&Array.isArray(journal.failures),'v51_journal_binding');
+  try{journal=await read('rehearsal');}catch(error){if(error.code!=='ENOENT')throw error;journal={version:1,binding,expectedInterruption:expectedInterruption?'eighth-unreal-loss':null,startedAt:now(),requests:{},steps:{},officialResults:{},failures:[]};await save();}
+  check(journal.version===1&&rehearsalHash(journal.binding)===rehearsalHash(binding)&&(journal.expectedInterruption??null)===(expectedInterruption?'eighth-unreal-loss':null)&&journal.requests&&journal.steps&&journal.officialResults&&Array.isArray(journal.failures),'v51_journal_binding');
  }
  async function game(){
   live();const value=(await api(gamePath)).game;
@@ -145,13 +146,15 @@ export function createV51ShowRehearsal({config,probes,read,write,ports={},now=Da
   entry.presentationEvidence=presentation;await save();
   let after=await game(),official=after.results.find(value=>value.id===result.id);check(official?.acknowledged===true&&after.state.goalWon===true&&!after.state.resultId&&!after.state.pending,'v51_result_unpublished');
   // The result port must return genuine received A/V and 2D→3D→2D evidence.
-  check(presentation.officialResultId===official.id&&presentation.winnerBookId===official.winner.bookId&&presentation.fullAnimation===true&&presentation.recordingSha256?.match(/^[a-f0-9]{64}$/)&&presentation.returned2D===true,'v51_result_recording');
+  check(presentation.officialResultId===official.id&&presentation.winnerBookId===official.winner.bookId&&presentation.recordingSha256?.match(/^[a-f0-9]{64}$/)&&presentation.returned2D===true,'v51_result_recording');
+  if(presentation.fullAnimation!==true)assertV51InterruptedEighth({config,game:after,result:official,evidence:presentation,priorPresentations:Object.fromEntries(Object.values(journal.steps).map(step=>step.evidence?.presentation).filter(Boolean).map(evidence=>[evidence.officialResultId,{evidence}]))});
+  else check(!(expectedInterruption&&after.results.findIndex(r=>r.id===official.id)===7),'v51_expected_eighth_fault_missing');
   const delivery=await request('delivery-'+official.id,gamePath+'/delivery',{resultId:official.id,delivered:true});check(delivery.game?.results.find(value=>value.id===official.id)?.delivered===true,'v51_prize_not_confirmed');
   after=await game();official=after.results.find(value=>value.id===result.id);journal.officialResults[official.id]=rehearsalHash(official);await save();
   return {resultId:official.id,gameCode:official.minigame,winnerBookId:official.winner.bookId,presentation,delivered:true};
  }
  async function finish(){return step('finish',async()=>{const before=await game();check(before.results.length===10&&before.results.every(result=>result.acknowledged&&result.delivered)&&!before.state.callId&&!before.state.drawHold&&!before.state.resultId,'v51_finale_not_ready');await request('finish-show',gamePath+'/finish');const after=await game();check(after.status==='finished'&&after.state.phase==='complete','v51_finish_not_confirmed');return snapshot(after);});}
  async function runHooks(kind,roundIndex,goalIndex,callIndex){for(const hook of hooks[kind].filter(hook=>kind==='afterCall'?hook.callIndex===callIndex:hook.roundIndex===roundIndex&&(kind==='afterRound'||hook.goalIndex===goalIndex))){const value=await game(),view=await studio();check(value.status==='running'&&value.state.roundIndex===roundIndex&&value.state.goalIndex===goalIndex&&value.state.paused===true&&view.programme?.source==='2d'&&view.programme.outputStatus==='verified','v51_hook_unsafe');if(kind==='afterCall'){const calls=value.plan.blocks.filter(block=>block.type==='call');check(callIndex===1&&calls.length===2&&roundIndex===2&&goalIndex===2&&value.results.length===9&&value.results.every(result=>result.acknowledged===true)&&value.plan.blocks[value.state.blockIndex]?.id===calls[1].id&&journal.steps['block-'+value.state.blockIndex]?.status==='geslaagd','v51_hook_call_checkpoint');}for(const name of hook.incidents)await incident(name);}}
- async function run(){await initialize();const value=await game();check(value.plan.blocks.filter(block=>block.type==='round').length===4,'v51_four_rounds');await cards();await start();let roundIndex=-1,callIndex=-1;for(let index=0;index<value.plan.blocks.length;index++){const blockValue=value.plan.blocks[index];if(blockValue.type==='round'){roundIndex++;for(let goalIndex=0;goalIndex<blockValue.goals.length;goalIndex++){await goal(index,goalIndex);await runHooks('afterGoal',roundIndex,goalIndex);}await runHooks('afterRound',roundIndex,blockValue.goals.length-1);}else{await block(index);if(blockValue.type==='call')await runHooks('afterCall',roundIndex,value.plan.blocks.slice(0,index).filter(block=>block.type==='round').at(-1).goals.length-1,++callIndex);}}await finish();return {version:1,gameId:binding.gameId,status:'geslaagd',startedAt:journal.startedAt,finishedAt:now(),steps:Object.keys(journal.steps).length,requestedIncidentHooks:hooks,source:'ordinary-server-api',clockManipulated:false,operatorRehearsal:false};}
+ async function run(){await initialize();const value=await game();check(value.plan.blocks.filter(block=>block.type==='round').length===4,'v51_four_rounds');await cards();await start();let roundIndex=-1,callIndex=-1;for(let index=0;index<value.plan.blocks.length;index++){const blockValue=value.plan.blocks[index];if(blockValue.type==='round'){roundIndex++;for(let goalIndex=0;goalIndex<blockValue.goals.length;goalIndex++){await goal(index,goalIndex);await runHooks('afterGoal',roundIndex,goalIndex);}await runHooks('afterRound',roundIndex,blockValue.goals.length-1);}else{await block(index);if(blockValue.type==='call')await runHooks('afterCall',roundIndex,value.plan.blocks.slice(0,index).filter(block=>block.type==='round').at(-1).goals.length-1,++callIndex);}}await finish();return {version:1,gameId:binding.gameId,status:'geslaagd',startedAt:journal.startedAt,finishedAt:now(),steps:Object.keys(journal.steps).length,requestedIncidentHooks:hooks,...(expectedInterruption?{expectedInterruption:'eighth-unreal-loss',uninterruptedAnimations:9,allTenAnimationsUninterrupted:false}:{}),source:'ordinary-server-api',clockManipulated:false,operatorRehearsal:false};}
  return {run,initialize,cards:async()=>{await initialize();return cards();},start:async()=>{await initialize();return start();},goal:async(...args)=>{await initialize();return goal(...args);},incident:async name=>{await initialize();return incident(name);},inspect:async()=>{await initialize();return {binding,snapshot:snapshot(await game()),steps:structuredClone(journal.steps),failures:structuredClone(journal.failures)};}};
 }

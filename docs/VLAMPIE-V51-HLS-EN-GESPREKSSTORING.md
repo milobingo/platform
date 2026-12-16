@@ -369,3 +369,32 @@ URL-fragment. Drie gerichte protocoltests en lint zijn lokaal geslaagd; de
 werkelijke rotatie is afzonderlijk vastgelegd in de private
 `full-runtime/ingress-delete-host-response.json` en de normale stop-/prepare-
 responses. Dit bewijst een technische rotatie, geen OBS- of tv-repetitie.
+
+De nieuwe R2-coördinator `rehearsal-hls-watch.mjs` start uitsluitend twee
+ontvangermeetvensters. Start eerst de gewone eigen HLS-feed via de bestaande
+ownerroute. De coördinator wacht daarna op de duurzaam opgeslagen werkelijke
+kwalificerende commit in `show-journal/rehearsal.json`; hij voorspelt geen
+nummer en voert geen spelhandeling uit. Na het ophalen van de normale korte
+kijkrechten schrijft `onPrepared` de private pointer naar de werkelijke
+receiverprogressie. De bestaande voor-spraakpoort wacht op decoderbootstrap,
+waarna alleen de normale nummeruitspraak klinkt. De vóór-TAKE-poort blijft
+werkelijk 720p-beeld en positieve PCM vereisen.
+
+Het tweede venster volgt de echte `source3DAt` uit
+`show-journal/full-show-ports.json`. Het begint uiterlijk 45 seconden na TAKE,
+of eerder wanneer dat nodig is om met het eerste meetvenster te overlappen.
+Elk venster gebruikt afzonderlijke normale kijkrechten en gevalideerde
+NTP-pakketten uit `clock-samples`, maximaal vier minuten oud bij starten.
+Ontbrekende of verouderde klokgegevens stoppen de meting; zij worden nooit
+als verse gegevens aangemerkt. Een meetfout herhaalt geen onthulling.
+
+Alle R2-templates in `full-runtime-r2` hebben aanvankelijk `generation:null`.
+Vul die uitsluitend uit de werkelijk opgeslagen definitieve
+`bootstrap-authority-attempt1/final-binding.json`, nadat die binding ook exact
+in `rehearsal-targets.mjs` is vastgelegd. De uitgegeven R2-eindtijd blijft
+ongewijzigd. De telemetrysecret wordt apart door de rootagent in private
+bestanden geplaatst. Start geen template met placeholders.
+
+```sh
+/home/codex/.nvm/versions/node/v24.18.0/bin/node scripts/vlampie-v51/rehearsal-hls-watch.mjs /private/full-runtime-r2/hls-watch-config.json
+```
