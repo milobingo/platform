@@ -1,0 +1,340 @@
+{
+  "version": 1,
+  "profile": "vlampie-v51-r4-existing-publication-gap-correlation",
+  "gameId": "6927c706-5b2c-4170-8499-9d9a90af449e",
+  "generation": 15,
+  "readOnlyExistingFiles": true,
+  "additionalHttpRequests": 0,
+  "runtimeModified": false,
+  "window": {
+    "from": 1797468496000,
+    "until": 1797468512000,
+    "timezone": "UTC",
+    "display": "2026-12-17 00:48:16–00:48:32 UTC"
+  },
+  "ownerRequests": [
+    {
+      "requestId": 4255,
+      "path": "/api/output",
+      "method": "POST",
+      "requestEventAt": 1797468496212,
+      "finishedEventAt": 1797468497170,
+      "httpStatus": 200
+    },
+    {
+      "requestId": 4256,
+      "path": "/api/output",
+      "method": "POST",
+      "requestEventAt": 1797468497208,
+      "failedEventAt": 1797468504226,
+      "failureCategory": "aborted",
+      "resourceDurationMs": 7018.399999976158,
+      "resourceResponseStatus": 0,
+      "resourceResponseStart": 0,
+      "serverTiming": []
+    },
+    {
+      "requestId": 4257,
+      "path": "/api/output",
+      "method": "POST",
+      "requestEventAt": 1797468504225,
+      "responseEventAt": 1797468508397,
+      "finishedEventAt": 1797468508417,
+      "httpStatus": 200,
+      "resourceDurationMs": 4208.799999952316,
+      "playwrightTiming": {
+        "startTime": 1797468504208.839,
+        "requestStart": 0.266,
+        "responseStart": 4187.038,
+        "responseEnd": 4210.342
+      },
+      "serverTiming": []
+    }
+  ],
+  "operation": {
+    "requestPayloadLogged": false,
+    "sourceInferredAction": "publish",
+    "inferenceBasis": "Owner publishing=true, local sequence advances; the owner publishPacket source awaits api(action:publish).",
+    "repositorySource": {
+      "commit": "0753e2edf7cf87aad0e40fa966c24fea8b698a82",
+      "path": "public/output-bridge.js",
+      "sha256": "262321cdf4fcbcc34c09e8b02adde2a16d814dd1819e3106c0304c2c399a7682",
+      "lines": [
+        74,
+        177,
+        185,
+        205,
+        210
+      ]
+    },
+    "repositoryBytesAreNotIndependentProofOfLoadedAsset": true
+  },
+  "publication": {
+    "previousSequence": 4331,
+    "previousPublishedAt": 1797468496677,
+    "nextSequence": 4333,
+    "nextPublishedAt": 1797468507998,
+    "gapMs": 11321,
+    "previousOwnerLastPublish": 1797468497169,
+    "nextOwnerLastPublish": 1797468508416,
+    "ownerStatesStayedVisibleEnabledRoutingBusyAndPublishing": true
+  },
+  "receiverReportedStalls": [
+    1797468506925,
+    1797468507949,
+    1797468508971
+  ],
+  "interpretation": {
+    "confirmed": "Two serial owner waits coincide with unchanged publication sequence/time; publisher reads the old publication past 8 seconds, then receives the new publication.",
+    "notEstablished": [
+      "The cause of request4256 receiving no response before the 7-second abort.",
+      "Server processing versus PostgreSQL wait versus network delay.",
+      "A VSM, CPU, native-render or DEV-observer cause.",
+      "Exact first publication-hold video/audio timestamp from a dedicated event log."
+    ],
+    "original7200Passed": false,
+    "stable30FpsClaimed": false,
+    "criteriaChanged": false
+  },
+  "privateSourceProofs": [
+    {
+      "basename": "receiver-stall-004826-existing-owner-timing.json",
+      "bytes": 17349,
+      "sha256": "79b404488b2594ba6cf93e944474ba41d88f2acc27678e2c6f47fe12255200a9"
+    },
+    {
+      "basename": "receiver-stall-004826-existing-publisher-timing.json",
+      "bytes": 15047,
+      "sha256": "b23e37f992a08fde14b150cbddb45e102ec021e06546dd2266cfb0087009d3c5"
+    },
+    {
+      "basename": "receiver-stall-004826-existing-native-resources.json",
+      "bytes": 13422,
+      "sha256": "5d493c7f12bd60c74c2be0796f9ccc3baa056af765bf766bf5d0b3c040a498e7"
+    }
+  ],
+  "ownerObserverSourceHashes": [
+    {
+      "basename": "owner-timing-000415.json",
+      "sha256": "a6d175deb4ad1ced080cc4ec8fe9e34a7145f9a3fa26e83f213c221430825a2f",
+      "at": 1797468491016
+    },
+    {
+      "basename": "owner-timing-000416.json",
+      "sha256": "d1b2f16ef4e97390ad1b7549489b788c95933a0bb080c64111f1164d89ef8de4",
+      "at": 1797468501015
+    },
+    {
+      "basename": "owner-timing-000417.json",
+      "sha256": "e020a8cae243d3268595200297f5b39b2c4285c6a13263b6519eb992ea047f54",
+      "at": 1797468511016
+    },
+    {
+      "basename": "owner-timing-000418.json",
+      "sha256": "5701b0b2e0d1e64ca070afd81a3c3ef7b007826349ad3c19a229ffb273f8d0b3",
+      "at": 1797468521017
+    }
+  ],
+  "publisherObserverSource": {
+    "bytes": 67410,
+    "sha256": "66b674d00f5fe89b387e9da7e5b4e989a6525533eb9676b965f073b82bc247a9",
+    "checkpointAt": 1797468545051
+  },
+  "publisherSelectedResponses": [
+    {
+      "sequence": 2500,
+      "requestId": 2500,
+      "method": "POST",
+      "observedAt": 1797468499813,
+      "requestTiming": {
+        "startTime": 1797468496266.0022,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.304,
+        "responseStart": 3535.989,
+        "responseEnd": -1
+      },
+      "durationMs": 3546.997802734375,
+      "responseReceivedAt": 1797468499805,
+      "bodyReadAt": 1797468499813,
+      "kind": "response",
+      "status": 200,
+      "failureCategory": "http-success",
+      "response": {
+        "serverTime": 1797468497341,
+        "binding": "matched",
+        "state": {
+          "seq": 4331,
+          "publishedAt": 1797468496677,
+          "producer": {
+            "until": 1797468511677,
+            "generation": 15
+          },
+          "output": {
+            "at": 1797468497341,
+            "until": 1797468504341
+          }
+        }
+      }
+    },
+    {
+      "sequence": 2501,
+      "requestId": 2501,
+      "method": "POST",
+      "observedAt": 1797468501874,
+      "requestTiming": {
+        "startTime": 1797468500265.681,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.453,
+        "responseStart": 1595.793,
+        "responseEnd": -1
+      },
+      "durationMs": 1608.319091796875,
+      "responseReceivedAt": 1797468501868,
+      "bodyReadAt": 1797468501874,
+      "kind": "response",
+      "status": 200,
+      "failureCategory": "http-success",
+      "response": {
+        "serverTime": 1797468501132,
+        "binding": "matched",
+        "state": {
+          "seq": 4331,
+          "publishedAt": 1797468496677,
+          "producer": {
+            "until": 1797468511677,
+            "generation": 15
+          },
+          "output": {
+            "at": 1797468501132,
+            "until": 1797468508132
+          }
+        }
+      }
+    },
+    {
+      "sequence": 2502,
+      "requestId": 2502,
+      "method": "POST",
+      "observedAt": 1797468503567,
+      "requestTiming": {
+        "startTime": 1797468502266.3892,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.337,
+        "responseStart": 1247.16,
+        "responseEnd": -1
+      },
+      "durationMs": 1300.61083984375,
+      "responseReceivedAt": 1797468503518,
+      "bodyReadAt": 1797468503567,
+      "kind": "response",
+      "status": 200,
+      "failureCategory": "http-success",
+      "response": {
+        "serverTime": 1797468503128,
+        "binding": "matched",
+        "state": {
+          "seq": 4331,
+          "publishedAt": 1797468496677,
+          "producer": {
+            "until": 1797468511677,
+            "generation": 15
+          },
+          "output": {
+            "at": 1797468503128,
+            "until": 1797468510128
+          }
+        }
+      }
+    },
+    {
+      "sequence": 2503,
+      "requestId": 2503,
+      "method": "POST",
+      "observedAt": 1797468506827,
+      "requestTiming": {
+        "startTime": 1797468503769.7131,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.338,
+        "responseStart": 3028.653,
+        "responseEnd": -1
+      },
+      "durationMs": 3057.286865234375,
+      "responseReceivedAt": 1797468506801,
+      "bodyReadAt": 1797468506827,
+      "kind": "response",
+      "status": 200,
+      "failureCategory": "http-success",
+      "response": {
+        "serverTime": 1797468505729,
+        "binding": "matched",
+        "state": {
+          "seq": 4331,
+          "publishedAt": 1797468496677,
+          "producer": {
+            "until": 1797468511677,
+            "generation": 15
+          },
+          "output": {
+            "at": 1797468505729,
+            "until": 1797468512729
+          }
+        }
+      }
+    },
+    {
+      "sequence": 2504,
+      "requestId": 2504,
+      "method": "POST",
+      "observedAt": 1797468509334,
+      "requestTiming": {
+        "startTime": 1797468507259.294,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.401,
+        "responseStart": 2019.326,
+        "responseEnd": -1
+      },
+      "durationMs": 2074.7060546875,
+      "responseReceivedAt": 1797468509299,
+      "bodyReadAt": 1797468509334,
+      "kind": "response",
+      "status": 200,
+      "failureCategory": "http-success",
+      "response": {
+        "serverTime": 1797468508466,
+        "binding": "matched",
+        "state": {
+          "seq": 4333,
+          "publishedAt": 1797468507998,
+          "producer": {
+            "until": 1797468522998,
+            "generation": 15
+          },
+          "output": {
+            "at": 1797468508466,
+            "until": 1797468515466
+          }
+        }
+      }
+    }
+  ]
+}

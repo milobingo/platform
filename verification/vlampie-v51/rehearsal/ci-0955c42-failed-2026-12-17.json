@@ -1,0 +1,260 @@
+{
+  "databaseId": 49944471616,
+  "headSha": "0955c421ffbeafe9a33972dd1abe6db5c198561a",
+  "status": "completed",
+  "conclusion": "failure",
+  "createdAt": "2026-12-17T00:46:23Z",
+  "updatedAt": "2026-12-17T01:03:07Z",
+  "url": "https://github.com/milobingo/platform/actions/runs/49944471616",
+  "jobs": [
+    {
+      "completedAt": "2026-12-17T01:03:06Z",
+      "conclusion": "failure",
+      "databaseId": 153940716209,
+      "name": "verify",
+      "startedAt": "2026-12-17T00:46:42Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completedAt": "2026-12-17T00:46:44Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "startedAt": "2026-12-17T00:46:43Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-17T00:46:56Z",
+          "conclusion": "success",
+          "name": "Initialize containers",
+          "number": 2,
+          "startedAt": "2026-12-17T00:46:44Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-17T00:47:06Z",
+          "conclusion": "success",
+          "name": "Checkout exact event commit",
+          "number": 3,
+          "startedAt": "2026-12-17T00:46:56Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-17T00:47:06Z",
+          "conclusion": "success",
+          "name": "Install pnpm",
+          "number": 4,
+          "startedAt": "2026-12-17T00:47:06Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-17T00:47:13Z",
+          "conclusion": "success",
+          "name": "Install Node",
+          "number": 5,
+          "startedAt": "2026-12-17T00:47:06Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-17T00:47:16Z",
+          "conclusion": "success",
+          "name": "Install locked dependencies",
+          "number": 6,
+          "startedAt": "2026-12-17T00:47:13Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-17T00:47:17Z",
+          "conclusion": "success",
+          "name": "Validate build configuration",
+          "number": 7,
+          "startedAt": "2026-12-17T00:47:16Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-17T00:47:19Z",
+          "conclusion": "success",
+          "name": "Lint",
+          "number": 8,
+          "startedAt": "2026-12-17T00:47:17Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-17T00:47:20Z",
+          "conclusion": "success",
+          "name": "Prepare digest-capable sudoers parser",
+          "number": 9,
+          "startedAt": "2026-12-17T00:47:19Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-17T00:47:43Z",
+          "conclusion": "success",
+          "name": "Install browser",
+          "number": 10,
+          "startedAt": "2026-12-17T00:47:20Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-17T00:55:13Z",
+          "conclusion": "success",
+          "name": "Offline contract tests",
+          "number": 11,
+          "startedAt": "2026-12-17T00:47:43Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-17T00:55:18Z",
+          "conclusion": "success",
+          "name": "Native deployment boundary and rollback checks",
+          "number": 12,
+          "startedAt": "2026-12-17T00:55:13Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-17T00:55:19Z",
+          "conclusion": "success",
+          "name": "Protected deployment and one-time handoff boundaries",
+          "number": 13,
+          "startedAt": "2026-12-17T00:55:18Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-17T00:55:51Z",
+          "conclusion": "success",
+          "name": "Build Next.js",
+          "number": 14,
+          "startedAt": "2026-12-17T00:55:19Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-17T00:55:55Z",
+          "conclusion": "success",
+          "name": "Typecheck",
+          "number": 15,
+          "startedAt": "2026-12-17T00:55:51Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-17T01:03:03Z",
+          "conclusion": "failure",
+          "name": "Browser acceptance",
+          "number": 16,
+          "startedAt": "2026-12-17T00:55:55Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-17T01:03:03Z",
+          "conclusion": "skipped",
+          "name": "Direct WHIP loopback component acceptance",
+          "number": 17,
+          "startedAt": "2026-12-17T01:03:03Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-17T01:03:03Z",
+          "conclusion": "skipped",
+          "name": "Private R4 Chromium shared-memory profiles",
+          "number": 18,
+          "startedAt": "2026-12-17T01:03:03Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-17T01:03:03Z",
+          "conclusion": "skipped",
+          "name": "Direct encoder input component acceptance",
+          "number": 19,
+          "startedAt": "2026-12-17T01:03:03Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-17T01:03:03Z",
+          "conclusion": "skipped",
+          "name": "Install media decoder for component acceptance",
+          "number": 20,
+          "startedAt": "2026-12-17T01:03:03Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-17T01:03:03Z",
+          "conclusion": "skipped",
+          "name": "V51 recovery component acceptance",
+          "number": 21,
+          "startedAt": "2026-12-17T01:03:03Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-17T01:03:03Z",
+          "conclusion": "skipped",
+          "name": "Broadcast recovery component acceptance",
+          "number": 22,
+          "startedAt": "2026-12-17T01:03:03Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-17T01:03:03Z",
+          "conclusion": "skipped",
+          "name": "Output heartbeat timing acceptance",
+          "number": 23,
+          "startedAt": "2026-12-17T01:03:03Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-17T01:03:03Z",
+          "conclusion": "skipped",
+          "name": "Post Install Node",
+          "number": 43,
+          "startedAt": "2026-12-17T01:03:03Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-17T01:03:03Z",
+          "conclusion": "success",
+          "name": "Post Install pnpm",
+          "number": 44,
+          "startedAt": "2026-12-17T01:03:03Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-17T01:03:03Z",
+          "conclusion": "success",
+          "name": "Post Checkout exact event commit",
+          "number": 45,
+          "startedAt": "2026-12-17T01:03:03Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-17T01:03:04Z",
+          "conclusion": "success",
+          "name": "Stop containers",
+          "number": 46,
+          "startedAt": "2026-12-17T01:03:03Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-17T01:03:04Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 47,
+          "startedAt": "2026-12-17T01:03:04Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/milobingo/platform/actions/runs/49944471616/job/153940716209"
+    }
+  ],
+  "observedBrowserResult": {
+    "passed": 156,
+    "failed": 1,
+    "test": "tests/browser/broadcast-preparation.spec.mjs:156",
+    "expectation": "explicit activation hides output-unlock after actual test audio",
+    "actual": "output-unlock--needs-gesture remained visible",
+    "causeProven": false
+  },
+  "previousCompleteSuccess": {
+    "headSha": "f80bd452492579a5e3d33bc44a14a33a2fc1e8fb",
+    "runId": 49938681309
+  },
+  "runtimeQualityPassed": false,
+  "productionChanged": false
+}

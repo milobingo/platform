@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "profile": "B-nanite-static30-component-only",
+  "at": 1797422683978,
+  "probe": {
+    "programs": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "width": 1280,
+        "height": 720,
+        "r_frame_rate": "30/1",
+        "avg_frame_rate": "14796/497",
+        "duration": "82.833333",
+        "nb_read_frames": "2466"
+      }
+    ]
+  },
+  "decodedRows": 2466,
+  "uniqueDecodedContentHashes": 2466,
+  "decoderExitCode": 0,
+  "decoderStderr": "",
+  "decoderCommand": [
+    "ffmpeg",
+    "-hide_banner",
+    "-v",
+    "error",
+    "-threads",
+    "2",
+    "-i",
+    "/tmp/vlampie-v51-video-B4-nanite-B-20261216/codec-nvenc/video-candidate.mp4",
+    "-fps_mode",
+    "passthrough",
+    "-f",
+    "framemd5",
+    "-"
+  ],
+  "videoSha256": "628c5cf966281400f8a0537cbfe30d87d8ea0e59451a087b52a72000a1b310e1",
+  "programmeReceived": false,
+  "audio": false
+}

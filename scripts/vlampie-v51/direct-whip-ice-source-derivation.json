@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "profile": "vlampie-v51-direct-whip-ice-finite-derivation",
+  "substitutions": [
+    {
+      "from": "/tmp/vlampie-v51-direct-whip-component-20261216",
+      "to": "/tmp/vlampie-v51-direct-whip-ice-component-20261216"
+    },
+    {
+      "from": "42fa0a5faf817f473e3e94f7166856219cfc661f65e5476d21beb2232193303a",
+      "to": "c472c15d452e1aa2760620b90aa95e05047313d9e349e00cc6c761c6621c4fa7"
+    },
+    {
+      "from": "6506784",
+      "to": "6547744"
+    },
+    {
+      "from": "ffmpeg-candidate4",
+      "to": "ffmpeg-candidate7"
+    }
+  ],
+  "files": [
+    {
+      "original": "scripts/vlampie-v51/video-direct-whip-transfer.py",
+      "originalSha256": "e3c73a287dfda61850e0a63042616de28de3ee76c6f7bb92a7fdce947e962992",
+      "derived": "scripts/vlampie-v51/video-direct-whip-ice-transfer.py",
+      "derivedSha256": "f785e8938bf3cc478cd2116468567ec971225c419e915fb901af24e3cd7f5696",
+      "inverseExact": true
+    },
+    {
+      "original": "scripts/vlampie-v51/video-direct-whip-probe.mjs",
+      "originalSha256": "ba735e02d678e3f0582d74f9d469d2f402b89dd18903d87c512c4f1a1d10fbe3",
+      "derived": "scripts/vlampie-v51/video-direct-whip-ice-probe.mjs",
+      "derivedSha256": "bb9837368fd6bed3cf87844a902c75f01d745234f4d9aebc60655a8eaa87ff92",
+      "inverseExact": true
+    }
+  ]
+}

@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "gameId": "6927c706-5b2c-4170-8499-9d9a90af449e",
+  "marker": "c8d8db91-117d-4ff4-89f0-7531a088f4e2",
+  "scopeIssued": false,
+  "generation": null,
+  "expiresAt": null,
+  "processesStarted": 0,
+  "transforms": [
+    [
+      "fe57ac30-6154-4f65-8c5a-59709715438b",
+      "6927c706-5b2c-4170-8499-9d9a90af449e"
+    ],
+    [
+      "b2a9ee00-4733-4992-b3c3-497dc70d7112",
+      "c8d8db91-117d-4ff4-89f0-7531a088f4e2"
+    ],
+    [
+      "r3",
+      "r4"
+    ],
+    [
+      "R3",
+      "R4"
+    ],
+    [
+      "18068",
+      "18069"
+    ]
+  ],
+  "additionalNarrowing": [
+    "one ordinary bundled adapter only",
+    "config.json and config-after-planned-loss.json only",
+    "future fault helper pins reference new R4 base/end sources",
+    "native recovery invokes pinned committed R4 bundled lexical launcher (0600 via bash), no historical private R3 launcher"
+  ],
+  "files": [
+    {
+      "source": "unreal/DuindorpV22/runtime-v51-full-r3/Start-Private-Broadcast-V51-Full.sh",
+      "sourceSha256": "19730c0fb72dec5bd519cb9fa3314e2310eb902b3e428c86d79ae179e0d2df56",
+      "destination": "unreal/DuindorpV22/runtime-v51-full-r4/Start-Private-Broadcast-V51-Full.sh",
+      "destinationSha256": "231e559b431717157bb4e7aed005c5cee034708a9721761fa8295e7ebe5a818d"
+    },
+    {
+      "source": "unreal/DuindorpV22/runtime-v51-full-r3/private-jpeg-capture-v51.py",
+      "sourceSha256": "74e2ea6e2b014353b4bf2560c84aaac7df148bb38ccc34482a5fe3f6997d79c1",
+      "destination": "unreal/DuindorpV22/runtime-v51-full-r4/private-jpeg-capture-v51.py",
+      "destinationSha256": "74e2ea6e2b014353b4bf2560c84aaac7df148bb38ccc34482a5fe3f6997d79c1"
+    },
+    {
+      "source": "unreal/DuindorpV22/runtime-v51-full-r3/private_issued_scope_v51_r3.py",
+      "sourceSha256": "e9b224c88f70b4907d1b7cec0c8ad989b49a77353c689f2a00c81f42ab24f163",
+      "destination": "unreal/DuindorpV22/runtime-v51-full-r4/private_issued_scope_v51_r4.py",
+      "destinationSha256": "4457032df6153c8369e12ca68a704b1e199c6d40aff04120694d109f433c993b"
+    },
+    {
+      "source": "unreal/DuindorpV22/runtime-v51-full-r3/private-preview-jpeg-v51.py",
+      "sourceSha256": "0ebd3d14ecb393d62afef5230807aff01d32d438561d64d6567c341f1c62b443",
+      "destination": "unreal/DuindorpV22/runtime-v51-full-r4/private-preview-jpeg-v51.py",
+      "destinationSha256": "0ebd3d14ecb393d62afef5230807aff01d32d438561d64d6567c341f1c62b443"
+    },
+    {
+      "source": "unreal/DuindorpV22/runtime-v51-full-r3/private_native_targets_v51.py",
+      "sourceSha256": "7865c10d26270f9e9971fd0ab02a2bb04aad00c960c6c90aa754997b30c44e28",
+      "destination": "unreal/DuindorpV22/runtime-v51-full-r4/private_native_targets_v51.py",
+      "destinationSha256": "d51ebf7950578c095c58d9d31bec160ccb4eb48fb76101d27f380c19353409c0"
+    },
+    {
+      "source": "unreal/DuindorpV22/runtime-v51-full-r3/private-native-targets.json",
+      "sourceSha256": "de5d83df921be9ec58e4b66d5c017b203bb74e42e8a33e74bdbc2c7ef242d06f",
+      "destination": "unreal/DuindorpV22/runtime-v51-full-r4/private-native-targets.json",
+      "destinationSha256": "9fc873218ef60a91980769c87e7378d3562f47b4ca53fc6a02f8de2ac80d48d4"
+    },
+    {
+      "source": "scripts/vlampie-v51/prepare-native-r3-bundle.py",
+      "sourceSha256": "a9a7a89dac440681ab2f2de19e60f660bfa8269106ff03e1f3ad3cd61334a587",
+      "destination": "scripts/vlampie-v51/prepare-native-r4-bundle.py",
+      "destinationSha256": "49a606a1f18e6f819a5dcf36dd7162cfeead90391119b891e25b11a5a90a75d2"
+    },
+    {
+      "source": "scripts/vlampie-v51/video-r3-receiver-stop.py",
+      "sourceSha256": "e0d3359c0c718b7f7b0faa3a8a3dd07e7545222f3c665184d55d8d9a78c790d5",
+      "destination": "scripts/vlampie-v51/video-r4-receiver-stop.py",
+      "destinationSha256": "2a6f203320aa355b3a37589d956b746f2ee72c583d7c3a52e26be2b4afbab2cb"
+    },
+    {
+      "source": "scripts/vlampie-v51/video-r3-end-cleanup.py",
+      "sourceSha256": "8a2f6f161b9208ea513884b98b3420a7630d743d9c28229bf712f348b8af664a",
+      "destination": "scripts/vlampie-v51/video-r4-end-cleanup.py",
+      "destinationSha256": "cb18a4fd5142393add2aac0245494e16e0aac434b2bab61ae921f0b2e9555386"
+    },
+    {
+      "source": "scripts/vlampie-v51/video-r3-resource-sample.py",
+      "sourceSha256": "1ba19152fe2be5b670e5a475c53a67bd4afa2f15752a6647607fecf4691d8745",
+      "destination": "scripts/vlampie-v51/video-r4-resource-sample.py",
+      "destinationSha256": "2af2a86e51595ed3179bbbd2d15f1f6e7facd126e36557a04afb38dc11479d41"
+    },
+    {
+      "source": "scripts/vlampie-v51/video-r3-process-control.py",
+      "sourceSha256": "64fec525cf1076c353dd019c6ae3e4f69b14a75965d16924a48a0998cc02b4c6",
+      "destination": "scripts/vlampie-v51/video-r4-process-control.py",
+      "destinationSha256": "74e5716dce83a4b8c80a8ddd35d8ba445fabf74c33a6a24a9855ec43e194260d"
+    },
+    {
+      "source": "scripts/vlampie-v51/video-r3-fault-common.py",
+      "sourceSha256": "db5786d55e9f31a8d3e847e68a8554e1595f5fde745f8aec0202c1af48397cd1",
+      "destination": "scripts/vlampie-v51/video-r4-fault-common.py",
+      "destinationSha256": "8adafd2ad7724a36d11693247dae04f2dc51535dce4b8c3c11498b78f77a6ff4"
+    },
+    {
+      "source": "scripts/vlampie-v51/video-r3-after-seven-process.py",
+      "sourceSha256": "24fec9ec390a780851e76fe7948d79f4928db47d7c8b6457cc346c470b27bcbb",
+      "destination": "scripts/vlampie-v51/video-r4-after-seven-process.py",
+      "destinationSha256": "53abb24d119b797113b12f3c01fac490a602ff797c619dddfab02407ca08fb83"
+    },
+    {
+      "source": "scripts/vlampie-v51/video-r3-eighth-process-control.py",
+      "sourceSha256": "cec982860ed9ff431158d1c401b16f733704c082153bcceb61159d04a510bdd9",
+      "destination": "scripts/vlampie-v51/video-r4-eighth-process-control.py",
+      "destinationSha256": "f729ea3aab1f10cc4cf19bd9d42465bd5700ab5103e8407c2580719535415f6f"
+    },
+    {
+      "source": "scripts/vlampie-v51/video-r3-recover-role.py",
+      "sourceSha256": "7bcc0e5acfe3ebd9405923fe49437970804f3b4e6fd20561daae7ba5c09ef66c",
+      "destination": "scripts/vlampie-v51/video-r4-recover-role.py",
+      "destinationSha256": "15ae64e9503a57870a3fe31a2b4ec0ce37686c064f02ef048914f35a0982409a"
+    },
+    {
+      "source": "scripts/vlampie-v51/prepare-r3-fault-tools.py",
+      "sourceSha256": "972992505203c7507df9898ae67f216196a7462df8fbe9edd628c30f82a5318b",
+      "destination": "scripts/vlampie-v51/prepare-r4-fault-tools.py",
+      "destinationSha256": "0028db55a1429e117e7b4da9218b5d4bf8b55764aac7ee8886e86c9b82675c07"
+    }
+  ]
+}

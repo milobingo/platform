@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "date": "2026-12-16",
+  "environment": "local DEV Chromium only",
+  "stagingActions": false,
+  "realParticipants": 0,
+  "browser": "Chromium headless shell 156.0.8078.4",
+  "media": "Actual local RTCPeerConnection continuous synthetic adult tone; no LiveKit SDK or server",
+  "probes": [
+    {
+      "method": "CDP Network.emulateNetworkConditions packetLoss100",
+      "commandAccepted": true,
+      "receivedRtpPackets": [
+        71,
+        186
+      ],
+      "measurementMs": 2300,
+      "mediaLossProven": false,
+      "status": "failed"
+    },
+    {
+      "method": "CDP Network.emulateNetworkConditionsByRule packetLoss100/blockP2P",
+      "commandAccepted": true,
+      "ruleIds": 1,
+      "receivedRtpPackets": [
+        257,
+        375
+      ],
+      "measurementMs": 2300,
+      "mediaLossProven": false,
+      "status": "failed"
+    },
+    {
+      "method": "Own fake-family Chromium NetworkService utility child crash",
+      "selection": [
+        "exact known full-fixture scope",
+        "owned BrowserServer process PID",
+        "same UID",
+        "root start time and command SHA-256",
+        "synthetic microphone file",
+        "all-thread own-descendant traversal",
+        "exactly one network.mojom.NetworkService utility child",
+        "immediate child PID/start/hash recheck"
+      ],
+      "receivedRtpPackets": [
+        452,
+        452
+      ],
+      "measurementMs": 2300,
+      "actualSignal": "SIGKILL own utility child only",
+      "browserRemainedAlive": true,
+      "localHttpRecovered": true,
+      "mediaLossProven": true,
+      "nicDisconnect": false,
+      "hostFirewallChanged": false,
+      "callReturnProven": false,
+      "status": "passed"
+    }
+  ],
+  "tests": {
+    "receiverBrowser": 4,
+    "failureAndProcessAndRehearsal": 27,
+    "failed": 0,
+    "commands": [
+      "node --test tests/vlampie-v51-receiver-browser.test.mjs tests/vlampie-v51-call-failure-rehearsal.test.mjs tests/vlampie-v51-network-process.test.mjs",
+      "node --test tests/vlampie-v51-call-failure-rehearsal.test.mjs tests/vlampie-v51-network-process.test.mjs tests/vlampie-v51-rehearsal.test.mjs"
+    ]
+  },
+  "limitations": [
+    "Local raw WebRTC traffic, not the actual staging LiveKit call",
+    "HTTP recovery is not proof of recovered media or parent return",
+    "Staging call failure must independently measure real existing-call RTP/ICE, normal failed/resource closure, programme return, parent/director confirmation and explicit hold release",
+    "Both additional manual incidents use fake family B; fake family A keeps the independent viewer session online",
+    "Scope clock is a fixed fixture only in the isolated local child-crash test; actual staging runner uses immutable real expiry"
+  ]
+}

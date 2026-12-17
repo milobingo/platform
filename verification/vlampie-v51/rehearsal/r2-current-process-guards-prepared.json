@@ -1,0 +1,166 @@
+{
+  "version": 1,
+  "gameId": "ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6",
+  "generation": 9,
+  "expiresAt": 1797448310363,
+  "status": "Actuele procesidentiteiten en hulpmiddelen voorbereid; geen incident of eindopruiming uitgevoerd",
+  "toolsDirectory": "/tmp/vlampie-v51-r2-current-process-tools-20261216",
+  "afterSevenSha256": "bcb2192281455426454347604385880a99f51955572755e2e4aa4be2f45b1700",
+  "endCleanupSha256": "b08598e848d33dde9de1c2c229dd9829659ccfb0939c2b86a36b4bb2f02e7754",
+  "unchangedEighthSha256": "e1bce0d970a8bb9d36be2fe1087699983b60e6d4d80fe1e9b6336ae928718b7d",
+  "unchangedCompanionSha256": "92a9a254287a3d2fd17d61cf3feca5bf82e8b489a6b9c211e710abccc5cccfe9",
+  "tests": {
+    "afterSeven": 5,
+    "endCleanup": 7,
+    "eighth": 5,
+    "failed": 0,
+    "skipped": 0
+  },
+  "actualPrivateManifest": {
+    "at": 1797443148641,
+    "validatedAgainstCurrentCleanup": true,
+    "manifestSha256": "8c82bdd2cbc97d335e863519cd1241086b4f00d15c5aa17bf538d5989ed2099e",
+    "bytes": 5593,
+    "processes": [
+      {
+        "role": "native",
+        "pid": 227599,
+        "uid": 1000,
+        "startTicks": "254795632",
+        "cmdSha256": "9aa87c95b32c4da9aef484709e031ce956bd3788608c7c9ba5e9e633e3580020"
+      },
+      {
+        "role": "sidecar",
+        "pid": 227576,
+        "uid": 1000,
+        "startTicks": "254795607",
+        "cmdSha256": "f47c374717e4e13c5080b661946d5add900dbe97834e7aaf884b202c55a2ceec"
+      },
+      {
+        "role": "geometry",
+        "pid": 227588,
+        "uid": 1000,
+        "startTicks": "254795619",
+        "cmdSha256": "78116bada0e78315867c37df973c81bb6364dc0563332cfa9cece5c07b8412d3"
+      },
+      {
+        "role": "programme-jpeg",
+        "pid": 227794,
+        "uid": 1000,
+        "startTicks": "254803242",
+        "cmdSha256": "14572daccbf5ccc9da580de4d00f5e50946b97596828745c557e8e7c5fe5d97d"
+      },
+      {
+        "role": "preview-jpeg",
+        "pid": 227795,
+        "uid": 1000,
+        "startTicks": "254803254",
+        "cmdSha256": "fdb666fcad5e875fd7b47f819d9f608cf56d0c8086d4b9bfce7ac301387bf629"
+      },
+      {
+        "role": "resources",
+        "pid": 227796,
+        "uid": 1000,
+        "startTicks": "254803266",
+        "cmdSha256": "ba884a3e9bd72050ebca6e31923decaaa65b996ba53649c740f1201986ec2629"
+      },
+      {
+        "role": "adapter",
+        "pid": 232032,
+        "uid": 1000,
+        "startTicks": "255483392",
+        "cmdSha256": "09e6565adafe4f52d55f04b66c8c16836beeb5a2b17a4d21a42cd9da5c3e6878"
+      },
+      {
+        "role": "programme",
+        "pid": 232628,
+        "uid": 1000,
+        "startTicks": "255562331",
+        "cmdSha256": "914e543e95920d3e769a3f6d4d8483e000b5921c9ae048bd53ffd436b109ff97"
+      },
+      {
+        "role": "telemetry",
+        "pid": 232901,
+        "uid": 1000,
+        "startTicks": "255568788",
+        "cmdSha256": "76adf55fdf061fe825345b4bc3ae1e695abe19f6ec0334492a3cff3b9348182b"
+      },
+      {
+        "role": "output-observer",
+        "pid": 233095,
+        "uid": 1000,
+        "startTicks": "255593497",
+        "cmdSha256": "59bfc6704b11849b85bb75975602a43b9ba06a99328db4a18830f7f0e2155344"
+      }
+    ],
+    "notFinalUntilRechecked": true,
+    "signalsSent": false
+  },
+  "sourcePinValidation": {
+    "actualPinnedFilesVerified": [
+      {
+        "file": "launch-recovery-gpu-checked-v3.mjs",
+        "sha256": "70992a3756e2662e1e3fc000337a7a54f664889a11eabf284b16e510f586c19f"
+      },
+      {
+        "file": "run-v3.mjs",
+        "sha256": "4b108c5980893755f0d293528a38cd4f516fbab9290e84783333c152035a8184"
+      },
+      {
+        "file": "config-recovery.json",
+        "sha256": "8fe9372c3e917b632fc30ad8e42da5d6188b188078dc440d62eebfcd16bcd9e5"
+      },
+      {
+        "file": "telemetry-gen9.mjs",
+        "sha256": "46f6a59d751d36a20e7b54c31b7a58fa6fcc6c59bb5129bb062b91cb0e3dbda8"
+      },
+      {
+        "file": "telemetry-config-recovery.json",
+        "sha256": "518a8d74348102cce7346eacb15d68be536ff47d4c95b4f18e68dde0c39eace3"
+      },
+      {
+        "file": "adapter.mjs",
+        "sha256": "4a2a311e46d0f258f16c30970e6426b6065e156ab898adeabbf7fe30c7d9cfe4"
+      },
+      {
+        "file": "adapter.json",
+        "sha256": "8f77e54f05b123b19b333141f40519a721128caa1b5a00bb92f6871536a652e0"
+      },
+      {
+        "file": "observer.mjs",
+        "sha256": "5f57c38ce769ec6f09c2bdff204b35dedc8f4ab127862743d34787d7338b7fd6"
+      }
+    ],
+    "actualProcessIdentities": [
+      {
+        "pid": 232032,
+        "role": "adapter",
+        "startTicks": "255483392",
+        "cmdSha256": "09e6565adafe4f52d55f04b66c8c16836beeb5a2b17a4d21a42cd9da5c3e6878",
+        "executable": "/tmp/vlampie-v5-tools-20261215/node-v24.18.0-linux-x64/bin/node"
+      },
+      {
+        "pid": 232628,
+        "role": "programme",
+        "startTicks": "255562331",
+        "cmdSha256": "914e543e95920d3e769a3f6d4d8483e000b5921c9ae048bd53ffd436b109ff97",
+        "executable": "/tmp/vlampie-v5-tools-20261215/node-v24.18.0-linux-x64/bin/node"
+      },
+      {
+        "pid": 232901,
+        "role": "telemetry",
+        "startTicks": "255568788",
+        "cmdSha256": "76adf55fdf061fe825345b4bc3ae1e695abe19f6ec0334492a3cff3b9348182b",
+        "executable": "/tmp/vlampie-v5-tools-20261215/node-v24.18.0-linux-x64/bin/node"
+      }
+    ],
+    "admissionNotInvoked": true,
+    "signalsSent": false,
+    "testsStillRequired": "Seven actual films plus real hour, fresh server2Dcheckpoint and explicit signal approval."
+  },
+  "limits": [
+    "The manifest is a before-faults snapshot; recheck after any actual restart and at final ordinary cleanup.",
+    "After-seven faults still require seven real received movies, a real successful hour, fresh canonical 2D checkpoint and explicit approval.",
+    "No current process was signalled by these preparation or validation calls."
+  ]
+}

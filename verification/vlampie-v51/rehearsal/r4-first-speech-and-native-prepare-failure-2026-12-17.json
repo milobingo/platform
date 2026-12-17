@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "observedAt": 1797468453119,
+  "environment": "private-staging",
+  "appSha": "0753e2edf7cf87aad0e40fa966c24fea8b698a82",
+  "releaseId": "49930657531-1",
+  "generation": 15,
+  "originalExpiresAt": 1797477672196,
+  "scopeExtended": false,
+  "originalFirstQualifyingCommit": {
+    "token": "21f48fb7-51da-47d0-a40b-7fb5ee2172db",
+    "number": 4,
+    "index": 53,
+    "at": 1797467110440
+  },
+  "speech": {
+    "requests": 1,
+    "requestId": "09758aaa-bd58-471f-bde4-871735ffd46d",
+    "requestedAt": 1797468268355,
+    "completedAt": 1797468269215,
+    "actualReceivedEvidence": {
+      "version": 1,
+      "gameId": "6927c706-5b2c-4170-8499-9d9a90af449e",
+      "generation": 15,
+      "measuredAt": 1797468281239,
+      "simulated": false,
+      "passed": true,
+      "commitId": "21f48fb7-51da-47d0-a40b-7fb5ee2172db",
+      "number": 4,
+      "epoch": "9be59b5c-2db5-4b74-8b5a-e7d7224eed81",
+      "receivedFrames": 342,
+      "positiveAudioSamples": 10
+    },
+    "earlierBallEvidencePreserved": 52,
+    "replayedPriorBalls": false
+  },
+  "officialResult": {
+    "id": "aff6d720-cef3-4919-a9f8-17e0a75a7339",
+    "presentationId": "12bafec0-f2dc-4fbb-9ab7-e00599175a4f",
+    "preparedAt": 1797468316647,
+    "source3DAt": null,
+    "releasedAt": null,
+    "fullAnimationRecorded": false,
+    "m1Passed": false,
+    "nativePrepareStatus": "failed",
+    "nativeError": "native_v22_geometry_unavailable_or_not_applied",
+    "runnerError": "v51_full_native_prepare_failed",
+    "processExited": true
+  },
+  "hls": {
+    "originalAttempt": "failed",
+    "firstNativeGateOmittedOnlyForExplicitWebrtcContinuation": true,
+    "performancePassed": false,
+    "newAttemptStarted": false
+  },
+  "recording": {
+    "originalId": "ae25f2c9-81c1-4f13-a1f2-0577ba343d22",
+    "original7200StartedAt": 1797465675751,
+    "newWindowStarted": false,
+    "status": "running-not-yet-7200-pass"
+  },
+  "sources": [
+    {
+      "privateRelativePath": "full-run-attempt2-process.json",
+      "bytes": 2321,
+      "sha256": "47a31f66e823b95580ada0beb44cd8bd5d19eeafad619044d5204a50fdd056ec"
+    },
+    {
+      "privateRelativePath": "full-run-attempt2-private-error.json",
+      "bytes": 2170,
+      "sha256": "2ec1614f8fcd3c86f4ade540e63a22132608dca6dec9f845bc6c7098ca6e50a8"
+    },
+    {
+      "privateRelativePath": "first-native-prepare-failure-attempt2-observation.json",
+      "bytes": 15241,
+      "sha256": "02dadaaed92c8ad745158b3e08314a5be53720cfff54eab23141af118f8e9b2c"
+    },
+    {
+      "privateRelativePath": "full-run-webrtc-continuation-attempt2-preparation/continuation.mjs",
+      "bytes": 11102,
+      "sha256": "95aec9c67b117e0c1adaaaf09a45f3a5690b3b0a2063b38e74585f33d5898283"
+    },
+    {
+      "privateRelativePath": "full-run-webrtc-continuation-attempt2-preparation/launch-once.py",
+      "bytes": 5079,
+      "sha256": "485918bf9d1925565083537b05a3c40a8da5a3290afcef41b01038a63eb88e3c"
+    },
+    {
+      "privateRelativePath": "full-config.json",
+      "bytes": 3003,
+      "sha256": "945fa45e8bb678276bc5d44bc821d798add97e4082e09131c4f0597d9b13754d"
+    },
+    {
+      "privateRelativePath": "full-config-webrtc-continuation-attempt2.json",
+      "bytes": 2849,
+      "sha256": "c259071a75f7376ee24d2e82cc97ca92f953f2a41c55bedbb9551eca4a6acbdf"
+    }
+  ],
+  "credentialsIncluded": false,
+  "productionChanged": false,
+  "approvedGames": []
+}

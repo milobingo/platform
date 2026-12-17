@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "executed": true,
+  "environment": "private-staging",
+  "gameId": "25adab81-caf4-4f25-b6c0-2cc3a30ba93a",
+  "generation": 6,
+  "at": 1797423922570,
+  "reason": "Replace one unpublished own staging ingress after its URL path appeared in a private diagnostic; do not retain or print streamkeys.",
+  "normalOwnerStopConfirmed": true,
+  "normalOwnerPrepareConfirmed": true,
+  "oldOwnIngressDeleted": true,
+  "oldOwnIngressVerifiedAbsent": true,
+  "newKeyComparedBySha256AndChanged": true,
+  "otherRoomsTouched": false,
+  "databaseDirectWrites": 0,
+  "keysOrStreamPathsIncluded": false,
+  "helperSha256": "2ca929b13ed9b40a72a00938bc34c7363f454883130cdfc6d9c5ed693f4b04e4",
+  "normalControls": [
+    "stop",
+    "prepare"
+  ],
+  "hostProviderCalls": [
+    "Ingress/ListIngress: fixed own room",
+    "Ingress/DeleteIngress: exact own bound ID",
+    "Ingress/ListIngress: fixed own room absent"
+  ],
+  "providerOrigin": "https://milo-staging.dgwebservices.nl",
+  "protectedConfiguration": "existing /etc/milobingo-broadcast/staging.json from systemd media.conf",
+  "tests": {
+    "protocolAndOutputUrl": 3,
+    "passed": true,
+    "eslintPassed": true
+  },
+  "physicalOBS": false,
+  "physicalCast": false,
+  "physicalAirPlay": false,
+  "measurementsNotClaimed": [
+    "HLS playback",
+    "full-show recording",
+    "physical receiver playback"
+  ]
+}

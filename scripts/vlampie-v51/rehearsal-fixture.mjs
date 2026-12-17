@@ -6,7 +6,10 @@ import {rehearsalRequire as check} from './rehearsal-journal.mjs';
 
 export const V51_REHEARSAL_TARGETS=Object.freeze({
  'd4d434d0-1339-475c-b207-36c41fbbb735':Object.freeze({gameId:'d4d434d0-1339-475c-b207-36c41fbbb735',marker:'1a01ef1f-20c2-4bab-bcdb-744dde6cd6c2',ownerId:PRIVATE_FIXTURE_OWNER,origin:PRIVATE_FIXTURE_ORIGIN,kind:'plingo82',root:'/var/lib/milobingo-v51-private-broadcast-20261216'}),
- '25adab81-caf4-4f25-b6c0-2cc3a30ba93a':Object.freeze({gameId:'25adab81-caf4-4f25-b6c0-2cc3a30ba93a',marker:'c5b67543-005d-42cc-9b80-1c0c36305683',ownerId:PRIVATE_FIXTURE_OWNER,origin:PRIVATE_FIXTURE_ORIGIN,kind:'complete-show',root:'/var/lib/milobingo-v51-full-show-20261216'})
+ '25adab81-caf4-4f25-b6c0-2cc3a30ba93a':Object.freeze({gameId:'25adab81-caf4-4f25-b6c0-2cc3a30ba93a',marker:'c5b67543-005d-42cc-9b80-1c0c36305683',ownerId:PRIVATE_FIXTURE_OWNER,origin:PRIVATE_FIXTURE_ORIGIN,kind:'complete-show',root:'/var/lib/milobingo-v51-full-show-20261216'}),
+ 'ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6':Object.freeze({gameId:'ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6',marker:'b4fdfca3-8e7d-496a-b6cb-36ddcb0213d0',ownerId:PRIVATE_FIXTURE_OWNER,origin:PRIVATE_FIXTURE_ORIGIN,kind:'complete-show',root:'/var/lib/milobingo-v51-full-show-r2-20261216'}),
+ 'fe57ac30-6154-4f65-8c5a-59709715438b':Object.freeze({gameId:'fe57ac30-6154-4f65-8c5a-59709715438b',marker:'b2a9ee00-4733-4992-b3c3-497dc70d7112',ownerId:PRIVATE_FIXTURE_OWNER,origin:PRIVATE_FIXTURE_ORIGIN,kind:'complete-show',root:'/var/lib/milobingo-v51-full-show-r3-20261216'}),
+ '6927c706-5b2c-4170-8499-9d9a90af449e':Object.freeze({gameId:'6927c706-5b2c-4170-8499-9d9a90af449e',marker:'c8d8db91-117d-4ff4-89f0-7531a088f4e2',ownerId:PRIVATE_FIXTURE_OWNER,origin:PRIVATE_FIXTURE_ORIGIN,kind:'complete-show',root:'/var/lib/milobingo-v51-full-show-r4-20261216'})
 });
 const sequence=Object.freeze(['plingo','race','stack','wheel','case','pusher','midnight','plingo','race','midnight']);
 /** New isolated draft only. No DB/Auth/network/clock/official-result writes.

@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "signalsAt": 1797431242487,
+  "exitedVerifiedAt": 1797431253310,
+  "runtime": "/tmp/vlampie-v51-staging-full-show-20261216",
+  "canonicalSha256BeforeAfter": "1c2eb71a36555753bb21a759fcc889c2bafe4af938772dbdffbd2b6dbcf152ab",
+  "signal": "SIGTERM",
+  "pidfd": true,
+  "forced": false,
+  "targets": [
+    {
+      "pid": 218852,
+      "uid": 1000,
+      "startTicks": "253632978",
+      "state": "R",
+      "cmdSha256": "f5dde4fc822d15aa7b8b15d162482cad0ae5cd64f68c373233691c0d9b10d618",
+      "role": "native"
+    },
+    {
+      "pid": 218855,
+      "uid": 1000,
+      "startTicks": "253632978",
+      "state": "S",
+      "cmdSha256": "e0c9f6a343779e76138adfc98fd2ac35ce5e88e9b08bd948e9cd542dde11bb68",
+      "role": "geometry"
+    },
+    {
+      "pid": 218854,
+      "uid": 1000,
+      "startTicks": "253632978",
+      "state": "S",
+      "cmdSha256": "ade75262d3418745940c4a77c56824577be57091cb5b20165871b6bb25d6eac3",
+      "role": "programme-jpeg"
+    },
+    {
+      "pid": 218857,
+      "uid": 1000,
+      "startTicks": "253632978",
+      "state": "S",
+      "cmdSha256": "f7e67e875990f3efcfc7fa8320cc749b96104658f0feedf366c0027b9f2669b9",
+      "role": "preview-jpeg"
+    },
+    {
+      "pid": 218984,
+      "uid": 1000,
+      "startTicks": "253636320",
+      "state": "S",
+      "cmdSha256": "768080774c76158d5ed629221495d1865c1c9befe7c9b40829087751c5aa4049",
+      "role": "sidecar"
+    },
+    {
+      "pid": 219565,
+      "uid": 1000,
+      "startTicks": "253686797",
+      "state": "S",
+      "cmdSha256": "1dcce6e6786e437e7ad3918048b411c1d642e0fcc4a8bf49725c62bcb8609d8d",
+      "role": "resource-sampler"
+    }
+  ],
+  "remaining": [],
+  "rootOwnedProgrammeTelemetrySignalled": false,
+  "otherPodProjectsSignalled": false,
+  "oldLogsAfter": [
+    {
+      "file": "/tmp/vlampie-v51-staging-full-show-20261216/native-stdout.log",
+      "bytes": 714088,
+      "sha256": "6f9699db76a2bf2c2eb6016c9710bb8d1520d21ea17cdc897816223113461e38"
+    },
+    {
+      "file": "/tmp/vlampie-v51-staging-full-show-20261216/sidecar-stdout.log",
+      "bytes": 178,
+      "sha256": "8903ecc070a011b14f4f36a6c1b070e7f5ed4c221c30fc5124ffce87daee0cbc"
+    },
+    {
+      "file": "/tmp/vlampie-v51-staging-full-show-20261216/geometry-stdout.log",
+      "bytes": 18,
+      "sha256": "6292f850569aa40908fc55aa5fc1219263c9e82c14dfa528e03eb28ace43424c"
+    },
+    {
+      "file": "/tmp/vlampie-v51-staging-full-show-20261216/programme-jpeg-stdout.log",
+      "bytes": 245,
+      "sha256": "f6784aba8f377519c02874e3953291e0d600eb0460ce29239273043a00dcdbf8"
+    },
+    {
+      "file": "/tmp/vlampie-v51-staging-full-show-20261216/preview-jpeg-stdout.log",
+      "bytes": 251,
+      "sha256": "d91afeda84361f8226b85ce62d691f40ce79ffd336f3e6872689ffd3cf15d0b8"
+    },
+    {
+      "file": "/tmp/vlampie-v51-staging-full-show-20261216/adapter-stdout.log",
+      "bytes": 323,
+      "sha256": "c986438a19039c5e355b97c874cf840220481e4a9a4aa14c4cc7990a1ee7f98f"
+    },
+    {
+      "file": "/tmp/vlampie-v51-staging-full-show-20261216/native-vulkan.log",
+      "bytes": 716907,
+      "sha256": "a36451c7ac443618030506926cd0c16d09b7b6347e26f728026208efd49de8a3"
+    },
+    {
+      "file": "/tmp/vlampie-v51-staging-full-show-20261216/resource-sampler-stdout.log",
+      "bytes": 11,
+      "sha256": "b4a6c06672677cf0e25ec72bec83beae33305cee4b8087f168962014373b02bb"
+    },
+    {
+      "file": "/tmp/vlampie-v51-staging-full-show-20261216/resource-sampler-v2-stdout.log",
+      "bytes": 11,
+      "sha256": "b4a6c06672677cf0e25ec72bec83beae33305cee4b8087f168962014373b02bb"
+    },
+    {
+      "file": "/tmp/vlampie-v51-staging-full-show-20261216/adapter-recovery-1797429276742.log",
+      "bytes": 181,
+      "sha256": "df47bce55232768700a8b93e413dcb06f5eaa9a3cd7973bdee150ad297da5ce1"
+    }
+  ],
+  "original490VerifiedAfter": true
+}

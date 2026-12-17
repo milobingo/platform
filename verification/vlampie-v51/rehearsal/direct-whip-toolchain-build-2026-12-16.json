@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "profile": "vlampie-v51-direct-whip-dtls-build",
+  "candidate": 4,
+  "at": 1797460180189,
+  "binary": "/dev/shm/vlampie-v51-direct-whip-build-20261216/dtls-candidate4/ffmpeg",
+  "binaryBytes": 6506784,
+  "binarySha256": "42fa0a5faf817f473e3e94f7166856219cfc661f65e5476d21beb2232193303a",
+  "sourcesSha256": "d62928550e29959b9830c89604d4d036b2edb2243c71c337fb5d9ce79ae0c1f2",
+  "baseSourceSha256": "36bfbbd9005400c5714bc1c650baa4e91adfd19d992c42fd62f036f9206f37ef",
+  "staticSourceSha256": "a1594d8fc19f9eddf0fc1181283b5eda6eda5992b6c7e5d44cb0165b1a55f961",
+  "candidateSourceSha256": "310d6bf0fe5c7ca8ea75bf907dbfb4d04d3951e320291a4f99ccc3e56e41a864",
+  "phases": [
+    {
+      "argv": [
+        "/dev/shm/vlampie-v51-direct-whip-build-20261216/source/ffmpeg-8.0.4/configure",
+        "--prefix=/dev/shm/vlampie-v51-direct-whip-build-20261216/prefix",
+        "--disable-autodetect",
+        "--disable-everything",
+        "--disable-debug",
+        "--disable-doc",
+        "--disable-ffplay",
+        "--disable-ffprobe",
+        "--disable-x86asm",
+        "--enable-version3",
+        "--enable-openssl",
+        "--enable-libopus",
+        "--enable-nvenc",
+        "--pkg-config-flags=--static",
+        "--enable-encoder=h264_nvenc,libopus,pcm_s16le",
+        "--enable-decoder=rawvideo,pcm_s16le,h264,aac,opus",
+        "--enable-demuxer=rawvideo,wav,mov,matroska",
+        "--enable-muxer=whip,mp4,matroska,null,framemd5",
+        "--enable-protocol=file,pipe,http,https,tcp,tls,udp",
+        "--enable-parser=h264,opus,aac",
+        "--enable-filter=scale,format,aresample,aformat,null,anull,trim,atrim,setpts,asetpts",
+        "--enable-bsf=h264_mp4toannexb",
+        "--extra-cflags=-I/dev/shm/vlampie-v51-direct-whip-build-20261216/prefix/include",
+        "--extra-ldflags=-L/dev/shm/vlampie-v51-direct-whip-build-20261216/prefix/lib",
+        "--enable-ffnvcodec",
+        "--enable-protocol=dtls"
+      ],
+      "seconds": 8.141222374048084,
+      "peakPrivateBytes": 177873591,
+      "log": "/dev/shm/vlampie-v51-direct-whip-build-20261216/41-dtls-ffmpeg-configure.log",
+      "logSha256": "3b118c41d3e1760ff701297847065805fd1366948bd62879ecc89628f3baa932"
+    },
+    {
+      "argv": [
+        "make",
+        "-j1",
+        "ffmpeg"
+      ],
+      "seconds": 117.1918773209909,
+      "peakPrivateBytes": 210780209,
+      "log": "/dev/shm/vlampie-v51-direct-whip-build-20261216/42-dtls-ffmpeg-build.log",
+      "logSha256": "e902f10e6829632d97c56c54d820c741c882ada3c55a9337f550ba91fa851dad"
+    },
+    {
+      "argv": [
+        "/dev/shm/vlampie-v51-direct-whip-build-20261216/dtls-candidate4/ffmpeg",
+        "-hide_banner",
+        "-h",
+        "muxer=whip"
+      ],
+      "seconds": 0.0048348590498790145,
+      "peakPrivateBytes": 210781055,
+      "log": "/dev/shm/vlampie-v51-direct-whip-build-20261216/43-dtls-whip-capability.log",
+      "logSha256": "228dfa9d0980377e231f0d24554e783bf16e304d6f837c9c071a594334d7396e"
+    },
+    {
+      "argv": [
+        "/dev/shm/vlampie-v51-direct-whip-build-20261216/dtls-candidate4/ffmpeg",
+        "-hide_banner",
+        "-h",
+        "encoder=h264_nvenc"
+      ],
+      "seconds": 0.0046204919926822186,
+      "peakPrivateBytes": 210792879,
+      "log": "/dev/shm/vlampie-v51-direct-whip-build-20261216/44-dtls-nvenc-capability.log",
+      "logSha256": "ef9fb94e4ebd3cf1266922974d164c75111699f8decbd2fe98a350374d817bc5"
+    }
+  ],
+  "gpuEncodeTested": false,
+  "whipSessionTested": false,
+  "endToEnd30fpsClaimed": false,
+  "existingMediaChanged": false,
+  "originalFailuresPreserved": true,
+  "systemPackagesChanged": false,
+  "sourceFiles": {
+    "video-direct-whip-build.py": "36bfbbd9005400c5714bc1c650baa4e91adfd19d992c42fd62f036f9206f37ef",
+    "video-direct-whip-static-candidate.py": "a1594d8fc19f9eddf0fc1181283b5eda6eda5992b6c7e5d44cb0165b1a55f961",
+    "video-direct-whip-codec-candidate.py": "7053534a12cbea82b937ecb2c488d6539e8618146fd3fc6f068e6f587c3bf9d0",
+    "video-direct-whip-dtls-candidate.py": "310d6bf0fe5c7ca8ea75bf907dbfb4d04d3951e320291a4f99ccc3e56e41a864",
+    "video-direct-whip-loopback.mjs": "18aac9ae1f3fe78011f3a922e14245748d0cf00f6ed620e4ccc0140fd9ac1513"
+  },
+  "actualWhipMuxer": true,
+  "actualNvencEncoderListed": true,
+  "buildSourceSignatureVerified": true,
+  "networkEndpointStarted": false,
+  "fixture": "preserved fictitious offline source only; not yet encoded/received via this binary",
+  "priorFailures": [
+    "candidate1 static Opus missing libm",
+    "candidate2 ffnvcodec not enabled after disable-autodetect",
+    "candidate3 DTLS protocol not enabled; muxer absent"
+  ],
+  "localReceiverTests": {
+    "passed": 3,
+    "realChromiumSdp": true,
+    "actualWhipSession": false,
+    "command": "node --test tests/vlampie-v51-direct-whip-loopback.test.mjs"
+  },
+  "limitations": [
+    "NVENC capability listing is not a GPU encode measurement",
+    "No WHIP session or 30fps/latency/quality result yet",
+    "No existing programme/native runtime was changed"
+  ]
+}

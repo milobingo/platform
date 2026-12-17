@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "observedAt": 1797441098027,
+  "status": "passed-existing-client-cookies-only",
+  "gameId": "ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6",
+  "generation": 9,
+  "expiresAt": 1797448310363,
+  "scopeExtended": false,
+  "identityAndBusinessStatePreserved": true,
+  "identities": 3,
+  "ordinaryExistingAccountsOnly": true,
+  "newAccounts": 0,
+  "roleChanges": 0,
+  "showResumed": false,
+  "privateCookieValuesPublished": false
+}

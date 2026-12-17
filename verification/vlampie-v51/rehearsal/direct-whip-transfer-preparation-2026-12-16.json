@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "at": 1797460462763,
+  "sourceOnly": true,
+  "transferPerformed": false,
+  "root": "/tmp/vlampie-v51-direct-whip-component-20261216",
+  "binarySha256": "42fa0a5faf817f473e3e94f7166856219cfc661f65e5476d21beb2232193303a",
+  "binaryBytes": 6506784,
+  "gzipSha256": "c3d3280e733f6c29a123bb9b96aded13877ce7259d6fca78023a3bdd421d8c7c",
+  "gzipBytes": 2661342,
+  "chunkBytes": 98304,
+  "chunks": 28,
+  "maxArgChars": 3000,
+  "sourceSha256": "e3c73a287dfda61850e0a63042616de28de3ee76c6f7bb92a7fdce947e962992",
+  "defaultReadOnly": true,
+  "gpuUsed": false,
+  "whipSessionStarted": false,
+  "testsPassed": 3,
+  "semantics": [
+    "Exact new0700UID1000 folder only, refuse existing root",
+    "wx0600 chunk files with hash/offset/size bounds; no repeat overwrite",
+    "gzip output strictly6,506,784B and exact compiled binary SHA before wx0700 final file",
+    "All chunks preserved; fsync before receipt; no execution or package installation"
+  ]
+}

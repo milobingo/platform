@@ -17,8 +17,9 @@ staginguitzending of uitgevoerde uurproef.
 | --- | --- | --- | --- |
 | Eerste volledige Plingo-opname | `d4d434d0-1339-475c-b207-36c41fbbb735` | `1a01ef1f-20c2-4bab-bcdb-744dde6cd6c2` | Eén vollekaartronde; optionele expliciete initialisatie met 24 synthetische testballen |
 | Complete show | `25adab81-caf4-4f25-b6c0-2cc3a30ba93a` | `c5b67543-005d-42cc-9b80-1c0c36305683` | Vier rondes, tien prijsstappen, lege borden en echte trekkingen |
+| Complete show R2 | `ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6` | `b4fdfca3-8e7d-496a-b6cb-36ddcb0213d0` | Afzonderlijk dossier; dezelfde vier rondes en tien prijsstappen; nieuwe lege borden |
 
-Beide dossiers hergebruiken alleen de bestaande fictieve `.invalid`-gezinnen,
+De dossiers hergebruiken alleen de bestaande fictieve `.invalid`-gezinnen,
 met hun vastgelegde kindprofielen. Er worden vier nieuwe boekjes aangemaakt,
 geen bestellingen, betaalacties, mails of echte deelnemers. Voor een
 reproduceerbare gelijke bingo zijn de vier kaarten binnen iedere ronde gelijk.
@@ -33,6 +34,34 @@ leeg bord. De voorbereide beslisspelvolgorde is Plingo, race, stack, wheel,
 case, pusher, midnight, Plingo, race, midnight. Dit beperkt alleen de
 presentatiekeuze van de nieuwe besloten fixture. De oude V5- en gewone shows
 houden hun bestaande selectie.
+
+### Werkelijk onderbroken R2-proef op 16 december
+
+De eerste R2-run op appcommit `4ed8653` voltooide de kaartuitgifte en drie
+gewone openings-/uitlegblokken. De eerste bal, 38, werd eenmaal officieel
+bevestigd. Publicatie van zijn voorbereide uitspraak mislukte door gelijktijdige
+spel-/uitvoerupdates. De show is vervolgens via de gewone bediening gepauzeerd;
+de bal, kaarten en oorspronkelijke request-ID's blijven behouden. De
+[mislukte audio-publicatie](../verification/vlampie-v51/rehearsal/r2-first-ball-publication-failure-2026-12-16.json)
+en de [transactiecorrectie](VLAMPIE-V51-OUTPUT-GUARD-TRANSACTIE.md) worden apart
+gerapporteerd van daadwerkelijke herstelmetingen.
+
+Later stopte de eigen programmeclient doordat zijn gecapturede audiotrack
+eindigde. De onafhankelijke ontvanger verloor beide mediatracks, terwijl de
+room verbonden bleef. De eerste duurmeting eindigde na **1518,409 seconden**
+als **mislukt**; latere containertijd van de opname is geen voortgezet bewegend
+beeld. Zie het [werkelijke duurproefbewijs](../verification/vlampie-v51/rehearsal/r2-first-soak-failure-2026-12-16.json)
+en de [trackdiagnose](VLAMPIE-V51-UITZENDMIX-TRACKDIAGNOSE.md).
+
+Herstel gebruikt een afzonderlijke programmabundel, ontvanger en meting. De
+oude opname en mislukte rapporten blijven behouden. Een hervatting moet eerst
+dezelfde reeds bevestigde bal afhandelen en een nieuwe wachttijd van vijftien
+seconden toepassen; opnieuw trekken of de onuitgesproken bal overslaan levert
+geen geldige voortzetting op. De oorspronkelijke R2-machtiging verloopt op
+16 december om **19:11:50.363 UTC** en wordt niet verlengd. De uiteindelijke
+herstel-, spel-, gespreks- en duurresultaten moeten uit de nieuwe werkelijke
+ontvangst blijken. Een bronwijziging, geslaagde CI of lokale test telt daarvoor
+niet als geslaagde repetitie.
 
 ## De eerste opname van 82 seconden
 
@@ -264,11 +293,13 @@ Storingen worden alleen op uitdrukkelijk ingestelde veilige momenten ingevoegd:
 ```json
 {
   "afterGoal": [
-    {"roundIndex": 0, "goalIndex": 0, "incidents": ["duplicate-command", "pause-resume"]},
-    {"roundIndex": 3, "goalIndex": 0, "incidents": ["call-live-network-loss", "call-backstage-network-loss"]}
+    {"roundIndex": 0, "goalIndex": 0, "incidents": ["duplicate-command", "pause-resume"]}
   ],
   "afterRound": [
     {"roundIndex": 1, "incidents": ["second-tab", "reload"]}
+  ],
+  "afterCall": [
+    {"callIndex": 1, "incidents": ["call-live-network-loss", "call-backstage-network-loss"]}
   ]
 }
 ```
@@ -276,9 +307,15 @@ Storingen worden alleen op uitdrukkelijk ingestelde veilige momenten ingevoegd:
 Deze configuratie geldt uitsluitend voor de nieuwe volledige fictieve show.
 Standaard zijn alle hooks leeg; iedere incidentnaam kan hoogstens eenmaal
 voorkomen. Elke hook vereist de officiële afgehandelde uitslag, handmatige
-pauze en geverifieerde 2D-uitvoer. De twee extra handmatige netwerkproeven zijn
-uitsluitend na alle tien prijsstappen toegestaan en veranderen de twee geplande
-belmomenten niet. Ze gebruiken werkelijk browsernetwerkverlies en eisen normale
+pauze en geverifieerde 2D-uitvoer. De twee extra handmatige netwerkproeven volgen
+het tweede voltooide geplande belblok, na precies negen erkende prijsstappen en
+vóór de finale. Beide geplande gesprekken moeten duurzaam voltooid zijn en de
+onafhankelijke ontvanger moet zijn eerste echte uurmeting geslaagd hebben
+afgerond. De oudere expliciete positie na tien prijsstappen blijft ondersteund.
+Vóór iedere extra oproep doet fictief gezin B opnieuw de gewone echte
+microfoon-/LiveKit-preflight; een eigen duurzaam verzoek bewaart de eerdere
+belgeschiedenis en wacht op de normale beschikbare regiequeue. Dit verandert de
+twee geplande belmomenten niet. Ze gebruiken werkelijk browsernetwerkverlies en eisen normale
 serverfoutafhandeling, gesloten resources, hersteld beeld/geluid en gecontroleerde
 gezinsretour. Een timer of veronderstelde UDP-uitval telt niet als netwerkbewijs.
 
@@ -297,10 +334,99 @@ de verse native-toepassing, bestaande outputmeter en werkelijke GPT-inputdelta's
 door. Cookies, CDP, serverkeys en bedienings-RPC's worden niet geëxporteerd.
 Regie- en gezinsacties blijven op hun bestaande aangemelde browserpagina's.
 
-De twaalf technische voorbereidingsreviews (tien vaste Vlampie-belteksten en
-twee Milo-reacties) krijgen een fingerprint van tekst, stemrevisie, snelheid,
+De 24 technische voorbereidingsreviews (tien vaste teksten en twee reacties
+voor ieder van Vlampie en Milo) krijgen een fingerprint van tekst, stemrevisie, snelheid,
 clip, SHA-256, duur en omvang. Een hervatte voorbereiding behoudt reeds volledig
 afgespeelde en goedgekeurde karakterreviews. Een afgeronde onveranderde bank
 wordt niet opnieuw gegenereerd, afgespeeld of goedgekeurd; een gewijzigde bank
 vereist een nieuwe bewuste beoordeling. Technische afspeelcontrole vervangt
 de menselijke beoordeling van verstaanbaarheid en presentatiestijl niet.
+
+De netwerkproef bewaart eerst de werkelijke RTP-metingen bij zowel de oude
+CDP-pakketverliesmethode als `ByRule/blockP2P`. Een geaccepteerd CDP-commando
+is geen geslaagde storing. De lokale Chromium-proef liet bij beide methoden
+gewoon oplopende ontvangen RTP-tellers zien. De begrensde terugval crasht
+uitsluitend het eigen fictieve gezinsvenster zijn `NetworkService`-child;
+PID, UID, starttijd, commandohash, synthetische microfoon en afstamming worden
+vooraf en direct vóór het signaal gecontroleerd. De hoofd-Chromium blijft
+actief. Dit heet een netwerkservicecrash, geen losgetrokken netwerkkabel.
+Ontvangen RTP moet daadwerkelijk stilstaan of ICE moet daadwerkelijk
+onderbroken zijn voordat HTTP offline en de normale foutafhandeling volgen.
+Beide aanvullende handmatige gesprekstests gebruiken fictief gezin B, zodat
+de onafhankelijke kijkersessie van gezin A online blijft. De lokale negatieve
+en positieve metingen staan in
+[het netwerkproefrapport](../verification/vlampie-v51/rehearsal/network-loss-local-validation-2026-12-16.json);
+ze bewijzen nog geen geslaagde storing of retour van een staginggesprek.
+
+
+## Werkelijke R1-uurproef en bewaarde incidenten, 16 december
+
+De eerste complete-showfixture leverde een onafgebroken externe opname van
+3705,018 seconden op. De eerste 3600,019 seconden voldeden aan de meetpoort voor
+ontvangstcontinuïteit; de video is daarna met echte SIGTERM duurzaam afgesloten.
+Het [uurverslag](../verification/vlampie-v51/rehearsal/r1-actual-hour-receiver-2026-12-16.json)
+vermeldt de echte beperkingen: 27,929 unieke bronframes/s waargenomen via
+`requestVideoFrameCallback`, 72 SDK-decoderfreezes met samen21,415 seconden en
+een maximaal callbackgat van1383,2ms. De callbackmeting is geen volledige
+presentatie- of decodertelling. De [volledige offline RAW-decode](../verification/vlampie-v51/r1-offline-decoder-frames-2026-12-16.json)
+vond109378 echte frames met109378 unieke geldige brontijdcodes:29,522fps,
+geen duplicaten,109 PTS-gaten boven100ms en een grootste gat van2026ms. De
+rVFC-waarnemer miste5787 callbacks. Deze metingen blijven afzonderlijk;
+**stabiele720p30 is niet aangetoond**. De grootste RAW-hapering viel in dezelfde
+periode als de gewone HLS-start; die tijdsoverlap bewijst geen oorzaak.
+De volledige H.264/AAC-MP4 duurt3704,998seconden. De conversie forceerde geen
+framerate en voegde geen frames toe. Fysieke schermweergave is hiermee niet gemeten.
+
+De normale show trok 59 echte ballen met het ingestelde interval. Beide fictieve
+gezinnen claimden binnen het echte meldvenster. De officiële serveruitslag en
+prijs bleven behouden. Native voorbereiding schakelde naar gewone bekendmaking
+omdat de adapter na een upstreamfout geen heartbeat meer leverde. Er is in deze
+proef geen native spel gestart, geen complete show afgerond en geen gezin live
+gebeld. De [voorbereidingsfout](../verification/vlampie-v51/rehearsal/first-full-native-prepare-failure-2026-12-16.json)
+en de twee afzonderlijke CAS-conflicten zijn bewaard. Een geslaagde technische
+uurpoort vervangt deze ontbrekende functionele proeven niet.
+
+Na de echte uurmeting is dezelfde officiële uitslag één keer via de gewone
+2D-route erkend. De daaropvolgende winnaarspraak stuitte op de bestaande
+AI-blokkade. Er is geen gespeelde felicitatie geclaimd of opnieuw gegenereerd;
+de [afsluiting en fout](../verification/vlampie-v51/rehearsal/r1-official-result-safe-closure-2026-12-16.json)
+blijven apart controleerbaar. De show is gewoon gepauzeerd met dezelfde 59 ballen,
+ronde en erkende uitslag.
+
+De eerste tweede-tabproef stopte op een werkelijk verlopen login. Na gewone
+sessievernieuwing van hetzelfde fictieve account kwam de tweede expliciete
+UI-overname door een leaseverlenging op `control_stale` uit. Er vond **geen
+overname** plaats; de [mislukte UI-proef](../verification/vlampie-v51/rehearsal/r1-actual-authority-attempt2-2026-12-16.json)
+blijft bewaard. De bronfix vergelijkt nog steeds dezelfde controller en epoch,
+maar accepteert een monotone heartbeatverlenging zolang ook de oorspronkelijk
+bevestigde lease op uitvoertijd geldig is. Producer-generatie, oude autoriteit,
+concurrente overnames en verlopen leases behouden hun afzonderlijke guards.
+Deze lokale regressietests zijn geen geslaagde stagingovername.
+
+De [normale gen6-cleanup](../verification/vlampie-v51/rehearsal/r1-normal-cleanup-2026-12-16.json)
+stopte alleen de eigen uitzending en trok de exact vastgelegde engine-,
+compositor- en OBS-machtigingen in. Daarna zijn uitsluitend de eigen show- en
+gezinsvensters gesloten en de echte leases verlopen. De volledige canonieke
+bord-/kaart-/draaiboek-/uitslaghash was vóór en na gelijk. De oude host-CLI en
+zijn leeftijdsbeveiliging zijn niet omzeild.
+
+## Nieuwe zelfstandige R2-repetitie
+
+Het afzonderlijke concept `ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6` met marker
+`b4fdfca3-8e7d-496a-b6cb-36ddcb0213d0` krijgt zijn **eigen** beperkte stagingmachtiging,
+werkmap, journal en ontvangeropname. De R1-resultaten, films en vervaltijd worden
+niet gewijzigd. Tot de host de nieuwe generatie en absolute eindtijd werkelijk
+uitgeeft, blijven de R2-runtimepinnen leeg en weigeren de helpers uitvoering.
+
+Gebruik voor een lange repetitie tijdig de gewone sessievernieuwing van dezelfde
+fictieve accounts. Controleer de echte `/api/auth/session`-identiteit en SQL-rol
+voordat cookies in de bestaande browsercontext worden vernieuwd. Herlaad het
+actieve regievenster niet: dat zou zijn client veranderen. Sessieherstel verlengt
+geen show-, engine-, publisher- of ontvangerscope. Bewaar iedere mislukte poging.
+
+Bij een niet gestarte native uitslag biedt de bevoegde regie na echt adapterherstel
+**Herstel 3D-voorbereiding**. Deze expliciete handeling behoudt de oorspronkelijke
+presentatie-ID, officiële uitslag, seed en deelnemers. Zij bereidt alleen dezelfde
+presentatie opnieuw voor; er is nog geen TAKE, onthulling, audio of winnaaractie.
+Een verse native toepassing en werkelijk ontvangen beeld blijven noodzakelijk.
+Een al gestarte of erkende presentatie kan via deze herstelactie niet herhalen.

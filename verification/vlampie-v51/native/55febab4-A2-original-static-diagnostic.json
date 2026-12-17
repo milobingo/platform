@@ -1,0 +1,233 @@
+{
+  "version": 1,
+  "status": "completed",
+  "nativeBuildSha256": "55febab46e39257435c7b89a3b8389af06bfb7eade270ae27458548ade2a5dfc",
+  "preview": false,
+  "cold": false,
+  "renderFpsCap": 60,
+  "captureFpsCap": 30,
+  "shadowDiagnosticGroup": null,
+  "stages": [
+    {
+      "stage": "empty-studio",
+      "durationSeconds": 30.023161683231592,
+      "source": {
+        "programme": {
+          "measured": true,
+          "observedFrames": 890,
+          "measurementSeconds": 30.297,
+          "observedCompletedFps": 29.342839225005775,
+          "sourceSequenceDelta": 895,
+          "nativeDroppedDelta": 5,
+          "intervalMs": {
+            "p50": 33,
+            "p95": 46,
+            "p99": 60,
+            "max": 253
+          },
+          "receiverMeasurement": false
+        },
+        "preview": {
+          "observedFrames": 0,
+          "measured": false
+        }
+      }
+    },
+    {
+      "stage": "grand-opening-prepare",
+      "durationSeconds": 1.0123475096188486,
+      "source": {
+        "programme": {
+          "measured": true,
+          "observedFrames": 30,
+          "measurementSeconds": 0.991,
+          "observedCompletedFps": 29.263370332996974,
+          "sourceSequenceDelta": 30,
+          "nativeDroppedDelta": 1,
+          "intervalMs": {
+            "p50": 34,
+            "p95": 44,
+            "p99": 48,
+            "max": 50
+          },
+          "receiverMeasurement": false
+        },
+        "preview": {
+          "observedFrames": 0,
+          "measured": false
+        }
+      }
+    },
+    {
+      "stage": "grand-opening",
+      "durationSeconds": 31.01405065273866,
+      "source": {
+        "programme": {
+          "measured": true,
+          "observedFrames": 927,
+          "measurementSeconds": 31.022,
+          "observedCompletedFps": 29.84978402424086,
+          "sourceSequenceDelta": 929,
+          "nativeDroppedDelta": 3,
+          "intervalMs": {
+            "p50": 33,
+            "p95": 46,
+            "p99": 61,
+            "max": 69
+          },
+          "receiverMeasurement": false
+        },
+        "preview": {
+          "observedFrames": 0,
+          "measured": false
+        }
+      }
+    },
+    {
+      "stage": "grand-intro-prepare",
+      "durationSeconds": 1.014825554098934,
+      "source": {
+        "programme": {
+          "measured": true,
+          "observedFrames": 30,
+          "measurementSeconds": 0.967,
+          "observedCompletedFps": 29.98965873836608,
+          "sourceSequenceDelta": 29,
+          "nativeDroppedDelta": 0,
+          "intervalMs": {
+            "p50": 33,
+            "p95": 38,
+            "p99": 40,
+            "max": 67
+          },
+          "receiverMeasurement": false
+        },
+        "preview": {
+          "observedFrames": 0,
+          "measured": false
+        }
+      }
+    },
+    {
+      "stage": "grand-intro",
+      "durationSeconds": 46.0170348668471,
+      "source": {
+        "programme": {
+          "measured": true,
+          "observedFrames": 1370,
+          "measurementSeconds": 46.004,
+          "observedCompletedFps": 29.75828188853143,
+          "sourceSequenceDelta": 1378,
+          "nativeDroppedDelta": 9,
+          "intervalMs": {
+            "p50": 33,
+            "p95": 46,
+            "p99": 58,
+            "max": 70
+          },
+          "receiverMeasurement": false
+        },
+        "preview": {
+          "observedFrames": 0,
+          "measured": false
+        }
+      }
+    },
+    {
+      "stage": "grand-finale-prepare",
+      "durationSeconds": 1.0160594759508967,
+      "source": {
+        "programme": {
+          "measured": true,
+          "observedFrames": 30,
+          "measurementSeconds": 0.967,
+          "observedCompletedFps": 29.98965873836608,
+          "sourceSequenceDelta": 29,
+          "nativeDroppedDelta": 0,
+          "intervalMs": {
+            "p50": 34,
+            "p95": 39,
+            "p99": 43,
+            "max": 46
+          },
+          "receiverMeasurement": false
+        },
+        "preview": {
+          "observedFrames": 0,
+          "measured": false
+        }
+      }
+    },
+    {
+      "stage": "grand-finale",
+      "durationSeconds": 21.025144888088107,
+      "source": {
+        "programme": {
+          "measured": true,
+          "observedFrames": 625,
+          "measurementSeconds": 20.982,
+          "observedCompletedFps": 29.739776951672862,
+          "sourceSequenceDelta": 629,
+          "nativeDroppedDelta": 5,
+          "intervalMs": {
+            "p50": 33,
+            "p95": 45,
+            "p99": 58,
+            "max": 68
+          },
+          "receiverMeasurement": false
+        },
+        "preview": {
+          "observedFrames": 0,
+          "measured": false
+        }
+      }
+    },
+    {
+      "stage": "case82",
+      "durationSeconds": 83.01321711810306,
+      "source": {
+        "programme": {
+          "measured": true,
+          "observedFrames": 2466,
+          "measurementSeconds": 83.273,
+          "observedCompletedFps": 29.601431436359928,
+          "sourceSequenceDelta": 2473,
+          "nativeDroppedDelta": 8,
+          "intervalMs": {
+            "p50": 34,
+            "p95": 43,
+            "p99": 63,
+            "max": 314
+          },
+          "receiverMeasurement": false
+        },
+        "preview": {
+          "observedFrames": 0,
+          "measured": false
+        }
+      }
+    }
+  ],
+  "localLipInputStub": false,
+  "api": false,
+  "localAudio": false,
+  "officialServerResult": false,
+  "programmeReceived": false,
+  "nativeLog": {
+    "path": "/tmp/vlampie-v51-video-B4-static-A2-20261216/native-vulkan.log",
+    "sha256": "2ff0ef01f23934f61f0b9c7ded1a4b34ecaadc266b664e6b72e1846cb57d2999",
+    "bytes": 354746
+  },
+  "vsmOverflowWarningOccurrences": 1,
+  "materialWarnings": [
+    "[2026.12.16-11.42.44:832][  0]LogRenderer: Warning: [VSM] Non-Nanite Marking Job Queue overflow. Performance may be affected. This occurs when many non-nanite meshes cover a large area of the shadow map."
+  ],
+  "contentManifestSha256": "e55305d4aab4cfb2a36447105e3ccd3c9688a56059dbaa2a2549134fa89b790b",
+  "measurementConditions": {
+    "concurrentNativeCompile": false,
+    "sameFixedOfflineGeometry": true,
+    "receivedVideo": false,
+    "candidateQualified": false
+  }
+}

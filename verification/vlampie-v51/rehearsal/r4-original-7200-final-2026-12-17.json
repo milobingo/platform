@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "profile": "r4-original-7200-completion-observed-v1",
+  "observedAt": 1797472893889,
+  "soakProgressSha256": "2d7a653f6c429949a568defcfa849b3ce0c79024bbb1c4b960e3f3ef9c8d7bd6",
+  "originalStartedAt": 1797465675751,
+  "finishedAt": 1797472875752,
+  "requiredSeconds": 7200,
+  "observedSeconds": 7200.001,
+  "durationPassed": true,
+  "receiverContinuityPassed": false,
+  "status": "mislukt",
+  "failures": [
+    {
+      "at": 1797468506925,
+      "code": "receiver-stalled",
+      "source": "2d"
+    },
+    {
+      "at": 1797468507949,
+      "code": "receiver-stalled",
+      "source": "2d"
+    },
+    {
+      "at": 1797468508971,
+      "code": "receiver-stalled",
+      "source": "2d"
+    }
+  ],
+  "positiveAudioSamples": 160,
+  "samples": 6991,
+  "receiverPid": 111947,
+  "receiverStage": "recording-after-soak",
+  "recordingId": "ae25f2c9-81c1-4f13-a1f2-0577ba343d22",
+  "recordingActive": true,
+  "matchingCurrentTracks": true,
+  "progressAt": 1797472893458,
+  "lastFrameAt": 1797472893408,
+  "windowRestarted": false,
+  "originalRawRetained": true,
+  "overallReleasePassed": false,
+  "privateObservationSha256": "d1482e76565fe9288ade6a53fa11792f792d028b2c9fa96280edcd793a4655d4"
+}

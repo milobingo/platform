@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "gameId": "25adab81-caf4-4f25-b6c0-2cc3a30ba93a",
+  "generation": 6,
+  "app": "df0e2e6cc8b9fcb9eba8f7cea448b7a08daa66d0",
+  "release": "49800413657-2",
+  "executed": true,
+  "environment": "private-staging",
+  "realParticipants": 0,
+  "physicalOBS": false,
+  "physicalChromecast": false,
+  "physicalAirPlay": false,
+  "completeShow": false,
+  "nativeResultFilms": 0,
+  "successfulCalls": 0,
+  "hourContinuity": {
+    "startedAt": 1797426107937,
+    "finishedAt": 1797429707956,
+    "requiredSeconds": 3600,
+    "observedSeconds": 3600.019,
+    "durationPassed": true,
+    "receiverContinuityPassed": true,
+    "positiveAudioSamples": 178,
+    "failures": []
+  },
+  "hourUniquelyDisplayedSourceFrames": 100683,
+  "hourUniquelyDisplayedSourceFPS": 27.96743785013811,
+  "recording": {
+    "complete": true,
+    "seconds": 3705.018,
+    "bytes": 994695978,
+    "sha256": "b1ec9ed188d05382b9e5fc1a32b7186e0d9070dc0d0087ae89e6f205faebf517",
+    "displayedFrames": 103591,
+    "uniqueSourceFrames": 103479,
+    "uniquelyDisplayedFPS": 27.929418966385587,
+    "invalidTimecodes": 0,
+    "frameGapMs": {
+      "p50": 33.39999999990687,
+      "p95": 50.10000000009313,
+      "p99": 83.30000000004657,
+      "max": 1383.1999999999534
+    },
+    "positiveAudioSamples": 1739,
+    "audioContextFailures": 0
+  },
+  "rtcFinal": {
+    "reconnects": 0,
+    "disconnects": 0,
+    "streams": [
+      {
+        "kind": "audio",
+        "bytesReceived": 9670903,
+        "packetsReceived": 186592,
+        "packetsLost": 1,
+        "jitter": 0.001,
+        "totalAudioEnergy": 0
+      },
+      {
+        "kind": "video",
+        "bytesReceived": 73886497,
+        "packetsReceived": 125100,
+        "packetsLost": 0,
+        "jitter": 0.004,
+        "framesDecoded": 110180,
+        "framesDropped": 0,
+        "freezeCount": 72,
+        "totalFreezesDuration": 21.415
+      }
+    ]
+  },
+  "actualPictureSources": [
+    "2d"
+  ],
+  "quality720p30Accepted": false,
+  "qualityReason": "Displayed source frames average below30fps; actual SDK video freezeCount72/total21.415s. The separate hour continuity gate only checks no display stall above1500ms, actual720p and live audio context.",
+  "synchronizedLatencyApproved": false,
+  "rawDurablyCopiedAndRehashed": true,
+  "tmpfsOriginalKept": true,
+  "actualWinnerSpeech": "failed-provider-gate; no successful winner audio claimed",
+  "fullShowOutcome": "interrupted after59 ordinary draws and first official tied result; 3D preparation chose announcement because engine heartbeat stale",
+  "operatorGeneralsRehearsed": 0,
+  "providerKeysExposed": false
+}

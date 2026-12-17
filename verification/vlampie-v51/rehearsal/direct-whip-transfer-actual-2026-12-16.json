@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "binary": "/tmp/vlampie-v51-direct-whip-component-20261216/ffmpeg-candidate4",
+  "bytes": 6506784,
+  "sha256": "42fa0a5faf817f473e3e94f7166856219cfc661f65e5476d21beb2232193303a",
+  "compressedBytes": 2661342,
+  "compressedSha256": "c3d3280e733f6c29a123bb9b96aded13877ce7259d6fca78023a3bdd421d8c7c",
+  "chunksPreserved": true,
+  "executed": false,
+  "gpuUsed": false,
+  "whipSessionStarted": false,
+  "sourceSha256": "e3c73a287dfda61850e0a63042616de28de3ee76c6f7bb92a7fdce947e962992",
+  "sourceInstalledUid": 1000,
+  "chunkCount": 28,
+  "originalMediaChanged": false,
+  "transferOnly": true,
+  "actualPodBinaryLoadTested": false
+}

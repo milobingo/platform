@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "observedAt": 1797434468328,
+  "environment": "DEV isolated doubles and private filesystem",
+  "nodeVersion": "v24.18.0",
+  "nodeTests": {
+    "passed": 50,
+    "failed": 0,
+    "skipped": 0,
+    "logSha256": "bff4c24496e4c97842cb9fad706e5c25d0952659d7cdf2f334aad28df3cb3c45"
+  },
+  "pythonTests": {
+    "command": "python3 -B tests/vlampie-v51-eighth-process-control.test.py -v",
+    "passed": 4,
+    "failed": 0
+  },
+  "eslint": "passed",
+  "realProcessSignals": 0,
+  "actualEighthFaultExecuted": false,
+  "actualHlsDecodersExecuted": false,
+  "defaultTenCompleteAnimationsUnchanged": true,
+  "r2OnlyExplicitInterruptedEighth": true,
+  "appServerGatesChanged": false
+}

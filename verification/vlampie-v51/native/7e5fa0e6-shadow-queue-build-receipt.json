@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "at": "2026-12-16T12:01:21.896220+00:00",
+  "compiled": true,
+  "runtimeTested": false,
+  "engineChangelist": 60738873,
+  "binary": {
+    "path": "Plugins/VlampieV51ShadowQueue/Binaries/Linux/libUnrealEditor-VlampieV51ShadowQueue.so",
+    "bytes": 78944,
+    "sha256": "7e5fa0e603e86656dab4034a26cf4371b145c509f274712a6e56c5df28a58a5b"
+  },
+  "source": [
+    {
+      "path": "Plugins/VlampieV51ShadowQueue/Source/VlampieV51ShadowQueue/Private/VlampieV51ShadowQueue.cpp",
+      "sha256": "88f778ce7d46ce0b71cd674894c4d04a60439f5d33197c251d1bd917623ccaea"
+    },
+    {
+      "path": "Plugins/VlampieV51ShadowQueue/Source/VlampieV51ShadowQueue/VlampieV51ShadowQueue.Build.cs",
+      "sha256": "3fc1dee99cec8e1c6e9d277bd2d95cba378d532b88b0b36bcca4d7ad9b5da97e"
+    },
+    {
+      "path": "Plugins/VlampieV51ShadowQueue/VlampieV51ShadowQueue.uplugin",
+      "sha256": "f13dae6d115e20d870466d609f1e0558484d50bbe2d6c62e7786eba539d03bd4"
+    }
+  ],
+  "buildLog": {
+    "path": "/tmp/vlampie-v51-native-20261216/build-v51-shadowqueue-plugin-2.log",
+    "sha256": "8567233c8dfe1f1c1ffe716cc342fdc278dfb8c495706e1f2fcee6b1c5336fb1"
+  },
+  "shaderManifestSha256": "d0f10a9f534701af162978a29248c2137633383806672245b88dc23f6794b3b8",
+  "installedEngineModified": false
+}

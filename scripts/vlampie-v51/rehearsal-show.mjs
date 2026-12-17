@@ -1,14 +1,16 @@
+import {v51FullRehearsalTarget} from './rehearsal-targets.mjs';
 import {randomUUID} from 'node:crypto';
 import {completionIndex} from '../../server/bingo-model.js';
 import {privateFixtureTarget,privateFixtureAccountsMatch,PRIVATE_FIXTURE_ORIGIN} from '../vlampie-v5/private-fixture-targets.mjs';
 import {rehearsalHash,rehearsalRequire as check} from './rehearsal-journal.mjs';
 import {isVlampieV51Fixture,V51_REHEARSAL_TARGETS} from '../../server/vlampie-v51-policy.js';
+import {v51ExpectedInterruption,assertV51InterruptedEighth} from './rehearsal-eighth-interruption.mjs';
 
 const sleepDefault=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const UUID=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const INCIDENTS=Object.freeze(['network-loss','unreal-loss','adapter-restart','programme-loss','duplicate-command','pause-resume','reload','second-tab','call-live-network-loss','call-backstage-network-loss']);
 export function v51RehearsalHooks(config){
- const result={afterGoal:[],afterRound:[]},seen=new Set();for(const kind of Object.keys(result)){const hooks=config[kind]??[];check(Array.isArray(hooks)&&hooks.length<=10,'v51_hook_plan');for(const hook of hooks){check(config.gameId==='25adab81-caf4-4f25-b6c0-2cc3a30ba93a'&&hook&&Object.keys(hook).every(key=>['roundIndex','goalIndex','incidents'].includes(key))&&Number.isInteger(hook.roundIndex)&&hook.roundIndex>=0&&hook.roundIndex<4&&(kind==='afterRound'?hook.goalIndex===undefined:Number.isInteger(hook.goalIndex)&&hook.goalIndex>=0&&hook.goalIndex<(hook.roundIndex===3?1:3))&&Array.isArray(hook.incidents)&&hook.incidents.length>0&&hook.incidents.length<=5&&new Set(hook.incidents).size===hook.incidents.length&&hook.incidents.every(name=>INCIDENTS.includes(name)),'v51_hook_plan');for(const name of hook.incidents){check(!name.startsWith('call-')||kind==='afterGoal'&&hook.roundIndex===3&&hook.goalIndex===0,'v51_hook_call_position');check(!seen.has(name),'v51_hook_duplicate');seen.add(name);}result[kind].push(structuredClone(hook));}}return result;
+ const result={afterGoal:[],afterRound:[],afterCall:[]},seen=new Set();for(const kind of Object.keys(result)){const hooks=config[kind]??[];check(Array.isArray(hooks)&&hooks.length<=10,'v51_hook_plan');for(const hook of hooks){const call=kind==='afterCall';check(v51FullRehearsalTarget(config.gameId)&&hook&&Object.keys(hook).every(key=>(call?['callIndex','incidents']:['roundIndex','goalIndex','incidents']).includes(key))&&(call?hook.callIndex===1:Number.isInteger(hook.roundIndex)&&hook.roundIndex>=0&&hook.roundIndex<4&&(kind==='afterRound'?hook.goalIndex===undefined:Number.isInteger(hook.goalIndex)&&hook.goalIndex>=0&&hook.goalIndex<(hook.roundIndex===3?1:3)))&&Array.isArray(hook.incidents)&&hook.incidents.length>0&&hook.incidents.length<=5&&new Set(hook.incidents).size===hook.incidents.length&&hook.incidents.every(name=>INCIDENTS.includes(name)),'v51_hook_plan');for(const name of hook.incidents){check((!call||name.startsWith('call-'))&&(!name.startsWith('call-')||call||kind==='afterGoal'&&hook.roundIndex===3&&hook.goalIndex===0),'v51_hook_call_position');check(!seen.has(name),'v51_hook_duplicate');seen.add(name);}result[kind].push(structuredClone(hook));}}return result;
 }
 export function rehearsalBinding(config,{now=Date.now()}={}){
  const target=privateFixtureTarget(config?.gameId);
@@ -19,7 +21,7 @@ export function rehearsalBinding(config,{now=Date.now()}={}){
  * clock mutation. Ports must perform actual playback/calls/recording and return
  * measured evidence; absence blocks that step instead of marking it passed. */
 export function createV51ShowRehearsal({config,probes,read,write,ports={},now=Date.now,sleep=sleepDefault,signal,log=()=>{}}){
- const binding=rehearsalBinding(config,{now:now()}),hooks=v51RehearsalHooks(config),gamePath='/api/bingo/games/'+binding.gameId,api=probes?.[0]?.api;
+ const binding=rehearsalBinding(config,{now:now()}),expectedInterruption=v51ExpectedInterruption(config),hooks=v51RehearsalHooks(config),gamePath='/api/bingo/games/'+binding.gameId,api=probes?.[0]?.api;
  check(probes?.length===3&&typeof api==='function'&&typeof read==='function'&&typeof write==='function','v51_dependencies');
  let journal;
  const live=()=>check(!signal?.aborted&&now()<binding.expiresAt,'v51_expired_or_interrupted');
@@ -27,8 +29,8 @@ export function createV51ShowRehearsal({config,probes,read,write,ports={},now=Da
  const report=(type,fields={})=>log({version:1,gameId:binding.gameId,type,...fields,credentialsPrinted:false,simulatedEvents:false});
  async function initialize(){
   live();if(journal)return;
-  try{journal=await read('rehearsal');}catch(error){if(error.code!=='ENOENT')throw error;journal={version:1,binding,startedAt:now(),requests:{},steps:{},officialResults:{},failures:[]};await save();}
-  check(journal.version===1&&rehearsalHash(journal.binding)===rehearsalHash(binding)&&journal.requests&&journal.steps&&journal.officialResults&&Array.isArray(journal.failures),'v51_journal_binding');
+  try{journal=await read('rehearsal');}catch(error){if(error.code!=='ENOENT')throw error;journal={version:1,binding,expectedInterruption:expectedInterruption?'eighth-unreal-loss':null,startedAt:now(),requests:{},steps:{},officialResults:{},failures:[]};await save();}
+  check(journal.version===1&&rehearsalHash(journal.binding)===rehearsalHash(binding)&&(journal.expectedInterruption??null)===(expectedInterruption?'eighth-unreal-loss':null)&&journal.requests&&journal.steps&&journal.officialResults&&Array.isArray(journal.failures),'v51_journal_binding');
  }
  async function game(){
   live();const value=(await api(gamePath)).game;
@@ -92,18 +94,38 @@ export function createV51ShowRehearsal({config,probes,read,write,ports={},now=Da
   }
   if(!value.state.resultId){
    const pattern=value.plan.patterns.find(pattern=>pattern.id===round.goals[goalIndex].patternId);check(pattern,'v51_pattern');
+   // A committed ball is never skipped because its playback failed. The
+   // pending intent is durable before playback. Adopt an old pending playback
+   // only when both existing journals bind it to our exact official commit.
+   if(!entry.pendingBall&&value.state.lastCommit&&value.state.epoch===entry.epoch){
+    const commit=value.state.lastCommit,key='draw-'+entry.epoch+'-'+value.state.drawn.length,owned=journal.requests[key+'-commit'];
+    if(owned?.completedAt&&owned.body.token===commit.token){let saved;try{saved=await read('full-show-ports');}catch(error){if(error.code!=='ENOENT')throw error;}const pending=saved?.ball?.['ball-'+entry.epoch+'-'+commit.token];
+     if(pending&&!pending.evidence){check(rehearsalHash(saved.binding)===rehearsalHash(binding)&&pending.commitId===commit.token&&pending.number===commit.number,'v51_pending_ball_journal');entry.pendingBall={commit:structuredClone(commit),epoch:entry.epoch,notBefore:commit.at,...(entry.firstQualifyingBall?.commit.token===commit.token?{firstQualifyingBall:true}:{})};entry.pendingBallRecoveredFromLegacyJournal=true;await save();}
+    }
+   }
+   async function finishPendingBall(){
+    if(!entry.pendingBall)return;const input=structuredClone(entry.pendingBall),commit=value.state.lastCommit;check(input.epoch===entry.epoch&&input.epoch===value.state.epoch&&rehearsalHash(input.commit)===rehearsalHash(commit)&&value.state.drawn.at(-1)===commit.number&&!value.state.pending&&!value.state.drawHold&&!value.state.callId&&value.state.window?.status!=='open'&&!value.state.resultId,'v51_pending_ball_changed');
+    const played=await measured('ball',input);entry.ballPlaybackEvidence??={};entry.ballPlaybackEvidence[commit.token]=played;if(input.firstQualifyingBall)entry.firstQualifyingBallEvidence=played;if(played.recoveredOfficialBall===true){check(Number.isSafeInteger(played.resumedAt)&&played.resumedAt>=commit.at&&played.resumedAt<=now(),'v51_ball_resume_anchor');entry.resumeAnchorAt=Math.max(entry.resumeAnchorAt||0,played.resumedAt);}entry.pendingBall=null;await save();value=await game();
+   }
+   await finishPendingBall();
    // A winning draw is not guessed or inserted. Draw until at least one real
    // issued card qualifies; a controlled fixture may make two cards identical.
    while(!value.books.some(book=>completionIndex(book.cards[roundIndex],pattern,value.state.drawn)!==null)){
     check(value.state.window?.status!=='open'&&!value.state.resultId&&!value.state.goalWon&&!value.state.paused,'v51_draw_held');
-    const last=Math.max(value.state.lastCommit?.at||0,entry.activatedAt??(entry.activatedAt=now()),value.state.window?.closedAt||0);await save();await wait(Math.max(0,last+15000-now()));
+    const last=Math.max(value.state.lastCommit?.at||0,entry.activatedAt??(entry.activatedAt=now()),entry.resumeAnchorAt||0,value.state.window?.closedAt||0);await save();await wait(Math.max(0,last+15000-now()));
     const numberIndex=value.state.drawn.length+1,key='draw-'+entry.epoch+'-'+numberIndex;
     check(!value.state.pending||journal.requests[key+'-reserve'],'v51_foreign_reservation');
     const reserved=await request(key+'-reserve',gamePath+'/reserve');check(reserved.pending?.token,'v51_reservation');
     const committed=await request(key+'-commit',gamePath+'/commit',{token:reserved.pending.token});value=await game();
     check(value.state.drawn.length===numberIndex&&value.state.lastCommit.token===reserved.pending.token&&committed.commit?.number===value.state.drawn.at(-1),'v51_commit_mismatch');
-    await measured('ball',{commit:structuredClone(value.state.lastCommit),epoch:entry.epoch,notBefore:value.state.lastCommit.at});
+    const firstQualifyingBall=roundIndex===0&&goalIndex===0&&value.books.some(book=>completionIndex(book.cards[roundIndex],pattern,value.state.drawn)!==null),input={commit:structuredClone(value.state.lastCommit),epoch:entry.epoch,notBefore:value.state.lastCommit.at,...(firstQualifyingBall?{firstQualifyingBall:true}:{})};
+    if(firstQualifyingBall){entry.firstQualifyingBall=input;await save();report('qualifying-ball-committed',{commitId:input.commit.token,epoch:entry.epoch,drawIndex:numberIndex});}
+    entry.pendingBall=input;await save();await finishPendingBall();
    }
+   // A failed read-only decoder gate may leave the already committed card
+   // qualifying. A conscious resume must finish that same one-time ball cue
+   // before it can enter the ordinary claim window.
+   if(entry.firstQualifyingBall&&!entry.firstQualifyingBallEvidence){entry.firstQualifyingBallEvidence=await measured('ball',structuredClone(entry.firstQualifyingBall));await save();}
    for(let index=1;index<=2;index++){
     const player=(await probes[index].api(gamePath)).game,book=player.books.find(book=>completionIndex(book.cards[roundIndex],pattern,player.state.drawn)!==null);
     if(!book)continue;const prefix='goal-'+roundIndex+'-'+goalIndex+'-family-'+index;
@@ -138,13 +160,15 @@ export function createV51ShowRehearsal({config,probes,read,write,ports={},now=Da
   entry.presentationEvidence=presentation;await save();
   let after=await game(),official=after.results.find(value=>value.id===result.id);check(official?.acknowledged===true&&after.state.goalWon===true&&!after.state.resultId&&!after.state.pending,'v51_result_unpublished');
   // The result port must return genuine received A/V and 2D→3D→2D evidence.
-  check(presentation.officialResultId===official.id&&presentation.winnerBookId===official.winner.bookId&&presentation.fullAnimation===true&&presentation.recordingSha256?.match(/^[a-f0-9]{64}$/)&&presentation.returned2D===true,'v51_result_recording');
+  check(presentation.officialResultId===official.id&&presentation.winnerBookId===official.winner.bookId&&presentation.recordingSha256?.match(/^[a-f0-9]{64}$/)&&presentation.returned2D===true,'v51_result_recording');
+  if(presentation.fullAnimation!==true)assertV51InterruptedEighth({config,game:after,result:official,evidence:presentation,priorPresentations:Object.fromEntries(Object.values(journal.steps).map(step=>step.evidence?.presentation).filter(Boolean).map(evidence=>[evidence.officialResultId,{evidence}]))});
+  else check(!(expectedInterruption&&after.results.findIndex(r=>r.id===official.id)===7),'v51_expected_eighth_fault_missing');
   const delivery=await request('delivery-'+official.id,gamePath+'/delivery',{resultId:official.id,delivered:true});check(delivery.game?.results.find(value=>value.id===official.id)?.delivered===true,'v51_prize_not_confirmed');
   after=await game();official=after.results.find(value=>value.id===result.id);journal.officialResults[official.id]=rehearsalHash(official);await save();
   return {resultId:official.id,gameCode:official.minigame,winnerBookId:official.winner.bookId,presentation,delivered:true};
  }
  async function finish(){return step('finish',async()=>{const before=await game();check(before.results.length===10&&before.results.every(result=>result.acknowledged&&result.delivered)&&!before.state.callId&&!before.state.drawHold&&!before.state.resultId,'v51_finale_not_ready');await request('finish-show',gamePath+'/finish');const after=await game();check(after.status==='finished'&&after.state.phase==='complete','v51_finish_not_confirmed');return snapshot(after);});}
- async function runHooks(kind,roundIndex,goalIndex){for(const hook of hooks[kind].filter(hook=>hook.roundIndex===roundIndex&&(kind==='afterRound'||hook.goalIndex===goalIndex))){const value=await game(),view=await studio();check(value.status==='running'&&value.state.roundIndex===roundIndex&&value.state.goalIndex===goalIndex&&value.state.paused===true&&view.programme?.source==='2d'&&view.programme.outputStatus==='verified','v51_hook_unsafe');for(const name of hook.incidents)await incident(name);}}
- async function run(){await initialize();const value=await game();check(value.plan.blocks.filter(block=>block.type==='round').length===4,'v51_four_rounds');await cards();await start();let roundIndex=-1;for(let index=0;index<value.plan.blocks.length;index++){const blockValue=value.plan.blocks[index];if(blockValue.type==='round'){roundIndex++;for(let goalIndex=0;goalIndex<blockValue.goals.length;goalIndex++){await goal(index,goalIndex);await runHooks('afterGoal',roundIndex,goalIndex);}await runHooks('afterRound',roundIndex,blockValue.goals.length-1);}else await block(index);}await finish();return {version:1,gameId:binding.gameId,status:'geslaagd',startedAt:journal.startedAt,finishedAt:now(),steps:Object.keys(journal.steps).length,requestedIncidentHooks:hooks,source:'ordinary-server-api',clockManipulated:false,operatorRehearsal:false};}
+ async function runHooks(kind,roundIndex,goalIndex,callIndex){for(const hook of hooks[kind].filter(hook=>kind==='afterCall'?hook.callIndex===callIndex:hook.roundIndex===roundIndex&&(kind==='afterRound'||hook.goalIndex===goalIndex))){const value=await game(),view=await studio();check(value.status==='running'&&value.state.roundIndex===roundIndex&&value.state.goalIndex===goalIndex&&value.state.paused===true&&view.programme?.source==='2d'&&view.programme.outputStatus==='verified','v51_hook_unsafe');if(kind==='afterCall'){const calls=value.plan.blocks.filter(block=>block.type==='call');check(callIndex===1&&calls.length===2&&roundIndex===2&&goalIndex===2&&value.results.length===9&&value.results.every(result=>result.acknowledged===true)&&value.plan.blocks[value.state.blockIndex]?.id===calls[1].id&&journal.steps['block-'+value.state.blockIndex]?.status==='geslaagd','v51_hook_call_checkpoint');}for(const name of hook.incidents)await incident(name);}}
+ async function run(){await initialize();const value=await game();check(value.plan.blocks.filter(block=>block.type==='round').length===4,'v51_four_rounds');await cards();await start();let roundIndex=-1,callIndex=-1;for(let index=0;index<value.plan.blocks.length;index++){const blockValue=value.plan.blocks[index];if(blockValue.type==='round'){roundIndex++;for(let goalIndex=0;goalIndex<blockValue.goals.length;goalIndex++){await goal(index,goalIndex);await runHooks('afterGoal',roundIndex,goalIndex);}await runHooks('afterRound',roundIndex,blockValue.goals.length-1);}else{await block(index);if(blockValue.type==='call')await runHooks('afterCall',roundIndex,value.plan.blocks.slice(0,index).filter(block=>block.type==='round').at(-1).goals.length-1,++callIndex);}}await finish();return {version:1,gameId:binding.gameId,status:'geslaagd',startedAt:journal.startedAt,finishedAt:now(),steps:Object.keys(journal.steps).length,requestedIncidentHooks:hooks,...(expectedInterruption?{expectedInterruption:'eighth-unreal-loss',uninterruptedAnimations:9,allTenAnimationsUninterrupted:false}:{}),source:'ordinary-server-api',clockManipulated:false,operatorRehearsal:false};}
  return {run,initialize,cards:async()=>{await initialize();return cards();},start:async()=>{await initialize();return start();},goal:async(...args)=>{await initialize();return goal(...args);},incident:async name=>{await initialize();return incident(name);},inspect:async()=>{await initialize();return {binding,snapshot:snapshot(await game()),steps:structuredClone(journal.steps),failures:structuredClone(journal.failures)};}};
 }

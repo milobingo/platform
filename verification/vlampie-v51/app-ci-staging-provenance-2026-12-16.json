@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "observedAt": "2026-12-16T12:14:43.096062+00:00",
+  "staging": {
+    "status": "ok",
+    "revision": "17ef98bf9c58e8dc49d61479ddb0f2305bc7922d",
+    "releaseId": "49791292557-1",
+    "configVersion": "staging-vlampie-v51-full-2026-12-16",
+    "checks": [
+      "http"
+    ]
+  },
+  "production": {
+    "status": "ok",
+    "revision": "d7d14958afe1b000d6da4f4310c0aab02c88da36",
+    "releaseId": "45229874387-1",
+    "configVersion": "production-2026-11-15-v1",
+    "checks": [
+      "http"
+    ]
+  },
+  "productionDeploymentRequested": false,
+  "ci": {
+    "id": 49788647961,
+    "url": "https://github.com/milobingo/platform/actions/runs/49788647961",
+    "headSha": "17ef98bf9c58e8dc49d61479ddb0f2305bc7922d",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "name": "verify",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "protectedStagingDeploy": {
+    "runId": 49791292557,
+    "url": "https://github.com/milobingo/platform/actions/runs/49791292557",
+    "releaseId": "49791292557-1",
+    "conclusion": "success"
+  },
+  "browserAcceptance": {
+    "passed": 157,
+    "failed": 0,
+    "source": "actual CI log main-ci.log"
+  },
+  "fullRehearsalCompleted": false,
+  "physicalOBS": false,
+  "physicalCast": false,
+  "approvedGames": []
+}

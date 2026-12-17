@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "at": 1797461121922,
+  "profile": "vlampie-v51-r3-closed-publication-loss-cleanup-preparation",
+  "sourceSha256": "a12fff8a6aed09d091ce1ce5afd96b5570d2075bbcb2a8a22455b54c6e937c33",
+  "testSha256": "dd35b40027f5af5f9133c90919db6b5d61446f597468f1e7e9c5a46582519f39",
+  "testsPassed": 7,
+  "testsFailed": 0,
+  "frozenBaseSha256": "8a2f6f161b9208ea513884b98b3420a7630d743d9c28229bf712f348b8af664a",
+  "installReceiptSha256": "ce2496edff45984cfdc5e49e283ddc7a75b18b0e7e8fd6aca8637212368924ba",
+  "remoteTools": "/tmp/vlampie-v51-r3-closed-media-cleanup-tools-20261216",
+  "inertImportPassed": true,
+  "actualRoleManifestSha256": "eecfb2df7e0c2ee804ce36cb1cadd5c23eb54922117bf89488672b2941d6f743",
+  "originalRoleManifestCopiedWxUnchanged": true,
+  "readonlyPrehash": {
+    "completed": true,
+    "resultSha256": "e327ab099a1bea37c403253163e392bd4053b6c54d7d13b88d6eafa04550503e",
+    "originalFilesUnchanged": 490,
+    "originalManifestSha256": "625654d7d2f1a75fada3850399bb095a7bfd8847b094af8402e9d066d98ae2c4",
+    "nativeBuildSha256": "08493698fa0ea027a2f06af5f3bd62bec4d536e008f2a47ddd000bb2bd3b46a6"
+  },
+  "normalCleanupApiPerformedByThisTool": false,
+  "cleanupInspectPerformed": false,
+  "signalSent": false,
+  "programmeOutputVerifiedNow": false,
+  "mediaRecovered": false,
+  "hourPassed": false,
+  "futureActualGoRequired": true
+}

@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "environment": "besloten staging",
+  "gameId": "ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6",
+  "generation": 9,
+  "originalScopeExpiresAt": "2026-12-16T19:11:50.363Z",
+  "performed": true,
+  "simulated": false,
+  "realParticipants": 0,
+  "startedAt": "2026-12-16T18:08:57.501Z",
+  "finishedAt": "2026-12-16T18:08:58.701Z",
+  "normalIdentityRequests": 6,
+  "identitiesAndRolesVerified": true,
+  "sourceSha256": "4c9d5f1045e54ea3c1b7718c25a5c822f4d7e191e0f57fd4fed3304b7abed8ba",
+  "privateReceiptSha256": "2e3158b71fdc017292353e92832b3b9bcec93deae2343fd512acb1a70c804b5b",
+  "sessions": [
+    {
+      "role": "regie",
+      "identityVerified": true,
+      "observedAt": "2026-12-16T18:08:57.911Z",
+      "priorExplicitSessionIssuedAt": "2026-12-16T17:10:13.000Z",
+      "priorExplicitSessionExpiresAt": "2026-12-16T18:10:13.000Z",
+      "beforeProbeIssuedAt": "2026-12-16T18:08:43.000Z",
+      "beforeProbeExpiresAt": "2026-12-16T19:08:43.000Z",
+      "afterProbeIssuedAt": "2026-12-16T18:08:43.000Z",
+      "afterProbeExpiresAt": "2026-12-16T19:08:43.000Z",
+      "changedDuringProbe": false,
+      "remainingSecondsAtObservation": 3585
+    },
+    {
+      "role": "gezin A",
+      "identityVerified": true,
+      "observedAt": "2026-12-16T18:08:58.285Z",
+      "priorExplicitSessionIssuedAt": "2026-12-16T17:10:13.000Z",
+      "priorExplicitSessionExpiresAt": "2026-12-16T18:10:13.000Z",
+      "beforeProbeIssuedAt": "2026-12-16T18:08:44.000Z",
+      "beforeProbeExpiresAt": "2026-12-16T19:08:44.000Z",
+      "afterProbeIssuedAt": "2026-12-16T18:08:44.000Z",
+      "afterProbeExpiresAt": "2026-12-16T19:08:44.000Z",
+      "changedDuringProbe": false,
+      "remainingSecondsAtObservation": 3585
+    },
+    {
+      "role": "gezin B",
+      "identityVerified": true,
+      "observedAt": "2026-12-16T18:08:58.698Z",
+      "priorExplicitSessionIssuedAt": "2026-12-16T17:10:14.000Z",
+      "priorExplicitSessionExpiresAt": "2026-12-16T18:10:14.000Z",
+      "beforeProbeIssuedAt": "2026-12-16T18:08:44.000Z",
+      "beforeProbeExpiresAt": "2026-12-16T19:08:44.000Z",
+      "afterProbeIssuedAt": "2026-12-16T18:08:44.000Z",
+      "afterProbeExpiresAt": "2026-12-16T19:08:44.000Z",
+      "changedDuringProbe": false,
+      "remainingSecondsAtObservation": 3585
+    }
+  ],
+  "observedRenewalBeforeProbe": true,
+  "renewalTriggerInstrumented": false,
+  "probeCausedRenewal": false,
+  "logins": 0,
+  "exports": 0,
+  "cookieInstallations": 0,
+  "pageReloads": 0,
+  "newAccounts": 0,
+  "newRoles": 0,
+  "showScopeExtended": false,
+  "credentialsIncluded": false,
+  "limits": [
+    "De exacte aanvraag die de eerdere gewone sessievernieuwing veroorzaakte is niet geïnstrumenteerd.",
+    "Dit is identiteits- en sessiemetadatabewijs; geen nieuwe autorisatie of verlenging van de showmachtiging."
+  ]
+}

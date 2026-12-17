@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "status": "geslaagd voor adapterherstel; videoketen nog open",
+  "gameId": "ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6",
+  "generation": 9,
+  "expiresAt": 1797448310363,
+  "adapter": {
+    "pid": 232032,
+    "uid": 1000,
+    "startTicks": "255483392",
+    "cmdSha256": "09e6565adafe4f52d55f04b66c8c16836beeb5a2b17a4d21a42cd9da5c3e6878",
+    "candidateSha256": "4a2a311e46d0f258f16c30970e6426b6065e156ab898adeabbf7fe30c7d9cfe4",
+    "originalRuntimeAdapterSha256": "b000580096a9ca38d55475b3138a10b94d2c839a5863ce31a08d5a370b0323d6",
+    "pollMs": 250
+  },
+  "actualLaunchAt": 1797441731102,
+  "stderrBytes": 0,
+  "terminalException": null,
+  "lateReadOnlySampler": {
+    "firstAt": 1797441777703,
+    "lastAt": 1797441850628,
+    "samples": 146,
+    "durationMs": 72925,
+    "nativeExactPacketMatches": 142,
+    "nonMatches": "Four samples crossed an in-progress native application; retained as non-matches.",
+    "canonicalPauseViolations": 0,
+    "packetAgeMs": {
+      "min": 28,
+      "max": 1163,
+      "p50": 383,
+      "p95": 766
+    },
+    "sequenceDelta": 110,
+    "actualStepsPerSecond": 1.5083990401097018,
+    "observationsBytes": 122005,
+    "observationsSha256": "ca6c2275c125b0dc447f9296bbd30a4d712efc062fee85fefda4896d51e57d2d",
+    "summarySha256": "7edf58295c7b6eae6d9d80e29674746aba9e41000853d207aeebe4833ea94b3a"
+  },
+  "preserved": {
+    "paused": true,
+    "programmeSource": "2d",
+    "drawn": [
+      38
+    ],
+    "epoch": "727ead9a-a55b-4351-8960-dbb58e5394e9",
+    "commitId": "21d38f3c-6acf-4ea1-a706-ff58e41404a7",
+    "nativeCaptureId": "01a27f7a-d9b0-7d5f-9e9c-41c88d42dd70",
+    "audioOwner": "existing-output",
+    "audioSpeaking": false,
+    "audioMouth": 0,
+    "reveal": null,
+    "replayAudio": false,
+    "queuedCommands": 0,
+    "nativeRestarted": false,
+    "programmeRestarted": false,
+    "scopeExtended": false,
+    "retriesChanged": false
+  },
+  "limits": [
+    "The sampler started after launch; the first transient recovery packet was not captured and is not claimed as runtime evidence.",
+    "No programme publisher was active. This baseline does not prove a stable full media chain or exclude contention under its additional heartbeats.",
+    "No new ball, result, cue, source switch, media restart or audio playback was performed by this observation."
+  ],
+  "lastSampleNear120SecondsAt": 1797441850628,
+  "postWindowCheck": {
+    "at": 1797441979307,
+    "pid": 232032,
+    "alive": true,
+    "packetAt": 1797441978971,
+    "sequence": 379,
+    "nativeApplied": true,
+    "drawn": [
+      38
+    ],
+    "hold": "pause",
+    "replayAudio": false,
+    "reveal": null,
+    "programmeSource": "2d"
+  }
+}

@@ -1,0 +1,316 @@
+{
+  "version": 1,
+  "at": 1797435172902,
+  "gameId": "ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6",
+  "environment": "staging",
+  "runtime": "/tmp/vlampie-v51-staging-full-show-r2-20261216",
+  "startProofs": {
+    "native-transfer-proof.json": {
+      "sha256": "b7de3f433c69cf4ef3e6a0f8a4607110efa51c30cc4dc4b6287e32fc75870848",
+      "value": {
+        "version": 1,
+        "gameId": "ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6",
+        "engineId": "2753fe86-2f79-486c-9c9c-27622348528f",
+        "generation": 9,
+        "expiresAt": 1797448310363,
+        "metadataSha256": "0bfb9827fec322562d8fba4920c691a06f5b8025631ab94d56aa20d1075347df",
+        "metadataBytes": 430,
+        "encryptedTransfer": true,
+        "grantWritten": true,
+        "privateTransferKeyRemoved": true,
+        "plaintextPrinted": false
+      }
+    },
+    "warm-ddc-copy-proof.json": {
+      "sha256": "329ddc66f6b7a780320c217f2d8b099ce8cda13edafaefa92b3e5bb387ce5e3b",
+      "value": {
+        "version": 1,
+        "at": 1797434808751,
+        "gameId": "ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6",
+        "engineId": "2753fe86-2f79-486c-9c9c-27622348528f",
+        "generation": 9,
+        "expiresAt": 1797448310363,
+        "source": "/tmp/vlampie-v51-video-B5-original-A-queue32-warm-grand-case82-20261216/ddc",
+        "target": "/tmp/vlampie-v51-staging-full-show-r2-20261216/ddc",
+        "sourceManifestSha256": "4740dc4e8c3dc61ee66ed4557309bbe2f58b50f7ca06127682bbbb7d77f4c107",
+        "metadataSha256": "0bfb9827fec322562d8fba4920c691a06f5b8025631ab94d56aa20d1075347df",
+        "files": 1867,
+        "bytes": 225192159,
+        "sourceVerifiedBeforeAndAfter": true,
+        "targetFilesIdentical": true,
+        "sourceModified": false,
+        "processesStarted": false,
+        "freeAfterBytes": 1025187840
+      }
+    },
+    "preflight-pins-proof.json": {
+      "sha256": "c195932c7e00e9ec2f2543b156dfb77873f52667060c1055a0c625593e936466",
+      "value": {
+        "version": 1,
+        "at": 1797434833190,
+        "originalFilesUnchanged": 490,
+        "pinsVerified": true,
+        "nativeBuildSha256": "08493698fa0ea027a2f06af5f3bd62bec4d536e008f2a47ddd000bb2bd3b46a6",
+        "startsProcesses": false
+      }
+    },
+    "native-start-stage1.json": {
+      "sha256": "94219423f49ddb0af3a87b7bf9a930bee53811cc86ed16aec56449f5baaab804",
+      "value": {
+        "version": 1,
+        "gameId": "ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6",
+        "engineId": "2753fe86-2f79-486c-9c9c-27622348528f",
+        "generation": 9,
+        "expiresAt": 1797448310363,
+        "roles": [
+          {
+            "role": "sidecar",
+            "pid": 227576,
+            "uid": 1000,
+            "startTicks": "254795607",
+            "launchArgv": [
+              "/tmp/vlampie-v5-tools-20261215/node-v24.18.0-linux-x64/bin/node",
+              "/tmp/vlampie-v51-native-r2-tools-v2-20261216/bridge/sidecar.mjs",
+              "/tmp/vlampie-v51-staging-full-show-r2-20261216/private/sidecar.json"
+            ],
+            "launchArgvSha256": "f47c374717e4e13c5080b661946d5add900dbe97834e7aaf884b202c55a2ceec",
+            "actualCmdSha256AtStart": "f47c374717e4e13c5080b661946d5add900dbe97834e7aaf884b202c55a2ceec",
+            "log": "/tmp/vlampie-v51-staging-full-show-r2-20261216/sidecar-r2-start.log",
+            "at": 1797434853371
+          },
+          {
+            "role": "geometry",
+            "pid": 227588,
+            "uid": 1000,
+            "startTicks": "254795619",
+            "launchArgv": [
+              "/tmp/vlampie-v5-tools-20261215/node-v24.18.0-linux-x64/bin/node",
+              "/tmp/vlampie-v51-native-r2-tools-v2-20261216/bridge/geometry-worker.mjs",
+              "/tmp/vlampie-v51-staging-full-show-r2-20261216/private/geometry.json"
+            ],
+            "launchArgvSha256": "78116bada0e78315867c37df973c81bb6364dc0563332cfa9cece5c07b8412d3",
+            "actualCmdSha256AtStart": "78116bada0e78315867c37df973c81bb6364dc0563332cfa9cece5c07b8412d3",
+            "log": "/tmp/vlampie-v51-staging-full-show-r2-20261216/geometry-r2-start.log",
+            "at": 1797434853493
+          },
+          {
+            "role": "native-launch",
+            "pid": 227599,
+            "uid": 1000,
+            "startTicks": "254795632",
+            "launchArgv": [
+              "bash",
+              "/tmp/vlampie-v51-native-r2-tools-v2-20261216/Start-R2-Native.sh"
+            ],
+            "launchArgvSha256": "0047f5d2c64115e8d7babdee9c7312620dfb5b5ef4ec5dcca9d60422c9519df8",
+            "actualCmdSha256AtStart": "b992b2ced9f1fd6642b3b68f99d4ad122c011deb9e13da1d6bb756cf1be1ae2f",
+            "log": "/tmp/vlampie-v51-staging-full-show-r2-20261216/native-launch-r2-start.log",
+            "at": 1797434853616
+          }
+        ],
+        "adapterStarted": false,
+        "grantPrinted": false,
+        "programmeSourceChanged": false
+      }
+    },
+    "native-start-stage2.json": {
+      "sha256": "2533f65a9aff51df563032978725696c8626e7a0dadd3dc392f7159d0f1a3c8c",
+      "value": {
+        "version": 1,
+        "gameId": "ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6",
+        "engineId": "2753fe86-2f79-486c-9c9c-27622348528f",
+        "generation": 9,
+        "expiresAt": 1797448310363,
+        "nativeIdentity": {
+          "pid": 227599,
+          "startTicks": "254795632",
+          "cmdSha256": "9aa87c95b32c4da9aef484709e031ce956bd3788608c7c9ba5e9e633e3580020"
+        },
+        "roles": [
+          {
+            "role": "programme-jpeg",
+            "pid": 227794,
+            "uid": 1000,
+            "startTicks": "254803242",
+            "argv": [
+              "python3",
+              "-B",
+              "/tmp/vlampie-v51-native-r2-tools-v2-20261216/native/private-jpeg-capture-v51.py",
+              "--runtime",
+              "/tmp/vlampie-v51-staging-full-show-r2-20261216"
+            ],
+            "cmdSha256": "14572daccbf5ccc9da580de4d00f5e50946b97596828745c557e8e7c5fe5d97d",
+            "at": 1797434929716
+          },
+          {
+            "role": "preview-jpeg",
+            "pid": 227795,
+            "uid": 1000,
+            "startTicks": "254803254",
+            "argv": [
+              "python3",
+              "-B",
+              "/tmp/vlampie-v51-native-r2-tools-v2-20261216/native/private-preview-jpeg-v51.py",
+              "--runtime",
+              "/tmp/vlampie-v51-staging-full-show-r2-20261216",
+              "--fps",
+              "8"
+            ],
+            "cmdSha256": "fdb666fcad5e875fd7b47f819d9f608cf56d0c8086d4b9bfce7ac301387bf629",
+            "at": 1797434929838
+          },
+          {
+            "role": "resource",
+            "pid": 227796,
+            "uid": 1000,
+            "startTicks": "254803266",
+            "argv": [
+              "python3",
+              "-B",
+              "/tmp/vlampie-v51-native-r2-tools-v2-20261216/diagnostics/video-full-resource-sample.py",
+              "--runtime",
+              "/tmp/vlampie-v51-staging-full-show-r2-20261216",
+              "--pid",
+              "227599",
+              "--start-ticks",
+              "254795632"
+            ],
+            "cmdSha256": "ba884a3e9bd72050ebca6e31923decaaa65b996ba53649c740f1201986ec2629",
+            "at": 1797434929959
+          }
+        ],
+        "adapterStarted": false,
+        "programmeSourceChanged": false,
+        "bytecodeOnlyMovedToPrivateAudit": "/tmp/vlampie-v51-staging-full-show-r2-20261216/private/native-launch-own-bytecode.pyc"
+      }
+    },
+    "native-start-adapter.json": {
+      "sha256": "2c6dc90fbcb67f372eafe284e94a8eea4e2718c19f518b321ab216adeb1a5e83",
+      "value": {
+        "version": 1,
+        "at": 1797435114131,
+        "gameId": "ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6",
+        "engineId": "2753fe86-2f79-486c-9c9c-27622348528f",
+        "generation": 9,
+        "expiresAt": 1797448310363,
+        "pid": 228058,
+        "uid": 1000,
+        "startTicks": "254821655",
+        "cmdSha256": "9122483ec3ca5186b18e8aecc7d1cf8ba8cfbc18cea726670a87ebcd925ff281",
+        "nativeIpcReadinessVerified": true,
+        "actualNativeInitElapsedSeconds": 260.516,
+        "programmeSourceChanged": false
+      }
+    }
+  },
+  "currentNative": {
+    "ipc/platform-v5.json": {
+      "gameId": "ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6",
+      "engineId": "2753fe86-2f79-486c-9c9c-27622348528f",
+      "generation": 9,
+      "sequence": 85,
+      "expiresAt": 1797435182543,
+      "programmeSource": "2d",
+      "environment": "https://milo-staging.dgwebservices.nl",
+      "recovery": false,
+      "replayAudio": false,
+      "snapshot": {
+        "epoch": "",
+        "roundIndex": -1,
+        "goalIndex": 0,
+        "drawn": [],
+        "lastNumber": null,
+        "hold": "pause",
+        "phase": "interlude"
+      },
+      "reveal": null,
+      "commands": 0
+    },
+    "ipc/response-v5.json": {
+      "gameId": "ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6",
+      "engineId": "2753fe86-2f79-486c-9c9c-27622348528f",
+      "generation": 9,
+      "sequence": 85,
+      "status": "applied",
+      "capturedAt": 1797435172578,
+      "nativeBuildSha256": "08493698fa0ea027a2f06af5f3bd62bec4d536e008f2a47ddd000bb2bd3b46a6",
+      "captureId": "01a27f7a-d9b0-7d5f-9e9c-41c88d42dd70",
+      "programmeSource": "2d",
+      "environment": "https://milo-staging.dgwebservices.nl",
+      "drawn": [],
+      "audioOwner": "existing-output",
+      "localAudio": false,
+      "previewState": {
+        "available": true,
+        "independentCamera": true,
+        "localAudio": false,
+        "programmeConfirmed": false,
+        "camera": "wide",
+        "width": 640,
+        "height": 360,
+        "captureRequests": 1752,
+        "captureId": "01a27f7a-d9b1-7c4e-a357-404eee33daf3",
+        "programmeViewTargetUnchanged": true,
+        "position": {
+          "x": -1510,
+          "y": -24.164214372634888,
+          "z": 365
+        },
+        "fov": 64
+      }
+    },
+    "capture/frame.json": {
+      "gameId": "ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6",
+      "engineId": "2753fe86-2f79-486c-9c9c-27622348528f",
+      "generation": 9,
+      "epoch": "",
+      "sequence": 1759,
+      "capturedAt": 1797435172860,
+      "expiresAt": 1797435182543,
+      "nativeBuildSha256": "08493698fa0ea027a2f06af5f3bd62bec4d536e008f2a47ddd000bb2bd3b46a6",
+      "captureId": "01a27f7a-d9b0-7d5f-9e9c-41c88d42dd70",
+      "width": 1280,
+      "height": 720,
+      "role": "programme",
+      "environment": "https://milo-staging.dgwebservices.nl"
+    },
+    "capture-jpeg/frame.json": {
+      "gameId": "ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6",
+      "engineId": "2753fe86-2f79-486c-9c9c-27622348528f",
+      "generation": 9,
+      "epoch": "",
+      "sequence": 1758,
+      "capturedAt": 1797435172828,
+      "expiresAt": 1797435182543,
+      "nativeBuildSha256": "08493698fa0ea027a2f06af5f3bd62bec4d536e008f2a47ddd000bb2bd3b46a6",
+      "captureId": "01a27f7a-d9b0-7d5f-9e9c-41c88d42dd70",
+      "width": 1280,
+      "height": 720,
+      "role": "programme",
+      "environment": "https://milo-staging.dgwebservices.nl"
+    },
+    "preview-jpeg/frame.json": {
+      "gameId": "ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6",
+      "engineId": "2753fe86-2f79-486c-9c9c-27622348528f",
+      "generation": 9,
+      "epoch": "",
+      "sequence": 1754,
+      "capturedAt": 1797435172784,
+      "expiresAt": 1797435182543,
+      "nativeBuildSha256": "08493698fa0ea027a2f06af5f3bd62bec4d536e008f2a47ddd000bb2bd3b46a6",
+      "captureId": "01a27f7a-d9b1-7c4e-a357-404eee33daf3",
+      "width": 640,
+      "height": 360,
+      "camera": "wide",
+      "role": "preview",
+      "environment": "https://milo-staging.dgwebservices.nl"
+    }
+  },
+  "programmeReceived": false,
+  "physicalOBS": false,
+  "sourceChangedByNativeAgent": false,
+  "vsmOverflowWarnings": 0,
+  "freeBytes": 1007656960,
+  "nativeObserverLobbyNote": "Initial empty epoch is legitimate lobby. Generic native observation and UI preview upload remain UUID-strict and are not claimed before the first normal round.",
+  "bundleManifestSha256": "5e4f32f1551b1ae06d9b58d644b9ccf68cf3ffdff3b550a78c29714e9c1ed55b"
+}

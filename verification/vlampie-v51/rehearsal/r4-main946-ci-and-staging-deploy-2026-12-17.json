@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "at": 1797471865795,
+  "runId": "49950904918",
+  "url": "https://github.com/milobingo/platform/actions/runs/49950904918",
+  "headSha": "946c787fa77d5be136af159e6a9c388e115dd509",
+  "status": "completed",
+  "conclusion": "success",
+  "jobCompletedAt": "2026-12-17T01:43:27Z",
+  "completeFetchedLogSha256": "73d556b90e2462da95fb963613ecea63cb355014c126aa77ffe199844145df0d",
+  "completeLogRetainedInGitHub": true,
+  "curatedOnly": true,
+  "browserCasesPassed": 157,
+  "blockedAutoplayCasePassed": true,
+  "resultComponentCasesPassed": 10,
+  "resultComponentFailures": 0,
+  "resultComponentSkips": 0,
+  "localChromiumStarted": false,
+  "stagingDeploymentClaim": false,
+  "productionChanged": false,
+  "selectedLogLines": [
+    "verify\tBrowser acceptance\t2026-12-17T01:37:58.4547498Z   \u2713    6 tests/browser/broadcast-preparation.spec.mjs:156:1 \u203a blocked autoplay keeps a compact activation fallback until a real programme tone finishes; simulated scoped API (4.2s)",
+    "verify\tBrowser acceptance\t2026-12-17T01:43:04.5093731Z   157 passed (5.8m)",
+    "verify\tV51 recovery component acceptance\t2026-12-17T01:43:05.5176446Z \u2714 real result UI 320: stopped native timeline can consciously fall back through confirmed2D without any native end evidence (653.147817ms)",
+    "verify\tV51 recovery component acceptance\t2026-12-17T01:43:05.9159087Z \u2714 real result UI 390: stopped native timeline can consciously fall back through confirmed2D without any native end evidence (398.697446ms)",
+    "verify\tV51 recovery component acceptance\t2026-12-17T01:43:06.3130341Z \u2714 real result UI 1920: stopped native timeline can consciously fall back through confirmed2D without any native end evidence (396.882707ms)",
+    "verify\tV51 recovery component acceptance\t2026-12-17T01:43:06.6870830Z \u2714 native end and fallback still require their own current confirmations; observers cannot release or take a source (373.417332ms)",
+    "verify\tV51 recovery component acceptance\t2026-12-17T01:43:06.6871996Z \u2714 a current producer stays authorized for 2D fallback when Unreal is unavailable, while stale/other producer identities remain read-only (0.439301ms)",
+    "verify\tV51 recovery component acceptance\t2026-12-17T01:43:06.9709955Z \u2714 native recovery is an explicit current-result action after engine reconnect and never starts playback or announces a winner (273.017735ms)",
+    "verify\tV51 recovery component acceptance\t2026-12-17T01:43:07.3681271Z \u2714 failed-before-applied UI 320: explicit confirmation uses the real owner route, creates a new ID and rejects an old native ACK (403.156942ms)",
+    "verify\tV51 recovery component acceptance\t2026-12-17T01:43:07.7063884Z \u2714 failed-before-applied UI 390: explicit confirmation uses the real owner route, creates a new ID and rejects an old native ACK (338.536662ms)",
+    "verify\tV51 recovery component acceptance\t2026-12-17T01:43:08.0631673Z \u2714 failed-before-applied UI 1920: explicit confirmation uses the real owner route, creates a new ID and rejects an old native ACK (361.132199ms)",
+    "verify\tV51 recovery component acceptance\t2026-12-17T01:43:08.3479570Z \u2714 failed preparation UI never offers retry after applied/complete/timeline/release/3D or exhausted attempts, and disconnected/read-only clients cannot confirm it (284.946322ms)",
+    "verify\tV51 recovery component acceptance\t2026-12-17T01:43:08.3744240Z \u2139 tests 10",
+    "verify\tV51 recovery component acceptance\t2026-12-17T01:43:08.3744776Z \u2139 pass 10",
+    "verify\tV51 recovery component acceptance\t2026-12-17T01:43:08.3744973Z \u2139 fail 0",
+    "verify\tV51 recovery component acceptance\t2026-12-17T01:43:08.3745375Z \u2139 skipped 0",
+    "verify\tOutput heartbeat timing acceptance\t2026-12-17T01:43:17.6870937Z \u2714 real browser pending heartbeat survives a 5.75-second successful request (5925.539832ms)",
+    "verify\tOutput heartbeat timing acceptance\t2026-12-17T01:43:24.3036284Z \u2714 real browser pending heartbeat stops at its actual lease (6617.146039ms)",
+    "verify\tOutput heartbeat timing acceptance\t2026-12-17T01:43:24.3223515Z \u2139 tests 2",
+    "verify\tOutput heartbeat timing acceptance\t2026-12-17T01:43:24.3223961Z \u2139 pass 2",
+    "verify\tOutput heartbeat timing acceptance\t2026-12-17T01:43:24.3224141Z \u2139 fail 0"
+  ],
+  "stagingDeployment": {
+    "runId": "49953129154",
+    "url": "https://github.com/milobingo/platform/actions/runs/49953129154",
+    "conclusion": "success",
+    "publicHealth": {
+      "status": "ok",
+      "revision": "946c787fa77d5be136af159e6a9c388e115dd509",
+      "releaseId": "49953129154-1",
+      "configVersion": "staging-vlampie-v51-full-r4-2026-12-16"
+    },
+    "rootReadAt": "2026-12-17T01:48:07Z",
+    "productionChanged": false
+  },
+  "actualRehearsalClientProvenance": {
+    "existingOwnerAndOutputClientRelease": "0753e2edf7cf87aad0e40fa966c24fea8b698a82",
+    "reloadedForDeployment": false,
+    "serverRelease": "946c787fa77d5be136af159e6a9c388e115dd509"
+  }
+}

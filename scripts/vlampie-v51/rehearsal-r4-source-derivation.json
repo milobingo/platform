@@ -1,0 +1,307 @@
+{
+  "version": 1,
+  "gameId": "6927c706-5b2c-4170-8499-9d9a90af449e",
+  "scopeIssued": false,
+  "processesStarted": 0,
+  "variants": {
+    "scripts/vlampie-v51/rehearsal-r4-auth-export.mjs": {
+      "source": "scripts/vlampie-v51/rehearsal-r3-auth-export.mjs",
+      "sourceSha256": "9477d00ed4be9dd011e2d9578fdcffdd035324ee70002a6ac149f1e3c9cac47a",
+      "variantSha256": "6bbb9f7f7023eb9b2713f24447af78c02bbad3b80b03c3d98dc19a070f092b8b",
+      "originalUnchanged": true
+    },
+    "scripts/vlampie-v51/rehearsal-r4-auth-refresh.mjs": {
+      "source": "scripts/vlampie-v51/rehearsal-r3-auth-refresh.mjs",
+      "sourceSha256": "1734e88eba979fea6039f0809c81d850a5cf0d486e19ecbaa15b57ec5cef4674",
+      "variantSha256": "36cd00e0f6e6dc0a51b8d52608e9d3ec84f84566d2c89c327b583cba3ba5ac6f",
+      "originalUnchanged": true
+    },
+    "scripts/vlampie-v51/rehearsal-r4-authority.mjs": {
+      "source": "scripts/vlampie-v51/rehearsal-r3-authority.mjs",
+      "sourceSha256": "eba2d5adb0da7670a7cad354975759a72fc6fda3c11da90cb494878d14ba2107",
+      "variantSha256": "5f3cd6c6a04be32825d88e1f749145dad4e0243f219a2f1a555ec9f43d00030e",
+      "originalUnchanged": true
+    },
+    "scripts/vlampie-v51/rehearsal-r4-binding.mjs": {
+      "source": "scripts/vlampie-v51/rehearsal-r3-binding.mjs",
+      "sourceSha256": "656fef28d06b25e882085430c1c41feedd1fb5f22d32c8560be7da4df2ceedeb",
+      "variantSha256": "93c6d125197233a2843bfce9d2b26ac6e905eb9b324a6bbeee694236898afdfd",
+      "originalUnchanged": true,
+      "initialVariantSha256": "826b9b4d32b22fab7807f6a8c52fde8ed1fab9af3ea62980c22335295e9042fa"
+    },
+    "scripts/vlampie-v51/rehearsal-r4-bootstrap.mjs": {
+      "source": "scripts/vlampie-v51/rehearsal-r3-bootstrap.mjs",
+      "sourceSha256": "698c2d115067c4b9b4b472d4937975315c4590b1be46a7ea183cd872a3aedaa4",
+      "variantSha256": "58f4727bb640fa5ae072ac0e4ee1c66fb1c4cdb553ab42ca076ba3a1b73e4ea8",
+      "originalUnchanged": true
+    },
+    "scripts/vlampie-v51/rehearsal-r4-browser-api.mjs": {
+      "source": "scripts/vlampie-v51/rehearsal-r3-browser-api.mjs",
+      "sourceSha256": "8ea251ea1115891487496db2effd1850b73f3e6056423d4792494e50db751328",
+      "variantSha256": "930264e0bc1b73badc86949e822d867c6ffb67c65b0d2483dc7600303b351d32",
+      "originalUnchanged": true
+    },
+    "scripts/vlampie-v51/rehearsal-r4-call-browser.mjs": {
+      "source": "scripts/vlampie-v51/rehearsal-r3-call-browser.mjs",
+      "sourceSha256": "26985cc6a3cdda03d0a93ae71a2fb6227d35d422cbfe6b02219fc330c708dc35",
+      "variantSha256": "1fdc4243ab2a44ff3202fc6897c60f1521c4fd8d72ba5f8bf57723e73ec0aab9",
+      "originalUnchanged": true
+    },
+    "scripts/vlampie-v51/rehearsal-r4-call-cache.mjs": {
+      "source": "scripts/vlampie-v51/rehearsal-r3-call-cache.mjs",
+      "sourceSha256": "a0610f581edf558eaea92b896c2e0770c89aecd3d81e55ad98a088cffe17cc77",
+      "variantSha256": "a6c38b3eb0494edcdf3861875599f90259bda58ef6f2a9220ba877177101ca60",
+      "originalUnchanged": true
+    },
+    "scripts/vlampie-v51/rehearsal-r4-call-failure.mjs": {
+      "source": "scripts/vlampie-v51/rehearsal-r3-call-failure.mjs",
+      "sourceSha256": "eeaaf799d94fc2cd884de4cc5218ff7d165c54faeadd1542d749e6dd225062cd",
+      "variantSha256": "73a03ee74b4fa5c602caf96664427b0de12879d7ccf8f08b0899311de6b2281a",
+      "originalUnchanged": true
+    },
+    "scripts/vlampie-v51/rehearsal-r4-call-import-review.mjs": {
+      "source": "scripts/vlampie-v51/rehearsal-r3-call-import-review.mjs",
+      "sourceSha256": "4bc83ba0aeba713571d0165a0e7be1d113ee879dee85923f6b8d41c0ae61b817",
+      "variantSha256": "b7c7266e83ba310867bb9a0373a63d0e7b9bdbbabf9ebf4045eaa0450daeb0a9",
+      "originalUnchanged": true
+    },
+    "scripts/vlampie-v51/rehearsal-r4-call-import.mjs": {
+      "source": "scripts/vlampie-v51/rehearsal-r3-call-import.mjs",
+      "sourceSha256": "75e27f2dceec728dddc6f3da178b3d1e89dad978d9ff7e6b41bdfe8838219954",
+      "variantSha256": "b1ee1b34b09e45f694d4ac49f4556e3304fbb4ee572e87d8e68bdee784d7bcc5",
+      "originalUnchanged": true
+    },
+    "scripts/vlampie-v51/rehearsal-r4-call-network.mjs": {
+      "source": "scripts/vlampie-v51/rehearsal-r3-call-network.mjs",
+      "sourceSha256": "eff24890fc0d787e828e7733db7a9bf7edf4408d2f88de00adad7f1f62411af9",
+      "variantSha256": "aff546d936c799e252b3de8bdfd2472c22bedcdc5d44d3333cfba365bc14537b",
+      "originalUnchanged": true
+    },
+    "scripts/vlampie-v51/rehearsal-r4-call-reuse.mjs": {
+      "source": "scripts/vlampie-v51/rehearsal-r3-call-reuse.mjs",
+      "sourceSha256": "2586a2d229e855c02b1623bd0f3e7009be85778ae6726de41375484658f33ed5",
+      "variantSha256": "5c092f415ccf27ddedc695b7f0f361de4e5ea35b617de1c476a92824a3e3482a",
+      "originalUnchanged": true
+    },
+    "scripts/vlampie-v51/rehearsal-r4-clients.mjs": {
+      "source": "scripts/vlampie-v51/rehearsal-r3-clients.mjs",
+      "sourceSha256": "3c78c2e3e121bc50014de66a733682b5d588c04dfaefaf52095a849ec8938c3c",
+      "variantSha256": "5bc75d5b6942df6234a3c342f7b06eeb893db275b6c7c3f15d98ef77ed2b8f2e",
+      "originalUnchanged": true
+    },
+    "scripts/vlampie-v51/rehearsal-r4-clips.mjs": {
+      "source": "scripts/vlampie-v51/rehearsal-r3-clips.mjs",
+      "sourceSha256": "febc96dda33a7365b66f25344dc038c9e438f14e7d3490341f5d9e2b7e7f193e",
+      "variantSha256": "22f2b9d9d791e215e9338fe44918eadc17da23c012151a9e44dc45dde81191be",
+      "originalUnchanged": true
+    },
+    "scripts/vlampie-v51/rehearsal-r4-continuation.mjs": {
+      "source": "scripts/vlampie-v51/rehearsal-r3-continuation.mjs",
+      "sourceSha256": "de0b8639d7d9010d1532cb2bafcfc133bedbb543f550ab1c7d95df3ce52cfdd1",
+      "variantSha256": "8b23e9d9ac7146da71f4372ded937e2f4cc9cfdf40c3ea717ead0bca4b4f6623",
+      "originalUnchanged": true
+    },
+    "scripts/vlampie-v51/rehearsal-r4-continued-soak.mjs": {
+      "source": "scripts/vlampie-v51/rehearsal-r3-continued-soak.mjs",
+      "sourceSha256": "8bf969c0cdcf69a7ef23487abab4b877f5191863d56bdac4c506cdac9fc25424",
+      "variantSha256": "94dbaa3cbd4cd46a48526c39c4218b05086d938cf3769eecf8142f1cd798ddd4",
+      "originalUnchanged": true,
+      "initialVariantSha256": "41ded2f49e03c62becf9716919ec1494c6ff81c94bc3f331d5b920e852bdc0c4"
+    },
+    "scripts/vlampie-v51/rehearsal-r4-eighth-file-handover.mjs": {
+      "source": "scripts/vlampie-v51/rehearsal-r3-eighth-file-handover.mjs",
+      "sourceSha256": "4d3dd755ddf822d46e2eadb13e7b701ca6db038f340f687303f2bc94872725e6",
+      "variantSha256": "0027a7168f86c491e448b24bd22e03d668639d1987fe492fa097617e8fd545c5",
+      "originalUnchanged": true
+    },
+    "scripts/vlampie-v51/rehearsal-r4-eighth-interruption.mjs": {
+      "source": "scripts/vlampie-v51/rehearsal-r3-eighth-interruption.mjs",
+      "sourceSha256": "7802299b7595172e0f2e005da4d59fb3fd0f6886844ba0e575f9a16290db425f",
+      "variantSha256": "6d4d96e8f1b3f8e309d6f87a8a9641e298a81f97a13b4a9a7cd4c61c37758176",
+      "originalUnchanged": true
+    },
+    "scripts/vlampie-v51/rehearsal-r4-file-faults.mjs": {
+      "source": "scripts/vlampie-v51/rehearsal-r3-file-faults.mjs",
+      "sourceSha256": "4a069ca335e816bad00492687d9b84293b562de03833eef7039cbe94771f50fa",
+      "variantSha256": "3e756d1fa9bad4abb482a974962a1bda671da6258b51630b3774478872221d55",
+      "originalUnchanged": true
+    },
+    "scripts/vlampie-v51/rehearsal-r4-first-native.mjs": {
+      "source": "scripts/vlampie-v51/rehearsal-r3-first-native.mjs",
+      "sourceSha256": "13266d911889f9fee5bdd0b09a83c4ba4e7b863f3c5706d77b071d494bbd5e3a",
+      "variantSha256": "ba865cbe3be7cb29f58bae8b8bfb5dc2f85be32b2cc8a73af15c7ded11c24066",
+      "originalUnchanged": true
+    },
+    "scripts/vlampie-v51/rehearsal-r4-first-seven-films.mjs": {
+      "source": "scripts/vlampie-v51/rehearsal-r3-first-seven-films.mjs",
+      "sourceSha256": "08bb247bc402ac83dba8fabc838b92e90d5fc86057b5877f7255f41c2d2cf078",
+      "variantSha256": "0d125d9a8fda6a76fdfe0a3fd464ea6d853c47c894c30c6b0f4584d24f653806",
+      "originalUnchanged": true
+    },
+    "scripts/vlampie-v51/rehearsal-r4-full-clock.mjs": {
+      "source": "scripts/vlampie-v51/rehearsal-r3-full-clock.mjs",
+      "sourceSha256": "275d23f380ab99f8f39bea020a6d47f6d4faaba3f6c6df7b2f9d4f782d0afe8e",
+      "variantSha256": "205e3185efbcd8ee9acea60c6a8428ab8530e78c3bd35fab006a570fbb455335",
+      "originalUnchanged": true
+    },
+    "scripts/vlampie-v51/rehearsal-r4-full.mjs": {
+      "source": "scripts/vlampie-v51/rehearsal-r3-full.mjs",
+      "sourceSha256": "aa669173b92b0f847147d3ebc84c751175a3303f86d8ffc308770d05819fb88d",
+      "variantSha256": "4695133f3579409b58ff25bc9c696187ad53f4a1e8095e6c4ac208e65fdc0c45",
+      "originalUnchanged": true,
+      "initialVariantSha256": "6526bf84a03a515c79b1a2373470ef32ed087e9cecf5936727e21236dbdd34ca"
+    },
+    "scripts/vlampie-v51/rehearsal-r4-hls-control.mjs": {
+      "source": "scripts/vlampie-v51/rehearsal-r3-hls-control.mjs",
+      "sourceSha256": "88ec725c463127ff91b75251f551ce0a0359ba684cd9fb37f01d1b113e836dad",
+      "variantSha256": "7b68155bad78f4d516fc32c82e6a6444475ee964acca0a54602502fe71ebcde6",
+      "originalUnchanged": true
+    },
+    "scripts/vlampie-v51/rehearsal-r4-hls-watch.mjs": {
+      "source": "scripts/vlampie-v51/rehearsal-r3-hls-watch.mjs",
+      "sourceSha256": "5fd7f6702838f7e0beb372490cec81041d821c32ff29b1d72ab1cd49f35a6392",
+      "variantSha256": "01113475251d434695666093c5b8fbd6372570e8b404c897ddaa3f4a29e81a63",
+      "originalUnchanged": true
+    },
+    "scripts/vlampie-v51/rehearsal-r4-hls.mjs": {
+      "source": "scripts/vlampie-v51/rehearsal-r3-hls.mjs",
+      "sourceSha256": "7c8ecee90ac6858fb94e83bfa0a9f073d7771882d8abeafc3823b9317d05870c",
+      "variantSha256": "fed1a34ad10b55deabf3ec9f679927323dc51241b04897d99ad3ee3524270082",
+      "originalUnchanged": true
+    },
+    "scripts/vlampie-v51/rehearsal-r4-local-receiver.mjs": {
+      "source": "scripts/vlampie-v51/rehearsal-r3-local-receiver.mjs",
+      "sourceSha256": "062546a252740b21c9fc6dc33ffc4ec80bdf2a4cf423401bd3d6f2478cdab254",
+      "variantSha256": "9a017a5b25b2e29c15e8ef87505d9a76d92c3d4a8c277ef04b2e35ff1c1a2a2d",
+      "originalUnchanged": true,
+      "initialVariantSha256": "dfe8a1d9b1b47fb959aba7bc04240338380e1b70e684fff073052c36241bc727"
+    },
+    "scripts/vlampie-v51/rehearsal-r4-materialize.mjs": {
+      "source": "scripts/vlampie-v51/rehearsal-r3-materialize.mjs",
+      "sourceSha256": "bf357852ef80687aed342d3e8e8007d298434058493d8df4c58cd4cad39f183f",
+      "variantSha256": "06a45097a6c560e51a045a8cc9471b1f13bda3378b300fd8e09e61673ed3a844",
+      "originalUnchanged": true
+    },
+    "scripts/vlampie-v51/rehearsal-r4-normal-cleanup.mjs": {
+      "source": "scripts/vlampie-v51/rehearsal-r3-normal-cleanup.mjs",
+      "sourceSha256": "ac01750dda88d7cda53b52762ae8a9bd033dab1f7435fd283d28cd6b50bdb745",
+      "variantSha256": "eb76d316e5df9530eabece1c3962f35b678936d79a7fc31e9d11197542353d93",
+      "originalUnchanged": true
+    },
+    "scripts/vlampie-v51/rehearsal-r4-official-ball-recovery.mjs": {
+      "source": "scripts/vlampie-v51/rehearsal-r3-official-ball-recovery.mjs",
+      "sourceSha256": "b2d3e3b5c25f5e2fb9e86cb139a91409785b2fcbfd06ecc0f72bc298020f582d",
+      "variantSha256": "0c90011c6b6269e244faec0c41f65d38f587bd167aa2bfd85ec6de07f7d6764e",
+      "originalUnchanged": true,
+      "initialVariantSha256": "79887b2aef1e33e7f443c172935822db825aa422f32a7d378d60d897682b0ac6"
+    },
+    "scripts/vlampie-v51/rehearsal-r4-output-timing.mjs": {
+      "source": "scripts/vlampie-v51/rehearsal-r3-output-timing.mjs",
+      "sourceSha256": "b17826611ff322e06e04d569e88b090945511c049859b2e97fc1b2645683af73",
+      "variantSha256": "87f4088ba5f96085b9bd048b3e5c0d92a81dc79a97ecdc98c3cc9184fd2516df",
+      "originalUnchanged": true
+    },
+    "scripts/vlampie-v51/rehearsal-r4-pin-runtime.mjs": {
+      "source": "scripts/vlampie-v51/rehearsal-r3-pin-runtime.mjs",
+      "sourceSha256": "ce31f478971f191703632da93a9b2112ea62e5c51f1e1579872ea81284f85488",
+      "variantSha256": "b3a6361a8ecec0ccb4e5587b9e9811118f4ddc02105da4bcec39c75d8f2e99f3",
+      "originalUnchanged": true
+    },
+    "scripts/vlampie-v51/rehearsal-r4-presenter-browser.mjs": {
+      "source": "scripts/vlampie-v51/rehearsal-r3-presenter-browser.mjs",
+      "sourceSha256": "c5b23d83431daf67ebd1a58557c6d33a916a3d15f87ef4973e8088f906431b66",
+      "variantSha256": "510752c7a3dc0a00409b19423588635ed8e39fb681f6228c78a0317c0bcb5e5f",
+      "originalUnchanged": true
+    },
+    "scripts/vlampie-v51/rehearsal-r4-presenter-stimulus.mjs": {
+      "source": "scripts/vlampie-v51/rehearsal-r3-presenter-stimulus.mjs",
+      "sourceSha256": "41c7c9c97b935c76f712fe217f9c1c12e66454983c3cfe6a72bc95d74381d1e4",
+      "variantSha256": "c0e5c4c3400234982f099120a4665fcab65c0b08e10e4f970000964a69d9d679",
+      "originalUnchanged": true
+    },
+    "scripts/vlampie-v51/rehearsal-r4-presenter.mjs": {
+      "source": "scripts/vlampie-v51/rehearsal-r3-presenter.mjs",
+      "sourceSha256": "1f7e9945cd2db1d9f3553ee71c5c08f145fe0ad374bef34116e6148b745fbdc6",
+      "variantSha256": "80dd681a4343de28583fb278c3f6358b54012dd45aae83a2fcb53762b6b87b09",
+      "originalUnchanged": true
+    },
+    "scripts/vlampie-v51/rehearsal-r4-registration-preservation.mjs": {
+      "source": "scripts/vlampie-v51/rehearsal-r3-registration-preservation.mjs",
+      "sourceSha256": "e9eba4fe0effe02cad4172bf1a7a9f757b34d0fe233cf93c81bf64fb03de6eea",
+      "variantSha256": "ffa4a4b0e677463546c537d7eade05bb11589809a16660fe97b00bbd9e0d7431",
+      "originalUnchanged": true,
+      "initialVariantSha256": "375c98e11f1eeabc3057caa97c1dc92ebd3b8c2311cb7e98cd295bac07db2504"
+    },
+    "scripts/vlampie-v51/rehearsal-r4-safe-fault-handover.mjs": {
+      "source": "scripts/vlampie-v51/rehearsal-r3-safe-fault-handover.mjs",
+      "sourceSha256": "dcbe6c632150ca6b35c9e2f4801711587f07ca0b86cb3e44eca41a28463c88ad",
+      "variantSha256": "ec52e77b88a117ce90e22a9537fe260bf1adc685111735f8cc7e558f46ec8bec",
+      "originalUnchanged": true
+    },
+    "scripts/vlampie-v51/rehearsal-r4-script-diagnostic.mjs": {
+      "source": "scripts/vlampie-v51/rehearsal-r3-script-diagnostic.mjs",
+      "sourceSha256": "c4f1199460ef68d58d8bb60b4f95cf10833147043c27ae2cbb8785d12d97d0eb",
+      "variantSha256": "2048629f867db82f85eed903f423cbe328c09e0060203c4583c8146ff264c4e8",
+      "originalUnchanged": true
+    },
+    "scripts/vlampie-v51/rehearsal-r4-show-browser.mjs": {
+      "source": "scripts/vlampie-v51/rehearsal-r3-show-browser.mjs",
+      "sourceSha256": "bc12660f69bc25715f15efbd7d90bebb55d4ff57af2362e58a490da9d4fdc63e",
+      "variantSha256": "80a92d1d5a40cc18e37b03049496d5e148c696f91443e98eaa55c3e99b7e3337",
+      "originalUnchanged": true
+    },
+    "scripts/vlampie-v51/rehearsal-r4-show-ports.mjs": {
+      "source": "scripts/vlampie-v51/rehearsal-r3-show-ports.mjs",
+      "sourceSha256": "4cc25af2d7d2c2f8e5ef88c23cf73da99213e133c35a161648909ec7116297d9",
+      "variantSha256": "a9b72ee51fb2cfe2562387d4f83c618a5485c6d9cb8d9d9b286211b8b61391fe",
+      "originalUnchanged": true,
+      "initialVariantSha256": "9fc02b2e146820ee3aa4cc88e7880a19ed683dc3be90f099ee884bbc715b58eb"
+    },
+    "scripts/vlampie-v51/rehearsal-r4-show.mjs": {
+      "source": "scripts/vlampie-v51/rehearsal-r3-show.mjs",
+      "sourceSha256": "8d12e7fa81c1730453f98b42bdc24deb1144a48251133947302a6a208a03c674",
+      "variantSha256": "15b7d85b83fb0221a023cea2cddea8ba6a9082d9afe91869aa7b4334b905b5db",
+      "originalUnchanged": true
+    },
+    "scripts/vlampie-v51/rehearsal-r4-telemetry-entry.mjs": {
+      "source": "scripts/vlampie-v51/rehearsal-r3-telemetry-entry.mjs",
+      "sourceSha256": "406453d1cce4a522cb7c1c3f99bc9a29e589da8f41e82ecbd9d414c7dc6f81e7",
+      "variantSha256": "5b3207dae44d7f9b90e3778aa5bb2459e4bf08389129d4cadbf8b8d4a0d0662c",
+      "originalUnchanged": true
+    },
+    "scripts/vlampie-v51/rehearsal-r4-telemetry.mjs": {
+      "source": "scripts/vlampie-v51/rehearsal-r3-telemetry.mjs",
+      "sourceSha256": "5496cffa78697667a3e39ccfa4d980b0944d73ba0bcd2b28dbcdb0dbaeea0a72",
+      "variantSha256": "1fda3ff5ec0a343ead55fdce6d2ecadd9006f21bdf4721f45a77c951c41b15f8",
+      "originalUnchanged": true
+    },
+    "scripts/vlampie-v51/rehearsal-r4-viewer-keeper.mjs": {
+      "source": "scripts/vlampie-v51/rehearsal-r3-viewer-keeper.mjs",
+      "sourceSha256": "227fed41bf5b6c5ff0cb1f7223660e20412976ed9a33e65819eac60bd6e337e2",
+      "variantSha256": "1d913aa1de6cbf29fea57e39ec5ec5e3a669f242bbda2736f548f03c832d28af",
+      "originalUnchanged": true
+    }
+  },
+  "baselineR3SourcesStillUnchanged": true,
+  "identityTransform": {
+    "gameId": "6927c706-5b2c-4170-8499-9d9a90af449e",
+    "marker": "c8d8db91-117d-4ff4-89f0-7531a088f4e2",
+    "oldRuntimeNotEdited": true,
+    "scopePinAdded": false
+  },
+  "amendedVariants": [
+    "scripts/vlampie-v51/rehearsal-r4-binding.mjs",
+    "scripts/vlampie-v51/rehearsal-r4-continued-soak.mjs",
+    "scripts/vlampie-v51/rehearsal-r4-full.mjs",
+    "scripts/vlampie-v51/rehearsal-r4-local-receiver.mjs",
+    "scripts/vlampie-v51/rehearsal-r4-official-ball-recovery.mjs",
+    "scripts/vlampie-v51/rehearsal-r4-registration-preservation.mjs",
+    "scripts/vlampie-v51/rehearsal-r4-show-ports.mjs"
+  ],
+  "amendmentReasons": [
+    "Fresh20-game baseline includes closedR3; total21; preserve10priorconfigurations",
+    "7200-second actual receiver and defaultsoakevidence; keepallpostsoaksamples",
+    "SeparateprivateDEFERRABLEreadonlysnapshotfactory; no old R2/R3 observer imported",
+    "No copied dated auth-export slots or previous completed journals"
+  ]
+}

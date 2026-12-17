@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "profile": "vlampie-v51-publication-hold-source-regression",
+  "sourceOnly": true,
+  "runtimeApplied": false,
+  "fixture": "local synthetic show with real Chromium and real WebAudio, synthetic peer SDP",
+  "productionChanged": false,
+  "passed": 28,
+  "failed": 0,
+  "skipped": 0,
+  "command": "node --test tests/private-publication-hold.test.mjs tests/private-publication-hold-browser.test.mjs tests/output-heartbeat-pending-browser.test.mjs tests/vlampie-v51-r3-programme-pacing-browser.test.mjs tests/vlampie-v5-programme-capture.test.mjs",
+  "lint": "PASS on six listed source/test files",
+  "actualChromium": {
+    "staleIntervalMs": 8810,
+    "heldRms": 0,
+    "recoveredRms": 0.30547890035000713,
+    "sameAudioTrack": true,
+    "sameVideoTrack": true,
+    "heldPictureRestamped": false,
+    "publishers": 1,
+    "scopeRevocationStopsCapture": true
+  },
+  "limitations": [
+    "No external LiveKit/WHIP service in this regression",
+    "No current rehearsal runtime modified",
+    "No one-hour stability or 30fps claim"
+  ],
+  "files": {
+    "public/private-publication-hold.js": {
+      "bytes": 2028,
+      "sha256": "93b3f662d378e502527c47e438b9fc921a64ef632b03f978c90eba16e8129a77"
+    },
+    "public/output-bridge.js": {
+      "bytes": 56611,
+      "sha256": "262321cdf4fcbcc34c09e8b02adde2a16d814dd1819e3106c0304c2c399a7682"
+    },
+    "frontend/vlampie-v5-programme-capture.js": {
+      "bytes": 6377,
+      "sha256": "a215086b6a5b34aec2d7e75c88edbd17cd5e69cfbec1e8c1c62f018d2506219f"
+    },
+    "scripts/vlampie-v5/private-programme-browser-r3.mjs": {
+      "bytes": 19193,
+      "sha256": "cd4d55623c61a3aca6b49829de4c301ec17f1586e1c05e45c22b148bdd19bbe0"
+    },
+    "tests/private-publication-hold.test.mjs": {
+      "bytes": 3059,
+      "sha256": "ba587ce3a2796fb37c9da4e403cf1f4c284c1c204a283d789455763859779b1b"
+    },
+    "tests/private-publication-hold-browser.test.mjs": {
+      "bytes": 8951,
+      "sha256": "b8f8a8674804ec8b58e4cd838a551b77c7e40fe80dd2f49e75bbae69b805d629"
+    }
+  }
+}

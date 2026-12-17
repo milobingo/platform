@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "profile": "720p-jpeg-85",
+  "measurementSeconds": 83.00173724908382,
+  "counters": {
+    "readFrames": 2471,
+    "encodedFrames": 2471,
+    "sourceSequenceSkipped": 6,
+    "snapshotRaces": 0,
+    "invalidPolls": 170,
+    "jpegBytes": 654508729
+  },
+  "encoderMs": {
+    "mean": 12.191825171995143,
+    "p95": 16
+  },
+  "meanComponentMbitPerSecond": 63.083858308734335,
+  "network": false,
+  "audio": false,
+  "officialServerResult": false,
+  "receiverMeasured": false,
+  "nativeBinding": {
+    "gameId": "872ae65a-5e20-42f2-9ece-3dbe63e1101a",
+    "engineId": "d273ff12-a2b2-468d-b0c7-e5c90fea0632",
+    "generation": 1,
+    "environment": "staging",
+    "nativeBuildSha256": "55febab46e39257435c7b89a3b8389af06bfb7eade270ae27458548ade2a5dfc"
+  },
+  "sourceJournalSha256": "59f1fb22573da5c3f6da24b2987a5c0d8431426163ea7c3b279a3590501be9b3"
+}

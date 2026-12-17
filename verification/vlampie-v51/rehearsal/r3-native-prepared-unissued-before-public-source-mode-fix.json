@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "profile": "vlampie-v51-r3-native-source-prepared-not-issued",
+  "gameId": "fe57ac30-6154-4f65-8c5a-59709715438b",
+  "marker": "b2a9ee00-4733-4992-b3c3-497dc70d7112",
+  "generation": null,
+  "expiresAt": null,
+  "engineId": null,
+  "runtimeStarted": false,
+  "grantIssued": false,
+  "nativeBuildSha256": "08493698fa0ea027a2f06af5f3bd62bec4d536e008f2a47ddd000bb2bd3b46a6",
+  "nativeDirectory": "/dev/shm/vlampie-v51-staging-full-show-r3-20261216/ipc",
+  "runtime": "/tmp/vlampie-v51-staging-full-show-r3-20261216",
+  "podTools": "/tmp/vlampie-v51-native-r3-tools-v1-20261216",
+  "bundleManifestSha256": "af9b8af40dd0979ca82d35f422367f140e4c073e278d4dc0b559d254dec72cbd",
+  "bundleFiles": 41,
+  "bundleFileBytes": 1776342,
+  "tests": {
+    "nativePreparation": 6,
+    "receiverStop": 4,
+    "passed": 10,
+    "runtimeTestsPerformed": false
+  },
+  "source": [
+    {
+      "path": "scripts/vlampie-v51/prepare-native-r3-bundle.py",
+      "bytes": 11312,
+      "sha256": "4e3d8336b0abbde6b804a66868241570a6942155a84e9aa714887b58a3060a89"
+    },
+    {
+      "path": "scripts/vlampie-v51/video-r3-resource-sample.py",
+      "bytes": 8103,
+      "sha256": "d70c7c53774eb09d7b87b6679b7a9275197ccb085fe51cf97638d3d2c6b6528e"
+    },
+    {
+      "path": "scripts/vlampie-v51/video-r3-process-control.py",
+      "bytes": 14736,
+      "sha256": "ed7d8bc74a971adc169db42a3b4c9f8462d6ec7b2ea3baffcd705a1fbc078eaa"
+    },
+    {
+      "path": "scripts/vlampie-v51/video-r3-receiver-stop.py",
+      "bytes": 13756,
+      "sha256": "e4a32a6af33bef01ab5594e04d22617e0f18c7fd914590820ec392a4b825500d"
+    },
+    {
+      "path": "tests/vlampie-v51-native-r3-preparation.test.py",
+      "bytes": 8910,
+      "sha256": "1431ed9e67d0d4cbb32a17c0629455820e847abfb733daa4e27f3499b60c12c3"
+    },
+    {
+      "path": "tests/vlampie-v51-r3-receiver-stop.test.py",
+      "bytes": 7220,
+      "sha256": "28ecbd99404b4523f41a8d16f794a2ccd18c9bc8e948b7a6f959d4f6a92b7980"
+    },
+    {
+      "path": "unreal/DuindorpV22/runtime-v51-full-r3/Start-Private-Broadcast-V51-Full.sh",
+      "bytes": 10792,
+      "sha256": "f3d9832a1d820af9e91a7fdda4765e126e1e3c4a42db31b13b7366059fdfcac3"
+    },
+    {
+      "path": "unreal/DuindorpV22/runtime-v51-full-r3/private-jpeg-capture-v51.py",
+      "bytes": 9171,
+      "sha256": "74e2ea6e2b014353b4bf2560c84aaac7df148bb38ccc34482a5fe3f6997d79c1"
+    },
+    {
+      "path": "unreal/DuindorpV22/runtime-v51-full-r3/private-native-targets.json",
+      "bytes": 853,
+      "sha256": "de5d83df921be9ec58e4b66d5c017b203bb74e42e8a33e74bdbc2c7ef242d06f"
+    },
+    {
+      "path": "unreal/DuindorpV22/runtime-v51-full-r3/private-preview-jpeg-v51.py",
+      "bytes": 9404,
+      "sha256": "0ebd3d14ecb393d62afef5230807aff01d32d438561d64d6567c341f1c62b443"
+    },
+    {
+      "path": "unreal/DuindorpV22/runtime-v51-full-r3/private_issued_scope_v51_r3.py",
+      "bytes": 1722,
+      "sha256": "e9b224c88f70b4907d1b7cec0c8ad989b49a77353c689f2a00c81f42ab24f163"
+    },
+    {
+      "path": "unreal/DuindorpV22/runtime-v51-full-r3/private_native_targets_v51.py",
+      "bytes": 1793,
+      "sha256": "7865c10d26270f9e9971fd0ab02a2bb04aad00c960c6c90aa754997b30c44e28"
+    }
+  ],
+  "oldR2NativeFilesBytePreserved": 5,
+  "unusedFirstBundlePreserved": {
+    "manifestSha256": "af219efb753fc74fc23085feee6b627e641d6e1135a47246082f247ad7d0d521",
+    "transferredOrStarted": false
+  },
+  "actualTemporaryFilesystemProbe": "r3-actual-tmpfs-io-preflight.json",
+  "actualFailedWorkspaceProbe": "r3-actual-workspace-io-failed.json"
+}

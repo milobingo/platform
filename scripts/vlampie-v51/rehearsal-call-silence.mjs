@@ -1,0 +1,13 @@
+/** Offline PCM16 edge-zero trim only. Every nonzero source sample survives
+ * byte-for-byte; no speech/noise threshold, gain, speed or internal edit. */
+import {createHash} from 'node:crypto';
+import {rehearsalRequire as check} from './rehearsal-journal.mjs';
+const hash=b=>createHash('sha256').update(b).digest('hex');
+export function trimV51CallOuterZeros(raw,{marginMs=300}={}){
+ const b=Buffer.from(raw);check(b.length>=46&&b.toString('ascii',0,4)==='RIFF'&&b.toString('ascii',8,12)==='WAVE'&&b.toString('ascii',12,16)==='fmt '&&b.readUInt32LE(16)===16&&b.toString('ascii',36,40)==='data'&&b.readUInt16LE(20)===1&&b.readUInt16LE(34)===16&&[1,2].includes(b.readUInt16LE(22))&&b.readUInt32LE(24)>=16000&&b.readUInt32LE(24)<=48000&&b.readUInt32LE(40)===b.length-44&&b.readUInt32LE(4)===b.length-8&&Number.isSafeInteger(marginMs)&&marginMs>=200&&marginMs<=500,'v51_call_zero_wav');
+ const rate=b.readUInt32LE(24),channels=b.readUInt16LE(22),stride=channels*2;check(b.readUInt16LE(32)===stride&&b.readUInt32LE(28)===rate*stride&&(b.length-44)%stride===0,'v51_call_zero_format');const count=(b.length-44)/stride,padding=Math.ceil(rate*marginMs/1000);let first=0,last=count-1;
+ const zero=frame=>{for(let channel=0;channel<channels;channel++)if(b.readInt16LE(44+frame*stride+channel*2)!==0)return false;return true;};while(first<count&&zero(first))first++;while(last>=first&&zero(last))last--;check(first<last&&last-first>=rate*.1,'v51_call_zero_silent');
+ const start=Math.max(0,first-padding),end=Math.min(count,last+1+padding),padLead=Math.max(0,padding-first),padTail=Math.max(0,padding-(count-last-1)),source=b.subarray(44+start*stride,44+end*stride),pcm=Buffer.concat([Buffer.alloc(padLead*stride),source,Buffer.alloc(padTail*stride)]),out=Buffer.alloc(44+pcm.length);b.copy(out,0,0,44);pcm.copy(out,44);out.writeUInt32LE(out.length-8,4);out.writeUInt32LE(pcm.length,40);
+ check(out.length<=b.length&&out.subarray(44+padLead*stride,44+(padLead+end-start)*stride).equals(source),'v51_call_zero_not_shorter');
+ return {bytes:out,proof:{version:1,method:'exact-digital-zero-edges-only',sourceSha256:hash(b),sha256:hash(out),originalDurationMs:count/rate*1000,durationMs:pcm.length/stride/rate*1000,sampleRate:rate,channels,marginMs,removedLeadingFrames:start,removedTrailingFrames:count-end,addedLeadingZeroFrames:padLead,addedTrailingZeroFrames:padTail,firstSourceNonzeroFrame:first,lastSourceNonzeroFrame:last,retainedSourceFirstFrame:start,retainedSourceEndFrame:end,retainedPcmSha256:hash(source),everyNonzeroSourceSamplePreserved:true,nonzeroSpeechPcmChanged:false,resampled:false,playbackSpeedChanged:false,gainChanged:false,internalSilenceChanged:false}};
+}

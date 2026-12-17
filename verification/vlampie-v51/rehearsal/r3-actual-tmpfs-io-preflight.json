@@ -1,0 +1,53 @@
+{
+  "proof": {
+    "version": 1,
+    "profile": "vlampie-v51-r3-preparatory-tmpfs-io",
+    "gameId": "fe57ac30-6154-4f65-8c5a-59709715438b",
+    "startedAt": 1797446570775,
+    "at": 1797446570938,
+    "root": "/dev/shm/vlampie-v51-staging-full-show-r3-20261216",
+    "nativeDirectory": "/dev/shm/vlampie-v51-staging-full-show-r3-20261216/ipc",
+    "uid": 1000,
+    "actualDirectoryMode": "0700",
+    "exclusiveNewDirectory": true,
+    "grantsIssued": false,
+    "nativeStarted": false,
+    "previousFilesMovedOrDeleted": false,
+    "memory": {
+      "MemAvailableBytes": 117643157504,
+      "cgroupLimitBytes": 30999998464,
+      "cgroupCurrentBytes": 13861511168,
+      "effectiveAvailableBytes": 17138487296,
+      "requiredHeadroomBytes": 6710886400
+    },
+    "atomicIpc": {
+      "bytesPerSample": 4320,
+      "samplesMs": [
+        0.36939792335033417,
+        0.26138871908187866,
+        0.22224802523851395,
+        0.23363856598734856,
+        0.24100812152028084,
+        0.21261908113956451,
+        0.22882875055074692,
+        0.21577905863523483,
+        0.24424772709608078,
+        0.22598868235945702,
+        0.2288990654051304,
+        0.22275792434811592
+      ],
+      "p50Ms": 0.22886390797793865,
+      "maxMs": 0.36939792335033417
+    },
+    "largeProbe": {
+      "bytes": 67108864,
+      "sha256": "54386c409bb1c15d9466e0a6e27dd65741b3cb6b6ebeabf3868175e80ad21761",
+      "writeFsyncMs": 86.03357709944248,
+      "readHashMs": 56.97608692571521,
+      "onlyOwnDisposableProbeDeleted": true
+    },
+    "ephemeral": true,
+    "endToEnd30fpsProven": false
+  },
+  "receiptSha256": "ba44ec7f625f9ef3d8b06e52e19632c2cd9cc9c1c86f20f4ec222778e4e946a8"
+}

@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "date": "2026-12-16",
+  "environment": "confirmed private staging fixture on dg-nxttrack-01",
+  "gameId": "25adab81-caf4-4f25-b6c0-2cc3a30ba93a",
+  "generation": 6,
+  "realParticipants": 0,
+  "actualProviderProbe": true,
+  "providerConnections": 1,
+  "canonicalText": "Nummer 58. 58!",
+  "actualProviderTranscript": "Nummer acht en vijftig. Acht en vijftig!",
+  "oldExpectedNormalized": "nummer 58 58",
+  "oldActualNormalized": "nummer 8 en 50 8 en 50",
+  "failure": {
+    "code": "speech_script_mismatch",
+    "phase": "transcript",
+    "message": "De uitgesproken tekst wijkt af van het script. Het fragment is niet opgeslagen; controleer deze tekst."
+  },
+  "pcm": {
+    "bytes": 2131200,
+    "samples": 1065600,
+    "positiveSamples": 18558,
+    "peak": 0.1337890625,
+    "rms": 0.0025467846431378423,
+    "seconds": 44.4
+  },
+  "originalDiagnosticArtifactSha256": "961acf10ca886af48bb2a97e1d3bd159f6415c4c08e7532bd7162aca2ffdaa90",
+  "originalDiagnosticBundleSha256": "eb068591381afdcf9d319124b07490fdd1240dc6fd6ac6a373c088757a0d325a",
+  "bankWrites": 0,
+  "approvalWrites": 0,
+  "rawPcmSaved": false,
+  "cacheKeyChanged": false,
+  "voiceChanged": false,
+  "cause": "Correct Dutch compound number transcribed with spaces; previous normalisation split58 into8 and50 and waited45s instead of completing after verified speech and PCM silence.",
+  "fix": "Recognise only existing Dutch compound number words0\u201375 with whitespace at their two compound joins before the existing digit normalisation. Full-script equality, repeated-number presence, Dutch language and PCM-end gates remain required.",
+  "localVerification": {
+    "testsPassed": 20,
+    "includes": "16existing GPT-Live cases,1diagnostic transport case,3spacing/exact-end cases",
+    "wrongNumberRejected": true,
+    "englishRejected": true,
+    "missingRepeatRejected": true,
+    "addedRepeatRejected": true,
+    "beyond75NotAdmitted": true,
+    "lintPassed": true,
+    "actualFixedProviderRetest": "pending deployment; not claimed"
+  },
+  "physicalVoiceIntelligibilityReview": false
+}

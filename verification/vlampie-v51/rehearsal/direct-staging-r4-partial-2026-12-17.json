@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "profile": "vlampie-v51-r4-direct-technical-partial-and-input-components",
+  "at": 1797465906328,
+  "gameId": "6927c706-5b2c-4170-8499-9d9a90af449e",
+  "generation": 15,
+  "expiresAt": 1797477672196,
+  "status": "mislukt",
+  "technicalOnly": true,
+  "officialShow": false,
+  "firstPlingo82Passed": false,
+  "fullShowPassed": false,
+  "hourPassed": false,
+  "currentRecordingRoute": "unchanged actual202/JPEG; direct transport not integrated",
+  "sender": {
+    "sourceSha256": "a33621b9c86b6266e46e3cd721b6120d0d6ed0a8ec5d339b714dc4ef92a4a5be",
+    "configSha256": "c1aa92d10b6f15745ac281a0028f76b9275de33f4f3692953ddbf88a9956a31a",
+    "binarySha256": "29c9e332ebf867bcb960d22e7f5235d59d8f7324cfdd8cf4649f160ccb49c2f0",
+    "fixtureSha256": "628c5cf966281400f8a0537cbfe30d87d8ea0e59451a087b52a72000a1b310e1",
+    "startedAt": 1797465314611,
+    "at": 1797465363309,
+    "exit": {
+      "code": 255,
+      "signal": null
+    },
+    "errorCode": "technical_signalling_stopped",
+    "upstreamStatus": 201,
+    "postCount": 1,
+    "deleteCount": 1,
+    "failureCode": "whip_authority",
+    "events": [
+      {
+        "at": 1797465315531,
+        "action": "post",
+        "status": 201,
+        "elapsedMs": 141,
+        "code": null
+      },
+      {
+        "at": 1797465362962,
+        "action": "authority",
+        "status": null,
+        "elapsedMs": 0,
+        "code": "whip_authority"
+      },
+      {
+        "at": 1797465363067,
+        "action": "delete",
+        "status": 404,
+        "elapsedMs": 105,
+        "code": null
+      }
+    ],
+    "finalEncodedFrames": 1444,
+    "finalOutTimeUs": 48533333,
+    "encodedDupFrames": 0,
+    "encodedDropFrames": 0,
+    "encoderKernelAbsentObservedAt": 1797465399777,
+    "deleteResourceRemovalConfirmed": false,
+    "senderReportSha256": "652f35a2342025a81339d814c827e8ab7b502770c6ed643708bca189c9477d03",
+    "progressSha256": "2d897138ec4c9455c05c953c62049ea3b65e95ea916795fb05d49ea7ea5a69ac"
+  },
+  "receiver": {
+    "at": 1797465296412,
+    "status": "technische observatie met fouten",
+    "joinedAt": 1797465297573,
+    "startedAt": 1797465317340,
+    "endedAt": 1797465400340,
+    "observedSeconds": 83,
+    "receivedFrameDelta": 1185,
+    "positivePCMSamples": 93,
+    "technical83Completed": false,
+    "ownReceiverStopped": true,
+    "ownBrowserClosed": true,
+    "hourPassed": false,
+    "fullShowPassed": false,
+    "hearingReviewed": false
+  },
+  "receiverReportSha256": "85e4e14f7f6890bbd5d7007365f39edc20f611f5ed0eeb4ef8194228c505e38a",
+  "guardOrchestrationGapPreserved": true,
+  "syntheticAudio": true,
+  "premiumNativeQualityClaimed": false,
+  "stable30fpsClaimed": false,
+  "scopeExtended": false,
+  "inputTransportCandidates": {
+    "rawHttp": {
+      "qualified": false,
+      "actualOneCpuFunctionalRun": "failed-closed",
+      "rawFrames": 2,
+      "rawCopyTotalMs": 7.5,
+      "rawPostTotalMs": 581.1000000238419,
+      "pcmBlocks": 19,
+      "pcmOverflowPending": 32,
+      "pcmOverflowSequence": 32,
+      "error": "direct_pcm_backpressure",
+      "earlierNormalCpuFunctionalTestsPassed": 2,
+      "newNormalCpuRetryPerformed": false
+    },
+    "virtualWss": {
+      "qualified": false,
+      "frames": 20,
+      "bytes": 73728000,
+      "meanAckMs": 251.2649999976158,
+      "minAckMs": 203.69999992847443,
+      "maxAckMs": 319,
+      "providerRequests": 0,
+      "tlsBypass": false,
+      "upstreamWebSocketConnected": false,
+      "hardware": false
+    },
+    "losslessPng": {
+      "qualified": false,
+      "frames": 20,
+      "bytes": 21994339,
+      "meanEncodeMs": 25.60999999642372,
+      "meanTotalMs": 68.975,
+      "providerRequests": 0,
+      "hardware": false
+    }
+  },
+  "runtime202Modified": false,
+  "activeProcessRestartedByTheseMeasurements": false
+}

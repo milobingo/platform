@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "gameId": "25adab81-caf4-4f25-b6c0-2cc3a30ba93a",
+  "generation": 6,
+  "at": 1797430078549,
+  "executed": true,
+  "environment": "staging",
+  "onlyOwnFixture": true,
+  "normalOwnerStopHls": true,
+  "hlsAvailable": false,
+  "programmeEnabledAfterHlsStop": true,
+  "keeperAndClockStopped": true,
+  "onlyExactOwnPidsAndStartTicksStopped": true,
+  "ownerBrowserUntouched": true,
+  "endClockPairAt": 1797430031648,
+  "endClockPacketsValidated": 6,
+  "scopeExtended": false,
+  "productionChanged": false,
+  "preservedEvidence": {
+    "normalHlsStopSha256": "defef294f4af0e2123fd088d0120cf4548d3279a6a678ed5e649fdd4afd31c05",
+    "ownServicesStopSha256": "eccbac23bda05c4cf66f9ed18f90344a735e943d2b39f9f5ff195d17e3f583c1",
+    "finalClockPairSha256": "32548f6ad2d7d4309ec33a21a515631d2c31863dcf1422007548ee07cbe73763"
+  },
+  "hlsDecoderPass": false,
+  "native82GamePerformed": false,
+  "physicalOBS": false,
+  "physicalCast": false,
+  "physicalAirPlay": false
+}

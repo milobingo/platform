@@ -1,0 +1,175 @@
+{
+  "version": 1,
+  "profile": "vlampie-v51-r4-native-source-bundle",
+  "at": 1797460218084,
+  "prepared": true,
+  "verified": true,
+  "files": 42,
+  "bundleManifestSha256": "01fb317d618dec69706624749fc7142abf46a227a7bee59c44ff43576215170d",
+  "gameId": "6927c706-5b2c-4170-8499-9d9a90af449e",
+  "marker": "c8d8db91-117d-4ff4-89f0-7531a088f4e2",
+  "nativeBuildSha256": "08493698fa0ea027a2f06af5f3bd62bec4d536e008f2a47ddd000bb2bd3b46a6",
+  "generation": null,
+  "expiresAt": null,
+  "scopeIssued": false,
+  "processesStarted": 0,
+  "credentialsCreated": false,
+  "runtimeTestsPerformed": false,
+  "sourceFiles": [
+    {
+      "path": "unreal/DuindorpV22/runtime-v51-full-r4/Start-Private-Broadcast-V51-Full.sh",
+      "sha256": "231e559b431717157bb4e7aed005c5cee034708a9721761fa8295e7ebe5a818d"
+    },
+    {
+      "path": "unreal/DuindorpV22/runtime-v51-full-r4/private-jpeg-capture-v51.py",
+      "sha256": "74e2ea6e2b014353b4bf2560c84aaac7df148bb38ccc34482a5fe3f6997d79c1"
+    },
+    {
+      "path": "unreal/DuindorpV22/runtime-v51-full-r4/private-native-targets.json",
+      "sha256": "9fc873218ef60a91980769c87e7378d3562f47b4ca53fc6a02f8de2ac80d48d4"
+    },
+    {
+      "path": "unreal/DuindorpV22/runtime-v51-full-r4/private-preview-jpeg-v51.py",
+      "sha256": "0ebd3d14ecb393d62afef5230807aff01d32d438561d64d6567c341f1c62b443"
+    },
+    {
+      "path": "unreal/DuindorpV22/runtime-v51-full-r4/private_issued_scope_v51_r4.py",
+      "sha256": "4457032df6153c8369e12ca68a704b1e199c6d40aff04120694d109f433c993b"
+    },
+    {
+      "path": "unreal/DuindorpV22/runtime-v51-full-r4/private_native_targets_v51.py",
+      "sha256": "d51ebf7950578c095c58d9d31bec160ccb4eb48fb76101d27f380c19353409c0"
+    },
+    {
+      "path": "scripts/vlampie-v51/video-r4-receiver-stop.py",
+      "sha256": "2a6f203320aa355b3a37589d956b746f2ee72c583d7c3a52e26be2b4afbab2cb"
+    },
+    {
+      "path": "scripts/vlampie-v51/video-r4-end-cleanup.py",
+      "sha256": "cb18a4fd5142393add2aac0245494e16e0aac434b2bab61ae921f0b2e9555386"
+    },
+    {
+      "path": "scripts/vlampie-v51/video-r4-process-control.py",
+      "sha256": "74e5716dce83a4b8c80a8ddd35d8ba445fabf74c33a6a24a9855ec43e194260d"
+    },
+    {
+      "path": "scripts/vlampie-v51/video-r4-resource-sample.py",
+      "sha256": "2af2a86e51595ed3179bbbd2d15f1f6e7facd126e36557a04afb38dc11479d41"
+    },
+    {
+      "path": "scripts/vlampie-v51/video-postshow-native-preflight.py",
+      "sha256": "86a184555228a7b39b661bcd6fb98ddb0d85f411bacebf263812538afa96e928"
+    },
+    {
+      "path": "scripts/vlampie-v51/video-postshow-native-config.json",
+      "sha256": "0343fde1c9be4771c0c62bd7733de474ecefc736fef4d541b9a1f1bfa0806472"
+    },
+    {
+      "path": "scripts/vlampie-v5/vendor/duindorp-v22-20261215/README.md",
+      "sha256": "07f09fca8e110af854a3b3780f0c3da4dd1b2bf62c472a828c53ffdf5cc8454d"
+    },
+    {
+      "path": "scripts/vlampie-v5/vendor/duindorp-v22-20261215/SHA256-original.txt",
+      "sha256": "f76c074bc320019c6aa86e25d12fcb83d04960b4e1f18ed2fda894b568d36dd1"
+    },
+    {
+      "path": "scripts/vlampie-v5/vendor/duindorp-v22-20261215/show/THREE-LICENSE.txt",
+      "sha256": "852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d"
+    },
+    {
+      "path": "scripts/vlampie-v5/vendor/duindorp-v22-20261215/show/control22.py",
+      "sha256": "bc2352dee2496a5cd7b151b0de770cd2f5883ec29bc9ea0d06a4bb2d552b5d3b"
+    },
+    {
+      "path": "scripts/vlampie-v5/vendor/duindorp-v22-20261215/show/duels.js",
+      "sha256": "4191a94d80e90fb614f72fab614662a055fc83ac2355b6c03988e25a846c367b"
+    },
+    {
+      "path": "scripts/vlampie-v5/vendor/duindorp-v22-20261215/show/export-v5.cjs",
+      "sha256": "45b418f15c48163082bcfba0cc052a73a5a7c7f4288fcb09cfe672ab5f25f893"
+    },
+    {
+      "path": "scripts/vlampie-v5/vendor/duindorp-v22-20261215/show/export.cjs",
+      "sha256": "5ec836ced8c66d5713e58237ca6224d2bd1c13c8ad4a11f93c472c5860180deb"
+    },
+    {
+      "path": "scripts/vlampie-v5/vendor/duindorp-v22-20261215/show/fonts/letters.json",
+      "sha256": "d10ba08ff946a713e0e3bacc17c4a68704a3adb70275648a64cf1eb94dc101a7"
+    },
+    {
+      "path": "scripts/vlampie-v5/vendor/duindorp-v22-20261215/show/fonts/montserrat-OFL.txt",
+      "sha256": "8b7141c03fa4f8d44e6345d5d4931709290f0f67875e452e95ac1fd3a027802e"
+    },
+    {
+      "path": "scripts/vlampie-v5/vendor/duindorp-v22-20261215/show/games.json",
+      "sha256": "59e64481c1bc5ac3f8ca888dd64bd4c4dffb72afcde288f314da501f2664edee"
+    },
+    {
+      "path": "scripts/vlampie-v5/vendor/duindorp-v22-20261215/show/machines.js",
+      "sha256": "04067b82ad1b82ee38638b1a4c7a5eb476b8de18be5c0e0a3a72ca89d0112f7f"
+    },
+    {
+      "path": "scripts/vlampie-v5/vendor/duindorp-v22-20261215/show/media22.py",
+      "sha256": "dfe1db17fd51db703021bab046d550ccec597c5588ef97e6d8db898d086c9944"
+    },
+    {
+      "path": "scripts/vlampie-v5/vendor/duindorp-v22-20261215/show/podium.js",
+      "sha256": "ce5721b0bc0669f982d5d209e76ba95fd6f415631e41ec06cd428f223c7e3750"
+    },
+    {
+      "path": "scripts/vlampie-v5/vendor/duindorp-v22-20261215/show/regie.py",
+      "sha256": "964f3141fa21623d3c7bc0265e64c793f7f33ae7d30a56bf3c78c8f3fa78d63f"
+    },
+    {
+      "path": "scripts/vlampie-v5/vendor/duindorp-v22-20261215/show/regie22.py",
+      "sha256": "a395f67ebe09740e03a1837c1e3282f8c9cb858e72a36f9d2c7f00743a6293c2"
+    },
+    {
+      "path": "scripts/vlampie-v5/vendor/duindorp-v22-20261215/show/three.min.js",
+      "sha256": "170c6789f43217c96b3170f4b42fafe135de7f7cd48497a4218f9757ee1d49fa"
+    },
+    {
+      "path": "scripts/vlampie-v5/vendor/duindorp-v22-20261215/show/vector.cjs",
+      "sha256": "ad459c83439996e58295b34fcb48b44978321a30f4535f8131b5da1be46929fb"
+    },
+    {
+      "path": "scripts/vlampie-v51/prepare-native-r4-bundle.py",
+      "sha256": "49a606a1f18e6f819a5dcf36dd7162cfeead90391119b891e25b11a5a90a75d2"
+    }
+  ],
+  "bridge": {
+    "version": 1,
+    "profile": "vlampie-v51-r4-native-source-only",
+    "gameId": "6927c706-5b2c-4170-8499-9d9a90af449e",
+    "scopeIssuedByBuild": false,
+    "processesStarted": 0,
+    "node": "v24.22.1",
+    "importedCliEntrypoints": "disabled; selected entry only",
+    "files": [
+      {
+        "name": "sidecar.mjs",
+        "bytes": 43870,
+        "sha256": "537b7f21e1d74fbfa603ca6bd5910f45eb9c341f53f8d82210295d923482eb50"
+      },
+      {
+        "name": "adapter.mjs",
+        "bytes": 110256,
+        "sha256": "e77ac016e74253770f62bff9de86d821b7ffd1b5527627704b26b1a4d3463024"
+      },
+      {
+        "name": "geometry-worker.mjs",
+        "bytes": 28202,
+        "sha256": "909ef573e917268e89ea60b14b94be36e4a0ec96b0ea709a485e52a7ac3f7b20"
+      },
+      {
+        "name": "geometry-sandbox.py",
+        "bytes": 3013,
+        "sha256": "f45cae40712317d531dcda942a770277b5c282f50f06c0f570430b97d294bb9a"
+      }
+    ]
+  },
+  "commands": [
+    "python3 -B scripts/vlampie-v51/prepare-native-r4-bundle.py /dev/shm/vlampie-v51-r4-native-prep-20261216",
+    "python3 -B scripts/vlampie-v51/prepare-native-r4-bundle.py --verify-bundle /dev/shm/vlampie-v51-r4-native-prep-20261216"
+  ]
+}

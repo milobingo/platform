@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "observedAt": 1797467696205,
+  "headSha": "f80bd452492579a5e3d33bc44a14a33a2fc1e8fb",
+  "workflowRunId": 49938681309,
+  "conclusion": "success",
+  "fullWorkflowCompleted": true,
+  "steps": [
+    {
+      "name": "Set up job",
+      "conclusion": "success"
+    },
+    {
+      "name": "Initialize containers",
+      "conclusion": "success"
+    },
+    {
+      "name": "Checkout exact event commit",
+      "conclusion": "success"
+    },
+    {
+      "name": "Install pnpm",
+      "conclusion": "success"
+    },
+    {
+      "name": "Install Node",
+      "conclusion": "success"
+    },
+    {
+      "name": "Install locked dependencies",
+      "conclusion": "success"
+    },
+    {
+      "name": "Validate build configuration",
+      "conclusion": "success"
+    },
+    {
+      "name": "Lint",
+      "conclusion": "success"
+    },
+    {
+      "name": "Prepare digest-capable sudoers parser",
+      "conclusion": "success"
+    },
+    {
+      "name": "Install browser",
+      "conclusion": "success"
+    },
+    {
+      "name": "Offline contract tests",
+      "conclusion": "success"
+    },
+    {
+      "name": "Native deployment boundary and rollback checks",
+      "conclusion": "success"
+    },
+    {
+      "name": "Protected deployment and one-time handoff boundaries",
+      "conclusion": "success"
+    },
+    {
+      "name": "Build Next.js",
+      "conclusion": "success"
+    },
+    {
+      "name": "Typecheck",
+      "conclusion": "success"
+    },
+    {
+      "name": "Browser acceptance",
+      "conclusion": "success"
+    },
+    {
+      "name": "Direct WHIP loopback component acceptance",
+      "conclusion": "success"
+    },
+    {
+      "name": "Private R4 Chromium shared-memory profiles",
+      "conclusion": "success"
+    },
+    {
+      "name": "Direct encoder input component acceptance",
+      "conclusion": "success"
+    },
+    {
+      "name": "Install media decoder for component acceptance",
+      "conclusion": "success"
+    },
+    {
+      "name": "V51 recovery component acceptance",
+      "conclusion": "success"
+    },
+    {
+      "name": "Broadcast recovery component acceptance",
+      "conclusion": "success"
+    },
+    {
+      "name": "Output heartbeat timing acceptance",
+      "conclusion": "success"
+    },
+    {
+      "name": "Post Install Node",
+      "conclusion": "success"
+    },
+    {
+      "name": "Post Install pnpm",
+      "conclusion": "success"
+    },
+    {
+      "name": "Post Checkout exact event commit",
+      "conclusion": "success"
+    },
+    {
+      "name": "Stop containers",
+      "conclusion": "success"
+    },
+    {
+      "name": "Complete job",
+      "conclusion": "success"
+    }
+  ],
+  "privateLogBytes": 370321,
+  "privateLogSha256": "e9c04aad3782fb1ef1b05ca5efdd8b7474a43c6ba2f212008e35e5ed37171833",
+  "actualStagingAppUnchanged": "0753e2edf7cf87aad0e40fa966c24fea8b698a82",
+  "actualMediaAcceptanceFromCi": false,
+  "productionDeployed": false
+}

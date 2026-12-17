@@ -366,7 +366,7 @@ export async function establishV5BroadcastTransports(api,viewerApi,control,{save
  await saveCompositor({origin,gameId,engineId:crypto.randomUUID(),generation,grantId:grant.id,grant:pair.token,expiresAt:grant.expiresAt});
  const status=await api('/api/obs/access?gameId='+gameId),output=await api('/api/obs/access',{action:'create',gameId,expectedAccessId:status.currentAccessId??null},'X-Milo-OBS-Manage');
  if(output.gameId!==gameId||!output.token||!(output.expiresAt>Date.now()))fail();
- await saveOutput({origin,gameId,accessId:output.currentAccessId,token:output.token,expiresAt:output.expiresAt,url:origin+'/uitzending#obs='+output.token});
+ await saveOutput({origin,gameId,accessId:output.currentAccessId,token:output.token,expiresAt:output.expiresAt,url:origin+'/uitzending?show='+encodeURIComponent(gameId)+'#obs='+output.token});
  // Renew the exact current authority before the potentially slower provider
  // setup. renewOnly cannot claim expired control or replace another producer.
  if(renewBeforeSetup){await api('/api/bingo/games/'+gameId+'/heartbeat',{renewOnly:true});await api('/api/output',{action:'producer-claim',...body,gameId,expectedGeneration:generation,renewOnly:true},'X-Vlampie-Output');}

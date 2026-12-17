@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "observedAt": 1797426313315,
+  "staging": {
+    "url": "https://milo-staging.dgwebservices.nl/api/health",
+    "status": "ok",
+    "revision": "df0e2e6cc8b9fcb9eba8f7cea448b7a08daa66d0",
+    "releaseId": "49800413657-2",
+    "configVersion": "staging-vlampie-v51-full-2026-12-16",
+    "checks": [
+      "http"
+    ]
+  },
+  "production": {
+    "url": "https://milo.dgwebservices.nl/api/health",
+    "status": "ok",
+    "revision": "d7d14958afe1b000d6da4f4310c0aab02c88da36",
+    "releaseId": "45229874387-1",
+    "configVersion": "production-2026-11-15-v1",
+    "checks": [
+      "http"
+    ]
+  },
+  "productionDeploymentRequested": false,
+  "ci": {
+    "id": 49797583980,
+    "url": "https://github.com/milobingo/platform/actions/runs/49797583980",
+    "headSha": "df0e2e6cc8b9fcb9eba8f7cea448b7a08daa66d0",
+    "conclusion": "success",
+    "browserAcceptancePassed": 157,
+    "privateLog": "number-main-ci.log"
+  },
+  "protectedStagingDeploy": {
+    "id": 49800413657,
+    "attempt": 2,
+    "releaseId": "49800413657-2",
+    "url": "https://github.com/milobingo/platform/actions/runs/49800413657",
+    "conclusion": "success",
+    "priorFailedAttemptActivated": false
+  },
+  "scopeExpiresAt": 1797433053321,
+  "scopeExtended": false,
+  "fullRehearsalCompleted": false,
+  "physicalOBS": false,
+  "physicalCast": false,
+  "approvedGames": []
+}

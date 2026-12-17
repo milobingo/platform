@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "gameId": "ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6",
+  "generation": 9,
+  "recordingAttempt": 2,
+  "at": 1797441112899,
+  "actualExternalWebRtcReceiver": true,
+  "executed": true,
+  "status": "failed-continuity-during-preparation",
+  "recordingStartedAt": 1797440624268,
+  "requestedSoakSeconds": 3600,
+  "firstFailure": {
+    "at": 1797440636676,
+    "code": "receiver-stalled",
+    "source": "2d"
+  },
+  "lastMovingFrameAt": 1797440635531,
+  "positivePcmSamples": [
+    {
+      "at": 1797440624582,
+      "rms": 0.11310345400449959
+    }
+  ],
+  "ordinaryTestSound": {
+    "id": "da230b82-fb7c-443e-9b5b-59f4f65a34dc",
+    "status": "played",
+    "at": 1797440626109
+  },
+  "lastDecodedFrames": 328,
+  "recordingActiveIsNotMotionProof": true,
+  "ownerCanonicalSha256": "1b13f47eeb30f3806bb28086bb43262198ac9d5668e4cbaf3ebdb6b0e1653c5f",
+  "officialDrawn": [
+    38
+  ],
+  "results": 0,
+  "paused": true,
+  "officialBallReplayExecuted": false,
+  "cache": {
+    "ready": 127,
+    "total": 127,
+    "fingerprint": "f1abc911f358cb9cf5d9c0cdd9d977291f11dfaeb3bbccd8154411350b6d2ce0",
+    "newProviderCalls": 0
+  },
+  "hourPassed": false,
+  "fullShowPassed": false,
+  "physicalOBS": false,
+  "physicalCast": false,
+  "physicalAirplay": false,
+  "currentRecordingRetained": true,
+  "automaticReset": false,
+  "finalizedAt": 1797441222372,
+  "kernelExitConfirmed": true,
+  "cleanup": {
+    "ownBrowserClosed": true,
+    "ownReceiverStopped": true,
+    "publisherTouched": false,
+    "providerCalls": 0,
+    "appApiCalls": 0
+  },
+  "originalSoak": {
+    "status": "mislukt",
+    "observedSeconds": 27.511,
+    "durationPassed": false,
+    "failures": 16
+  },
+  "recordings": [
+    {
+      "bytes": 2904245,
+      "sha256": "96c1b15215a085be05f3708dd24b8788e3a93c7eb1e63888eae824907c10f57a",
+      "seconds": 597.68,
+      "actualVideoLastFrameAt": 1797440635536,
+      "recordingComplete": true
+    }
+  ],
+  "containerDurationIsNotContinuousMediaProof": true
+}

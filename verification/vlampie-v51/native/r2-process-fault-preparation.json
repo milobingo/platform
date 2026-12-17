@@ -1,0 +1,207 @@
+{
+  "version": 1,
+  "at": 1797436921144,
+  "privateFiles": [
+    {
+      "name": "adapter-journal.json",
+      "bytes": 426,
+      "sha256": "d9f3147145d656bc07cde7c7acc17a969c06183c74d1a4421dea789ebafa8972",
+      "mode": "0o600",
+      "uid": 1000
+    },
+    {
+      "name": "adapter.json",
+      "bytes": 997,
+      "sha256": "8f77e54f05b123b19b333141f40519a721128caa1b5a00bb92f6871536a652e0",
+      "mode": "0o600",
+      "uid": 1000
+    },
+    {
+      "name": "engine-grant.txt",
+      "bytes": 227,
+      "sha256": "4b2a0ebb009783a372f75a64c85770df24c74b719dd350847d6b20552b08b2d5",
+      "mode": "0o600",
+      "uid": 1000
+    },
+    {
+      "name": "engine-sequence.json",
+      "bytes": 130,
+      "sha256": "56878ba45b80a6f3bd880480696d4c5656ce4e3a39d605fe9d3767ecc4adada5",
+      "mode": "0o600",
+      "uid": 1000
+    },
+    {
+      "name": "geometry.json",
+      "bytes": 228,
+      "sha256": "e4432c2d0a696787976ad74860a79fbb47f285f52475566e9233897e92f33550",
+      "mode": "0o600",
+      "uid": 1000
+    },
+    {
+      "name": "native-launch-own-bytecode.pyc",
+      "bytes": 2867,
+      "sha256": "130439c35fc5053eef57172155cbf3c09ed278d293e4065b75c28b1da5530cb9",
+      "mode": "0o600",
+      "uid": 1000
+    },
+    {
+      "name": "native-local-token.txt",
+      "bytes": 65,
+      "sha256": "0dfec36eb24d5d690ca86c83db1e842f545e02655d31cb5044f206d4bc9e7d04",
+      "mode": "0o600",
+      "uid": 1000
+    },
+    {
+      "name": "native-observation-config.json",
+      "bytes": 513,
+      "sha256": "ddacb68d3397bf430f51b8ea04fbdf5a20e3e7971036f1c917bc3143869697eb",
+      "mode": "0o600",
+      "uid": 1000
+    },
+    {
+      "name": "native-start-adapter.json",
+      "bytes": 405,
+      "sha256": "2c6dc90fbcb67f372eafe284e94a8eea4e2718c19f518b321ab216adeb1a5e83",
+      "mode": "0o600",
+      "uid": 1000
+    },
+    {
+      "name": "native-start-stage1.json",
+      "bytes": 1805,
+      "sha256": "94219423f49ddb0af3a87b7bf9a930bee53811cc86ed16aec56449f5baaab804",
+      "mode": "0o600",
+      "uid": 1000
+    },
+    {
+      "name": "native-start-stage2.json",
+      "bytes": 1550,
+      "sha256": "2533f65a9aff51df563032978725696c8626e7a0dadd3dc392f7159d0f1a3c8c",
+      "mode": "0o600",
+      "uid": 1000
+    },
+    {
+      "name": "native-transfer-proof.json",
+      "bytes": 360,
+      "sha256": "b7de3f433c69cf4ef3e6a0f8a4607110efa51c30cc4dc4b6287e32fc75870848",
+      "mode": "0o600",
+      "uid": 1000
+    },
+    {
+      "name": "own-bytecode-cleanup-proof.json",
+      "bytes": 304,
+      "sha256": "7f12106797979b49e7e2a03ac75a77565be16159d2fe21c31d2f8b7b846b3595",
+      "mode": "0o600",
+      "uid": 1000
+    },
+    {
+      "name": "preflight-pins-proof.json",
+      "bytes": 203,
+      "sha256": "c195932c7e00e9ec2f2543b156dfb77873f52667060c1055a0c625593e936466",
+      "mode": "0o600",
+      "uid": 1000
+    },
+    {
+      "name": "session-metadata.json",
+      "bytes": 430,
+      "sha256": "0bfb9827fec322562d8fba4920c691a06f5b8025631ab94d56aa20d1075347df",
+      "mode": "0o600",
+      "uid": 1000
+    },
+    {
+      "name": "sidecar.json",
+      "bytes": 549,
+      "sha256": "99b981b6d6f6fb3c4d7f701211f5c8f072870f34211686dea615f2c8e7103ba0",
+      "mode": "0o600",
+      "uid": 1000
+    },
+    {
+      "name": "warm-ddc-copy-proof.json",
+      "bytes": 665,
+      "sha256": "329ddc66f6b7a780320c217f2d8b099ce8cda13edafaefa92b3e5bb387ce5e3b",
+      "mode": "0o600",
+      "uid": 1000
+    }
+  ],
+  "processArguments": {
+    "228058": [
+      "/tmp/vlampie-v5-tools-20261215/node-v24.18.0-linux-x64/bin/node",
+      "/tmp/vlampie-v51-native-r2-tools-v2-20261216/bridge/adapter.mjs",
+      "/tmp/vlampie-v51-staging-full-show-r2-20261216/private/adapter.json"
+    ],
+    "228293": [
+      "/tmp/vlampie-v5-tools-20261215/node-v24.18.0-linux-x64/bin/node",
+      "/tmp/vlampie-v51-programme-full-r2-20261216/launch-route-ready.mjs"
+    ],
+    "228512": [
+      "/tmp/vlampie-v5-tools-20261215/node-v24.18.0-linux-x64/bin/node",
+      "/tmp/vlampie-v51-telemetry-r2-gen9-20261216/telemetry-gen9.mjs",
+      "/tmp/vlampie-v51-telemetry-r2-gen9-20261216/server-config-full-r2.json"
+    ]
+  },
+  "logs": [
+    {
+      "name": "sidecar-r2-empty-pre-spawn.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "vsmOverflowWarnings": 0
+    },
+    {
+      "name": "sidecar-r2-start.log",
+      "bytes": 100,
+      "sha256": "b27c5fc7c7f63114c8a0c431ba066c5d480823d9a89c21e615279d1ad48c9073",
+      "vsmOverflowWarnings": 0
+    },
+    {
+      "name": "geometry-r2-start.log",
+      "bytes": 18,
+      "sha256": "6292f850569aa40908fc55aa5fc1219263c9e82c14dfa528e03eb28ace43424c",
+      "vsmOverflowWarnings": 0
+    },
+    {
+      "name": "native-launch-r2-start.log",
+      "bytes": 400877,
+      "sha256": "3689c1836538a2d3ca6c202a768206dc66f7cb848951ec18dd5f7526b49cfc24",
+      "vsmOverflowWarnings": 0
+    },
+    {
+      "name": "native-vulkan.log",
+      "bytes": 401886,
+      "sha256": "5b804e51906544a73c685052843c69637fe8e63367f17e62431b8890f04e00bd",
+      "vsmOverflowWarnings": 0
+    },
+    {
+      "name": "programme-jpeg-r2-start.log",
+      "bytes": 159,
+      "sha256": "f313369aed8b5eb49e5d68e9a5db28948c58d6d3fb6b634455c10a217376cacd",
+      "vsmOverflowWarnings": 0
+    },
+    {
+      "name": "preview-jpeg-r2-start.log",
+      "bytes": 166,
+      "sha256": "3b8c2a7d50a59ffa3f8ce8bb8961bf258f96430faf25d7826ad7aa956c8ee57c",
+      "vsmOverflowWarnings": 0
+    },
+    {
+      "name": "resource-r2-start.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "vsmOverflowWarnings": 0
+    },
+    {
+      "name": "adapter-r2-start.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "vsmOverflowWarnings": 0
+    }
+  ],
+  "gameId": "ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6",
+  "generation": 9,
+  "expiresAt": 1797448310363,
+  "phase": "read-only-before-seven-process-fault-preparation",
+  "actualFaultPerformed": false,
+  "secretsPrinted": false,
+  "notes": [
+    "adapter-journal.json and engine-sequence.json are live monotonic journals; their hashes are observations, never frozen restart input hashes.",
+    "No native, programme, telemetry, source or credential mutation was performed."
+  ]
+}

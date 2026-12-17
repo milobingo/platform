@@ -1,0 +1,509 @@
+{
+  "version": 1,
+  "at": 1797460184617,
+  "profile": "vlampie-v51-r4-source-only-final-preparation",
+  "gameId": "6927c706-5b2c-4170-8499-9d9a90af449e",
+  "marker": "c8d8db91-117d-4ff4-89f0-7531a088f4e2",
+  "scopeIssued": false,
+  "generation": null,
+  "expiresAt": null,
+  "stagingActions": 0,
+  "providerRequests": 0,
+  "productionChanged": false,
+  "existingR3SourcesUnchanged": true,
+  "preservationPlan": {
+    "freshExistingGameCountRequired": 20,
+    "expectedTotalAfterInsertion": 21,
+    "preserveClosedR3": true,
+    "priorConfigurations": 10
+  },
+  "receiverPlan": {
+    "requiredSeconds": 7200,
+    "continueAfterSoak": true,
+    "allPostSoakSamplesRetained": true,
+    "timerUsedAsPositiveEvidence": false
+  },
+  "sourceClosure": {
+    "sourceFiles": 201,
+    "manifestSha256": "88b5cc8e50b274cb991ed3e3790c4d3a3019400f632fd309fbfa44a0dfdda528",
+    "actualNode": "v24.22.1",
+    "sourceGraphCleanAtBuild": false,
+    "mustRebuildFromCommittedSourceBeforePrivatePin": true,
+    "hostWrites": 0,
+    "processesStarted": 0
+  },
+  "testResults": {
+    "offlineNode": {
+      "tests/vlampie-v51-r4-preparation.test.mjs": 7,
+      "tests/vlampie-v51-r4-readonly-observer.test.mjs": 4,
+      "tests/vlampie-v51-r4-official-ball-recovery.test.mjs": 6,
+      "tests/vlampie-v51-r4-fault-soak.test.mjs": 5,
+      "tests/vlampie-v51-r4-native-heartbeat.test.mjs": 12,
+      "tests/vlampie-v51-r4-programme-recovery.test.mjs": 7
+    },
+    "pythonInstaller": 3,
+    "actualLocalPostgres": {
+      "passed": 5,
+      "skipped": 0,
+      "consistentSnapshotPairs": 24,
+      "concurrentTransactions": 43,
+      "writeRejected": "25006",
+      "ownContainerNormallyStoppedAndRemoved": true,
+      "stagingQueries": 0
+    },
+    "nativeAgentReportedPythonCases": 25,
+    "ESLint": "passed",
+    "physicalOBS": "open",
+    "Chromecast": "open",
+    "AirPlay": "open",
+    "R4StagingRehearsal": "not-executed"
+  },
+  "changesSinceCoreV2": [
+    "R4-only native/programme JS and companion graph",
+    "Native build receipt reports actual process.version instead of a hardcoded version",
+    "Required planned-incident Python companions are in the complete package graph",
+    "Explicit R4 entry in shared native catalogue; original companions preserved"
+  ],
+  "files": {
+    "docs/VLAMPIE-V51-R4-VOORBEREIDING.md": {
+      "sha256": "8815259874f8796eefb797b45f81877fba0ab2c50f198d9dccb1ae60db0ccb76",
+      "bytes": 4213
+    },
+    "public/vlampie-v51-fixture.js": {
+      "sha256": "6dcf1e635a790683e605d64094f5a3a62c6d3e3b5fbdb02d02b62c6eae6996b0",
+      "bytes": 1433
+    },
+    "scripts/vlampie-v5/adapter-r4.mjs": {
+      "sha256": "b48887949d74650d678963247ef635d59a7c5ea7887399b06ef043bb0750fdee",
+      "bytes": 46024
+    },
+    "scripts/vlampie-v5/private-fixture-targets.mjs": {
+      "sha256": "93ef07f8e38b71ebba8b8a417b9590731789488653338eadd367925ecba09e02",
+      "bytes": 5131
+    },
+    "scripts/vlampie-v5/private-programme-browser-r4.mjs": {
+      "sha256": "c91b0839bee982fdc7c3b30637269d8e3f4238153b1808688286c998ebb1b8d1",
+      "bytes": 19193
+    },
+    "scripts/vlampie-v5/private-programme-contract-r4.mjs": {
+      "sha256": "c41e882564ef0dd9ec0207999ac92f5fe1e5b06e5967609d1a6e7225999cc9a3",
+      "bytes": 4915
+    },
+    "scripts/vlampie-v5/private-programme-r4.mjs": {
+      "sha256": "05b6a0f14be795b7daa482f031c1989b7a23d8ff7cbfd9fe3e2218af555babb9",
+      "bytes": 22331
+    },
+    "scripts/vlampie-v5/private-programme-transport-r4.mjs": {
+      "sha256": "5e970e64f3ecaf478267aa5fbd90f6882f278d90915893cd1027d18e54d6cdc8",
+      "bytes": 5902
+    },
+    "scripts/vlampie-v51/adapter-exit-diagnostic-r4.mjs": {
+      "sha256": "483f2cfd2346c79ef75f45ec2cf3da68c4b55b048a8a1b0d39cffd12f04bde42",
+      "bytes": 3081
+    },
+    "scripts/vlampie-v51/build-r4-programme.mjs": {
+      "sha256": "d8cbe4436534352d9f7f9b9141e4c0b627b4fc2837f667568cd40b68f204d032",
+      "bytes": 3063
+    },
+    "scripts/vlampie-v51/build-r4-runtime.mjs": {
+      "sha256": "bb9ff98790bd1a620f1d69a4f536dff74b1898b89744ea7054507fd842c072fe",
+      "bytes": 7534
+    },
+    "scripts/vlampie-v51/build-r4-telemetry.mjs": {
+      "sha256": "5b0533b80aecd587ef06e8398e8ad1750bb4c9d4a25ad9c310c467963a735495",
+      "bytes": 1906
+    },
+    "scripts/vlampie-v51/compositor-proof-recovery-r4.mjs": {
+      "sha256": "5e9a8273af8ae978e3d56137c12aecb1b5deafcc3775f7c421569daa27ce8ca6",
+      "bytes": 3461
+    },
+    "scripts/vlampie-v51/fixture-host-r4.mjs": {
+      "sha256": "b5ed0a2a004530b68f00b677fee328f94b7c8842888ef00e27e1751a3225ac65",
+      "bytes": 13750
+    },
+    "scripts/vlampie-v51/full-native-targets.mjs": {
+      "sha256": "be5aaf9652e03a1c978692972d1e9356b7ae51c5975c18d753dc17e823632712",
+      "bytes": 1331
+    },
+    "scripts/vlampie-v51/install-full-r4-staging-config.py": {
+      "sha256": "f3b66fe9b83e489f3d66a2bf74ce1af781a3a9da97c820ac234efcdadc61e0e5",
+      "bytes": 13959
+    },
+    "scripts/vlampie-v51/native-fallback-board-recovery-r4.mjs": {
+      "sha256": "f5f38ae15f1e6bf1d300a2427496a839aee9406470544519c8448ee4a5a474f4",
+      "bytes": 2398
+    },
+    "scripts/vlampie-v51/native-heartbeat-recovery-r4.mjs": {
+      "sha256": "3cab028bb02e4e5b92a19951a1131806065d7a35231f9806e3244554198d2691",
+      "bytes": 835
+    },
+    "scripts/vlampie-v51/native-heartbeat-timeout-recovery-r4.mjs": {
+      "sha256": "ec9397e494b2d9620da3c878694b68e2b04d89c65799b860e137abc0aeecb37f",
+      "bytes": 1181
+    },
+    "scripts/vlampie-v51/native-preview-uploader-r4.mjs": {
+      "sha256": "052f5a763cf6b9816feb0c96860ed62cbca3004de9aee25ab262635ea53d924f",
+      "bytes": 3374
+    },
+    "scripts/vlampie-v51/native-r4-scope.mjs": {
+      "sha256": "38d030d84ed7fe0c4c3f64f613b77cc37f98251d80f866d568ea5cc028d0f0a3",
+      "bytes": 1046
+    },
+    "scripts/vlampie-v51/native-request-inflight-recovery-r4.mjs": {
+      "sha256": "526b3c3e816d2710d7ab7644ada36a84983b5fd108580f23ab749187091e50dd",
+      "bytes": 854
+    },
+    "scripts/vlampie-v51/prepare-native-r4-bundle.py": {
+      "sha256": "49a606a1f18e6f819a5dcf36dd7162cfeead90391119b891e25b11a5a90a75d2",
+      "bytes": 11339
+    },
+    "scripts/vlampie-v51/prepare-r4-fault-tools.py": {
+      "sha256": "0028db55a1429e117e7b4da9218b5d4bf8b55764aac7ee8886e86c9b82675c07",
+      "bytes": 3107
+    },
+    "scripts/vlampie-v51/private-full-strip-candidate-r4-entry.mjs": {
+      "sha256": "e94144ce76e78f236b649fccc0feae0a9e27854a1e5ec479179d33105216067d",
+      "bytes": 761
+    },
+    "scripts/vlampie-v51/private-full-strip-candidate-r4.mjs": {
+      "sha256": "f96aee503d8a68d9788a5147bc8b0e9fab0cd16604987a5d67381c7698f901f3",
+      "bytes": 1367
+    },
+    "scripts/vlampie-v51/rehearsal-fixture.mjs": {
+      "sha256": "b157ff15b91053f98aeb665cc5560f4593a10fdfa4f234eabb53c7412b7e210a",
+      "bytes": 5379
+    },
+    "scripts/vlampie-v51/rehearsal-full-r4-unissued.example.json": {
+      "sha256": "e58532fff46e43b68b213b4e91611314214aba4d1cb13451c1e78bd5423f7412",
+      "bytes": 905
+    },
+    "scripts/vlampie-v51/rehearsal-r4-auth-export.mjs": {
+      "sha256": "6bbb9f7f7023eb9b2713f24447af78c02bbad3b80b03c3d98dc19a070f092b8b",
+      "bytes": 651
+    },
+    "scripts/vlampie-v51/rehearsal-r4-auth-refresh.mjs": {
+      "sha256": "36cd00e0f6e6dc0a51b8d52608e9d3ec84f84566d2c89c327b583cba3ba5ac6f",
+      "bytes": 14592
+    },
+    "scripts/vlampie-v51/rehearsal-r4-authority.mjs": {
+      "sha256": "5f3cd6c6a04be32825d88e1f749145dad4e0243f219a2f1a555ec9f43d00030e",
+      "bytes": 12753
+    },
+    "scripts/vlampie-v51/rehearsal-r4-binding.mjs": {
+      "sha256": "93c6d125197233a2843bfce9d2b26ac6e905eb9b324a6bbeee694236898afdfd",
+      "bytes": 9204
+    },
+    "scripts/vlampie-v51/rehearsal-r4-bootstrap.mjs": {
+      "sha256": "58f4727bb640fa5ae072ac0e4ee1c66fb1c4cdb553ab42ca076ba3a1b73e4ea8",
+      "bytes": 15968
+    },
+    "scripts/vlampie-v51/rehearsal-r4-browser-api.mjs": {
+      "sha256": "930264e0bc1b73badc86949e822d867c6ffb67c65b0d2483dc7600303b351d32",
+      "bytes": 4566
+    },
+    "scripts/vlampie-v51/rehearsal-r4-call-browser.mjs": {
+      "sha256": "1fdc4243ab2a44ff3202fc6897c60f1521c4fd8d72ba5f8bf57723e73ec0aab9",
+      "bytes": 17771
+    },
+    "scripts/vlampie-v51/rehearsal-r4-call-cache.mjs": {
+      "sha256": "a6c38b3eb0494edcdf3861875599f90259bda58ef6f2a9220ba877177101ca60",
+      "bytes": 8608
+    },
+    "scripts/vlampie-v51/rehearsal-r4-call-failure.mjs": {
+      "sha256": "db64ea7311f7e8f2e9159b679168f37847520badc98c582986af0a701322b405",
+      "bytes": 17436
+    },
+    "scripts/vlampie-v51/rehearsal-r4-call-import-review.mjs": {
+      "sha256": "b7c7266e83ba310867bb9a0373a63d0e7b9bdbbabf9ebf4045eaa0450daeb0a9",
+      "bytes": 6386
+    },
+    "scripts/vlampie-v51/rehearsal-r4-call-import.mjs": {
+      "sha256": "b1ee1b34b09e45f694d4ac49f4556e3304fbb4ee572e87d8e68bdee784d7bcc5",
+      "bytes": 12728
+    },
+    "scripts/vlampie-v51/rehearsal-r4-call-network.mjs": {
+      "sha256": "aff546d936c799e252b3de8bdfd2472c22bedcdc5d44d3333cfba365bc14537b",
+      "bytes": 4789
+    },
+    "scripts/vlampie-v51/rehearsal-r4-call-reuse.mjs": {
+      "sha256": "5c092f415ccf27ddedc695b7f0f361de4e5ea35b617de1c476a92824a3e3482a",
+      "bytes": 6450
+    },
+    "scripts/vlampie-v51/rehearsal-r4-clients.mjs": {
+      "sha256": "5bc75d5b6942df6234a3c342f7b06eeb893db275b6c7c3f15d98ef77ed2b8f2e",
+      "bytes": 6746
+    },
+    "scripts/vlampie-v51/rehearsal-r4-clips.mjs": {
+      "sha256": "22f2b9d9d791e215e9338fe44918eadc17da23c012151a9e44dc45dde81191be",
+      "bytes": 6735
+    },
+    "scripts/vlampie-v51/rehearsal-r4-continuation.mjs": {
+      "sha256": "8b23e9d9ac7146da71f4372ded937e2f4cc9cfdf40c3ea717ead0bca4b4f6623",
+      "bytes": 7672
+    },
+    "scripts/vlampie-v51/rehearsal-r4-continued-soak.mjs": {
+      "sha256": "94dbaa3cbd4cd46a48526c39c4218b05086d938cf3769eecf8142f1cd798ddd4",
+      "bytes": 6035
+    },
+    "scripts/vlampie-v51/rehearsal-r4-eighth-file-handover.mjs": {
+      "sha256": "0027a7168f86c491e448b24bd22e03d668639d1987fe492fa097617e8fd545c5",
+      "bytes": 3647
+    },
+    "scripts/vlampie-v51/rehearsal-r4-eighth-interruption.mjs": {
+      "sha256": "6d4d96e8f1b3f8e309d6f87a8a9641e298a81f97a13b4a9a7cd4c61c37758176",
+      "bytes": 8284
+    },
+    "scripts/vlampie-v51/rehearsal-r4-fault-soak.mjs": {
+      "sha256": "4f4070568d3f88f9cf3cf408bf2cffb74acae9f9658b581ba612e3c86a8a2dea",
+      "bytes": 4962
+    },
+    "scripts/vlampie-v51/rehearsal-r4-file-faults.mjs": {
+      "sha256": "3e756d1fa9bad4abb482a974962a1bda671da6258b51630b3774478872221d55",
+      "bytes": 4463
+    },
+    "scripts/vlampie-v51/rehearsal-r4-first-native.mjs": {
+      "sha256": "ba865cbe3be7cb29f58bae8b8bfb5dc2f85be32b2cc8a73af15c7ded11c24066",
+      "bytes": 2795
+    },
+    "scripts/vlampie-v51/rehearsal-r4-first-seven-films.mjs": {
+      "sha256": "0d125d9a8fda6a76fdfe0a3fd464ea6d853c47c894c30c6b0f4584d24f653806",
+      "bytes": 12732
+    },
+    "scripts/vlampie-v51/rehearsal-r4-full-clock.mjs": {
+      "sha256": "205e3185efbcd8ee9acea60c6a8428ab8530e78c3bd35fab006a570fbb455335",
+      "bytes": 14834
+    },
+    "scripts/vlampie-v51/rehearsal-r4-full.mjs": {
+      "sha256": "670d85a21673457a70837510fbb069754bc1f60d80fb526c31c5e749fa81cab0",
+      "bytes": 13202
+    },
+    "scripts/vlampie-v51/rehearsal-r4-hls-control.mjs": {
+      "sha256": "7b68155bad78f4d516fc32c82e6a6444475ee964acca0a54602502fe71ebcde6",
+      "bytes": 9120
+    },
+    "scripts/vlampie-v51/rehearsal-r4-hls-watch.mjs": {
+      "sha256": "01113475251d434695666093c5b8fbd6372570e8b404c897ddaa3f4a29e81a63",
+      "bytes": 11045
+    },
+    "scripts/vlampie-v51/rehearsal-r4-hls.mjs": {
+      "sha256": "fed1a34ad10b55deabf3ec9f679927323dc51241b04897d99ad3ee3524270082",
+      "bytes": 14306
+    },
+    "scripts/vlampie-v51/rehearsal-r4-local-receiver.mjs": {
+      "sha256": "9a017a5b25b2e29c15e8ef87505d9a76d92c3d4a8c277ef04b2e35ff1c1a2a2d",
+      "bytes": 18002
+    },
+    "scripts/vlampie-v51/rehearsal-r4-materialize.mjs": {
+      "sha256": "06a45097a6c560e51a045a8cc9471b1f13bda3378b300fd8e09e61673ed3a844",
+      "bytes": 4308
+    },
+    "scripts/vlampie-v51/rehearsal-r4-native-js-derivation.json": {
+      "sha256": "b28e4b9f0cd4aa4a732f3a54cdaf5d7555e05939773d8c9be609db6b8a21ac3f",
+      "bytes": 7436
+    },
+    "scripts/vlampie-v51/rehearsal-r4-normal-cleanup.mjs": {
+      "sha256": "eb76d316e5df9530eabece1c3962f35b678936d79a7fc31e9d11197542353d93",
+      "bytes": 19907
+    },
+    "scripts/vlampie-v51/rehearsal-r4-official-ball-recovery.mjs": {
+      "sha256": "0c90011c6b6269e244faec0c41f65d38f587bd167aa2bfd85ec6de07f7d6764e",
+      "bytes": 4722
+    },
+    "scripts/vlampie-v51/rehearsal-r4-output-timing.mjs": {
+      "sha256": "87f4088ba5f96085b9bd048b3e5c0d92a81dc79a97ecdc98c3cc9184fd2516df",
+      "bytes": 9440
+    },
+    "scripts/vlampie-v51/rehearsal-r4-pin-runtime.mjs": {
+      "sha256": "b3a6361a8ecec0ccb4e5587b9e9811118f4ddc02105da4bcec39c75d8f2e99f3",
+      "bytes": 7701
+    },
+    "scripts/vlampie-v51/rehearsal-r4-presenter-browser.mjs": {
+      "sha256": "510752c7a3dc0a00409b19423588635ed8e39fb681f6228c78a0317c0bcb5e5f",
+      "bytes": 10779
+    },
+    "scripts/vlampie-v51/rehearsal-r4-presenter-stimulus.mjs": {
+      "sha256": "c0e5c4c3400234982f099120a4665fcab65c0b08e10e4f970000964a69d9d679",
+      "bytes": 13818
+    },
+    "scripts/vlampie-v51/rehearsal-r4-presenter.mjs": {
+      "sha256": "80dd681a4343de28583fb278c3f6358b54012dd45aae83a2fcb53762b6b87b09",
+      "bytes": 32831
+    },
+    "scripts/vlampie-v51/rehearsal-r4-preservation.mjs": {
+      "sha256": "eb6f6488da8c5a1cab948d2d23265ea504015d9127a2044a639ad71a6065af13",
+      "bytes": 2612
+    },
+    "scripts/vlampie-v51/rehearsal-r4-readonly-database.mjs": {
+      "sha256": "52fb58701722e40751b267dbda1406aa52e1b02036347a87aa546fed054e2fc9",
+      "bytes": 2964
+    },
+    "scripts/vlampie-v51/rehearsal-r4-registration-preservation.mjs": {
+      "sha256": "ffa4a4b0e677463546c537d7eade05bb11589809a16660fe97b00bbd9e0d7431",
+      "bytes": 4061
+    },
+    "scripts/vlampie-v51/rehearsal-r4-safe-fault-handover.mjs": {
+      "sha256": "ec52e77b88a117ce90e22a9537fe260bf1adc685111735f8cc7e558f46ec8bec",
+      "bytes": 14622
+    },
+    "scripts/vlampie-v51/rehearsal-r4-script-diagnostic.mjs": {
+      "sha256": "2048629f867db82f85eed903f423cbe328c09e0060203c4583c8146ff264c4e8",
+      "bytes": 2499
+    },
+    "scripts/vlampie-v51/rehearsal-r4-show-browser.mjs": {
+      "sha256": "80a92d1d5a40cc18e37b03049496d5e148c696f91443e98eaa55c3e99b7e3337",
+      "bytes": 13309
+    },
+    "scripts/vlampie-v51/rehearsal-r4-show-ports.mjs": {
+      "sha256": "a9b72ee51fb2cfe2562387d4f83c618a5485c6d9cb8d9d9b286211b8b61391fe",
+      "bytes": 31275
+    },
+    "scripts/vlampie-v51/rehearsal-r4-show.mjs": {
+      "sha256": "15b7d85b83fb0221a023cea2cddea8ba6a9082d9afe91869aa7b4334b905b5db",
+      "bytes": 25258
+    },
+    "scripts/vlampie-v51/rehearsal-r4-source-amendments-v2.json": {
+      "sha256": "11b88fc71157325cbe89e7663208a460a45ff235ac9d09ca08349d36f6c09d15",
+      "bytes": 1494
+    },
+    "scripts/vlampie-v51/rehearsal-r4-source-derivation.json": {
+      "sha256": "91803ed007618f2c7046fabacdaf063e0fb4d5dfabe81ced008e6f6736a65ae2",
+      "bytes": 17545
+    },
+    "scripts/vlampie-v51/rehearsal-r4-telemetry-entry.mjs": {
+      "sha256": "5b3207dae44d7f9b90e3778aa5bb2459e4bf08389129d4cadbf8b8d4a0d0662c",
+      "bytes": 178
+    },
+    "scripts/vlampie-v51/rehearsal-r4-telemetry.mjs": {
+      "sha256": "1fda3ff5ec0a343ead55fdce6d2ecadd9006f21bdf4721f45a77c951c41b15f8",
+      "bytes": 14363
+    },
+    "scripts/vlampie-v51/rehearsal-r4-viewer-keeper.mjs": {
+      "sha256": "1d913aa1de6cbf29fea57e39ec5ec5e3a669f242bbda2736f548f03c832d28af",
+      "bytes": 9315
+    },
+    "scripts/vlampie-v51/rehearsal-targets.mjs": {
+      "sha256": "31b28167a47d024b57736bc8727c132f0c73035e0dc3b2f3b51dfa2b1809b842",
+      "bytes": 1843
+    },
+    "scripts/vlampie-v51/video-build-bridge-r4.mjs": {
+      "sha256": "33e5b29e44a38907a34a434d4bfc9b910c7c8c6c0d9cfbf1a412be643f827811",
+      "bytes": 2647
+    },
+    "scripts/vlampie-v51/video-native-observation-r4.mjs": {
+      "sha256": "470fe02b86d68a36874989522381a728060472db5a761c71425600bda605deff",
+      "bytes": 6265
+    },
+    "scripts/vlampie-v51/video-r4-after-seven-process.py": {
+      "sha256": "53abb24d119b797113b12f3c01fac490a602ff797c619dddfab02407ca08fb83",
+      "bytes": 3680
+    },
+    "scripts/vlampie-v51/video-r4-eighth-process-control.py": {
+      "sha256": "f729ea3aab1f10cc4cf19bd9d42465bd5700ab5103e8407c2580719535415f6f",
+      "bytes": 8047
+    },
+    "scripts/vlampie-v51/video-r4-end-cleanup.py": {
+      "sha256": "cb18a4fd5142393add2aac0245494e16e0aac434b2bab61ae921f0b2e9555386",
+      "bytes": 21902
+    },
+    "scripts/vlampie-v51/video-r4-fault-common.py": {
+      "sha256": "8adafd2ad7724a36d11693247dae04f2dc51535dce4b8c3c11498b78f77a6ff4",
+      "bytes": 5813
+    },
+    "scripts/vlampie-v51/video-r4-process-control.py": {
+      "sha256": "74e5716dce83a4b8c80a8ddd35d8ba445fabf74c33a6a24a9855ec43e194260d",
+      "bytes": 15749
+    },
+    "scripts/vlampie-v51/video-r4-receiver-stop.py": {
+      "sha256": "2a6f203320aa355b3a37589d956b746f2ee72c583d7c3a52e26be2b4afbab2cb",
+      "bytes": 14547
+    },
+    "scripts/vlampie-v51/video-r4-recover-role.py": {
+      "sha256": "15ae64e9503a57870a3fe31a2b4ec0ce37686c064f02ef048914f35a0982409a",
+      "bytes": 35353
+    },
+    "scripts/vlampie-v51/video-r4-resource-sample.py": {
+      "sha256": "2af2a86e51595ed3179bbbd2d15f1f6e7facd126e36557a04afb38dc11479d41",
+      "bytes": 8743
+    },
+    "server/vlampie-v51-fixture.js": {
+      "sha256": "6dcf1e635a790683e605d64094f5a3a62c6d3e3b5fbdb02d02b62c6eae6996b0",
+      "bytes": 1433
+    },
+    "tests/check-v51-r4-readonly-postgres.mjs": {
+      "sha256": "a5dd1a09cb15f502c03377855efb7e1af14ad24bf338f07a5b0875ec3a7cdf3c",
+      "bytes": 4292
+    },
+    "tests/test_vlampie_v51_r4_installer.py": {
+      "sha256": "2cf91220b708bba9699a2106e440a25e3dc16c54aa995b98e189207d3541bf1b",
+      "bytes": 4365
+    },
+    "tests/vlampie-v51-full-native-targets.test.mjs": {
+      "sha256": "81b348fcc8698b858e082e387bcf85dd950c4a77a1148e8e751d2df082eb240f",
+      "bytes": 5283
+    },
+    "tests/vlampie-v51-r4-fault-soak.test.mjs": {
+      "sha256": "3bb118280b9e17e8fda36c7f5824fdc3dd287d7377a87dfc80f593e311604d62",
+      "bytes": 5442
+    },
+    "tests/vlampie-v51-r4-fault-tools.test.py": {
+      "sha256": "5d17bd5a7e677ce0f88e327958181bcfff2bac980a8414a68723028fa479dc88",
+      "bytes": 10487
+    },
+    "tests/vlampie-v51-r4-native-heartbeat.test.mjs": {
+      "sha256": "94353732d53f69fef1cde130428cef23e2bb3c81383841ccfa714e7f76d2bcf9",
+      "bytes": 13679
+    },
+    "tests/vlampie-v51-r4-native-preparation.test.py": {
+      "sha256": "af998bcdb4820d12427cebe85f1eca57e3e6b7f0035f5c592e32f4625f2d5d91",
+      "bytes": 6025
+    },
+    "tests/vlampie-v51-r4-official-ball-recovery.test.mjs": {
+      "sha256": "7eb69e284d998942565c5a2c6056d3e6d8d384eda799b340ca62569addc00231",
+      "bytes": 6664
+    },
+    "tests/vlampie-v51-r4-preparation.test.mjs": {
+      "sha256": "d5f66bcf587037914e8abaea0bc7995ae38b96c7458d304b5aff5364da06a969",
+      "bytes": 11269
+    },
+    "tests/vlampie-v51-r4-programme-recovery.test.mjs": {
+      "sha256": "1ad76132915319952a5cc86a835d187c7979100380d054c72a9a4ebe906e1649",
+      "bytes": 12440
+    },
+    "tests/vlampie-v51-r4-readonly-observer.test.mjs": {
+      "sha256": "d1137251b0a101e8fddfd5d18514b5559b3240e2762913330e91fb410de7179a",
+      "bytes": 4500
+    },
+    "tests/vlampie-v51-r4-recover-role.test.py": {
+      "sha256": "a69a7a59797c5ad427fc7ae62687d04137df5ffaf2d361614d81cbc5c74801c5",
+      "bytes": 15004
+    },
+    "tests/vlampie-v51-rehearsal-targets.test.mjs": {
+      "sha256": "d9c206e8b310ce22c237d6b6475df3e6cf4b30e8dca9fb56d0e53be735a84bb6",
+      "bytes": 4256
+    },
+    "unreal/DuindorpV22/runtime-v51-full-r4/Start-Private-Broadcast-V51-Full.sh": {
+      "sha256": "231e559b431717157bb4e7aed005c5cee034708a9721761fa8295e7ebe5a818d",
+      "bytes": 11302
+    },
+    "unreal/DuindorpV22/runtime-v51-full-r4/private-jpeg-capture-v51.py": {
+      "sha256": "74e2ea6e2b014353b4bf2560c84aaac7df148bb38ccc34482a5fe3f6997d79c1",
+      "bytes": 9171
+    },
+    "unreal/DuindorpV22/runtime-v51-full-r4/private-native-targets.json": {
+      "sha256": "9fc873218ef60a91980769c87e7378d3562f47b4ca53fc6a02f8de2ac80d48d4",
+      "bytes": 853
+    },
+    "unreal/DuindorpV22/runtime-v51-full-r4/private-preview-jpeg-v51.py": {
+      "sha256": "0ebd3d14ecb393d62afef5230807aff01d32d438561d64d6567c341f1c62b443",
+      "bytes": 9404
+    },
+    "unreal/DuindorpV22/runtime-v51-full-r4/private_issued_scope_v51_r4.py": {
+      "sha256": "4457032df6153c8369e12ca68a704b1e199c6d40aff04120694d109f433c993b",
+      "bytes": 1722
+    },
+    "unreal/DuindorpV22/runtime-v51-full-r4/private_native_targets_v51.py": {
+      "sha256": "d51ebf7950578c095c58d9d31bec160ccb4eb48fb76101d27f380c19353409c0",
+      "bytes": 1793
+    }
+  }
+}

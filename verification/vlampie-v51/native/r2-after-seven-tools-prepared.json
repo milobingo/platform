@@ -1,0 +1,34 @@
+{
+  "root": "/tmp/vlampie-v51-r2-after-seven-tools-20261216",
+  "files": [
+    {
+      "name": "video-r2-process-control.py",
+      "sha256": "92a9a254287a3d2fd17d61cf3feca5bf82e8b489a6b9c211e710abccc5cccfe9",
+      "bytes": 13844
+    },
+    {
+      "name": "video-r2-after-seven-process.py",
+      "sha256": "a29c0b87f7409df99ceb6cd216531675d60785f7f0023027f8479a56a32f5d33",
+      "bytes": 6791
+    },
+    {
+      "name": "video-r2-adapter-recovery-observe.py",
+      "sha256": "6ef421d2c5e96a2456bf5bf68f279960ba7b3d366514d137df3f58988751f30c",
+      "bytes": 8360
+    }
+  ],
+  "processStarted": false,
+  "signalSent": false,
+  "version": 1,
+  "gameId": "ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6",
+  "generation": 9,
+  "expiresAt": 1797448310363,
+  "uid": 1000,
+  "directoryMode": "0700",
+  "fileMode": "0600",
+  "oldRuntimeBytesChanged": false,
+  "actualFaultPerformed": false,
+  "toolExecutionPerformed": false,
+  "localMockPythonTests": 5,
+  "liveProcessExitProof": "open-until-actual-authorised-incident"
+}

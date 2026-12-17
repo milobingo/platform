@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "observedAt": "2026-12-16T14:22:20.965Z",
+  "pod": "4gfnut4nr5l0xr",
+  "file": "/tmp/vlampie-v51-r2-incident-tools-20261216/video-r2-process-control.py",
+  "source": "scripts/vlampie-v51/video-r2-process-control.py",
+  "sha256": "92a9a254287a3d2fd17d61cf3feca5bf82e8b489a6b9c211e710abccc5cccfe9",
+  "bytes": 13844,
+  "uid": 1000,
+  "mode": "0600",
+  "actualAstCheckPassed": true,
+  "helpSmokePassed": true,
+  "actualRuntimeInspectExecuted": false,
+  "actualSignalActions": 0,
+  "actualIncidentExecuted": false,
+  "pureTestsPassed": 9,
+  "finalBundleManifestSha256": "5e4f32f1551b1ae06d9b58d644b9ccf68cf3ffdff3b550a78c29714e9c1ed55b",
+  "finalNativeBundleModified": false,
+  "requiresActualIssuedR2Pairing": true
+}

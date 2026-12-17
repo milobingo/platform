@@ -7,9 +7,11 @@
     float PlatformResultTime=0,PlatformResultTotal=0;
     bool PlatformResultLoaded=false,PlatformResultReleased=false,PlatformResultVisible=false,PlatformResultPreparing=false;
     int64 PlatformGeometryBytes=0;uint32 PlatformGeometryCRC=0;int32 PlatformGeometryObjects=0;
+    int64 PlatformGeometryFramesOffsetV51=0;
+    uint64 PlatformGeometryBuildsV51=0,PlatformGeometryRewindsV51=0;
     FDict PlatformResultReceiptV5() const
     {
-        FDict R=MakeShared<FJsonObject>();R->SetBoolField(TEXT("loaded"),PlatformResultLoaded);R->SetBoolField(TEXT("visible"),PlatformResultVisible);R->SetBoolField(TEXT("released"),PlatformResultReleased);R->SetNumberField(TEXT("frame"),Frame);R->SetNumberField(TEXT("frameCount"),Count);R->SetStringField(TEXT("gameCode"),PlatformResultKind);R->SetStringField(TEXT("presentationId"),PlatformPreparationId);R->SetStringField(TEXT("resultId"),PlatformResultId);R->SetStringField(TEXT("geometrySha256"),PlatformGeometryHash);R->SetStringField(TEXT("preparationHash"),PlatformPreparationHash);R->SetBoolField(TEXT("localAudio"),false);R->SetNumberField(TEXT("positionMs"),double(PlatformResultTime)*1000.);R->SetBoolField(TEXT("finalFrameApplied"),PlatformResultReleased&&Count>0&&Frame==Count-1);float CP=0;bool CF=false;R->SetBoolField(TEXT("externalClockBound"),PlatformResultClockV51(Time13(),false,CP,CF));R->SetBoolField(TEXT("externalClockFresh"),CF);int32 Visible=0;for(auto M:Objects)if(M.IsValid()&&M->IsVisible())++Visible;R->SetNumberField(TEXT("visibleMeshes"),Visible);R->SetNumberField(TEXT("objectCount"),Objects.Num());return R;
+        FDict R=MakeShared<FJsonObject>();R->SetBoolField(TEXT("loaded"),PlatformResultLoaded);R->SetBoolField(TEXT("visible"),PlatformResultVisible);R->SetBoolField(TEXT("released"),PlatformResultReleased);R->SetNumberField(TEXT("frame"),Frame);R->SetNumberField(TEXT("frameCount"),Count);R->SetStringField(TEXT("gameCode"),PlatformResultKind);R->SetStringField(TEXT("presentationId"),PlatformPreparationId);R->SetStringField(TEXT("resultId"),PlatformResultId);R->SetStringField(TEXT("geometrySha256"),PlatformGeometryHash);R->SetStringField(TEXT("preparationHash"),PlatformPreparationHash);R->SetBoolField(TEXT("localAudio"),false);R->SetNumberField(TEXT("positionMs"),double(PlatformResultTime)*1000.);R->SetBoolField(TEXT("finalFrameApplied"),PlatformResultReleased&&Count>0&&Frame==Count-1);float CP=0;bool CF=false;R->SetBoolField(TEXT("externalClockBound"),PlatformResultClockV51(Time13(),false,CP,CF));R->SetBoolField(TEXT("externalClockFresh"),CF);int32 Visible=0;for(auto M:Objects)if(M.IsValid()&&M->IsVisible())++Visible;R->SetNumberField(TEXT("visibleMeshes"),Visible);R->SetNumberField(TEXT("objectCount"),Objects.Num());R->SetNumberField(TEXT("geometryBuilds"),double(PlatformGeometryBuildsV51));R->SetNumberField(TEXT("geometryRewinds"),double(PlatformGeometryRewindsV51));return R;
     }
     void ClearPlatformResultV5()
     {
@@ -17,7 +19,7 @@
         Stream.Reset();Data.Empty();PlatformPrivateResult.Reset();PlatformResultId.Empty();PlatformPreparationId.Empty();
         PlatformPreparationHash.Empty();PlatformGeometryHash.Empty();PlatformResultKind.Empty();
         PlatformResultLoaded=false;PlatformResultReleased=false;PlatformResultVisible=false;PlatformResultPreparing=false;
-        PlatformResultTime=0;PlatformResultTotal=0;Frame=-1;
+        PlatformResultTime=0;PlatformResultTotal=0;Frame=-1;PlatformGeometryFramesOffsetV51=0;
     }
     FString PlatformCanonicalResultHashV5(const FDict& R) const
     {
@@ -119,9 +121,16 @@
         if(!Valid||IFileManager::Get().FileSize(*Full)!=int64(ByteCount)||!FFileHelper::LoadFileToArray(Geometry,*Full)||FCrc::MemCrc32(Geometry.GetData(),Geometry.Num())!=uint32(Crc)||PlatformSHA256(Geometry)!=GeometryHash||!ValidatePlatformGeometryV5(Geometry,int32(Frames),int32(Parts)))
         {PlatformPrivateReplyV5(P,TEXT("failed"));return;}
         ClearPlatformResultV5();Data=MoveTemp(Geometry);
-        PlatformResultPreparing=true;const bool Ready=ReadObjectsData()&&Advance(0);PlatformResultPreparing=false;
+        // Full geometry/frame validation already succeeded above. Build the
+        // hidden components once, leaving the stream immediately before frame
+        // zero. The first reveal must not allocate the same hundreds again.
+        PlatformResultPreparing=true;const bool Ready=ReadObjectsData();PlatformResultPreparing=false;
         if(!Ready){ClearPlatformResultV5();PlatformPrivateReplyV5(P,TEXT("failed"));return;}
-        // Advance(0) is checked but preparation cannot affect the programme camera or reveal the outcome.
+        PlatformGeometryFramesOffsetV51=Stream?Stream->Tell():0;
+        if(PlatformGeometryFramesOffsetV51<16||PlatformGeometryFramesOffsetV51>=Data.Num()||Objects.Num()!=int32(Parts)||Count!=int32(Frames))
+        {ClearPlatformResultV5();PlatformPrivateReplyV5(P,TEXT("failed"));return;}
+        ++PlatformGeometryBuildsV51;
+        // Preparation cannot affect the programme camera or reveal any frame.
         for(auto M:Objects)if(M.IsValid())M->SetVisibility(false);
         PlatformPrivateResult=*Result;PlatformPreparationId=Id;PlatformResultId=Rid;PlatformPreparationHash=PreparationHash;PlatformGeometryHash=GeometryHash;
         PlatformGeometryBytes=int64(ByteCount);PlatformGeometryCRC=uint32(Crc);PlatformGeometryObjects=int32(Parts);
@@ -159,7 +168,16 @@
         PlatformResultReleased=true;
         if(!ClockBound&&!Hold)PlatformResultTime=FMath::Min(PlatformResultTotal-1.f/30.f,PlatformResultTime+Dt);
         const int32 Target=(!ClockBound&&RestoreEnd)||PlatformResultTime>=PlatformResultTotal-1.f/30.f?Count-1:FMath::Clamp(FMath::FloorToInt(PlatformResultTime*30),0,Count-1);
-        if(!PlatformResultVisible&&Frame>=0){for(auto M:Objects)if(M.IsValid())M->DestroyComponent();Objects.Empty();Frame=-1;if(!ReadObjectsData())return;}
+        if(!PlatformResultVisible&&Frame>=0)
+        {
+            // Same preparation/hash/round/epoch were checked above. Recover
+            // delta poses and visibility from its already validated frame
+            // stream, reusing the actual hidden components. New preparations
+            // still go through ClearPlatformResultV5 and a complete rebuild.
+            if(!Stream||PlatformGeometryFramesOffsetV51<16||PlatformGeometryFramesOffsetV51>=Data.Num()||Objects.Num()!=PlatformGeometryObjects)return;
+            for(auto M:Objects)if(M.IsValid())M->SetVisibility(false);
+            Stream->Seek(PlatformGeometryFramesOffsetV51);Frame=-1;++PlatformGeometryRewindsV51;
+        }
         if(Target>=Frame&&!Advance(Target)){for(auto M:Objects)if(M.IsValid())M->SetVisibility(false);PlatformResultVisible=false;return;}
         PlatformResultVisible=true;
         if(auto* H=Cast<AV13Titels>(Player->GetHUD())){H->bGroot=false;H->Boven=PlatformResultTitle;H->Midden=(*Result)->GetBoolField(TEXT("acknowledged"))&&PlatformResultTime>=PlatformResultTotal-12?WinnerName:FString(TEXT("De officiële ontknoping"));H->Onder=Hold?FString(TEXT("Gepauzeerd")):PlatformResultRule;}

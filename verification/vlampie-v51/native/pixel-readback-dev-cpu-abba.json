@@ -1,0 +1,147 @@
+{
+  "version": 1,
+  "profile": "dev-cpu-canvas-readback-abba",
+  "startedAt": 1797427353047,
+  "finishedAt": 1797427360036,
+  "elapsedMs": 6989,
+  "node": "v24.22.1",
+  "platform": "linux",
+  "arch": "x64",
+  "settings": {
+    "iterations": 32,
+    "yieldMs": 50,
+    "warmup": 2
+  },
+  "sources": [
+    {
+      "at": 1797425106913,
+      "source": "2d",
+      "sha256": "27cf90a07e4a2c148d30b0228a39dc97d0e65d4b44650e5bb3ae6edd681c78f6"
+    },
+    {
+      "at": 1797425106914,
+      "source": "3d",
+      "sha256": "b68a1169bea1b2abd275639e247bc402593fd6ee9b1976ab91dd6e3f82d19b88"
+    }
+  ],
+  "runs": [
+    {
+      "index": 1,
+      "variant": "A",
+      "observations": 32,
+      "crc": {
+        "count": 32,
+        "p50Ms": 2.3840889999999035,
+        "p95Ms": 2.8056419999999775,
+        "maxMs": 2.8058829999999944,
+        "totalMs": 59.70609399999981
+      },
+      "marker": {
+        "count": 32,
+        "p50Ms": 0.3149559999999383,
+        "p95Ms": 3.331610000000012,
+        "maxMs": 3.9122649999999908,
+        "totalMs": 22.773865999999543
+      },
+      "pair": {
+        "count": 32,
+        "p50Ms": 2.6915039999998953,
+        "p95Ms": 5.941351999999995,
+        "maxMs": 6.400817000000018,
+        "totalMs": 82.64669499999994
+      }
+    },
+    {
+      "index": 2,
+      "variant": "B",
+      "observations": 32,
+      "crc": {
+        "count": 32,
+        "p50Ms": 0.22750399999995352,
+        "p95Ms": 0.283621999999923,
+        "maxMs": 0.32191499999998996,
+        "totalMs": 7.403275000001031
+      },
+      "marker": {
+        "count": 32,
+        "p50Ms": 0.029010000000198488,
+        "p95Ms": 0.05651799999986906,
+        "maxMs": 0.1202659999999014,
+        "totalMs": 1.0926059999999325
+      },
+      "pair": {
+        "count": 32,
+        "p50Ms": 0.2567349999999351,
+        "p95Ms": 0.3771609999998873,
+        "maxMs": 0.4046909999997297,
+        "totalMs": 8.55349099999944
+      }
+    },
+    {
+      "index": 3,
+      "variant": "B",
+      "observations": 32,
+      "crc": {
+        "count": 32,
+        "p50Ms": 0.21503699999993842,
+        "p95Ms": 0.2735280000001694,
+        "maxMs": 0.378353000000061,
+        "totalMs": 7.2248249999997824
+      },
+      "marker": {
+        "count": 32,
+        "p50Ms": 0.02878899999996065,
+        "p95Ms": 0.046032999999624735,
+        "maxMs": 0.04856700000073033,
+        "totalMs": 1.0317369999984294
+      },
+      "pair": {
+        "count": 32,
+        "p50Ms": 0.2481129999996483,
+        "p95Ms": 0.3162969999998495,
+        "maxMs": 0.4208920000000944,
+        "totalMs": 8.318045000000893
+      }
+    },
+    {
+      "index": 4,
+      "variant": "A",
+      "observations": 32,
+      "crc": {
+        "count": 32,
+        "p50Ms": 0.725043999999798,
+        "p95Ms": 1.040860000000066,
+        "maxMs": 1.8609150000002046,
+        "totalMs": 25.202217000002747
+      },
+      "marker": {
+        "count": 32,
+        "p50Ms": 0.34340500000053,
+        "p95Ms": 0.4661759999999049,
+        "maxMs": 0.7400840000000244,
+        "totalMs": 11.544250000005377
+      },
+      "pair": {
+        "count": 32,
+        "p50Ms": 1.0890470000003916,
+        "p95Ms": 1.769749000000047,
+        "maxMs": 2.3000529999999344,
+        "totalMs": 36.85573100000238
+      }
+    }
+  ],
+  "cpuMs": {
+    "user": 170.918,
+    "system": 52.94
+  },
+  "outputsEqual": true,
+  "sourcePixelsUnchanged": true,
+  "browser": false,
+  "videoDecoded": false,
+  "programmeReceived": false,
+  "gpu": false,
+  "network": false,
+  "audio": false,
+  "officialResult": false,
+  "scope": "Component pairs only: one canonical CRC read and one source-marker read; no end-to-end or 30fps claim."
+}

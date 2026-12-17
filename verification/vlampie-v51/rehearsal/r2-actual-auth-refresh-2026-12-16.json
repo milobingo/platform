@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "gameId": "ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6",
+  "generation": 9,
+  "expiresAt": 1797448310363,
+  "environment": "closed staging, three existing fictional accounts only",
+  "executed": true,
+  "status": "passed-existing-client-cookies-only",
+  "startedAt": 1797437985235,
+  "finishedAt": 1797437988107,
+  "canonicalBeforeAndAfterSha256": "1b13f47eeb30f3806bb28086bb43262198ac9d5668e4cbaf3ebdb6b0e1653c5f",
+  "serverIdentityAndBusinessStatePreserved": true,
+  "accounts": [
+    {
+      "index": 0,
+      "role": "regie",
+      "method": "existing-target-Storage.setCookies",
+      "actualCookieMutation": true,
+      "accessTokenIssuedAt": 1797437716000,
+      "accessTokenExpiresAt": 1797441316000
+    },
+    {
+      "index": 1,
+      "role": "player",
+      "method": "existing-target-Storage.setCookies",
+      "actualCookieMutation": true,
+      "accessTokenIssuedAt": 1797437716000,
+      "accessTokenExpiresAt": 1797441316000
+    },
+    {
+      "index": 2,
+      "role": "player",
+      "method": "existing-target-Storage.setCookies",
+      "actualCookieMutation": true,
+      "accessTokenIssuedAt": 1797437717000,
+      "accessTokenExpiresAt": 1797441317000
+    }
+  ],
+  "credentialsIncluded": false,
+  "cookiesPrinted": false,
+  "accountsCreated": 0,
+  "rolesChanged": false,
+  "globalSignOut": false,
+  "pageReloaded": false,
+  "producerClaimed": false,
+  "scopeExtended": false,
+  "preservedEarlierAttempt": {
+    "status": "failed-no-automatic-retry",
+    "code": "v51_auth_refresh_not_newer",
+    "cookieMutations": 0,
+    "reason": "A persistent SSR cookie storage expiry was incorrectly compared with the export storage expiry. The corrected helper compares actual access-token iat/exp and exact issuer/project/subject; server identity is still verified before and after."
+  },
+  "receiptSha256": "e035ca8e1e95403df82bc4c3102249ba6cd3df9951e6fae73a07564eb9bbdd4b",
+  "physicalRehearsal": false
+}

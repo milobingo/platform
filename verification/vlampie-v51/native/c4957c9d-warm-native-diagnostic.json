@@ -1,0 +1,382 @@
+{
+  "version": 1,
+  "status": "completed",
+  "nativeBuildSha256": "c4957c9d02215083c1f7ca646b38956313f1aee91f0306d4c461dda94c109340",
+  "preview": false,
+  "cold": false,
+  "shadowDiagnosticGroup": null,
+  "stages": [
+    {
+      "stage": "empty-studio",
+      "durationSeconds": 30.01397041697055,
+      "source": {
+        "programme": {
+          "measured": true,
+          "observedFrames": 872,
+          "measurementSeconds": 30.122,
+          "observedCompletedFps": 28.915742646570614,
+          "sourceSequenceDelta": 891,
+          "nativeDroppedDelta": 19,
+          "intervalMs": {
+            "p50": 33,
+            "p95": 43,
+            "p99": 65,
+            "max": 279
+          },
+          "receiverMeasurement": false
+        },
+        "preview": {
+          "observedFrames": 0,
+          "measured": false
+        }
+      }
+    },
+    {
+      "stage": "grand-opening-prepare",
+      "durationSeconds": 1.0150469429790974,
+      "source": {
+        "programme": {
+          "measured": true,
+          "observedFrames": 31,
+          "measurementSeconds": 1.001,
+          "observedCompletedFps": 29.970029970029973,
+          "sourceSequenceDelta": 30,
+          "nativeDroppedDelta": 0,
+          "intervalMs": {
+            "p50": 33,
+            "p95": 37,
+            "p99": 37,
+            "max": 52
+          },
+          "receiverMeasurement": false
+        },
+        "preview": {
+          "observedFrames": 0,
+          "measured": false
+        }
+      }
+    },
+    {
+      "stage": "grand-opening",
+      "durationSeconds": 31.012651650235057,
+      "source": {
+        "programme": {
+          "measured": true,
+          "observedFrames": 922,
+          "measurementSeconds": 30.976,
+          "observedCompletedFps": 29.732696280991735,
+          "sourceSequenceDelta": 928,
+          "nativeDroppedDelta": 7,
+          "intervalMs": {
+            "p50": 33,
+            "p95": 39,
+            "p99": 62,
+            "max": 70
+          },
+          "receiverMeasurement": false
+        },
+        "preview": {
+          "observedFrames": 0,
+          "measured": false
+        }
+      }
+    },
+    {
+      "stage": "grand-intro-prepare",
+      "durationSeconds": 1.0122088212519884,
+      "source": {
+        "programme": {
+          "measured": true,
+          "observedFrames": 31,
+          "measurementSeconds": 1.003,
+          "observedCompletedFps": 29.910269192422735,
+          "sourceSequenceDelta": 30,
+          "nativeDroppedDelta": 0,
+          "intervalMs": {
+            "p50": 33,
+            "p95": 36,
+            "p99": 38,
+            "max": 54
+          },
+          "receiverMeasurement": false
+        },
+        "preview": {
+          "observedFrames": 0,
+          "measured": false
+        }
+      }
+    },
+    {
+      "stage": "grand-intro",
+      "durationSeconds": 46.022355017252266,
+      "source": {
+        "programme": {
+          "measured": true,
+          "observedFrames": 1365,
+          "measurementSeconds": 46.005,
+          "observedCompletedFps": 29.648951200956414,
+          "sourceSequenceDelta": 1377,
+          "nativeDroppedDelta": 13,
+          "intervalMs": {
+            "p50": 33,
+            "p95": 39,
+            "p99": 64,
+            "max": 69
+          },
+          "receiverMeasurement": false
+        },
+        "preview": {
+          "observedFrames": 0,
+          "measured": false
+        }
+      }
+    },
+    {
+      "stage": "grand-finale-prepare",
+      "durationSeconds": 1.0156732290051877,
+      "source": {
+        "programme": {
+          "measured": true,
+          "observedFrames": 31,
+          "measurementSeconds": 1.001,
+          "observedCompletedFps": 29.970029970029973,
+          "sourceSequenceDelta": 30,
+          "nativeDroppedDelta": 0,
+          "intervalMs": {
+            "p50": 33,
+            "p95": 37,
+            "p99": 38,
+            "max": 63
+          },
+          "receiverMeasurement": false
+        },
+        "preview": {
+          "observedFrames": 0,
+          "measured": false
+        }
+      }
+    },
+    {
+      "stage": "grand-finale",
+      "durationSeconds": 21.011835674289614,
+      "source": {
+        "programme": {
+          "measured": true,
+          "observedFrames": 626,
+          "measurementSeconds": 21.009,
+          "observedCompletedFps": 29.749155123994477,
+          "sourceSequenceDelta": 630,
+          "nativeDroppedDelta": 5,
+          "intervalMs": {
+            "p50": 33,
+            "p95": 38,
+            "p99": 63,
+            "max": 66
+          },
+          "receiverMeasurement": false
+        },
+        "preview": {
+          "observedFrames": 0,
+          "measured": false
+        }
+      }
+    },
+    {
+      "stage": "case82",
+      "durationSeconds": 83.01092006545514,
+      "source": {
+        "programme": {
+          "measured": true,
+          "observedFrames": 2444,
+          "measurementSeconds": 82.991,
+          "observedCompletedFps": 29.436926895687485,
+          "sourceSequenceDelta": 2453,
+          "nativeDroppedDelta": 10,
+          "intervalMs": {
+            "p50": 33,
+            "p95": 41,
+            "p99": 75,
+            "max": 139
+          },
+          "receiverMeasurement": false
+        },
+        "preview": {
+          "observedFrames": 0,
+          "measured": false
+        }
+      }
+    }
+  ],
+  "api": false,
+  "localAudio": false,
+  "officialServerResult": false,
+  "programmeReceived": false,
+  "evidenceFiles": [
+    {
+      "path": "/tmp/vlampie-v51-video-baseline-warm-20261216/capture-samples.jsonl",
+      "bytes": 4895590,
+      "sha256": "f4bcccf54b49f29a1af700c1b41861717fe42484485c2bbb1c4c43a9ea4f73bb"
+    },
+    {
+      "path": "/tmp/vlampie-v51-video-baseline-warm-20261216/diagnostic-result.json",
+      "bytes": 3252,
+      "sha256": "074ee5deea9f8d1cd0cb6c5d941fadc8e2239c5a9b8cfa2dc5ae5d6fa7d223ec"
+    },
+    {
+      "path": "/tmp/vlampie-v51-video-baseline-warm-20261216/intent.json",
+      "bytes": 1299,
+      "sha256": "21878e65b65176a6bf38677587e936377b1bb9337a59a74f19a1a7a81b37b827"
+    },
+    {
+      "path": "/tmp/vlampie-v51-video-baseline-warm-20261216/native-stdout.log",
+      "bytes": 351194,
+      "sha256": "b3891d30e6a876b78ab6c0fda415c07414f4bbd046980f4de614643cb0e1165e"
+    },
+    {
+      "path": "/tmp/vlampie-v51-video-baseline-warm-20261216/native-vulkan.log",
+      "bytes": 352723,
+      "sha256": "0b676cbbb4796e5ffea6377d76967fac3bcc137ce011f589aaf2653c192abf35"
+    },
+    {
+      "path": "/tmp/vlampie-v51-video-baseline-warm-20261216/programme-case82-image.json",
+      "bytes": 789,
+      "sha256": "a124954bd59094d97e63811ed9010c8419eb4ea7943ca76afc06488af8b5e7b9"
+    },
+    {
+      "path": "/tmp/vlampie-v51-video-baseline-warm-20261216/programme-case82.jpg",
+      "bytes": 457027,
+      "sha256": "a0f068931995bb92d522d1afd9f0e3441ec0fcef3ec8857cfdf6cc42879f22ae"
+    },
+    {
+      "path": "/tmp/vlampie-v51-video-baseline-warm-20261216/programme-empty-studio-image.json",
+      "bytes": 786,
+      "sha256": "80414649b79a61fbee3274c6bd52d7d46cc1f41cb4bcdb6bf6be780880200cf5"
+    },
+    {
+      "path": "/tmp/vlampie-v51-video-baseline-warm-20261216/programme-empty-studio.jpg",
+      "bytes": 449210,
+      "sha256": "d7eb8a3e6568298196b6788b8f7905e1c71dbfaf9b87c98fdbad4b89d3621c91"
+    },
+    {
+      "path": "/tmp/vlampie-v51-video-baseline-warm-20261216/programme-grand-finale-image.json",
+      "bytes": 789,
+      "sha256": "f19a9b42f5e3c10ba4a4f9425c892ae1cf57456e4353e8cc6389e798e5ce3973"
+    },
+    {
+      "path": "/tmp/vlampie-v51-video-baseline-warm-20261216/programme-grand-finale-prepare-image.json",
+      "bytes": 789,
+      "sha256": "a1e4b15737edd20f8aebb75076c7f90226b8a8cee2cb3b997150f8c3ecec028f"
+    },
+    {
+      "path": "/tmp/vlampie-v51-video-baseline-warm-20261216/programme-grand-finale-prepare.jpg",
+      "bytes": 473937,
+      "sha256": "0737e906199749d80bbcbb30104a9cc4c4aec31de74c5b60aff837e1855546cf"
+    },
+    {
+      "path": "/tmp/vlampie-v51-video-baseline-warm-20261216/programme-grand-finale.jpg",
+      "bytes": 472076,
+      "sha256": "48a3102083550d3ef32730e8515990e7c8297dc51f0ab19bdaa84b0998dc13dd"
+    },
+    {
+      "path": "/tmp/vlampie-v51-video-baseline-warm-20261216/programme-grand-intro-image.json",
+      "bytes": 788,
+      "sha256": "39e257ccfbab732aef8d67c1724b6f5737ad4f3d638003de62b65af4126e9538"
+    },
+    {
+      "path": "/tmp/vlampie-v51-video-baseline-warm-20261216/programme-grand-intro-prepare-image.json",
+      "bytes": 789,
+      "sha256": "235c30c7772e8e27b7f2a57d115be815e0d4d16358da86cd2e01b6c8dfe6ce22"
+    },
+    {
+      "path": "/tmp/vlampie-v51-video-baseline-warm-20261216/programme-grand-intro-prepare.jpg",
+      "bytes": 472183,
+      "sha256": "85051484e36a40942d9827563b0f47be20584450de1720890edb4635f6f79ee7"
+    },
+    {
+      "path": "/tmp/vlampie-v51-video-baseline-warm-20261216/programme-grand-intro.jpg",
+      "bytes": 264419,
+      "sha256": "f5a6f27ec0e95bb44dea4effc2a3137fc35c1d2d780b211bc13c67b501064a00"
+    },
+    {
+      "path": "/tmp/vlampie-v51-video-baseline-warm-20261216/programme-grand-opening-image.json",
+      "bytes": 789,
+      "sha256": "860d77562c7c7b444a7505ccb873a653456f216b4087f881283ca030b1b8ae8d"
+    },
+    {
+      "path": "/tmp/vlampie-v51-video-baseline-warm-20261216/programme-grand-opening-prepare-image.json",
+      "bytes": 788,
+      "sha256": "3ed62856f07f78160cb614fa5fe8d5ea9d04e61e18466169c49f8dc42acffcf8"
+    },
+    {
+      "path": "/tmp/vlampie-v51-video-baseline-warm-20261216/programme-grand-opening-prepare.jpg",
+      "bytes": 453322,
+      "sha256": "e63a300f24d91aca5d6b847796038ba5399202cbfb76cb9e6a96176a0e7d431b"
+    },
+    {
+      "path": "/tmp/vlampie-v51-video-baseline-warm-20261216/programme-grand-opening.jpg",
+      "bytes": 351844,
+      "sha256": "2b98617b3b7e7218aff2f01160834dd5ccfe24859cfb1451c4af36cd1660b6f0"
+    },
+    {
+      "path": "/tmp/vlampie-v51-video-baseline-warm-20261216/receipt-case82-last.json",
+      "bytes": 2247,
+      "sha256": "70b4c86ff384ec275a4eb485faa7c0023ef393cafbb125c2e0602ad8f0ff958f"
+    },
+    {
+      "path": "/tmp/vlampie-v51-video-baseline-warm-20261216/receipt-grand-finale.json",
+      "bytes": 2076,
+      "sha256": "8e6744e3cc969f87bfeb4319c86e74d53c0b22c09ec40a5b10145e9e6d588bd0"
+    },
+    {
+      "path": "/tmp/vlampie-v51-video-baseline-warm-20261216/receipt-grand-intro.json",
+      "bytes": 2090,
+      "sha256": "3242cfff50c21e55a5e8cd07a3c97dbf9f920beb811116e2cdeedb38239ea10c"
+    },
+    {
+      "path": "/tmp/vlampie-v51-video-baseline-warm-20261216/receipt-grand-opening.json",
+      "bytes": 2081,
+      "sha256": "2cc0f94e4b457f1ce02f8a065167a3d38eae64fe0df840db512fc59f5b5a238d"
+    },
+    {
+      "path": "/tmp/vlampie-v51-video-baseline-warm-20261216/stage-case82.json",
+      "bytes": 366,
+      "sha256": "1eb34adb04d30a24008c8010c4a5cfea2eb78dc848dad45a0b44b30d7efc6a3c"
+    },
+    {
+      "path": "/tmp/vlampie-v51-video-baseline-warm-20261216/stage-empty-studio.json",
+      "bytes": 370,
+      "sha256": "a4033c9e347e76b40418503a4cacb0847515fdd8cc4944d859e1dfe6941aac14"
+    },
+    {
+      "path": "/tmp/vlampie-v51-video-baseline-warm-20261216/stage-grand-finale-prepare.json",
+      "bytes": 374,
+      "sha256": "079151bf16f82f94ba50aa30ab81a128dfab4ed860e67ac7ae36860eea252f1f"
+    },
+    {
+      "path": "/tmp/vlampie-v51-video-baseline-warm-20261216/stage-grand-finale.json",
+      "bytes": 369,
+      "sha256": "cfb8a3624abc870c02205781d03ed57cfc1f5a7872c66f31c4af26cbe2f13a85"
+    },
+    {
+      "path": "/tmp/vlampie-v51-video-baseline-warm-20261216/stage-grand-intro-prepare.json",
+      "bytes": 373,
+      "sha256": "40faa923b6ddd56189bfed8e1d63f9ef0d37ffbcd91b4565aa986c1657c2a84f"
+    },
+    {
+      "path": "/tmp/vlampie-v51-video-baseline-warm-20261216/stage-grand-intro.json",
+      "bytes": 371,
+      "sha256": "ef7126ddce29c8229f64ae8958a574e39f576312df53497b2a68739c7e5793d7"
+    },
+    {
+      "path": "/tmp/vlampie-v51-video-baseline-warm-20261216/stage-grand-opening-prepare.json",
+      "bytes": 375,
+      "sha256": "09c3f4ca2eea8a0825eae89b19e715b43d4b8c7c697bc58dc33e78a42504002f"
+    },
+    {
+      "path": "/tmp/vlampie-v51-video-baseline-warm-20261216/stage-grand-opening.json",
+      "bytes": 370,
+      "sha256": "f30170664ff064bfcbe86b9cd1366685ffd33a24aed9c025aa21ac5dea4b69d2"
+    }
+  ],
+  "warningOccurrences": 1
+}

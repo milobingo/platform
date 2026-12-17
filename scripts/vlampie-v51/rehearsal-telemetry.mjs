@@ -1,3 +1,4 @@
+import {v51FullRuntimeScope} from './rehearsal-targets.mjs';
 /** Temporary, receive-only V51 telemetry on the ALREADY provisioned RunPod
  * proxy19123. Never exports CDP, cookies, credentials, snapshots or control RPC.
  * It expires at the existing fixture deadline and never extends that deadline. */
@@ -11,11 +12,11 @@ import {sampleNativeObservation,nativeObservationConfig} from './video-native-ob
 import {installV51PresenterOutputObserver} from './rehearsal-presenter-stimulus.mjs';
 import {loopbackCdpEndpoint} from '../vlampie-v5/private-browser-endpoint.mjs';
 import {rehearsalRequire as check} from './rehearsal-journal.mjs';
-const GAME='25adab81-caf4-4f25-b6c0-2cc3a30ba93a',MARKER='c5b67543-005d-42cc-9b80-1c0c36305683',ORIGIN='https://milo-staging.dgwebservices.nl',PROXY='https://4gfnut4nr5l0xr-19123.proxy.runpod.net',EXPIRY=1797433053321;
+const ORIGIN='https://milo-staging.dgwebservices.nl',PROXY='https://4gfnut4nr5l0xr-19123.proxy.runpod.net';
 const UUID=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/,HASH=/^[a-f0-9]{64}$/,MAX_BYTES=65536;
 const path=value=>typeof value==='string'&&value.startsWith('/')&&resolve(value)===value&&!value.includes('\0');
 export function v51TelemetryConfig(c,{now=Date.now(),server=false}={}){
- check(c?.version===1&&c.gameId===GAME&&c.marker===MARKER&&c.origin===ORIGIN&&c.generation===6&&c.expiresAt===EXPIRY&&c.expiresAt>now&&c.proxyOrigin===PROXY&&HASH.test(c.secret||''),'v51_telemetry_scope');
+ check(c?.version===1&&v51FullRuntimeScope(c)&&c.origin===ORIGIN&&c.expiresAt>now&&c.proxyOrigin===PROXY&&HASH.test(c.secret||''),'v51_telemetry_scope');
  if(server)check(path(c.nativeConfigFile)&&path(c.outputBrowserFile),'v51_telemetry_private_paths');return c;
 }
 const integer=value=>Number.isSafeInteger(value)&&value>=0,finite=value=>Number.isFinite(value)&&Math.abs(value)<=1e15,bool=value=>typeof value==='boolean',uuid=value=>UUID.test(value||''),hash=value=>HASH.test(value||''),tag=value=>typeof value==='string'&&/^[a-zA-Z0-9_-]{0,80}$/.test(value),nullableUuid=value=>value===null||uuid(value);
@@ -26,7 +27,11 @@ export function v51NativeTelemetry(raw,c,{now=Date.now()}={}){
  check(raw?.version===1&&raw.gameId===c.gameId&&raw.generation===c.generation&&integer(raw.at)&&raw.at>now-1500&&raw.at<=now+500&&raw.audioOwner==='existing-output'&&raw.programmeReceived===false&&raw.localAudio===false,'v51_telemetry_native');
  const value=pick(raw,{version:v=>v===1,gameId:uuid,engineId:uuid,generation:integer,epoch:uuid,at:integer,nativeObservedAt:integer,nativeBuildSha256:hash,receiptSequence:integer,captureId:uuid,sourceSequence:integer,sourceCapturedAt:integer,programmeReceived:v=>v===false,audioOwner:v=>v==='existing-output',localAudio:v=>v===false});
  value.appliedVersion=pick(raw.appliedVersion,{game:integer,studio:integer});
- value.resultState=pick(raw.resultState,{loaded:bool,visible:bool,released:bool,frame:integer,frameCount:integer,gameCode:v=>['plingo','race','stack','wheel','case','pusher','midnight'].includes(v),presentationId:uuid,resultId:uuid,geometrySha256:hash,preparationHash:hash,positionMs:finite,finalFrameApplied:bool,externalClockBound:bool,externalClockFresh:bool,visibleMeshes:integer,objectCount:integer,localAudio:v=>v===false});
+ check(typeof raw.resultState?.loaded==='boolean','v51_telemetry_result');
+ value.resultState=pick(raw.resultState,{loaded:bool,visible:bool,released:bool,frame:v=>integer(v)||raw.resultState.loaded===false&&v===-1,frameCount:integer,positionMs:finite,finalFrameApplied:bool,externalClockBound:bool,externalClockFresh:bool,visibleMeshes:integer,objectCount:integer,localAudio:v=>v===false});
+ // Native idle/cleared geometry really reports Frame=-1 and empty FString IDs.
+ // It is still a valid camera/mouth observation, never a loaded result proof.
+ if(raw.resultState.loaded)Object.assign(value.resultState,pick(raw.resultState,{gameCode:v=>['plingo','race','stack','wheel','case','pusher','midnight'].includes(v),presentationId:uuid,resultId:uuid,geometrySha256:hash,preparationHash:hash}));
  value.presenterVisualState=pick(raw.presenterVisualState,{actorBound:bool,appliedComponents:integer,jawMinimum:finite,jawMaximum:finite,mouthApplied:v=>finite(v)&&v>=0&&v<=1,speakingApplied:bool,audioEnvelopeAgeMs:finite,displayConfirmed:v=>v===false,audioOwner:v=>v==='existing-output',neutralReason:tag});
  value.callVisualState=pick(raw.callVisualState,{magicId:v=>v===''||nullableUuid(v),status:tag,choice:v=>v===''||v===null||['stars','bubbles'].includes(v),effectApplications:integer,visibleBubbleComponents:integer,nativeStars:bool,nativeBubbles:bool,guestDoor:bool,guestActor:bool,localAudio:v=>v===false});
  value.projection=pick(raw.projection,{hold:v=>v===null||['cancelled','ended','call','bingo-window','result','minigame','pause'].includes(v),callId:nullableUuid});value.projection.audio=pick(raw.projection?.audio,{owner:v=>v==='existing-output',speaking:bool,mouth:v=>finite(v)&&v>=0&&v<=1});return value;

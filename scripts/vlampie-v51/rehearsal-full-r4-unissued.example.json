@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "origin": "https://milo-staging.dgwebservices.nl",
+  "gameId": "6927c706-5b2c-4170-8499-9d9a90af449e",
+  "marker": "c8d8db91-117d-4ff4-89f0-7531a088f4e2",
+  "ownerId": "23258f80-b4b4-490b-84a3-81cf5ae0416e",
+  "generation": null,
+  "clientId": null,
+  "instanceId": null,
+  "issuedAt": null,
+  "expiresAt": null,
+  "scopeIssued": false,
+  "runtimeStarted": false,
+  "realParticipants": 0,
+  "syntheticFamilies": true,
+  "receiver": {"seconds": 7200, "continueAfterSoak": true},
+  "instructions": "This is an inert example. Read a fresh baseline containing all 20 existing shows only after R3 has closed normally. Issue one independent four-hour scope, use new ordinary owner/family contexts and actual authority, then pin and materialize NEW full-runtime-r4 files. Null fields are never accepted as runtime permission. Do not copy previous journals, approvals or completed results."
+}

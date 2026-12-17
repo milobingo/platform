@@ -1,0 +1,179 @@
+{
+  "version": 1,
+  "observedAt": "2026-12-16T18:56:53.044455+00:00",
+  "profile": "actual-exact-head-full-CI",
+  "sourceCommit": "c362c005a2da7347f7eebffbe194282aa229752c",
+  "runId": 49874375636,
+  "status": "completed",
+  "conclusion": "success",
+  "url": "https://github.com/milobingo/platform/actions/runs/49874375636",
+  "startedAt": "2026-12-16T18:38:51Z",
+  "updatedAt": "2026-12-16T18:55:05Z",
+  "jobs": [
+    {
+      "name": "verify",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "startedAt": "2026-12-16T18:38:55Z",
+          "completedAt": "2026-12-16T18:38:56Z"
+        },
+        {
+          "name": "Initialize containers",
+          "status": "completed",
+          "conclusion": "success",
+          "startedAt": "2026-12-16T18:38:56Z",
+          "completedAt": "2026-12-16T18:39:09Z"
+        },
+        {
+          "name": "Checkout exact event commit",
+          "status": "completed",
+          "conclusion": "success",
+          "startedAt": "2026-12-16T18:39:09Z",
+          "completedAt": "2026-12-16T18:39:18Z"
+        },
+        {
+          "name": "Install pnpm",
+          "status": "completed",
+          "conclusion": "success",
+          "startedAt": "2026-12-16T18:39:18Z",
+          "completedAt": "2026-12-16T18:39:19Z"
+        },
+        {
+          "name": "Install Node",
+          "status": "completed",
+          "conclusion": "success",
+          "startedAt": "2026-12-16T18:39:19Z",
+          "completedAt": "2026-12-16T18:39:27Z"
+        },
+        {
+          "name": "Install locked dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "startedAt": "2026-12-16T18:39:27Z",
+          "completedAt": "2026-12-16T18:39:30Z"
+        },
+        {
+          "name": "Validate build configuration",
+          "status": "completed",
+          "conclusion": "success",
+          "startedAt": "2026-12-16T18:39:30Z",
+          "completedAt": "2026-12-16T18:39:31Z"
+        },
+        {
+          "name": "Lint",
+          "status": "completed",
+          "conclusion": "success",
+          "startedAt": "2026-12-16T18:39:31Z",
+          "completedAt": "2026-12-16T18:39:35Z"
+        },
+        {
+          "name": "Prepare digest-capable sudoers parser",
+          "status": "completed",
+          "conclusion": "success",
+          "startedAt": "2026-12-16T18:39:35Z",
+          "completedAt": "2026-12-16T18:39:35Z"
+        },
+        {
+          "name": "Install browser",
+          "status": "completed",
+          "conclusion": "success",
+          "startedAt": "2026-12-16T18:39:35Z",
+          "completedAt": "2026-12-16T18:39:54Z"
+        },
+        {
+          "name": "Offline contract tests",
+          "status": "completed",
+          "conclusion": "success",
+          "startedAt": "2026-12-16T18:39:54Z",
+          "completedAt": "2026-12-16T18:47:37Z"
+        },
+        {
+          "name": "Native deployment boundary and rollback checks",
+          "status": "completed",
+          "conclusion": "success",
+          "startedAt": "2026-12-16T18:47:37Z",
+          "completedAt": "2026-12-16T18:47:39Z"
+        },
+        {
+          "name": "Protected deployment and one-time handoff boundaries",
+          "status": "completed",
+          "conclusion": "success",
+          "startedAt": "2026-12-16T18:47:39Z",
+          "completedAt": "2026-12-16T18:47:40Z"
+        },
+        {
+          "name": "Build Next.js",
+          "status": "completed",
+          "conclusion": "success",
+          "startedAt": "2026-12-16T18:47:40Z",
+          "completedAt": "2026-12-16T18:48:18Z"
+        },
+        {
+          "name": "Typecheck",
+          "status": "completed",
+          "conclusion": "success",
+          "startedAt": "2026-12-16T18:48:18Z",
+          "completedAt": "2026-12-16T18:48:22Z"
+        },
+        {
+          "name": "Browser acceptance",
+          "status": "completed",
+          "conclusion": "success",
+          "startedAt": "2026-12-16T18:48:22Z",
+          "completedAt": "2026-12-16T18:54:58Z"
+        },
+        {
+          "name": "V51 recovery component acceptance",
+          "status": "completed",
+          "conclusion": "success",
+          "startedAt": "2026-12-16T18:54:58Z",
+          "completedAt": "2026-12-16T18:55:01Z"
+        },
+        {
+          "name": "Post Install Node",
+          "status": "completed",
+          "conclusion": "success",
+          "startedAt": "2026-12-16T18:55:01Z",
+          "completedAt": "2026-12-16T18:55:01Z"
+        },
+        {
+          "name": "Post Install pnpm",
+          "status": "completed",
+          "conclusion": "success",
+          "startedAt": "2026-12-16T18:55:01Z",
+          "completedAt": "2026-12-16T18:55:01Z"
+        },
+        {
+          "name": "Post Checkout exact event commit",
+          "status": "completed",
+          "conclusion": "success",
+          "startedAt": "2026-12-16T18:55:01Z",
+          "completedAt": "2026-12-16T18:55:01Z"
+        },
+        {
+          "name": "Stop containers",
+          "status": "completed",
+          "conclusion": "success",
+          "startedAt": "2026-12-16T18:55:01Z",
+          "completedAt": "2026-12-16T18:55:01Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "startedAt": "2026-12-16T18:55:01Z",
+          "completedAt": "2026-12-16T18:55:01Z"
+        }
+      ]
+    }
+  ],
+  "actualStagingShowPassClaimed": false,
+  "laterUncommittedChangesCovered": false,
+  "productionChanged": false,
+  "credentialsPrinted": false
+}

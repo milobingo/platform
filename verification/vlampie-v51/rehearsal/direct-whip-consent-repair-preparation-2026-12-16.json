@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "profile": "vlampie-v51-direct-whip-consent-cpu-ab",
+  "at": 1797462712912,
+  "binarySha256": "29c9e332ebf867bcb960d22e7f5235d59d8f7324cfdd8cf4649f160ccb49c2f0",
+  "binaryBytes": 6547744,
+  "buildReceiptSha256": "06308ac6e329dff8909f4990a019b87b6db4e4468551c49818e150219813f2fd",
+  "sameSynthetic25sFixture": true,
+  "gpuUsed": false,
+  "baseline": {
+    "binarySha256": "c472c15d452e1aa2760620b90aa95e05047313d9e349e00cc6c761c6621c4fa7",
+    "receiverSha256": "1521b8b4811c14188fb143d2362aa2002bfcc0567676abb1270093d35343b260",
+    "snapshot": {
+      "at": 1797462609769,
+      "connectionState": "failed",
+      "iceConnectionState": "disconnected",
+      "width": 1280,
+      "height": 720,
+      "frames": 384,
+      "firstFrameAt": 1797462585451,
+      "lastFrameAt": 1797462600487,
+      "recordingStartedAt": 1797462585452,
+      "recordingStoppedAt": 1797462609769,
+      "recordingBytes": 6916591,
+      "audioSamples": 245,
+      "positivePcmSamples": 154,
+      "quality": {
+        "totalVideoFrames": 468,
+        "droppedVideoFrames": 76,
+        "corruptedVideoFrames": 0
+      },
+      "tracks": [
+        {
+          "kind": "audio",
+          "readyState": "live",
+          "muted": false
+        },
+        {
+          "kind": "video",
+          "readyState": "live",
+          "muted": false
+        }
+      ],
+      "error": null
+    },
+    "recordingSha256": "bc1821eaf64106b41ad153a059d0172c25879af4f1163dab68ff650af512655b",
+    "recordingBytes": 6916591
+  },
+  "consentCandidate": {
+    "receiverSha256": "97445a5a93173c02524997a8b41cb5561d9227383749f8669d2c7a3d5587bc7f",
+    "snapshot": {
+      "at": 1797462635085,
+      "connectionState": "connected",
+      "iceConnectionState": "connected",
+      "width": 1280,
+      "height": 720,
+      "frames": 652,
+      "firstFrameAt": 1797462610774,
+      "lastFrameAt": 1797462635035,
+      "recordingStartedAt": 1797462610775,
+      "recordingStoppedAt": 1797462635085,
+      "recordingBytes": 11093742,
+      "audioSamples": 245,
+      "positivePcmSamples": 243,
+      "quality": {
+        "totalVideoFrames": 743,
+        "droppedVideoFrames": 76,
+        "corruptedVideoFrames": 0
+      },
+      "tracks": [
+        {
+          "kind": "audio",
+          "readyState": "live",
+          "muted": false
+        },
+        {
+          "kind": "video",
+          "readyState": "live",
+          "muted": false
+        }
+      ],
+      "error": null
+    },
+    "recordingSha256": "809b9704d28e48337df76ca46f016fab1a2542faa32e594fa0700f5edeb5efeb",
+    "recordingBytes": 11093742,
+    "ownTracksClosed": true,
+    "ownPeerClosed": true
+  },
+  "onlyNewCodeChange": "Call the existing STUN binding response handler during media delivery, before the existing DTLS branch.",
+  "securityOrTimeoutRelaxed": false,
+  "tests": {
+    "python": 3,
+    "node": 3,
+    "eslint": "passed"
+  },
+  "sourceFiles": [
+    {
+      "path": "scripts/vlampie-v51/video-direct-whip-consent-candidate.py",
+      "sha256": "acd53adc484ed3bfe7380ac3323c8bf625f4b77a057993b61dd4930df5ddfa5c"
+    },
+    {
+      "path": "scripts/vlampie-v51/video-direct-whip-consent-transfer.py",
+      "sha256": "0e8a53c3057a7d8bb905290922c740923491be414c3124f598110a07809ad9a9"
+    },
+    {
+      "path": "scripts/vlampie-v51/video-direct-whip-consent-probe.mjs",
+      "sha256": "590e9d7d046006278aaab4b27ded36c49877747b81bc77520ec2661c4fe641f4"
+    },
+    {
+      "path": "scripts/vlampie-v51/direct-whip-consent-source-derivation.json",
+      "sha256": "d4ab92ff96fd46ea418d2e1660efb189d9eaa359efe3f23422b2d1a34201c41e"
+    }
+  ],
+  "thirdGpuProbeExecuted": false,
+  "externalPublication": false,
+  "officialShow": false,
+  "actualM1Claimed": false,
+  "stable30fpsClaimed": false
+}

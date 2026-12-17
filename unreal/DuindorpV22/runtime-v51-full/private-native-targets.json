@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "profile": "vlampie-v51-full-private-staging",
+  "nativeBuildSha256": "08493698fa0ea027a2f06af5f3bd62bec4d536e008f2a47ddd000bb2bd3b46a6",
+  "renderAssetManifestSha256": "71b2cd54b8a38c27d9bd6574fe7186a7917d2b8d8975664c7afd98831bebefc0",
+  "shadowQueuePluginSha256": "7e5fa0e603e86656dab4034a26cf4371b145c509f274712a6e56c5df28a58a5b",
+  "shadowQueueManifestSha256": "d0f10a9f534701af162978a29248c2137633383806672245b88dc23f6794b3b8",
+  "ownerId": "23258f80-b4b4-490b-84a3-81cf5ae0416e",
+  "origin": "https://milo-staging.dgwebservices.nl",
+  "targets": [
+    {
+      "gameId": "25adab81-caf4-4f25-b6c0-2cc3a30ba93a",
+      "marker": "c5b67543-005d-42cc-9b80-1c0c36305683",
+      "runtime": "/tmp/vlampie-v51-staging-full-show-20261216"
+    },
+    {
+      "gameId": "ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6",
+      "marker": "b4fdfca3-8e7d-496a-b6cb-36ddcb0213d0",
+      "runtime": "/tmp/vlampie-v51-staging-full-show-r2-20261216"
+    }
+  ]
+}

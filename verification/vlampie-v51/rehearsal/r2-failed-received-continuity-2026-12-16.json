@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "kind": "actual-failed-continuity-checkpoint",
+  "environment": "private-staging",
+  "gameId": "ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6",
+  "generation": 9,
+  "recordedAt": 1797445434217,
+  "scopeExpiresAt": 1797448310363,
+  "scopeExtended": false,
+  "fullShowPassed": false,
+  "oneHourSoakPassed": false,
+  "physicalDevicesTested": false,
+  "realParticipants": 0,
+  "officialBallEntries": 51,
+  "completedReceivedBallEvidence": 50,
+  "officialResults": 0,
+  "lastPartialBall": {
+    "officialIndex": 51,
+    "number": 23,
+    "commitId": "6da151dc-8e50-48e2-a655-5a6458b03e66",
+    "voiceId": "dfb946c6-d09e-4c03-8b0c-8eb988083646",
+    "lastOutputAck": "playing",
+    "lastOutputAckElapsedMs": 847.5283446709909,
+    "endedAck": false,
+    "completeSpeechProven": false,
+    "actualPositivePcmSamples": 12,
+    "receiverFramesDuringObservedWindow": 331,
+    "partialMeasurementSha256": "b96d88993cce48c0a24c0ff58dcca6690e61695a16e8bef9a10310933a122eee",
+    "replayedAfterFailure": false
+  },
+  "receiver": {
+    "startedAt": 1797442582007,
+    "lastActualFrameAt": 1797444930648,
+    "movingObservationSeconds": 2348.607,
+    "containerSeconds": 2496.721,
+    "recordingFinalized": true,
+    "rawBytes": 797142549,
+    "rawSha256": "5fceebec000981d74d8510f4604645788d4cac59f0731c1ed2ac6822f4515dbb",
+    "rawRehashed": true,
+    "frameCallbacks": 66203,
+    "uniqueObservedSourceFrames": 66122,
+    "videoCounters": {
+      "firstPresentedFrames": 395,
+      "lastPresentedFrames": 69246,
+      "presentedFramesDelta": 68851,
+      "firstTotalVideoFrames": 396,
+      "lastTotalVideoFrames": 70461,
+      "firstDroppedVideoFrames": 1,
+      "lastDroppedVideoFrames": 1215,
+      "missedCallbackFrames": 2649,
+      "presentedCounterResets": 0,
+      "playbackCounterResets": 0,
+      "callbacksAreNotAllPresentedFrames": true
+    },
+    "soakObservedSeconds": 2363.842,
+    "requiredSoakSeconds": 3600,
+    "soakStatus": "mislukt",
+    "failureCodes": [
+      "receiver-stalled",
+      "v51_soak_receiver_missing"
+    ],
+    "shutdown": {
+      "signal": "SIGTERM",
+      "exactOriginalProcessVerified": true,
+      "kernelExitConfirmed": true,
+      "escalated": false,
+      "otherProcessesSignalled": 0
+    }
+  },
+  "interpretation": "The received recording contains real partial progress. The container length and callback counters are not a completed show or a one-hour continuity pass. The last official ball was partially audible and was not replayed or marked complete.",
+  "notYetDemonstrated": [
+    "complete-82-second-Plingo-with-sound",
+    "all-seven-complete-native-films",
+    "complete-show-finale",
+    "R2-one-hour-continuity",
+    "physical-OBS-Cast-AirPlay",
+    "two-human-general-rehearsals"
+  ],
+  "productionChanged": false,
+  "providerRequestsByThisObservation": 0
+}

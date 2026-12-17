@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "at": 1797462122031,
+  "profile": "vlampie-v51-direct-whip-ice-cpu-ab",
+  "fixtureSha256": "35d85c53f895dccd6ae8203d3683a654a06e552f0b17f95802bd8b5ab1452a8b",
+  "synthetic": true,
+  "gpuUsed": false,
+  "officialShow": false,
+  "baseline": {
+    "binarySha256": "42fa0a5faf817f473e3e94f7166856219cfc661f65e5476d21beb2232193303a",
+    "exit": {
+      "code": 146,
+      "signal": null
+    },
+    "connectionState": "new",
+    "frames": 0,
+    "state": "ICE_CONNECTING"
+  },
+  "stunCandidate": {
+    "binarySha256": "e0299f4c6d8db0e997a01ca273e4e588f6b873cbecf29a4da4116ab2c2cc2b69",
+    "exit": {
+      "code": 218,
+      "signal": null
+    },
+    "connectionState": "connected",
+    "frames": 0,
+    "iceConnected": true,
+    "dtlsConnected": true,
+    "srtpInitialized": true,
+    "handshakeMs": 219,
+    "nextError": "Failed to guess rtp muxer / ENOSYS"
+  },
+  "scopedSourceDelta": {
+    "originalWhipSha256": "b67021f05416cc21b356c191e2e88d90db2754089ffa7e999882cc9f63e6c94c",
+    "patchedWhipSha256": "f13d0bd050117986c52fb507fa2f1bfbe57ae56fcb1733b2fb9c2fdbf74a0ea1",
+    "attributes": [
+      "PRIORITY",
+      "ICE-CONTROLLING"
+    ],
+    "oneStableTieBreakerPerSession": true,
+    "hmacAndFingerprintCoverNewAttributes": true,
+    "certificateValidationRelaxed": false,
+    "handshakeTimeoutChanged": false
+  },
+  "actualSdpSummary": {
+    "offerSetup": [
+      "passive",
+      "passive"
+    ],
+    "answerSetup": [
+      "active",
+      "active"
+    ],
+    "bundle": [
+      "0",
+      "1"
+    ],
+    "video": "H264/90000",
+    "audio": "opus/48000/2",
+    "iceLite": false,
+    "hostCandidatesOnly": true,
+    "externalIceServers": 0,
+    "icePasswordsAndFingerprintsPublished": false
+  },
+  "rawLocalSdpAndVerboseLogsPreserved": true,
+  "mediaReceived": false,
+  "stable30fpsClaimed": false,
+  "actualM1Claimed": false
+}

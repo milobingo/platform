@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "profile": "vlampie-v51-r4-live-checkpoint",
+  "observedAt": 1797466282631,
+  "actualAppCommit": "0753e2edf7cf87aad0e40fa966c24fea8b698a82",
+  "actualStagingRelease": "49930657531-1",
+  "productionCommitUnchanged": "d7d14958afe1b000d6da4f4310c0aab02c88da36",
+  "gameId": "6927c706-5b2c-4170-8499-9d9a90af449e",
+  "generation": 15,
+  "scopeExpiresAt": 1797477672196,
+  "scopeExtended": false,
+  "runtimeManifestSha256": "578b5b5cd30c2a4eacb6988db4ab95bd753c0fb0dbb52aaec1196fb02eef8f7b",
+  "fullConfigSha256": "945fa45e8bb678276bc5d44bc821d798add97e4082e09131c4f0597d9b13754d",
+  "receiverProcessReceiptSha256": "284587be6eb0d06314dec1f7c49b1ab99994d2e0e5a39f4a7008a30f4889f9f8",
+  "fullRunProcessReceiptSha256": "982837d9ce899ffa0a27789649cb14bfd4a5d4f9e0040e8bdcc7770482815ba9",
+  "recordingId": "ae25f2c9-81c1-4f13-a1f2-0577ba343d22",
+  "recordingStartedAt": 1797465675749,
+  "originalSoakWindow": {
+    "from": 1797465675751,
+    "to": 1797472875751,
+    "requiredSeconds": 7200,
+    "status": "geblokkeerd",
+    "reason": "original window is still running; no completion claim",
+    "actualProgressSource": "original receiver soak-progress.json, startedAt and requiredSeconds"
+  },
+  "liveReceiver": {
+    "at": 1797466281915,
+    "stage": "recording-and-soak",
+    "failures": 0
+  },
+  "lastReceiveSample": {
+    "at": 1797466281915,
+    "frames": 16482,
+    "uniqueSourceFrames": 16465,
+    "source": "2d",
+    "audioRms": 2.186165570793081e-06,
+    "lastFrameAt": 1797466281855,
+    "stats": [
+      {
+        "kind": "audio",
+        "bytesReceived": 1336128,
+        "packetsReceived": 32223,
+        "packetsLost": 0,
+        "jitter": 0.004,
+        "totalAudioEnergy": 0
+      },
+      {
+        "kind": "video",
+        "bytesReceived": 20504414,
+        "packetsReceived": 27543,
+        "packetsLost": 0,
+        "jitter": 0.004,
+        "framesDecoded": 18716,
+        "framesDropped": 0,
+        "freezeCount": 21,
+        "totalFreezesDuration": 9.062
+      }
+    ],
+    "recordingId": "ae25f2c9-81c1-4f13-a1f2-0577ba343d22",
+    "recordingActive": true,
+    "matchingCurrentTracks": true,
+    "reconnects": 0,
+    "disconnects": 0,
+    "heapUsedBytes": 10000000
+  },
+  "audioPreparation": {
+    "rawClipsReused": 127,
+    "newProviderClips": 0,
+    "newOrdinaryImportBindings": 24,
+    "newFullTechnicalPlaybacksAndApprovals": 24,
+    "humanIntelligibilityReview": false
+  },
+  "officialPlingo82Passed": false,
+  "sevenFullGamesPassed": false,
+  "fullShowPassed": false,
+  "stable30fpsPassed": false,
+  "physicalObsTested": false,
+  "physicalCastTested": false,
+  "physicalAirplayTested": false,
+  "approvedGames": []
+}

@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "profile": "historical-r3-bounded-input-seek-component-only",
+  "startedAt": 1797473213371,
+  "finishedAt": 1797473215106,
+  "elapsedMs": 1735,
+  "media": {
+    "programs": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 1280,
+        "height": 720
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio"
+      }
+    ],
+    "format": {
+      "duration": "2.002000",
+      "size": "376933"
+    }
+  },
+  "prefix": {
+    "version": 1,
+    "bytes": 376016222,
+    "sha256": "a863777093de4b2c4a3c7510ba1ecf3ce77f482dbcfce2871be5188d9eb02746",
+    "sourceBytesBefore": 376016222,
+    "sourceBytesAfter": 376016222,
+    "bounded": true,
+    "seekable": true,
+    "receivedPrefixRechecked": true,
+    "originalKept": true,
+    "wholeRecordingCopied": false,
+    "frameRateForced": false
+  },
+  "actualR4Plingo": false,
+  "actualR4Evidence": false,
+  "scopeOrGameWrites": 0,
+  "browserStarted": false,
+  "fixtureMovieForComponentVerificationOnly": true
+}

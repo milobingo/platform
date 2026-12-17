@@ -1,0 +1,14 @@
+✔ keeper is fixed full fixture/generation/deadline and accepts only fresh exclusively subscribing viewer grants (1.913057ms)
+✔ normal collector only verifies fixed family/status then mints a normal viewer token; it never reads storage, cookies, owner or cast routes (17.239743ms)
+✔ a 50second keeper loop saves only current short tokens and stops without extending the fixture or touching its page/receiver (0.734346ms)
+✔ invalid player token halts before any private viewer-file update (0.321165ms)
+✔ the closing window stops new tokens before the immutable deadline instead of extending or clipping a JWT lifetime (0.426249ms)
+✔ viewer-session file is atomically renewed at0600 and refuses another fixture instead of replacing its credentials (16.953216ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 109.372789

@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "gameId": "ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6",
+  "generation": 9,
+  "expiresAt": 1797448310363,
+  "at": 1797445841022,
+  "manifestSha256": "e6c229c5e6e3aaaea670407d48e7c05f20f4d7597c11fce37ea91d92e43fdc52",
+  "checkpointSha256": "d3dffc1cc04e938ac5571e5fc7abb4077dfd9868bfa1829b3b7e66c92e648735",
+  "originalFilesUnchanged": 490,
+  "originalManifestSha256": "625654d7d2f1a75fada3850399bb095a7bfd8847b094af8402e9d066d98ae2c4",
+  "nativeBuildSha256": "08493698fa0ea027a2f06af5f3bd62bec4d536e008f2a47ddd000bb2bd3b46a6",
+  "identitySha256": "b40f95b82788d15f50d753587e34d92b7c14483c026939a7bb2c92f6a1b6cedc",
+  "allSignalledProcessesExited": true,
+  "results": [
+    {
+      "role": "native",
+      "pid": 227599,
+      "signalled": true,
+      "kernelExitConfirmed": true,
+      "forced": false
+    },
+    {
+      "role": "sidecar",
+      "pid": 227576,
+      "signalled": true,
+      "kernelExitConfirmed": true,
+      "forced": false
+    },
+    {
+      "role": "geometry",
+      "pid": 227588,
+      "signalled": true,
+      "kernelExitConfirmed": true,
+      "forced": false
+    },
+    {
+      "role": "programme-jpeg",
+      "pid": 227794,
+      "signalled": true,
+      "kernelExitConfirmed": true,
+      "forced": false
+    },
+    {
+      "role": "preview-jpeg",
+      "pid": 227795,
+      "signalled": true,
+      "kernelExitConfirmed": true,
+      "forced": false
+    },
+    {
+      "role": "resources",
+      "pid": 227796,
+      "signalled": true,
+      "kernelExitConfirmed": true,
+      "forced": false
+    },
+    {
+      "role": "telemetry",
+      "pid": 232901,
+      "signalled": true,
+      "kernelExitConfirmed": true,
+      "forced": false
+    }
+  ],
+  "preservationAfter": {
+    "originalFilesUnchanged": 490,
+    "originalManifestSha256": "625654d7d2f1a75fada3850399bb095a7bfd8847b094af8402e9d066d98ae2c4",
+    "nativeBuildSha256": "08493698fa0ea027a2f06af5f3bd62bec4d536e008f2a47ddd000bb2bd3b46a6"
+  },
+  "logsAndRuntimeFilesPreserved": true,
+  "profile": "vlampie-v51-r2-actual-closed-media-process-cleanup",
+  "status": "passed-cleanup-of-failed-rehearsal",
+  "rehearsalPassed": false,
+  "mediaRecovered": false,
+  "outputVerifiedNow": false,
+  "canonicalOfficialNumbers": 51,
+  "partialLastNumber": 23,
+  "partialOfficialAudioPreserved": true,
+  "normalOwnerApiActions": 4,
+  "normalApiCheckpointValidated": true,
+  "signal": "SIGTERM",
+  "forced": false,
+  "restart": false,
+  "privateSignalReceiptSha256": "6c4c9b2e8ca42c8ff7aa3bd17edf4d8e42c8b4538422358290ab73ad7be44545",
+  "cleanupToolSha256": "9b06c267c51a74dad63b6fd942dcecae4c988a761d1bd94764d8e117812cc012",
+  "alreadyGoneWithoutSignal": [
+    {
+      "role": "adapter",
+      "pid": 232032
+    },
+    {
+      "role": "programme",
+      "pid": 232628
+    },
+    {
+      "role": "output-observer",
+      "pid": 233095
+    }
+  ],
+  "prehash": {
+    "startedAt": 1797445662734,
+    "at": 1797445670623,
+    "originalFilesUnchanged": 490,
+    "readOnly": true
+  },
+  "failedAttemptsPreserved": [
+    "cold-readonly-inspection-10-second-timeout-before-any-signal",
+    "freshness-refusal-before-any-signal"
+  ],
+  "productionModified": false
+}

@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "gameId": "25adab81-caf4-4f25-b6c0-2cc3a30ba93a",
+  "generation": 6,
+  "offline": true,
+  "executed": true,
+  "decodedGapMs": 2025.99999999984,
+  "decodedGapFromSeconds": 1322.582,
+  "decodedGapToSeconds": 1324.608,
+  "approximateWallInterval": [
+    1797427430518.0,
+    1797427432544.0
+  ],
+  "wallMapping": "recording.startedAt+actual-recorded-PTS; approximate event association only",
+  "normalHlsStartConfirmedAt": 1797427431291,
+  "startWithinApproximateGap": true,
+  "causalAttributionEstablished": false,
+  "vpsResourceCauseMeasured": false,
+  "receiverCpuCauseMeasured": false,
+  "nativeResultWasActive": false,
+  "source": "2d",
+  "evidenceSha256": {
+    "offlineSummary": "16ce4198fd728addcbe846d76d7969d67e258dca886523b503d2bffbacaa4472",
+    "normalHlsStart": "5b793530614e6e52dedfc394478de75bc619537df1a7f1d0e0d89aa287fc6ed6"
+  },
+  "forcedFrameRate": false,
+  "interpolation": false,
+  "productionChanged": false
+}

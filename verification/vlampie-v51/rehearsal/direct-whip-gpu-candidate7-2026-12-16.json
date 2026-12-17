@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "profile": "vlampie-v51-direct-whip-candidate7-actual-gpu-component",
+  "at": 1797462506901,
+  "status": "mislukt",
+  "binarySha256": "c472c15d452e1aa2760620b90aa95e05047313d9e349e00cc6c761c6621c4fa7",
+  "sourceSha256": "bb9837368fd6bed3cf87844a902c75f01d745234f4d9aebc60655a8eaa87ff92",
+  "configSha256": "4ca943bd2d625626e8811aab83a06645c01ca43f2e9c4b8b9172ad0e47cfc2bc",
+  "normalCleanupCheckpointSha256": "616aedd744b32e690881635b46a00cb8b4b02757c6f4c6e7799c7444dfc1ff2d",
+  "actualReportSha256": "a798fb835e41de6feafda0b23935ae86e85d10ec5182763edba8b78b3990c44b",
+  "receivedRaw": {
+    "bytes": 7231140,
+    "sha256": "66bcfc4b72cf30dfa2ca2317cea2b04b540165451a33fcce9536b46c30925a9b",
+    "preservedOnPod": true
+  },
+  "encoderExitCode": 0,
+  "actualVideo": {
+    "width": 1280,
+    "height": 720,
+    "callbackFrames": 414,
+    "distinctMediaTimestamps": 414,
+    "callbackWallSpanSeconds": 15.086,
+    "callbackIntervalRate": 27.376375447434707,
+    "presentedFrameDelta": 434,
+    "presentedFrameRate": 28.768394537982235,
+    "missedCallbacks": 21,
+    "mediaSpanSeconds": 15.094,
+    "quality": {
+      "totalVideoFrames": 461,
+      "droppedVideoFrames": 35,
+      "corruptedVideoFrames": 0
+    },
+    "wallCallbackGapMs": {
+      "p50": 34,
+      "p95": 64,
+      "p99": 84,
+      "max": 134
+    }
+  },
+  "audio": {
+    "samples": 820,
+    "positivePcmSamples": 154,
+    "rmsP50": 0,
+    "rmsP95": 0.14209768997881683,
+    "rmsP99": 0.14293372193888995,
+    "rmsMax": 0.1439629252108026
+  },
+  "connectionEvents": [
+    {
+      "at": 1797462424178,
+      "state": "connecting"
+    },
+    {
+      "at": 1797462424323,
+      "state": "connected"
+    },
+    {
+      "at": 1797462429408,
+      "state": "disconnected"
+    },
+    {
+      "at": 1797462439283,
+      "state": "failed"
+    }
+  ],
+  "ownTracksClosed": true,
+  "ownPeerClosed": true,
+  "candidate4FailurePreserved": true,
+  "officialShow": false,
+  "syntheticAudio": true,
+  "externalPublication": false,
+  "actualM1Claimed": false,
+  "stable30fpsClaimed": false,
+  "pixelUniqueFrameClaimed": false
+}

@@ -64,6 +64,8 @@ jobs:
           cat /etc/os-release
           printf 'Runner image: %s %s\n' "${ImageOS:-unknown}" "${ImageVersion:-unknown}"
           dpkg-query -W -f='${Package} ${Version}\n' sudo
+      - name: Install browser
+        run: pnpm exec playwright install --with-deps chromium
       - name: Offline contract tests
         env:
           MILO_TEST_POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
@@ -80,7 +82,52 @@ jobs:
           python3 -B tests/test_vlampie_programme_origin.py
           python3 -B tests/test_vlampie_v51_staging_config.py
           python3 -B tests/test_vlampie_v51_full_config.py
+          python3 -B tests/test_vlampie_v51_full_r2_config.py
+          python3 -B tests/test_vlampie_v51_full_r3_config.py
           python3 -B tests/vlampie-v51-video.test.py
+          python3 -B tests/test_vlampie_v51_r4_installer.py
+          python3 -B tests/vlampie-v51-r4-native-preparation.test.py
+          python3 -B tests/vlampie-v51-r4-fault-tools.test.py
+          python3 -B tests/vlampie-v51-r4-recover-role.test.py
+          python3 -B tests/vlampie-v51-full-resource.test.py
+          python3 -B tests/vlampie-v51-postshow-native.test.py
+          python3 -B tests/vlampie-v51-counter-separation.test.py
+          python3 -B tests/vlampie-v51-postshow-cleanup.test.py
+          python3 -B tests/vlampie-v51-native-r2-bundle.test.py
+          python3 -B tests/vlampie-v51-r2-process-control.test.py
+          python3 -B tests/vlampie-v51-postshow-resource.test.py
+          python3 -B tests/vlampie-v51-eighth-process-control.test.py
+          python3 -B tests/vlampie-v51-r2-recovery-observe.test.py
+          python3 -B tests/vlampie-v51-after-seven-process.test.py
+          python3 -B tests/vlampie-v51-after-seven-current.test.py
+          python3 -B tests/vlampie-v51-end-cleanup.test.py
+          python3 -B tests/vlampie-v51-adapter-diagnostic-restore.test.py
+          python3 -B tests/vlampie-v51-r2-host-observe.test.py
+          python3 -B tests/vlampie-v51-native-r3-preparation.test.py
+          python3 -B tests/vlampie-v51-r3-receiver-stop.test.py
+          python3 -B tests/vlampie-v51-r3-end-cleanup.test.py
+          python3 -B tests/vlampie-v51-r3-fault-tools.test.py
+          python3 -B tests/vlampie-v51-r3-recover-role.test.py
+          python3 -B tests/vlampie-v51-r3-inflight-adapter-build.test.py
+          python3 -B tests/test_vlampie_v51_direct_whip_build.py
+          python3 -B tests/test_vlampie_v51_direct_whip_static_candidate.py
+          python3 -B tests/test_vlampie_v51_direct_whip_codec_candidate.py
+          python3 -B tests/test_vlampie_v51_direct_whip_dtls_candidate.py
+          python3 -B tests/test_vlampie_v51_direct_whip_transfer.py
+          python3 -B tests/test_vlampie_v51_direct_whip_ice_candidate.py
+          python3 -B tests/test_vlampie_v51_direct_whip_consent_candidate.py
+          python3 -B tests/vlampie-v51-r3-closed-media-end-cleanup.test.py
+          python3 -B tests/vlampie-v51-r4-jpeg-fault-tools.test.py
+          python3 -B tests/vlampie-v51-r4-jpeg-recovery.test.py
+          python3 -B tests/vlampie-v51-offline-vsm-isolation.test.py
+          python3 -B tests/vlampie-v51-offline-vsm-measure.test.py
+          python3 -B tests/vlampie-v51-r4-artifact-alias-builder.test.py
+          python3 -B tests/vlampie-v51-r4-repair-artifact-alias.test.py
+          python3 -B tests/vlampie-v51-r4-artifact-alias-fault-tools.test.py
+          python3 -B tests/vlampie-v51-r4-resume-artifact-alias.test.py
+          python3 -B tests/vlampie-v51-r4-sidecar-lease-recovery.test.py
+          python3 -B tests/vlampie-v51-r4-repair-vendor-resource.test.py
+          node --test tests/check-bounded-recording-prefix.mjs
       - name: Protected deployment and one-time handoff boundaries
         run: |
           python3 -B tests/check-protected-deployer.py
@@ -93,16 +140,33 @@ jobs:
         run: pnpm build
       - name: Typecheck
         run: pnpm typecheck
-      - name: Install browser
-        run: pnpm exec playwright install --with-deps chromium
       - name: Browser acceptance
         run: |
           node --test tests/vlampie-v5-browser-attach.test.mjs tests/livekit-native-timers.test.mjs tests/vlampie-v5-native-prefetch-browser.test.mjs tests/vlampie-v5-webrtc-audio-pull.test.mjs tests/vlampie-v5-call-only-publisher-browser.test.mjs
           node --test tests/vlampie-v51-programme-pacing-browser.test.mjs tests/vlampie-v51-receiver-browser.test.mjs
           node --test tests/private-publication-hold-browser.test.mjs
           pnpm test:browser
+      - name: Direct WHIP loopback component acceptance
+        run: node --test --test-concurrency=1 tests/vlampie-v51-direct-whip-loopback.test.mjs
+      - name: Private R4 Chromium shared-memory profiles
+        run: node --test --test-concurrency=1 tests/vlampie-v51-r4-shm-clients.test.mjs tests/vlampie-v51-r4-receiver-shm-cdp.test.mjs
+      - name: Direct encoder input component acceptance
+        run: node --test --test-concurrency=1 tests/vlampie-v51-direct-whip-browser.test.mjs
+      - name: Install media decoder for component acceptance
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          ffmpeg -version
+          ffprobe -version
       - name: V51 recovery component acceptance
-        run: node --test tests/vlampie-v51-result-ui.test.mjs
+        run: |
+          V51_FFMPEG_BINARY="$(command -v ffmpeg)"
+          V51_FFPROBE_BINARY="$(command -v ffprobe)"
+          test -x "$V51_FFMPEG_BINARY"
+          test -x "$V51_FFPROBE_BINARY"
+          export V51_FFMPEG_BINARY V51_FFPROBE_BINARY
+          # Isolate recording fixtures; preserve their original sample assertions.
+          node --test --test-concurrency=1 tests/vlampie-v51-result-ui.test.mjs tests/vlampie-v51-r3-programme-pacing-browser.test.mjs tests/vlampie-v51-r3-stimulus-browser.test.mjs tests/vlampie-v51-r3-show-browser.test.mjs tests/vlampie-v51-media-inspect-browser.test.mjs
       - name: Broadcast recovery component acceptance
         run: node --test tests/program-broadcast-settings-ui.test.mjs
       - name: Output heartbeat timing acceptance

@@ -1,0 +1,1150 @@
+{
+  "version": 1,
+  "gameId": "25adab81-caf4-4f25-b6c0-2cc3a30ba93a",
+  "generation": 6,
+  "executed": false,
+  "analysisOnly": true,
+  "physicalOBS": false,
+  "physicalCast": false,
+  "physicalAirPlay": false,
+  "clockMethod": "read-only-ntpv4-client/common-source/bracketed",
+  "authenticated": false,
+  "systemClockChanged": false,
+  "networkConfigurationChanged": false,
+  "frames": 103591,
+  "timecodeFrames": 103591,
+  "invalidTimecodeFrames": 0,
+  "rawUnverifiedLatencyMs": {
+    "count": 103591,
+    "p50": 92,
+    "p95": 118,
+    "p99": 132,
+    "max": 882
+  },
+  "verifiedFrames": 103591,
+  "unverifiedFrames": 0,
+  "allTimecodeFramesClockVerified": true,
+  "latencyMs": {
+    "count": 103591,
+    "p50": 92.8862260589085,
+    "p95": 118.85532909593923,
+    "p99": 132.3326059994979,
+    "max": 883.9618643299741
+  },
+  "latencyLowerMs": {
+    "count": 103591,
+    "p50": 66.79517154117909,
+    "p95": 92.4237218399836,
+    "p99": 105.91255424995924,
+    "max": 856.471681125461
+  },
+  "latencyUpperMs": {
+    "count": 103591,
+    "p50": 119.14678360975617,
+    "p95": 145.5435122533675,
+    "p99": 159.14118753448705,
+    "max": 911.4520475344871
+  },
+  "uncertaintyMaxMs": 29.250751396549035,
+  "segments": [
+    {
+      "startedAt": 1797423068567,
+      "endedAt": 1797423277892,
+      "seconds": 209.325,
+      "clockVerified": true,
+      "frames": 0,
+      "verifiedFrames": 0,
+      "latencyMs": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "latencyLowerMs": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "latencyUpperMs": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "uncertaintyMaxMs": null,
+      "endCheckPassed": true,
+      "driftPpmPerClock": 15
+    },
+    {
+      "startedAt": 1797423277892,
+      "endedAt": 1797423524254,
+      "seconds": 246.362,
+      "clockVerified": true,
+      "frames": 0,
+      "verifiedFrames": 0,
+      "latencyMs": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "latencyLowerMs": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "latencyUpperMs": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "uncertaintyMaxMs": null,
+      "endCheckPassed": true,
+      "driftPpmPerClock": 15
+    },
+    {
+      "startedAt": 1797423524254,
+      "endedAt": 1797423782620,
+      "seconds": 258.366,
+      "clockVerified": true,
+      "frames": 0,
+      "verifiedFrames": 0,
+      "latencyMs": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "latencyLowerMs": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "latencyUpperMs": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "uncertaintyMaxMs": null,
+      "endCheckPassed": true,
+      "driftPpmPerClock": 15
+    },
+    {
+      "startedAt": 1797423782620,
+      "endedAt": 1797424019961,
+      "seconds": 237.341,
+      "clockVerified": true,
+      "frames": 0,
+      "verifiedFrames": 0,
+      "latencyMs": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "latencyLowerMs": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "latencyUpperMs": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "uncertaintyMaxMs": null,
+      "endCheckPassed": true,
+      "driftPpmPerClock": 15
+    },
+    {
+      "startedAt": 1797424019961,
+      "endedAt": 1797424271315,
+      "seconds": 251.354,
+      "clockVerified": true,
+      "frames": 0,
+      "verifiedFrames": 0,
+      "latencyMs": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "latencyLowerMs": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "latencyUpperMs": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "uncertaintyMaxMs": null,
+      "endCheckPassed": true,
+      "driftPpmPerClock": 15
+    },
+    {
+      "startedAt": 1797424271315,
+      "endedAt": 1797424519651,
+      "seconds": 248.336,
+      "clockVerified": true,
+      "frames": 0,
+      "verifiedFrames": 0,
+      "latencyMs": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "latencyLowerMs": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "latencyUpperMs": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "uncertaintyMaxMs": null,
+      "endCheckPassed": true,
+      "driftPpmPerClock": 15
+    },
+    {
+      "startedAt": 1797424519651,
+      "endedAt": 1797424896144,
+      "seconds": 376.493,
+      "clockVerified": false,
+      "frames": 0,
+      "verifiedFrames": 0,
+      "latencyMs": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "latencyLowerMs": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "latencyUpperMs": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "uncertaintyMaxMs": null,
+      "endCheckPassed": false,
+      "driftPpmPerClock": 15
+    },
+    {
+      "startedAt": 1797424896144,
+      "endedAt": 1797425121457,
+      "seconds": 225.313,
+      "clockVerified": true,
+      "frames": 0,
+      "verifiedFrames": 0,
+      "latencyMs": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "latencyLowerMs": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "latencyUpperMs": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "uncertaintyMaxMs": null,
+      "endCheckPassed": true,
+      "driftPpmPerClock": 15
+    },
+    {
+      "startedAt": 1797425121457,
+      "endedAt": 1797425327750,
+      "seconds": 206.293,
+      "clockVerified": true,
+      "frames": 0,
+      "verifiedFrames": 0,
+      "latencyMs": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "latencyLowerMs": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "latencyUpperMs": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "uncertaintyMaxMs": null,
+      "endCheckPassed": true,
+      "driftPpmPerClock": 15
+    },
+    {
+      "startedAt": 1797425327750,
+      "endedAt": 1797425546072,
+      "seconds": 218.322,
+      "clockVerified": true,
+      "frames": 0,
+      "verifiedFrames": 0,
+      "latencyMs": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "latencyLowerMs": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "latencyUpperMs": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "uncertaintyMaxMs": null,
+      "endCheckPassed": true,
+      "driftPpmPerClock": 15
+    },
+    {
+      "startedAt": 1797425546072,
+      "endedAt": 1797425765399,
+      "seconds": 219.327,
+      "clockVerified": true,
+      "frames": 0,
+      "verifiedFrames": 0,
+      "latencyMs": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "latencyLowerMs": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "latencyUpperMs": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "uncertaintyMaxMs": null,
+      "endCheckPassed": true,
+      "driftPpmPerClock": 15
+    },
+    {
+      "startedAt": 1797425765399,
+      "endedAt": 1797425992736,
+      "seconds": 227.337,
+      "clockVerified": true,
+      "frames": 0,
+      "verifiedFrames": 0,
+      "latencyMs": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "latencyLowerMs": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "latencyUpperMs": {
+        "count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "uncertaintyMaxMs": null,
+      "endCheckPassed": true,
+      "driftPpmPerClock": 15
+    },
+    {
+      "startedAt": 1797425992736,
+      "endedAt": 1797426223049,
+      "seconds": 230.313,
+      "clockVerified": true,
+      "frames": 3291,
+      "verifiedFrames": 3291,
+      "latencyMs": {
+        "count": 3291,
+        "p50": 103.03276484448405,
+        "p95": 128.03276484448403,
+        "p99": 132.03276484448403,
+        "max": 204.03276484448403
+      },
+      "latencyLowerMs": {
+        "count": 3291,
+        "p50": 78.13997743560058,
+        "p95": 101.70295743560058,
+        "p99": 107.11197743560058,
+        "max": 179.27339743560057
+      },
+      "latencyUpperMs": {
+        "count": 3291,
+        "p50": 128.74358225336752,
+        "p95": 153.3685422533675,
+        "p99": 158.1585822533675,
+        "max": 228.79213225336753
+      },
+      "uncertaintyMaxMs": 26.937277408883467,
+      "endCheckPassed": true,
+      "driftPpmPerClock": 15
+    },
+    {
+      "startedAt": 1797426223049,
+      "endedAt": 1797426456373,
+      "seconds": 233.324,
+      "clockVerified": true,
+      "frames": 6626,
+      "verifiedFrames": 6626,
+      "latencyMs": {
+        "count": 6626,
+        "p50": 98.13272599949791,
+        "p95": 118.85532909593923,
+        "p99": 132.6315859994979,
+        "max": 215.03276484448403
+      },
+      "latencyLowerMs": {
+        "count": 6626,
+        "p50": 72.2877297456283,
+        "p95": 92.94830743560058,
+        "p99": 106.46087743560058,
+        "max": 189.75835743560057
+      },
+      "latencyUpperMs": {
+        "count": 6626,
+        "p50": 124.27248225336751,
+        "p95": 145.24352844625017,
+        "p99": 158.99956225336751,
+        "max": 240.30717225336753
+      },
+      "uncertaintyMaxMs": 26.95392625386961,
+      "endCheckPassed": true,
+      "driftPpmPerClock": 15
+    },
+    {
+      "startedAt": 1797426456373,
+      "endedAt": 1797426684703,
+      "seconds": 228.33,
+      "clockVerified": true,
+      "frames": 6314,
+      "verifiedFrames": 6314,
+      "latencyMs": {
+        "count": 6314,
+        "p50": 97.85532909593923,
+        "p95": 127.21163212934218,
+        "p99": 137.21163212934218,
+        "max": 228.21163212934218
+      },
+      "latencyLowerMs": {
+        "count": 6314,
+        "p50": 70.14040974562829,
+        "p95": 99.13465565315211,
+        "p99": 109.1966356531521,
+        "max": 202.3700756531521
+      },
+      "latencyUpperMs": {
+        "count": 6314,
+        "p50": 125.53013860553224,
+        "p95": 154.79062860553225,
+        "p99": 164.86822844625016,
+        "max": 254.05318860553226
+      },
+      "uncertaintyMaxMs": 29.250751396549035,
+      "endCheckPassed": true,
+      "driftPpmPerClock": 15
+    },
+    {
+      "startedAt": 1797426684703,
+      "endedAt": 1797426910030,
+      "seconds": 225.327,
+      "clockVerified": true,
+      "frames": 6402,
+      "verifiedFrames": 6402,
+      "latencyMs": {
+        "count": 6402,
+        "p50": 98.77140620126505,
+        "p95": 120.21163212934218,
+        "p99": 135.00752825725155,
+        "max": 281.77140620126505
+      },
+      "latencyLowerMs": {
+        "count": 6402,
+        "p50": 70.93748565315211,
+        "p95": 92.57291565315211,
+        "p99": 106.7960356531521,
+        "max": 254.08831154117908
+      },
+      "latencyUpperMs": {
+        "count": 6402,
+        "p50": 126.84496086135101,
+        "p95": 147.93675860553225,
+        "p99": 162.89786860553227,
+        "max": 309.454500861351
+      },
+      "uncertaintyMaxMs": 29.022442604099457,
+      "endCheckPassed": true,
+      "driftPpmPerClock": 15
+    },
+    {
+      "startedAt": 1797426910030,
+      "endedAt": 1797427138349,
+      "seconds": 228.319,
+      "clockVerified": true,
+      "frames": 6363,
+      "verifiedFrames": 6363,
+      "latencyMs": {
+        "count": 6363,
+        "p50": 95.21351775425254,
+        "p95": 119.21351775425254,
+        "p99": 133.21351775425254,
+        "max": 209.57402550379302
+      },
+      "latencyLowerMs": {
+        "count": 6363,
+        "p50": 68.95214604209812,
+        "p95": 93.08454604209811,
+        "p99": 107.68008604209811,
+        "max": 181.60874154117909
+      },
+      "latencyUpperMs": {
+        "count": 6363,
+        "p50": 122.20148946640694,
+        "p95": 145.71227946640695,
+        "p99": 159.96942946640695,
+        "max": 237.53930946640696
+      },
+      "uncertaintyMaxMs": 27.96528396261393,
+      "endCheckPassed": true,
+      "driftPpmPerClock": 15
+    },
+    {
+      "startedAt": 1797427138349,
+      "endedAt": 1797427370679,
+      "seconds": 232.33,
+      "clockVerified": true,
+      "frames": 6618,
+      "verifiedFrames": 6618,
+      "latencyMs": {
+        "count": 6618,
+        "p50": 96.32931029593401,
+        "p95": 117.994330295934,
+        "p99": 132.37527348868025,
+        "max": 233.21351775425254
+      },
+      "latencyLowerMs": {
+        "count": 6618,
+        "p50": 70.16716112546106,
+        "p95": 91.54920112546107,
+        "p99": 106.11447604209812,
+        "max": 208.06085604209812
+      },
+      "latencyUpperMs": {
+        "count": 6618,
+        "p50": 122.86910946640695,
+        "p95": 144.69599946640696,
+        "p99": 158.96741585189943,
+        "max": 258.36617946640695
+      },
+      "uncertaintyMaxMs": 27.299629170472944,
+      "endCheckPassed": true,
+      "driftPpmPerClock": 15
+    },
+    {
+      "startedAt": 1797427370679,
+      "endedAt": 1797427618066,
+      "seconds": 247.387,
+      "clockVerified": true,
+      "frames": 6689,
+      "verifiedFrames": 6689,
+      "latencyMs": {
+        "count": 6689,
+        "p50": 104.02585432997405,
+        "p95": 128.51233432997404,
+        "p99": 141.74546432997406,
+        "max": 883.9618643299741
+      },
+      "latencyLowerMs": {
+        "count": 6689,
+        "p50": 77.08227112546106,
+        "p95": 101.71519458332997,
+        "p99": 114.25528112546107,
+        "max": 856.471681125461
+      },
+      "latencyUpperMs": {
+        "count": 6689,
+        "p50": 131.11911753448703,
+        "p95": 155.25324753448703,
+        "p99": 168.63757753448704,
+        "max": 911.4520475344871
+      },
+      "uncertaintyMaxMs": 27.490183204512988,
+      "endCheckPassed": true,
+      "driftPpmPerClock": 15
+    },
+    {
+      "startedAt": 1797427618066,
+      "endedAt": 1797427880435,
+      "seconds": 262.369,
+      "clockVerified": true,
+      "frames": 7408,
+      "verifiedFrames": 7408,
+      "latencyMs": {
+        "count": 7408,
+        "p50": 88.96330189332133,
+        "p95": 113.55217382790985,
+        "p99": 124.8862260589085,
+        "max": 237.96330189332133
+      },
+      "latencyLowerMs": {
+        "count": 7408,
+        "p50": 62.86858458332998,
+        "p95": 87.04813012133269,
+        "p99": 98.30509458332997,
+        "max": 211.7847101213327
+      },
+      "latencyUpperMs": {
+        "count": 7408,
+        "p50": 115.68793366530997,
+        "p95": 139.71935753448705,
+        "p99": 150.67711753448702,
+        "max": 264.14189366530996
+      },
+      "uncertaintyMaxMs": 27.843253706577173,
+      "endCheckPassed": true,
+      "driftPpmPerClock": 15
+    },
+    {
+      "startedAt": 1797427880435,
+      "endedAt": 1797427988604,
+      "seconds": 108.169,
+      "clockVerified": true,
+      "frames": 3049,
+      "verifiedFrames": 3049,
+      "latencyMs": {
+        "count": 3049,
+        "p50": 89.20110086967732,
+        "p95": 113.20110086967732,
+        "p99": 123.96330189332133,
+        "max": 158.20110086967733
+      },
+      "latencyLowerMs": {
+        "count": 3049,
+        "p50": 64.69575302635096,
+        "p95": 88.5803901213327,
+        "p99": 99.2989001213327,
+        "max": 134.53726302635096
+      },
+      "latencyUpperMs": {
+        "count": 3049,
+        "p50": 113.57022366530998,
+        "p95": 137.69586366531,
+        "p99": 148.52870366531,
+        "max": 181.86493871300368
+      },
+      "uncertaintyMaxMs": 25.17719531947951,
+      "endCheckPassed": true,
+      "driftPpmPerClock": 15
+    },
+    {
+      "startedAt": 1797427988604,
+      "endedAt": 1797428206911,
+      "seconds": 218.307,
+      "clockVerified": true,
+      "frames": 6215,
+      "verifiedFrames": 6215,
+      "latencyMs": {
+        "count": 6215,
+        "p50": 88.2706926370354,
+        "p95": 113.20110086967732,
+        "p99": 118.75604346236743,
+        "max": 235.27069263703538
+      },
+      "latencyLowerMs": {
+        "count": 6215,
+        "p50": 63.13301302635096,
+        "p95": 87.45259302635095,
+        "p99": 93.28496302635097,
+        "max": 209.24267137568688
+      },
+      "latencyUpperMs": {
+        "count": 6215,
+        "p50": 113.94020871300368,
+        "p95": 138.5021938983839,
+        "p99": 144.2498238983839,
+        "max": 261.2987138983839
+      },
+      "uncertaintyMaxMs": 26.598550436016467,
+      "endCheckPassed": true,
+      "driftPpmPerClock": 15
+    },
+    {
+      "startedAt": 1797428206911,
+      "endedAt": 1797428422214,
+      "seconds": 215.303,
+      "clockVerified": true,
+      "frames": 6062,
+      "verifiedFrames": 6062,
+      "latencyMs": {
+        "count": 6062,
+        "p50": 89.2706926370354,
+        "p95": 113.2706926370354,
+        "p99": 124.22355632459227,
+        "max": 190.86560448799167
+      },
+      "latencyLowerMs": {
+        "count": 6062,
+        "p50": 62.86291875080064,
+        "p95": 87.26317137568688,
+        "p99": 97.33739875080065,
+        "max": 164.65088875080065
+      },
+      "latencyUpperMs": {
+        "count": 6062,
+        "p50": 115.47913389838389,
+        "p95": 139.85110389838388,
+        "p99": 150.0961938983839,
+        "max": 217.08032022518267
+      },
+      "uncertaintyMaxMs": 27.014107573791627,
+      "endCheckPassed": true,
+      "driftPpmPerClock": 15
+    },
+    {
+      "startedAt": 1797428422214,
+      "endedAt": 1797428660535,
+      "seconds": 238.321,
+      "clockVerified": true,
+      "frames": 6731,
+      "verifiedFrames": 6731,
+      "latencyMs": {
+        "count": 6731,
+        "p50": 89.24494122015807,
+        "p95": 113.24494122015807,
+        "p99": 117.7942696755666,
+        "max": 184.24494122015807
+      },
+      "latencyLowerMs": {
+        "count": 6731,
+        "p50": 62.9666118399836,
+        "p95": 86.7376518399836,
+        "p99": 91.79068875080064,
+        "max": 160.6982818399836
+      },
+      "latencyUpperMs": {
+        "count": 6731,
+        "p50": 115.37879060033255,
+        "p95": 139.50274060033254,
+        "p99": 144.88975060033255,
+        "max": 208.96168060033256
+      },
+      "uncertaintyMaxMs": 27.541970924765955,
+      "endCheckPassed": true,
+      "driftPpmPerClock": 15
+    },
+    {
+      "startedAt": 1797428660535,
+      "endedAt": 1797428853838,
+      "seconds": 193.303,
+      "clockVerified": true,
+      "frames": 5438,
+      "verifiedFrames": 5438,
+      "latencyMs": {
+        "count": 5438,
+        "p50": 89.35128927939425,
+        "p95": 113.43890807440644,
+        "p99": 123.24494122015807,
+        "max": 275.3512892793943
+      },
+      "latencyLowerMs": {
+        "count": 5438,
+        "p50": 64.15710424995925,
+        "p95": 88.49434183998359,
+        "p99": 98.30877183998359,
+        "max": 251.00105424995922
+      },
+      "latencyUpperMs": {
+        "count": 5438,
+        "p50": 114.62658060033255,
+        "p95": 138.98143430882928,
+        "p99": 147.78825430882927,
+        "max": 299.7015243088293
+      },
+      "uncertaintyMaxMs": 26.340536234422842,
+      "endCheckPassed": true,
+      "driftPpmPerClock": 15
+    },
+    {
+      "startedAt": 1797428853838,
+      "endedAt": 1797429039113,
+      "seconds": 185.275,
+      "clockVerified": true,
+      "frames": 5242,
+      "verifiedFrames": 5242,
+      "latencyMs": {
+        "count": 5242,
+        "p50": 88.2355718214631,
+        "p95": 113.00826693643933,
+        "p99": 121.00826693643933,
+        "max": 259.0082669364393
+      },
+      "latencyLowerMs": {
+        "count": 5242,
+        "p50": 62.93436447991168,
+        "p95": 87.59695424995924,
+        "p99": 95.00957447991169,
+        "max": 232.84442447991168
+      },
+      "latencyUpperMs": {
+        "count": 5242,
+        "p50": 113.39988430882929,
+        "p95": 138.41616939296696,
+        "p99": 146.73965939296696,
+        "max": 285.17210939296695
+      },
+      "uncertaintyMaxMs": 26.49804757150386,
+      "endCheckPassed": true,
+      "driftPpmPerClock": 15
+    },
+    {
+      "startedAt": 1797429039113,
+      "endedAt": 1797429267463,
+      "seconds": 228.35,
+      "clockVerified": true,
+      "frames": 6419,
+      "verifiedFrames": 6419,
+      "latencyMs": {
+        "count": 6419,
+        "p50": 88.36187079300551,
+        "p95": 113.36187079300551,
+        "p99": 125.00826693643933,
+        "max": 309.0082669364393
+      },
+      "latencyLowerMs": {
+        "count": 6419,
+        "p50": 63.20774797625484,
+        "p95": 88.09985797625484,
+        "p99": 99.24086447991168,
+        "max": 283.8253644799117
+      },
+      "latencyUpperMs": {
+        "count": 6419,
+        "p50": 114.04156939296696,
+        "p95": 138.52962939296697,
+        "p99": 149.94058939296696,
+        "max": 334.19116939296697
+      },
+      "uncertaintyMaxMs": 26.90834570835606,
+      "endCheckPassed": true,
+      "driftPpmPerClock": 15
+    },
+    {
+      "startedAt": 1797429267463,
+      "endedAt": 1797429483782,
+      "seconds": 216.319,
+      "clockVerified": true,
+      "frames": 5868,
+      "verifiedFrames": 5868,
+      "latencyMs": {
+        "count": 5868,
+        "p50": 94.0735098173411,
+        "p95": 120.36187079300551,
+        "p99": 131.07350981734112,
+        "max": 242.07350981734112
+      },
+      "latencyLowerMs": {
+        "count": 5868,
+        "p50": 68.59246672948271,
+        "p95": 94.72798672948272,
+        "p99": 105.64093672948272,
+        "max": 214.96703672948271
+      },
+      "latencyUpperMs": {
+        "count": 5868,
+        "p50": 119.60831360975618,
+        "p95": 146.4270529051995,
+        "p99": 157.5365429051995,
+        "max": 269.1799829051995
+      },
+      "uncertaintyMaxMs": 27.11049746447233,
+      "endCheckPassed": true,
+      "driftPpmPerClock": 15
+    },
+    {
+      "startedAt": 1797429483782,
+      "endedAt": 1797429749140,
+      "seconds": 265.358,
+      "clockVerified": true,
+      "frames": 7150,
+      "verifiedFrames": 7150,
+      "latencyMs": {
+        "count": 7150,
+        "p50": 102.0735098173411,
+        "p95": 127.0735098173411,
+        "p99": 133.07350981734112,
+        "max": 441.39286708831787
+      },
+      "latencyLowerMs": {
+        "count": 7150,
+        "p50": 75.80860672948272,
+        "p95": 100.70338133848311,
+        "p99": 107.7418113384831,
+        "max": 416.82929133848313
+      },
+      "latencyUpperMs": {
+        "count": 7150,
+        "p50": 128.2414629051995,
+        "p95": 153.0003929051995,
+        "p99": 159.4729329051995,
+        "max": 465.9564428381526
+      },
+      "uncertaintyMaxMs": 27.9509957833582,
+      "endCheckPassed": true,
+      "driftPpmPerClock": 15
+    },
+    {
+      "startedAt": 1797429749140,
+      "endedAt": 1797430031648,
+      "seconds": 282.508,
+      "clockVerified": true,
+      "frames": 1706,
+      "verifiedFrames": 1706,
+      "latencyMs": {
+        "count": 1706,
+        "p50": 102.39286708831787,
+        "p95": 125.39286708831787,
+        "p99": 135.39286708831787,
+        "max": 325.39286708831787
+      },
+      "latencyLowerMs": {
+        "count": 1706,
+        "p50": 76.88252133848312,
+        "p95": 101.0243913384831,
+        "p99": 110.00339133848311,
+        "max": 301.2093313384831
+      },
+      "latencyUpperMs": {
+        "count": 1706,
+        "p50": 127.02684283815263,
+        "p95": 151.24734283815263,
+        "p99": 160.77937283815263,
+        "max": 349.57640283815266
+      },
+      "uncertaintyMaxMs": 25.978465749834765,
+      "endCheckPassed": true,
+      "driftPpmPerClock": 15
+    }
+  ],
+  "rejectedPairs": [],
+  "unverifiedReasons": {},
+  "evidenceExecuted": true,
+  "recordingStartedAt": 1797426107936,
+  "recordingEndedAt": 1797429812954,
+  "recordingSha256": "b1ec9ed188d05382b9e5fc1a32b7186e0d9070dc0d0087ae89e6f205faebf517",
+  "sourceCoverage": [
+    "2d"
+  ],
+  "clockPairCount": 31,
+  "clockArtifacts": [
+    {
+      "name": "1797423068567.json",
+      "sha256": "7632dbda11289b0f6b7591fba8e1b7cc30f61f9491e4e12ace39ec70cde7e757"
+    },
+    {
+      "name": "1797423277892.json",
+      "sha256": "91bece63cce2634a06edbe45327c34c843ecb1003b1d66a374f0b135e9b0ee73"
+    },
+    {
+      "name": "1797423524254.json",
+      "sha256": "6c7e940ef916c83429a73f35165d6b387dbe5ce6467c1fe0a38b8ffbb06ddadb"
+    },
+    {
+      "name": "1797423782620.json",
+      "sha256": "c68813d1563d138998c602f9a50bb26e7b0deddacaf077acc6a6594e8e27123d"
+    },
+    {
+      "name": "1797424019961.json",
+      "sha256": "b63ca362c4572e7ee7ff728e943e3ccd9d13093e06bf5d328a6b437167df261c"
+    },
+    {
+      "name": "1797424271315.json",
+      "sha256": "a05a497f44025f772cd1c1756f462cbcf0bccd77aa29c96eeb274e5fac185933"
+    },
+    {
+      "name": "1797424519651.json",
+      "sha256": "618ad45120d22ca3374dabe1759f667cad5ac8456fcd696fff1b30230e54c830"
+    },
+    {
+      "name": "1797424896144.json",
+      "sha256": "8bfd7ffa86dfba23721404183b132e946ee5b3ccd8be80dcba19c6ba09dc5c86"
+    },
+    {
+      "name": "1797425121457.json",
+      "sha256": "b8304b7f6b453faf3cb00de1e92441952221d0a13e38f4764132090b1d899d0c"
+    },
+    {
+      "name": "1797425327750.json",
+      "sha256": "18b56d98949686dff9ff14a4204824f5821d2abd9ea361e04f297a7f094a65f5"
+    },
+    {
+      "name": "1797425546072.json",
+      "sha256": "842f86ba7079bf327e58eaaef2163a35fd4fda5226f187f41f250b759d00da75"
+    },
+    {
+      "name": "1797425765399.json",
+      "sha256": "96499f21649977dbbfd8a0119621c00536196f6fd34600a1cb5b968f09ce2569"
+    },
+    {
+      "name": "1797425992736.json",
+      "sha256": "c02696b9720574b7244485b9a216052a30217571200f9ac13983355eced7e74a"
+    },
+    {
+      "name": "1797426223049.json",
+      "sha256": "2375a4037d1301b1fa2f3bb4d6844269b5c592944c7421ba3c5f2928594c8c6a"
+    },
+    {
+      "name": "1797426456373.json",
+      "sha256": "a2727cf73e3507248542428400f6da34c7bca222f40c945c546f2c41373d5c15"
+    },
+    {
+      "name": "1797426684703.json",
+      "sha256": "696d22ab2db1147d5b3ff45974b49978c267dfcb876609a52c47eeae342f1bed"
+    },
+    {
+      "name": "1797426910030.json",
+      "sha256": "c2af5a20dea02366220d415c037d72506d48aa3857890e260d28091e76a12712"
+    },
+    {
+      "name": "1797427138349.json",
+      "sha256": "0725809402ac461c4afde755469c794750a3c09aa0c3af3ec30d02d706eb69c2"
+    },
+    {
+      "name": "1797427370679.json",
+      "sha256": "221bb418d84fb0902e2c9cbc3c68436371edd71b5f5950a5fb50fdf328b76fd9"
+    },
+    {
+      "name": "1797427618066.json",
+      "sha256": "fab2e2074d78b6deef912ddc1a165e0bce55bf1328d120a6bb55fbbb2b722a34"
+    },
+    {
+      "name": "1797427880435.json",
+      "sha256": "e34a117fecced1d38fb23850178f059c5f4bde387c2e4a60a29bea157eed37ef"
+    },
+    {
+      "name": "1797427988604.json",
+      "sha256": "51b8b9991cef455caa24b58cef3ecf45fea822116f55c06dc5b683530527f9c1"
+    },
+    {
+      "name": "1797428206911.json",
+      "sha256": "08b0e006c22af726e3d1e6fe66c16c5b8057934e0a9410724af570cc05b358d4"
+    },
+    {
+      "name": "1797428422214.json",
+      "sha256": "0ea4fab879a682e041a163a0b768e49dfbba761fd7bc481be81128b2d8a7b048"
+    },
+    {
+      "name": "1797428660535.json",
+      "sha256": "36b9c7fbebf71dc9a32d15eb275c8b6df3303a85b90c81d0c6124580f462114b"
+    },
+    {
+      "name": "1797428853838.json",
+      "sha256": "0485757edd85eb4c0927d3e1d49de80c2e725da6f8c61393f721245a2af5c6e0"
+    },
+    {
+      "name": "1797429039113.json",
+      "sha256": "639ea13f43073704335f3653a1efc291cef1c55f45da9a5d2789f903490cd91e"
+    },
+    {
+      "name": "1797429267463.json",
+      "sha256": "b15a92c2d916f9cdd8e09a392b0034175427eaa5a3d6ee3e4af8917e583e23ec"
+    },
+    {
+      "name": "1797429483782.json",
+      "sha256": "d98b82748c596d4aa51299cd4ba9a35e3bf0221a831fc796775086e2d0340a2a"
+    },
+    {
+      "name": "1797429749140.json",
+      "sha256": "5f1bf6ccb05f9f69564edbb2519f92f4cef1679caa282ac6777db8173ced8b32"
+    },
+    {
+      "name": "1797430031648.json",
+      "sha256": "32548f6ad2d7d4309ec33a21a515631d2c31863dcf1422007548ee07cbe73763"
+    }
+  ],
+  "scope": "partial-r1-receiver-only",
+  "native82GamePerformed": false,
+  "fullShowCompleted": false
+}

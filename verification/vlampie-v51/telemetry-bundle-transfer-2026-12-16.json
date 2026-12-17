@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "podId": "4gfnut4nr5l0xr",
+  "at": "2026-12-16T11:44:29.056652+00:00",
+  "directory": "/tmp/vlampie-v51-telemetry-20261216",
+  "directoryMode": "0700",
+  "uid": 1000,
+  "bundles": [
+    {
+      "file": "telemetry.mjs",
+      "bytes": 28534,
+      "sha256": "65e6e622fd72b8b940674ba9e82d084bb18dd9f0da0e50882b436fa33e98b7a8",
+      "mode": "0600",
+      "preserved": true
+    },
+    {
+      "file": "telemetry-v2.mjs",
+      "bytes": 28773,
+      "sha256": "8110a4f501a1ce5487b11a76e1efe1532f77945d0adc2abf62041f43936d0b3d",
+      "mode": "0600",
+      "currentCandidate": true
+    }
+  ],
+  "remoteReadbackSha256Verified": true,
+  "listenerStartedByThisAgent": false,
+  "secretCreatedByThisAgent": false,
+  "providerRequests": 0,
+  "gameWrites": 0,
+  "originalUnrealFilesChanged": false,
+  "localTests": {
+    "telemetry": 9,
+    "presenter": 9,
+    "realNativeRuntime": false,
+    "realOutputRuntime": false
+  }
+}

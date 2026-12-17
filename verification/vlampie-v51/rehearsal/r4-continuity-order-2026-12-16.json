@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "createdAt": "2026-12-16T23:01:01.691866+00:00",
+  "profile": "vlampie-v51-r4-source-continuity-order",
+  "sourceOnly": true,
+  "gameId": "6927c706-5b2c-4170-8499-9d9a90af449e",
+  "marker": "c8d8db91-117d-4ff4-89f0-7531a088f4e2",
+  "baseCommit": "66dd3ea9a369173af928acb0629af129b04f85f5",
+  "originalUnissued201PackageSha256": "122cba9452c55e6b3b3a12d2156cdcdbc8bfb70bc73cf4a8d607c25af9484e7a",
+  "originalPackagePreserved": true,
+  "newCleanPackagePendingCommit": true,
+  "proposalV2Sha256": "35e6e0860cdfa2e19ec118b8a9c9e7d5d9ad5af985317abbdd4c32674a9fcab3",
+  "behavior": {
+    "actualCompleted7200BeforePlannedMediaFaults": true,
+    "originalRawReportImmutableAndHashed": true,
+    "originalRecordingAndAuthorityBound": true,
+    "parentDirectoryFsyncBeforeOperator": true,
+    "postFaultChapterAndFailureEventsRetained": true,
+    "currentChapterInherits7200Duration": false,
+    "unknownFaultOrReceiverOrOriginalHashRejected": true,
+    "existingGameAndMutationGuardsRetained": true
+  },
+  "validation": {
+    "node": "v24.18.0",
+    "newLocalIntegrationCases": 5,
+    "combinedNodeCases": 46,
+    "passed": 46,
+    "failed": 0,
+    "skipped": 0,
+    "logSha256": "c4727d57c97239b118ec3d6d99540a62c92c911be6905142352cb0a349e905f4",
+    "eslint": "passed",
+    "normalUnissuedGraphBundles": 3,
+    "esbuild": "passed",
+    "new7200WindowActuallyRun": false,
+    "actualProcessFaultRun": false,
+    "newPostgresTestRun": false
+  },
+  "scopeIssued": false,
+  "generation": null,
+  "expiresAt": null,
+  "providerRequests": 0,
+  "stagingApiRequests": 0,
+  "hostWrites": 0,
+  "runtimeProcessesStarted": 0,
+  "productionChanged": false,
+  "files": {
+    "scripts/vlampie-v51/rehearsal-r4-continuity-order.mjs": {
+      "sha256": "7a227958cdf896ff077346f04314f19350e456aaf861a9a20c08c8e65eaf1178",
+      "bytes": 14107
+    },
+    "scripts/vlampie-v51/rehearsal-r4-file-faults.mjs": {
+      "sha256": "ca1cf9adf51c2555e83b5a4e7d75ca2c00ae8e2a8b6cacccbfa306aa23788bf1",
+      "bytes": 4818
+    },
+    "scripts/vlampie-v51/rehearsal-r4-full.mjs": {
+      "sha256": "b64560db4f2ec180f8f6d4e43cd9203395faed26d09c3885b95229882c552b7e",
+      "bytes": 13529
+    },
+    "scripts/vlampie-v51/rehearsal-r4-local-receiver.mjs": {
+      "sha256": "8fbe2594b902f23d64c556dbcad1d91cdc8253c02bfeffc6c8d9ab3799debb7c",
+      "bytes": 18122
+    },
+    "tests/vlampie-v51-r4-continuity-order.test.mjs": {
+      "sha256": "9bfb8fb8e6d66f2e4af0552c1281f21aa046ab2203e8060b2e475adc77c95833",
+      "bytes": 9413
+    },
+    "scripts/run-checks.mjs": {
+      "sha256": "3c59c3224af46a71b074d64db14b5fefee02eaea533bbd3dfe0d9549e1c059fb",
+      "bytes": 13150
+    },
+    "docs/VLAMPIE-V51-R4-VOORBEREIDING.md": {
+      "sha256": "aa005c159a38a84f06f008eabd054d783a7cba37978d2b9d0af37cfd3d53a2a4",
+      "bytes": 5155
+    }
+  }
+}

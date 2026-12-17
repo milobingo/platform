@@ -1,0 +1,10 @@
+{
+  "FileVersion": 3,
+  "Version": 1,
+  "VersionName": "5.1-private-queue-probe",
+  "FriendlyName": "Vlampie V5.1 private VSM queue candidate",
+  "EnabledByDefault": true,
+  "CanContainContent": false,
+  "SupportedTargetPlatforms": ["Linux"],
+  "Modules": [{"Name": "VlampieV51ShadowQueue", "Type": "Runtime", "LoadingPhase": "PostConfigInit"}]
+}

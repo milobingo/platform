@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "kind": "actual-closed-staging-official-ball-recovery",
+  "observedAt": 1797442713716,
+  "gameId": "ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6",
+  "generation": 9,
+  "scopeExpiresAt": 1797448310363,
+  "loadedOwnerFrontendCommit": "4ed8653c76a41b10426c34c533e6f017fd34e35c",
+  "serverReleaseHasOutputPublicationTransactionFix": true,
+  "previousFailurePreserved": true,
+  "originalOfficialBall": {
+    "number": 38,
+    "commitId": "21d38f3c-6acf-4ea1-a706-ff58e41404a7",
+    "epoch": "727ead9a-a55b-4351-8960-dbb58e5394e9"
+  },
+  "privateReadOnlyBeforeRecovery": {
+    "checkedAt": 1797442632585,
+    "transportReady": true,
+    "officialAudioStarted": false,
+    "gameWrites": 0,
+    "outputWrites": 0,
+    "providerRequests": 0
+  },
+  "actualOrdinaryRecovery": {
+    "resumedAt": 1797442633656,
+    "completedAt": 1797442645115,
+    "evidence": {
+      "version": 1,
+      "gameId": "ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6",
+      "generation": 9,
+      "measuredAt": 1797442645115,
+      "simulated": false,
+      "passed": true,
+      "commitId": "21d38f3c-6acf-4ea1-a706-ff58e41404a7",
+      "number": 38,
+      "epoch": "727ead9a-a55b-4351-8960-dbb58e5394e9",
+      "receivedFrames": 311,
+      "positiveAudioSamples": 20,
+      "recoveredOfficialBall": true,
+      "resumedAt": 1797442633656,
+      "privateAudioStartWasAbsent": true
+    }
+  },
+  "recordingStartedAt": 1797442582007,
+  "actualInitialReceivedPcm": {
+    "at": 1797442582014,
+    "rms": 0.07906824131668219
+  },
+  "preparedOutputBank": {
+    "fingerprint": "f1abc911f358cb9cf5d9c0cdd9d977291f11dfaeb3bbccd8154411350b6d2ce0",
+    "ready": 127,
+    "total": 127
+  },
+  "recoveryProviderRequests": 0,
+  "scopeExtended": false,
+  "newBallReservedByRecovery": false,
+  "oneHourPassed": false,
+  "fullShowPassed": false,
+  "physicalOBS": false,
+  "chromecast": false,
+  "airplay": false,
+  "notes": [
+    "Private-store check proved the original official audio-start marker absent immediately before one ordinary recovery.",
+    "Existing pause(false) retried the retained prepared official speech for the same commit, rather than drawing or reserving a new ball.",
+    "Received frame and positive PCM observations are technical playback evidence; no human listening or physical television test is claimed."
+  ]
+}

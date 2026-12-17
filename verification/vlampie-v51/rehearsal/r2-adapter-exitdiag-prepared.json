@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "profile": "vlampie-v51-r2-adapter-exitdiag-prepared",
+  "gameId": "ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6",
+  "generation": 9,
+  "expiresAt": 1797448310363,
+  "candidateDirectory": "/tmp/vlampie-v51-r2-adapter-exitdiag-20261216",
+  "baseline": {
+    "bytes": 96272,
+    "sha256": "b000580096a9ca38d55475b3138a10b94d2c839a5863ce31a08d5a370b0323d6",
+    "reproducedExactly": true
+  },
+  "candidate": {
+    "bytes": 99346,
+    "sha256": "4a2a311e46d0f258f16c30970e6426b6065e156ab898adeabbf7fe30c7d9cfe4",
+    "actualTransferredAndVerified": true,
+    "mode": "0600",
+    "uid": 1000
+  },
+  "launcherSha256": "cce60de306a73dd6712c90ec01cc862ce9270eff0cfdf0b9ef1ebd96e666c412",
+  "sources": [
+    {
+      "path": "scripts/vlampie-v5/adapter.mjs",
+      "bytes": 44198,
+      "sha256": "d50265bd94d3c28ac0aeb66e05a5d3c4163fc6fab8234337923fde803f9aee28"
+    },
+    {
+      "path": "scripts/vlampie-v51/adapter-exit-diagnostic.mjs",
+      "bytes": 2575,
+      "sha256": "cb944732c71977cc2f67052e1d3d7a08bebbce25aa57e3b2b213c65212d7ab8b"
+    },
+    {
+      "path": "scripts/vlampie-v51/video-r2-adapter-diagnostic-restore.py",
+      "bytes": 8204,
+      "sha256": "cce60de306a73dd6712c90ec01cc862ce9270eff0cfdf0b9ef1ebd96e666c412"
+    },
+    {
+      "path": "tests/vlampie-v51-adapter-exit-diagnostic.test.mjs",
+      "bytes": 5368,
+      "sha256": "1401adff7949223494006b4fa3a7896505414cdd5cc64b938afee2cf7066aed3"
+    },
+    {
+      "path": "tests/vlampie-v51-adapter-diagnostic-restore.test.py",
+      "bytes": 2790,
+      "sha256": "18bdf4bf02688500476e191c1db315d85ede0fcf054c9dc7474ec74515560a99"
+    }
+  ],
+  "tests": {
+    "nodePassed": 49,
+    "pythonScopePassed": 4,
+    "failed": 0,
+    "skipped": 0
+  },
+  "pollMs": 250,
+  "diagnosticOnly": true,
+  "scopeExtended": false,
+  "retryPolicyChanged": false,
+  "authorizationChanged": false,
+  "launchClaimedByThisPreparation": false,
+  "remaining": "The one actual restore is owned by root after a fresh private-store and owner-publication checkpoint; record its real PID/application and terminal timing separately.",
+  "launcher": "launch-adapter-v2.py",
+  "preservedFirstLauncherSha256": "dbfbc7faa4ce243687ce7c39d6e2ecaf9a4b036a64b679922f8e1da7578318bc",
+  "leaseAdmission": "Both producerUntil and controlUntil must be future and within the original expiry."
+}

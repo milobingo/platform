@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "environment": "besloten staging",
+  "gameId": "25adab81-caf4-4f25-b6c0-2cc3a30ba93a",
+  "method": "ordinary authenticated existing gen6 owner APIs; actual page closure then natural lease expiry",
+  "at": 1797430977729,
+  "status": "geslaagd",
+  "takeoverSucceeded": false,
+  "failedHandoffAttemptsPreserved": 2,
+  "broadcastEnded": true,
+  "engineGrantRevoked": true,
+  "compositorGrantRevoked": true,
+  "obsAccessRevoked": true,
+  "controlExpired": true,
+  "producerExpired": true,
+  "canonicalBeforeSha256": "1c2eb71a36555753bb21a759fcc889c2bafe4af938772dbdffbd2b6dbcf152ab",
+  "canonicalAfterSha256": "1c2eb71a36555753bb21a759fcc889c2bafe4af938772dbdffbd2b6dbcf152ab",
+  "preserved": {
+    "status": "running",
+    "paused": true,
+    "roundIndex": 0,
+    "goalIndex": 0,
+    "drawnCount": 59,
+    "resultCount": 1,
+    "acknowledgedResultCount": 1,
+    "pending": false,
+    "resultHold": false,
+    "call": false,
+    "drawHold": false
+  },
+  "actions": [
+    {
+      "name": "broadcast-stop",
+      "action": "stop",
+      "at": 1797430959652,
+      "responseAt": 1797430960663,
+      "status": 200
+    },
+    {
+      "name": "revoke-engine",
+      "action": "revoke",
+      "at": 1797430960665,
+      "responseAt": 1797430961037,
+      "status": 200
+    },
+    {
+      "name": "revoke-compositor",
+      "action": "revoke",
+      "at": 1797430961039,
+      "responseAt": 1797430961579,
+      "status": 200
+    },
+    {
+      "name": "revoke-obs",
+      "action": "revoke",
+      "at": 1797430961580,
+      "responseAt": 1797430961878,
+      "status": 200
+    }
+  ],
+  "newBall": false,
+  "newResult": false,
+  "newCall": false,
+  "newProviderGeneration": false,
+  "hostCloseCliUsed": false,
+  "oldControlSessionFileChanged": false,
+  "fullShow": false
+}

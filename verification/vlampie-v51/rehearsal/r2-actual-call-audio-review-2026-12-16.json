@@ -1,0 +1,423 @@
+{
+  "version": 1,
+  "executed": true,
+  "environment": "https://milo-staging.dgwebservices.nl",
+  "privateFixture": true,
+  "gameId": "ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6",
+  "generation": 9,
+  "expiresAt": 1797448310363,
+  "completedAt": 1797436392527,
+  "status": "geslaagd",
+  "scriptVersion": "vlampie-call-v51-2-short",
+  "providerRequestsDuringReview": 0,
+  "reviewedClips": 24,
+  "scopeChanged": false,
+  "originalFilesPreserved": true,
+  "provenance": "sample-exact-provider-derived-edge-zero-import",
+  "genericImportsAccepted": false,
+  "everyNonzeroSourceSamplePreserved": true,
+  "marginMs": 300,
+  "resampled": false,
+  "speedChanged": false,
+  "gainChanged": false,
+  "internalSilenceChanged": false,
+  "humanIntelligibilityReview": false,
+  "physicalOBS": false,
+  "actualLiveCallTestedByThisPreparation": false,
+  "cacheOnlyReload": {
+    "phase": "ready",
+    "ready": 127,
+    "total": 127,
+    "reusedTotal": 127,
+    "newTotal": 0,
+    "retrying": 0,
+    "error": "",
+    "complete": true,
+    "fingerprint": "f1abc911f358cb9cf5d9c0cdd9d977291f11dfaeb3bbccd8154411350b6d2ce0"
+  },
+  "budgets": [
+    {
+      "version": 1,
+      "scriptVersion": "vlampie-call-v51-2-short",
+      "characterId": "vlampie",
+      "secondPresenterId": "milo",
+      "maxSeconds": 45,
+      "routes": [
+        {
+          "choice": "stars",
+          "ready": true,
+          "speechMs": 16454,
+          "effectMs": 9000,
+          "audioEffectMs": 1300,
+          "visualMs": 9000,
+          "operatorReserveMs": 15000,
+          "totalMs": 40454,
+          "fits": true
+        },
+        {
+          "choice": "bubbles",
+          "ready": true,
+          "speechMs": 17421,
+          "effectMs": 6000,
+          "audioEffectMs": 1050,
+          "visualMs": 6000,
+          "operatorReserveMs": 15000,
+          "totalMs": 38421,
+          "fits": true
+        }
+      ],
+      "ready": true,
+      "fits": true
+    },
+    {
+      "version": 1,
+      "scriptVersion": "vlampie-call-v51-2-short",
+      "characterId": "milo",
+      "secondPresenterId": "vlampie",
+      "maxSeconds": 45,
+      "routes": [
+        {
+          "choice": "stars",
+          "ready": true,
+          "speechMs": 18696,
+          "effectMs": 9000,
+          "audioEffectMs": 1300,
+          "visualMs": 9000,
+          "operatorReserveMs": 15000,
+          "totalMs": 42696,
+          "fits": true
+        },
+        {
+          "choice": "bubbles",
+          "ready": true,
+          "speechMs": 18694,
+          "effectMs": 6000,
+          "audioEffectMs": 1050,
+          "visualMs": 6000,
+          "operatorReserveMs": 15000,
+          "totalMs": 39694,
+          "fits": true
+        }
+      ],
+      "ready": true,
+      "fits": true
+    }
+  ],
+  "reviews": [
+    {
+      "characterId": "vlampie",
+      "clips": 12,
+      "allFullMediaEnded": true,
+      "allOrdinaryApprovals": true,
+      "allSampleExactDerivedImports": true,
+      "providerScriptVerifiedLabelAppliedToImports": false,
+      "recordingBytes": 542579,
+      "recordingSha256": "cea6798040da75d21ee8c9a350be911d875cfc9c6f2024cea9d012c8529e01ad",
+      "recordingMime": "audio/webm;codecs=opus",
+      "clipsDurationMs": 36917,
+      "minimumPeakRms": 0.04397481593703956,
+      "minimumPositivePcmSamples": 24,
+      "maximumTimingDeviationMs": 18,
+      "entries": [
+        {
+          "callKey": "winnerGreeting",
+          "sha256": "11ac1a00e418d4d855de2c17a2ce2b9f2dd12ab5d4620000e81bf9ed4b5b33da",
+          "durationMs": 3594,
+          "actualElapsedMs": 3597,
+          "positiveSamples": 99,
+          "peakRms": 0.04397481593703956,
+          "fullMediaEnded": true,
+          "approved": true,
+          "source": "approved-import"
+        },
+        {
+          "callKey": "winnerQuestion",
+          "sha256": "f62cb94c65b9eed4dbc5c9c310d4b6d68e47bc189e977bdc975b04bca4f3cfeb",
+          "durationMs": 2387,
+          "actualElapsedMs": 2395,
+          "positiveSamples": 44,
+          "peakRms": 0.04995770919779069,
+          "fullMediaEnded": true,
+          "approved": true,
+          "source": "approved-import"
+        },
+        {
+          "callKey": "winnerThank",
+          "sha256": "2e9f8df66aa6297f9a23f39393299bbf8ce0e35539833bc62206c799bf32e664",
+          "durationMs": 3606,
+          "actualElapsedMs": 3624,
+          "positiveSamples": 79,
+          "peakRms": 0.09389035064805512,
+          "fullMediaEnded": true,
+          "approved": true,
+          "source": "approved-import"
+        },
+        {
+          "callKey": "greeting",
+          "sha256": "d57d93814ca1b39b2c0b9ad00131111103fa76b7618ed253f4185ce35b5e9982",
+          "durationMs": 1930,
+          "actualElapsedMs": 1928,
+          "positiveSamples": 44,
+          "peakRms": 0.06649448602893204,
+          "fullMediaEnded": true,
+          "approved": true,
+          "source": "approved-import"
+        },
+        {
+          "callKey": "choice",
+          "sha256": "9fa33343349f9a7201eb3ffe957d376150f48d6f368cea1146089d048fc135a4",
+          "durationMs": 3594,
+          "actualElapsedMs": 3592,
+          "positiveSamples": 69,
+          "peakRms": 0.06944782091017365,
+          "fullMediaEnded": true,
+          "approved": true,
+          "source": "approved-import"
+        },
+        {
+          "callKey": "stars",
+          "sha256": "1a9e52b438e6bc0437e819f30a13d3a38e416a0c6632fa2df9900700e7029f01",
+          "durationMs": 1596,
+          "actualElapsedMs": 1590,
+          "positiveSamples": 24,
+          "peakRms": 0.062295780644707234,
+          "fullMediaEnded": true,
+          "approved": true,
+          "source": "approved-import"
+        },
+        {
+          "callKey": "bubbles",
+          "sha256": "7be157eae2bbf413815e4cd30d371bfb2234f6769c03fe19fd3d711e94b610bf",
+          "durationMs": 2752,
+          "actualElapsedMs": 2752,
+          "positiveSamples": 62,
+          "peakRms": 0.08184023105086331,
+          "fullMediaEnded": true,
+          "approved": true,
+          "source": "approved-import"
+        },
+        {
+          "callKey": "countdown",
+          "sha256": "3d29039c8b1f32ea27e312fb54d42840e60e15cd3b25fdabf399dd558ec8693e",
+          "durationMs": 3394,
+          "actualElapsedMs": 3395,
+          "positiveSamples": 65,
+          "peakRms": 0.05558261139288066,
+          "fullMediaEnded": true,
+          "approved": true,
+          "source": "approved-import"
+        },
+        {
+          "callKey": "thank",
+          "sha256": "f20e63954b4f44a3c4c8ad5b2659cd12c081e23001e52e6a5ca02ca3b00e12da",
+          "durationMs": 3774,
+          "actualElapsedMs": 3788,
+          "positiveSamples": 86,
+          "peakRms": 0.10580530081411528,
+          "fullMediaEnded": true,
+          "approved": true,
+          "source": "approved-import"
+        },
+        {
+          "callKey": "fallback",
+          "sha256": "391e2cd1a5f3789178cfa1bb45797b2dc9472f085092b1cd6a88601d2fcd8bda",
+          "durationMs": 5993,
+          "actualElapsedMs": 5998,
+          "positiveSamples": 126,
+          "peakRms": 0.07769477585434933,
+          "fullMediaEnded": true,
+          "approved": true,
+          "source": "approved-import"
+        },
+        {
+          "callKey": "reactionStars",
+          "sha256": "6483e8c36727024c4d9d86aa5062d8563978113bdd566e16e86a63d01481ef7b",
+          "durationMs": 2151,
+          "actualElapsedMs": 2153,
+          "positiveSamples": 42,
+          "peakRms": 0.05027140644862122,
+          "fullMediaEnded": true,
+          "approved": true,
+          "source": "approved-import"
+        },
+        {
+          "callKey": "reactionBubbles",
+          "sha256": "793790956810a49690d3be8d01d2802d19d6ca5b261cc930c77d2126441c2311",
+          "durationMs": 2146,
+          "actualElapsedMs": 2147,
+          "positiveSamples": 48,
+          "peakRms": 0.07864398214015447,
+          "fullMediaEnded": true,
+          "approved": true,
+          "source": "approved-import"
+        }
+      ]
+    },
+    {
+      "characterId": "milo",
+      "clips": 12,
+      "allFullMediaEnded": true,
+      "allOrdinaryApprovals": true,
+      "allSampleExactDerivedImports": true,
+      "providerScriptVerifiedLabelAppliedToImports": false,
+      "recordingBytes": 558010,
+      "recordingSha256": "79f00a33c77cea4b6cca6afab31eb52530b927982f656b4b77c9869496ff931c",
+      "recordingMime": "audio/webm;codecs=opus",
+      "clipsDurationMs": 37901,
+      "minimumPeakRms": 0.04187750040248881,
+      "minimumPositivePcmSamples": 45,
+      "maximumTimingDeviationMs": 15,
+      "entries": [
+        {
+          "callKey": "winnerGreeting",
+          "sha256": "6b9485077fec3018308a0131e1df91eea83824747716aabd2aea553b156cb019",
+          "durationMs": 3797,
+          "actualElapsedMs": 3793,
+          "positiveSamples": 118,
+          "peakRms": 0.0966043392960498,
+          "fullMediaEnded": true,
+          "approved": true,
+          "source": "approved-import"
+        },
+        {
+          "callKey": "winnerQuestion",
+          "sha256": "b8885d044731befd5e2da2d857fb40af751c3e2988ffaf735b19b8a33a4d5a38",
+          "durationMs": 2362,
+          "actualElapsedMs": 2365,
+          "positiveSamples": 52,
+          "peakRms": 0.04187750040248881,
+          "fullMediaEnded": true,
+          "approved": true,
+          "source": "approved-import"
+        },
+        {
+          "callKey": "winnerThank",
+          "sha256": "afeccf534810818e57d0760854a42cd7475319b4066ee4eb8b997e0886fe78a7",
+          "durationMs": 3593,
+          "actualElapsedMs": 3600,
+          "positiveSamples": 76,
+          "peakRms": 0.07097498196595263,
+          "fullMediaEnded": true,
+          "approved": true,
+          "source": "approved-import"
+        },
+        {
+          "callKey": "greeting",
+          "sha256": "4f41153df3a4c42d85e0c0c0440f618f4c003664d545e83128c21ca9b9c0af9d",
+          "durationMs": 3199,
+          "actualElapsedMs": 3201,
+          "positiveSamples": 62,
+          "peakRms": 0.11200368727681072,
+          "fullMediaEnded": true,
+          "approved": true,
+          "source": "approved-import"
+        },
+        {
+          "callKey": "choice",
+          "sha256": "7ee2af5dcd8284e13a7fbd4135ce8dcff517088ae4fcbc8346ce989419c8b515",
+          "durationMs": 2999,
+          "actualElapsedMs": 3002,
+          "positiveSamples": 72,
+          "peakRms": 0.06918914566572995,
+          "fullMediaEnded": true,
+          "approved": true,
+          "source": "approved-import"
+        },
+        {
+          "callKey": "stars",
+          "sha256": "78284bd3da6705c92d2f30211505dc2d6733018c0be0480544765bb67a1f21f6",
+          "durationMs": 2571,
+          "actualElapsedMs": 2571,
+          "positiveSamples": 59,
+          "peakRms": 0.23709752729128047,
+          "fullMediaEnded": true,
+          "approved": true,
+          "source": "approved-import"
+        },
+        {
+          "callKey": "bubbles",
+          "sha256": "dc48d9efc6867644daf7633e18eb37cdf2e8fe6ba5cee0ae91714723babf0ea8",
+          "durationMs": 2574,
+          "actualElapsedMs": 2579,
+          "positiveSamples": 63,
+          "peakRms": 0.10460219844885536,
+          "fullMediaEnded": true,
+          "approved": true,
+          "source": "approved-import"
+        },
+        {
+          "callKey": "countdown",
+          "sha256": "7f274c819a5bc79720cc16c0a5f56e1246d5686474f77fc76762e68bce35bcb5",
+          "durationMs": 3768,
+          "actualElapsedMs": 3762,
+          "positiveSamples": 75,
+          "peakRms": 0.13778218696589575,
+          "fullMediaEnded": true,
+          "approved": true,
+          "source": "approved-import"
+        },
+        {
+          "callKey": "thank",
+          "sha256": "4ef82a24f354ba3db6f3969b222b18bdf2e348b245653c3302e1fa36374a0fcb",
+          "durationMs": 4008,
+          "actualElapsedMs": 4023,
+          "positiveSamples": 101,
+          "peakRms": 0.08895829471457045,
+          "fullMediaEnded": true,
+          "approved": true,
+          "source": "approved-import"
+        },
+        {
+          "callKey": "fallback",
+          "sha256": "63b20e5bfa854c99c3901bfb1e11d28493949319766d9ca25bd5383c71719ddb",
+          "durationMs": 4887,
+          "actualElapsedMs": 4898,
+          "positiveSamples": 118,
+          "peakRms": 0.09134391363031287,
+          "fullMediaEnded": true,
+          "approved": true,
+          "source": "approved-import"
+        },
+        {
+          "callKey": "reactionStars",
+          "sha256": "c13d2ddfe6a9b7cedb025899e13fda83adcb64db9a020e0f50850f01978d7217",
+          "durationMs": 2166,
+          "actualElapsedMs": 2168,
+          "positiveSamples": 48,
+          "peakRms": 0.04350856392715834,
+          "fullMediaEnded": true,
+          "approved": true,
+          "source": "approved-import"
+        },
+        {
+          "callKey": "reactionBubbles",
+          "sha256": "8076ac7ba4f3cc42f9695378b1dbedb0c656c22f905f2b8edbaf4a6a3ffc32f6",
+          "durationMs": 1977,
+          "actualElapsedMs": 1973,
+          "positiveSamples": 45,
+          "peakRms": 0.05721510276381136,
+          "fullMediaEnded": true,
+          "approved": true,
+          "source": "approved-import"
+        }
+      ]
+    }
+  ],
+  "preservedEarlierFailures": [
+    {
+      "attempt": 1,
+      "reason": "Measured untrimmed call budget exceeded the unchanged45second live limit.",
+      "approvals": 0
+    },
+    {
+      "attempt": 2,
+      "reason": "Verifier expected the wrong captured-bank wrapper schema; stopped before playback or approval.",
+      "approvals": 0
+    },
+    {
+      "attempt": 3,
+      "reason": "Verifier duplicated WAVduration rounding instead of the canonical server ceiling; stopped before playback or approval.",
+      "approvals": 0
+    }
+  ]
+}

@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "kind": "actual-github-actions-result",
+  "commit": "6c5cc5c04bc26d42ce99b5778307f6bc4bac1397",
+  "url": "https://github.com/milobingo/platform/actions/runs/49847464605",
+  "status": "completed",
+  "conclusion": "success",
+  "jobs": [
+    {
+      "name": "verify",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success",
+          "startedAt": "2026-12-16T16:33:13Z",
+          "completedAt": "2026-12-16T16:33:17Z"
+        },
+        {
+          "name": "Initialize containers",
+          "conclusion": "success",
+          "startedAt": "2026-12-16T16:33:17Z",
+          "completedAt": "2026-12-16T16:33:29Z"
+        },
+        {
+          "name": "Checkout exact event commit",
+          "conclusion": "success",
+          "startedAt": "2026-12-16T16:33:29Z",
+          "completedAt": "2026-12-16T16:33:43Z"
+        },
+        {
+          "name": "Install pnpm",
+          "conclusion": "success",
+          "startedAt": "2026-12-16T16:33:43Z",
+          "completedAt": "2026-12-16T16:33:44Z"
+        },
+        {
+          "name": "Install Node",
+          "conclusion": "success",
+          "startedAt": "2026-12-16T16:33:44Z",
+          "completedAt": "2026-12-16T16:33:53Z"
+        },
+        {
+          "name": "Install locked dependencies",
+          "conclusion": "success",
+          "startedAt": "2026-12-16T16:33:53Z",
+          "completedAt": "2026-12-16T16:33:56Z"
+        },
+        {
+          "name": "Validate build configuration",
+          "conclusion": "success",
+          "startedAt": "2026-12-16T16:33:56Z",
+          "completedAt": "2026-12-16T16:33:56Z"
+        },
+        {
+          "name": "Lint",
+          "conclusion": "success",
+          "startedAt": "2026-12-16T16:33:56Z",
+          "completedAt": "2026-12-16T16:33:59Z"
+        },
+        {
+          "name": "Prepare digest-capable sudoers parser",
+          "conclusion": "success",
+          "startedAt": "2026-12-16T16:33:59Z",
+          "completedAt": "2026-12-16T16:33:59Z"
+        },
+        {
+          "name": "Install browser",
+          "conclusion": "success",
+          "startedAt": "2026-12-16T16:33:59Z",
+          "completedAt": "2026-12-16T16:34:37Z"
+        },
+        {
+          "name": "Offline contract tests",
+          "conclusion": "success",
+          "startedAt": "2026-12-16T16:34:37Z",
+          "completedAt": "2026-12-16T16:42:08Z"
+        },
+        {
+          "name": "Native deployment boundary and rollback checks",
+          "conclusion": "success",
+          "startedAt": "2026-12-16T16:42:08Z",
+          "completedAt": "2026-12-16T16:42:10Z"
+        },
+        {
+          "name": "Protected deployment and one-time handoff boundaries",
+          "conclusion": "success",
+          "startedAt": "2026-12-16T16:42:10Z",
+          "completedAt": "2026-12-16T16:42:11Z"
+        },
+        {
+          "name": "Build Next.js",
+          "conclusion": "success",
+          "startedAt": "2026-12-16T16:42:11Z",
+          "completedAt": "2026-12-16T16:42:44Z"
+        },
+        {
+          "name": "Typecheck",
+          "conclusion": "success",
+          "startedAt": "2026-12-16T16:42:44Z",
+          "completedAt": "2026-12-16T16:42:48Z"
+        },
+        {
+          "name": "Browser acceptance",
+          "conclusion": "success",
+          "startedAt": "2026-12-16T16:42:48Z",
+          "completedAt": "2026-12-16T16:49:07Z"
+        },
+        {
+          "name": "V51 recovery component acceptance",
+          "conclusion": "success",
+          "startedAt": "2026-12-16T16:49:07Z",
+          "completedAt": "2026-12-16T16:49:10Z"
+        },
+        {
+          "name": "Post Install Node",
+          "conclusion": "success",
+          "startedAt": "2026-12-16T16:49:10Z",
+          "completedAt": "2026-12-16T16:49:10Z"
+        },
+        {
+          "name": "Post Install pnpm",
+          "conclusion": "success",
+          "startedAt": "2026-12-16T16:49:10Z",
+          "completedAt": "2026-12-16T16:49:10Z"
+        },
+        {
+          "name": "Post Checkout exact event commit",
+          "conclusion": "success",
+          "startedAt": "2026-12-16T16:49:10Z",
+          "completedAt": "2026-12-16T16:49:11Z"
+        },
+        {
+          "name": "Stop containers",
+          "conclusion": "success",
+          "startedAt": "2026-12-16T16:49:11Z",
+          "completedAt": "2026-12-16T16:49:11Z"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success",
+          "startedAt": "2026-12-16T16:49:11Z",
+          "completedAt": "2026-12-16T16:49:11Z"
+        }
+      ]
+    }
+  ],
+  "runtimeRehearsalProvenByCI": false,
+  "productionChanged": false
+}

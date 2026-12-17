@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "gameId": "25adab81-caf4-4f25-b6c0-2cc3a30ba93a",
+  "generation": 6,
+  "startedAt": "2026-12-16T13:50:57.296Z",
+  "finishedAt": "2026-12-16T13:51:24.413Z",
+  "status": "mislukt",
+  "actualSoftwareDecoders": true,
+  "full90SecondWindowExecuted": false,
+  "failure": "probe_decoders_not_ready",
+  "readiness": [
+    {
+      "route": "webrtc",
+      "connected": true,
+      "decodedFrames": 728,
+      "width": 1280,
+      "height": 720,
+      "lastFrameAt": 1797429084060,
+      "audioRmsMax": 0.000002677518278818005,
+      "requiredPositivePcmThreshold": 0.0001
+    },
+    {
+      "route": "hls",
+      "connected": true,
+      "decodedFrames": 742,
+      "width": 1280,
+      "height": 720,
+      "lastFrameAt": 1797429084077,
+      "audioRmsMax": 0.00000278291449940689,
+      "requiredPositivePcmThreshold": 0.0001
+    }
+  ],
+  "network": {
+    "blockedRequests": 0,
+    "writeRequests": 0,
+    "cookieRequests": 0,
+    "hlsPlaylists": 26,
+    "hlsSegments": 26,
+    "httpErrorCount": 0
+  },
+  "clockPacketEvidenceSupplied": true,
+  "measuredLatencyProved": false,
+  "recordedMoviesCreated": false,
+  "criteriaChanged": false,
+  "extraSoundPlayed": false,
+  "revealRepeated": false,
+  "physicalOBS": false,
+  "physicalChromecast": false,
+  "physicalAirPlay": false,
+  "providerModelRequests": 0,
+  "publication": false,
+  "reportSha256": "5f1ad5c7b7b7873911773d6d03f59137a552ea287d03c9e2bea3339ce231e136",
+  "actualImportedSourceManifestSha256": "955849204218b65c6b9122d13518275b52f4da3e4336422f695ba6b8d3f54346",
+  "credentialsPrinted": false,
+  "notes": [
+    "Echte720pWebRTC-enHLS-decoders waren verbonden; de bestaande warmupgrens vereist ook positievePCM.",
+    "Beide audiometingen bleven onder de ongewijzigde grens; dit is geen geslaagde90secondenmeting of game-audiobewijs.",
+    "Het bijbehorende eerste nativeprepare werd apart door de showpoort geweigerd wegens ontbrekende engineverbinding. De oorzaak van stilte wordt niet als HLSdecoderfout verondersteld."
+  ]
+}

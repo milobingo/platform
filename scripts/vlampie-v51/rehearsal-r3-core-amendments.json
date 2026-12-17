@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "gameId": "fe57ac30-6154-4f65-8c5a-59709715438b",
+  "scopeIssued": false,
+  "baselineManifestSha256": "27f5a341ded2369421b099bd1fb37b1ad9a5979b98e8f680f0fbf7112f324ea1",
+  "originalR2SourcesChanged": false,
+  "variants": {
+    "rehearsal-r3-full.mjs": {
+      "baselineVariantSha256": "9f04e25c510e0d423333b400ef022f46e91f52ae4ddbd4b60b02af3d35230eae",
+      "variantSha256": "aa669173b92b0f847147d3ebc84c751175a3303f86d8ffc308770d05819fb88d",
+      "sourceCommit": "939fdb6af5dfc93a41ebbd0204ae8212babf7404",
+      "reason": "Optional injected observation of a separately measured continued soak; the default original observation path is retained."
+    }
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "profile": "vlampie-v51-r2-actual-control-path-failures",
+  "gameId": "ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6",
+  "generation": 9,
+  "expiresAt": 1797448310363,
+  "sampledAt": 1797445156873,
+  "actual": true,
+  "runtimeModified": false,
+  "programme": {
+    "status": "failed",
+    "failure": {
+      "version": 1,
+      "ok": false,
+      "code": "recovery_programme_failed",
+      "step": "run-private-programme",
+      "sourceStep": "relay-running",
+      "status": 409,
+      "at": 1797444931057,
+      "gameId": "ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6",
+      "generation": 9,
+      "expiresAt": 1797448310363,
+      "credentialsPrinted": false,
+      "gameStatePreserved": true
+    },
+    "stderrSha256": "e8d6859b384c23e4967894b7819d42fcc4ec04bbe0b663ca8f8a8b0b27f94812",
+    "publisherFailureDiagnosticSha256": "17dd215eb10f1081721026e69d7e7d0e71b7b3f0f35dd479401216539539fa23",
+    "capturedAt": 1797444930530,
+    "stoppedBeforeFinalCleanup": false,
+    "lastStopReason": null,
+    "lastEpochFailure": null,
+    "captureGuard": {
+      "version": 1,
+      "at": 1797444929044,
+      "ready": true,
+      "reason": "ready",
+      "checks": {
+        "not-output": true,
+        "output-inactive": true,
+        "audio-not-ready": true,
+        "audio-context-not-running": true,
+        "private-scope-missing": true,
+        "target-show-mismatch": true,
+        "producer-show-mismatch": true,
+        "private-scope-expired": true,
+        "producer-lease-expired": true,
+        "output-owner-mismatch": true,
+        "output-generation-mismatch": true,
+        "output-lease-expired": true,
+        "output-sequence-missing": true,
+        "routing-disabled": true,
+        "publication-missing": true,
+        "publication-stale": true
+      },
+      "gameId": "ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6",
+      "generation": 9,
+      "outputId": "d309fab0-7954-4a95-9a8f-2f59765e5960",
+      "scopeExpiresAt": 1797448310363,
+      "producerUntil": 1797444942755,
+      "outputUntil": 1797444935694,
+      "outputSequence": 15179,
+      "publishedAt": 1797444927755,
+      "publishedAgeMs": 1289,
+      "bridgeContextState": "running"
+    },
+    "tracks": [
+      {
+        "kind": "audio",
+        "readyState": "live"
+      },
+      {
+        "kind": "video",
+        "readyState": "live"
+      }
+    ],
+    "processGoneObserved": true,
+    "failureCodeRecorded": false
+  },
+  "passiveObserver": {
+    "finalSha256": "8fc25498bad62ed3d0a9634328c5808af6f856a3ef9a523969a45a3a3ef648a4",
+    "finalBytes": 111877,
+    "at": 1797444930867,
+    "rows": 162,
+    "observedRequests": 2763,
+    "additionalHttpRequests": 0,
+    "statuses": {
+      "200": 162
+    },
+    "nonResponseEntries": 0,
+    "maxDurationMs": 3376.482177734375,
+    "sequenceMinimum": 15049,
+    "sequenceMaximum": 15180,
+    "sequenceDecreases": 0,
+    "lastResponseAt": 1797444930181,
+    "finalPreservedBeforeWindowPruning": true,
+    "processGoneObserved": true
+  },
+  "adapter": {
+    "diagnostic": {
+      "version": 1,
+      "profile": "vlampie-v51-r2-terminal-adapter-exception",
+      "gameId": "ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6",
+      "generation": 9,
+      "expiresAt": 1797448310363,
+      "at": 1797444689572,
+      "originalRuntimeAdapterSha256": "b000580096a9ca38d55475b3138a10b94d2c839a5863ce31a08d5a370b0323d6",
+      "grantExpiryServerConfirmed": true,
+      "name": "TimeoutError",
+      "code": null,
+      "causeCode": null,
+      "upstreamAction": "heartbeat",
+      "status": null,
+      "elapsedMs": 6002,
+      "terminal": true,
+      "messagePrinted": false,
+      "stackPrinted": false,
+      "bodyPrinted": false,
+      "credentialsPrinted": false,
+      "retryPolicyChanged": false,
+      "authorizationChanged": false,
+      "scopeExtended": false
+    },
+    "stderrBytes": 743,
+    "stderrSha256": "aafc054dd21f851f878f48a32026e5f898daedee163226e1c7c14989faf3ffea",
+    "processGoneObserved": true
+  },
+  "conclusions": {
+    "sixSecondHeartbeatTimeoutProven": true,
+    "programmeHttp409Proven": true,
+    "http409ServerCodeKnown": false,
+    "databaseOrNetworkRootCauseProven": false,
+    "videoAudioCaptureGuardFailureProven": false,
+    "completeShow": false,
+    "oneHourSoakPassed": false,
+    "fullAnimationOrFirstSevenPassed": false
+  }
+}
