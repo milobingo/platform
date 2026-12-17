@@ -13,7 +13,7 @@ AT=M.UNTIL-100000
 
 def checkpoint():
     return {'version':1,'profile':'vlampie-v51-r4-artifact-alias-repair-checkpoint','gameId':M.GAME,
-        'generation':15,'expiresAt':M.UNTIL,'at':AT,'source':'2d','paused':False,'resultId':M.RESULT,
+        'generation':15,'expiresAt':M.UNTIL,'at':AT,'source':'2d','paused':True,'resultId':M.RESULT,
         'presentationId':M.OLD_PREP,'released':False,'nativeStatus':'failed','appliedAt':None,
         'presenting':False,'voiceIdle':True,'noPendingBall':True,'programmeConnected':True,
         'fullRunnerInactive':True,'canonicalSha256':'a'*64}
@@ -42,9 +42,9 @@ def ack():
 
 class Repair(unittest.TestCase):
     def test_checkpoint_exact_same_failed_unrevealed_result_and_original_scope(self):
-        self.assertIs(M.validate_checkpoint(checkpoint(),AT+4999)['paused'],False)
+        self.assertIs(M.validate_checkpoint(checkpoint(),AT+4999)['paused'],True)
         for field,value in [('gameId','fe57ac30-6154-4f65-8c5a-59709715438b'),('generation',12),('expiresAt',M.UNTIL+1),
-                            ('resultId','other'),('presentationId','new-id'),('released',True),('paused',True),('paused',1),
+                            ('resultId','other'),('presentationId','new-id'),('released',True),('paused',False),('paused',1),
                             ('presenting',True),('appliedAt',AT),('nativeStatus','applied'),('voiceIdle',False),
                             ('fullRunnerInactive',False),('canonicalSha256','z'*64)]:
             c=checkpoint();c[field]=value

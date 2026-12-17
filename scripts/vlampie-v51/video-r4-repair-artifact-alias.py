@@ -100,7 +100,7 @@ def validate_checkpoint(value,at):
         value.get('gameId')==GAME and value.get('generation')==15 and value.get('expiresAt')==UNTIL and
         type(value.get('at')) is int and value['at']<=at<=value['at']+5000 and at<UNTIL,
         'Fresh original R4 checkpoint required')
-    expected={'source':'2d','paused':False,'resultId':RESULT,'presentationId':OLD_PREP,'released':False,
+    expected={'source':'2d','paused':True,'resultId':RESULT,'presentationId':OLD_PREP,'released':False,
               'nativeStatus':'failed','appliedAt':None,'presenting':False,'voiceIdle':True,
               'noPendingBall':True,'programmeConnected':True,'fullRunnerInactive':True}
     require(all(type(value.get(k)) is type(v) and value.get(k)==v for k,v in expected.items()),
