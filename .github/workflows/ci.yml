@@ -124,6 +124,7 @@ jobs:
           python3 -B tests/vlampie-v51-r4-artifact-alias-builder.test.py
           python3 -B tests/vlampie-v51-r4-repair-artifact-alias.test.py
           python3 -B tests/vlampie-v51-r4-artifact-alias-fault-tools.test.py
+          python3 -B tests/vlampie-v51-r4-resume-artifact-alias.test.py
       - name: Protected deployment and one-time handoff boundaries
         run: |
           python3 -B tests/check-protected-deployer.py
