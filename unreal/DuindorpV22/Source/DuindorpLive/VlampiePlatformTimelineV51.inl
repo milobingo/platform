@@ -4,7 +4,9 @@
     {
         if(!P)return false;FString Show,Origin;
         return P->TryGetStringField(TEXT("gameId"),Show)&&P->TryGetStringField(TEXT("environment"),Origin)&&Origin==TEXT("https://milo-staging.dgwebservices.nl")&&
-            (Show==TEXT("d4d434d0-1339-475c-b207-36c41fbbb735")||Show==TEXT("25adab81-caf4-4f25-b6c0-2cc3a30ba93a"));
+            (Show==TEXT("d4d434d0-1339-475c-b207-36c41fbbb735")||Show==TEXT("25adab81-caf4-4f25-b6c0-2cc3a30ba93a")||
+             Show==TEXT("ab6f0711-f4a4-4ae5-aebc-a33ffb81d7e6")||Show==TEXT("fe57ac30-6154-4f65-8c5a-59709715438b")||
+             Show==TEXT("6927c706-5b2c-4170-8499-9d9a90af449e")||Show==TEXT("c058d3c9-20ed-4746-80c7-8094a3187733"));
     }
     bool ValidatePlatformResultTimelineV51(const FDict& S,const FDict& P,double Now) const
     {
