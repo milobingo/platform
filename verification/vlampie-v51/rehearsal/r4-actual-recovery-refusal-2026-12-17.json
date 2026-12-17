@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "profile": "r4-native-prepare-recovery-refusal-observed-v1",
+  "at": 1797472368172,
+  "observationAt": 1797472291529,
+  "requestId": "0c857430-8ddf-4551-b4e6-459e917091c5",
+  "status": 409,
+  "errorCode": "v51_result_recovery_engine",
+  "engine": {
+    "connected": true,
+    "build": "Duindorp-V22-platform-native-applied",
+    "lastSeen": 1797472290723,
+    "minigames": [],
+    "rehearsalMinigames": [],
+    "internalEngineIdNotExposedByPublicStatus": true
+  },
+  "engineGrant": {
+    "expiresAt": 1797477672196,
+    "generation": 15
+  },
+  "compositor": {
+    "connected": true,
+    "lastSeen": 1797472290090,
+    "outputProof": {
+      "source": "2d",
+      "videoActive": true,
+      "audioOwner": "existing-output",
+      "width": 1280,
+      "height": 720,
+      "at": 1797472290090,
+      "receivedAt": 1797472289503
+    }
+  },
+  "resultPresentation": {
+    "id": "12bafec0-f2dc-4fbb-9ab7-e00599175a4f",
+    "resultId": "aff6d720-cef3-4919-a9f8-17e0a75a7339",
+    "gameCode": "plingo",
+    "mode": "native",
+    "rehearsalOnly": true,
+    "fallbackReason": null,
+    "entrantCount": 2,
+    "nativeStatus": "failed",
+    "preparedAt": 1797468317669,
+    "receivedAt": 1797468321844,
+    "appliedAt": null,
+    "error": "native_v22_geometry_unavailable_or_not_applied",
+    "preparationRetryCount": 0,
+    "preparationRetryLimit": 2,
+    "nativeGeometry": null,
+    "nativeComplete": null,
+    "timeline": null,
+    "released": false
+  },
+  "ui": {
+    "paused": true,
+    "voicePhase": "idle",
+    "pending": false,
+    "windowOpen": false,
+    "resultId": "aff6d720-cef3-4919-a9f8-17e0a75a7339",
+    "speechFailed": false,
+    "outputConnected": true,
+    "outputRouting": true
+  },
+  "wrapperProcess": {
+    "cmdSha256": "740a3aee7dc178a04a4fb38aaa999b1d0d10670d332961a8979795949368c214",
+    "pid": 2326758,
+    "startTicks": "65875809",
+    "uid": 1001
+  },
+  "kernelAbsenceObserved": true,
+  "kernelAbsenceObservedAt": 1797472368172,
+  "processReceiptSha256": "60bf6690333c1ca19ac26f62245023efcc22d37b7a60efaf9bd98496843d401a",
+  "intentSha256": "b26dc421c50169f14ab54fbd4b0ca471f1e21fa65cf8822201c5c2bd4f5574fe",
+  "responseSha256": "eeb17c3b11adff2bb26456e12c1a2a670b99194b20db84f742f63f0574458c0e",
+  "portsEntry": {
+    "resultId": "aff6d720-cef3-4919-a9f8-17e0a75a7339",
+    "startedAt": 1797468316647,
+    "presentationId": "12bafec0-f2dc-4fbb-9ab7-e00599175a4f"
+  },
+  "journalAdoptionWritten": false,
+  "automaticRetry": false,
+  "speechReplayed": false,
+  "privateFactsSha256": "2483f18b29dc65d651d245a8eb10b149159f3ffff62051219aa867ca0e6296ba",
+  "stagingRevision": "946c787fa77d5be136af159e6a9c388e115dd509",
+  "passed": false,
+  "failureCauseOfEmptyCapabilitiesEstablished": false
+}

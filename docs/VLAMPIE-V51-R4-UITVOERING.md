@@ -46,6 +46,10 @@ De kleine appcorrecties uit #34–#36 zijn samengevoegd naar main `946c787fa77d5
 
 Voor de latere storingstest is een afzonderlijke bronvariant gecontroleerd die pas na kernelbevestigde adapterexit en tien seconden leasewachttijd een nieuwe gewone game-/studio-/ontvangerstatus leest. Het herstel blijft begrensd tot negentig seconden vanaf die oorspronkelijke exit; de termijn wordt niet per fase vernieuwd. Vijf pure tests en exacte inverse bronafleiding slagen. Deze variant is nog niet uitgevoerd. De oorspronkelijke kwaliteitsproef blijft FAILED; een afzonderlijke technische herstelproef kan dat oordeel niet vervangen.
 
+## Herstelactie na de staginguitrol afgewezen
+
+De gewone herstelactie is om **01:51:32.406 UTC** één keer uitgevoerd en door de server afgewezen met HTTP 409 `v51_result_recovery_engine`. De actuele engine was verbonden en de oorspronkelijke grant was geldig, maar zowel `minigames` als `rehearsalMinigames` was leeg. Dezelfde oude voorbereiding bleef mislukte status houden: geen nieuwe ID, geen 3D-TAKE, geen onthulling en geen audioherhaling. De wrapper is daadwerkelijk gestopt; er volgt geen automatische herhaling. De reden waarom de adapter geen spellen meer adverteert wordt apart onderzocht. Zie [het daadwerkelijke afwijzingsbewijs](../verification/vlampie-v51/rehearsal/r4-actual-recovery-refusal-2026-12-17.json).
+
 ## Nog niet als geslaagd geteld
 
 De nieuwe volledige officiële Plingo-opname van 82 seconden plus bronwissels, alle zeven ontvangen spellen, volledige proefuitzending, daadwerkelijke 7200-secondencontinuïteit en de resterende gesprekken/storingen zijn op dit checkpoint nog open. De eerdere directe GPU-component ontving circa 83 seconden synthetisch materiaal; dit vervangt geen officiële proefuitslag of showmix. De ontvangende CPU-browser presenteerde daarin circa 27 fps; stabiele 30 fps is daarmee niet bewezen.
