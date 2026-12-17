@@ -1,0 +1,201 @@
+{
+  "version": 1,
+  "profile": "vlampie-v51-r4-vendor-source-adapter-repair",
+  "gameId": "6927c706-5b2c-4170-8499-9d9a90af449e",
+  "generation": 15,
+  "originalExpiresAt": 1797477672196,
+  "scopeExtended": false,
+  "cause": {
+    "relocatedAdapterSha256": "e2ea44d6f85563d19045d95a76eeac1a7120b4a19bbbc4d8d4617c2c2eb0b9d5",
+    "lookup": "Bundled geometry-worker HERE is dirname(import.meta.url), so its pinned VENDOR manifest is resolved beside the relocated adapter.",
+    "initialMissingResourceErrno": 2,
+    "resource": "vendor/duindorp-v22-20261215/source-v22.json",
+    "bytes": 2380,
+    "sha256": "8044c1aaf1933225cc7c7af385afd2e332e34f6a6b8622dab2b7efe9e7d6a8f9",
+    "sourceConfigAndNativeDecoderWereCorrect": true,
+    "environmentCauseClaimed": false
+  },
+  "appendOnlyResourceVerification": {
+    "receiptSha256": "0668121a18253daa9a64e5f2c05e72d5a17a72f599ac60677e63307e773913b4",
+    "actualFunction": "verifyGeometrySource",
+    "sameDirectoryInertExportProbeSha256": "7350cd87bce52b5b4ebc8f25d87dd7c86ecf1f5a592ed3ff0f4f2a0e44673207",
+    "actualGames": [
+      "plingo",
+      "race",
+      "stack",
+      "wheel",
+      "case",
+      "pusher",
+      "midnight"
+    ],
+    "cliMainExecuted": false,
+    "adapterCreated": false,
+    "steps": 0,
+    "additionalHttpRequests": 0,
+    "uid": 1000,
+    "newDirectoriesMode": "0700",
+    "newFilesMode": "0600"
+  },
+  "stop": {
+    "oldPid": 273168,
+    "oldStartTicks": "258383036",
+    "kernelExitMethod": "pidfd-after-sigterm",
+    "kernelExitObservedAt": 1797473040889,
+    "kernelReceiptSha256": "c29a7486266ec4543aa50b02b5e5a305eb87f22ca85e42b1a6fe229a425f357c",
+    "sigtermOnly": true,
+    "forced": false
+  },
+  "firstSpawnAdmissionFailed": {
+    "controllerSha256": "2862b7a6c961e0d61572405e717b7a25b7830c93c829b57dfcabba694c9fda85",
+    "at": 1797473073373,
+    "failureSha256": "16f7d3a13ec693163e1fa938f9472b14bdd86f1c7a2ec72eb0ebf89589b680b9",
+    "reason": "Fresh pre-spawn frame was incompatible with the actually expired old platform packet.",
+    "spawnIntentCreated": false,
+    "targetPopenCalled": false,
+    "newAdapterStarted": false,
+    "preserved": true
+  },
+  "historicalNativeEvidence": {
+    "selectedObservationSha256": "ff5013e17b802810889c5130b59a18dfe5e4a8921d0d4c41b6d212fc8deb744d",
+    "at": 1797473120681,
+    "oldAckCapturedAt": 1797473040427,
+    "oldPacketIssuedAt": 1797473040402,
+    "oldPacketExpiresAt": 1797473050402,
+    "lastFrameCapturedAt": 1797473050377,
+    "frameExpiresAt": 1797473050402,
+    "captureId": "01a28146-926d-743f-9e59-2119dfb25dcd",
+    "sameNativeProcessAlive": true,
+    "oldCaptureIsClaimedFresh": false,
+    "oldPacketAndFrameWholeFilesArchived": false,
+    "metadataAndTheirActualHashesPreserved": true
+  },
+  "correctedAdmission": {
+    "controllerSha256": "13b194d81366683836f3d23a80492e03b1d4b11533a29afc7bd1d3dd0e4a36a7",
+    "appendOnlyFilename": "repair-vendor-resource-expired-frame.py",
+    "newStopPerformed": false,
+    "unchangedLocalLeaseMs": 10000,
+    "unchangedFreshOwnerCheckpointMs": 5000,
+    "exactHistoricalPacketAckFramePinsRequired": true,
+    "freshNeutralAckAndActualFreshFrameRequiredAfterStart": true
+  },
+  "actualSingleNewAdapter": {
+    "version": 1,
+    "profile": "vlampie-v51-r4-known-vendor-resource-repair",
+    "at": 1797473568835,
+    "identity": {
+      "pid": 276154,
+      "uid": 1000,
+      "startTicks": "258666916",
+      "cmdSha256": "927c8ffc998af019b7828feaa18e83911859095e60eb17712afbb09641cb1960",
+      "executable": "/tmp/vlampie-v5-tools-20261215/node-v24.18.0-linux-x64/bin/node"
+    },
+    "newManifestSha256": "63374eb19f681b9465f7dece4c3da4c107d2ee3c12bcd044e3664981a3640671",
+    "previousManifestSha256": "4f6ef0c3d41755a87429422c9a30665c10b911313785d82c27f48c70ab251187",
+    "vendorSha256": "8044c1aaf1933225cc7c7af385afd2e332e34f6a6b8622dab2b7efe9e7d6a8f9",
+    "readOnlyGeometryVerificationSha256": "0668121a18253daa9a64e5f2c05e72d5a17a72f599ac60677e63307e773913b4",
+    "neutralPacketSha256": "1de5d907454b96f42a0d3118f1d5039f82760ec7d20c65cb8f8612af0632f376",
+    "neutralAckSha256": "5331cd8f59dfc7b28288232e0ba0634a0a3440441fd573f6cea3b2fb391df712",
+    "captureIdUnchanged": true,
+    "preSpawnCaptureWasExpiredHistoricalEvidence": true,
+    "freshCaptureResumedAfterNeutralAck": true,
+    "freshCaptureAt": 1797473568544,
+    "observedAcknowledgementGapMs": 528100,
+    "gapIsSampledAcknowledgementDifference": true,
+    "nativeDecoderGames": [
+      "case",
+      "midnight",
+      "plingo",
+      "pusher",
+      "race",
+      "stack",
+      "wheel"
+    ],
+    "serverCapabilityAdvertisementClaimed": false,
+    "freshOwnerCapabilityReadBeforeOfficialRecoveryRequired": true,
+    "nativeRestarted": false,
+    "publisherRestarted": false,
+    "plannedFault": false,
+    "scopeExtended": false,
+    "configChanged": false,
+    "journalEdited": false,
+    "historicalCueReplayed": false
+  },
+  "actualServerCapabilityRead": {
+    "version": 1,
+    "profile": "r4-current-seven-capabilities-observed-v1",
+    "startedAt": 1797473605938,
+    "deadlineAt": 1797473615938,
+    "observedAt": 1797473606478,
+    "gameId": "6927c706-5b2c-4170-8499-9d9a90af449e",
+    "generation": 15,
+    "expiresAt": 1797477672196,
+    "health": {
+      "status": "ok",
+      "revision": "946c787fa77d5be136af159e6a9c388e115dd509",
+      "releaseId": "49953129154-1",
+      "configVersion": "staging-vlampie-v51-full-r4-2026-12-16",
+      "checks": [
+        "http"
+      ]
+    },
+    "minigames": [],
+    "rehearsalMinigames": [
+      {
+        "id": "plingo",
+        "label": "plingo"
+      },
+      {
+        "id": "race",
+        "label": "race"
+      },
+      {
+        "id": "stack",
+        "label": "stack"
+      },
+      {
+        "id": "wheel",
+        "label": "wheel"
+      },
+      {
+        "id": "case",
+        "label": "case"
+      },
+      {
+        "id": "pusher",
+        "label": "pusher"
+      },
+      {
+        "id": "midnight",
+        "label": "midnight"
+      }
+    ],
+    "engineLastSeen": 1797473605891,
+    "canonicalSha256": "a6aa0c2629dfb467376281a1f89da515105642252d63b7a3ef29c19864d1adc1",
+    "observationSha256": "3736ae2437ce544697ace41513b053c18773341a408c6323031669f4f955ca22",
+    "readOnly": true,
+    "ordinaryGetRequests": 5,
+    "apiWrites": 0,
+    "providerRequests": 0,
+    "automaticRetry": false,
+    "receiptSha256": "96cf6dc95a5d3ff0c0b7e2dc739700afb9fdc5cd8bdcf764cc02a1c6869c331d"
+  },
+  "actualLedgerSha256": "63374eb19f681b9465f7dece4c3da4c107d2ee3c12bcd044e3664981a3640671",
+  "otherSevenRowsUnchanged": true,
+  "adapterFilesPinned": 4,
+  "approvedGamesClaimed": false,
+  "officialOutcomeChanged": false,
+  "oldFailedPreparationPreserved": true,
+  "officialResultId": "aff6d720-cef3-4919-a9f8-17e0a75a7339",
+  "failedPresentationId": "12bafec0-f2dc-4fbb-9ab7-e00599175a4f",
+  "nativeRestarted": false,
+  "publisherRestarted": false,
+  "runtime202SourceModified": false,
+  "firstPlingo82SecondsClaimed": false,
+  "original7200Passed": false,
+  "stable30FpsClaimed": false,
+  "sourceTests": {
+    "controllerPureCases": 5,
+    "builderPureCases": 4,
+    "executed": true
+  }
+}
