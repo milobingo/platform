@@ -24,6 +24,12 @@ De volledige showrunner is eenmaal gestart vanuit dezelfde regiegeneratie 15 en 
 
 Het [opnamestartbewijs](../verification/vlampie-v51/rehearsal/r4-actual-recording-start-2026-12-17.json) bevat de oorspronkelijke recorderidentiteit, proces- en bronhashes en echte ontvangercounters. Korte freezes zijn daarin zichtbaar; stabiele 30 fps is nog niet aangetoond. De eerste Plingo-export wacht op één volledige officiële uitslag met de volledige animatie en bevestigde terugkeer naar 2D. Een lopende RAW of technische toon wordt daarvoor niet als voltooide opname aangemerkt.
 
+## Eerste uitslag: voorbereiding gestopt vóór onthulling
+
+De eerste HLS-watch stopte op een fout bij het lezen van een privaat bestand; de tv-encoder is via de gewone stoproute bevestigd gestopt. De fout blijft als mislukt bewaard. Een expliciete WebRTC-voortzetting gebruikte dezelfde journals, recorder, regiegeneratie en oorspronkelijke eindtijd. Alleen de optionele HLS-meetpointer ontbreekt in die afzonderlijke configuratie; de oorspronkelijke configuratie en de zeven-film-/7200-secondenvoorwaarden blijven behouden.
+
+Bal 53 (nummer 4) is vervolgens één keer via de gewone audio-cue uitgesproken en werkelijk met beeld en positieve PCM ontvangen. De eerdere 52 uitspraken zijn niet herhaald. Na het gewone meldvenster ontstond de eerste officiële uitslag. De native voorbereiding daarvan faalde met `native_v22_geometry_unavailable_or_not_applied`; er was nog geen 3D-TAKE of animatiestart. De huidige diagnose betreft deze ongeopenbaarde uitslag. Dit is geen geslaagde Plingo-opname. Zie [het afzonderlijke fout- en ontvangstbewijs](../verification/vlampie-v51/rehearsal/r4-first-speech-and-native-prepare-failure-2026-12-17.json).
+
 ## Nog niet als geslaagd geteld
 
 De nieuwe volledige officiële Plingo-opname van 82 seconden plus bronwissels, alle zeven ontvangen spellen, volledige proefuitzending, daadwerkelijke 7200-secondencontinuïteit en de resterende gesprekken/storingen zijn op dit checkpoint nog open. De eerdere directe GPU-component ontving circa 83 seconden synthetisch materiaal; dit vervangt geen officiële proefuitslag of showmix. De ontvangende CPU-browser presenteerde daarin circa 27 fps; stabiele 30 fps is daarmee niet bewezen.
