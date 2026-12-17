@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "profile": "vlampie-v51-direct-input-and-staging-source-freeze",
+  "at": 1797465906366,
+  "currentRuntime202Modified": false,
+  "directRouteQualified": false,
+  "checks": {
+    "pureNode": {
+      "command": "node --test tests/vlampie-v51-direct-whip-staging-proxy.test.mjs tests/vlampie-v51-direct-whip-staging-probe.test.mjs tests/vlampie-v51-direct-whip-frames.test.mjs",
+      "passed": 22,
+      "failed": 0
+    },
+    "finitePython": {
+      "command": "python3 tests/vlampie-v51-r4-jpeg-fault-tools.test.py",
+      "passed": 5,
+      "failed": 0
+    },
+    "browser": {
+      "earlierNormalCpuPassed": 2,
+      "latestOneCpuPassed": 1,
+      "latestOneCpuFailed": 1,
+      "failure": "bounded direct_pcm_backpressure; source not integrated",
+      "retryDuringRegularRecording": false
+    },
+    "eslint": "passed for eight new JS source/test files"
+  },
+  "files": [
+    {
+      "path": "scripts/vlampie-v51/video-direct-whip-staging-proxy.mjs",
+      "bytes": 8212,
+      "sha256": "c6ca5157f93516c8190423aa4e63db1ecb5fade14e4577068e5ab26dd4e394fc"
+    },
+    {
+      "path": "scripts/vlampie-v51/video-direct-whip-staging-probe.mjs",
+      "bytes": 11881,
+      "sha256": "1b95c6357996fcabeee45475ccb9499570c28731ff6b75e82a21d0974c9d9cf3"
+    },
+    {
+      "path": "scripts/vlampie-v51/video-direct-whip-frames.mjs",
+      "bytes": 5182,
+      "sha256": "eebbb6d8e7bfd53ef722de82da25a35077e7f376f2bd7be55c2d4496c0a434a7"
+    },
+    {
+      "path": "scripts/vlampie-v51/video-direct-whip-browser.mjs",
+      "bytes": 10325,
+      "sha256": "f9b742f44880b71b43ef53ce7b35c3a5ed7395cc12d4183a36d1ffc994399f7c"
+    },
+    {
+      "path": "tests/vlampie-v51-direct-whip-staging-proxy.test.mjs",
+      "bytes": 7875,
+      "sha256": "b6d87b0d7f2897e33556df04868861ff8168664b7045affb7fd0af25f4e2f250"
+    },
+    {
+      "path": "tests/vlampie-v51-direct-whip-staging-probe.test.mjs",
+      "bytes": 4606,
+      "sha256": "84f71dc71a643f4af944629802cead9a6176b8fdbf0e6b54bf63578acb633744"
+    },
+    {
+      "path": "tests/vlampie-v51-direct-whip-frames.test.mjs",
+      "bytes": 4883,
+      "sha256": "1d5c88e4958aa40e361720f78b6862b4c0fcbdf531f643f39c4bad975a42baa3"
+    },
+    {
+      "path": "tests/vlampie-v51-direct-whip-browser.test.mjs",
+      "bytes": 7664,
+      "sha256": "9e032001e85a90a6d15851b4b0434f53ad7e7d289a09aca56184100a5a01537c"
+    },
+    {
+      "path": "scripts/vlampie-v51/prepare-r4-jpeg-fault-tools.py",
+      "bytes": 4473,
+      "sha256": "dcc182a2b680be4e952f298183505e1cff161cfc1a9840ac2528db9907bf26cf"
+    },
+    {
+      "path": "tests/vlampie-v51-r4-jpeg-fault-tools.test.py",
+      "bytes": 3729,
+      "sha256": "4be86e3a5e9a602e2da0fbacb5849cdd44aaab6f1ac992771d161282b6c3302a"
+    },
+    {
+      "path": "docs/VLAMPIE-V51-DIRECTE-STAGINGPROEF-R4.md",
+      "bytes": 3198,
+      "sha256": "6a31990933c6d0f44e5dc40b36b699271c134d1877587c3ea99eea99e4721a8a"
+    },
+    {
+      "path": "verification/vlampie-v51/rehearsal/direct-staging-r4-partial-2026-12-17.json",
+      "bytes": 3771,
+      "sha256": "896c7435fae221a16c1b52da5d95cb1d2bb2b35510ed42611683b0efc7565dde"
+    }
+  ],
+  "noFurtherChromiumOrGpuRunsAfterRootStopInstruction": true,
+  "latestOneCpuBrowserRunMayOverlapReceiver": true
+}

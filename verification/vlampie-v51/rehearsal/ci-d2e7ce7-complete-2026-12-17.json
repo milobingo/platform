@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "observedAt": 1797465922411,
+  "headSha": "d2e7ce796e49788f7d744049b44fba9c78a3c0d9",
+  "workflowRunId": 49934324839,
+  "conclusion": "success",
+  "verifyJob": "success",
+  "fullWorkflowCompleted": true,
+  "privateLogSha256": "f2255db4a17b0c3779841450544e8516cc9fd1fa63ab02ee2185d85caba3ef9c",
+  "privateLogBytes": 366566,
+  "actualStagingAppUnchanged": "0753e2edf7cf87aad0e40fa966c24fea8b698a82",
+  "actualStagingAppMainCi": 49927189846,
+  "actualMediaAcceptanceFromCi": false,
+  "productionDeployed": false
+}
