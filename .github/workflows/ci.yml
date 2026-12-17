@@ -119,6 +119,8 @@ jobs:
           python3 -B tests/vlampie-v51-r3-closed-media-end-cleanup.test.py
           python3 -B tests/vlampie-v51-r4-jpeg-fault-tools.test.py
           python3 -B tests/vlampie-v51-r4-jpeg-recovery.test.py
+          python3 -B tests/vlampie-v51-offline-vsm-isolation.test.py
+          python3 -B tests/vlampie-v51-offline-vsm-measure.test.py
       - name: Protected deployment and one-time handoff boundaries
         run: |
           python3 -B tests/check-protected-deployer.py
