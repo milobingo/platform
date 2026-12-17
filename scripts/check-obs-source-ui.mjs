@@ -71,10 +71,11 @@ test('activation cannot heartbeat ready with a suspended context or failed show-
  }
 });
 
-test('a valid producer snapshot retries transient OBS activation and respects the autoplay retry backoff',async()=>{
- let retries=0;const bridge=Object.assign(Object.create(OutputBridge.prototype),{obs:true,isOutput:true,context:{state:'running'},active:false,audioReady:false,offset:0,seen:new Set(),showAudio:{setLevels(){},setMuted(){}},receive(){},activate:async()=>{retries++;}});
- const state={producer:{id:'qa-producer',generation:1},seq:1,snapshot:{gameId:GAME},publishedAt:Date.now(),events:[],routing:false};bridge.consume(state);await wait(0);assert.equal(retries,1);
- bridge.automaticAudioBlocked=true;bridge.nextAutomaticAt=Date.now()+10000;bridge.consume({...state,seq:2});await wait(0);assert.equal(retries,1);bridge.nextAutomaticAt=0;bridge.consume({...state,seq:3});await wait(0);assert.equal(retries,2);
+test('valid producer transport retries respect backoff; rejected autoplay waits for an explicit gesture instead of racing it',async()=>{
+ const attempts=[],bridge=Object.assign(Object.create(OutputBridge.prototype),{obs:true,isOutput:true,context:{state:'running'},active:false,audioReady:false,offset:0,seen:new Set(),showAudio:{setLevels(){},setMuted(){}},receive(){},activate:async({automatic=false}={})=>{attempts.push(automatic?'automatic':'gesture');if(!automatic){bridge.automaticAudioBlocked=false;bridge.active=true;}}});
+ const state={producer:{id:'qa-producer',generation:1},seq:1,snapshot:{gameId:GAME},publishedAt:Date.now(),events:[],routing:false};bridge.consume(state);await wait(0);assert.deepEqual(attempts,['automatic']);
+ bridge.nextAutomaticAt=Date.now()+10000;bridge.consume({...state,seq:2});await wait(0);assert.deepEqual(attempts,['automatic'],'ordinary transient recovery still respects backoff');bridge.nextAutomaticAt=0;bridge.consume({...state,seq:3});await wait(0);assert.deepEqual(attempts,['automatic','automatic'],'transport recovery remains automatic without an autoplay rejection');
+ bridge.automaticAudioBlocked=true;bridge.consume({...state,seq:4});await wait(0);assert.deepEqual(attempts,['automatic','automatic'],'a visible gesture request cannot race another automatic activation');await bridge.activate();assert.deepEqual(attempts,['automatic','automatic','gesture']);bridge.consume({...state,seq:5});await wait(0);assert.deepEqual(attempts,['automatic','automatic','gesture'],'the restored source cannot start another activation');
 });
 
 const root=fileURLToPath(new URL('..',import.meta.url));

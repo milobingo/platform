@@ -16,15 +16,15 @@ async function until(predicate){for(let i=0;i<60&&!predicate();i++)await flush()
 
 function fixture(t,{obs=true,blocked=false,signal=true}={}){
  const originals=Object.fromEntries(['location','document','window','AudioContext','BroadcastChannel','fetch'].map(key=>[key,Object.getOwnPropertyDescriptor(globalThis,key)]));
- const {document}=parseHTML('<!doctype html><html><body></body></html>'),window=new EventTarget(),requests=[],received=[],contexts=[],nodes=[],mixConnections=[],clock={now:Date.now()},muted=[];let playing=false,respond,stops=0,unlocks=0;
+ const {document}=parseHTML('<!doctype html><html><body></body></html>'),window=new EventTarget(),requests=[],received=[],contexts=[],nodes=[],mixConnections=[],clock={now:Date.now()},muted=[];let playing=false,respond,stops=0,unlocks=0,autoplayBlocked=blocked;
  t.mock.method(Date,'now',()=>clock.now);
  class Context{
-  constructor(){this.state=blocked?'suspended':'running';this.currentTime=0;this.sampleRate=8000;contexts.push(this);}
-  resume(){if(!blocked)this.state='running';return Promise.resolve();}
+  constructor(){this.state=autoplayBlocked?'suspended':'running';this.currentTime=0;this.sampleRate=8000;contexts.push(this);}
+  resume(){if(!autoplayBlocked)this.state='running';return Promise.resolve();}
   createGain(){const gain={gain:{value:0},connect:target=>mixConnections.push(['gain',target])};return gain;}
   createMediaStreamDestination(){return {stream:{getTracks:()=>[]}};}
   createAnalyser(){return {fftSize:256,connect:target=>mixConnections.push(['analyser',target]),getByteTimeDomainData(bytes){for(let i=0;i<bytes.length;i++)bytes[i]=playing&&signal?128+(i%2?16:-16):128;}};}
-  createBuffer(_channels,length,rate){return {duration:length/rate,getChannelData:()=>new Float32Array(length)};}
+  createBuffer(channels,length,rate){const values=Array.from({length:channels},()=>new Float32Array(length));return {duration:length/rate,getChannelData:channel=>values[channel]};}
   createBufferSource(){const node={connect:target=>mixConnections.push(['source',target]),disconnect(){},start(){playing=true;node.started=true;},stop(){playing=false;node.stopped=true;}};nodes.push(node);return node;}
  }
  const packet=(patch={})=>({producer:{id:'22222222-2222-4222-8222-222222222222',instanceId:'33333333-3333-4333-8333-333333333333',generation:4,gameId:GAME,until:Date.now()+15000},seq:9,publishedAt:Date.now(),snapshot:{gameId:GAME,paused:true,lastNumber:41,drawn:[7,19,41],bingoPending:true},show:{scene:'bingo',paused:true,drawBlocked:true},routing:true,mixer:{voice:100,music:25,effects:50},events:[],voice:null,...patch});
@@ -32,7 +32,7 @@ function fixture(t,{obs=true,blocked=false,signal=true}={}){
  const bridge=new OutputBridge({isOutput:true,getId:()=>'',showAudio:{unlock:async()=>{unlocks++;return true;},setMuted:value=>muted.push(value),setLevels(){},stop(){stops++;},pause(){},resume(){},cue(){},meters:{}},receive:message=>received.push(message)});clearInterval(bridge.timer);bridge.timer=null;
  t.after(()=>{bridge.dispose();for(const [key,descriptor]of Object.entries(originals))if(descriptor)Object.defineProperty(globalThis,key,descriptor);else delete globalThis[key];});
  const prove=async()=>{await until(()=>!!bridge.activationProbe||!!bridge.testPlayback);await wait(25);const source=(bridge.activationProbe||bridge.testPlayback).source;contexts.at(-1).currentTime+=.65;playing=false;source.onended?.();await until(()=>bridge.active===true||!bridge.activating);};
- return {bridge,document,window,requests,received,contexts,nodes,mixConnections,muted,packet,prove,respond:fn=>{respond=fn;},advance:ms=>{clock.now+=ms;},get stops(){return stops;},get unlocks(){return unlocks;}};
+ return {bridge,document,window,requests,received,contexts,nodes,mixConnections,muted,packet,prove,respond:fn=>{respond=fn;},advance:ms=>{clock.now+=ms;},allowAudio:()=>{autoplayBlocked=false;},get stops(){return stops;},get unlocks(){return unlocks;}};
 }
 
 function assertOutputOnly(requests){assert(requests.every(request=>request.path==='/api/obs/output'),'OBS recovery must use only its scoped output endpoint');assert(requests.every(request=>request.method==='GET'||request.body?.action==='output-heartbeat'),'recovery cannot publish, start, resume, release holds or draw');assert(requests.every(request=>request.token===TOKEN));}
@@ -78,9 +78,11 @@ for(const status of [401,403,409,503])test(`the original ${status} relay error s
  const h=fixture(t),message='SPECIFIEKE-SERVERMELDING-'+status;h.respond(()=>Response.json({error:{message}},{status}));await assert.rejects(h.bridge.api(),error=>error.status===status&&error.message===message);assert.equal(h.contexts.length,0);assert.equal(h.nodes.length,0);assert.equal(h.bridge.panel.hidden,false);assertOutputOnly(h.requests);
 });
 
-test('a browser that actually blocks autoplay never acknowledges audio, hides the status or starts a tone, and retries stay bounded',async t=>{
- const h=fixture(t,{blocked:true});await h.bridge.tick();await until(()=>!h.bridge.activating&&h.contexts.length===1);assert.equal(h.bridge.audioReady,false);assert.equal(h.bridge.active,false);assert.equal(h.bridge.panel.hidden,false);assert.equal(h.nodes.length,0);assert.equal(h.requests.filter(r=>r.body?.audioReady).length,0);assert.match(h.bridge.panel.querySelector('small').textContent,/blokkeert geluid|geblokkeerd/);
- for(let i=0;i<5;i++)await h.bridge.tick();assert.equal(h.unlocks,1,'polling must not spin activation attempts while backoff is active');h.advance(11000);await h.bridge.tick();await until(()=>!h.bridge.activating);assert.equal(h.unlocks,2);assert.equal(h.contexts.length,1);assert.equal(h.nodes.length,0);assertOutputOnly(h.requests);
+test('blocked autoplay never acknowledges audio or retries behind its visible gesture request; explicit activation must finish the programme test',async t=>{
+ const h=fixture(t,{blocked:true});await h.bridge.tick();await until(()=>!h.bridge.activating&&h.contexts.length===1);assert.equal(h.bridge.audioReady,false);assert.equal(h.bridge.active,false);assert.equal(h.bridge.panel.hidden,false);assert.equal(h.nodes.length,0);assert.equal(h.requests.filter(r=>r.body?.audioReady).length,0);assert.match(h.bridge.panel.querySelector('small').textContent,/blokkeert geluid|geblokkeerd/);assert.equal(h.bridge.panel.querySelector('[data-output-activate]').hidden,false);
+ for(let i=0;i<5;i++)await h.bridge.tick();assert.equal(h.unlocks,1,'polling cannot spin activation attempts while backoff is active');h.advance(11000);await h.bridge.tick();await until(()=>!h.bridge.activating);assert.equal(h.unlocks,1,'even after backoff the visible gesture request forbids another automatic attempt');assert.equal(h.contexts.length,1);assert.equal(h.nodes.length,0);assertOutputOnly(h.requests);
+ const snapshot=structuredClone(h.bridge.latest.snapshot);h.allowAudio();await h.bridge.tick();await flush();assert.equal(h.unlocks,1,'changing browser permission alone is not the explicit operator action');const activating=h.bridge.activate();await until(()=>!!h.bridge.testPlayback);assert.equal(h.unlocks,2);assert.equal(h.contexts.length,1);assert.equal(h.nodes.length,1);assert(h.nodes[0].buffer.getChannelData(0).some(value=>value!==0),'manual activation must use the generated programme test buffer, not the silent automatic probe');assert.equal(h.bridge.audioReady,false);assert.equal(h.requests.filter(r=>r.body?.audioReady).length,0,'resume and source creation are not completed-test evidence');
+ await h.prove();await activating;assert.equal(h.bridge.audioReady,true);assert.equal(h.bridge.active,true);assert.equal(h.bridge.panel.hidden,true);assert.equal(h.bridge.testAck.status,'played');assert.equal(h.bridge.automaticAudioBlocked,false);assert.equal(h.nodes.length,1,'one explicit gesture produces one programme test');assert.deepEqual(h.bridge.latest.snapshot,snapshot);assertOutputOnly(h.requests);
 });
 
 test('silent activation never claims audible test playback; an explicit missing-signal test still fails',async t=>{
