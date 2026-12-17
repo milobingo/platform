@@ -1,0 +1,281 @@
+{
+  "version": 1,
+  "passed": false,
+  "diagnosticOnly": true,
+  "layoutFailures": [
+    390
+  ],
+  "gameId": "cedb402c-8da7-4b0f-87ce-b3743ab0b266",
+  "generation": 4,
+  "capturedAt": 1797378939545,
+  "readOnly": true,
+  "ordinaryDeployedApp": true,
+  "actualBrowserContextVerified": true,
+  "blockedWrites": 0,
+  "blockedExternal": 0,
+  "blockedSockets": 0,
+  "authorityChanged": false,
+  "programmeChanged": false,
+  "audioOwnerChanged": false,
+  "boardChanged": false,
+  "mediaActions": 0,
+  "viewports": [
+    390,
+    1920
+  ],
+  "allVisibleMonitorAndLabelAncestorsChecked": true,
+  "appPaddingIncluded": true,
+  "closedOnlyObserverPage": true,
+  "ownerStillOpen": true,
+  "failedReads": [],
+  "physicalDevice": false,
+  "app": {
+    "at": 1797379113119,
+    "revision": "f784543d83a2b6cb8d94bd2bfdbb2de526c75941",
+    "releaseId": "49676516521-1",
+    "configId": "staging-vlampie-v5-broadcast-r4-2026-12-15"
+  },
+  "criteriaUnchanged": true,
+  "requiredHiddenLabels": [
+    "programmeSource",
+    "previewSource"
+  ],
+  "preNavigationRefusal": {
+    "at": 1797378830600,
+    "phase": "new-exact-context-page",
+    "code": "r4_observer_harness_or_layout_failure",
+    "blockedWrites": 0,
+    "blockedExternal": 0,
+    "blockedSockets": 0,
+    "automaticRetry": false,
+    "originalOwnerReloaded": false
+  },
+  "firstActual320Failure": {
+    "at": 1797378863266,
+    "phase": "layout-320",
+    "code": "r4_observer_layout_or_ancestor_overflow",
+    "blockedWrites": 0,
+    "blockedExternal": 0,
+    "blockedSockets": 0,
+    "automaticRetry": false,
+    "originalOwnerReloaded": false
+  },
+  "layouts": {
+    "320": {
+      "width": 320,
+      "scrollWidth": 320,
+      "workspace": "observer",
+      "programme": "Vlampie \u00b7 2D",
+      "preview": "2D voorbereid",
+      "preparedSource": "2d",
+      "sourceDisabled": true,
+      "labelsVisible": {
+        "programmeHeader": true,
+        "programmeSource": false,
+        "previewHeader": true,
+        "previewSource": false,
+        "monitorStatus": true,
+        "monitorLabel": true
+      },
+      "playingMedia": 0,
+      "liveMediaTracks": 0,
+      "monitor": {
+        "phase": "idle",
+        "statusPosition": "relative",
+        "columns": 1,
+        "label": {
+          "left": 34,
+          "right": 286,
+          "top": 1731.96875,
+          "bottom": 1751.65625,
+          "width": 252,
+          "height": 19.6875
+        },
+        "statusContent": [
+          {
+            "left": 52.625,
+            "right": 267.359375,
+            "top": 1639.0625,
+            "bottom": 1655.25,
+            "width": 214.734375,
+            "height": 16.1875
+          },
+          {
+            "left": 51.296875,
+            "right": 268.703125,
+            "top": 1663.25,
+            "bottom": 1705.25,
+            "width": 217.40625,
+            "height": 42
+          }
+        ]
+      },
+      "mediaAttempts": {
+        "getUserMedia": 0,
+        "peerConnection": 0,
+        "audioContext": 0,
+        "mediaPlay": 0
+      },
+      "allAncestorsProof": {
+        "path": "deployment/r4-observer-layout-320.json",
+        "bytes": 33616,
+        "sha256": "69ce1f9d5b894fc69f770801fec44ec2e5d85f57bd1f3cf4d459561760ea7be1"
+      }
+    },
+    "390": {
+      "width": 390,
+      "scrollWidth": 390,
+      "workspace": "observer",
+      "programme": "Vlampie \u00b7 2D",
+      "preview": "2D voorbereid",
+      "preparedSource": "2d",
+      "sourceDisabled": true,
+      "labelsVisible": {
+        "programmeHeader": true,
+        "programmeSource": false,
+        "previewHeader": true,
+        "previewSource": false,
+        "monitorStatus": true,
+        "monitorLabel": true
+      },
+      "playingMedia": 0,
+      "liveMediaTracks": 0,
+      "monitor": {
+        "phase": "idle",
+        "statusPosition": "relative",
+        "columns": 1,
+        "label": {
+          "left": 34,
+          "right": 356,
+          "top": 1642.75,
+          "bottom": 1662.4375,
+          "width": 322,
+          "height": 19.6875
+        },
+        "statusContent": [
+          {
+            "left": 87.625,
+            "right": 302.359375,
+            "top": 1549.84375,
+            "bottom": 1566.03125,
+            "width": 214.734375,
+            "height": 16.1875
+          },
+          {
+            "left": 86.296875,
+            "right": 303.703125,
+            "top": 1574.03125,
+            "bottom": 1616.03125,
+            "width": 217.40625,
+            "height": 42
+          }
+        ]
+      },
+      "mediaAttempts": {
+        "getUserMedia": 0,
+        "peerConnection": 0,
+        "audioContext": 0,
+        "mediaPlay": 0
+      },
+      "allAncestorsProof": {
+        "path": "deployment/r4-observer-layout-390.json",
+        "bytes": 33673,
+        "sha256": "2cee69465ddd09d6d9353c991b512e95757edcab3aed6418df5b23b7284d25a6"
+      }
+    },
+    "1920": {
+      "width": 1920,
+      "scrollWidth": 1920,
+      "workspace": "observer",
+      "programme": "Vlampie \u00b7 2D",
+      "preview": "2D voorbereid",
+      "preparedSource": "2d",
+      "sourceDisabled": true,
+      "labelsVisible": {
+        "programmeHeader": true,
+        "programmeSource": true,
+        "previewHeader": true,
+        "previewSource": true,
+        "monitorStatus": true,
+        "monitorLabel": true
+      },
+      "playingMedia": 0,
+      "liveMediaTracks": 0,
+      "monitor": {
+        "phase": "idle",
+        "statusPosition": "relative",
+        "columns": 2,
+        "label": {
+          "left": 804,
+          "right": 1038.96875,
+          "top": 732.3125,
+          "bottom": 755.3125,
+          "width": 234.96875,
+          "height": 23
+        },
+        "statusContent": [
+          {
+            "left": 1009.234375,
+            "right": 1259.75,
+            "top": 543.90625,
+            "bottom": 564.90625,
+            "width": 250.515625,
+            "height": 21
+          },
+          {
+            "left": 1022.796875,
+            "right": 1246.203125,
+            "top": 576.90625,
+            "bottom": 618.90625,
+            "width": 223.40625,
+            "height": 42
+          }
+        ]
+      },
+      "mediaAttempts": {
+        "getUserMedia": 0,
+        "peerConnection": 0,
+        "audioContext": 0,
+        "mediaPlay": 0
+      },
+      "allAncestorsProof": {
+        "path": "deployment/r4-observer-layout-1920.json",
+        "bytes": 39842,
+        "sha256": "31b69edfac79a1d7f5da10849bfe6e81a3f7bc1aa62eba56ca8e875888e4be12"
+      }
+    }
+  },
+  "screenshots": [
+    {
+      "path": "deployment/r4-observer-320-pre-label-fix.png",
+      "bytes": 317838,
+      "sha256": "e0c6ac0da9b1d8f869cc2aa9a469325b95728283e2a401b6fb6931fa9e749f64"
+    },
+    {
+      "path": "deployment/r4-monitors-320-pre-label-fix.png",
+      "bytes": 111658,
+      "sha256": "77fbafccdd8718cf682111d892172f9ce3f206ec1693f1a016536ed3308b3fd5"
+    },
+    {
+      "path": "deployment/r4-observer-390-pre-label-fix.png",
+      "bytes": 396710,
+      "sha256": "19078930274af68cda01552ea55d9ad340265c74e23db659c93735a1521fa351"
+    },
+    {
+      "path": "deployment/r4-monitors-390-pre-label-fix.png",
+      "bytes": 159579,
+      "sha256": "683f590ff686e52d09cec0c3e0239e0ec859c076eaffa8f77c64e074545d56e2"
+    },
+    {
+      "path": "deployment/r4-observer-1920-pre-label-fix.png",
+      "bytes": 869674,
+      "sha256": "547996ebc52139ff10a62def31629a73c6892f0498aba78869de37702419bed8"
+    },
+    {
+      "path": "deployment/r4-monitors-1920-pre-label-fix.png",
+      "bytes": 517763,
+      "sha256": "feb5b4bcffdacfc30e18b25f3d137923689e241b54f20f00c3c37cf6192f0e97"
+    }
+  ],
+  "resultInterpretation": "FAIL at320 and390: required source metadata labels hidden;1920 PASS. Bounds, primary labels, idle placement, no horizontal overflow and zero-write/media/socket/authority checks passed. Await separate CSS fix and new staging repetition."
+}

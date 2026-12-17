@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "gameId": "02704d1c-297c-473c-8765-0315e8a56f3d",
+  "generation": 3,
+  "pid": 148502,
+  "purpose": "actual-first-2d-programme-and-normal-test-cue-received",
+  "capturedAt": 1797369685424,
+  "connected": true,
+  "frames": 1931,
+  "lastFrameAt": 1797369685408,
+  "width": 1280,
+  "height": 720,
+  "sourcePixel": [
+    215,
+    152,
+    38,
+    255
+  ],
+  "source": "2d",
+  "audioRmsMax": 0.11343354938538366,
+  "audioRmsLatest": 0,
+  "firstAudioAt": 1797369654430,
+  "lastAudioAt": 1797369655080,
+  "reconnects": 0,
+  "stalls": 0,
+  "error": null,
+  "tracks": [
+    {
+      "kind": "audio",
+      "codec": "audio/opus",
+      "bytesReceived": 16032,
+      "packetsReceived": 3500,
+      "packetsLost": 0,
+      "jitter": 0.002,
+      "totalAudioEnergy": 0
+    },
+    {
+      "kind": "video",
+      "codec": "video/H264",
+      "bytesReceived": 1188719,
+      "packetsReceived": 2196,
+      "packetsLost": 0,
+      "jitter": 0.001,
+      "framesDecoded": 2067,
+      "framesDropped": 0,
+      "freezeCount": 0,
+      "totalFreezesDuration": 0,
+      "frameWidth": 1280,
+      "frameHeight": 720
+    }
+  ],
+  "timecodeSamples": [],
+  "normalTestCueAck": {
+    "id": "5aa8eacb-48e4-4bbf-b8cd-f27d7daceec3",
+    "status": "played",
+    "at": 1797369655845
+  },
+  "physicalOBS": false,
+  "hardwareSpeakerClaim": false,
+  "credentialsPrinted": false,
+  "orchestration": {
+    "initialNativeMetadataExpiresAt": 1797375271978,
+    "ownPublisherExpiresAt": 1797375240000,
+    "nativeAndHostScopesUnchanged": true,
+    "initialProcessNeverStartedDueToStrictExpiryGuard": true,
+    "firstProcess": {
+      "pid": 147868,
+      "status": "failed",
+      "step": "start-publisher-whip",
+      "captureReadyTimedOut": true,
+      "receivedMediaFrames": 0,
+      "logPreserved": true
+    },
+    "currentProcess": {
+      "pid": 148502,
+      "reconciledExistingJournal": true,
+      "normalOwnerAudioRouteActivatedOnce": true
+    },
+    "grantTransport": "normal-fake-a-readonly-viewer-via-rsa3072-aes256gcm",
+    "rawCookiesExported": false
+  },
+  "rootVisualReview": {
+    "reviewed": true,
+    "reviewer": "root-operator",
+    "image": "/home/codex/repos/milobingo/.local/v5-vervolg-private-r3-20261215/initial-2d-received.jpg",
+    "imageSha256": "5818deac27a27ae9b2d86fc7a7757b78f19f215c6baf36d95052a9350b0244b7",
+    "actualReceivedProgramme": true,
+    "observed": [
+      "Vlampie-board",
+      "24/75",
+      "last62",
+      "paused"
+    ],
+    "physicalOBS": false
+  }
+}

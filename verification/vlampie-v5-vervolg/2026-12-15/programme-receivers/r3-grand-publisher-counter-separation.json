@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "gameId": "02704d1c-297c-473c-8765-0315e8a56f3d",
+  "generation": 3,
+  "appDuringMeasuredWindow": "b20c23a785c144cc70b06c87796078d62de621ab",
+  "source": "normally-flushed-publisher-observations",
+  "sourceSha256": "99d0fa32914f76e54c90cf8b5ae9f5d94d693d2f855f1033f8512e1505845577",
+  "sourceRetainedSamples": 3600,
+  "retainedRange": {
+    "firstAt": 1797371200085,
+    "lastAt": 1797374684682
+  },
+  "requestedGrandAvWindow": {
+    "from": 1797372918758,
+    "to": 1797372979739
+  },
+  "measuredCounterWindow": {
+    "firstAt": 1797372919153,
+    "lastAt": 1797372979245,
+    "seconds": 60.092,
+    "samples": 64,
+    "allSource3d": true
+  },
+  "deltas": {
+    "canvasFrames": 1813,
+    "nativeFramesDrawn": 1691,
+    "nativeFetchRequests": 1796,
+    "nativeEmptyResponses": 55,
+    "nativeFetchMs": 35880.899995326996,
+    "nativeDecodeMs": 15828.299993038177,
+    "encodedFrames": 1764,
+    "sentVideoBytes": 7862111,
+    "decodedFrames": 1763,
+    "receivedVideoBytes": 7861445,
+    "renderedVideoFrames": 1672,
+    "videoPacketsLost": 0,
+    "decoderFramesDropped": 0,
+    "freezeCount": 1,
+    "freezeSeconds": 0.19299999999999962
+  },
+  "ratesPerSecond": {
+    "canvasFrames": 30.17040537841976,
+    "nativeFramesDrawn": 28.140185049590627,
+    "encodedFrames": 29.354989016840843,
+    "decodedFrames": 29.33834786660454,
+    "renderedVideoFrames": 27.824003195100847
+  },
+  "otherWindows": {
+    "staticEndAv21_29": "open-not-retained",
+    "plingoMotion21_26": "open-not-retained"
+  },
+  "claims": {
+    "exact30UniqueMovingFramesPerSecond": false,
+    "performanceGainFromDifferentScenes": false,
+    "hardwareEncoderOrHardwareBrowser": false,
+    "physicalOBS": false
+  },
+  "interpretation": "Independent canvas/native-draw/encode/decode/rVFC counters; native source GPU counts are separate. Grand movement occupies only its controlled take/pause/resume/cancel interval within this AV window. Requested full60.981s has counter samples spanning60.092s without extrapolation.",
+  "credentialsIncluded": false
+}

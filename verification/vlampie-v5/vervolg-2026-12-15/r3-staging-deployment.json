@@ -1,0 +1,212 @@
+{
+  "version": 1,
+  "verifiedAt": 1797369106264,
+  "revision": "b20c23a785c144cc70b06c87796078d62de621ab",
+  "releaseId": "49647614532-1",
+  "configVersion": "staging-vlampie-v5-broadcast-r3-2026-12-15",
+  "mainCi": {
+    "id": 49643733230,
+    "conclusion": "success",
+    "url": "https://github.com/milobingo/platform/actions/runs/49643733230"
+  },
+  "deploy": {
+    "conclusion": "success",
+    "headSha": "b20c23a785c144cc70b06c87796078d62de621ab",
+    "jobs": [
+      {
+        "completedAt": "2026-12-15T21:07:49Z",
+        "conclusion": "success",
+        "databaseId": 152911293101,
+        "name": "release-gate",
+        "startedAt": "2026-12-15T21:07:31Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-15T21:07:32Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-15T21:07:32Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-15T21:07:42Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "number": 2,
+            "startedAt": "2026-12-15T21:07:32Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-15T21:07:46Z",
+            "conclusion": "success",
+            "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "number": 3,
+            "startedAt": "2026-12-15T21:07:42Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-15T21:07:47Z",
+            "conclusion": "success",
+            "name": "Require successful main CI on the exact release",
+            "number": 4,
+            "startedAt": "2026-12-15T21:07:46Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-15T21:07:47Z",
+            "conclusion": "success",
+            "name": "Validate protected configuration identifier",
+            "number": 5,
+            "startedAt": "2026-12-15T21:07:47Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-15T21:07:47Z",
+            "conclusion": "success",
+            "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "number": 9,
+            "startedAt": "2026-12-15T21:07:47Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-15T21:07:47Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "number": 10,
+            "startedAt": "2026-12-15T21:07:47Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-15T21:07:48Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 11,
+            "startedAt": "2026-12-15T21:07:47Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/milobingo/platform/actions/runs/49647614532/job/152911293101"
+      },
+      {
+        "completedAt": "2026-12-15T21:10:52Z",
+        "conclusion": "success",
+        "databaseId": 152911552459,
+        "name": "deploy",
+        "startedAt": "2026-12-15T21:07:52Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-15T21:07:53Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-15T21:07:53Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-15T21:07:54Z",
+            "conclusion": "success",
+            "name": "Verify the fixed runner and installed broker",
+            "number": 2,
+            "startedAt": "2026-12-15T21:07:53Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-15T21:10:49Z",
+            "conclusion": "success",
+            "name": "Build and activate using protected VPS settings",
+            "number": 3,
+            "startedAt": "2026-12-15T21:07:54Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-15T21:10:49Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 4,
+            "startedAt": "2026-12-15T21:10:49Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/milobingo/platform/actions/runs/49647614532/job/152911552459"
+      },
+      {
+        "completedAt": "2026-12-15T21:11:18Z",
+        "conclusion": "success",
+        "databaseId": 152913741514,
+        "name": "verify-public",
+        "startedAt": "2026-12-15T21:10:55Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completedAt": "2026-12-15T21:10:58Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "startedAt": "2026-12-15T21:10:56Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-15T21:11:10Z",
+            "conclusion": "success",
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "number": 2,
+            "startedAt": "2026-12-15T21:10:58Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-15T21:11:13Z",
+            "conclusion": "success",
+            "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "number": 3,
+            "startedAt": "2026-12-15T21:11:10Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-15T21:11:17Z",
+            "conclusion": "success",
+            "name": "Check exact public release and access boundaries",
+            "number": 4,
+            "startedAt": "2026-12-15T21:11:13Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-15T21:11:17Z",
+            "conclusion": "success",
+            "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "number": 7,
+            "startedAt": "2026-12-15T21:11:17Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-15T21:11:17Z",
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "number": 8,
+            "startedAt": "2026-12-15T21:11:17Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-15T21:11:17Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 9,
+            "startedAt": "2026-12-15T21:11:17Z",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/milobingo/platform/actions/runs/49647614532/job/152913741514"
+      }
+    ],
+    "status": "completed",
+    "url": "https://github.com/milobingo/platform/actions/runs/49647614532"
+  },
+  "publicHealth": {
+    "status": "ok",
+    "revision": "b20c23a785c144cc70b06c87796078d62de621ab",
+    "releaseId": "49647614532-1",
+    "configVersion": "staging-vlampie-v5-broadcast-r3-2026-12-15"
+  },
+  "productionChanged": false
+}

@@ -1,21 +1,44 @@
 # Besloten V5-belproef met echte browsers en synthetische technische audio
 
-De tools accepteren uitsluitend de drie vaste stagingfixtures in `scripts/vlampie-v5/private-fixture-targets.mjs`: de eerste proef `e3a59cb6-f6f5-4a92-aad8-24561316915c`, de afzonderlijke herkansing `c71bcd73-bc2b-4e05-b98a-34fc8b844a40` en Plingo-herhaalfixture R3 `02704d1c-297c-473c-8765-0315e8a56f3d` met marker `c75ab121-9c3e-4c85-9d8a-7e7dc119ddc5`. Iedere show moet bij zijn eigen vastgelegde marker horen. Alle drie gebruiken dezelfde fictieve eigenaar en twee vastgelegde account-/profiel-ID's. De eigenlijke gebruikersroutes blijven in gebruik: toestemming in de gezinsapp, echte microfoon- en LiveKit-preflight, dezelfde regie, privéruimte, bewuste live-overgang en gecontroleerde terugkeer. De toonbestanden vertegenwoordigen volwassen technische testclients. Er worden geen echte deelnemers gebeld, AI-sessies gestart of mails/pushberichten verstuurd.
+De tools accepteren uitsluitend de vier vaste stagingfixtures in `scripts/vlampie-v5/private-fixture-targets.mjs`: de eerste proef `e3a59cb6-f6f5-4a92-aad8-24561316915c`, de afzonderlijke herkansing `c71bcd73-bc2b-4e05-b98a-34fc8b844a40` en Plingo-herhaalfixture R3 `02704d1c-297c-473c-8765-0315e8a56f3d` met marker `c75ab121-9c3e-4c85-9d8a-7e7dc119ddc5`, plus de afzonderlijke lege R4-2D-oproepproef `cedb402c-8da7-4b0f-87ce-b3743ab0b266` met marker `a24da9e1-a555-45f4-9029-c2c6de0c435c`. Iedere show moet bij zijn eigen vastgelegde marker horen. Alle vier gebruiken dezelfde fictieve eigenaar en twee vastgelegde account-/profiel-ID's. De eigenlijke gebruikersroutes blijven in gebruik: toestemming in de gezinsapp, echte microfoon- en LiveKit-preflight, dezelfde regie, privéruimte, bewuste live-overgang en gecontroleerde terugkeer. De toonbestanden vertegenwoordigen volwassen technische testclients. Er worden geen echte deelnemers gebeld, AI-sessies gestart of mails/pushberichten verstuurd.
 
 R3 heeft één nieuwe Plingo-vollekaartronde en vier nieuwe codes; de eerdere
 show-, uitslag- en kaarthashes van R1 en R2 blijven behouden. De private hostroot
 is `/var/lib/milobingo-v5-private-broadcast-r3`, de GPU-runtime
 `/tmp/vlampie-v5-staging-broadcast-20261215-r3` en het beschermde configuratie-ID
-`staging-vlampie-v5-broadcast-r3-2026-12-15`. Het pakket is verzegeld maar op dit
-controlepunt nog niet als stagingconfiguratie gedeployd. De targetguard en
+`staging-vlampie-v5-broadcast-r3-2026-12-15`. Het eerste R3-pakket was historisch
+actief op stagingrelease `b20c23a785c144cc70b06c87796078d62de621ab`
+(`49647614532-1`); dit is op zichzelf geen uitgevoerde R3-belproef. De targetguard en
 voorbereide helpers bewijzen geen R3-belproef; de bestaande R2-privé-/retourbewijzen
 blijven afzonderlijk gelden. Zie [de Plingo-herhaalproef](VLAMPIE-V5-PLINGO-HERHAALPROEF.md).
 
 De opdracht is gereed als reproduceerbaar gereedschap. Alleen daadwerkelijk opgeslagen stagingmetingen mogen als uitgevoerde mediaproef worden gerapporteerd. De lokale tests van validators, de numerieke analyser en gesimuleerde DOM-tracks zijn geen staging-, WSS-, OBS- of hardwarebewijs.
 
+## Werkelijk uitgevoerde R4-herhaling
+
+De [werkelijke oproepmeting](../verification/vlampie-v5/vervolg-2026-12-15/calls/r4-actual-live-audio-and-return.json) op app `f784543d…` bevestigt privé-audio in beide richtingen zonder programma-/backstagelek. Eén bewuste liveactie met gedempte presentator leverde26 echte samples over7,868s binnen het ingestelde8s-venster: geselecteerd gezin1433Hz op programma(amplitude0,08674),997/1877Hz afwezig en geen eigen echo bij het gezin. Dit zijn technische volwassen toonclients, geen presentatorspraak of echte kinderen.
+
+Terugkeer is met lopende1280×720-frames, positieve PCM, een nieuwe gewone testcue en echte gezinsbevestiging gemeten. Root las de laatste samples onafhankelijk met1,010s ouderdom; pas daarna volgden de normale regiebevestiging en bewuste holdvrijgave. De [normale mediastop en opnamenhashes](../verification/vlampie-v5/vervolg-2026-12-15/calls/r4-media-closure.json) blijven bewaard. De eerdere R3-mislukking is niet vervangen.
+
+Uitsluitend R4 gebruikt expliciet `profile: private-2d-call-retest`, nul ballen en `goalWon=false`, met handmatige pauze, Auto uit en geen uitslag of native-engine. Alle guards voor dezelfde show/generatie, gesloten resources, juiste retourhold en gezinscontrole blijven gelden. R1/R2/R3 houden hun bestaande eis van een afgehandelde officiële uitslag; de R4-uitzondering geldt niet voor gewone shows of andere fixtures. Deze proef maakt geen derde audio-uitvoer of Unreal-machtiging.
+
+De OBS-locator is een door de server gemaakte43-teken-base64urlcode, geen UUID. De beperkte sluitingshelper controleert dit canonieke formaat én de actuele exacte toegang voordat de bestaande stop-/intrekroute wordt uitgevoerd. [Gerichte helpercorrectie](../verification/vlampie-v5-vervolg/2026-12-15/native/r4-canonical-locator-closure-tool.json); elf gerichte tests geslaagd. Nieuwe of misvormde identifiers krijgen geen vervangende toegangsrechten.
+
+De [gesloten ontvangst-opname](../verification/vlampie-v5/vervolg-2026-12-15/calls/r4-received-recording-decode.json) is ook offline werkelijk afgespeeld:1280×720-video met voortgang en90,240s gedecodeerde audio. Binnen het gemeten live-interval is1433Hz positief en zijn997/1877Hz afwezig. Dat is een afzonderlijke controle van de bewaarde WebM, zonder nieuwe netwerk- of provideractie.
+
+Vaste belspraak en magiekeuze blijven open: de bestaande bank heeft geen betrouwbare canonieke koppeling voor de tien vaste callteksten. De proef genereert geen audio en herlabelt geen begroetingen als voorbereide belspraak. Een positieve technische toonmeting is geen volledige normale showrepetitie of fysieke OBS-/tv-proef.
+
+## Afgesloten checkpoint op de laatste app
+
+De definitieve [gewone stagingconfiguratie](../verification/vlampie-v5/vervolg-2026-12-15/deployment/final-staging-normal-config.json) is actief op release `49688491460-1`, configuratie `staging-vlampie-v5-2026-12-15`. De verse read-only eindcontrole om01:03:38,306UTC bevestigt alle oorspronkelijke shows behouden, nul R4-bestellingen en ongewijzigde productie. Er is geen tijdelijke broadcastconfiguratie meer actief.
+
+De laatste app `8f0d8a3168d338036bc421ef290490c12381a6c7` heeft volledige PR-/main-CI en de beschermde uitrol doorlopen. De [echte UI-herhaling](../verification/vlampie-v5/vervolg-2026-12-15/deployment/r4-post-update-ui-report.json) op320/390/1920 toont alle zes labels en passende ancestorgrenzen, zonder writes/media/socketacties of eigenaarreload. De callmeting hierboven blijft expliciet eenf784-proef; de audiofix en native bron zijn tussen beide releases bytegelijk gebleven.
+
+De [normale R4-afsluiting](../verification/vlampie-v5/vervolg-2026-12-15/deployment/r4-ordinary-closure-root-verified.json) heeft de uitzending gestopt en compositor-/OBS-rechten ingetrokken. Daarna zijn de eigen regie en zeven browserprocessen normaal gestopt. De [verse server-/providercontrole](../verification/vlampie-v5/vervolg-2026-12-15/deployment/r4-final-provider-closure.json) bevestigt het afgeronde gesprek, gesloten middelen, verlopen leases, nul ballen/geen hold/handmatige pauze en LiveKit: één uitgeschakelde ingress, nul actieve egress en geen programmaroom. De [eerdere administratieve verpakkingsfout](../verification/vlampie-v5/vervolg-2026-12-15/deployment/r4-closure-helper-packaging-failure-history.json) blijft bewaard: geen stopstap was toen toegepast; alleen de ontbrekende standaard109-byte-ESM-banner is daarna toegevoegd aan een bytegelijke functionele body. Oude intent/logs zijn niet overschreven.
+
 ## Voorwaarden
 
-Gebruik de echte aangemelde regiebrowser en beperkte transports uit [de uitslagdriver](/home/codex/repos/milobingo/.local/vlampie-v5-platform/docs/VLAMPIE-V5-UITSLAGDRIVER.md). Laat die browser actief publiceren; de belproef claimt geen producer, neemt geen regie over en maakt geen tweede audio-eigenaar. Start na een volledig afgehandelde technische uitslag, bij `goalWon`, handmatige pauze en een werkelijk ontvangen 2D-programma. Houd de ronde en kaarten daarna gelijk gedurende beide gesprekken.
+Gebruik de echte aangemelde regiebrowser en beperkte transports uit [de uitslagdriver](VLAMPIE-V5-UITSLAGDRIVER.md). Laat die browser actief publiceren; de belproef claimt geen producer, neemt geen regie over en maakt geen tweede audio-eigenaar. Start na een volledig afgehandelde technische uitslag, bij `goalWon`, handmatige pauze en een werkelijk ontvangen 2D-programma. Houd de ronde en kaarten daarna gelijk gedurende beide gesprekken.
 
 De regiebrowser moet vanaf het starten het eigen synthetische `997 Hz`-microfoonbestand gebruiken via `private-regie-session.mjs` en `syntheticAudioFile`. De twee gezinsbrowsers krijgen automatisch hun eigen `1433 Hz`- en `1877 Hz`-bestanden. Het zijn echte Chromium-microfooncaptures via de bestaande `getUserMedia`/SDK-keten; er wordt geen `connectionChecked` of media-heartbeat vervalst. Ruisonderdrukking kan de tonen verzwakken: de proef controleert het werkelijk ontvangen spectrum en stopt bij onvoldoende positief bewijs.
 
@@ -167,3 +190,33 @@ Om 19:58:49 UTC waren beide oproepen `completed`, resources gesloten en holds be
 
 
 De normale R2-`close-broadcast` is om 20:03:12 UTC bevestigd: uitzending gestopt, compositor-, OBS- en enginemachtiging ingetrokken, programma op 2D. De eigen Pod-publisher was om 20:03:21 UTC vanzelf schoon beëindigd en had geen browsermetadata of publisherlock meer. De geplande nieuwe uitvoer op dezelfde R2-historie is niet gestart: deploy `49633851146` was mislukt en de vereiste nieuwe releasegezondheid was niet bevestigd. Die runtime-regressie blijft daarom open; de gerichte geautomatiseerde handler-/clienttests zijn geen vervanging. `calls/r2-private-broadcast-shutdown.json` legt afsluiting en die beperking vast. Regie- en nativeprocessen worden afzonderlijk door hun oorspronkelijke operator gesloten.
+
+
+### Werkelijke R3-herhaling: privé, gefaalde live-audio en appsluiting
+
+R3 op app `b20c23a785c144cc70b06c87796078d62de621ab`, generatie 3, is met
+dezelfde fictieve gezinnen opnieuw gemeten. Bij [A](../verification/vlampie-v5-vervolg/2026-12-15/calls/r3-call-a-private-live-attempt-return.json)
+zijn echte tweeweg-privéaudio en afwezigheid van backstage-/andere gezinstonen
+in programma geslaagd. De enige gewone live-muted poging bereikte wel de
+serverfase live met `aiMuted=true`, maar **faalde** op de geselecteerde
+gespreksstem in het ontvangen programma. De bewaarde programmaopname bevestigt
+de ontbrekende 1433 Hz toon; er is geen tweede livepoging uitgevoerd. Gewone
+afsluiting, nieuwe video/positieve programma-PCM en beide retourbevestigingen
+leidden daarna tot bewuste holdvrijgave met dezelfde 24 nummers/laatste 62.
+Voorbereide belspraak en magiekeuze blijven open.
+
+Bij [B](../verification/vlampie-v5-vervolg/2026-12-15/calls/r3-call-b-app-closure-return.json)
+zijn privéaudio en ontbrekende backstage-/eerste gezinstoon in programma
+opnieuw gemeten. Daarna sloot de echte gezinspagina. Normale pagehide/fail
+bracht de oproep naar returning met `resourcesClosed`, terwijl de hold bleef.
+Een nieuw document bleef passief; nieuw gedecodeerd beeld en positieve PCM
+werden werkelijk gemeten. Pas na expliciete menselijke technische beoordeling
+gebruikte de regie de bestaande host-manualcontrole en holdvrijgave. Dit
+bewijst appsluiting en die herstelroute, geen netwerkonderbreking, 20 s timeout
+of gefingeerde player-returned-API-bevestiging.
+
+De afzonderlijke [negatieve renewOnly-proef](../verification/vlampie-v5-vervolg/2026-12-15/authority/r3-renewonly-wrong-client.json)
+verstuurde precies één gewone heartbeatPOST vanuit een andere normale tab.
+De server weigerde met 409/control_expired; controle, producent, spelstand,
+programmabron en audio-eigenaar bleven gelijk. Dit is geen geteste overname of
+bewijs voor alle verkeerde-client-acties.

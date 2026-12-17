@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "gameId": "02704d1c-297c-473c-8765-0315e8a56f3d",
+  "generation": 3,
+  "analysedAt": 1797370604912,
+  "scope": "Offline analysis of existing R3 measurements; static Plingo finale, not a moving full-duration AV test.",
+  "receiverReportSha256": "cea167685b18cf3a184803a761f5a1645d5383f4ca240764323987ab2f44953c",
+  "staticAvSource": {
+    "sourceUtcWindowStart": 1797370172971,
+    "sourceUtcWindowEnd": 1797370233903,
+    "seconds": 60.932,
+    "raw": {
+      "uniqueCompletedObserved": 1821,
+      "observedCompletedFpsLowerBound": 29.888492930221865,
+      "exactWindowObservedFps": 29.885774305783496,
+      "firstCapturedAt": 1797370172976,
+      "lastCapturedAt": 1797370233869,
+      "startGapMs": 5,
+      "endGapMs": 34,
+      "windowCoveredWithin500ms": true
+    },
+    "jpeg": {
+      "uniqueCompletedObserved": 1813,
+      "observedCompletedFpsLowerBound": 29.75711493931979,
+      "exactWindowObservedFps": 29.754480404385216,
+      "firstCapturedAt": 1797370172976,
+      "lastCapturedAt": 1797370233869,
+      "startGapMs": 5,
+      "endGapMs": 34,
+      "windowCoveredWithin500ms": true
+    },
+    "jpegObservedRawHashJoins": 1813
+  },
+  "webrtcReceiver": {
+    "firstObservedAt": 1797370172972,
+    "lastObservedAt": 1797370233276,
+    "seconds": 60.304,
+    "presentedCallbacks": 1696,
+    "presentedCallbacksPerSecond": 28.12417086760414,
+    "rVFCObserverCallbacks": 1696,
+    "videoQuality": {
+      "totalVideoFrames": 1798,
+      "droppedVideoFrames": 77
+    },
+    "inboundRtc": {
+      "framesDecoded": 1798,
+      "framesDropped": 0,
+      "bytesReceived": 7680815,
+      "packetsReceived": 7431,
+      "packetsLost": 0,
+      "freezeCount": 0,
+      "totalFreezesDuration": 0,
+      "decodedPerSecond": 29.81560095516052
+    }
+  },
+  "hlsReceiver": {
+    "firstObservedAt": 1797370172975,
+    "lastObservedAt": 1797370233278,
+    "seconds": 60.303,
+    "presentedCallbacks": 1804,
+    "presentedCallbacksPerSecond": 29.915592922408504,
+    "rVFCObserverCallbacks": 1804,
+    "videoQuality": {
+      "totalVideoFrames": 1813,
+      "droppedVideoFrames": 5
+    }
+  },
+  "publisherAndContinuousReceiverWindow": {
+    "available": false,
+    "reason": "The running publisher keeps its full 500ms sample history in a Node closure. latest-observation.json is overwritten. media-observations.json is written only on normal shutdown; the existing file currently belongs to the failed initial attempt with zero samples. Publisher was not stopped, reconfigured or instrumented for this analysis.",
+    "pendingOnNormalShutdown": [
+      "sourceState.nativeFrames delta (unique accepted source frames)",
+      "sourceState.frames delta (canvas requests, not encoded frames)",
+      "sourceState.tracks video framesEncoded and bytesSent deltas",
+      "sourceState.nativeFetches/nativeFetchMs/nativeDecodeMs deltas",
+      "continuous external receiver framesDecoded/presented callbacks delta"
+    ],
+    "encodedFrames": null,
+    "sentVideoBytes": null,
+    "uniqueAcceptedNativeFrames": null,
+    "fetchMs": null,
+    "decodeMs": null
+  },
+  "separateMovingNativeSource60": {
+    "sourceUtcWindowStart": 1797369986000,
+    "sourceUtcWindowEnd": 1797370046000,
+    "seconds": 60,
+    "raw": {
+      "uniqueCompletedObserved": 1798,
+      "observedCompletedFpsLowerBound": 29.96898035422434,
+      "exactWindowObservedFps": 29.966666666666665,
+      "firstCapturedAt": 1797369986024,
+      "lastCapturedAt": 1797370045986,
+      "startGapMs": 24,
+      "endGapMs": 14,
+      "windowCoveredWithin500ms": true
+    },
+    "jpeg": {
+      "uniqueCompletedObserved": 1791,
+      "observedCompletedFpsLowerBound": 29.85223975184283,
+      "exactWindowObservedFps": 29.85,
+      "firstCapturedAt": 1797369986024,
+      "lastCapturedAt": 1797370045986,
+      "startGapMs": 24,
+      "endGapMs": 14,
+      "windowCoveredWithin500ms": true
+    },
+    "jpegObservedRawHashJoins": 1791
+  },
+  "movingProgrammeReceiveWindow": {
+    "measured": false,
+    "reason": "The first moving AV receiver launch refused before media. Native-only moving source measurements do not prove moving programme encoding/receiving."
+  },
+  "metricDefinitions": {
+    "rawNative": "Distinct completed GPU capture sequence, not enqueued requests.",
+    "jpeg": "Distinct JPEG output joined to source raw metadata.",
+    "nativeFrames": "Publisher accepts distinct decoded native sequence; available after existing sample history flush.",
+    "canvasFrames": "Canvas requestFrame calls; not proof of unique native, encoded, received or presented frames.",
+    "framesEncoded": "RTC outbound frames encoded; not present in the independent receive-only SDK.",
+    "framesDecoded": "RTC inbound video framesDecoded from getStats.",
+    "presentedCallbacks": "requestVideoFrameCallback count; the existing harness calls its rate decodedFps, but this report labels its actual source precisely.",
+    "videoQuality": "HTMLVideoElement.getVideoPlaybackQuality counters; separate from inbound RTC drop statistics."
+  },
+  "noThirtyFpsGuarantee": true,
+  "performanceGainClaim": null,
+  "comparisonWithMovingR2NotEquivalent": true,
+  "newProcessesStarted": 0,
+  "newMediaSessions": 0,
+  "providerOrApplicationWrites": 0,
+  "approvalGranted": false,
+  "physicalOBS": false,
+  "physicalCast": false,
+  "physicalAirPlay": false
+}

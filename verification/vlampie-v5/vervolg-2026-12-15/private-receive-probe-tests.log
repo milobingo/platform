@@ -1,0 +1,13 @@
+✔ receiver configuration rejects production, other shows, publishers and non-private HLS grants (2.961327ms)
+✔ network allowlist accepts only scoped read-only HLS and the exact viewer signalling token (0.529062ms)
+✔ actual decode counters and PCM determine playback; RTP or an old audio peak cannot pass (0.964745ms)
+✔ paced HLS follower fetches live segments and refuses a sibling capability path (52.263028ms)
+✔ reports remove bearer credentials and do not claim a verified clock without evidence (0.69411ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 126.080361

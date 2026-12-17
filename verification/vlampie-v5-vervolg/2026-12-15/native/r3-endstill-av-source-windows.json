@@ -1,0 +1,2952 @@
+{
+  "version": 1,
+  "scope": "actual R3 AV end-still source-UTC sample windows only",
+  "analysedAt": 1797370336047,
+  "sourceFile": "/tmp/vlampie-v5-staging-broadcast-20261215-r3/programme-origin-observer/events-1797370120399494051.jsonl",
+  "sourceSnapshotSha256": "dba1e901216db7dc10a19de6caaa3d6c55530d742ceba5d96eafb3d7d340750d",
+  "sourceObserverSha256": "74f1e6e670e2a725c7846237dcef582beaa300a86b2308f63ae2671ca46d6f66",
+  "receiverReportSha256": "cea167685b18cf3a184803a761f5a1645d5383f4ca240764323987ab2f44953c",
+  "clock": {
+    "method": "bounded-ntp-common-source",
+    "measuredAt": 1797370125230,
+    "sourceOffsetLowerMs": -34.884594296457045,
+    "sourceOffsetUpperMs": 36.17880059012355,
+    "selectedSourceMinusReceiverOffsetMs": 1,
+    "selection": "nearest whole millisecond to midpoint; measured uncertainty remains explicit"
+  },
+  "reports": {
+    "webrtc": {
+      "version": 1,
+      "sourceUtcWindowStart": 1797370172973,
+      "sourceUtcWindowEnd": 1797370233277,
+      "windowSeconds": 60.304,
+      "native": {
+        "uniqueCompletedObserved": 1803,
+        "sourceSpanSeconds": 60.295,
+        "observedCompletedFpsLowerBound": 29.886391906459906,
+        "exactWindowObservedFps": 29.898514194746618,
+        "enqueuedSequenceFpsDiagnosticOnly": 29.886391906459906,
+        "firstCapturedAt": 1797370172976,
+        "lastCapturedAt": 1797370233271,
+        "startGapMs": 3,
+        "endGapMs": 6,
+        "windowCoveredWithin500ms": true,
+        "captureId": "01a27b90-916f-7642-ba51-522d2849014f",
+        "epoch": "8fdfe6d2-c8f9-432d-b3ee-498f251c9a4c",
+        "phaseSegments": [
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370172976,
+            "lastCapturedAt": 1797370172976,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370173008,
+            "lastCapturedAt": 1797370173042,
+            "uniqueCompletedObserved": 2,
+            "observedCompletedFpsLowerBound": 29.41176470588235
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370173075,
+            "lastCapturedAt": 1797370173508,
+            "uniqueCompletedObserved": 14,
+            "observedCompletedFpsLowerBound": 30.023094688221708
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370173541,
+            "lastCapturedAt": 1797370173541,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370173574,
+            "lastCapturedAt": 1797370174040,
+            "uniqueCompletedObserved": 15,
+            "observedCompletedFpsLowerBound": 30.04291845493562
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370174075,
+            "lastCapturedAt": 1797370174075,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370174109,
+            "lastCapturedAt": 1797370175376,
+            "uniqueCompletedObserved": 39,
+            "observedCompletedFpsLowerBound": 29.99210734017364
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370175408,
+            "lastCapturedAt": 1797370175408,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370175442,
+            "lastCapturedAt": 1797370176009,
+            "uniqueCompletedObserved": 18,
+            "observedCompletedFpsLowerBound": 29.982363315696652
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370176042,
+            "lastCapturedAt": 1797370176042,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370176077,
+            "lastCapturedAt": 1797370177022,
+            "uniqueCompletedObserved": 29,
+            "observedCompletedFpsLowerBound": 29.62962962962963
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370177050,
+            "lastCapturedAt": 1797370177050,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370177082,
+            "lastCapturedAt": 1797370177749,
+            "uniqueCompletedObserved": 21,
+            "observedCompletedFpsLowerBound": 29.98500749625187
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370177783,
+            "lastCapturedAt": 1797370177783,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370177817,
+            "lastCapturedAt": 1797370178479,
+            "uniqueCompletedObserved": 21,
+            "observedCompletedFpsLowerBound": 30.211480362537763
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370178516,
+            "lastCapturedAt": 1797370178516,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370178549,
+            "lastCapturedAt": 1797370179513,
+            "uniqueCompletedObserved": 30,
+            "observedCompletedFpsLowerBound": 30.08298755186722
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370179551,
+            "lastCapturedAt": 1797370179551,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370179581,
+            "lastCapturedAt": 1797370181446,
+            "uniqueCompletedObserved": 57,
+            "observedCompletedFpsLowerBound": 30.02680965147453
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370181482,
+            "lastCapturedAt": 1797370181482,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370181516,
+            "lastCapturedAt": 1797370181982,
+            "uniqueCompletedObserved": 15,
+            "observedCompletedFpsLowerBound": 30.04291845493562
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370182014,
+            "lastCapturedAt": 1797370182014,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370182049,
+            "lastCapturedAt": 1797370183349,
+            "uniqueCompletedObserved": 40,
+            "observedCompletedFpsLowerBound": 30
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370183382,
+            "lastCapturedAt": 1797370183415,
+            "uniqueCompletedObserved": 2,
+            "observedCompletedFpsLowerBound": 30.3030303030303
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370183452,
+            "lastCapturedAt": 1797370185450,
+            "uniqueCompletedObserved": 61,
+            "observedCompletedFpsLowerBound": 30.03003003003003
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370185482,
+            "lastCapturedAt": 1797370185482,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370185515,
+            "lastCapturedAt": 1797370185983,
+            "uniqueCompletedObserved": 15,
+            "observedCompletedFpsLowerBound": 29.91452991452991
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370186017,
+            "lastCapturedAt": 1797370186017,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370186049,
+            "lastCapturedAt": 1797370186514,
+            "uniqueCompletedObserved": 15,
+            "observedCompletedFpsLowerBound": 30.10752688172043
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370186549,
+            "lastCapturedAt": 1797370186549,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370186582,
+            "lastCapturedAt": 1797370187048,
+            "uniqueCompletedObserved": 15,
+            "observedCompletedFpsLowerBound": 30.04291845493562
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370187081,
+            "lastCapturedAt": 1797370187081,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370187115,
+            "lastCapturedAt": 1797370188117,
+            "uniqueCompletedObserved": 31,
+            "observedCompletedFpsLowerBound": 29.940119760479043
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370188151,
+            "lastCapturedAt": 1797370188182,
+            "uniqueCompletedObserved": 2,
+            "observedCompletedFpsLowerBound": 32.25806451612903
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370188216,
+            "lastCapturedAt": 1797370188650,
+            "uniqueCompletedObserved": 14,
+            "observedCompletedFpsLowerBound": 29.953917050691246
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370188682,
+            "lastCapturedAt": 1797370188682,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370188718,
+            "lastCapturedAt": 1797370190063,
+            "uniqueCompletedObserved": 41,
+            "observedCompletedFpsLowerBound": 29.739776951672862
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370190086,
+            "lastCapturedAt": 1797370190086,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370190120,
+            "lastCapturedAt": 1797370191320,
+            "uniqueCompletedObserved": 37,
+            "observedCompletedFpsLowerBound": 30
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370191352,
+            "lastCapturedAt": 1797370191352,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370191392,
+            "lastCapturedAt": 1797370192085,
+            "uniqueCompletedObserved": 22,
+            "observedCompletedFpsLowerBound": 30.303030303030305
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370192119,
+            "lastCapturedAt": 1797370192119,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370192153,
+            "lastCapturedAt": 1797370193486,
+            "uniqueCompletedObserved": 41,
+            "observedCompletedFpsLowerBound": 30.00750187546887
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370193518,
+            "lastCapturedAt": 1797370193518,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370193554,
+            "lastCapturedAt": 1797370194319,
+            "uniqueCompletedObserved": 24,
+            "observedCompletedFpsLowerBound": 30.065359477124183
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370194353,
+            "lastCapturedAt": 1797370194353,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370194387,
+            "lastCapturedAt": 1797370198435,
+            "uniqueCompletedObserved": 122,
+            "observedCompletedFpsLowerBound": 29.891304347826086
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370198472,
+            "lastCapturedAt": 1797370198472,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370198503,
+            "lastCapturedAt": 1797370198969,
+            "uniqueCompletedObserved": 15,
+            "observedCompletedFpsLowerBound": 30.04291845493562
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370199002,
+            "lastCapturedAt": 1797370199002,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370199035,
+            "lastCapturedAt": 1797370199668,
+            "uniqueCompletedObserved": 20,
+            "observedCompletedFpsLowerBound": 30.015797788309637
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370199702,
+            "lastCapturedAt": 1797370199702,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370199736,
+            "lastCapturedAt": 1797370200236,
+            "uniqueCompletedObserved": 16,
+            "observedCompletedFpsLowerBound": 30
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370200269,
+            "lastCapturedAt": 1797370200269,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370200304,
+            "lastCapturedAt": 1797370202015,
+            "uniqueCompletedObserved": 52,
+            "observedCompletedFpsLowerBound": 29.807130333138513
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370202046,
+            "lastCapturedAt": 1797370202046,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370202080,
+            "lastCapturedAt": 1797370202544,
+            "uniqueCompletedObserved": 15,
+            "observedCompletedFpsLowerBound": 30.17241379310345
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370202577,
+            "lastCapturedAt": 1797370202577,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370202611,
+            "lastCapturedAt": 1797370203515,
+            "uniqueCompletedObserved": 28,
+            "observedCompletedFpsLowerBound": 29.86725663716814
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370203547,
+            "lastCapturedAt": 1797370203547,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370203619,
+            "lastCapturedAt": 1797370204079,
+            "uniqueCompletedObserved": 15,
+            "observedCompletedFpsLowerBound": 30.434782608695652
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370204113,
+            "lastCapturedAt": 1797370204113,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370204146,
+            "lastCapturedAt": 1797370205004,
+            "uniqueCompletedObserved": 23,
+            "observedCompletedFpsLowerBound": 25.641025641025642
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370205034,
+            "lastCapturedAt": 1797370205034,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370205066,
+            "lastCapturedAt": 1797370207803,
+            "uniqueCompletedObserved": 83,
+            "observedCompletedFpsLowerBound": 29.959810010960904
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370207837,
+            "lastCapturedAt": 1797370207837,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370207868,
+            "lastCapturedAt": 1797370208501,
+            "uniqueCompletedObserved": 20,
+            "observedCompletedFpsLowerBound": 30.015797788309637
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370208540,
+            "lastCapturedAt": 1797370208540,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370208571,
+            "lastCapturedAt": 1797370210108,
+            "uniqueCompletedObserved": 47,
+            "observedCompletedFpsLowerBound": 29.928432010409892
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370210141,
+            "lastCapturedAt": 1797370210141,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370210174,
+            "lastCapturedAt": 1797370212381,
+            "uniqueCompletedObserved": 67,
+            "observedCompletedFpsLowerBound": 29.904848210240146
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370212413,
+            "lastCapturedAt": 1797370212413,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370212444,
+            "lastCapturedAt": 1797370213947,
+            "uniqueCompletedObserved": 46,
+            "observedCompletedFpsLowerBound": 29.940119760479043
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370213975,
+            "lastCapturedAt": 1797370214032,
+            "uniqueCompletedObserved": 2,
+            "observedCompletedFpsLowerBound": 17.543859649122805
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370214050,
+            "lastCapturedAt": 1797370215991,
+            "uniqueCompletedObserved": 59,
+            "observedCompletedFpsLowerBound": 29.881504379185987
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370216023,
+            "lastCapturedAt": 1797370216023,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370216054,
+            "lastCapturedAt": 1797370217323,
+            "uniqueCompletedObserved": 39,
+            "observedCompletedFpsLowerBound": 29.944838455476756
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370217356,
+            "lastCapturedAt": 1797370217356,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370217398,
+            "lastCapturedAt": 1797370218989,
+            "uniqueCompletedObserved": 49,
+            "observedCompletedFpsLowerBound": 30.16970458830924
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370219027,
+            "lastCapturedAt": 1797370219059,
+            "uniqueCompletedObserved": 2,
+            "observedCompletedFpsLowerBound": 31.25
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370219091,
+            "lastCapturedAt": 1797370219626,
+            "uniqueCompletedObserved": 17,
+            "observedCompletedFpsLowerBound": 29.906542056074766
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370219656,
+            "lastCapturedAt": 1797370219656,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370219690,
+            "lastCapturedAt": 1797370220991,
+            "uniqueCompletedObserved": 40,
+            "observedCompletedFpsLowerBound": 29.97694081475788
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370221025,
+            "lastCapturedAt": 1797370221025,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370221057,
+            "lastCapturedAt": 1797370222892,
+            "uniqueCompletedObserved": 56,
+            "observedCompletedFpsLowerBound": 29.97275204359673
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370222923,
+            "lastCapturedAt": 1797370222923,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370222958,
+            "lastCapturedAt": 1797370223826,
+            "uniqueCompletedObserved": 27,
+            "observedCompletedFpsLowerBound": 29.953917050691246
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370223860,
+            "lastCapturedAt": 1797370223860,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370223895,
+            "lastCapturedAt": 1797370224492,
+            "uniqueCompletedObserved": 19,
+            "observedCompletedFpsLowerBound": 30.150753768844222
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370224526,
+            "lastCapturedAt": 1797370224526,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370224560,
+            "lastCapturedAt": 1797370226492,
+            "uniqueCompletedObserved": 59,
+            "observedCompletedFpsLowerBound": 30.020703933747413
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370226527,
+            "lastCapturedAt": 1797370226527,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370226561,
+            "lastCapturedAt": 1797370227262,
+            "uniqueCompletedObserved": 22,
+            "observedCompletedFpsLowerBound": 29.957203994293867
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370227294,
+            "lastCapturedAt": 1797370227294,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370227325,
+            "lastCapturedAt": 1797370227794,
+            "uniqueCompletedObserved": 15,
+            "observedCompletedFpsLowerBound": 29.850746268656717
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370227828,
+            "lastCapturedAt": 1797370227828,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370227861,
+            "lastCapturedAt": 1797370228493,
+            "uniqueCompletedObserved": 20,
+            "observedCompletedFpsLowerBound": 30.063291139240505
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370228528,
+            "lastCapturedAt": 1797370228528,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370228561,
+            "lastCapturedAt": 1797370229027,
+            "uniqueCompletedObserved": 15,
+            "observedCompletedFpsLowerBound": 30.04291845493562
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370229061,
+            "lastCapturedAt": 1797370229091,
+            "uniqueCompletedObserved": 2,
+            "observedCompletedFpsLowerBound": 33.333333333333336
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370229125,
+            "lastCapturedAt": 1797370229594,
+            "uniqueCompletedObserved": 15,
+            "observedCompletedFpsLowerBound": 29.850746268656717
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370229628,
+            "lastCapturedAt": 1797370229628,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370229661,
+            "lastCapturedAt": 1797370231095,
+            "uniqueCompletedObserved": 44,
+            "observedCompletedFpsLowerBound": 29.986052998605302
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370231129,
+            "lastCapturedAt": 1797370231129,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370231162,
+            "lastCapturedAt": 1797370233003,
+            "uniqueCompletedObserved": 56,
+            "observedCompletedFpsLowerBound": 29.875067897881586
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370233042,
+            "lastCapturedAt": 1797370233042,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370233068,
+            "lastCapturedAt": 1797370233271,
+            "uniqueCompletedObserved": 7,
+            "observedCompletedFpsLowerBound": 29.556650246305416
+          }
+        ]
+      },
+      "jpeg": {
+        "uniqueCompletedObserved": 1795,
+        "sourceSpanSeconds": 60.295,
+        "observedCompletedFpsLowerBound": 29.75371092130359,
+        "exactWindowObservedFps": 29.76585301140886,
+        "enqueuedSequenceFpsDiagnosticOnly": 29.886391906459906,
+        "firstCapturedAt": 1797370172976,
+        "lastCapturedAt": 1797370233271,
+        "startGapMs": 3,
+        "endGapMs": 6,
+        "windowCoveredWithin500ms": true,
+        "captureId": "01a27b90-916f-7642-ba51-522d2849014f",
+        "epoch": "8fdfe6d2-c8f9-432d-b3ee-498f251c9a4c",
+        "phaseSegments": [
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370172976,
+            "lastCapturedAt": 1797370173042,
+            "uniqueCompletedObserved": 3,
+            "observedCompletedFpsLowerBound": 30.3030303030303
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370173075,
+            "lastCapturedAt": 1797370173476,
+            "uniqueCompletedObserved": 13,
+            "observedCompletedFpsLowerBound": 29.92518703241895
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370173508,
+            "lastCapturedAt": 1797370173508,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370173541,
+            "lastCapturedAt": 1797370174007,
+            "uniqueCompletedObserved": 15,
+            "observedCompletedFpsLowerBound": 30.04291845493562
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370174040,
+            "lastCapturedAt": 1797370174040,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370174075,
+            "lastCapturedAt": 1797370175342,
+            "uniqueCompletedObserved": 39,
+            "observedCompletedFpsLowerBound": 29.99210734017364
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370175376,
+            "lastCapturedAt": 1797370175376,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370175408,
+            "lastCapturedAt": 1797370175979,
+            "uniqueCompletedObserved": 18,
+            "observedCompletedFpsLowerBound": 29.772329246935204
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370176009,
+            "lastCapturedAt": 1797370176009,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370176042,
+            "lastCapturedAt": 1797370177714,
+            "uniqueCompletedObserved": 51,
+            "observedCompletedFpsLowerBound": 29.904306220095695
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370177749,
+            "lastCapturedAt": 1797370177749,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370177783,
+            "lastCapturedAt": 1797370178448,
+            "uniqueCompletedObserved": 20,
+            "observedCompletedFpsLowerBound": 28.57142857142857
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370178479,
+            "lastCapturedAt": 1797370178516,
+            "uniqueCompletedObserved": 2,
+            "observedCompletedFpsLowerBound": 27.027027027027028
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370178549,
+            "lastCapturedAt": 1797370181415,
+            "uniqueCompletedObserved": 87,
+            "observedCompletedFpsLowerBound": 30.006978367062107
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370181446,
+            "lastCapturedAt": 1797370181446,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370181482,
+            "lastCapturedAt": 1797370181948,
+            "uniqueCompletedObserved": 15,
+            "observedCompletedFpsLowerBound": 30.04291845493562
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370181982,
+            "lastCapturedAt": 1797370181982,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370182014,
+            "lastCapturedAt": 1797370183316,
+            "uniqueCompletedObserved": 40,
+            "observedCompletedFpsLowerBound": 29.953917050691242
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370183349,
+            "lastCapturedAt": 1797370183415,
+            "uniqueCompletedObserved": 3,
+            "observedCompletedFpsLowerBound": 30.3030303030303
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370183452,
+            "lastCapturedAt": 1797370185416,
+            "uniqueCompletedObserved": 60,
+            "observedCompletedFpsLowerBound": 30.04073319755601
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370185450,
+            "lastCapturedAt": 1797370185450,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370185482,
+            "lastCapturedAt": 1797370185952,
+            "uniqueCompletedObserved": 15,
+            "observedCompletedFpsLowerBound": 29.787234042553195
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370185983,
+            "lastCapturedAt": 1797370185983,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370186017,
+            "lastCapturedAt": 1797370186483,
+            "uniqueCompletedObserved": 15,
+            "observedCompletedFpsLowerBound": 30.04291845493562
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370186514,
+            "lastCapturedAt": 1797370186514,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370186549,
+            "lastCapturedAt": 1797370187014,
+            "uniqueCompletedObserved": 15,
+            "observedCompletedFpsLowerBound": 30.10752688172043
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370187048,
+            "lastCapturedAt": 1797370187048,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370187081,
+            "lastCapturedAt": 1797370188083,
+            "uniqueCompletedObserved": 31,
+            "observedCompletedFpsLowerBound": 29.940119760479043
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370188117,
+            "lastCapturedAt": 1797370188182,
+            "uniqueCompletedObserved": 3,
+            "observedCompletedFpsLowerBound": 30.769230769230766
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370188216,
+            "lastCapturedAt": 1797370188615,
+            "uniqueCompletedObserved": 13,
+            "observedCompletedFpsLowerBound": 30.075187969924812
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370188650,
+            "lastCapturedAt": 1797370188650,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370188682,
+            "lastCapturedAt": 1797370192053,
+            "uniqueCompletedObserved": 101,
+            "observedCompletedFpsLowerBound": 29.664787896766537
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370192085,
+            "lastCapturedAt": 1797370192085,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370192119,
+            "lastCapturedAt": 1797370193453,
+            "uniqueCompletedObserved": 41,
+            "observedCompletedFpsLowerBound": 29.98500749625187
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370193486,
+            "lastCapturedAt": 1797370193518,
+            "uniqueCompletedObserved": 2,
+            "observedCompletedFpsLowerBound": 31.25
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370193554,
+            "lastCapturedAt": 1797370194286,
+            "uniqueCompletedObserved": 23,
+            "observedCompletedFpsLowerBound": 30.05464480874317
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370194319,
+            "lastCapturedAt": 1797370194319,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370194353,
+            "lastCapturedAt": 1797370195970,
+            "uniqueCompletedObserved": 49,
+            "observedCompletedFpsLowerBound": 29.68460111317254
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370196039,
+            "lastCapturedAt": 1797370196039,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370196067,
+            "lastCapturedAt": 1797370198403,
+            "uniqueCompletedObserved": 71,
+            "observedCompletedFpsLowerBound": 29.965753424657535
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370198435,
+            "lastCapturedAt": 1797370198472,
+            "uniqueCompletedObserved": 2,
+            "observedCompletedFpsLowerBound": 27.027027027027028
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370198503,
+            "lastCapturedAt": 1797370198936,
+            "uniqueCompletedObserved": 14,
+            "observedCompletedFpsLowerBound": 30.023094688221708
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370198969,
+            "lastCapturedAt": 1797370198969,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370199002,
+            "lastCapturedAt": 1797370199634,
+            "uniqueCompletedObserved": 20,
+            "observedCompletedFpsLowerBound": 30.063291139240505
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370199668,
+            "lastCapturedAt": 1797370199668,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370199702,
+            "lastCapturedAt": 1797370200204,
+            "uniqueCompletedObserved": 16,
+            "observedCompletedFpsLowerBound": 29.8804780876494
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370200236,
+            "lastCapturedAt": 1797370200236,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370200269,
+            "lastCapturedAt": 1797370201982,
+            "uniqueCompletedObserved": 52,
+            "observedCompletedFpsLowerBound": 29.7723292469352
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370202015,
+            "lastCapturedAt": 1797370202015,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370202046,
+            "lastCapturedAt": 1797370203478,
+            "uniqueCompletedObserved": 43,
+            "observedCompletedFpsLowerBound": 29.329608938547487
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370203515,
+            "lastCapturedAt": 1797370203547,
+            "uniqueCompletedObserved": 2,
+            "observedCompletedFpsLowerBound": 31.25
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370203632,
+            "lastCapturedAt": 1797370204045,
+            "uniqueCompletedObserved": 13,
+            "observedCompletedFpsLowerBound": 29.055690072639226
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370204079,
+            "lastCapturedAt": 1797370204113,
+            "uniqueCompletedObserved": 2,
+            "observedCompletedFpsLowerBound": 29.41176470588235
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370204146,
+            "lastCapturedAt": 1797370204965,
+            "uniqueCompletedObserved": 21,
+            "observedCompletedFpsLowerBound": 24.420024420024422
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370205004,
+            "lastCapturedAt": 1797370205004,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370205034,
+            "lastCapturedAt": 1797370207768,
+            "uniqueCompletedObserved": 83,
+            "observedCompletedFpsLowerBound": 29.992684711046085
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370207803,
+            "lastCapturedAt": 1797370207803,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370207837,
+            "lastCapturedAt": 1797370208467,
+            "uniqueCompletedObserved": 20,
+            "observedCompletedFpsLowerBound": 30.158730158730158
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370208501,
+            "lastCapturedAt": 1797370208540,
+            "uniqueCompletedObserved": 2,
+            "observedCompletedFpsLowerBound": 25.641025641025642
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370208571,
+            "lastCapturedAt": 1797370212340,
+            "uniqueCompletedObserved": 114,
+            "observedCompletedFpsLowerBound": 29.981427434332712
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370212381,
+            "lastCapturedAt": 1797370212381,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370212413,
+            "lastCapturedAt": 1797370213374,
+            "uniqueCompletedObserved": 30,
+            "observedCompletedFpsLowerBound": 30.17689906347555
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370213409,
+            "lastCapturedAt": 1797370213409,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370213443,
+            "lastCapturedAt": 1797370213915,
+            "uniqueCompletedObserved": 15,
+            "observedCompletedFpsLowerBound": 29.661016949152543
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370213947,
+            "lastCapturedAt": 1797370214032,
+            "uniqueCompletedObserved": 3,
+            "observedCompletedFpsLowerBound": 23.52941176470588
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370214050,
+            "lastCapturedAt": 1797370215959,
+            "uniqueCompletedObserved": 58,
+            "observedCompletedFpsLowerBound": 29.858564693556836
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370215991,
+            "lastCapturedAt": 1797370215991,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370216023,
+            "lastCapturedAt": 1797370217287,
+            "uniqueCompletedObserved": 39,
+            "observedCompletedFpsLowerBound": 30.063291139240505
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370217323,
+            "lastCapturedAt": 1797370217323,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370217356,
+            "lastCapturedAt": 1797370218957,
+            "uniqueCompletedObserved": 49,
+            "observedCompletedFpsLowerBound": 29.981261711430356
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370218989,
+            "lastCapturedAt": 1797370219059,
+            "uniqueCompletedObserved": 3,
+            "observedCompletedFpsLowerBound": 28.57142857142857
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370219091,
+            "lastCapturedAt": 1797370219591,
+            "uniqueCompletedObserved": 16,
+            "observedCompletedFpsLowerBound": 30
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370219626,
+            "lastCapturedAt": 1797370219626,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370219656,
+            "lastCapturedAt": 1797370220991,
+            "uniqueCompletedObserved": 40,
+            "observedCompletedFpsLowerBound": 29.213483146067418
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370221025,
+            "lastCapturedAt": 1797370221025,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370221057,
+            "lastCapturedAt": 1797370221491,
+            "uniqueCompletedObserved": 14,
+            "observedCompletedFpsLowerBound": 29.953917050691246
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370221525,
+            "lastCapturedAt": 1797370221525,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370221559,
+            "lastCapturedAt": 1797370222192,
+            "uniqueCompletedObserved": 20,
+            "observedCompletedFpsLowerBound": 30.015797788309637
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370222225,
+            "lastCapturedAt": 1797370222225,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370222259,
+            "lastCapturedAt": 1797370222860,
+            "uniqueCompletedObserved": 19,
+            "observedCompletedFpsLowerBound": 29.950083194675543
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370222892,
+            "lastCapturedAt": 1797370222892,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370222923,
+            "lastCapturedAt": 1797370223793,
+            "uniqueCompletedObserved": 27,
+            "observedCompletedFpsLowerBound": 29.885057471264368
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370223826,
+            "lastCapturedAt": 1797370223860,
+            "uniqueCompletedObserved": 2,
+            "observedCompletedFpsLowerBound": 29.41176470588235
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370223895,
+            "lastCapturedAt": 1797370224462,
+            "uniqueCompletedObserved": 18,
+            "observedCompletedFpsLowerBound": 29.982363315696652
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370224492,
+            "lastCapturedAt": 1797370224492,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370224526,
+            "lastCapturedAt": 1797370227761,
+            "uniqueCompletedObserved": 98,
+            "observedCompletedFpsLowerBound": 29.984544049459043
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370227794,
+            "lastCapturedAt": 1797370227794,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370227828,
+            "lastCapturedAt": 1797370228468,
+            "uniqueCompletedObserved": 20,
+            "observedCompletedFpsLowerBound": 29.6875
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370228493,
+            "lastCapturedAt": 1797370228493,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370228528,
+            "lastCapturedAt": 1797370228993,
+            "uniqueCompletedObserved": 15,
+            "observedCompletedFpsLowerBound": 30.10752688172043
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370229027,
+            "lastCapturedAt": 1797370229091,
+            "uniqueCompletedObserved": 3,
+            "observedCompletedFpsLowerBound": 31.25
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370229125,
+            "lastCapturedAt": 1797370229560,
+            "uniqueCompletedObserved": 14,
+            "observedCompletedFpsLowerBound": 29.885057471264368
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370229594,
+            "lastCapturedAt": 1797370229594,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370229628,
+            "lastCapturedAt": 1797370232969,
+            "uniqueCompletedObserved": 100,
+            "observedCompletedFpsLowerBound": 29.63184675246932
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370233003,
+            "lastCapturedAt": 1797370233003,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370233042,
+            "lastCapturedAt": 1797370233271,
+            "uniqueCompletedObserved": 8,
+            "observedCompletedFpsLowerBound": 30.567685589519648
+          }
+        ]
+      },
+      "jpegObservedRawHashJoins": 1795,
+      "jpegRawMetadataNotObserved": 0,
+      "externalClockOffsetMustBeMeasuredSeparately": true,
+      "programmeReceived": false,
+      "network": false,
+      "ipcWrites": false
+    },
+    "hls": {
+      "version": 1,
+      "sourceUtcWindowStart": 1797370172976,
+      "sourceUtcWindowEnd": 1797370233279,
+      "windowSeconds": 60.303,
+      "native": {
+        "uniqueCompletedObserved": 1803,
+        "sourceSpanSeconds": 60.295,
+        "observedCompletedFpsLowerBound": 29.886391906459906,
+        "exactWindowObservedFps": 29.899009999502514,
+        "enqueuedSequenceFpsDiagnosticOnly": 29.886391906459906,
+        "firstCapturedAt": 1797370172976,
+        "lastCapturedAt": 1797370233271,
+        "startGapMs": 0,
+        "endGapMs": 8,
+        "windowCoveredWithin500ms": true,
+        "captureId": "01a27b90-916f-7642-ba51-522d2849014f",
+        "epoch": "8fdfe6d2-c8f9-432d-b3ee-498f251c9a4c",
+        "phaseSegments": [
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370172976,
+            "lastCapturedAt": 1797370172976,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370173008,
+            "lastCapturedAt": 1797370173042,
+            "uniqueCompletedObserved": 2,
+            "observedCompletedFpsLowerBound": 29.41176470588235
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370173075,
+            "lastCapturedAt": 1797370173508,
+            "uniqueCompletedObserved": 14,
+            "observedCompletedFpsLowerBound": 30.023094688221708
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370173541,
+            "lastCapturedAt": 1797370173541,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370173574,
+            "lastCapturedAt": 1797370174040,
+            "uniqueCompletedObserved": 15,
+            "observedCompletedFpsLowerBound": 30.04291845493562
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370174075,
+            "lastCapturedAt": 1797370174075,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370174109,
+            "lastCapturedAt": 1797370175376,
+            "uniqueCompletedObserved": 39,
+            "observedCompletedFpsLowerBound": 29.99210734017364
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370175408,
+            "lastCapturedAt": 1797370175408,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370175442,
+            "lastCapturedAt": 1797370176009,
+            "uniqueCompletedObserved": 18,
+            "observedCompletedFpsLowerBound": 29.982363315696652
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370176042,
+            "lastCapturedAt": 1797370176042,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370176077,
+            "lastCapturedAt": 1797370177022,
+            "uniqueCompletedObserved": 29,
+            "observedCompletedFpsLowerBound": 29.62962962962963
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370177050,
+            "lastCapturedAt": 1797370177050,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370177082,
+            "lastCapturedAt": 1797370177749,
+            "uniqueCompletedObserved": 21,
+            "observedCompletedFpsLowerBound": 29.98500749625187
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370177783,
+            "lastCapturedAt": 1797370177783,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370177817,
+            "lastCapturedAt": 1797370178479,
+            "uniqueCompletedObserved": 21,
+            "observedCompletedFpsLowerBound": 30.211480362537763
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370178516,
+            "lastCapturedAt": 1797370178516,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370178549,
+            "lastCapturedAt": 1797370179513,
+            "uniqueCompletedObserved": 30,
+            "observedCompletedFpsLowerBound": 30.08298755186722
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370179551,
+            "lastCapturedAt": 1797370179551,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370179581,
+            "lastCapturedAt": 1797370181446,
+            "uniqueCompletedObserved": 57,
+            "observedCompletedFpsLowerBound": 30.02680965147453
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370181482,
+            "lastCapturedAt": 1797370181482,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370181516,
+            "lastCapturedAt": 1797370181982,
+            "uniqueCompletedObserved": 15,
+            "observedCompletedFpsLowerBound": 30.04291845493562
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370182014,
+            "lastCapturedAt": 1797370182014,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370182049,
+            "lastCapturedAt": 1797370183349,
+            "uniqueCompletedObserved": 40,
+            "observedCompletedFpsLowerBound": 30
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370183382,
+            "lastCapturedAt": 1797370183415,
+            "uniqueCompletedObserved": 2,
+            "observedCompletedFpsLowerBound": 30.3030303030303
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370183452,
+            "lastCapturedAt": 1797370185450,
+            "uniqueCompletedObserved": 61,
+            "observedCompletedFpsLowerBound": 30.03003003003003
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370185482,
+            "lastCapturedAt": 1797370185482,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370185515,
+            "lastCapturedAt": 1797370185983,
+            "uniqueCompletedObserved": 15,
+            "observedCompletedFpsLowerBound": 29.91452991452991
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370186017,
+            "lastCapturedAt": 1797370186017,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370186049,
+            "lastCapturedAt": 1797370186514,
+            "uniqueCompletedObserved": 15,
+            "observedCompletedFpsLowerBound": 30.10752688172043
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370186549,
+            "lastCapturedAt": 1797370186549,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370186582,
+            "lastCapturedAt": 1797370187048,
+            "uniqueCompletedObserved": 15,
+            "observedCompletedFpsLowerBound": 30.04291845493562
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370187081,
+            "lastCapturedAt": 1797370187081,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370187115,
+            "lastCapturedAt": 1797370188117,
+            "uniqueCompletedObserved": 31,
+            "observedCompletedFpsLowerBound": 29.940119760479043
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370188151,
+            "lastCapturedAt": 1797370188182,
+            "uniqueCompletedObserved": 2,
+            "observedCompletedFpsLowerBound": 32.25806451612903
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370188216,
+            "lastCapturedAt": 1797370188650,
+            "uniqueCompletedObserved": 14,
+            "observedCompletedFpsLowerBound": 29.953917050691246
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370188682,
+            "lastCapturedAt": 1797370188682,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370188718,
+            "lastCapturedAt": 1797370190063,
+            "uniqueCompletedObserved": 41,
+            "observedCompletedFpsLowerBound": 29.739776951672862
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370190086,
+            "lastCapturedAt": 1797370190086,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370190120,
+            "lastCapturedAt": 1797370191320,
+            "uniqueCompletedObserved": 37,
+            "observedCompletedFpsLowerBound": 30
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370191352,
+            "lastCapturedAt": 1797370191352,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370191392,
+            "lastCapturedAt": 1797370192085,
+            "uniqueCompletedObserved": 22,
+            "observedCompletedFpsLowerBound": 30.303030303030305
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370192119,
+            "lastCapturedAt": 1797370192119,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370192153,
+            "lastCapturedAt": 1797370193486,
+            "uniqueCompletedObserved": 41,
+            "observedCompletedFpsLowerBound": 30.00750187546887
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370193518,
+            "lastCapturedAt": 1797370193518,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370193554,
+            "lastCapturedAt": 1797370194319,
+            "uniqueCompletedObserved": 24,
+            "observedCompletedFpsLowerBound": 30.065359477124183
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370194353,
+            "lastCapturedAt": 1797370194353,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370194387,
+            "lastCapturedAt": 1797370198435,
+            "uniqueCompletedObserved": 122,
+            "observedCompletedFpsLowerBound": 29.891304347826086
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370198472,
+            "lastCapturedAt": 1797370198472,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370198503,
+            "lastCapturedAt": 1797370198969,
+            "uniqueCompletedObserved": 15,
+            "observedCompletedFpsLowerBound": 30.04291845493562
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370199002,
+            "lastCapturedAt": 1797370199002,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370199035,
+            "lastCapturedAt": 1797370199668,
+            "uniqueCompletedObserved": 20,
+            "observedCompletedFpsLowerBound": 30.015797788309637
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370199702,
+            "lastCapturedAt": 1797370199702,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370199736,
+            "lastCapturedAt": 1797370200236,
+            "uniqueCompletedObserved": 16,
+            "observedCompletedFpsLowerBound": 30
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370200269,
+            "lastCapturedAt": 1797370200269,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370200304,
+            "lastCapturedAt": 1797370202015,
+            "uniqueCompletedObserved": 52,
+            "observedCompletedFpsLowerBound": 29.807130333138513
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370202046,
+            "lastCapturedAt": 1797370202046,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370202080,
+            "lastCapturedAt": 1797370202544,
+            "uniqueCompletedObserved": 15,
+            "observedCompletedFpsLowerBound": 30.17241379310345
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370202577,
+            "lastCapturedAt": 1797370202577,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370202611,
+            "lastCapturedAt": 1797370203515,
+            "uniqueCompletedObserved": 28,
+            "observedCompletedFpsLowerBound": 29.86725663716814
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370203547,
+            "lastCapturedAt": 1797370203547,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370203619,
+            "lastCapturedAt": 1797370204079,
+            "uniqueCompletedObserved": 15,
+            "observedCompletedFpsLowerBound": 30.434782608695652
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370204113,
+            "lastCapturedAt": 1797370204113,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370204146,
+            "lastCapturedAt": 1797370205004,
+            "uniqueCompletedObserved": 23,
+            "observedCompletedFpsLowerBound": 25.641025641025642
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370205034,
+            "lastCapturedAt": 1797370205034,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370205066,
+            "lastCapturedAt": 1797370207803,
+            "uniqueCompletedObserved": 83,
+            "observedCompletedFpsLowerBound": 29.959810010960904
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370207837,
+            "lastCapturedAt": 1797370207837,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370207868,
+            "lastCapturedAt": 1797370208501,
+            "uniqueCompletedObserved": 20,
+            "observedCompletedFpsLowerBound": 30.015797788309637
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370208540,
+            "lastCapturedAt": 1797370208540,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370208571,
+            "lastCapturedAt": 1797370210108,
+            "uniqueCompletedObserved": 47,
+            "observedCompletedFpsLowerBound": 29.928432010409892
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370210141,
+            "lastCapturedAt": 1797370210141,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370210174,
+            "lastCapturedAt": 1797370212381,
+            "uniqueCompletedObserved": 67,
+            "observedCompletedFpsLowerBound": 29.904848210240146
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370212413,
+            "lastCapturedAt": 1797370212413,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370212444,
+            "lastCapturedAt": 1797370213947,
+            "uniqueCompletedObserved": 46,
+            "observedCompletedFpsLowerBound": 29.940119760479043
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370213975,
+            "lastCapturedAt": 1797370214032,
+            "uniqueCompletedObserved": 2,
+            "observedCompletedFpsLowerBound": 17.543859649122805
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370214050,
+            "lastCapturedAt": 1797370215991,
+            "uniqueCompletedObserved": 59,
+            "observedCompletedFpsLowerBound": 29.881504379185987
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370216023,
+            "lastCapturedAt": 1797370216023,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370216054,
+            "lastCapturedAt": 1797370217323,
+            "uniqueCompletedObserved": 39,
+            "observedCompletedFpsLowerBound": 29.944838455476756
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370217356,
+            "lastCapturedAt": 1797370217356,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370217398,
+            "lastCapturedAt": 1797370218989,
+            "uniqueCompletedObserved": 49,
+            "observedCompletedFpsLowerBound": 30.16970458830924
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370219027,
+            "lastCapturedAt": 1797370219059,
+            "uniqueCompletedObserved": 2,
+            "observedCompletedFpsLowerBound": 31.25
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370219091,
+            "lastCapturedAt": 1797370219626,
+            "uniqueCompletedObserved": 17,
+            "observedCompletedFpsLowerBound": 29.906542056074766
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370219656,
+            "lastCapturedAt": 1797370219656,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370219690,
+            "lastCapturedAt": 1797370220991,
+            "uniqueCompletedObserved": 40,
+            "observedCompletedFpsLowerBound": 29.97694081475788
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370221025,
+            "lastCapturedAt": 1797370221025,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370221057,
+            "lastCapturedAt": 1797370222892,
+            "uniqueCompletedObserved": 56,
+            "observedCompletedFpsLowerBound": 29.97275204359673
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370222923,
+            "lastCapturedAt": 1797370222923,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370222958,
+            "lastCapturedAt": 1797370223826,
+            "uniqueCompletedObserved": 27,
+            "observedCompletedFpsLowerBound": 29.953917050691246
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370223860,
+            "lastCapturedAt": 1797370223860,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370223895,
+            "lastCapturedAt": 1797370224492,
+            "uniqueCompletedObserved": 19,
+            "observedCompletedFpsLowerBound": 30.150753768844222
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370224526,
+            "lastCapturedAt": 1797370224526,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370224560,
+            "lastCapturedAt": 1797370226492,
+            "uniqueCompletedObserved": 59,
+            "observedCompletedFpsLowerBound": 30.020703933747413
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370226527,
+            "lastCapturedAt": 1797370226527,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370226561,
+            "lastCapturedAt": 1797370227262,
+            "uniqueCompletedObserved": 22,
+            "observedCompletedFpsLowerBound": 29.957203994293867
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370227294,
+            "lastCapturedAt": 1797370227294,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370227325,
+            "lastCapturedAt": 1797370227794,
+            "uniqueCompletedObserved": 15,
+            "observedCompletedFpsLowerBound": 29.850746268656717
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370227828,
+            "lastCapturedAt": 1797370227828,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370227861,
+            "lastCapturedAt": 1797370228493,
+            "uniqueCompletedObserved": 20,
+            "observedCompletedFpsLowerBound": 30.063291139240505
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370228528,
+            "lastCapturedAt": 1797370228528,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370228561,
+            "lastCapturedAt": 1797370229027,
+            "uniqueCompletedObserved": 15,
+            "observedCompletedFpsLowerBound": 30.04291845493562
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370229061,
+            "lastCapturedAt": 1797370229091,
+            "uniqueCompletedObserved": 2,
+            "observedCompletedFpsLowerBound": 33.333333333333336
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370229125,
+            "lastCapturedAt": 1797370229594,
+            "uniqueCompletedObserved": 15,
+            "observedCompletedFpsLowerBound": 29.850746268656717
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370229628,
+            "lastCapturedAt": 1797370229628,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370229661,
+            "lastCapturedAt": 1797370231095,
+            "uniqueCompletedObserved": 44,
+            "observedCompletedFpsLowerBound": 29.986052998605302
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370231129,
+            "lastCapturedAt": 1797370231129,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370231162,
+            "lastCapturedAt": 1797370233003,
+            "uniqueCompletedObserved": 56,
+            "observedCompletedFpsLowerBound": 29.875067897881586
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370233042,
+            "lastCapturedAt": 1797370233042,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370233068,
+            "lastCapturedAt": 1797370233271,
+            "uniqueCompletedObserved": 7,
+            "observedCompletedFpsLowerBound": 29.556650246305416
+          }
+        ]
+      },
+      "jpeg": {
+        "uniqueCompletedObserved": 1795,
+        "sourceSpanSeconds": 60.295,
+        "observedCompletedFpsLowerBound": 29.75371092130359,
+        "exactWindowObservedFps": 29.766346616254584,
+        "enqueuedSequenceFpsDiagnosticOnly": 29.886391906459906,
+        "firstCapturedAt": 1797370172976,
+        "lastCapturedAt": 1797370233271,
+        "startGapMs": 0,
+        "endGapMs": 8,
+        "windowCoveredWithin500ms": true,
+        "captureId": "01a27b90-916f-7642-ba51-522d2849014f",
+        "epoch": "8fdfe6d2-c8f9-432d-b3ee-498f251c9a4c",
+        "phaseSegments": [
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370172976,
+            "lastCapturedAt": 1797370173042,
+            "uniqueCompletedObserved": 3,
+            "observedCompletedFpsLowerBound": 30.3030303030303
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370173075,
+            "lastCapturedAt": 1797370173476,
+            "uniqueCompletedObserved": 13,
+            "observedCompletedFpsLowerBound": 29.92518703241895
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370173508,
+            "lastCapturedAt": 1797370173508,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370173541,
+            "lastCapturedAt": 1797370174007,
+            "uniqueCompletedObserved": 15,
+            "observedCompletedFpsLowerBound": 30.04291845493562
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370174040,
+            "lastCapturedAt": 1797370174040,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370174075,
+            "lastCapturedAt": 1797370175342,
+            "uniqueCompletedObserved": 39,
+            "observedCompletedFpsLowerBound": 29.99210734017364
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370175376,
+            "lastCapturedAt": 1797370175376,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370175408,
+            "lastCapturedAt": 1797370175979,
+            "uniqueCompletedObserved": 18,
+            "observedCompletedFpsLowerBound": 29.772329246935204
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370176009,
+            "lastCapturedAt": 1797370176009,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370176042,
+            "lastCapturedAt": 1797370177714,
+            "uniqueCompletedObserved": 51,
+            "observedCompletedFpsLowerBound": 29.904306220095695
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370177749,
+            "lastCapturedAt": 1797370177749,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370177783,
+            "lastCapturedAt": 1797370178448,
+            "uniqueCompletedObserved": 20,
+            "observedCompletedFpsLowerBound": 28.57142857142857
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370178479,
+            "lastCapturedAt": 1797370178516,
+            "uniqueCompletedObserved": 2,
+            "observedCompletedFpsLowerBound": 27.027027027027028
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370178549,
+            "lastCapturedAt": 1797370181415,
+            "uniqueCompletedObserved": 87,
+            "observedCompletedFpsLowerBound": 30.006978367062107
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370181446,
+            "lastCapturedAt": 1797370181446,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370181482,
+            "lastCapturedAt": 1797370181948,
+            "uniqueCompletedObserved": 15,
+            "observedCompletedFpsLowerBound": 30.04291845493562
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370181982,
+            "lastCapturedAt": 1797370181982,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370182014,
+            "lastCapturedAt": 1797370183316,
+            "uniqueCompletedObserved": 40,
+            "observedCompletedFpsLowerBound": 29.953917050691242
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370183349,
+            "lastCapturedAt": 1797370183415,
+            "uniqueCompletedObserved": 3,
+            "observedCompletedFpsLowerBound": 30.3030303030303
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370183452,
+            "lastCapturedAt": 1797370185416,
+            "uniqueCompletedObserved": 60,
+            "observedCompletedFpsLowerBound": 30.04073319755601
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370185450,
+            "lastCapturedAt": 1797370185450,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370185482,
+            "lastCapturedAt": 1797370185952,
+            "uniqueCompletedObserved": 15,
+            "observedCompletedFpsLowerBound": 29.787234042553195
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370185983,
+            "lastCapturedAt": 1797370185983,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370186017,
+            "lastCapturedAt": 1797370186483,
+            "uniqueCompletedObserved": 15,
+            "observedCompletedFpsLowerBound": 30.04291845493562
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370186514,
+            "lastCapturedAt": 1797370186514,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370186549,
+            "lastCapturedAt": 1797370187014,
+            "uniqueCompletedObserved": 15,
+            "observedCompletedFpsLowerBound": 30.10752688172043
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370187048,
+            "lastCapturedAt": 1797370187048,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370187081,
+            "lastCapturedAt": 1797370188083,
+            "uniqueCompletedObserved": 31,
+            "observedCompletedFpsLowerBound": 29.940119760479043
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370188117,
+            "lastCapturedAt": 1797370188182,
+            "uniqueCompletedObserved": 3,
+            "observedCompletedFpsLowerBound": 30.769230769230766
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370188216,
+            "lastCapturedAt": 1797370188615,
+            "uniqueCompletedObserved": 13,
+            "observedCompletedFpsLowerBound": 30.075187969924812
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370188650,
+            "lastCapturedAt": 1797370188650,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370188682,
+            "lastCapturedAt": 1797370192053,
+            "uniqueCompletedObserved": 101,
+            "observedCompletedFpsLowerBound": 29.664787896766537
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370192085,
+            "lastCapturedAt": 1797370192085,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370192119,
+            "lastCapturedAt": 1797370193453,
+            "uniqueCompletedObserved": 41,
+            "observedCompletedFpsLowerBound": 29.98500749625187
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370193486,
+            "lastCapturedAt": 1797370193518,
+            "uniqueCompletedObserved": 2,
+            "observedCompletedFpsLowerBound": 31.25
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370193554,
+            "lastCapturedAt": 1797370194286,
+            "uniqueCompletedObserved": 23,
+            "observedCompletedFpsLowerBound": 30.05464480874317
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370194319,
+            "lastCapturedAt": 1797370194319,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370194353,
+            "lastCapturedAt": 1797370195970,
+            "uniqueCompletedObserved": 49,
+            "observedCompletedFpsLowerBound": 29.68460111317254
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370196039,
+            "lastCapturedAt": 1797370196039,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370196067,
+            "lastCapturedAt": 1797370198403,
+            "uniqueCompletedObserved": 71,
+            "observedCompletedFpsLowerBound": 29.965753424657535
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370198435,
+            "lastCapturedAt": 1797370198472,
+            "uniqueCompletedObserved": 2,
+            "observedCompletedFpsLowerBound": 27.027027027027028
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370198503,
+            "lastCapturedAt": 1797370198936,
+            "uniqueCompletedObserved": 14,
+            "observedCompletedFpsLowerBound": 30.023094688221708
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370198969,
+            "lastCapturedAt": 1797370198969,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370199002,
+            "lastCapturedAt": 1797370199634,
+            "uniqueCompletedObserved": 20,
+            "observedCompletedFpsLowerBound": 30.063291139240505
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370199668,
+            "lastCapturedAt": 1797370199668,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370199702,
+            "lastCapturedAt": 1797370200204,
+            "uniqueCompletedObserved": 16,
+            "observedCompletedFpsLowerBound": 29.8804780876494
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370200236,
+            "lastCapturedAt": 1797370200236,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370200269,
+            "lastCapturedAt": 1797370201982,
+            "uniqueCompletedObserved": 52,
+            "observedCompletedFpsLowerBound": 29.7723292469352
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370202015,
+            "lastCapturedAt": 1797370202015,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370202046,
+            "lastCapturedAt": 1797370203478,
+            "uniqueCompletedObserved": 43,
+            "observedCompletedFpsLowerBound": 29.329608938547487
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370203515,
+            "lastCapturedAt": 1797370203547,
+            "uniqueCompletedObserved": 2,
+            "observedCompletedFpsLowerBound": 31.25
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370203632,
+            "lastCapturedAt": 1797370204045,
+            "uniqueCompletedObserved": 13,
+            "observedCompletedFpsLowerBound": 29.055690072639226
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370204079,
+            "lastCapturedAt": 1797370204113,
+            "uniqueCompletedObserved": 2,
+            "observedCompletedFpsLowerBound": 29.41176470588235
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370204146,
+            "lastCapturedAt": 1797370204965,
+            "uniqueCompletedObserved": 21,
+            "observedCompletedFpsLowerBound": 24.420024420024422
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370205004,
+            "lastCapturedAt": 1797370205004,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370205034,
+            "lastCapturedAt": 1797370207768,
+            "uniqueCompletedObserved": 83,
+            "observedCompletedFpsLowerBound": 29.992684711046085
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370207803,
+            "lastCapturedAt": 1797370207803,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370207837,
+            "lastCapturedAt": 1797370208467,
+            "uniqueCompletedObserved": 20,
+            "observedCompletedFpsLowerBound": 30.158730158730158
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370208501,
+            "lastCapturedAt": 1797370208540,
+            "uniqueCompletedObserved": 2,
+            "observedCompletedFpsLowerBound": 25.641025641025642
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370208571,
+            "lastCapturedAt": 1797370212340,
+            "uniqueCompletedObserved": 114,
+            "observedCompletedFpsLowerBound": 29.981427434332712
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370212381,
+            "lastCapturedAt": 1797370212381,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370212413,
+            "lastCapturedAt": 1797370213374,
+            "uniqueCompletedObserved": 30,
+            "observedCompletedFpsLowerBound": 30.17689906347555
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370213409,
+            "lastCapturedAt": 1797370213409,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370213443,
+            "lastCapturedAt": 1797370213915,
+            "uniqueCompletedObserved": 15,
+            "observedCompletedFpsLowerBound": 29.661016949152543
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370213947,
+            "lastCapturedAt": 1797370214032,
+            "uniqueCompletedObserved": 3,
+            "observedCompletedFpsLowerBound": 23.52941176470588
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370214050,
+            "lastCapturedAt": 1797370215959,
+            "uniqueCompletedObserved": 58,
+            "observedCompletedFpsLowerBound": 29.858564693556836
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370215991,
+            "lastCapturedAt": 1797370215991,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370216023,
+            "lastCapturedAt": 1797370217287,
+            "uniqueCompletedObserved": 39,
+            "observedCompletedFpsLowerBound": 30.063291139240505
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370217323,
+            "lastCapturedAt": 1797370217323,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370217356,
+            "lastCapturedAt": 1797370218957,
+            "uniqueCompletedObserved": 49,
+            "observedCompletedFpsLowerBound": 29.981261711430356
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370218989,
+            "lastCapturedAt": 1797370219059,
+            "uniqueCompletedObserved": 3,
+            "observedCompletedFpsLowerBound": 28.57142857142857
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370219091,
+            "lastCapturedAt": 1797370219591,
+            "uniqueCompletedObserved": 16,
+            "observedCompletedFpsLowerBound": 30
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370219626,
+            "lastCapturedAt": 1797370219626,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370219656,
+            "lastCapturedAt": 1797370220991,
+            "uniqueCompletedObserved": 40,
+            "observedCompletedFpsLowerBound": 29.213483146067418
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370221025,
+            "lastCapturedAt": 1797370221025,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370221057,
+            "lastCapturedAt": 1797370221491,
+            "uniqueCompletedObserved": 14,
+            "observedCompletedFpsLowerBound": 29.953917050691246
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370221525,
+            "lastCapturedAt": 1797370221525,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370221559,
+            "lastCapturedAt": 1797370222192,
+            "uniqueCompletedObserved": 20,
+            "observedCompletedFpsLowerBound": 30.015797788309637
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370222225,
+            "lastCapturedAt": 1797370222225,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370222259,
+            "lastCapturedAt": 1797370222860,
+            "uniqueCompletedObserved": 19,
+            "observedCompletedFpsLowerBound": 29.950083194675543
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370222892,
+            "lastCapturedAt": 1797370222892,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370222923,
+            "lastCapturedAt": 1797370223793,
+            "uniqueCompletedObserved": 27,
+            "observedCompletedFpsLowerBound": 29.885057471264368
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370223826,
+            "lastCapturedAt": 1797370223860,
+            "uniqueCompletedObserved": 2,
+            "observedCompletedFpsLowerBound": 29.41176470588235
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370223895,
+            "lastCapturedAt": 1797370224462,
+            "uniqueCompletedObserved": 18,
+            "observedCompletedFpsLowerBound": 29.982363315696652
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370224492,
+            "lastCapturedAt": 1797370224492,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370224526,
+            "lastCapturedAt": 1797370227761,
+            "uniqueCompletedObserved": 98,
+            "observedCompletedFpsLowerBound": 29.984544049459043
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370227794,
+            "lastCapturedAt": 1797370227794,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370227828,
+            "lastCapturedAt": 1797370228468,
+            "uniqueCompletedObserved": 20,
+            "observedCompletedFpsLowerBound": 29.6875
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370228493,
+            "lastCapturedAt": 1797370228493,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370228528,
+            "lastCapturedAt": 1797370228993,
+            "uniqueCompletedObserved": 15,
+            "observedCompletedFpsLowerBound": 30.10752688172043
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370229027,
+            "lastCapturedAt": 1797370229091,
+            "uniqueCompletedObserved": 3,
+            "observedCompletedFpsLowerBound": 31.25
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370229125,
+            "lastCapturedAt": 1797370229560,
+            "uniqueCompletedObserved": 14,
+            "observedCompletedFpsLowerBound": 29.885057471264368
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370229594,
+            "lastCapturedAt": 1797370229594,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370229628,
+            "lastCapturedAt": 1797370232969,
+            "uniqueCompletedObserved": 100,
+            "observedCompletedFpsLowerBound": 29.63184675246932
+          },
+          {
+            "phase": "unclassified",
+            "firstCapturedAt": 1797370233003,
+            "lastCapturedAt": 1797370233003,
+            "uniqueCompletedObserved": 1,
+            "observedCompletedFpsLowerBound": null
+          },
+          {
+            "phase": "end-still",
+            "firstCapturedAt": 1797370233042,
+            "lastCapturedAt": 1797370233271,
+            "uniqueCompletedObserved": 8,
+            "observedCompletedFpsLowerBound": 30.567685589519648
+          }
+        ]
+      },
+      "jpegObservedRawHashJoins": 1795,
+      "jpegRawMetadataNotObserved": 0,
+      "externalClockOffsetMustBeMeasuredSeparately": true,
+      "programmeReceived": false,
+      "network": false,
+      "ipcWrites": false
+    }
+  },
+  "programmeReceived": false,
+  "movingGeometryAvMeasured": false,
+  "approvalGranted": false
+}

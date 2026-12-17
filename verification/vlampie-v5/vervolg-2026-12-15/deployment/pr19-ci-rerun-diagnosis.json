@@ -1,0 +1,136 @@
+{
+  "version": 1,
+  "purpose": "pr19-ci-rerun-diagnosis",
+  "recordedAt": "2026-12-16T00:20:08.515337+00:00",
+  "sourceSha": "22d1bf08953904e4df76c2b8a03bc07f75b035dc",
+  "sourceUnchanged": true,
+  "firstAttempt": {
+    "runId": 49678840161,
+    "attempt": 1,
+    "url": "https://github.com/milobingo/platform/actions/runs/49678840161/attempts/1",
+    "conclusion": "failure",
+    "job": "verify",
+    "jobId": 153022519842,
+    "failingStep": "Browser acceptance",
+    "standaloneChromiumTests": {
+      "passed": 10,
+      "failed": 0
+    },
+    "playwright": {
+      "total": 141,
+      "passed": 140,
+      "failed": 1,
+      "test": "tests/browser/vlampie-v5-program-media.spec.mjs:33",
+      "title": "rundown media holds the real runner until actual programme end and deliberate Next, while restoration never replays",
+      "failure": "Test timeout of 60000ms exceeded",
+      "operation": "locator.click after page.reload()",
+      "locator": "getByRole('button', { name: 'Activeer bestaande proefmix' })",
+      "logObservation": "Locator resolved to the button; click waited for visible, enabled and stable. The log does not identify which condition remained unmet or how much test time had already elapsed.",
+      "stackLocation": "tests/browser/vlampie-v5-program-media.spec.mjs:35:1683"
+    },
+    "newSourceLabels320And390": "passed",
+    "precedingOfflineBuildTypecheckAndProtectedChecks": "passed"
+  },
+  "targetedLocalRepeat": {
+    "executed": true,
+    "command": "pnpm exec playwright test tests/browser/vlampie-v5-program-media.spec.mjs --grep 'rundown media holds' --repeat-each=3 --workers=1 --reporter=line --output=<private-output-directory>",
+    "sourceSha": "22d1bf08953904e4df76c2b8a03bc07f75b035dc",
+    "passed": 3,
+    "failed": 0,
+    "reportedDurationSeconds": 27.3,
+    "exitCode": 0,
+    "originalControlsUsed": true,
+    "testTimeoutMs": 60000,
+    "forceClickUsed": false,
+    "sourceChanged": false,
+    "criteriaChanged": false,
+    "gateRelaxed": false,
+    "externalProviderOrStagingCall": false
+  },
+  "priorMainRun": {
+    "runId": 49677605150,
+    "url": "https://github.com/milobingo/platform/actions/runs/49677605150",
+    "playwrightPassed": 139,
+    "playwrightFailed": 0,
+    "sameTestPassed": true,
+    "sameTestReportedDurationSeconds": 6.9
+  },
+  "traceAvailability": {
+    "runArtifactsCount": 0,
+    "traceMentionedInLog": true,
+    "traceRetrieved": false,
+    "reason": "The workflow published no artifacts for this run; the runner-local trace path in the failure log cannot be retrieved from the run artifact API.",
+    "exactFailureTimingOrResourceCauseProven": false
+  },
+  "assessment": {
+    "sourceRegressionDemonstrated": false,
+    "likelyTransientBrowserOrResourceFluctuation": true,
+    "causeIsInferenceOnly": true,
+    "limits": "Three isolated passes and a prior main pass do not prove the cause of the original full-suite timeout. The PR source changes affect scoped monitor headers and an OBS lifecycle locator, not this fixture button.",
+    "proposedAction": "Exact main-CI and temporary R4 app deployment passed, followed by actual UI-only 320/390/1920 verification. Ordinary R4 closure is independently verified. Await the normal-configuration retirement deployment and final health/preservation review; no new AV or full-release claim.",
+    "identicalFullRerunPassed": true
+  },
+  "fullRerun": {
+    "runId": 49678840161,
+    "attempt": 2,
+    "sourceSha": "22d1bf08953904e4df76c2b8a03bc07f75b035dc",
+    "statusAtInspection": "completed",
+    "conclusionAtInspection": "success",
+    "url": "https://github.com/milobingo/platform/actions/runs/49678840161/attempts/2",
+    "passedClaimed": true,
+    "jobId": 153034067879,
+    "completedAt": "2026-12-16T00:34:11Z",
+    "standaloneChromiumTests": {
+      "passed": 10,
+      "failed": 0
+    },
+    "playwright": {
+      "total": 141,
+      "passed": 141,
+      "failed": 0,
+      "reportedDurationMinutes": 6.3,
+      "sameTestPassed": true,
+      "sameTestReportedDurationSeconds": 7.0
+    },
+    "allWorkflowChecksPassed": true,
+    "forceClickUsed": false,
+    "sourceChanged": false,
+    "criteriaChanged": false,
+    "gateRelaxed": false
+  },
+  "staging": {
+    "sourceSha": "8f0d8a3168d338036bc421ef290490c12381a6c7",
+    "releaseId": "49687049553-1",
+    "configId": "staging-vlampie-v5-broadcast-r4-2026-12-15",
+    "newSourceDeployedClaimed": true,
+    "postUpdateActualLabelsRetested": true,
+    "postUpdateObserverPurpose": "UI-only after media stop; no new AV readiness claim",
+    "actualUIReport": "r4-post-update-ui-report.json",
+    "actualUIRootReview": "r4-post-update-ui-root-review.json",
+    "normalConfigurationRetirement": {
+      "deployRun": 49688491460,
+      "configId": "staging-vlampie-v5-2026-12-15",
+      "sourceSha": "8f0d8a3168d338036bc421ef290490c12381a6c7",
+      "finalHealthAndPreservationPending": true
+    }
+  },
+  "credentialsPrinted": false,
+  "updatedAt": "2026-12-16T01:00:32.057868+00:00",
+  "mergedSource": {
+    "pullRequest": 19,
+    "sha": "8f0d8a3168d338036bc421ef290490c12381a6c7",
+    "exactMainCI": {
+      "runId": 49684668876,
+      "url": "https://github.com/milobingo/platform/actions/runs/49684668876",
+      "headSha": "8f0d8a3168d338036bc421ef290490c12381a6c7",
+      "statusAtInspection": "completed",
+      "conclusionAtInspection": "success"
+    },
+    "deployedClaimed": true
+  },
+  "initialActualCallRelease": {
+    "sourceSha": "f784543d83a2b6cb8d94bd2bfdbb2de526c75941",
+    "releaseId": "49676516521-1",
+    "newSourceAVRetestClaimed": false
+  }
+}

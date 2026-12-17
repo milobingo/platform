@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "kind": "preserved-normal-closure-tool-packaging-failure-and-diagnosis",
+  "scope": "Tool packaging; no app or call guard weakened",
+  "selectedActualReadonlyDiagnosisAfterFailure": {
+    "version": 1,
+    "gameId": "cedb402c-8da7-4b0f-87ce-b3743ab0b266",
+    "at": 1797382579083,
+    "game": {
+      "status": "running",
+      "phase": "running",
+      "mode": "manual",
+      "paused": true,
+      "goalWon": false,
+      "balls": 0,
+      "lastNumber": null,
+      "hold": false,
+      "callIdPresent": false,
+      "resultIdPresent": false,
+      "pending": false,
+      "windowOpen": false,
+      "controlLeaseActive": true
+    },
+    "broadcast": {
+      "exists": true,
+      "status": "prepared",
+      "stoppedAt": null,
+      "egressIdStored": false,
+      "controlPresent": false
+    },
+    "output": {
+      "producerGeneration": 4,
+      "producerMatchesShow": true,
+      "producerLeaseActive": true,
+      "outputLeaseActive": false,
+      "routing": true
+    },
+    "studio": {
+      "source": "2d",
+      "nativePresent": false,
+      "nativeGrantPresent": false,
+      "compositorPresent": true,
+      "compositorConnected": false,
+      "compositorGrantPresent": true
+    },
+    "obsAccess": {
+      "storedScopePresent": true,
+      "configured": true
+    },
+    "ordinaryGets": [
+      {
+        "path": "/api/bingo/games/cedb402c-8da7-4b0f-87ce-b3743ab0b266",
+        "status": 200
+      },
+      {
+        "path": "/api/studio-3d?game=cedb402c-8da7-4b0f-87ce-b3743ab0b266",
+        "status": 200
+      },
+      {
+        "path": "/api/obs/access?gameId=cedb402c-8da7-4b0f-87ce-b3743ab0b266",
+        "status": 200
+      },
+      {
+        "path": "/api/output",
+        "status": 200
+      }
+    ],
+    "gameOrLeaseWrites": 0,
+    "ownerReloaded": false,
+    "newPageCreated": false,
+    "providerCalls": 0,
+    "providerMutations": 0,
+    "credentialsIncluded": false
+  },
+  "hostLimitedScopeFilesExistenceOnlyAfterFailure": {
+    "version": 1,
+    "gameId": "cedb402c-8da7-4b0f-87ce-b3743ab0b266",
+    "at": 1797382580803,
+    "scopeFilesExist": {
+      "control-session.json": true,
+      "compositor-session.json": true,
+      "output-session.json": true,
+      "publisher-session.json": true,
+      "viewer-session.json": true,
+      "engine-session.json": false
+    },
+    "fileContentsRead": false,
+    "mutations": false
+  },
+  "sensitiveFreeLocalModuleInitReproduction": {
+    "version": 1,
+    "at": 1797382619463,
+    "kind": "sensitive-free-local-ESM-package-init-only",
+    "node": "v24.18.0",
+    "probes": [
+      {
+        "fileName": "without-banner.mjs",
+        "sha256": "800efba290b63e809f5e95ca3f6c6fbb3e556088dd9320aaf172aa869ab2b01b",
+        "exit": 2,
+        "result": {
+          "version": 1,
+          "pgModuleInit": false,
+          "reason": "Dynamic require of \"events\" is not supported",
+          "databaseConstructed": false,
+          "networkRequests": 0
+        }
+      },
+      {
+        "fileName": "with-banner.mjs",
+        "sha256": "8cb0ee85373ab1d9dda8ea0402d56dd2484a8b464cc7438c2896946a7f4049e9",
+        "exit": 0,
+        "result": {
+          "version": 1,
+          "pgModuleInit": true,
+          "databaseConstructed": false,
+          "networkRequests": 0
+        }
+      }
+    ],
+    "processEnvironmentIncludedCredentials": false,
+    "runtimeEnvLoaded": false,
+    "databaseConstructed": false,
+    "databaseQueries": 0,
+    "APIRequests": 0,
+    "stagingActions": 0,
+    "providerActions": 0,
+    "interpretation": "Bundled pg CommonJS module initialization requires Node createRequire banner in ESM. No close attempt was retried."
+  },
+  "firstFailureInterpretation": "The original ESM closure tool lacked a Node createRequire banner; bundled pg module initialization failed before stop/revoke. Ordinary selected GETs proved prepared broadcast and remaining scopes; no blind retry was made. Root separately reviewed and ran the corrected normal closure tool.",
+  "resolutionIsSeparateAuthorisedExecution": true,
+  "finalActualClosureProof": "r4-final-provider-closure.json",
+  "rawCredentialsOrOwnerCDPMetadataPublished": false,
+  "actualCallSamplesModified": false
+}

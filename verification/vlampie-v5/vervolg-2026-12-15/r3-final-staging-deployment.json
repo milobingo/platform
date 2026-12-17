@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "verifiedAt": 1797374632741,
+  "revision": "fd56eb04b2b88e3694cbd4b8ec5036c8eebe8f75",
+  "releaseId": "49662940351-3",
+  "configVersion": "staging-vlampie-v5-broadcast-r3-2026-12-15",
+  "mainCi": {
+    "id": 49659551506,
+    "conclusion": "success",
+    "url": "https://github.com/milobingo/platform/actions/runs/49659551506"
+  },
+  "deploy": {
+    "conclusion": "success",
+    "headSha": "fd56eb04b2b88e3694cbd4b8ec5036c8eebe8f75",
+    "jobs": [
+      {
+        "completedAt": "2026-12-15T22:43:17Z",
+        "conclusion": "success",
+        "name": "deploy",
+        "startedAt": "2026-12-15T22:39:55Z",
+        "status": "completed",
+        "url": "https://github.com/milobingo/platform/actions/runs/49662940351/job/152975471355"
+      },
+      {
+        "completedAt": "2026-12-15T22:26:07Z",
+        "conclusion": "success",
+        "name": "release-gate",
+        "startedAt": "2026-12-15T22:25:48Z",
+        "status": "completed",
+        "url": "https://github.com/milobingo/platform/actions/runs/49662940351/job/152975474249"
+      },
+      {
+        "completedAt": "2026-12-15T22:43:41Z",
+        "conclusion": "success",
+        "name": "verify-public",
+        "startedAt": "2026-12-15T22:43:21Z",
+        "status": "completed",
+        "url": "https://github.com/milobingo/platform/actions/runs/49662940351/job/152977694995"
+      }
+    ],
+    "status": "completed",
+    "url": "https://github.com/milobingo/platform/actions/runs/49662940351",
+    "attempt": 3
+  },
+  "publicHealth": {
+    "status": "ok",
+    "revision": "fd56eb04b2b88e3694cbd4b8ec5036c8eebe8f75",
+    "releaseId": "49662940351-3",
+    "configVersion": "staging-vlampie-v5-broadcast-r3-2026-12-15",
+    "checks": [
+      "http"
+    ]
+  },
+  "productionChanged": false,
+  "rehearsalScopeOnly": true,
+  "priorFailedAttemptsPreserved": [
+    "r3-final-deploy-first-refusal.json",
+    "r3-final-deploy-second-refusal.json"
+  ]
+}

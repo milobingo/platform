@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "gameId": "02704d1c-297c-473c-8765-0315e8a56f3d",
+  "generation": 3,
+  "at": 1797370465414,
+  "purpose": "one-instrumented-readonly-bootstrap-diagnosis",
+  "contexts": 1,
+  "sameContextObject": true,
+  "ownerContextIndex": 0,
+  "newContextIndex": 0,
+  "ownerBrowserContextId": "33724E6D1F446CD73C1B745B9F02304B",
+  "newBrowserContextId": "DDA40C351185015BF5167FCED4752254",
+  "ownerCookieCount": 0,
+  "newCookieCount": 0,
+  "targetCountsBefore": 2,
+  "owner": {
+    "path": "/",
+    "hash": "#/vlampie-v5/02704d1c-297c-473c-8765-0315e8a56f3d",
+    "title": "Milo & Friends BingoShow",
+    "production": "vlampie",
+    "workspace": "operator",
+    "bodyLength": 2571,
+    "readyState": "complete",
+    "engineProduction": null
+  },
+  "initial": {
+    "path": "blank",
+    "title": "",
+    "readyState": "complete"
+  },
+  "actual": {
+    "path": "/login",
+    "hash": "",
+    "title": "Milo & Friends BingoShow",
+    "production": null,
+    "workspace": null,
+    "bodyLength": 173,
+    "readyState": "complete",
+    "engineProduction": null
+  },
+  "navigation": [
+    {
+      "path": "/",
+      "hash": "#/vlampie-v5/02704d1c-297c-473c-8765-0315e8a56f3d",
+      "originMatches": true
+    },
+    {
+      "path": "/",
+      "hash": "#/vlampie-v5/02704d1c-297c-473c-8765-0315e8a56f3d",
+      "originMatches": true
+    },
+    {
+      "path": "/login",
+      "hash": "",
+      "originMatches": true
+    },
+    {
+      "path": "/login",
+      "hash": "",
+      "originMatches": true
+    }
+  ],
+  "blockedWrites": 0,
+  "blockedExternal": 0,
+  "blockedSockets": 0,
+  "sourceActions": 0,
+  "leaseActions": 0,
+  "credentialsPrinted": false,
+  "conclusion": "Harness context collapse: Playwright same context object, distinct actual CDP browserContextId; new unauthenticated tab redirected to /login. No application authorization defect established."
+}

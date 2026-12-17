@@ -1,0 +1,152 @@
+{
+  "manifest": {
+    "version": 1,
+    "mode": "offline-vsm-new-window",
+    "createdAt": 1797376702922,
+    "expiresAt": 1797379102922,
+    "durationLimitMs": 2400000,
+    "podId": "4gfnut4nr5l0xr",
+    "api": false,
+    "oldR3RightsUsed": false,
+    "audio": false,
+    "whip": false,
+    "sourceCommit": "7437791",
+    "fakeGameId": "872ae65a-5e20-42f2-9ece-3dbe63e1101a",
+    "fakeEngineId": "304c13f7-ce5d-49a5-b773-6f74110d6411",
+    "generation": 1,
+    "nativeBuildSHA256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+    "planSha256": "f36642fd8a5938c9a0a03b39c53f90677f34dc35b1f2643adf33d9649e1b5b5c",
+    "bundleSha256": "2267a82f419ad24fdf66053593ca57c13e686ef2c320f297d4303b9a91c5723f",
+    "controllerSha256": "d0cb309856f14d8c28877ffcf03f475298570d0ae5f9b40090e089a86f882ab9",
+    "previousFailuresPreserved": 4,
+    "phaseSourceSHA256": "58975bf9cf67184fe379ca039f9a63c79d767b847735bf53c42a8c6eaff9793d",
+    "localTargetedTestsPassed": 27,
+    "originalDDCSeedSha256": "c7cb1a9b82101f903705890d7f0a740f3fb1f215fb2f121b508f27e9d38a9546",
+    "oldRuntimeCacheUsedAsSeed": false,
+    "oldPhaseProofUsed": false,
+    "candidateAppliedToCurrent": false
+  },
+  "started": {
+    "version": 1,
+    "startedAt": 1797376713983,
+    "expiresAt": 1797379102922,
+    "pid": 177264,
+    "operatorSha256": "d0cb309856f14d8c28877ffcf03f475298570d0ae5f9b40090e089a86f882ab9",
+    "api": false,
+    "oldR3RightsUsed": false,
+    "audio": false
+  },
+  "status": "failed",
+  "completed": {
+    "version": 1,
+    "finishedAt": 1797377054183,
+    "expiresAt": 1797379102922,
+    "elapsedSeconds": 340.19978851731867,
+    "phases": [],
+    "passed": false,
+    "failure": {
+      "kind": "RuntimeError",
+      "reason": "Offline phase failed: baseline1"
+    },
+    "candidateAppliedToCurrent": false,
+    "api": false,
+    "oldR3RightsUsed": false,
+    "audio": false
+  },
+  "lastResolvedQuery": {
+    "value": 1,
+    "lastSetBy": "Constructor",
+    "lineLength": 111,
+    "matchOffset": 30,
+    "lineSha256": "f63d65bef6e998b237562c1b7cb8ad2a4b850951dea873e244d6f6b3a0e42625",
+    "diagnosticPrefix": "[2026.12.15-23.22.30:152][  0]r.Shadow.Virtual.NonNanite.IncludeInCoarsePages = \"1\"      LastSetBy: Constructor"
+  },
+  "actualA1StartAt": 1797376954430,
+  "actualA1StartFrame": 1,
+  "finalNativePacket": {
+    "sequence": 416,
+    "sessionId": "fda1eb98-079b-4aa0-82f1-5865d81ced93",
+    "issuedAt": 1797377051194,
+    "expiresAt": 1797377061194,
+    "commands": [],
+    "resultPresentation": {
+      "id": "9a7616cd-0983-4f85-9105-639d1b986747",
+      "resultId": "5cef9562-9257-4f42-8e04-ef089f9f92b9",
+      "mode": "start"
+    },
+    "sha256": "2b95e1bdb3b30ab5e74873c5da56c3531724d9c233d1b0012782af4c18f57cc8"
+  },
+  "finalNativeReceipt": {
+    "sequence": 416,
+    "sessionId": "fda1eb98-079b-4aa0-82f1-5865d81ced93",
+    "status": "applied",
+    "mtime": 1797377051199,
+    "resultState": {
+      "loaded": true,
+      "visible": true,
+      "released": true,
+      "frame": 2459,
+      "frameCount": 2460,
+      "gameCode": "case",
+      "presentationId": "9a7616cd-0983-4f85-9105-639d1b986747",
+      "resultId": "5cef9562-9257-4f42-8e04-ef089f9f92b9",
+      "geometrySha256": "ab98957d8983cc0d866dd58d9b8cdf7af0632b1f1eba7f33865cb06a34387875",
+      "preparationHash": "8921b95607fa48e6ac89074b1b279007141c199437cf9c3066f580ef1ea2afc1",
+      "localAudio": false,
+      "visibleMeshes": 0,
+      "objectCount": 622
+    },
+    "commands": [],
+    "localAudio": false,
+    "sha256": "61b917a02e4105ce607c4f342a634ac5e0266f3954bf6ebf30282abac847e7e2"
+  },
+  "warningLogEntries": 1,
+  "warningCountIsIncidentCount": false,
+  "phaseProofExists": false,
+  "measurementRecordExists": false,
+  "phaseCadenceQualified": false,
+  "measurementsReconstructed": false,
+  "laterPhasesStarted": false,
+  "failureStep": "verified-end-heartbeat",
+  "failureCode": "native_receipt_wait_timeout",
+  "sourceRisk": {
+    "file": "unreal/DuindorpV22/tests/native-protocol-rehearsal.py",
+    "lines": [
+      58,
+      121,
+      135,
+      136
+    ],
+    "description": "The end loop passes its possibly sub-poll residual budget to a request that sleeps25ms between reads. The final native ACK416 was nevertheless written5ms after its packet. A deadline/poll boundary race is plausible; missing sub-call monotonic traces prevent an exact runtime-cause claim."
+  },
+  "preservation": {
+    "at": 1797377105514,
+    "files": 3853,
+    "bytes": 527698907,
+    "treeSha256": "0d36ffa1c8fd241e968f876b3902d3b22b383230db34626e230d43e8fabbe52c",
+    "preservationSha256": "be4de4bef2668f0992784d90b422cf1a6bb33bdf88001a72d61b9eab527e1aa6"
+  },
+  "logHashes": {
+    "protocol.log": "4cfa84a4abb30bdb7b09aa5e356d7b8b9545bac724bcc31aed2a9bf4a3f71f0b",
+    "native-vulkan.log": "15a8cc9083e8a26539559359ec6ec61391f2a35a21a0201ff02d37040e8bab90",
+    "baseline1.log": "a477024bb6d2b0c925e35be1bfa3aa9589419bba1778181865f0a45e0279fea9"
+  },
+  "cleanupOriginalAudit": {
+    "version": 1,
+    "checkedAt": 1797377125414,
+    "originalFiles": 490,
+    "originalBytes": 148338449,
+    "persistentFilesVerified": 36,
+    "nativeSourcesVerified": 26,
+    "mismatches": [],
+    "manifestSha256": "34b6702b9c04d6c61d41ae3de24a3eb0e71f89c9ed1d78d83187cd6decbdfe0b",
+    "frozenNativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+    "preservedPriorBuildSha256": "773d0d7689819ba6d0485aacd1f5da65e254cf1ee692957c4b421515bd21f891",
+    "ownV5RendererPids": [],
+    "originalsChanged": false,
+    "r3SessionClosed": true,
+    "writesToOriginals": false
+  },
+  "candidateAppliedToCurrent": false,
+  "programmeConfirmed": false
+}
