@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "observedAt": 1797470707072,
+  "environment": "GitHub Actions",
+  "commit": "c6980f2dd5fdace5edae14cc4a99ebcd8bb171d2",
+  "runId": 49948688935,
+  "url": "https://github.com/milobingo/platform/actions/runs/49948688935",
+  "status": "mislukt",
+  "failedStep": "Offline contract tests",
+  "failedChecks": [
+    "check-obs-source-ui",
+    "check-obs-recovery"
+  ],
+  "actualFailure": {
+    "reason": "Legacy contracts expect another automatic unlock after autoplay was blocked; the new scheduler deliberately waits for an explicit user gesture.",
+    "actualUnlocks": 1,
+    "expectedByLegacyTests": 2
+  },
+  "newGestureChecksPassed": 11,
+  "buildExecuted": false,
+  "browserAcceptanceExecuted": false,
+  "stagingDeployed": false,
+  "releaseGatePassed": false,
+  "priorMainRun": {
+    "id": 49947266817,
+    "commit": "72c46d2f402a2a045e876cd7175d1cc95d76818e",
+    "conclusion": "cancelled",
+    "cause": "Later main push used the same cancel-in-progress concurrency group."
+  },
+  "nextAction": "Update the obsolete behavioral tests, run both full OBS suites and new gesture checks, review, then require a fresh exact-main full CI. No failed-run waiver."
+}
