@@ -12,6 +12,7 @@ import {v51R4RuntimeScope as v51FullRuntimeScope} from './rehearsal-r4-binding.m
 import {v51HlsRehearsalConfig,runV51HlsRehearsal} from './rehearsal-r4-hls.mjs';
 import {commonNtpClockBounds} from '../vlampie-v5/private-clock-bounds.mjs';
 import {rehearsalRequire as check} from './rehearsal-journal.mjs';
+import {readStrictHlsJson} from './rehearsal-hls-private-json.mjs';
 const R4='6927c706-5b2c-4170-8499-9d9a90af449e',ORIGIN='https://milo-staging.dgwebservices.nl';
 const path=v=>typeof v==='string'&&v.startsWith('/')&&resolve(v)===v&&!v.includes('\0'),uuid=v=>/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(v||'');
 export function v51HlsWatchConfig(c,{now=Date.now()}={}){
@@ -34,7 +35,7 @@ export function v51HlsClockPair(pair,c,{now=Date.now()}={}){
  check(pair?.version===1&&pair.gameId===c.gameId&&pair.marker===c.marker&&pair.generation===c.generation&&pair.expiresAt===c.expiresAt&&Number.isSafeInteger(pair.recordedAt)&&pair.recordedAt<=now+500&&now-pair.recordedAt<=240000,'v51_hls_watch_clock_pair');
  commonNtpClockBounds(pair.receiverProbe,pair.sourceProbe,{now});return {receiver:pair.receiverProbe,source:pair.sourceProbe,recordedAt:pair.recordedAt};
 }
-async function readPrivate(file,max=4*1024*1024){check(path(file),'v51_hls_watch_path');const f=await open(file,constants.O_RDONLY|constants.O_NOFOLLOW);try{const st=await f.stat();check(st.isFile()&&st.uid===process.getuid()&&st.nlink===1&&(st.mode&0o777)===0o600&&st.size>2&&st.size<=max&&await realpath(file)===file,'v51_hls_watch_private_file');return JSON.parse(await f.readFile('utf8'));}finally{await f.close();}}
+async function readPrivate(file,max=4*1024*1024){check(path(file),'v51_hls_watch_path');return readStrictHlsJson(file,max);}
 async function privateDir(file){const st=await lstat(file);check(st.isDirectory()&&!st.isSymbolicLink()&&st.uid===process.getuid()&&(st.mode&0o777)===0o700&&await realpath(file)===file,'v51_hls_watch_directory');}
 async function atomicPrivate(file,value,{replace=false}={}){const temporary=file+'.'+randomUUID()+'.tmp',f=await open(temporary,constants.O_WRONLY|constants.O_CREAT|constants.O_EXCL|constants.O_NOFOLLOW,0o600);try{await f.writeFile(JSON.stringify(value)+'\n');await f.sync();}finally{await f.close();}try{if(replace)await rename(temporary,file);else await link(temporary,file);const d=await open(dirname(file),constants.O_RDONLY|constants.O_DIRECTORY|constants.O_NOFOLLOW);try{await d.sync();}finally{await d.close();}}finally{await unlink(temporary).catch(()=>{});}}
 export function v51HlsClockArchiveFiles(names){const files=names.filter(n=>/^\d+\.json$/.test(n)).sort((a,b)=>Number(b.slice(0,-5))-Number(a.slice(0,-5)));check(files.length&&files.length<=96,'v51_hls_watch_clock_missing');return files;}

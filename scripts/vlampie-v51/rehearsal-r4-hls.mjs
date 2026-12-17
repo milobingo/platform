@@ -1,7 +1,6 @@
 /** R4 source-only variant of rehearsal-hls.mjs; original SHA256 d252ca6445f15741fdc0be81b264fa783fa590d179dbaaaadd32ea9ccb650fab. No R2 runtime bytes are changed. */
 import {v51R4RuntimeScope as v51FullRuntimeScope} from './rehearsal-r4-binding.mjs';
-import {open,lstat,realpath,mkdir,writeFile} from 'node:fs/promises';
-import {constants} from 'node:fs';
+import {lstat,realpath,mkdir,writeFile} from 'node:fs/promises';
 import {resolve,join} from 'node:path';
 import {hostname} from 'node:os';
 import {pathToFileURL} from 'node:url';
@@ -11,13 +10,14 @@ import {PRIVATE_FIXTURE_ORIGIN,PRIVATE_FIXTURE_OWNER,PRIVATE_FIXTURE_ACCOUNTS} f
 import {validatePrivateReceiveConfig,runPrivateReceiveProbe} from '../vlampie-v5/private-receive-probe.mjs';
 import {commonNtpClockBounds} from '../vlampie-v5/private-clock-bounds.mjs';
 import {rehearsalRequire as check} from './rehearsal-journal.mjs';
+import {readStrictHlsJson} from './rehearsal-hls-private-json.mjs';
 export const V51_HLS_GAME='6927c706-5b2c-4170-8499-9d9a90af449e',V51_HLS_MARKER='c8d8db91-117d-4ff4-89f0-7531a088f4e2';
 const canonical=value=>typeof value==='string'&&value.startsWith('/')&&resolve(value)===value&&!value.includes('\0');
 export function v51HlsRehearsalConfig(raw,{now=Date.now()}={}){
  check(raw?.version===1&&raw.origin===PRIVATE_FIXTURE_ORIGIN&&v51FullRuntimeScope(raw,{now})&&raw.ownerId===PRIVATE_FIXTURE_OWNER&&raw.realParticipants===0&&raw.syntheticFamilies===true&&[0,1].includes(raw.familyIndex)&&raw.expiresAt>now+110000&&raw.expiresAt<=now+4*3600000&&Number.isInteger(raw.seconds)&&raw.seconds>=20&&raw.seconds<=90&&canonical(raw.familyBrowserFile)&&canonical(raw.workRoot),'v51_hls_scope');
  check((raw.receiverClockFile===undefined)===(raw.sourceClockFile===undefined)&&(!raw.receiverClockFile||canonical(raw.receiverClockFile)&&canonical(raw.sourceClockFile)),'v51_hls_clock_paths');return raw;
 }
-async function readPrivate(file,maximumBytes=32768){check(canonical(file),'v51_hls_private_path');const input=await open(file,constants.O_RDONLY|constants.O_NOFOLLOW);try{const st=await input.stat();check(st.isFile()&&st.uid===process.getuid()&&st.nlink===1&&(st.mode&0o777)===0o600&&st.size>1&&st.size<=maximumBytes&&await realpath(file)===file,'v51_hls_private_file');return JSON.parse(await input.readFile('utf8'));}finally{await input.close();}}
+async function readPrivate(file,maximumBytes=32768){check(canonical(file),'v51_hls_private_path');return readStrictHlsJson(file,maximumBytes,{minimumBytes:2,failureCode:'v51_hls_private_file'});}
 /** Exactly the existing fixed family's ordinary read/watch routes. No login,
  * provider settings, control action, publication or receiver renewal. cast
  * registers one normal short-lived receive-only HLS capability on the server. */

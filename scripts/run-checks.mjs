@@ -73,6 +73,7 @@ checks.unshift('tests/private-publication-hold.test.mjs','tests/vlampie-v51-r4-p
 checks.unshift('tests/vlampie-v51-direct-whip-probe.test.mjs','tests/vlampie-v51-direct-whip-ice.test.mjs','tests/vlampie-v51-direct-whip-consent.test.mjs');
 checks.unshift('tests/vlampie-v51-r4-app-scope.test.mjs');
 checks.unshift('tests/vlampie-v51-direct-whip-staging-proxy.test.mjs','tests/vlampie-v51-direct-whip-staging-probe.test.mjs','tests/vlampie-v51-direct-whip-frames.test.mjs');
+checks.unshift('tests/vlampie-v51-hls-private-json.test.mjs');
 await mkdir('verification/local-testlogs',{recursive:true});
 const results=[];
 for(const path of checks){
