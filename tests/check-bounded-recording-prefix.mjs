@@ -5,6 +5,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {withV51BoundedRecordingPrefix,runV51BoundedPrefixTool,v51BoundedPrefixUrl} from '../scripts/vlampie-v51/bounded-recording-prefix.mjs';
+import {v51BoundedClipArguments} from '../scripts/vlampie-v51/bounded-recording-clip.mjs';
 const bytes=Buffer.alloc(100000,97),sha256=createHash('sha256').update(bytes).digest('hex');
 async function fixture(fn){const directory=await mkdtemp(join(tmpdir(),'v51-prefix-test-'));await chmod(directory,0o700);try{const file=join(directory,'received.webm');await writeFile(file,bytes,{mode:0o600});await fn({file,bytes:bytes.length,sha256},directory);}finally{await rm(directory,{recursive:true,force:true});}}
 test('real inherited fd3 exposes the original prefix; append is allowed and the fixed EOF is explicit',async()=>fixture(async p=>{
@@ -24,4 +25,7 @@ test('callback failure closes the descriptor and keeps the original bytes',async
 test('input URL and child output remain bounded; no unbounded end=0 or invented frame rate',async()=>{
  for(const n of [0,99999,-1,NaN,6*1024**3+1])assert.throws(()=>v51BoundedPrefixUrl(n));
  await fixture(async p=>assert.rejects(withV51BoundedRecordingPrefix(p,input=>runV51BoundedPrefixTool(input,process.execPath,['-e','process.stdout.write("x".repeat(200));'],{maxBytes:100})),/v51_bounded_tool_output_limit/));
+});
+test('accurate input seek precedes the input; duration and original codec/framerate policy are preserved',()=>{
+ const args=v51BoundedClipArguments({prefixBytes:100000,fromSeconds:7000,seconds:86},'/private/temp.mp4');assert.ok(args.indexOf('-ss')<args.indexOf('-i'));assert.ok(args.indexOf('-t')>args.indexOf('-i'));assert.equal(args[args.indexOf('-protocol_whitelist')+1],'file,subfile');assert.equal(args[args.indexOf('-fps_mode')+1],'passthrough');assert.equal(args.includes('-r'),false);assert.equal(args.includes('-noaccurate_seek'),false);assert.equal(args[args.indexOf('-c:v')+1],'libx264');assert.equal(args[args.indexOf('-c:a')+1],'aac');for(const seconds of [-1,0,1,600,NaN])assert.throws(()=>v51BoundedClipArguments({prefixBytes:100000,fromSeconds:0,seconds},'temp.mp4'));
 });
