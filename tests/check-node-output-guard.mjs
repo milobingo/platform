@@ -290,10 +290,10 @@ async function publicationShow(){
 }
 
 test('real PostgreSQL publication locks before rereading authority; benign game heartbeats cannot exhaust the six CAS attempts',pg,async()=>{
- const {db,other}=fixture,h=await publicationShow(),otherStore=new BingoStore(other),execute=db.execute,waiting=[];let injected=0,writerCompleted=0;
- db.execute=async(sql,args,client)=>{const value=await execute(sql,args,client);if(sql==='SELECT owner_id,revision,document FROM bingo_games WHERE id = ?'&&args[0]===h.g.id){injected++;const writer=otherStore.mutate(h.g.id,{},game=>{game.state.control.until=Date.now()+120000;game.participation=[{id:'fictitious-presence',callPresenceAt:Date.now()}];}).then(()=>writerCompleted++);waiting.push(writer);await wait(15);assert.equal(writerCompleted,0,'game heartbeat waits behind the real game lock, rather than invalidating a read revision');}return value;};
+ const {db,other}=fixture,h=await publicationShow(),otherStore=new BingoStore(other),execute=db.execute,waiting=[];let injected=0,writerCompleted=0,gameDocumentReads=0;
+ db.execute=async(sql,args,client)=>{const value=await execute(sql,args,client);if(/^SELECT owner_id,(?:revision,)?document FROM bingo_games WHERE id = \?$/.test(sql)&&args[0]===h.g.id)gameDocumentReads++;if(sql==='SELECT owner_id,revision,document FROM bingo_games WHERE id = ?'&&args[0]===h.g.id){injected++;const writer=otherStore.mutate(h.g.id,{},game=>{game.state.control.until=Date.now()+120000;game.participation=[{id:'fictitious-presence',callPresenceAt:Date.now()}];}).then(()=>writerCompleted++);waiting.push(writer);await wait(15);assert.equal(writerCompleted,0,'game heartbeat waits behind the real game lock, rather than invalidating a read revision');}return value;};
  try{const response=await h.invoke(h.publish());assert.equal(response.status,200,JSON.stringify(response.data));assert.equal(response.data.state.seq,2);assert.equal(response.data.state.producer.generation,1);}finally{db.execute=execute;await Promise.all(waiting);}
- assert.equal(injected,1);assert.equal(writerCompleted,1);assert.deepEqual((await h.store.game(h.g.id)).data.state.drawn,h.g.state.drawn);
+ assert.equal(injected,1);assert.equal(gameDocumentReads,1,'one fresh locked game document serves all publish checks and projections');assert.equal(writerCompleted,1);assert.deepEqual((await h.store.game(h.g.id)).data.state.drawn,h.g.state.drawn);
 });
 
 test('real PostgreSQL continuous healthy game/output heartbeats do not starve sequential programme publications',pg,async()=>{

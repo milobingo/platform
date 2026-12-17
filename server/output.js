@@ -18,6 +18,9 @@ export async function currentOutputState(env,owner,state){
  const gameId=state?.producer?.gameId||state?.snapshot?.gameId;if(!gameId)return state;
  const row=await env.DB.prepare('SELECT owner_id,document FROM bingo_games WHERE id = ?').bind(gameId).first();
  const game=row?.owner_id===owner?JSON.parse(row.document):null;
+ return outputStateForGame(env,owner,state,game);
+}
+function outputStateForGame(env,owner,state,game){
  if(isPrivateVlampieV5Record(game)&&!canAccessVlampieV5Fixture(env,game,{user:owner,admin:true}))return {...state,producer:null,output:null,snapshot:null,show:null,voice:null,events:[],routing:false};
  return game?.cancelledAt?cancelledOutput(state,game):state;
 }
@@ -63,13 +66,19 @@ export async function handleOutput(request,env){
    const row=await env.DB.prepare('SELECT * FROM studio_outputs WHERE owner_id = ?').bind(user).first(),s=JSON.parse(row.document),now=Date.now();let gameGuard=null,audioStart=null,rehearsalGame=null;
    assertScopedOutput(s,access,now);
    if(body.action==='output-heartbeat'&&guardedGameId!==null&&(s.producer?.gameId||s.snapshot?.gameId)!==guardedGameId)return json({error:'De gekozen uitzending is intussen gewijzigd.'},409);
-   const current=await currentOutputState(env,user,s);
+   // Only publish may share this read, after both actual rows are locked.
+   // Other actions, retargeting and unguarded adapters keep their fresh reads.
+   const sharedGameId=body.action==='publish'&&guardedGameId!==null&&(s.producer?.gameId||s.snapshot?.gameId)===guardedGameId?guardedGameId:null;
+   const sharedGameRow=sharedGameId?await env.DB.prepare('SELECT owner_id,revision,document FROM bingo_games WHERE id = ?').bind(sharedGameId).first():null;
+   const sharedGame=sharedGameRow?.owner_id===user?JSON.parse(sharedGameRow.document):null;
+   const currentState=state=>sharedGameId&&(state?.producer?.gameId||state?.snapshot?.gameId)===sharedGameId?outputStateForGame(env,user,state,sharedGame):currentOutputState(env,user,state);
+   const current=await currentState(s);
    if(current?.cancelledAt&&body.action==='output-heartbeat')return json({state:publicOutputState(current),serverTime:now});
    if(access&&(s.producer?.gameId!==access.gameId||s.snapshot?.gameId!==access.gameId||s.producer?.until<=now))return json({error:'De OBS-link wacht op het actuele uitzendbeeld van de gekozen show.'},409);
    if(['producer-claim','publish'].includes(body.action)){
     const gameId=Object.hasOwn(body,'gameId')?body.gameId:s.producer?.gameId||s.snapshot?.gameId;let controlsGame=false,renewalAllowed=false;
     if(guardedGameId!==null&&gameId!==guardedGameId)return json({error:'De gekozen uitzending is intussen gewijzigd.'},409);
-    if(gameId){const game=await env.DB.prepare('SELECT owner_id,revision,document FROM bingo_games WHERE id = ?').bind(gameId).first();if(!game||game.owner_id!==user)return json({error:'Spel niet beschikbaar.'},403);const g=JSON.parse(game.document);assertVlampieV5FixtureAccess(env,g,{user,admin:true});if(isVlampieV5Show(env,g,user))rehearsalGame=g;if(g.cancelledAt)return json({error:cancelledMessage,code:'show_cancelled',state:publicOutputState(cancelledOutput(s,g)),serverTime:now},409);gameGuard={id:gameId,revision:game.revision};controlsGame=g.state.control?.until>now&&g.state.control.id===id;renewalAllowed=controlsGame&&g.status==='running'&&(g.state.paused===true||isVlampieV5BroadcastShow(env,g));if(g.status==='running'&&!controlsGame)return json({error:'Neem eerst bevoegd de spelregie over voordat je het uitzendbeeld levert.'},409);}
+    if(gameId){const game=sharedGameId===gameId?sharedGameRow:await env.DB.prepare('SELECT owner_id,revision,document FROM bingo_games WHERE id = ?').bind(gameId).first();if(!game||game.owner_id!==user)return json({error:'Spel niet beschikbaar.'},403);const g=sharedGameId===gameId?sharedGame:JSON.parse(game.document);assertVlampieV5FixtureAccess(env,g,{user,admin:true});if(isVlampieV5Show(env,g,user))rehearsalGame=g;if(g.cancelledAt)return json({error:cancelledMessage,code:'show_cancelled',state:publicOutputState(cancelledOutput(s,g)),serverTime:now},409);gameGuard={id:gameId,revision:game.revision};controlsGame=g.state.control?.until>now&&g.state.control.id===id;renewalAllowed=controlsGame&&g.status==='running'&&(g.state.paused===true||isVlampieV5BroadcastShow(env,g));if(g.status==='running'&&!controlsGame)return json({error:'Neem eerst bevoegd de spelregie over voordat je het uitzendbeeld levert.'},409);}
     if(s.producer&&s.producer.id!==id&&s.producer.until>now&&!(body.action==='producer-claim'&&body.takeover===true&&controlsGame))return json({error:'Een ander regievenster levert het uitzendbeeld.'},409);
     if(typeof body.instanceId!=='string'||!/^[a-f0-9-]{36}$/.test(body.instanceId))return json({error:'Open het regievenster opnieuw.'},400);
     if(body.action==='producer-claim'){
@@ -104,7 +113,7 @@ export async function handleOutput(request,env){
    // Lock and compare the actual game in the same transaction as publication.
    // Cancellation either follows this packet and removes it, or wins the CAS
    // and makes this entire stale publication roll back.
-   let saved;if(gameGuard){const result=await env.DB.batch([env.DB.prepare('UPDATE bingo_games SET revision = revision WHERE id = ? AND owner_id = ? AND revision = ? RETURNING revision').bind(gameGuard.id,user,gameGuard.revision),update]);saved=result[0]?.results?.length&&result[1]?.results?.length;}else saved=await update.first();if(saved)return json({state:publicOutputState(await currentOutputState(env,user,s)),...(audioStart?{audioStart}:{}),serverTime:now});
+   let saved;if(gameGuard){const result=await env.DB.batch([env.DB.prepare('UPDATE bingo_games SET revision = revision WHERE id = ? AND owner_id = ? AND revision = ? RETURNING revision').bind(gameGuard.id,user,gameGuard.revision),update]);saved=result[0]?.results?.length&&result[1]?.results?.length;}else saved=await update.first();if(saved)return json({state:publicOutputState(await currentState(s)),...(audioStart?{audioStart}:{}),serverTime:now});
    return null;
   };
   for(let i=0;i<6;i++){
