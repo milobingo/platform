@@ -1,8 +1,17 @@
 # V5.1 — acceptatie en hervatten van de besloten proef
 
-Tussenstand op 16 december 2026; dit document verleent geen spel- of
+Tussenstand op 17 december 2026; dit document verleent geen spel- of
 productievrijgave. `approvedGames=[]` blijft behouden. Werkelijke opnames,
 private runtimebestanden en toegangsmiddelen staan buiten Git.
+
+De **actuele proef is R4** op app `0753e2e`, generatie 15. Lees voor handelingen
+uitsluitend [het actuele R4-uitvoeringslog](VLAMPIE-V51-R4-UITVOERING.md), de
+werkelijke procesreceipts en de oorspronkelijke eindtijd. De opname loopt sinds
+17 december 00:01 UTC; de eerste officiële Plingo-film, volledige show en het
+7200-secondenvenster zijn op dit checkpoint nog open. De onderstaande R2/R3-
+historie blijft bewaard en mag niet als actuele opdracht worden uitgevoerd.
+De resterende afzonderlijke schaduwdiagnose staat in
+[de VSM-bewijsmatrix](VLAMPIE-V51-VSM-BEWIJSMATRIX.md).
 
 ## Bronnen en grenzen
 
@@ -194,7 +203,7 @@ De actuele detailbewijzen staan in
 [de codecvergelijking](VLAMPIE-V51-DIRECTE-VIDEOROUTE.md) en
 [de operatorrepetities](VLAMPIE-V51-OPERATORREPETITIES.md).
 
-## Veilig hervatten
+## Historisch hervatdocument R3 — niet opnieuw uitvoeren
 
 De actuele private werkomgeving staat onder
 `/home/codex/repos/milobingo/.local/v51-broadcast-private-20261216/full-runtime-r3`.
