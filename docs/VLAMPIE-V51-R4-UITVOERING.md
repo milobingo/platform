@@ -16,6 +16,14 @@ Dit is een uitvoeringslog, geen vrijgave. Productie, bestaande shows en `approve
 
 Het [openbare koppelbewijs](../verification/vlampie-v51/rehearsal/r4-actual-authority-and-pairing-2026-12-16.json) bevat uitsluitend technische metadata en hashes. Toegangsmiddelen en opnames staan buiten Git.
 
+## Werkelijke opname gestart op 17 december
+
+De aparte ontvanger neemt sinds **00:01:15.749 UTC** de gewone 720p-uitzendmix op. Het oorspronkelijke duurvenster loopt van **00:01:15.751 tot 02:01:15.751 UTC**. Dit blijft open totdat werkelijk 7200 seconden zijn ontvangen; een tussentijdse status met nul continuïteitsfouten is geen voltooide duurproef. Beide gezinsclients ontvingen de eenmalige testtoon. De RAW begon te laat om die korte toon daarin te bewijzen; opening, welkom en uitleg zijn daarna wel met positieve PCM en echte frames ontvangen.
+
+De volledige showrunner is eenmaal gestart vanuit dezelfde regiegeneratie 15 en dezelfde oorspronkelijke scope. De tv-feed startte via de gewone bediening na de eerste officiële bal. De gewone JPEG-route blijft actief; de losse directe transportproef is na 48,7 seconden veilig gestopt en blijft als mislukt bewaard. Zie [de afzonderlijke transportmeting](VLAMPIE-V51-DIRECTE-STAGINGPROEF-R4.md).
+
+Het [opnamestartbewijs](../verification/vlampie-v51/rehearsal/r4-actual-recording-start-2026-12-17.json) bevat de oorspronkelijke recorderidentiteit, proces- en bronhashes en echte ontvangercounters. Korte freezes zijn daarin zichtbaar; stabiele 30 fps is nog niet aangetoond. De eerste Plingo-export wacht op één volledige officiële uitslag met de volledige animatie en bevestigde terugkeer naar 2D. Een lopende RAW of technische toon wordt daarvoor niet als voltooide opname aangemerkt.
+
 ## Nog niet als geslaagd geteld
 
 De nieuwe volledige officiële Plingo-opname van 82 seconden plus bronwissels, alle zeven ontvangen spellen, volledige proefuitzending, daadwerkelijke 7200-secondencontinuïteit en de resterende gesprekken/storingen zijn op dit checkpoint nog open. De eerdere directe GPU-component ontving circa 83 seconden synthetisch materiaal; dit vervangt geen officiële proefuitslag of showmix. De ontvangende CPU-browser presenteerde daarin circa 27 fps; stabiele 30 fps is daarmee niet bewezen.
