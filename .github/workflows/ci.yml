@@ -126,6 +126,7 @@ jobs:
           python3 -B tests/vlampie-v51-r4-artifact-alias-fault-tools.test.py
           python3 -B tests/vlampie-v51-r4-resume-artifact-alias.test.py
           python3 -B tests/vlampie-v51-r4-sidecar-lease-recovery.test.py
+          python3 -B tests/vlampie-v51-r4-repair-vendor-resource.test.py
           node --test tests/check-bounded-recording-prefix.mjs
       - name: Protected deployment and one-time handoff boundaries
         run: |
