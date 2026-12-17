@@ -1,0 +1,205 @@
+{
+  "version": 1,
+  "kind": "passive-existing-file-and-receiver-ring-counter-separation",
+  "reportedAt": "2026-12-17T00:19:41.591654+00:00",
+  "binding": {
+    "gameId": "6927c706-5b2c-4170-8499-9d9a90af449e",
+    "generation": 15,
+    "expiresAt": 1797477672196,
+    "source": "2d",
+    "width": 1280,
+    "height": 720,
+    "recordingId": "ae25f2c9-81c1-4f13-a1f2-0577ba343d22",
+    "epoch": "9be59b5c-2db5-4b74-8b5a-e7d7224eed81",
+    "nativeCaptureId": "01a28146-926d-743f-9e59-2119dfb25dcd"
+  },
+  "window": {
+    "requestedFrom": 1797466316555,
+    "requestedTo": 1797466466057,
+    "externalSampleSeconds": 149.502,
+    "actualReceiverFirstFrameAt": 1797466316560,
+    "actualReceiverLastFrameAt": 1797466466053,
+    "programmeFrom": 1797466316670,
+    "programmeTo": 1797466467047,
+    "nativeMetadataFrom": 1797466318175,
+    "nativeMetadataTo": 1797466467880,
+    "jpegFrom": 1797466317702,
+    "jpegTo": 1797466467660,
+    "boundarySkewMs": {
+      "programmeMinusExternalStart": 115,
+      "programmeMinusExternalEnd": 990
+    },
+    "crossMachineNtpCorrectionApplied": false
+  },
+  "measurements": {
+    "programmeCanvas": {
+      "delta": 4545,
+      "seconds": 150.377,
+      "perSecond": 30.224036920539707,
+      "meaning": "draw calls, not unique source pixels"
+    },
+    "senderEncoded": {
+      "delta": 4471,
+      "seconds": 150.377,
+      "perSecond": 29.73194038982025,
+      "meaning": "outbound RTP framesEncoded"
+    },
+    "internalDecoded": {
+      "delta": 4471,
+      "seconds": 150.377,
+      "perSecond": 29.73194038982025,
+      "meaning": "internal receiver RTC framesDecoded"
+    },
+    "internalCallbacks": {
+      "delta": 4282,
+      "seconds": 150.377,
+      "perSecond": 28.475099250550283,
+      "meaning": "internal rVFC callbacks"
+    },
+    "externalDecoded": {
+      "delta": 4444,
+      "seconds": 149.502,
+      "perSecond": 29.725354844751237,
+      "meaning": "external RTC framesDecoded; agrees with HTML totalVideoFrames delta"
+    },
+    "externalPresented": {
+      "delta": 4367,
+      "seconds": 149.502,
+      "perSecond": 29.210311567738223,
+      "meaning": "HTML video metadata presentedFrames; not a physical display measurement"
+    },
+    "externalCallbacks": {
+      "delta": 4160,
+      "seconds": 149.502,
+      "perSecond": 27.825714706157775,
+      "meaning": "rVFC observations; callback scheduling can omit presented frames"
+    },
+    "externalUniqueFooterCrc": {
+      "delta": 4159,
+      "seconds": 149.502,
+      "perSecond": 27.819025832430334,
+      "meaning": "unique decoded footer CRC among observed callbacks; not unique native scene pixels"
+    },
+    "backgroundJpegEncodes": {
+      "delta": 4338,
+      "seconds": 149.958,
+      "perSecond": 28.92809986796303,
+      "meaning": "actual successful JPEG encodes; off-air while source2D"
+    },
+    "backgroundReadbackRequests": {
+      "delta": 4430,
+      "seconds": 149.705,
+      "perSecond": 29.59153000901773,
+      "meaning": "GPU readback enqueue sequence; not completed-pixel count"
+    },
+    "backgroundPrefetchDecodes": {
+      "delta": 3596,
+      "seconds": 150.377,
+      "perSecond": 23.913231411718545,
+      "meaning": "native JPEG prefetch decoded while programme source2D; not on-air native FPS"
+    }
+  },
+  "externalPresentation": {
+    "frameCallbacks": 4160,
+    "uniqueSourceFrames": 4159,
+    "invalidTimecodes": 0,
+    "presentedFramesDelta": 4367,
+    "totalVideoFramesDelta": 4444,
+    "droppedVideoFramesDelta": 77,
+    "missedCallbackFrames": 208,
+    "presentedCounterResets": 0,
+    "playbackCounterResets": 0,
+    "gapP95Ms": 50.10000000009313,
+    "gapMaxMs": 533.4000000000233,
+    "positiveAudioSamples": 133
+  },
+  "externalRtc": {
+    "framesDroppedDelta": 0,
+    "packetsLostDelta": 0,
+    "freezeCountDelta": 3,
+    "freezeSecondsDelta": 0.955,
+    "disconnects": 0,
+    "reconnects": 0
+  },
+  "nativeCounter": {
+    "sourceSequenceFrom": 32658,
+    "sourceSequenceTo": 37088,
+    "nativeDropCounterStartNotCollected": true,
+    "nativeDropCounterEnd": 1114,
+    "successfulJpegFramesFrom": 31447,
+    "successfulJpegFramesTo": 35785,
+    "compressorDroppedFramesDelta": 100,
+    "appliedVersionFrom": {
+      "game": 668,
+      "studio": 3
+    },
+    "appliedVersionTo": {
+      "game": 724,
+      "studio": 3
+    },
+    "sameAckSession": true
+  },
+  "conclusion": {
+    "decodeToPresentationAndCallbackSeparationObserved": true,
+    "rtcAndHtmlDroppedCountersDiffer": true,
+    "callbackDeficitIsNotAllLostVideo": true,
+    "renderOrNativeRootCauseProven": false,
+    "thirtyFpsQualified": false,
+    "nativeUniquePixelRateMeasured": false,
+    "physicalDisplayMeasured": false,
+    "wholeRecordingContinuityOrHourPassClaimed": false
+  },
+  "limitations": [
+    "This is a two-dimensional on-air window. Native/JPEG/prefetch counters belong to its off-air background branch.",
+    "Canvas draws, encoded frames, HTML presented frames, rVFC callbacks and footer CRC are different counters.",
+    "The external HTML playback counter reports 77 drops while RTC framesDropped stays zero; neither counter is substituted for the other.",
+    "208 missed callback frames explain much of the rVFC/presented difference; callback window endpoints may contribute a one-frame difference.",
+    "Capture sequence increments before possible native writer/slot drops. No complete source-pixel uniqueness measurement was collected.",
+    "Only the receiver ring supplies an interval distribution: p95 50.1ms and maximum 533.4ms. Native/JPEG/canvas/encoder p95/max were not collected in these endpoint snapshots.",
+    "Endpoint windows differ by up to 990ms and have no cross-machine NTP correction in this derivation. No per-frame causal correlation is claimed.",
+    "No additional browser, SDK getStats polling, HTTP, renderer, encoder or GPU load was created for these observations."
+  ],
+  "sources": {
+    "snapshots": {
+      "externalStart": {
+        "file": "externalStart.json",
+        "sha256": "16fc9972fa6b99ccd944ebdb44fbace07e83acf5709afaa28b96abd7ec285d89",
+        "bytes": 892
+      },
+      "chainStart": {
+        "file": "chainStart.json",
+        "sha256": "43ebc3627f98eafc53263e3b6ded4a56b64ab632b4140c46166169a7e7af7913",
+        "bytes": 2512
+      },
+      "externalEnd": {
+        "file": "externalEnd.json",
+        "sha256": "53134fce23963abc864ef7633904ec542a3b5b1a0c3ab7bb5fcb826b1f5717ab",
+        "bytes": 891
+      },
+      "chainEnd": {
+        "file": "chainEnd.json",
+        "sha256": "90acc43a68bab532885f9b306503eaaebed1943432108f06dc1d8ec41ab389f2",
+        "bytes": 2453
+      }
+    },
+    "receiverRing": {
+      "file": "receiver-exact-paired-counters-1797466316555-1797466466057.json",
+      "sha256": "0f533d8b1c0dbbcac5140c5ca3c0f93aafd4880939959af6c9314ba3ea4460a9",
+      "bytes": 2312
+    },
+    "runtime202ManifestSha256": "578b5b5cd30c2a4eacb6988db4ab95bd753c0fb0dbb52aaec1196fb02eef8f7b",
+    "actualEightRoleManifestSha256": "be5e0dce55c646d459f7f8075050e05d701dd1189c2f0608e26b7e7e208341db",
+    "nativeBuildSha256": "08493698fa0ea027a2f06af5f3bd62bec4d536e008f2a47ddd000bb2bd3b46a6",
+    "nativeCaptureCounterSourceSha256": "dd59ff02e9a5b6314e9cc0af01e920228066c0b793e492c3984bbb6e644d089a",
+    "programmeJpegSourceSha256": "74e2ea6e2b014353b4bf2560c84aaac7df148bb38ccc34482a5fe3f6997d79c1",
+    "programmeRunSourceSha256": "5b045a3d118eca1052e0622e635fd8deb8e9492df92a2cb822dc6b667af005fd",
+    "receiverBrowserSourceSha256": "a9974cc69c7764ff03461c1ca985e97032343cd75a8df7f57cfbd783282663d9"
+  },
+  "mutations": {
+    "runtimeSourceChanges": 0,
+    "newPublishers": 0,
+    "newBrowserContexts": 0,
+    "gameActions": 0,
+    "extraHttpRequests": 0
+  }
+}
