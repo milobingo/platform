@@ -123,6 +123,11 @@ function savedObsPassword() {
     ? safeStorage.decryptString(Buffer.from(state.obsPassword, 'base64')) : '';
 }
 
+function nativeDefaults() {
+  return [`-UserDir=${path.join(app.getPath('userData'), 'unreal')}`,
+    '-nosound', '-windowed', '-ResX=1280', '-ResY=720'];
+}
+
 async function ensureObs() {
   if (obsStartup) return obsStartup;
   obsStartup = (async () => {
@@ -209,9 +214,12 @@ const actions = {
   'pick-obs': () => chooseExecutable('obs'),
   'pick-unreal': () => chooseExecutable('unreal'),
   'start-obs': ensureObs,
-  'start-unreal': () => processes.unreal.start(state.unreal, nativeArgs),
+  'start-unreal': () => processes.unreal.start(state.unreal, nativeArgs.length ? nativeArgs : nativeDefaults()),
   async 'stop-unreal'() { await stopCompositor(); await bridge.stop(); nativeArgs = []; await processes.unreal.stop(); },
-  async 'restart-unreal'() { await processes.unreal.stop(); await processes.unreal.start(state.unreal, nativeArgs, {restart: nativeArgs.length > 0}); },
+  async 'restart-unreal'() {
+    await processes.unreal.stop();
+    await processes.unreal.start(state.unreal, nativeArgs.length ? nativeArgs : nativeDefaults(), {restart: nativeArgs.length > 0});
+  },
   async 'obs-connect'({port, password, remember} = {}) {
     if (compositor) throw Error('Verbreek eerst de OBS-showkoppeling.');
     if (usesManagedObs()) return ensureObs();
@@ -248,13 +256,12 @@ const actions = {
   },
   async 'start-bridge'(raw) {
     if (!state.unreal) throw Error('Selecteer de verpakte DuindorpLive.exe.');
-    if (processes.unreal.child) throw Error('Stop eerst de losse Unreal-sessie.');
     let grant;
     try { grant = JSON.parse(raw); } catch { throw Error('De showgrant moet geldige JSON zijn.'); }
     await bridge.start(grant, async ({nativeDirectory, capture, preview}) => {
-      nativeArgs = ['-VlampiePlatformV5', `-VlampiePlatformDirectory=${nativeDirectory}`,
-        `-VlampiePlatformCaptureDirectory=${capture}`, `-VlampiePlatformPreviewCaptureDirectory=${preview}`,
-        '-nosound', '-windowed', '-ResX=1280', '-ResY=720'];
+      await processes.unreal.stop();
+      nativeArgs = [...nativeDefaults(), '-VlampiePlatformV5', `-VlampiePlatformDirectory=${nativeDirectory}`,
+        `-VlampiePlatformCaptureDirectory=${capture}`, `-VlampiePlatformPreviewCaptureDirectory=${preview}`];
       await processes.unreal.start(state.unreal, nativeArgs, {restart: true});
     });
     ensureObs().catch(() => audit('OBS kon niet automatisch starten'));
@@ -331,6 +338,10 @@ else {
       } finally { operation = null; }
     });
     openWindow('dashboard');
+    if (installedNative && state.unreal === packaged) {
+      processes.unreal.start(packaged, nativeDefaults(), {restart: true}).catch(() => audit('Ingebouwde Unreal-speler kon niet starten'));
+      ensureObs().catch(() => audit('OBS kon niet automatisch starten'));
+    }
   }).catch(() => app.exit(1));
 
   app.on('window-all-closed', () => app.quit());
