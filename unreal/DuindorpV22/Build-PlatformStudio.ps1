@@ -18,6 +18,7 @@ param(
 
 Set-StrictMode -Version 2
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'Package-Inventory.ps1')
 
 function Test-WithinDirectory([string]$Path, [string]$Root) {
     $comparison = [StringComparison]::OrdinalIgnoreCase
@@ -186,8 +187,9 @@ finally {
     }
 }
 
-$launchers = @(Get-ChildItem -LiteralPath $archive -File -Recurse -Filter 'DuindorpLive.exe' |
-    Where-Object { $_.Length -gt 0 -and $_.DirectoryName -notmatch '\\Binaries\\' })
+$archiveFiles = @(Get-PlatformStudioPackageFiles -PackageRoot $archive)
+$launchers = @($archiveFiles |
+    Where-Object { $_.Name -ieq 'DuindorpLive.exe' -and $_.Length -gt 0 -and $_.DirectoryName -notmatch '\\Binaries\\' })
 if ($launchers.Count -ne 1) {
     throw 'RunUAT leverde geen eenduidig Win64-startbestand voor DuindorpLive op.'
 }
@@ -206,7 +208,7 @@ if ($payload.Count -eq 0) {
     throw 'RunUAT leverde geen leesbare cooked assetcontainers op.'
 }
 
-$files = foreach ($file in (@($launcher) + $gameBinary + $payload | Sort-Object FullName)) {
+$files = foreach ($file in ($archiveFiles | Where-Object { Test-WithinDirectory $_.FullName $packageRoot } | Sort-Object FullName)) {
     [ordered]@{
         path = $file.FullName.Substring($packageRoot.Length + 1).Replace('\', '/')
         bytes = $file.Length
@@ -215,7 +217,7 @@ $files = foreach ($file in (@($launcher) + $gameBinary + $payload | Sort-Object 
 }
 $sourceReceipt = Join-Path $projectRoot 'Platform-V5-Source-Receipt.json'
 $receipt = [ordered]@{
-    schema = 'vlampie-duindorp-v22-win64-package-v1'
+    schema = 'vlampie-duindorp-v22-win64-package-v2'
     createdAt = [DateTime]::UtcNow.ToString('o')
     configuration = $Configuration
     platform = 'Win64'
@@ -226,6 +228,9 @@ $receipt = [ordered]@{
     runtimeTested = $false
 }
 $receiptPath = Join-Path $packageRoot 'Vlampie-Windows-Package-Receipt.json'
+if (Test-Path -LiteralPath $receiptPath) {
+    throw 'De pakket-receipt bestaat al in het Unreal-archief.'
+}
 [IO.File]::WriteAllText($receiptPath, ($receipt | ConvertTo-Json -Depth 8) + [Environment]::NewLine)
 
 [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($output))

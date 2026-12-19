@@ -34,8 +34,10 @@ Model 6. Geef een originele V22-projectmap en een nieuwe uitvoermap op.
 ```
 
 Start het verpakte `DuindorpLive.exe` uit de uitvoermap. Gebruik
-`-Configuration Shipping` voor het releaseprofiel. De receipt registreert de
-launcher en de onderliggende Win64-gamebinary afzonderlijk. De geïntegreerde
+`-Configuration Shipping` voor het releaseprofiel. De pakket-receipt bevat de
+SHA-256 van elk verpakt bestand, inclusief losse DLL's en assets, met
+uitzondering van de receipt zelf. `Assert-PlatformStudioPackage` in
+`Package-Inventory.ps1` controleert de volledige uitvoermap. De geïntegreerde
 studiereceipt gebruikt de hash van de werkelijk draaiende gamebinary, of de
 hash van de module-DLL wanneer die los geladen wordt in de editor.
 
