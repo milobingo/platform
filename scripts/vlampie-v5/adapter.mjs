@@ -5,6 +5,7 @@ import {readFile,mkdir,open,rename,lstat,realpath} from 'node:fs/promises';
 import {resolve,dirname} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {readPrivateFile,readEngineErrorCode} from '../studio-3d/sidecar.mjs';
+import {assertPrivateWindowsAcl} from '../studio-3d/private-file.mjs';
 import {NATIVE_CAMERAS,NATIVE_EXPRESSIONS,NATIVE_ACTIONS,NATIVE_LIGHTS,NATIVE_SCENES,NATIVE_EFFECTS,NATIVE_DECOR,NATIVE_MOVES,NATIVE_TYPES,validateNativeControl,validateNativeFraming,validateNativeMove,nativeRigSnapshot} from './native-controls.mjs';
 import {canonicalPrivateResult,resultFingerprint,verifiedResultSource,resultSourceCapabilities,loadResultArtifact,validateResultReceipt,privateResultPath} from './result-artifacts.mjs';
 import {verifyGeometrySource} from './geometry-worker.mjs';
@@ -54,9 +55,7 @@ async function atomicJson(path,value){
 export async function assertPrivateDirectory(path){
  await mkdir(path,{recursive:true,mode:0o700});const st=await lstat(path);
  if(!st.isDirectory()||st.isSymbolicLink()||process.platform!=='win32'&&((st.mode&0o077)||process.getuid&&st.uid!==process.getuid()||await realpath(path)!==path))fail('Native directory must be an owned private directory (0700).');
- // Windows ACL validation reuses the established private-file check via a temporary owned file.
- const probe=resolve(path,'.acl-check-'+randomUUID()),handle=await open(probe,'wx',0o600);await handle.writeFile('private');await handle.close();
- try{await readPrivateFile(probe);}finally{const {unlink}=await import('node:fs/promises');await unlink(probe);}
+ await assertPrivateWindowsAcl(path);
 }
 export class DuindorpProjection {
  constructor(config,{journal=null,now=Date.now}={}){
@@ -155,6 +154,7 @@ export async function filePrivateResultReceiver(directory,{timeoutMs=5000,now=Da
 export async function createAdapter(raw,{fetchImpl=fetch,nativeApply,nativePrepareResult,now=Date.now}={}){
  const config=validateAdapterConfig(raw),token=await readPrivateFile(config.localTokenFile);
  if(!/^[!-~]{24,4096}$/.test(token))fail('Invalid private sidecar token.');
+ if(process.platform==='win32')await assertPrivateWindowsAcl(dirname(config.journalFile));
  let saved;try{saved=JSON.parse(await readPrivateFile(config.journalFile));}catch(e){if(e.code!=='ENOENT')throw e;}
  const projection=new DuindorpProjection(config,{journal:saved,now}),apply=nativeApply||await fileNativeReceiver(config.nativeDirectory,{timeoutMs:config.nativeTimeoutMs,now}),nativeInstance=randomUUID();
  let lastNativeReceipt=null;const readPreview=createNativePreviewReader(config,{now});

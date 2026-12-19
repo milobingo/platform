@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
-import {mkdtemp,readFile,writeFile,rm} from 'node:fs/promises';
-import {tmpdir} from 'node:os';
+import {readFile,writeFile,rm} from 'node:fs/promises';
 import {join} from 'node:path';
 import {startSidecar,safeEngineErrorCode,readEngineErrorCode} from '../scripts/studio-3d/sidecar.mjs';
 import {createAdapter,binding,engineConflictBackoff} from '../scripts/vlampie-v5/adapter.mjs';
 import {FakeDuindorpNative} from '../scripts/vlampie-v5/fake-native.mjs';
+import {makeStudioPrivateFixture} from './helpers/studio-private-fixture.mjs';
 
 const B={gameId:randomUUID(),engineId:randomUUID(),generation:3,environment:'https://milo-staging.dgwebservices.nl'};
 const SECRET='never-reflect-this-provider-key-or-session';
@@ -23,11 +23,13 @@ test('engine diagnostics distinguish fixed conflict, authority, sequence and gra
 });
 
 async function fixture(t,{failureAt=1,failureCount=1,code='conflict',status=409,onRequest=()=>{},adapterNow=Date.now}={}){
- const dir=await mkdtemp(join(tmpdir(),'studio-engine-diagnostics-')),requests=[],fake=new FakeDuindorpNative(B);
+ const dir=await makeStudioPrivateFixture('studio-engine-diagnostics-'),requests=[],fake=new FakeDuindorpNative(B);
+ let sidecar;
+ t.after(async()=>{await sidecar?.close();await rm(dir,{recursive:true,force:true});});
  const oldCommand=randomUUID(),journal={version:1,binding:binding(B),commits:{},commands:{[oldCommand]:{status:'applied',content:'preserved-existing-command'}}};
  const config={...B,origin:B.environment,port:0,grantTokenFile:join(dir,'grant'),localTokenFile:join(dir,'local-token'),sequenceFile:join(dir,'sidecar-sequence.json')};
  const epoch=randomUUID(),now=Date.now(),packet={version:1,gameId:B.gameId,environment:B.environment,generation:B.generation,serverTime:now,grant:{role:'engine',expiresAt:now+60000},commands:[],snapshot:{schemaVersion:1,profile:'duindorp-v22',brandId:'vlampie',gameId:B.gameId,environment:B.environment,generation:B.generation,version:{game:1,studio:1},roundIndex:0,goalIndex:0,epoch,drawn:[],lastNumber:null,commitId:null,replayEffects:false,phase:'running',hold:'pause',scene:'pause',programme:{source:'2d',camera:'wide'},preview:{},audio:{owner:'existing-output',speaking:false,mouth:0}}};
- const sidecar=await startSidecar(config,{grantToken:'isolated-fake-grant-1234567890',localToken:'isolated-local-diagnostics-1234567890',fetchImpl:async(_url,input)=>{
+ sidecar=await startSidecar(config,{grantToken:'isolated-fake-grant-1234567890',localToken:'isolated-local-diagnostics-1234567890',fetchImpl:async(_url,input)=>{
   const body=JSON.parse(input.body);requests.push(body);
   onRequest(body,requests.length,packet);
   if(requests.length>=failureAt&&requests.length<failureAt+failureCount)return new Response(JSON.stringify({error:{code,message:SECRET},token:SECRET}),{status});
@@ -36,7 +38,6 @@ async function fixture(t,{failureAt=1,failureCount=1,code='conflict',status=409,
  const journalFile=join(dir,'adapter-journal.json');await writeFile(journalFile,JSON.stringify(journal),{mode:0o600});
  let nativeCalls=0;
  const adapter=await createAdapter({...B,sidecarUrl:'http://127.0.0.1:'+sidecar.port+'/bridge',localTokenFile:config.localTokenFile,journalFile,nativeDirectory:join(dir,'native')},{now:adapterNow,nativeApply:async p=>{nativeCalls++;return fake.apply(p);}});
- t.after(async()=>{await sidecar.close();await rm(dir,{recursive:true,force:true});});
  return{adapter,requests,packet,fake,nativeCalls:()=>nativeCalls,journalFile,oldCommand};
 }
 test('real sidecar and adapter keep authority and unknown failures fatal without ACK, retry or journal loss',async t=>{

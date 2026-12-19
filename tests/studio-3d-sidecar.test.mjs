@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { mkdtemp, readFile, writeFile, chmod, symlink, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { link, mkdir, readFile, writeFile, symlink, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { nativePacket, nativeRequest, readPrivateFile, startSidecar, validateConfig } from '../scripts/studio-3d/sidecar.mjs';
+import {grantFixtureEveryoneRead,makeStudioPrivateFixture} from './helpers/studio-private-fixture.mjs';
 
 const gameId = 'c0a32145-e27b-4b1f-ad7e-c9f01aedec63', engineId = '15dc2e79-b8a0-4d47-870f-a2dfb6fe10ca', nativeInstance = 'bd6bf639-530c-4da5-8e88-345e73397868';
 const base = { origin: 'https://milo-staging.dgwebservices.nl', environment: 'https://milo-staging.dgwebservices.nl', gameId, engineId, generation: 4, grantTokenFile: '/private/grant', localTokenFile: '/private/native', port: 0 };
@@ -27,11 +27,41 @@ test('sidecar origin and native request cannot publish, draw or prove OBS output
   assert.throws(() => nativeRequest({ ...request(), engineId: crypto.randomUUID() }, base));
   assert.throws(() => nativeRequest({ ...request(), action: 'ack', commandId: crypto.randomUUID(), status: 'applied', proof: { videoActive: true } }, base));
 });
-test('private token files reject broad mode and symlinks', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'milo-sidecar-permissions-')); try { const file = join(dir, 'secret'); await writeFile(file, 'PRIVATE', { mode: 0o600 }); assert.equal(await readPrivateFile(file), 'PRIVATE'); await chmod(file, 0o644); await assert.rejects(readPrivateFile(file)); await chmod(file, 0o600); const link = join(dir, 'link'); await symlink(file, link); await assert.rejects(readPrivateFile(link)); } finally { await rm(dir, { recursive: true, force: true }); }
+test('private token files reject broad permissions and filesystem links', async t => {
+  const dir = await makeStudioPrivateFixture('milo-sidecar-permissions-');
+  t.after(() => rm(dir, {recursive:true, force:true}));
+  const file = join(dir, 'secret'), broad = join(dir,'broad'), alias = join(dir,'alias');
+  await writeFile(file, 'PRIVATE', {mode:0o600});
+  await writeFile(broad, 'BROAD FIXTURE', {mode:0o600});
+  assert.equal(await readPrivateFile(file), 'PRIVATE');
+  await grantFixtureEveryoneRead(broad);
+  await assert.rejects(readPrivateFile(broad), process.platform === 'win32' ? /Windows ACL/ : /mode 0600/);
+  if (process.platform === 'win32') {
+    await link(file, alias);
+    await assert.rejects(readPrivateFile(alias), /regular file/);
+    const junction = join(dir, 'junction');
+    await symlink(dir, junction, 'junction');
+    await assert.rejects(readPrivateFile(junction), /regular file/);
+    await rm(junction);
+  } else {
+    await symlink(file, alias);
+    await assert.rejects(readPrivateFile(alias), /regular file/);
+  }
+});
+test('Windows sidecar rejects an unsafe output ACL before creating a loopback token', {skip: process.platform !== 'win32'}, async t => {
+  const dir = await makeStudioPrivateFixture('milo-sidecar-broad-output-');
+  t.after(() => rm(dir, {recursive:true, force:true}));
+  const broad = join(dir, 'broad');
+  await mkdir(broad);
+  await grantFixtureEveryoneRead(broad);
+  const localTokenFile = join(broad, 'local');
+  await assert.rejects(startSidecar({...base, localTokenFile, sequenceFile:join(dir,'journal')}, {
+    grantToken:'isolated-fake-grant-token-1234567890',
+  }), /broad or untrusted Windows ACL/);
+  await assert.rejects(readFile(localTokenFile), {code:'ENOENT'});
 });
 test('real loopback HTTP relay authenticates both hops and recovers durable ordering after restart', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'milo-sidecar-integration-')); const seen = []; const grant = 'isolated-rehearsal-grant-' + crypto.randomUUID();
+  const dir = await makeStudioPrivateFixture('milo-sidecar-integration-'); const seen = []; const grant = 'isolated-rehearsal-grant-' + crypto.randomUUID();
   let config, sidecar, time = Date.now();
   const upstream = createServer(async (req, res) => {
     assert.equal(req.url, '/api/studio-3d/engine'); assert.equal(req.headers.authorization, 'Bearer ' + grant); assert.equal(req.headers.cookie, undefined);
@@ -61,7 +91,7 @@ test('real loopback HTTP relay authenticates both hops and recovers durable orde
   } finally { if (sidecar) await sidecar.close(); upstream.closeAllConnections(); await new Promise(ok => upstream.close(ok)); await rm(dir, { recursive: true, force: true }); }
 });
 test('relay fails safely on revoked grant and never reflects credentials', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'milo-sidecar-expired-')); let sidecar;
+  const dir = await makeStudioPrivateFixture('milo-sidecar-expired-'); let sidecar;
   try {
     const config = { ...base, grantTokenFile: join(dir, 'grant'), localTokenFile: join(dir, 'local') }; const grant = 'isolated-rehearsal-grant-' + crypto.randomUUID();
     sidecar = await startSidecar(config, { grantToken: grant, fetchImpl: async () => new Response(grant, { status: 401 }) });
