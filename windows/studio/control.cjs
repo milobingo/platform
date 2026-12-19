@@ -45,25 +45,44 @@ function readGrant(value) {
 }
 
 class LocalProcess {
-  constructor(kind) {
+  constructor(kind, {restartDelays = [], audit = () => {}} = {}) {
     this.kind = kind;
     this.child = null;
     this.state = 'Gestopt';
+    this.restartDelays = restartDelays;
+    this.audit = audit;
+    this.restartTimer = null;
+    this.restartAttempt = 0;
+    this.generation = 0;
   }
 
-  async start(file, args = []) {
-    if (this.child) return;
+  async start(file, args = [], {restart = false} = {}) {
+    if (this.child || this.pending) return;
     if (!path.isAbsolute(file) || path.basename(file).toLowerCase() !== BUILDS[this.kind].toLowerCase()) {
       throw Error(`Selecteer ${BUILDS[this.kind]}.`);
     }
+    clearTimeout(this.restartTimer);
+    this.restartAttempt = 0;
+    const generation = ++this.generation;
+    this.pending = this.launch(file, args, restart, generation);
+    try { await this.pending; } finally { this.pending = null; }
+  }
+
+  async launch(file, args, restart, generation) {
     if (!(await fs.stat(file)).isFile()) throw Error('Het geselecteerde bestand ontbreekt.');
-    if (this.child) return;
+    if (generation !== this.generation) return;
     const child = spawn(file, args, {cwd: path.dirname(file), stdio: 'ignore'});
     this.child = child;
     this.state = 'Start…';
     child.once('exit', (code) => {
       this.child = null;
-      this.state = code === 0 || this.state === 'Stopt…' ? 'Gestopt' : 'Onverwacht afgesloten';
+      if (code === 0 || generation !== this.generation) {
+        this.state = 'Gestopt';
+        return;
+      }
+      this.state = 'Onverwacht afgesloten';
+      this.audit(`${this.kind} onverwacht afgesloten`);
+      if (restart) this.scheduleRestart(file, args, generation);
     });
     await new Promise((resolve, reject) => {
       child.once('spawn', resolve);
@@ -76,16 +95,39 @@ class LocalProcess {
     if (this.child === child) this.state = 'Actief';
   }
 
+  scheduleRestart(file, args, generation) {
+    const next = this.restartDelays[this.restartAttempt++];
+    if (next === undefined) {
+      this.state = 'Automatisch herstel uitgeput';
+      return;
+    }
+    this.state = 'Wacht op herstel…';
+    this.restartTimer = setTimeout(() => {
+      if (generation !== this.generation) return;
+      this.audit(`${this.kind} automatisch herstart`);
+      this.launch(file, args, true, generation).catch(() => {
+        if (generation === this.generation) this.scheduleRestart(file, args, generation);
+      });
+    }, next);
+  }
+
   async stop() {
+    clearTimeout(this.restartTimer);
+    this.generation++;
+    await this.pending?.catch(() => {});
     const child = this.child;
-    if (!child || this.state === 'Stopt…') return;
+    if (!child) {
+      this.state = 'Gestopt';
+      return;
+    }
+    if (this.state === 'Stopt…') return;
     this.state = 'Stopt…';
     let timeout;
     let onExit;
     const done = new Promise((resolve, reject) => {
       onExit = resolve;
       child.once('exit', onExit);
-      timeout = setTimeout(() => reject(Error('Sluit het Unreal-venster om verder te gaan.')), 8000);
+      timeout = setTimeout(() => reject(Error(`Sluit ${BUILDS[this.kind]} via het programmavenster.`)), 8000);
     });
     try {
       await Promise.all([

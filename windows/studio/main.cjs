@@ -1,4 +1,4 @@
-const {app, BrowserWindow, dialog, ipcMain, safeStorage, screen, session} = require('electron');
+const {app, BrowserWindow, dialog, ipcMain, nativeImage, safeStorage, screen, session} = require('electron');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const {pathToFileURL} = require('node:url');
@@ -9,7 +9,10 @@ const {StudioBridge} = require('./bridge.cjs');
 const panel = path.join(__dirname, 'ui', 'index.html');
 const panelUrl = pathToFileURL(panel).href;
 const obs = new ObsControl();
-const processes = {obs: new LocalProcess('obs'), unreal: new LocalProcess('unreal')};
+const processes = {
+  obs: new LocalProcess('obs'),
+  unreal: new LocalProcess('unreal', {restartDelays: [2500, 10000], audit}),
+};
 const windows = new Map();
 let state;
 let stateFile;
@@ -115,7 +118,7 @@ const actions = {
   'start-obs': () => processes.obs.start(state.obs),
   'start-unreal': () => processes.unreal.start(state.unreal, nativeArgs),
   async 'stop-unreal'() { await bridge.stop(); nativeArgs = []; await processes.unreal.stop(); },
-  async 'restart-unreal'() { await processes.unreal.stop(); await processes.unreal.start(state.unreal, nativeArgs); },
+  async 'restart-unreal'() { await processes.unreal.stop(); await processes.unreal.start(state.unreal, nativeArgs, {restart: nativeArgs.length > 0}); },
   async 'obs-connect'({port, password, remember} = {}) {
     const saved = password || (state.obsPassword && safeStorage.isEncryptionAvailable()
       ? safeStorage.decryptString(Buffer.from(state.obsPassword, 'base64')) : '');
@@ -127,6 +130,11 @@ const actions = {
   },
   'obs-preview': () => obs.project('preview'),
   'obs-program': () => obs.project('program'),
+  'obs-scenes': () => obs.scenes(),
+  'obs-prepare': (sceneUuid) => obs.prepareScene(sceneUuid),
+  'obs-take': (expectedPreview) => obs.take(expectedPreview),
+  'obs-mixer': () => obs.mixer(),
+  'obs-audio': ({inputUuid, ...change}) => obs.setAudio(inputUuid, change),
   async 'start-record'() {
     await obs.record(true);
     audit('Lokale opname gestart');
@@ -141,12 +149,20 @@ const actions = {
     if (processes.unreal.child) throw Error('Stop eerst de losse Unreal-sessie.');
     let grant;
     try { grant = JSON.parse(raw); } catch { throw Error('De showgrant moet geldige JSON zijn.'); }
-    await bridge.start(grant, async (directory) => {
-      nativeArgs = ['-VlampiePlatformV5', `-VlampiePlatformDirectory=${directory}`, '-nosound', '-windowed', '-ResX=1280', '-ResY=720'];
-      await processes.unreal.start(state.unreal, nativeArgs);
+    await bridge.start(grant, async ({nativeDirectory, capture, preview}) => {
+      nativeArgs = ['-VlampiePlatformV5', `-VlampiePlatformDirectory=${nativeDirectory}`,
+        `-VlampiePlatformCaptureDirectory=${capture}`, `-VlampiePlatformPreviewCaptureDirectory=${preview}`,
+        '-nosound', '-windowed', '-ResX=1280', '-ResY=720'];
+      await processes.unreal.start(state.unreal, nativeArgs, {restart: true});
     });
   },
-  async 'stop-bridge'() { await bridge.stop(); },
+  async 'stop-bridge'() {
+    await bridge.stop();
+    if (nativeArgs.length > 0) {
+      nativeArgs = [];
+      await processes.unreal.stop();
+    }
+  },
 };
 
 function onlyLocal(event) {
@@ -162,10 +178,13 @@ else {
     const data = app.getPath('userData');
     stateFile = path.join(data, 'settings.json');
     await fs.mkdir(data, {recursive: true});
-    const defaults = {obs: path.join(process.env.ProgramFiles || 'C:\\Program Files', 'obs-studio', 'bin', '64bit', 'obs64.exe'), unreal: '', obsPort: 4455, windows: {}};
+    const packaged = path.join(process.resourcesPath, 'StudioRuntime', 'DuindorpLive.exe');
+    const installedNative = app.isPackaged && await fs.stat(packaged).then(stat => stat.isFile(), () => false);
+    const defaults = {obs: path.join(process.env.ProgramFiles || 'C:\\Program Files', 'obs-studio', 'bin', '64bit', 'obs64.exe'),
+      unreal: installedNative ? packaged : '', obsPort: 4455, windows: {}};
     const saved = await fs.readFile(stateFile, 'utf8').then(JSON.parse).catch(() => ({}));
     state = {...defaults, ...saved};
-    bridge = new StudioBridge(path.join(data, 'bridge'), audit);
+    bridge = new StudioBridge(path.join(data, 'private-bridge'), audit);
     const staging = session.fromPartition('persist:vlampie-staging');
     const trustedMedia = (permission, origin) => permission === 'media' && validOrigin(origin);
     const mediaAllowed = new WeakSet();
@@ -185,6 +204,15 @@ else {
     staging.setPermissionCheckHandler((contents, permission, origin) => trustedMedia(permission, origin) && mediaAllowed.has(contents));
     session.defaultSession.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));
     ipcMain.handle('studio:status', async (event) => { onlyLocal(event); return status(); });
+    ipcMain.handle('studio:native-frame', async (event, role, lastId) => {
+      onlyLocal(event);
+      const frame = await bridge.frame(role);
+      if (!frame) return null;
+      if (frame.id === lastId) return {id: frame.id};
+      const bitmap = nativeImage.createFromBitmap(frame.pixels, {width: frame.width, height: frame.height});
+      const monitor = frame.width === 640 ? bitmap : bitmap.resize({width: 640});
+      return {id: frame.id, image: `data:image/jpeg;base64,${monitor.toJPEG(77).toString('base64')}`};
+    });
     ipcMain.handle('studio:action', async (event, name, data) => {
       onlyLocal(event);
       if (!Object.hasOwn(actions, name)) throw Error('Onbekende studio-opdracht.');
@@ -205,6 +233,10 @@ else {
     if (closing) return;
     event.preventDefault();
     closing = true;
-    Promise.allSettled([bridge?.stop(), obs.disconnect(), saving]).finally(() => app.quit());
+    const cleanupRuntime = async () => {
+      await bridge?.stop();
+      await processes.unreal.stop();
+    };
+    Promise.allSettled([cleanupRuntime(), obs.disconnect(), saving]).finally(() => app.quit());
   });
 }

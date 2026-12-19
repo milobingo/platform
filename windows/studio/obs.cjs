@@ -78,6 +78,50 @@ class ObsControl {
     await this.call('OpenVideoMixProjector', {videoMixType: `OBS_WEBSOCKET_VIDEO_MIX_TYPE_${role.toUpperCase()}`});
   }
 
+  async scenes() {
+    return (await this.call('GetSceneList')).scenes.map(({sceneName, sceneUuid}) => ({sceneName, sceneUuid}));
+  }
+
+  async prepareScene(sceneUuid) {
+    if (!(await this.call('GetStudioModeEnabled')).studioModeEnabled) {
+      throw Error('Schakel Studiomodus in OBS in om Preview klaar te zetten.');
+    }
+    if (!(await this.scenes()).some((scene) => scene.sceneUuid === sceneUuid)) throw Error('Deze OBS-scène is niet beschikbaar.');
+    await this.call('SetCurrentPreviewScene', {sceneUuid});
+  }
+
+  async take(expectedPreview) {
+    const preview = await this.call('GetCurrentPreviewScene');
+    if (!expectedPreview || preview.sceneUuid !== expectedPreview) {
+      throw Error('Preview is gewijzigd. Controleer het beeld vóór TAKE.');
+    }
+    await this.call('TriggerStudioModeTransition');
+  }
+
+  async mixer() {
+    const {inputs} = await this.call('GetInputList');
+    const audio = await Promise.all(inputs.slice(0, 40).map(async ({inputName, inputUuid}) => {
+      try {
+        const [gain, mute, routing] = await Promise.all([
+          this.call('GetInputVolume', {inputUuid}), this.call('GetInputMute', {inputUuid}),
+          this.call('GetInputAudioTracks', {inputUuid}),
+        ]);
+        return {inputName, inputUuid, volumeDb: gain.inputVolumeDb, muted: mute.inputMuted, tracks: routing.inputAudioTracks};
+      } catch {
+        return null;
+      }
+    }));
+    return audio.filter(Boolean);
+  }
+
+  async setAudio(inputUuid, change) {
+    if (!(await this.mixer()).some(input => input.inputUuid === inputUuid)) throw Error('Deze OBS-audiobron is niet beschikbaar.');
+    if (typeof change.muted === 'boolean') await this.call('SetInputMute', {inputUuid, inputMuted: change.muted});
+    if (Number.isFinite(change.volumeDb) && change.volumeDb >= -60 && change.volumeDb <= 6) {
+      await this.call('SetInputVolume', {inputUuid, inputVolumeDb: change.volumeDb});
+    }
+  }
+
   async record(active) {
     if ((await this.call('GetRecordStatus')).outputActive === active) return {};
     return this.call(active ? 'StartRecord' : 'StopRecord');

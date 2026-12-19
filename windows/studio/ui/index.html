@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
-  <title>Vlampie Studio V6</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+  <title>Vlampie Studio V6.1</title>
   <link rel="stylesheet" href="studio.css">
   <script defer src="studio.js"></script>
 </head>
@@ -12,7 +12,7 @@
   <header>
     <div>
       <p class="environment">BESLOTEN STAGING</p>
-      <h1>Vlampie Studio <span>V6</span></h1>
+      <h1>Vlampie Studio <span>V6.1</span></h1>
     </div>
     <div class="controls dashboard-only">
       <button data-action="open-monitor">Technische monitor</button>
@@ -45,14 +45,22 @@
     <section>
       <h2>Preview &amp; Program</h2>
       <div class="feeds">
-        <div><strong>Preview</strong><p id="preview-title">—</p><button data-action="obs-preview">Open Preview</button></div>
-        <div><strong>Program</strong><p id="program-title">—</p><button data-action="obs-program">Open Program</button></div>
+        <div><strong>Native Preview</strong><img id="native-preview" alt="Beeld van de voorbereide Unreal-camera" hidden><p id="preview-title">—</p><button data-action="obs-preview">Open OBS Preview</button></div>
+        <div><strong>Native uitvoer</strong><img id="native-programme" alt="Beeld van de actieve Unreal-camera" hidden><p id="program-title">—</p><button data-action="obs-program">Open OBS Program</button></div>
       </div>
       <div class="row">
         <div><strong id="broadcast-state">OBS niet verbonden</strong><p id="video-status" class="secondary"></p></div>
         <div class="controls">
           <button class="primary" data-action="start-record">Start lokale opname</button>
           <button data-action="stop-record">Stop opname</button>
+        </div>
+      </div>
+      <div class="row">
+        <label>OBS-scène <select id="obs-scenes" aria-label="OBS-scène"></select></label>
+        <div class="controls">
+          <button data-action="refresh-scenes">Laad scènes</button>
+          <button data-action="prepare-scene" disabled>Zet klaar in Preview</button>
+          <button class="primary" data-action="take-scene" disabled>TAKE</button>
         </div>
       </div>
       <details class="dashboard-only" open>
@@ -64,6 +72,13 @@
           <button type="submit">Verbind OBS</button>
         </form>
       </details>
+    </section>
+    <section class="dashboard-only">
+      <div class="row">
+        <h2>OBS-audiomixer</h2>
+        <button data-action="refresh-mixer">Laad audiobronnen</button>
+      </div>
+      <div id="mixer" aria-live="polite"></div>
     </section>
     <section>
       <h2>Staging &amp; Studio Bridge</h2>

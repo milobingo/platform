@@ -4,6 +4,9 @@ const button = (action) => document.querySelector(`[data-action="${action}"]`);
 let busy = false;
 let refreshing = false;
 let initialized = false;
+let expectedPreview = null;
+const frameIds = new Map();
+let readingFrames = false;
 
 if (location.hash === '#monitor') document.body.classList.add('monitor');
 
@@ -44,12 +47,13 @@ async function refresh() {
 }
 
 async function act(name, data) {
-  if (busy) return;
+  if (busy) return undefined;
   busy = true;
   feedback('Bezig…');
   try {
     const {value, error} = await window.studio.action(name, data);
-    feedback(error || value || 'Opdracht verwerkt.', Boolean(error));
+    feedback(error || (typeof value === 'string' ? value : 'Opdracht verwerkt.'), Boolean(error));
+    return error ? undefined : {value};
   } catch {
     feedback('Opdracht geweigerd.', true);
   } finally {
@@ -58,9 +62,56 @@ async function act(name, data) {
   }
 }
 
-document.addEventListener('click', (event) => {
+async function showMixer() {
+  const result = await act('obs-mixer');
+  if (!result) return;
+  byId('mixer').replaceChildren(...result.value.map(input => {
+    const row = document.createElement('div');
+    row.className = 'row';
+    const name = document.createElement('strong');
+    const channels = Object.keys(input.tracks).filter(track => input.tracks[track]);
+    name.textContent = `${input.inputName} · Track ${channels.join(', ') || 'uit'}`;
+    const gain = document.createElement('input');
+    gain.type = 'range';
+    gain.min = '-60';
+    gain.max = '6';
+    gain.step = '1';
+    gain.value = input.volumeDb;
+    gain.setAttribute('aria-label', `Niveau ${input.inputName} in dB`);
+    gain.addEventListener('change', () => act('obs-audio', {inputUuid: input.inputUuid, volumeDb: gain.valueAsNumber}));
+    const mute = document.createElement('button');
+    mute.textContent = input.muted ? 'Geluid aan' : 'Dempen';
+    mute.addEventListener('click', async () => {
+      if (await act('obs-audio', {inputUuid: input.inputUuid, muted: !input.muted})) await showMixer();
+    });
+    row.append(name, gain, mute);
+    return row;
+  }));
+}
+
+document.addEventListener('click', async (event) => {
   const target = event.target.closest('[data-action]');
-  if (target) act(target.dataset.action);
+  if (!target) return;
+  const {action} = target.dataset;
+  if (action === 'refresh-mixer') return showMixer();
+  if (action === 'refresh-scenes') {
+    const result = await act('obs-scenes');
+    if (result) {
+      byId('obs-scenes').replaceChildren(...result.value.map(scene => new Option(scene.sceneName, scene.sceneUuid)));
+      button('prepare-scene').disabled = result.value.length === 0;
+    }
+  } else if (action === 'prepare-scene') {
+    const scene = byId('obs-scenes').value;
+    if (await act('obs-prepare', scene)) {
+      expectedPreview = scene;
+      button('take-scene').disabled = false;
+    }
+  } else if (action === 'take-scene') {
+    if (await act('obs-take', expectedPreview)) {
+      expectedPreview = null;
+      button('take-scene').disabled = true;
+    }
+  } else await act(action);
 });
 
 byId('obs-config').addEventListener('submit', (event) => {
@@ -79,3 +130,23 @@ byId('bridge-config').addEventListener('submit', (event) => {
 
 refresh();
 setInterval(refresh, 2500);
+
+setInterval(async () => {
+  if (readingFrames || document.hidden) return;
+  readingFrames = true;
+  try {
+    await Promise.all(['preview', 'programme'].map(async role => {
+      const image = byId(`native-${role}`);
+      const frame = await window.studio.nativeFrame(role, frameIds.get(role)).catch(() => null);
+      if (!frame) {
+        image.hidden = true;
+        image.removeAttribute('src');
+        frameIds.delete(role);
+      } else if (frame.image) {
+        frameIds.set(role, frame.id);
+        image.src = frame.image;
+        image.hidden = false;
+      }
+    }));
+  } finally { readingFrames = false; }
+}, 180);

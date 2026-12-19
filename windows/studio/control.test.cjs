@@ -1,6 +1,10 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {STAGING, validOrigin, projectWindow, readGrant} = require('./control.cjs');
+const fs = require('node:fs/promises');
+const path = require('node:path');
+const os = require('node:os');
+const {setTimeout: delay} = require('node:timers/promises');
+const {STAGING, validOrigin, projectWindow, readGrant, LocalProcess} = require('./control.cjs');
 
 const grant = {
   gameId: '11111111-1111-4111-8111-111111111111',
@@ -26,4 +30,30 @@ test('saved windows return to the default display after a monitor is unplugged',
   const bounds = {x: -1190, y: 20, width: 800, height: 620};
   assert.deepEqual(projectWindow(bounds, [primary, secondary]), bounds);
   assert.deepEqual(projectWindow(bounds, [primary]), {});
+});
+
+test('Windows process watchdog stops after its restart budget or an explicit stop', {skip: process.platform !== 'win32'}, async (t) => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'vlampie-watchdog-'));
+  t.after(() => fs.rm(directory, {recursive: true, force: true}));
+  const executable = path.join(directory, 'DuindorpLive.exe');
+  await fs.copyFile(process.env.ComSpec, executable);
+  const logs = [];
+  const runtime = new LocalProcess('unreal', {restartDelays: [20], audit: (message) => logs.push(message)});
+  const wait = async (target) => {
+    for (let attempt = 0; attempt < 160 && runtime.state !== target; attempt++) await delay(25);
+    assert.equal(runtime.state, target);
+  };
+  try {
+    await runtime.start(executable, ['/d', '/c', 'exit', '3'], {restart: true});
+    await wait('Automatisch herstel uitgeput');
+    assert.equal(logs.filter(line => line.includes('automatisch herstart')).length, 1);
+
+    runtime.restartDelays = [500];
+    await runtime.start(executable, ['/d', '/c', 'exit', '3'], {restart: true});
+    await wait('Wacht op herstel…');
+    await runtime.stop();
+    await delay(550);
+    assert.equal(runtime.state, 'Gestopt');
+    assert.equal(logs.filter(line => line.includes('automatisch herstart')).length, 1);
+  } finally { await runtime.stop(); }
 });

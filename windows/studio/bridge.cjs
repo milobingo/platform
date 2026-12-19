@@ -1,9 +1,9 @@
-const {mkdir} = require('node:fs/promises');
 const {randomUUID} = require('node:crypto');
 const path = require('node:path');
 const {pathToFileURL} = require('node:url');
 const {setTimeout: delay} = require('node:timers/promises');
 const {readGrant} = require('./control.cjs');
+const {readNativeFrame} = require('./native-monitor.cjs');
 
 class StudioBridge {
   #active = null;
@@ -22,23 +22,29 @@ class StudioBridge {
     this.status = 'Koppelt…';
     const pairing = path.join(this.directory, `${binding.gameId}-${binding.engineId}-${binding.generation}`);
     const nativeDirectory = path.join(pairing, 'native');
+    const capture = path.join(pairing, 'capture');
+    const preview = path.join(pairing, 'preview-capture');
     const localTokenFile = path.join(pairing, `local-token-${randomUUID()}`);
     const paths = {localTokenFile, grantTokenFile: path.join(pairing, 'unused-grant-path'), sequenceFile: path.join(pairing, 'sequence.json')};
     run.task = (async () => {
-      const {startSidecar, createAdapter} = await import(pathToFileURL(path.join(__dirname, 'dist-bridge', 'platform.mjs')).href);
-      await mkdir(nativeDirectory, {recursive: true, mode: 0o700});
+      const {startSidecar, createAdapter, ensureProtectedDirectory} = await import(pathToFileURL(path.join(__dirname, 'dist-bridge', 'platform.mjs')).href);
+      for (const directory of [this.directory, pairing, nativeDirectory, capture, preview]) {
+        await ensureProtectedDirectory(directory);
+      }
       run.cancel.signal.throwIfAborted();
       run.sidecar = await startSidecar({...binding, ...paths, origin: binding.environment, port: 0}, {grantToken: token});
       run.cancel.signal.throwIfAborted();
-      await beforeAdapter(nativeDirectory);
+      await beforeAdapter({nativeDirectory, capture, preview});
       const adapter = await createAdapter({
         ...binding, nativeDirectory, localTokenFile,
         sidecarUrl: `http://127.0.0.1:${run.sidecar.port}/bridge`,
         journalFile: path.join(pairing, 'applied.json'),
       });
       let announced = false;
+      const monitor = {pairing, binding};
       while (!run.cancel.signal.aborted) {
         await adapter.step();
+        run.monitor = adapter.status.applied ? monitor : null;
         this.status = adapter.status.applied ? 'Officiële stand bevestigd · 2D Program' : 'Wacht op bevestiging van Unreal';
         if (adapter.status.applied && !announced) {
           announced = true;
@@ -67,6 +73,13 @@ class StudioBridge {
     if (!run) return;
     run.cancel.abort();
     await run.task;
+  }
+
+  async frame(role) {
+    const monitor = this.#active?.monitor;
+    if (!monitor) return null;
+    const image = await readNativeFrame(monitor.pairing, monitor.binding, role);
+    return this.#active?.monitor === monitor ? image : null;
   }
 }
 

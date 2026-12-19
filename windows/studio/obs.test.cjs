@@ -12,6 +12,7 @@ async function fixture(t, requiresPassword = true) {
   const commands = [];
   const obs = new ObsControl();
   let recording = false;
+  let previewUuid = 'plingo';
   server.on('connection', (socket) => {
     const challenge = {salt: 'test-salt', challenge: 'test-challenge'};
     socket.send(JSON.stringify({op: 0, d: {obsWebSocketVersion: '5.6.0', rpcVersion: 1,
@@ -29,10 +30,12 @@ async function fixture(t, requiresPassword = true) {
       commands.push(d.requestType);
       if (d.requestType === 'StartRecord') recording = true;
       if (d.requestType === 'StopRecord') recording = false;
+      if (d.requestType === 'SetCurrentPreviewScene') previewUuid = d.requestData.sceneUuid;
       const response = {
         GetRecordStatus: {outputActive: recording, outputTimecode: '00:00:02.000'},
         GetStreamStatus: {outputActive: false}, GetStudioModeEnabled: {studioModeEnabled: true},
-        GetCurrentProgramScene: {sceneName: 'Studio'}, GetCurrentPreviewScene: {sceneName: 'Plingo'},
+        GetCurrentProgramScene: {sceneName: 'Studio'}, GetCurrentPreviewScene: {sceneName: 'Plingo', sceneUuid: previewUuid},
+        GetSceneList: {scenes: [{sceneName: 'Plingo', sceneUuid: 'plingo'}, {sceneName: 'Wide', sceneUuid: 'wide'}]},
         GetVideoSettings: {outputWidth: 1280, outputHeight: 720, fpsNumerator: 30, fpsDenominator: 1},
         GetStats: {renderSkippedFrames: 0, outputSkippedFrames: 0},
         StopRecord: {outputPath: 'recording.mkv'},
@@ -64,6 +67,17 @@ test('authenticated OBS loopback reports independent scene roles and records onc
   assert.equal(commands.filter((name) => name === 'StartRecord').length, 1);
   assert.equal(commands.filter((name) => name === 'OpenVideoMixProjector').length, 2);
   assert.equal(commands.includes('StartStream'), false);
+});
+
+test('OBS TAKE verifies the exact prepared preview immediately before transitioning', async (t) => {
+  const {obs, port, commands} = await fixture(t);
+  await obs.connect(port, 'fixture-password');
+  await assert.rejects(obs.prepareScene('missing'), /niet beschikbaar/);
+  await obs.prepareScene('wide');
+  await assert.rejects(obs.take('plingo'), /Preview is gewijzigd/);
+  assert.equal(commands.includes('TriggerStudioModeTransition'), false);
+  await obs.take('wide');
+  assert.equal(commands.filter((request) => request === 'TriggerStudioModeTransition').length, 1);
 });
 
 test('unprotected OBS control connections are rejected', async (t) => {

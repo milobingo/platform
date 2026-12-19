@@ -23,7 +23,7 @@ section, #feedback { border: 1px solid var(--border); border-radius: 12px; backg
 .secondary { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
 .status { color: var(--gold); font-size: 13px; }
 .controls { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
-button, input, textarea { color: inherit; font: inherit; }
+button, input, textarea, select { color: inherit; font: inherit; }
 button { cursor: pointer; background: #302344; border: 1px solid #634c7e; border-radius: 7px; padding: 7px 12px; }
 button:hover { background: #423057; }
 button:disabled { opacity: .45; cursor: default; }
@@ -33,11 +33,12 @@ button:disabled { opacity: .45; cursor: default; }
 .feeds { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 11px; }
 .feeds > div { border: 1px solid var(--border); padding: 12px; border-radius: 8px; background: #181220; }
 .feeds p { color: var(--muted); min-height: 30px; overflow-wrap: anywhere; }
+.feeds img:not([hidden]) { display: block; width: 100%; aspect-ratio: 16 / 9; margin-top: 8px; border-radius: 6px; }
 details { margin: 5px 0; }
 summary { cursor: pointer; color: var(--muted); }
 form { display: flex; align-items: end; gap: 11px; flex-wrap: wrap; margin-top: 9px; }
 label { display: grid; gap: 3px; color: var(--muted); font-size: 13px; }
-input, textarea { display: block; background: #171020; border: 1px solid #634c7e; border-radius: 6px; padding: 6px 8px; }
+input, textarea, select { display: block; background: #171020; border: 1px solid #634c7e; border-radius: 6px; padding: 6px 8px; }
 #obs-port { width: 82px; }
 #obs-password { width: 180px; }
 .checkbox { display: flex; align-items: center; padding-bottom: 7px; }
