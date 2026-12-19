@@ -19,12 +19,19 @@ async function refresh() {
   if (refreshing) return;
   refreshing = true;
   try {
-    const {paths, processes, obs, obsPort, obsPasswordSaved, bridge} = await window.studio.status();
+    const {paths, processes, obs, obsPort, obsManaged, obsPasswordSaved, bridge, compositor} = await window.studio.status();
     set('unreal-path', paths.unreal || 'Selecteer de verpakte DuindorpLive.exe');
     set('obs-path', paths.obs || 'Selecteer obs64.exe');
     set('unreal-status', processes.unreal);
     set('obs-status', processes.obs);
     set('bridge-status', bridge);
+    set('compositor-status', compositor.status);
+    byId('obs-websocket-config').hidden = obsManaged;
+    button('stop-compositor').disabled = !compositor.active;
+    if (compositor.active) {
+      expectedPreview = null;
+      button('take-scene').disabled = true;
+    }
     set('preview-title', obs?.preview || '—');
     set('program-title', obs?.program || '—');
     set('broadcast-state', obs ? `${obs.recording ? `Opname ${obs.timecode} · ` : ''}${obs.streaming ? 'OBS streamt' : 'OBS verbonden'}` : 'OBS niet verbonden');
@@ -126,6 +133,14 @@ byId('bridge-config').addEventListener('submit', (event) => {
   const grant = byId('bridge-grant');
   act('start-bridge', grant.value);
   grant.value = '';
+});
+
+byId('compositor-config').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const grant = byId('compositor-grant');
+  const prepare = event.submitter?.value === 'prepare';
+  act('configure-compositor', {raw: grant.value, prepare});
+  if (!prepare) grant.value = '';
 });
 
 refresh();

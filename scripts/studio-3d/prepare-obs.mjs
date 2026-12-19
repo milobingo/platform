@@ -5,8 +5,8 @@ import {readPrivateFile} from './sidecar.mjs';
 
 /** Prepare new scenes without replacing an existing source, changing programme,
  * enabling streaming, or creating another browser audio client. */
-export async function prepareObs(obs,raw,obsLink,{verifyLink=verifyObsLink}={}){
- const config=validateObsConfig(raw),url=new URL(obsLink);
+export async function prepareObs(obs,raw,obsLink,{verifyLink=verifyObsLink,credentialFiles=true}={}){
+ const config=validateObsConfig(raw,{credentialFiles}),url=new URL(obsLink);
  await verifyLink(config,obsLink);
  const originalProgramme=(await obs.request('GetCurrentProgramScene')).currentProgramSceneName;
  if(url.origin!==config.origin||url.pathname!=='/uitzending'||!/^#obs=[A-Za-z0-9._-]+$/.test(url.hash)||url.search)throw Error('Use the private OBS link of this environment.');

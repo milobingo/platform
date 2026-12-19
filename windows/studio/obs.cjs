@@ -4,16 +4,20 @@ class ObsControl {
   #socket = null;
   #pending = null;
 
+  constructor({requestTimeoutMs = 12000} = {}) {
+    this.requestTimeoutMs = requestTimeoutMs;
+  }
+
   async connect(port, password) {
     if (this.#pending) throw Error('OBS maakt al verbinding.');
     if (!Number.isInteger(port) || port < 1 || port > 65535 || typeof password !== 'string' || !password) {
       throw Error('Vul de WebSocket-poort en het wachtwoord van OBS in.');
     }
-    await this.disconnect();
     const socket = new OBSWebSocket();
     this.#pending = socket;
     const timeout = setTimeout(() => socket.disconnect().catch(() => {}), 4000);
     try {
+      await this.disconnect();
       let requiresPassword = false;
       socket.once('Hello', (hello) => { requiresPassword = Boolean(hello.authentication); });
       await socket.connect(`ws://127.0.0.1:${port}`, password, {rpcVersion: 1});
@@ -46,7 +50,7 @@ class ObsControl {
       return await Promise.race([
         this.#socket.call(command, data),
         new Promise((_, reject) => {
-          timeout = setTimeout(() => reject(Error('OBS antwoordt niet. Vernieuw status vóór een nieuwe opdracht.')), 4000);
+          timeout = setTimeout(() => reject(Error('OBS antwoordt niet. Vernieuw status vóór een nieuwe opdracht.')), this.requestTimeoutMs);
         }),
       ]);
     } finally {

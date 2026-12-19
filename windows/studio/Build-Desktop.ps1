@@ -5,6 +5,7 @@ param(
     [string]$OutputDirectory = (Join-Path $PSScriptRoot 'dist'),
     [string]$ElectronDistribution,
     [string]$NativePackage,
+    [string]$ObsArchive,
     [switch]$DesktopOnly,
     [switch]$UseExistingDependencies
 )
@@ -12,33 +13,21 @@ param(
 $ErrorActionPreference = 'Stop'
 $CacheRoot = [IO.Path]::GetFullPath($CacheRoot)
 $runtimeSource = $null
+$obsSource = $null
 if ([bool]$NativePackage -eq $DesktopOnly.IsPresent) {
     throw 'Gebruik -NativePackage voor de volledige installer of -DesktopOnly voor een afzonderlijke ontwikkelbuild.'
 }
 if ($NativePackage) {
     $runtimeSource = (Get-Item -LiteralPath $NativePackage).FullName
-    $receipt = Get-Content -LiteralPath (Join-Path $runtimeSource 'Vlampie-Windows-Package-Receipt.json') -Raw | ConvertFrom-Json
-    if ($receipt.schema -cne 'vlampie-duindorp-v22-win64-package-v1' -or $receipt.platform -cne 'Win64' -or
-        $receipt.configuration -cne 'Shipping' -or $receipt.engineBuild.Changelist -ne 60738873 -or
-        $receipt.launcher -cne 'DuindorpLive.exe') { throw 'Het native pakket voldoet niet aan het V22 Win64 Shipping-ontvangstbewijs.' }
-    $verified = @()
-    $rootPrefix = $runtimeSource.TrimEnd('\') + '\'
-    foreach ($entry in $receipt.files) {
-        if ($entry.path -notmatch '^[A-Za-z0-9._/-]+$' -or $entry.sha256 -notmatch '^[a-f0-9]{64}$') { throw 'Ongeldige pakketvermelding.' }
-        $file = [IO.Path]::GetFullPath((Join-Path $runtimeSource $entry.path))
-        if (!$file.StartsWith($rootPrefix, [StringComparison]::OrdinalIgnoreCase)) { throw 'Native pakketpad valt buiten het pakket.' }
-        $info = Get-Item -LiteralPath $file
-        if ($info.PSIsContainer -or ($info.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $info.Length -ne $entry.bytes -or
-            (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $entry.sha256) { throw "Native pakketbestand verschilt: $($entry.path)" }
-        $verified += $entry.path
-    }
-    if ($verified -cnotcontains 'DuindorpLive.exe' -or
-        @($verified -cmatch '^DuindorpLive/Binaries/Win64/DuindorpLive(-Win64-Shipping)?\.exe$').Count -ne 1 -or
-        @($verified -cmatch '^DuindorpLive/Content/Paks/[^/]+\.(pak|utoc|ucas)$').Count -lt 1) {
-        throw 'Het Shipping-pakket bevat geen geverifieerde launcher, native gamebinary en cooked content.'
-    }
-    if (Get-ChildItem -LiteralPath $runtimeSource -Recurse -Attributes ReparsePoint | Select-Object -First 1) {
-        throw 'Gebruik een zelfstandig Win64-pakket zonder links en junctions.'
+    . (Join-Path $PSScriptRoot '..\..\unreal\DuindorpV22\Package-Inventory.ps1')
+    $null = Assert-PlatformStudioPackage -PackageRoot $runtimeSource -Configuration Shipping
+    if (-not $ObsArchive) { throw 'Geef het officiele OBS Studio 32.0.4 Win64 ZIP-bestand op met -ObsArchive.' }
+}
+if ($ObsArchive) {
+    $ObsArchive = (Get-Item -LiteralPath $ObsArchive).FullName
+    $obsSha256 = 'fd367a7f156319426f1a600720c1288ad0011da168dff41e0f94dbb18cc1dc0f'
+    if ((Get-FileHash -LiteralPath $ObsArchive -Algorithm SHA256).Hash -ne $obsSha256) {
+        throw 'De OBS-zip wijkt af van het officiele OBS Studio 32.0.4 Win64-archief.'
     }
 }
 
@@ -59,6 +48,14 @@ try {
         [Environment]::SetEnvironmentVariable($name, $buildEnvironment[$name], 'Process')
     }
     New-Item -Path $env:TEMP -ItemType Directory -Force | Out-Null
+    if ($ObsArchive) {
+        $obsSource = Join-Path $env:TEMP ('obs-vlampie-' + [Guid]::NewGuid().ToString('N'))
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        [IO.Compression.ZipFile]::ExtractToDirectory($ObsArchive, $obsSource)
+        if (-not (Test-Path -LiteralPath (Join-Path $obsSource 'bin\64bit\obs64.exe') -PathType Leaf) -or
+            (Test-Path -LiteralPath (Join-Path $obsSource 'config'))) { throw 'Onverwachte indeling van OBS Studio.' }
+        [IO.File]::WriteAllText((Join-Path $obsSource 'OBS-Studio-source.txt'), "OBS Studio 32.0.4 - GPLv2 or later`r`nhttps://github.com/obsproject/obs-studio/tree/32.0.4`r`n")
+    }
 
     if (-not $UseExistingDependencies) {
         & npm.cmd ci --no-audit --no-fund
@@ -68,15 +65,16 @@ try {
     & node --test --test-isolation=none control.test.cjs obs.test.cjs native-monitor.test.cjs
     if ($LASTEXITCODE -ne 0) { throw 'Desktopregressietests mislukt.' }
 
-    & '.\node_modules\@esbuild\win32-x64\esbuild.exe' bridge-entry.mjs --bundle --platform=node --format=esm --target=node24 --outfile=dist-bridge/platform.mjs
+    & node build-bridge.mjs
     if ($LASTEXITCODE -ne 0) { throw 'Bridge-build mislukt.' }
 
     $target = [IO.Path]::GetFullPath($OutputDirectory)
     $config = (Get-Content -LiteralPath 'package.json' -Raw | ConvertFrom-Json).build
     $config.directories.output = $target
-    if ($runtimeSource) {
-        $config | Add-Member -NotePropertyName extraResources -NotePropertyValue @(@{from=$runtimeSource;to='StudioRuntime'})
-    }
+    $resources = @()
+    if ($runtimeSource) { $resources += @{from=$runtimeSource;to='StudioRuntime'} }
+    if ($obsSource) { $resources += @{from=$obsSource;to='OBSStudio'} }
+    if ($resources.Count) { $config | Add-Member -NotePropertyName extraResources -NotePropertyValue $resources }
     $configFile = Join-Path $env:TEMP ('vlampie-build-' + [Guid]::NewGuid().ToString('N') + '.json')
     [IO.File]::WriteAllText($configFile, ($config | ConvertTo-Json -Depth 16))
     $builderArguments = @('--win', 'nsis', '--x64', '--config', $configFile)
@@ -87,6 +85,13 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Installerbuild mislukt.' }
     Get-ChildItem -LiteralPath $target -Filter 'VlampieStudio-*-Setup.exe' -File | Get-FileHash -Algorithm SHA256
 } finally {
+    if ($obsSource -and (Test-Path -LiteralPath $obsSource)) {
+        $targetObs = [IO.Path]::GetFullPath($obsSource)
+        $temporaryRoot = [IO.Path]::GetFullPath($buildEnvironment.TEMP).TrimEnd('\') + '\'
+        if ($targetObs.StartsWith($temporaryRoot, [StringComparison]::OrdinalIgnoreCase)) {
+            Remove-Item -LiteralPath $targetObs -Recurse -Force -ErrorAction Continue
+        }
+    }
     foreach ($name in $originalEnvironment.Keys) {
         [Environment]::SetEnvironmentVariable($name, $originalEnvironment[$name], 'Process')
     }

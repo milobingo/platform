@@ -7,16 +7,32 @@ This staging preview opens the existing Vlampie control room in an isolated Elec
 Run from this directory on Windows x64 with Node 24 and npm. The PowerShell wrapper uses the lockfile, runs the Windows desktop tests, bundles the bridge, verifies the Shipping payload, and builds the NSIS package.
 
 ```powershell
-& .\Build-Desktop.ps1 -NativePackage 'D:\Projects\VlampieStudio\artifacts\Vlampie-V22-Win64-Shipping'
+& .\Build-Desktop.ps1 `
+  -NativePackage 'D:\Projects\VlampieStudio\artifacts\Vlampie-V22-Win64-Shipping' `
+  -ObsArchive 'D:\Projects\VlampieStudio\.cache\obs-studio-release\OBS-Studio-32.0.4-Windows-x64.zip'
 ```
 
-The installer is in `dist`. NSIS uses a separate V6.1 app identity, desktop shortcut and uninstaller so the existing V6.0 preview remains installed. The packaged runtime is selected automatically. Choose an installation drive with enough free space for the desktop and studio runtime. Follow the DuindorpV22 instructions and `Build-PlatformStudio.ps1` for the exact engine. `-DesktopOnly` produces a developer package for UI verification while the native payload is unavailable.
+The installer is in `dist`. NSIS uses a separate V6.1 app identity, desktop shortcut and uninstaller so the existing V6.0 preview remains installed. It automatically selects the packaged Unreal player and the portable OBS copy. Choose an installation drive with enough free space and a writable per-user install location. Follow the DuindorpV22 instructions and `Build-PlatformStudio.ps1` for the exact engine. `-DesktopOnly` produces a developer package for UI verification while the native payload is unavailable. The build checks the OBS ZIP against the versioned release digest. [OBS Studio 32.0.4 release](https://github.com/obsproject/obs-studio/releases/tag/32.0.4)
 
 ## Staging session
 
 1. Open the existing control room from the desktop dashboard and sign in with the staged operator account.
-2. Launch OBS and use a password-protected OBS WebSocket server. The desktop connects to `127.0.0.1`. When saving the password, the desktop uses Electron `safeStorage`.
+2. The desktop starts the bundled OBS when pairing Unreal or when selecting **Start**. This copy uses its own portable configuration and generates a new password for its OBS WebSocket. The desktop connects to `127.0.0.1`. If you select an external OBS installation, configure its WebSocket password first. The desktop can store an external password with Electron `safeStorage`.
 3. Enable OBS Studio Mode and configure its scenes. The dashboard can open both mix projectors, prepare an OBS scene, take the confirmed Preview, monitor audio tracks, adjust input levels, and control local Program recording.
 4. Select the packaged `DuindorpLive.exe` after verifying the Win64 build receipt. For a paired session, paste a JSON object containing `gameId`, `engineId`, `generation`, `environment`, and the short-lived `token`. The environment must be the configured staging origin. Do not place a grant in a source file or the installer.
 
 The OBS recording and monitor controls are local. In a paired session, the native frame monitors require a current engine receipt and an exact show/engine/generation binding. They do not publish their frames. The bridge uses the existing show-bound projection and snapshot recovery. Native 3D programme publication, observed audio isolation, packaged studio performance, and a real staging rehearsal are tested separately.
+
+## Authoritative OBS TAKE
+
+Use a separate compositor grant for the same staging show and generation as the running Unreal grant. Open **OBS koppelen aan de online regie** and paste the compositor grant with the additional settings below. Use only a private staging output link from the control room. `unrealWindow` is the exact Game Capture selector for the running DuindorpLive window. Use an isolated staging OBS collection with global audio inputs disabled.
+
+| Field | Value |
+| --- | --- |
+| `gameId`, `engineId`, `generation`, `environment`, `token` | The separate OBS compositor grant issued by staging. |
+| `obsLink` | The show-bound private `/uitzending#obs=…` link. |
+| `audioInput` | The name of the one browser source supplying programme audio. |
+| `unrealWindow` | The OBS game-capture selector `title:UnrealWindow:DuindorpLive-Win64-Shipping.exe`. |
+| `scenes` | `{"2d":{"scene":"Vlampie 2D","videoInput":"Vlampie audio en 2D"},"3d":{"scene":"Vlampie 3D","videoInput":"Vlampie Unreal"}}`. `audioInput` matches the 2D `videoInput`. |
+
+Select **Bereid besloten scènes voor** to set up those sources, then manually select 2D Program and check its sound and picture. Select **Koppel OBS aan staging** and use TAKE in the existing staging control room. The compositor permits source changes only with an accepted server reservation and a matching OBS Preview. It verifies the active OBS scene and keeps a private recovery journal. The desktop keeps the show grant and link in memory for the pairing. In OBS, the browser source stores its own show link in the selected scene collection.

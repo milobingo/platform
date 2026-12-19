@@ -63,7 +63,7 @@
           <button class="primary" data-action="take-scene" disabled>TAKE</button>
         </div>
       </div>
-      <details class="dashboard-only" open>
+      <details id="obs-websocket-config" class="dashboard-only" open>
         <summary>OBS WebSocket</summary>
         <form id="obs-config">
           <label>Poort <input id="obs-port" type="number" min="1" max="65535" value="4455" required></label>
@@ -94,6 +94,18 @@
         <form id="bridge-config">
           <label>Showgrant (JSON)<textarea id="bridge-grant" rows="4" maxlength="8192" required autocomplete="off" spellcheck="false"></textarea></label>
           <button type="submit">Koppel en start Unreal</button>
+        </form>
+      </details>
+      <details class="dashboard-only">
+        <summary>OBS koppelen aan de online regie</summary>
+        <p id="compositor-status" class="secondary">Niet gekoppeld</p>
+        <form id="compositor-config">
+          <label>OBS-showkoppeling (JSON)<textarea id="compositor-grant" rows="4" maxlength="8192" required autocomplete="off" spellcheck="false"></textarea></label>
+          <div class="controls">
+            <button type="submit" value="prepare">Bereid besloten scènes voor</button>
+            <button type="submit" value="connect">Koppel OBS aan staging</button>
+            <button type="button" data-action="stop-compositor">Verbreek OBS-showkoppeling</button>
+          </div>
         </form>
       </details>
     </section>

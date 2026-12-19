@@ -14,10 +14,14 @@ class StudioBridge {
     this.audit = audit;
   }
 
+  get binding() {
+    return this.#active?.binding ?? null;
+  }
+
   async start(value, beforeAdapter) {
     if (this.#active) throw Error('Verbreek eerst de vorige koppeling.');
     const {token, ...binding} = readGrant(value);
-    const run = {cancel: new AbortController(), sidecar: null, task: null};
+    const run = {binding, cancel: new AbortController(), sidecar: null, task: null};
     this.#active = run;
     this.status = 'Koppelt…';
     const pairing = path.join(this.directory, `${binding.gameId}-${binding.engineId}-${binding.generation}`);

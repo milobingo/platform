@@ -10,12 +10,13 @@ const fail=message=>{throw Error(message);};
 const hash=value=>createHash('sha256').update(value).digest('base64');
 const sleep=ms=>new Promise(done=>setTimeout(done,ms));
 const uuid=value=>typeof value==='string'&&/^[a-f0-9-]{36}$/.test(value);
-export function validateObsConfig(value){
+export function validateObsConfig(value,{credentialFiles=true}={}){
  const origin=new URL(value.origin),obs=new URL(value.obsUrl);
  if(origin.protocol!=='https:'||origin.pathname!=='/'||origin.search||origin.hash||origin.username||origin.password)fail('Use the exact HTTPS platform origin.');
  if(obs.protocol!=='ws:'||!['127.0.0.1','[::1]'].includes(obs.hostname)||obs.pathname!=='/'||obs.search||obs.hash||obs.username||obs.password)fail('OBS WebSocket must remain on loopback.');
  if(!uuid(value.gameId)||!uuid(value.engineId)||!Number.isSafeInteger(value.generation)||value.generation<1)fail('Bind the compositor to one show, machine and producer generation.');
- for(const field of ['grantTokenFile','obsPasswordFile','obsLinkFile','journalFile'])if(typeof value[field]!=='string'||!value[field])fail('Use private credential and journal files.');
+ const privatePaths=credentialFiles?['grantTokenFile','obsPasswordFile','obsLinkFile','journalFile']:['journalFile'];
+ for(const field of privatePaths)if(typeof value[field]!=='string'||!value[field])fail('Use private credential and journal files.');
  const scenes={};for(const source of ['2d','3d']){
   const entry=value.scenes?.[source];
   if(!entry||!['scene','videoInput'].every(key=>typeof entry[key]==='string'&&entry[key].length>0&&entry[key].length<=100))fail('Configure both prepared OBS scenes and video inputs.');
@@ -104,6 +105,8 @@ export async function applySourceTake(obs,config,command,{now=Date.now,delay=sle
   if(!chosen?.transitionName)fail('OBS has no matching prepared cut/fade transition.');
   await obs.request('SetCurrentSceneTransition',{transitionName:chosen.transitionName});
   if(blend)await obs.request('SetCurrentSceneTransitionDuration',{transitionDuration:effectiveDuration});
+  if((await obs.request('GetCurrentPreviewScene')).currentPreviewSceneName!==target.scene)fail('OBS preview changed before the reserved TAKE.');
+  if((await obs.request('GetCurrentProgramScene')).currentProgramSceneName!==old)fail('OBS programme changed before the reserved TAKE.');
   const started=now();switched=true;await obs.request('TriggerStudioModeTransition');
   const until=Math.min(command.expiresAt,now()+effectiveDuration+3000);
   while(now()<until){const current=(await obs.request('GetCurrentProgramScene')).currentProgramSceneName,cursor=(await obs.request('GetCurrentSceneTransitionCursor')).transitionCursor;if(current===target.scene&&cursor>=.999&&now()-started>=effectiveDuration)return await verifyObsScene(obs,config,source);await delay(80);}
@@ -154,10 +157,13 @@ function validateJournal(journal,config){
  return journal;
 }
 
-export async function runCompositor(raw,{signal,fetcher=fetch,connect=connectObs,now=Date.now,delay=sleep}={}){
- const config=validateObsConfig(raw),lock=await acquireCompositorLock(resolve(config.journalFile));config.journalFile=lock.journalFile;let obs;
+export async function runCompositor(raw,{signal,fetcher=fetch,connect=connectObs,now=Date.now,delay=sleep,credentials,onPoll}={}){
+ const config=validateObsConfig(raw,{credentialFiles:!credentials}),lock=await acquireCompositorLock(resolve(config.journalFile));config.journalFile=lock.journalFile;let obs;
  try{
-  const token=await readPrivateFile(resolve(config.grantTokenFile)),password=await readPrivateFile(resolve(config.obsPasswordFile)),link=await readPrivateFile(resolve(config.obsLinkFile));await verifyObsLink(config,link,fetcher);
+  const {token,password,link}=credentials??{
+   token:await readPrivateFile(resolve(config.grantTokenFile)),password:await readPrivateFile(resolve(config.obsPasswordFile)),link:await readPrivateFile(resolve(config.obsLinkFile)),
+  };
+  await verifyObsLink(config,link,fetcher);
   let journal;try{journal=validateJournal(JSON.parse(await readPrivateFile(config.journalFile)),config);}catch(error){if(error.code!=='ENOENT')throw error;journal={version:2,gameId:config.gameId,engineId:config.engineId,generation:config.generation,sequence:0,commands:[]};await saveJournal(config.journalFile,journal);}
   obs=await connect(config.obsUrl,password);
   const send=async fields=>{
@@ -207,8 +213,13 @@ export async function runCompositor(raw,{signal,fetcher=fetch,connect=connectObs
   };
   while(!signal?.aborted){
    const currentScene=(await obs.request('GetCurrentProgramScene')).currentProgramSceneName,observed=Object.entries(config.scenes).find(([,scene])=>scene.scene===currentScene);let outputProof;
-   if(observed){try{outputProof=await verifyObsScene(obs,config,observed[0]);}catch{outputProof={kind:'obs-websocket',source:observed[0],scene:currentScene,videoActive:false,audioOwner:'invalid'};}}
+   if(observed){try{
+    const settings=(await obs.request('GetInputSettings',{inputName:config.audioInput})).inputSettings;
+    if(settings?.url!==link)fail('OBS browser settings changed.');
+    outputProof=await verifyObsScene(obs,config,observed[0]);
+   }catch{outputProof={kind:'obs-websocket',source:observed[0],scene:currentScene,videoActive:false,audioOwner:'invalid'};}}
    const packet=await send({action:'poll',...(outputProof?{outputProof}:{})});
+   onPoll?.(outputProof);
    for(const entry of journal.commands.filter(value=>!value.acknowledged))await recover(entry);
    for(const command of packet.commands||[]){if(signal?.aborted)break;await execute(command);}
    if(!signal?.aborted)await delay(500);

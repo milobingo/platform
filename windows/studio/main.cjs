@@ -2,13 +2,17 @@ const {app, BrowserWindow, dialog, ipcMain, nativeImage, safeStorage, screen, se
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const {pathToFileURL} = require('node:url');
+const {setTimeout: delay} = require('node:timers/promises');
 const {STAGING, BUILDS, atomicJson, validOrigin, projectWindow, LocalProcess} = require('./control.cjs');
 const {ObsControl} = require('./obs.cjs');
 const {StudioBridge} = require('./bridge.cjs');
+const {initializeManagedObs} = require('./managed-obs.cjs');
 
 const panel = path.join(__dirname, 'ui', 'index.html');
 const panelUrl = pathToFileURL(panel).href;
 const obs = new ObsControl();
+const managedObs = path.join(process.resourcesPath, 'OBSStudio', 'bin', '64bit', 'obs64.exe');
+const usesManagedObs = () => app.isPackaged && state.obs === managedObs;
 const processes = {
   obs: new LocalProcess('obs'),
   unreal: new LocalProcess('unreal', {restartDelays: [2500, 10000], audit}),
@@ -21,6 +25,9 @@ let nativeArgs = [];
 let saving = Promise.resolve();
 let operation = null;
 let closing = false;
+let obsStartup = null;
+let compositor = null;
+let compositorStatus = 'Niet gekoppeld';
 
 function save() {
   saving = saving.catch(() => {}).then(() => atomicJson(stateFile, state));
@@ -103,10 +110,96 @@ async function status() {
     paths: {obs: state.obs, unreal: state.unreal},
     processes: {obs: processes.obs.state, unreal: processes.unreal.state},
     bridge: bridge.status,
+    compositor: {active: Boolean(compositor), status: compositorStatus},
     obs: await obs.status().catch(() => null),
     obsPort: state.obsPort,
+    obsManaged: usesManagedObs(),
     obsPasswordSaved: Boolean(state.obsPassword),
   };
+}
+
+function savedObsPassword() {
+  return state.obsPassword && safeStorage.isEncryptionAvailable()
+    ? safeStorage.decryptString(Buffer.from(state.obsPassword, 'base64')) : '';
+}
+
+async function ensureObs() {
+  if (obsStartup) return obsStartup;
+  obsStartup = (async () => {
+    if (await obs.status().catch(() => null)) return;
+    const managed = usesManagedObs() ? await initializeManagedObs(managedObs) : null;
+    const port = managed?.port ?? state.obsPort;
+    const password = managed?.password ?? savedObsPassword();
+    state.obsPort = port;
+    if (password && await obs.connect(port, password).then(() => true, () => false)) return;
+    if (closing) return;
+    await processes.obs.start(state.obs, managed?.launchArgs);
+    if (!password) return;
+    for (let attempt = 0; attempt < 12 && !closing; attempt++) {
+      await delay(2500);
+      if (closing || await obs.status().catch(() => null)) return;
+      if (await obs.connect(port, password).then(() => true, () => false)) return;
+    }
+    if (!closing) throw Error('OBS gestart, WebSocket-verbinding nog onbevestigd.');
+  })();
+  try { await obsStartup; } finally { obsStartup = null; }
+}
+
+async function stopCompositor() {
+  if (!compositor) return;
+  compositor.cancel.abort();
+  await compositor.task;
+  compositorStatus = 'Niet gekoppeld';
+}
+
+async function launchCompositor(raw, prepare) {
+  if (compositor) throw Error('Verbreek eerst de bestaande OBS-showkoppeling.');
+  let value;
+  try { value = JSON.parse(raw); } catch { throw Error('De OBS-showkoppeling moet geldige JSON zijn.'); }
+  const {token, gameId, engineId, generation} = readGrant(value);
+  if (bridge.binding?.gameId !== gameId || bridge.binding?.generation !== generation || bridge.binding.engineId === engineId) {
+    throw Error('Gebruik de aparte OBS-grant voor dezelfde gekoppelde stagingshow.');
+  }
+  const obsLink = new URL(value.obsLink);
+  const unrealWindow = /^[^\r\n]{1,400}:UnrealWindow:DuindorpLive(?:-Win64-(?:Shipping|Development))?\.exe$/i;
+  if (!validOrigin(obsLink) || typeof value.unrealWindow !== 'string' || !unrealWindow.test(value.unrealWindow)) {
+    throw Error('Gebruik de besloten staginglink en de exacte Unreal-vensternaam in OBS.');
+  }
+  await ensureObs();
+  if (!await obs.status()) throw Error('Verbind OBS eerst via de lokale WebSocket.');
+  const {ensureProtectedDirectory, prepareObs, runCompositor} = await import(pathToFileURL(path.join(__dirname, 'dist-bridge', 'platform.mjs')).href);
+  const directory = path.join(app.getPath('userData'), 'private-obs');
+  await ensureProtectedDirectory(directory);
+  if (closing || bridge.binding?.gameId !== gameId || bridge.binding?.generation !== generation) {
+    throw Error('De gekoppelde Unreal-show is gestopt.');
+  }
+  const config = {
+    origin: STAGING, obsUrl: `ws://127.0.0.1:${state.obsPort}`, gameId, engineId, generation,
+    journalFile: path.join(directory, `${gameId}-${engineId}-${generation}.json`),
+    audioInput: value.audioInput, scenes: value.scenes, unrealWindow: value.unrealWindow,
+  };
+  const socket = {request: (type, input) => obs.call(type, input), close() {}};
+  if (prepare) {
+    await prepareObs(socket, config, obsLink.href, {credentialFiles: false});
+    return 'OBS-scènes voorbereid. Kies en controleer de besloten 2D-scène vóór het koppelen.';
+  }
+  const run = {cancel: new AbortController(), task: null};
+  compositorStatus = 'Koppelt met OBS en staging…';
+  compositor = run;
+  run.task = runCompositor(config, {
+    signal: run.cancel.signal,
+    connect: async () => socket,
+    credentials: {token, link: obsLink.href},
+    onPoll: (proof) => {
+      compositorStatus = proof?.videoActive ? `Staging · OBS Program ${proof.source.toUpperCase()}` : 'Staging gekoppeld · OBS-beeld onbevestigd';
+      if (bridge.binding?.gameId !== gameId || bridge.binding?.generation !== generation) run.cancel.abort();
+    },
+  }).catch(() => {
+    if (!run.cancel.signal.aborted) audit('OBS-showkoppeling onderbroken');
+  }).finally(() => {
+    compositor = null;
+    compositorStatus = 'OBS-showkoppeling gestopt';
+  });
 }
 
 const actions = {
@@ -115,13 +208,14 @@ const actions = {
   'check-staging': platformHealth,
   'pick-obs': () => chooseExecutable('obs'),
   'pick-unreal': () => chooseExecutable('unreal'),
-  'start-obs': () => processes.obs.start(state.obs),
+  'start-obs': ensureObs,
   'start-unreal': () => processes.unreal.start(state.unreal, nativeArgs),
-  async 'stop-unreal'() { await bridge.stop(); nativeArgs = []; await processes.unreal.stop(); },
+  async 'stop-unreal'() { await stopCompositor(); await bridge.stop(); nativeArgs = []; await processes.unreal.stop(); },
   async 'restart-unreal'() { await processes.unreal.stop(); await processes.unreal.start(state.unreal, nativeArgs, {restart: nativeArgs.length > 0}); },
   async 'obs-connect'({port, password, remember} = {}) {
-    const saved = password || (state.obsPassword && safeStorage.isEncryptionAvailable()
-      ? safeStorage.decryptString(Buffer.from(state.obsPassword, 'base64')) : '');
+    if (compositor) throw Error('Verbreek eerst de OBS-showkoppeling.');
+    if (usesManagedObs()) return ensureObs();
+    const saved = password || savedObsPassword();
     await obs.connect(port, saved);
     state.obsPort = port;
     if (remember && !safeStorage.isEncryptionAvailable()) throw Error('Windows-beveiligde opslag is onbereikbaar.');
@@ -131,8 +225,16 @@ const actions = {
   'obs-preview': () => obs.project('preview'),
   'obs-program': () => obs.project('program'),
   'obs-scenes': () => obs.scenes(),
-  'obs-prepare': (sceneUuid) => obs.prepareScene(sceneUuid),
-  'obs-take': (expectedPreview) => obs.take(expectedPreview),
+  'obs-prepare': (sceneUuid) => {
+    if (compositor) throw Error('Bereid Program voor vanuit de gekoppelde stagingregie.');
+    return obs.prepareScene(sceneUuid);
+  },
+  'obs-take': (expectedPreview) => {
+    if (compositor) throw Error('Gebruik TAKE in de gekoppelde stagingregie.');
+    return obs.take(expectedPreview);
+  },
+  'configure-compositor': ({raw, prepare} = {}) => launchCompositor(raw, prepare === true),
+  'stop-compositor': stopCompositor,
   'obs-mixer': () => obs.mixer(),
   'obs-audio': ({inputUuid, ...change}) => obs.setAudio(inputUuid, change),
   async 'start-record'() {
@@ -155,8 +257,10 @@ const actions = {
         '-nosound', '-windowed', '-ResX=1280', '-ResY=720'];
       await processes.unreal.start(state.unreal, nativeArgs, {restart: true});
     });
+    ensureObs().catch(() => audit('OBS kon niet automatisch starten'));
   },
   async 'stop-bridge'() {
+    await stopCompositor();
     await bridge.stop();
     if (nativeArgs.length > 0) {
       nativeArgs = [];
@@ -180,7 +284,8 @@ else {
     await fs.mkdir(data, {recursive: true});
     const packaged = path.join(process.resourcesPath, 'StudioRuntime', 'DuindorpLive.exe');
     const installedNative = app.isPackaged && await fs.stat(packaged).then(stat => stat.isFile(), () => false);
-    const defaults = {obs: path.join(process.env.ProgramFiles || 'C:\\Program Files', 'obs-studio', 'bin', '64bit', 'obs64.exe'),
+    const installedObs = app.isPackaged && await fs.stat(managedObs).then(stat => stat.isFile(), () => false);
+    const defaults = {obs: installedObs ? managedObs : path.join(process.env.ProgramFiles || 'C:\\Program Files', 'obs-studio', 'bin', '64bit', 'obs64.exe'),
       unreal: installedNative ? packaged : '', obsPort: 4455, windows: {}};
     const saved = await fs.readFile(stateFile, 'utf8').then(JSON.parse).catch(() => ({}));
     state = {...defaults, ...saved};
@@ -234,9 +339,14 @@ else {
     event.preventDefault();
     closing = true;
     const cleanupRuntime = async () => {
+      await stopCompositor();
       await bridge?.stop();
       await processes.unreal.stop();
+      if (usesManagedObs() && processes.obs.child) {
+        const output = await obs.status().catch(() => null);
+        if (output && !output.streaming && !output.recording) await processes.obs.stop();
+      }
     };
-    Promise.allSettled([cleanupRuntime(), obs.disconnect(), saving]).finally(() => app.quit());
+    Promise.allSettled([cleanupRuntime().finally(() => obs.disconnect()), saving]).finally(() => app.quit());
   });
 }
