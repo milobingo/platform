@@ -24,10 +24,16 @@ function Check-PrivateAcl($path) {
 }
 Check-PrivateAcl $env:MILO_PRIVATE_PATH
 if ($env:MILO_PRIVATE_CHILDREN) {
+ $checked = @{}
  foreach ($name in $env:MILO_PRIVATE_CHILDREN.Split('|')) {
-  $child = [IO.Path]::Combine($env:MILO_PRIVATE_PATH, $name)
-  try { Check-PrivateAcl $child }
-  catch [IO.FileNotFoundException] { }
+  $child = $env:MILO_PRIVATE_PATH
+  foreach ($part in $name.Split('/')) {
+   $child = [IO.Path]::Combine($child, $part)
+   if ($checked.ContainsKey($child)) { continue }
+   try { Check-PrivateAcl $child }
+   catch [IO.FileNotFoundException] { break }
+   $checked[$child] = $true
+  }
  }
 }
 exit 0
@@ -49,7 +55,8 @@ async function runWindowsAclScript(path, script, children = []) {
 
 export async function assertPrivateWindowsAcl(path, children = []) {
  if (process.platform !== 'win32') return;
- if (children.some(name => name === '.' || name === '..' || !/^[a-z0-9._-]+$/i.test(name)))throw problem('Invalid private Windows child name.');
+ if(children.length>128||children.some(name=>typeof name!=='string'||name.length>240||
+  name.split('/').some(part=>part.endsWith('.')||!/^[a-z0-9._-]+$/i.test(part))))throw problem('Invalid private Windows child name.');
  await runWindowsAclScript(path, checkAcl, children);
 }
 
