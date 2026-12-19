@@ -20,6 +20,7 @@ const processes = {
 const windows = new Map();
 let state;
 let stateFile;
+let runtimeData;
 let bridge;
 let nativeArgs = [];
 let saving = Promise.resolve();
@@ -124,7 +125,7 @@ function savedObsPassword() {
 }
 
 function nativeDefaults() {
-  return [`-UserDir=${path.join(app.getPath('userData'), 'unreal')}`,
+  return [`-UserDir=${path.join(runtimeData, 'unreal')}`,
     '-nosound', '-windowed', '-ResX=1280', '-ResY=720'];
 }
 
@@ -196,6 +197,7 @@ async function launchCompositor(raw, prepare) {
     connect: async () => socket,
     credentials: {token, link: obsLink.href},
     onPoll: (proof) => {
+      run.proof = proof?.videoActive ? {source: proof.source, scene: proof.scene, at: Date.now()} : null;
       compositorStatus = proof?.videoActive ? `Staging · OBS Program ${proof.source.toUpperCase()}` : 'Staging gekoppeld · OBS-beeld onbevestigd';
       if (bridge.binding?.gameId !== gameId || bridge.binding?.generation !== generation) run.cancel.abort();
     },
@@ -245,6 +247,21 @@ const actions = {
   'stop-compositor': stopCompositor,
   'obs-mixer': () => obs.mixer(),
   'obs-audio': ({inputUuid, ...change}) => obs.setAudio(inputUuid, change),
+  async 'start-staging-stream'(raw) {
+    const proof = compositor?.proof;
+    if (!usesManagedObs() || proof?.source !== '2d' || Date.now() - proof.at > 4000) {
+      throw Error('Koppel de ingebouwde OBS en bevestig het besloten 2D Program.');
+    }
+    let grant;
+    try { grant = JSON.parse(raw); } catch { throw Error('De WHIP-gegevens moeten geldige JSON zijn.'); }
+    await obs.startStagingStream(grant, proof.scene);
+    audit('Besloten OBS-uitzending gestart');
+  },
+  async 'stop-staging-stream'() {
+    if (!usesManagedObs()) throw Error('Deze actie is voor de ingebouwde OBS.');
+    await obs.stopStagingStream();
+    audit('Besloten OBS-uitzending gestopt');
+  },
   async 'start-record'() {
     await obs.record(true);
     audit('Lokale opname gestart');
@@ -291,12 +308,16 @@ else {
     await fs.mkdir(data, {recursive: true});
     const packaged = path.join(process.resourcesPath, 'StudioRuntime', 'DuindorpLive.exe');
     const installedNative = app.isPackaged && await fs.stat(packaged).then(stat => stat.isFile(), () => false);
+    runtimeData = installedNative ? path.join(path.dirname(process.execPath), 'StudioData') : data;
+    await fs.mkdir(runtimeData, {recursive: true});
+    const node = path.join(process.resourcesPath, 'GeometryNode', 'node.exe');
+    const geometryExecutable = installedNative && await fs.stat(node).then(stat => stat.isFile(), () => false) ? node : undefined;
     const installedObs = app.isPackaged && await fs.stat(managedObs).then(stat => stat.isFile(), () => false);
     const defaults = {obs: installedObs ? managedObs : path.join(process.env.ProgramFiles || 'C:\\Program Files', 'obs-studio', 'bin', '64bit', 'obs64.exe'),
       unreal: installedNative ? packaged : '', obsPort: 4455, windows: {}};
     const saved = await fs.readFile(stateFile, 'utf8').then(JSON.parse).catch(() => ({}));
     state = {...defaults, ...saved};
-    bridge = new StudioBridge(path.join(data, 'private-bridge'), audit);
+    bridge = new StudioBridge(path.join(runtimeData, 'private-bridge'), audit, {geometryExecutable});
     const staging = session.fromPartition('persist:vlampie-staging');
     const trustedMedia = (permission, origin) => permission === 'media' && validOrigin(origin);
     const mediaAllowed = new WeakSet();

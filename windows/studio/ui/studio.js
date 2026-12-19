@@ -27,6 +27,9 @@ async function refresh() {
     set('bridge-status', bridge);
     set('compositor-status', compositor.status);
     byId('obs-websocket-config').hidden = obsManaged;
+    byId('livekit-config').hidden = !obsManaged;
+    byId('start-livekit').disabled = !obs || !compositor.active || obs.streaming;
+    button('stop-staging-stream').disabled = !obs?.streaming;
     button('stop-compositor').disabled = !compositor.active;
     if (compositor.active) {
       expectedPreview = null;
@@ -141,6 +144,13 @@ byId('compositor-config').addEventListener('submit', (event) => {
   const prepare = event.submitter?.value === 'prepare';
   act('configure-compositor', {raw: grant.value, prepare});
   if (!prepare) grant.value = '';
+});
+
+byId('livekit-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const grant = byId('livekit-grant');
+  act('start-staging-stream', grant.value);
+  grant.value = '';
 });
 
 refresh();

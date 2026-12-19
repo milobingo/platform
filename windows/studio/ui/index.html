@@ -72,6 +72,16 @@
           <button type="submit">Verbind OBS</button>
         </form>
       </details>
+      <details id="livekit-config" class="dashboard-only" hidden>
+        <summary>Besloten LiveKit-uitzending</summary>
+        <form id="livekit-form">
+          <label>WHIP-gegevens uit staging (JSON)<textarea id="livekit-grant" rows="3" maxlength="4096" required autocomplete="off" spellcheck="false"></textarea></label>
+          <div class="controls">
+            <button type="submit" id="start-livekit" disabled>Start besloten uitzending</button>
+            <button type="button" data-action="stop-staging-stream" disabled>Stop uitzending</button>
+          </div>
+        </form>
+      </details>
     </section>
     <section class="dashboard-only">
       <div class="row">

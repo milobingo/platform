@@ -1,4 +1,16 @@
 const {OBSWebSocket} = require('obs-websocket-js/json');
+const {STAGING} = require('./control.cjs');
+
+function stagingWhipSettings(value) {
+  const {url, bearerToken} = value || {};
+  const endpoint = URL.canParse(url) ? new URL(url) : null;
+  if (!endpoint || endpoint.origin !== STAGING || endpoint.username || endpoint.password || endpoint.search || endpoint.hash ||
+      typeof bearerToken !== 'string' || !/^[\x21-\x7e]{16,1024}$/.test(bearerToken) ||
+      endpoint.pathname !== `/whip/${encodeURIComponent(bearerToken)}`) {
+    throw Error('Gebruik de WHIP-gegevens van de eigen besloten staginguitzending.');
+  }
+  return {streamServiceType: 'whip_custom', streamServiceSettings: {server: endpoint.href, bearer_token: bearerToken}};
+}
 
 class ObsControl {
   #socket = null;
@@ -130,6 +142,26 @@ class ObsControl {
     if ((await this.call('GetRecordStatus')).outputActive === active) return {};
     return this.call(active ? 'StartRecord' : 'StopRecord');
   }
+
+  async startStagingStream(grant, expectedScene) {
+    const config = stagingWhipSettings(grant);
+    const current = await this.call('GetCurrentProgramScene');
+    if (!expectedScene || current.currentProgramSceneName !== expectedScene || (await this.call('GetStreamStatus')).outputActive) {
+      throw Error('Controleer eerst de bevestigde 2D-stagingscène en de huidige OBS-uitvoer.');
+    }
+    await this.call('SetStreamServiceSettings', config);
+    await this.call('StartStream');
+  }
+
+  async stopStagingStream() {
+    const {streamServiceType, streamServiceSettings} = await this.call('GetStreamServiceSettings');
+    if (streamServiceType !== 'whip_custom') throw Error('OBS gebruikt een andere uitzendservice.');
+    stagingWhipSettings({url: streamServiceSettings.server, bearerToken: streamServiceSettings.bearer_token});
+    if ((await this.call('GetStreamStatus')).outputActive) await this.call('StopStream');
+    if (!(await this.call('GetStreamStatus')).outputActive) {
+      await this.call('SetStreamServiceSettings', {streamServiceType, streamServiceSettings: {server: '', bearer_token: ''}});
+    }
+  }
 }
 
-module.exports = {ObsControl};
+module.exports = {ObsControl, stagingWhipSettings};

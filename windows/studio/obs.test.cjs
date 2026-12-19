@@ -12,6 +12,8 @@ async function fixture(t, requiresPassword = true) {
   const commands = [];
   const obs = new ObsControl();
   let recording = false;
+  let streaming = false;
+  let service = {};
   let previewUuid = 'plingo';
   server.on('connection', (socket) => {
     const challenge = {salt: 'test-salt', challenge: 'test-challenge'};
@@ -30,11 +32,15 @@ async function fixture(t, requiresPassword = true) {
       commands.push(d.requestType);
       if (d.requestType === 'StartRecord') recording = true;
       if (d.requestType === 'StopRecord') recording = false;
+      if (d.requestType === 'StartStream') streaming = true;
+      if (d.requestType === 'StopStream') streaming = false;
+      if (d.requestType === 'SetStreamServiceSettings') service = d.requestData;
       if (d.requestType === 'SetCurrentPreviewScene') previewUuid = d.requestData.sceneUuid;
       const response = {
         GetRecordStatus: {outputActive: recording, outputTimecode: '00:00:02.000'},
-        GetStreamStatus: {outputActive: false}, GetStudioModeEnabled: {studioModeEnabled: true},
-        GetCurrentProgramScene: {sceneName: 'Studio'}, GetCurrentPreviewScene: {sceneName: 'Plingo', sceneUuid: previewUuid},
+        GetStreamStatus: {outputActive: streaming}, GetStudioModeEnabled: {studioModeEnabled: true},
+        GetCurrentProgramScene: {sceneName: 'Studio', currentProgramSceneName: 'Studio'}, GetCurrentPreviewScene: {sceneName: 'Plingo', sceneUuid: previewUuid},
+        GetStreamServiceSettings: service,
         GetSceneList: {scenes: [{sceneName: 'Plingo', sceneUuid: 'plingo'}, {sceneName: 'Wide', sceneUuid: 'wide'}]},
         GetVideoSettings: {outputWidth: 1280, outputHeight: 720, fpsNumerator: 30, fpsDenominator: 1},
         GetStats: {renderSkippedFrames: 0, outputSkippedFrames: 0},
@@ -84,4 +90,22 @@ test('unprotected OBS control connections are rejected', async (t) => {
   const {obs, port} = await fixture(t, false);
   await assert.rejects(obs.connect(port, 'password-required'), /wachtwoordauthenticatie/);
   assert.equal(await obs.status(), null);
+});
+
+test('OBS WHIP starts only on the confirmed staging scene and clears its scoped credentials when stopped', async (t) => {
+  const {obs, port, commands} = await fixture(t);
+  await obs.connect(port, 'fixture-password');
+  const bearerToken = 'synthetic-stage-ingress-token';
+  const url = `https://milo-staging.dgwebservices.nl/whip/${bearerToken}`;
+  const grant = {url, bearerToken};
+  await assert.rejects(obs.startStagingStream({...grant, url: url.replace('milo-staging.', 'milo.')}, 'Studio'), /besloten/);
+  await assert.rejects(obs.startStagingStream(grant, 'Another show'), /2D-stagingscène/);
+  assert.equal(commands.includes('StartStream'), false);
+  await obs.startStagingStream(grant, 'Studio');
+  assert.equal((await obs.status()).streaming, true);
+  await assert.rejects(obs.startStagingStream(grant, 'Studio'), /huidige OBS-uitvoer/);
+  await obs.stopStagingStream();
+  assert.equal((await obs.status()).streaming, false);
+  assert.deepEqual((await obs.call('GetStreamServiceSettings')).streamServiceSettings, {server: '', bearer_token: ''});
+  assert.equal(commands.filter((request) => request === 'StartStream').length, 1);
 });

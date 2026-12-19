@@ -9,7 +9,8 @@ Run from this directory on Windows x64 with Node 24 and npm. The PowerShell wrap
 ```powershell
 & .\Build-Desktop.ps1 `
   -NativePackage 'D:\Projects\VlampieStudio\artifacts\Vlampie-V22-Win64-Shipping' `
-  -ObsArchive 'D:\Projects\VlampieStudio\.cache\obs-studio-release\OBS-Studio-32.0.4-Windows-x64.zip'
+  -ObsArchive 'D:\Projects\VlampieStudio\.cache\obs-studio-release\OBS-Studio-32.0.4-Windows-x64.zip' `
+  -GeometryNodeArchive 'D:\Projects\VlampieStudio\.cache\node-geometry-release\node-v26.15.1-win-x64.zip'
 ```
 
 The installer is in `dist`. NSIS uses a separate V6.1 app identity, desktop shortcut and uninstaller so the existing V6.0 preview remains installed. It automatically selects the packaged Unreal player and the portable OBS copy. Choose an installation drive with enough free space and a writable per-user install location. Follow the DuindorpV22 instructions and `Build-PlatformStudio.ps1` for the exact engine. `-DesktopOnly` produces a developer package for UI verification while the native payload is unavailable. The build checks the OBS ZIP against the versioned release digest. [OBS Studio 32.0.4 release](https://github.com/obsproject/obs-studio/releases/tag/32.0.4)
@@ -36,3 +37,9 @@ Use a separate compositor grant for the same staging show and generation as the 
 | `scenes` | `{"2d":{"scene":"Vlampie 2D","videoInput":"Vlampie audio en 2D"},"3d":{"scene":"Vlampie 3D","videoInput":"Vlampie Unreal"}}`. `audioInput` matches the 2D `videoInput`. |
 
 Select **Bereid besloten scènes voor** to set up those sources, then manually select 2D Program and check its sound and picture. Select **Koppel OBS aan staging** and use TAKE in the existing staging control room. The compositor permits source changes only with an accepted server reservation and a matching OBS Preview. It verifies the active OBS scene and keeps a private recovery journal. The desktop keeps the show grant and link in memory for the pairing. In OBS, the browser source stores its own show link in the selected scene collection.
+
+## Native games and LiveKit
+
+The paired desktop starts the V22 geometry worker with the original SHA-pinned source. The bundled Node 26 process reads that source and writes geometry to the private show directory. Staging remains responsible for the official result, winner, release and programme authority. The isolated renderer prepares geometry without audio or a locally selected winner.
+
+With a confirmed 2D staging Program in the bundled OBS, use the existing control room to prepare an own broadcast. Paste its `whip` object containing `url` and `bearerToken` into **Besloten LiveKit-uitzending**. The desktop only accepts the established staging WHIP endpoint. Confirm the receiving image and sound from the existing observer before testing TAKE. At the end, stop the OBS output in the desktop and use the control room to stop the platform session. The desktop clears the local OBS WHIP credentials when it confirms the output has stopped.

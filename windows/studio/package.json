@@ -30,9 +30,11 @@
     "files": [
       "*.cjs",
       "!*.test.cjs",
+      "!build-after-pack.cjs",
       "ui/**",
       "dist-bridge/**"
     ],
+    "afterPack": "./build-after-pack.cjs",
     "win": {
       "target": "nsis",
       "signAndEditExecutable": false
