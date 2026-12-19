@@ -79,13 +79,14 @@ if ($engineBuild.MajorVersion -ne 5 -or $engineBuild.MinorVersion -ne 9 -or
     throw 'DuindorpLive V22 vereist Unreal Engine 5.9.0 Preview 2 CL60738873 (++UE5+Release-5.9).'
 }
 $runUat = Join-Path $engine 'Engine\Build\BatchFiles\RunUAT.bat'
+$buildTool = Join-Path $engine 'Engine\Build\BatchFiles\Build.bat'
 $editorCommandlet = Join-Path $engine 'Engine\Binaries\Win64\UnrealEditor-Cmd.exe'
 if (-not (Test-Path -LiteralPath $runUat -PathType Leaf) -or
     -not (Test-Path -LiteralPath $editorCommandlet -PathType Leaf)) {
     throw 'De gecontroleerde engine-installatie bevat geen Win64 RunUAT of UnrealEditor-Cmd.'
 }
 
-$node = (Get-Command node -CommandType Application).Source
+$node = Get-Command node -CommandType Application | Select-Object -First 1 -ExpandProperty Source
 $prepareScript = Join-Path $PSScriptRoot '..\..\scripts\vlampie-v5\prepare-unreal-project.mjs'
 $runRoot = Join-Path $scratch ([Guid]::NewGuid().ToString('N'))
 $projectRoot = Join-Path $runRoot 'project'
@@ -99,7 +100,7 @@ foreach ($directory in @($runRoot, $logs, $temp, $ddc, $zen)) {
 }
 Write-Host "V22-bouwlogboeken en tijdelijke bestanden staan in $runRoot"
 
-& $node $prepareScript $sourceProject $projectRoot $engine
+& $node $prepareScript $sourceProject $projectRoot $engine 'Win64'
 if ($LASTEXITCODE -ne 0) {
     throw 'Voorbereiding van de V22-projectkopie mislukt. De originele bron is niet aangepast.'
 }
@@ -133,6 +134,22 @@ $environment = @{
     uebp_LogFolder = (Join-Path $logs 'uat')
     uebp_FinalLogFolder = (Join-Path $logs 'final')
 }
+$toolCaches = @{
+    DOTNET_CLI_HOME = 'dotnet-home'
+    NUGET_PACKAGES = 'nuget-packages'
+    NUGET_HTTP_CACHE_PATH = 'nuget-http'
+}
+foreach ($name in $toolCaches.Keys) {
+    if (-not [Environment]::GetEnvironmentVariable($name, 'Process')) {
+        $environment[$name] = Join-Path $scratch $toolCaches[$name]
+        [void][IO.Directory]::CreateDirectory($environment[$name])
+    }
+}
+$packagingTools = @(
+    @{Name = 'ShaderCompileWorker'; Configuration = 'Development'; File = 'ShaderCompileWorker.exe'}
+    @{Name = 'UnrealPak'; Configuration = 'Development'; File = 'UnrealPak.exe'}
+    @{Name = 'BootstrapPackagedGame'; Configuration = 'Shipping'; File = 'BootstrapPackagedGame-Win64-Shipping.exe'}
+)
 $previousEnvironment = @{}
 foreach ($name in $environment.Keys) {
     $previousEnvironment[$name] = [Environment]::GetEnvironmentVariable($name, 'Process')
@@ -141,6 +158,19 @@ try {
     foreach ($name in $environment.Keys) {
         [Environment]::SetEnvironmentVariable($name, $environment[$name], 'Process')
     }
+    foreach ($tool in $packagingTools) {
+        $binary = Join-Path $engine ('Engine\Binaries\Win64\' + $tool.File)
+        if (Test-Path -LiteralPath $binary -PathType Leaf) { continue }
+        if ((Test-Path -LiteralPath (Join-Path $engine 'Engine\Build\InstalledBuild.txt')) -or
+            -not (Test-Path -LiteralPath $buildTool -PathType Leaf)) {
+            throw "De engine-installatie bevat geen $($tool.File)."
+        }
+        $toolLog = Join-Path $logs ($tool.Name + '.log')
+        & $buildTool $tool.Name Win64 $tool.Configuration '-WaitMutex' "-Log=$toolLog"
+        if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $binary -PathType Leaf)) {
+            throw "De bouw van $($tool.Name) is mislukt. Controleer $toolLog."
+        }
+    }
     & $runUat @uatArguments
     if ($LASTEXITCODE -ne 0) {
         throw "RunUAT stopte met exitcode $LASTEXITCODE. Controleer de logboeken in $logs."
@@ -148,7 +178,11 @@ try {
 }
 finally {
     foreach ($name in $previousEnvironment.Keys) {
-        [Environment]::SetEnvironmentVariable($name, $previousEnvironment[$name], 'Process')
+        if ($null -eq $previousEnvironment[$name]) {
+            Remove-Item -LiteralPath ("Env:" + $name) -ErrorAction SilentlyContinue
+        } else {
+            [Environment]::SetEnvironmentVariable($name, $previousEnvironment[$name], 'Process')
+        }
     }
 }
 

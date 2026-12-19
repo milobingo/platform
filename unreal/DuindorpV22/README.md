@@ -19,9 +19,25 @@ bash unreal/DuindorpV22/Build-PlatformStudio.sh \
 ```
 
 De voorbereiding weigert een bestaande doelmap, een andere enginebuild en
-ontbrekende V22-content. De bronreceipt zegt nadrukkelijk `compiled:false` totdat
-een echte build is uitgevoerd. Bouw op Windows dezelfde `DuindorpLiveEditor`
-Development-target via de `Build.bat` van deze gecontroleerde engine.
+ontbrekende V22-content. De bronreceipt registreert voorbereiding met
+`compiled:false`. Het Windows-bouwscript gebruikt dezelfde verifieerbare
+bronvoorbereiding en verpakt het Win64 Game-target met DirectX 12 en Shader
+Model 6. Geef een originele V22-projectmap en een nieuwe uitvoermap op.
+
+```powershell
+& .\unreal\DuindorpV22\Build-PlatformStudio.ps1 `
+  -SourceProjectRoot 'D:\V22-origineel\project' `
+  -EngineRoot 'D:\UE_5.9.0-preview-2' `
+  -OutputDirectory 'D:\Vlampie-builds\V22-Development' `
+  -ScratchRoot 'D:\Vlampie-cache\UE5' `
+  -Configuration Development
+```
+
+Start het verpakte `DuindorpLive.exe` uit de uitvoermap. Gebruik
+`-Configuration Shipping` voor het releaseprofiel. De receipt registreert de
+launcher en de onderliggende Win64-gamebinary afzonderlijk. De geïntegreerde
+studiereceipt gebruikt de hash van de werkelijk draaiende gamebinary, of de
+hash van de module-DLL wanneer die los geladen wordt in de editor.
 
 ## Aansluiten zonder nieuwe spelstaat of tweede geluid
 

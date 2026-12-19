@@ -45,7 +45,19 @@
         if(!bPlatformV5)return true;
         if(!FParse::Value(FCommandLine::Get(),TEXT("VlampiePlatformDirectory="),PlatformDirectory)||FPaths::IsRelative(PlatformDirectory))
         {UE_LOG(LogTemp,Error,TEXT("Platform V5 requires a private absolute IPC directory."));return false;}
-        TArray<uint8> ModuleBytes;const FString Module=FModuleManager::Get().GetModuleFilename(TEXT("DuindorpLive"));if(!FFileHelper::LoadFileToArray(ModuleBytes,*Module)||ModuleBytes.IsEmpty())return false;PlatformNativeBuildHash=PlatformSHA256(ModuleBytes);
+#if IS_MONOLITHIC
+        // The game module is linked into this process, which is not the package bootstrap launcher.
+        const FString RuntimeBinary = FPlatformProcess::ExecutablePath();
+#else
+        const FString RuntimeBinary = FModuleManager::Get().GetModuleFilename(TEXT("DuindorpLive"));
+#endif
+        TArray<uint8> RuntimeBytes;
+        if (RuntimeBinary.IsEmpty() || !FFileHelper::LoadFileToArray(RuntimeBytes, *RuntimeBinary) || RuntimeBytes.IsEmpty())
+        {
+            UE_LOG(LogTemp, Error, TEXT("Platform V5 could not identify the running studio binary."));
+            return false;
+        }
+        PlatformNativeBuildHash = PlatformSHA256(RuntimeBytes);
         PlatformCapture=FVlampiePlatformCaptureV5::Start(PlatformDirectory,PlatformNativeBuildHash);
         FString CaptureArgument;if(FParse::Value(FCommandLine::Get(),TEXT("VlampiePlatformCaptureDirectory="),CaptureArgument)&&!PlatformCapture)return false;
         if(!InitPlatformPreviewV51())return false;

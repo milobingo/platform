@@ -38,6 +38,7 @@
 #include "V14Film.h"
 #include "V22Licht.h"
 #include "HAL/FileManager.h"
+#include "HAL/PlatformProcess.h"
 #include "HAL/PlatformTime.h"
 
 void AV13Titels::DrawHUD()
