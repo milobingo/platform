@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Vlampie Studio V6</title>
+  <link rel="stylesheet" href="studio.css">
+  <script defer src="studio.js"></script>
+</head>
+<body>
+  <header>
+    <div>
+      <p class="environment">BESLOTEN STAGING</p>
+      <h1>Vlampie Studio <span>V6</span></h1>
+    </div>
+    <div class="controls dashboard-only">
+      <button data-action="open-monitor">Technische monitor</button>
+      <button class="primary" data-action="open-regie">Open regie</button>
+    </div>
+  </header>
+  <main>
+    <div id="feedback" role="status" aria-live="polite">Status ophalen…</div>
+    <section class="dashboard-only">
+      <h2>Studioprocessen</h2>
+      <div class="row">
+        <div><strong>Unreal Studio</strong><p id="unreal-path" class="secondary"></p></div>
+        <span id="unreal-status" class="status"></span>
+        <div class="controls">
+          <button data-action="pick-unreal">Kies bestand</button>
+          <button data-action="start-unreal">Start</button>
+          <button data-action="restart-unreal">Herstart</button>
+          <button data-action="stop-unreal">Stop</button>
+        </div>
+      </div>
+      <div class="row">
+        <div><strong>OBS Studio</strong><p id="obs-path" class="secondary"></p></div>
+        <span id="obs-status" class="status"></span>
+        <div class="controls">
+          <button data-action="pick-obs">Kies bestand</button>
+          <button data-action="start-obs">Start</button>
+        </div>
+      </div>
+    </section>
+    <section>
+      <h2>Preview &amp; Program</h2>
+      <div class="feeds">
+        <div><strong>Preview</strong><p id="preview-title">—</p><button data-action="obs-preview">Open Preview</button></div>
+        <div><strong>Program</strong><p id="program-title">—</p><button data-action="obs-program">Open Program</button></div>
+      </div>
+      <div class="row">
+        <div><strong id="broadcast-state">OBS niet verbonden</strong><p id="video-status" class="secondary"></p></div>
+        <div class="controls">
+          <button class="primary" data-action="start-record">Start lokale opname</button>
+          <button data-action="stop-record">Stop opname</button>
+        </div>
+      </div>
+      <details class="dashboard-only" open>
+        <summary>OBS WebSocket</summary>
+        <form id="obs-config">
+          <label>Poort <input id="obs-port" type="number" min="1" max="65535" value="4455" required></label>
+          <label>Wachtwoord <input id="obs-password" type="password" autocomplete="off" maxlength="4096"></label>
+          <label class="checkbox"><input id="obs-remember" type="checkbox"> Bewaar beveiligd</label>
+          <button type="submit">Verbind OBS</button>
+        </form>
+      </details>
+    </section>
+    <section>
+      <h2>Staging &amp; Studio Bridge</h2>
+      <div class="row">
+        <div><strong id="bridge-status">Niet gekoppeld</strong><p class="secondary">Online regie beheert de officiële spelstand.</p></div>
+        <div class="controls">
+          <button data-action="check-staging">Controleer staging</button>
+          <button data-action="stop-bridge">Verbreek koppeling</button>
+        </div>
+      </div>
+      <details class="dashboard-only">
+        <summary>Koppel een stagingshow aan Unreal</summary>
+        <form id="bridge-config">
+          <label>Showgrant (JSON)<textarea id="bridge-grant" rows="4" maxlength="8192" required autocomplete="off" spellcheck="false"></textarea></label>
+          <button type="submit">Koppel en start Unreal</button>
+        </form>
+      </details>
+    </section>
+  </main>
+</body>
+</html>
