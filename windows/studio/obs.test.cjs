@@ -39,9 +39,9 @@ async function fixture(t, requiresPassword = true) {
       const response = {
         GetRecordStatus: {outputActive: recording, outputTimecode: '00:00:02.000'},
         GetStreamStatus: {outputActive: streaming}, GetStudioModeEnabled: {studioModeEnabled: true},
-        GetCurrentProgramScene: {sceneName: 'Studio', currentProgramSceneName: 'Studio'}, GetCurrentPreviewScene: {sceneName: 'Plingo', sceneUuid: previewUuid},
         GetStreamServiceSettings: service,
-        GetSceneList: {scenes: [{sceneName: 'Plingo', sceneUuid: 'plingo'}, {sceneName: 'Wide', sceneUuid: 'wide'}]},
+        GetSceneList: {currentProgramSceneName: 'Studio', currentPreviewSceneName: 'Plingo', currentPreviewSceneUuid: previewUuid,
+          scenes: [{sceneName: 'Plingo', sceneUuid: 'plingo'}, {sceneName: 'Wide', sceneUuid: 'wide'}]},
         GetVideoSettings: {outputWidth: 1280, outputHeight: 720, fpsNumerator: 30, fpsDenominator: 1},
         GetStats: {renderSkippedFrames: 0, outputSkippedFrames: 0},
         StopRecord: {outputPath: 'recording.mkv'},

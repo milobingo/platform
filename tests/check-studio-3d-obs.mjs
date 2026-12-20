@@ -18,8 +18,7 @@ function fixture(){
  const state={program:'Milo 2D',preview:null,transitions:0,muted:{'Milo browser':false,'Milo Unreal':true},global:{},badFrame:false,failAfterTake:false,calls:[]};
  const obs={async request(type,data={}){
   state.calls.push({type,data});
-  if(type==='GetCurrentProgramScene')return {currentProgramSceneName:state.program};
-  if(type==='GetCurrentPreviewScene')return {currentPreviewSceneName:state.preview};
+  if(type==='GetSceneList')return {currentProgramSceneName:state.program,currentPreviewSceneName:state.preview};
   if(type==='GetSceneItemList')return {sceneItems:(data.sceneName==='Milo 2D'?['Milo browser']:['Milo Unreal','Milo browser']).map((sourceName,sceneItemId)=>({sourceName,sceneItemId,sceneItemEnabled:true}))};
   if(type==='GetSpecialInputs')return state.global;
   if(type==='GetInputSettings')return {inputSettings:data.inputName==='Milo browser'?{url:'https://milo-staging.dgwebservices.nl/uitzending#obs=fixture'}:{capture_mode:'window',window:config.unrealWindow,capture_audio:false}};
@@ -62,7 +61,7 @@ test('video loss during transition restores the previous programme and returns f
 
 test('a concurrent operator preview change blocks the reserved TAKE',async()=>{
  const h=fixture(),request=h.obs.request.bind(h.obs);
- h.obs.request=(type,data)=>type==='GetCurrentPreviewScene'?{currentPreviewSceneName:'Another scene'}:request(type,data);
+ h.obs.request=async(type,data)=>type==='GetSceneList'?{...await request(type,data),currentPreviewSceneName:'Another scene'}:request(type,data);
  await assert.rejects(apply(h.obs,config,command()),/preview changed/);
  assert.equal(h.state.transitions,0);
 });
@@ -94,7 +93,7 @@ test('actual loopback WebSocket uses OBS v5 challenge auth and request correlati
 });
 test('OBS preparation creates one shared browser input, never changes programme or starts streaming',async()=>{
  const calls=[],items=new Map([['Milo 2D',[]],['Milo 3D',[]]]);
- const obs={async request(type,data={}){calls.push({type,data});if(type==='GetCurrentProgramScene')return {currentProgramSceneName:'Existing scene'};if(type==='GetInputList')return {inputs:[]};if(type==='GetVideoSettings')return {baseWidth:1280,baseHeight:720};if(type==='GetSceneList')return {scenes:[]};if(type==='GetSceneItemList')return {sceneItems:items.get(data.sceneName)};if(type==='CreateInput'||type==='CreateSceneItem'){const id=items.get(data.sceneName).length;items.get(data.sceneName).push({sourceName:data.inputName||data.sourceName,sceneItemId:id});return {sceneItemId:id};}return {};}};
+ const obs={async request(type,data={}){calls.push({type,data});if(type==='GetInputList')return {inputs:[]};if(type==='GetVideoSettings')return {baseWidth:1280,baseHeight:720};if(type==='GetSceneList')return {currentProgramSceneName:'Existing scene',scenes:[]};if(type==='GetSceneItemList')return {sceneItems:items.get(data.sceneName)};if(type==='CreateInput'||type==='CreateSceneItem'){const id=items.get(data.sceneName).length;items.get(data.sceneName).push({sourceName:data.inputName||data.sourceName,sceneItemId:id});return {sceneItemId:id};}return {};}};
  const result=await prepareObs(obs,config,config.origin+'/uitzending#obs=isolated-capability',{verifyLink:async()=>true});assert.equal(result.programmeUnchanged,true);assert.equal(calls.filter(call=>call.type==='CreateInput'&&call.data.inputKind==='browser_source').length,1);assert(!calls.some(call=>/^(StartStream|SetCurrentProgramScene|TriggerStudioModeTransition)$/.test(call.type)));
 });
 
@@ -103,7 +102,7 @@ async function runnerFixture(t){
  const directory=join(root,'private');await ensureProtectedDirectory(directory);
  const settings={...config,engineId:crypto.randomUUID(),grantTokenFile:join(directory,'grant'),obsPasswordFile:join(directory,'password'),obsLinkFile:join(directory,'link'),journalFile:join(directory,'journal')},link=config.origin+'/uitzending#obs='+'a'.repeat(43)+'.'+'b'.repeat(43);
  await Promise.all([[settings.grantTokenFile,'private-grant-for-isolated-tests'],[settings.obsPasswordFile,'private-obs-password'],[settings.obsLinkFile,link]].map(([path,value])=>writeFile(path,value,{mode:0o600})));
- const h=fixture(),requests=[],events=[],abort=new AbortController(),cmd={...command(),id:crypto.randomUUID(),sequence:1,version:{game:1,studio:1},payload:{source:'3d',transition:'cut',durationMs:0}},remote={accepted:false,final:null,polls:0},options={};
+ const now=Date.now(),h=fixture(),requests=[],events=[],abort=new AbortController(),cmd={...command(),expiresAt:now+15000,id:crypto.randomUUID(),sequence:1,version:{game:1,studio:1},payload:{source:'3d',transition:'cut',durationMs:0}},remote={accepted:false,final:null,polls:0},options={};
  const base=h.obs.request.bind(h.obs);h.obs.close=()=>events.push('closed');h.obs.request=async(type,data)=>{
   if(type==='GetInputSettings'&&data.inputName===settings.audioInput)return {inputSettings:{url:link}};
   if(/^(Set|Trigger)/.test(type)){
@@ -131,7 +130,7 @@ async function runnerFixture(t){
   }
   return Response.json(packet);
  };
- const run=extra=>runCompositor(settings,{signal:abort.signal,fetcher,connect:async()=>h.obs,delay:async()=>{if(options.stopOnDelay)abort.abort();},...extra});
+ const run=extra=>runCompositor(settings,{signal:abort.signal,fetcher,connect:async()=>h.obs,now:()=>now,delay:async()=>{if(options.stopOnDelay)abort.abort();},...extra});
  return {...h,settings,requests,events,abort,cmd,remote,options,fetcher,run,journal:async()=>JSON.parse(await readFile(settings.journalFile,'utf8'))};
 }
 

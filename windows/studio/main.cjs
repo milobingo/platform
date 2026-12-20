@@ -112,7 +112,7 @@ async function status() {
     processes: {obs: processes.obs.state, unreal: processes.unreal.state},
     bridge: bridge.status,
     compositor: {active: Boolean(compositor), status: compositorStatus},
-    obs: await obs.status().catch(() => null),
+    obs: obsStartup ? null : await obs.status().catch(() => null),
     obsPort: state.obsPort,
     obsManaged: usesManagedObs(),
     obsPasswordSaved: Boolean(state.obsPassword),
@@ -137,16 +137,22 @@ async function ensureObs() {
     const port = managed?.port ?? state.obsPort;
     const password = managed?.password ?? savedObsPassword();
     state.obsPort = port;
-    if (password && await obs.connect(port, password).then(() => true, () => false)) return;
+    const connect = () => obs.connect(port, password).catch(() => {});
+    if (password && !obs.connected) await connect();
     if (closing) return;
-    await processes.obs.start(state.obs, managed?.launchArgs);
+    const startingOwnedObs = !obs.connected;
+    if (startingOwnedObs) await processes.obs.start(state.obs, managed?.launchArgs);
     if (!password) return;
     const deadline = Date.now() + 150000;
     while (!closing && Date.now() < deadline) {
+      if (!obs.connected) await connect();
+      if (obs.connected) {
+        const scenes = await obs.call('GetSceneList').catch(() => null);
+        if (scenes?.currentProgramSceneName) return;
+      } else if (startingOwnedObs && !processes.obs.child) {
+        throw Error('OBS is afgesloten vóór de WebSocket-verbinding.');
+      }
       await delay(2500);
-      if (closing || await obs.status().catch(() => null)) return;
-      if (await obs.connect(port, password).then(() => true, () => false)) return;
-      if (!processes.obs.child) throw Error('OBS is afgesloten vóór de WebSocket-verbinding.');
     }
     if (!closing) throw Error('OBS gestart, WebSocket-verbinding nog onbevestigd.');
   })();

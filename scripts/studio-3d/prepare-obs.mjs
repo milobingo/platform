@@ -8,9 +8,10 @@ import {readPrivateFile} from './sidecar.mjs';
 export async function prepareObs(obs,raw,obsLink,{verifyLink=verifyObsLink,credentialFiles=true}={}){
  const config=validateObsConfig(raw,{credentialFiles}),url=new URL(obsLink);
  await verifyLink(config,obsLink);
- const originalProgramme=(await obs.request('GetCurrentProgramScene')).currentProgramSceneName;
+ const {currentProgramSceneName:originalProgramme,scenes=[]}=await obs.request('GetSceneList');
+ if(!originalProgramme)throw Error('Wait for a ready OBS programme scene before preparing sources.');
  if(url.origin!==config.origin||url.pathname!=='/uitzending'||!/^#obs=[A-Za-z0-9._-]+$/.test(url.hash)||url.search)throw Error('Use the private OBS link of this environment.');
- const inputs=(await obs.request('GetInputList')).inputs||[],scenes=(await obs.request('GetSceneList')).scenes||[];
+ const inputs=(await obs.request('GetInputList')).inputs||[];
  if(typeof config.unrealWindow!=='string'||!config.unrealWindow.trim())throw Error('Select the actual Unreal capture window.');
  const two=config.scenes['2d'],three=config.scenes['3d'];
  // Fail before writes when an existing named input has incompatible settings.
@@ -37,7 +38,7 @@ export async function prepareObs(obs,raw,obsLink,{verifyLink=verifyObsLink,crede
  }else{const transform=(await obs.request('GetSceneItemTransform',{sceneName:three.scene,sceneItemId:audioItem})).sceneItemTransform;if(!(transform?.positionX>=canvas.baseWidth&&transform.alignment===5&&transform.rotation===0&&transform.scaleX>0&&transform.scaleY>0))throw Error('Move the existing shared browser image outside the 3D canvas with a top-left anchor and no rotation in OBS. Existing transforms were preserved.');}
  await obs.request('SetInputMute',{inputName:three.videoInput,inputMuted:true});
  await obs.request('SetInputAudioMonitorType',{inputName:two.videoInput,monitorType:'OBS_MONITORING_TYPE_NONE'});
- if((await obs.request('GetCurrentProgramScene')).currentProgramSceneName!==originalProgramme)throw Error('The previous OBS programme could not be confirmed. Check OBS before continuing.');
+ if((await obs.request('GetSceneList')).currentProgramSceneName!==originalProgramme)throw Error('The previous OBS programme could not be confirmed. Check OBS before continuing.');
  return {prepared:true,existingScenesPreserved:existing,programmeUnchanged:true,streamingStarted:false,audioInputsCreated:browser?0:1};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){

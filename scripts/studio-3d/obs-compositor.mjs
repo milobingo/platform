@@ -87,7 +87,7 @@ export async function applySourceTake(obs,config,command,{now=Date.now,delay=sle
  const {source,transition,durationMs}=command.payload,target=config.scenes[source];
  const browserSettings=(await obs.request('GetInputSettings',{inputName:config.audioInput})).inputSettings;
  await verifyLink(config,browserSettings?.url);
- const old=(await obs.request('GetCurrentProgramScene')).currentProgramSceneName;
+ const old=(await obs.request('GetSceneList')).currentProgramSceneName;
  if(expectedPreviousScene!==undefined&&old!==expectedPreviousScene)fail('OBS programme changed after the accepted reservation. Check OBS and issue a new TAKE.');
  if(!Object.values(config.scenes).some(scene=>scene.scene===old))fail('The current OBS programme is outside the configured Milo scenes.');
  if(old===target.scene)return verifyObsScene(obs,config,source);
@@ -105,15 +105,16 @@ export async function applySourceTake(obs,config,command,{now=Date.now,delay=sle
   if(!chosen?.transitionName)fail('OBS has no matching prepared cut/fade transition.');
   await obs.request('SetCurrentSceneTransition',{transitionName:chosen.transitionName});
   if(blend)await obs.request('SetCurrentSceneTransitionDuration',{transitionDuration:effectiveDuration});
-  if((await obs.request('GetCurrentPreviewScene')).currentPreviewSceneName!==target.scene)fail('OBS preview changed before the reserved TAKE.');
-  if((await obs.request('GetCurrentProgramScene')).currentProgramSceneName!==old)fail('OBS programme changed before the reserved TAKE.');
+  const ready=await obs.request('GetSceneList');
+  if(ready.currentPreviewSceneName!==target.scene)fail('OBS preview changed before the reserved TAKE.');
+  if(ready.currentProgramSceneName!==old)fail('OBS programme changed before the reserved TAKE.');
   const started=now();switched=true;await obs.request('TriggerStudioModeTransition');
   const until=Math.min(command.expiresAt,now()+effectiveDuration+3000);
-  while(now()<until){const current=(await obs.request('GetCurrentProgramScene')).currentProgramSceneName,cursor=(await obs.request('GetCurrentSceneTransitionCursor')).transitionCursor;if(current===target.scene&&cursor>=.999&&now()-started>=effectiveDuration)return await verifyObsScene(obs,config,source);await delay(80);}
+  while(now()<until){const current=(await obs.request('GetSceneList')).currentProgramSceneName,cursor=(await obs.request('GetCurrentSceneTransitionCursor')).transitionCursor;if(current===target.scene&&cursor>=.999&&now()-started>=effectiveDuration)return await verifyObsScene(obs,config,source);await delay(80);}
   fail('OBS did not confirm the requested programme scene.');
  }catch(error){
   // Never claim a successful rollback without reading the actual scene back.
-  if(switched){await obs.request('SetCurrentProgramScene',{sceneName:old});if((await obs.request('GetCurrentProgramScene')).currentProgramSceneName!==old)fail('OBS transition and rollback are unconfirmed. Pause and select the 2D scene in OBS.');}
+  if(switched){await obs.request('SetCurrentProgramScene',{sceneName:old});if((await obs.request('GetSceneList')).currentProgramSceneName!==old)fail('OBS transition and rollback are unconfirmed. Pause and select the 2D scene in OBS.');}
   throw error;
  }
 }
@@ -185,7 +186,7 @@ export async function runCompositor(raw,{signal,fetcher=fetch,connect=connectObs
   const recover=async entry=>{
    // An accepting/applying journal is evidence that execution may have begun.
    // Recovery therefore only observes; it never replays TAKE or rolls back.
-   const target=config.scenes[entry.command.payload.source],current=(await obs.request('GetCurrentProgramScene')).currentProgramSceneName;
+   const target=config.scenes[entry.command.payload.source],current=(await obs.request('GetSceneList')).currentProgramSceneName;
    let proof;
    if(entry.phase!=='failed'&&current===target.scene&&(await obs.request('GetCurrentSceneTransitionCursor')).transitionCursor>=.999){
     try{const settings=(await obs.request('GetInputSettings',{inputName:config.audioInput})).inputSettings;if(settings?.url!==link)fail('The OBS link changed.');await verifyObsLink(config,link,fetcher);proof=await verifyObsScene(obs,config,entry.command.payload.source);}catch{proof=null;}
@@ -206,13 +207,13 @@ export async function runCompositor(raw,{signal,fetcher=fetch,connect=connectObs
    // first accepted claimId. Nothing in OBS is changed before its exact ACK.
    await send({action:'ack',commandId:command.id,claimId:entry.claimId,status:'accepted'});entry.phase='accepted';await saveJournal(config.journalFile,journal);
    if(signal?.aborted)return;
-   entry.previousScene=(await obs.request('GetCurrentProgramScene')).currentProgramSceneName;entry.phase='applying';await saveJournal(config.journalFile,journal);
+   entry.previousScene=(await obs.request('GetSceneList')).currentProgramSceneName;entry.phase='applying';await saveJournal(config.journalFile,journal);
    let proof;try{proof=await applySourceTake(obs,config,command,{now,delay,expectedPreviousScene:entry.previousScene,verifyLink:(settings,value)=>{if(value!==link)fail('OBS browser settings changed.');return verifyObsLink(settings,value,fetcher);}});entry.phase='applied';entry.proof=proof;entry.error=null;}
    catch{entry.phase='failed';entry.proof=null;entry.error='OBS bevestigde beeld en de enkele uitzendmix niet. Controleer Studio Mode, geluid en het werkelijk zichtbare programmabeeld voordat je verdergaat.';}
    await saveJournal(config.journalFile,journal);await complete(entry,proof);
   };
   while(!signal?.aborted){
-   const currentScene=(await obs.request('GetCurrentProgramScene')).currentProgramSceneName,observed=Object.entries(config.scenes).find(([,scene])=>scene.scene===currentScene);let outputProof;
+   const currentScene=(await obs.request('GetSceneList')).currentProgramSceneName,observed=Object.entries(config.scenes).find(([,scene])=>scene.scene===currentScene);let outputProof;
    if(observed){try{
     const settings=(await obs.request('GetInputSettings',{inputName:config.audioInput})).inputSettings;
     if(settings?.url!==link)fail('OBS browser settings changed.');

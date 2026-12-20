@@ -45,7 +45,7 @@ async function runWindowsAclScript(path, script, children = []) {
   // Pass the path as data. Never interpolate a path into the command.
   const command = Buffer.from(`$ProgressPreference = 'SilentlyContinue'; ${script}`, 'utf16le').toString('base64');
   await execFileAsync(powershell, ['-NoProfile', '-NonInteractive', '-EncodedCommand', command], {
-   env: {...process.env, MILO_PRIVATE_PATH:resolve(path), MILO_PRIVATE_CHILDREN:children.join('|')}, timeout:5000, windowsHide:true,
+   env: {...process.env, MILO_PRIVATE_PATH:resolve(path), MILO_PRIVATE_CHILDREN:children.join('|')}, timeout:12000, windowsHide:true,
   });
  } catch (error) {
   const message = error.code === 2 ? 'Private path has a broad or untrusted Windows ACL.' : 'The private Windows ACL could not be verified.';

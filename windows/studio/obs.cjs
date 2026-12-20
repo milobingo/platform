@@ -21,6 +21,8 @@ class ObsControl {
     this.requestTimeoutMs = requestTimeoutMs;
   }
 
+  get connected() { return this.#socket !== null; }
+
   async connect(port, password) {
     if (this.#pending) throw Error('OBS maakt al verbinding.');
     if (!Number.isInteger(port) || port < 1 || port > 65535 || typeof password !== 'string' || !password) {
@@ -82,15 +84,14 @@ class ObsControl {
   }
 
   async #readStatus() {
-    const [record, stream, mode, program, video, statistics] = await Promise.all([
-      this.call('GetRecordStatus'), this.call('GetStreamStatus'), this.call('GetStudioModeEnabled'),
-      this.call('GetCurrentProgramScene'), this.call('GetVideoSettings'), this.call('GetStats'),
+    const [record, stream, scenes, video, statistics] = await Promise.all([
+      this.call('GetRecordStatus'), this.call('GetStreamStatus'), this.call('GetSceneList'),
+      this.call('GetVideoSettings'), this.call('GetStats'),
     ]);
-    const preview = mode.studioModeEnabled ? await this.call('GetCurrentPreviewScene') : null;
     return {
       recording: record.outputActive, timecode: record.outputTimecode, streaming: stream.outputActive,
-      preview: preview?.sceneName ?? preview?.currentPreviewSceneName ?? null,
-      program: program.sceneName ?? program.currentProgramSceneName,
+      preview: scenes.currentPreviewSceneName ?? null,
+      program: scenes.currentProgramSceneName ?? null,
       width: video.outputWidth, height: video.outputHeight, fps: video.fpsNumerator / video.fpsDenominator,
       renderSkipped: statistics.renderSkippedFrames, outputSkipped: statistics.outputSkippedFrames,
     };
@@ -117,8 +118,8 @@ class ObsControl {
   }
 
   async take(expectedPreview) {
-    const preview = await this.call('GetCurrentPreviewScene');
-    if (!expectedPreview || preview.sceneUuid !== expectedPreview) {
+    const {currentPreviewSceneUuid} = await this.call('GetSceneList');
+    if (!expectedPreview || currentPreviewSceneUuid !== expectedPreview) {
       throw Error('Preview is gewijzigd. Controleer het beeld vóór TAKE.');
     }
     await this.call('TriggerStudioModeTransition');
@@ -155,8 +156,8 @@ class ObsControl {
 
   async startStagingStream(grant, expectedScene) {
     const config = stagingWhipSettings(grant);
-    const current = await this.call('GetCurrentProgramScene');
-    if (!expectedScene || current.currentProgramSceneName !== expectedScene || (await this.call('GetStreamStatus')).outputActive) {
+    const {currentProgramSceneName} = await this.call('GetSceneList');
+    if (!expectedScene || currentProgramSceneName !== expectedScene || (await this.call('GetStreamStatus')).outputActive) {
       throw Error('Controleer eerst de bevestigde 2D-stagingscène en de huidige OBS-uitvoer.');
     }
     await this.call('SetStreamServiceSettings', config);
