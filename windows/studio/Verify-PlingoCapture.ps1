@@ -29,7 +29,12 @@ $separateFrames = @($motion | Where-Object { $_ -match '^\s*0,' } |
     ForEach-Object { ($_ -split ',')[-1].Trim() } | Sort-Object -Unique).Count
 if ($separateFrames -lt 75) { throw "Onvoldoende bewegingsbewijs: $separateFrames unieke éénsecondeframes." }
 
-$decoded = & $ffmpeg -hide_banner -nostdin -xerror -i $inputPath -map 0:a:0 -af volumedetect -vn -f null NUL 2>&1
+$decoded = & {
+    # Windows PowerShell 5.1 wraps diagnostic lines on stderr in ErrorRecords.
+    # Keep the exception policy scoped to FFmpeg and check its actual exit code.
+    $ErrorActionPreference = 'Continue'
+    & $ffmpeg -hide_banner -nostdin -xerror -i $inputPath -map 0:a:0 -af volumedetect -vn -f null NUL 2>&1
+}
 if ($LASTEXITCODE -ne 0) { throw 'Audio kon niet volledig worden gedecodeerd.' }
 $levels = $decoded | ForEach-Object { "$_" } | Select-String 'mean_volume:\s+(-?\d+(?:\.\d+)?) dB'
 if (@($levels).Count -ne 1 -or [double]$levels.Matches[0].Groups[1].Value -lt -48) {
