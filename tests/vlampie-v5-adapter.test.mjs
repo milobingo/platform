@@ -91,9 +91,31 @@ test('wrong native number stops further presentation; no new platform request on
  const adapter=await createAdapter({...f.config,journalFile:join(f.dir,'mismatch-journal')},{nativeApply:async p=>({...f.fake.native.apply(p),lastNumber:31})});await assert.rejects(adapter.step(),/differs/);const count=f.received.length;await assert.rejects(adapter.step(),/stopped/);assert.equal(f.received.length,count);assert.equal(adapter.status.applied,false);
 });
 test('file receiver uses the exact production IPC shape and waits for application evidence',async t=>{
- const dir=await makeStudioPrivateFixture('vlampie-v5-files-');t.after(()=>rm(dir,{recursive:true,force:true}));const receive=await fileNativeReceiver(dir,{timeoutMs:1000}),p=new DuindorpProjection(B).translate(packet()),fake=new FakeDuindorpNative(B);
- const pending=receive(p);let input;for(let i=0;i<30;i++){try{input=JSON.parse(await readFile(join(dir,'platform-v5.json'),'utf8'));break;}catch{}await new Promise(ok=>setTimeout(ok,10));}
- assert.deepEqual(JSON.parse(await readFile(join(dir,'binding-v5.json'),'utf8')).gameId,B.gameId);assert.ok(input);await writeFile(join(dir,'response-v5.json'),JSON.stringify(fake.apply(input)),{mode:0o600});const result=await pending;assert.equal(result.status,'applied');assert.equal(result.programmeConfirmed,false);
+ const dir=await makeStudioPrivateFixture('vlampie-v5-files-');
+ t.after(()=>rm(dir,{recursive:true,force:true}));
+ let expired=false;
+ const receive=await fileNativeReceiver(dir,{timeoutMs:1000,now:()=>expired?Date.now():0});
+ const p=new DuindorpProjection(B).translate(packet());
+ const fake=new FakeDuindorpNative(B);
+ let applied=false;
+ const pending=receive(p).then(result=>{applied=true;return result;});
+ pending.catch(()=>{});
+ const watchdog=setTimeout(()=>{expired=true;},20000);
+ try{
+  let input;
+  while(!expired&&!input){
+   try{input=JSON.parse(await readFile(join(dir,'platform-v5.json'),'utf8'));}
+   catch(error){if(error.code!=='ENOENT')throw error;await new Promise(ok=>setTimeout(ok,25));}
+  }
+  assert.ok(input,'The native projection must reach the private IPC directory.');
+  assert.equal(JSON.parse(await readFile(join(dir,'binding-v5.json'),'utf8')).gameId,B.gameId);
+  assert.equal(applied,false);
+  await writeFile(join(dir,'response-v5.json'),JSON.stringify(fake.apply(input)),{mode:0o600});
+  const result=await pending;
+  assert.equal(result.status,'applied');assert.equal(result.programmeConfirmed,false);
+ }finally{
+  expired=true;clearTimeout(watchdog);await pending.catch(()=>{});
+ }
 });
 test('fake receiver binds loopback and rejects browser/cookie or missing authentication',async t=>{
  const f=await startFakeNative(B);t.after(()=>f.close());for(const headers of [{},{Authorization:'Bearer '+f.token,Origin:'https://foreign.example'},{Authorization:'Bearer '+f.token,Cookie:'session=private'}]){const r=await fetch('http://127.0.0.1:'+f.port+'/platform',{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:'{}'});assert.equal(r.status,401);}
