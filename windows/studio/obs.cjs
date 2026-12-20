@@ -15,6 +15,7 @@ function stagingWhipSettings(value) {
 class ObsControl {
   #socket = null;
   #pending = null;
+  #statusTask = null;
 
   constructor({requestTimeoutMs = 12000} = {}) {
     this.requestTimeoutMs = requestTimeoutMs;
@@ -72,6 +73,15 @@ class ObsControl {
 
   async status() {
     if (!this.#socket) return null;
+    if (this.#statusTask?.socket === this.#socket) return this.#statusTask.result;
+    const task = {socket: this.#socket, result: this.#readStatus()};
+    this.#statusTask = task;
+    try { return await task.result; } finally {
+      if (this.#statusTask === task) this.#statusTask = null;
+    }
+  }
+
+  async #readStatus() {
     const [record, stream, mode, program, video, statistics] = await Promise.all([
       this.call('GetRecordStatus'), this.call('GetStreamStatus'), this.call('GetStudioModeEnabled'),
       this.call('GetCurrentProgramScene'), this.call('GetVideoSettings'), this.call('GetStats'),

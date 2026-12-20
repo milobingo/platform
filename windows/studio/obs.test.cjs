@@ -61,10 +61,13 @@ test('authenticated OBS loopback reports independent scene roles and records onc
   const {obs, port, commands} = await fixture(t);
   await assert.rejects(obs.connect(port, 'wrong-password'));
   await obs.connect(port, 'fixture-password');
-  assert.deepEqual(await obs.status(), {
+  const [dashboard, monitor] = await Promise.all([obs.status(), obs.status()]);
+  assert.deepEqual(dashboard, {
     recording: false, timecode: '00:00:02.000', streaming: false, preview: 'Plingo', program: 'Studio',
     width: 1280, height: 720, fps: 30, renderSkipped: 0, outputSkipped: 0,
   });
+  assert.deepEqual(monitor, dashboard);
+  assert.equal(commands.filter((request) => request === 'GetStats').length, 1);
   await obs.project('preview');
   await obs.project('program');
   await obs.record(true);
