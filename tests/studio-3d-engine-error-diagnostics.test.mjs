@@ -22,18 +22,18 @@ test('engine diagnostics distinguish fixed conflict, authority, sequence and gra
  assert.equal(await readEngineErrorCode(new Response(JSON.stringify({error:{code:'conflict',message:SECRET.repeat(200)}}),{status:409})),'upstream_unknown');
 });
 
-async function fixture(t,{failureAt=1,failureCount=1,code='conflict',status=409,onRequest=()=>{},adapterNow=Date.now}={}){
- const dir=await makeStudioPrivateFixture('studio-engine-diagnostics-'),requests=[],fake=new FakeDuindorpNative(B);
+async function fixture(t,{failureAt=1,failureCount=1,code='conflict',status=409,onRequest=()=>{},adapterNow=Date.now,serverNow=()=>Date.now()}={}){
+ const dir=await makeStudioPrivateFixture('studio-engine-diagnostics-'),requests=[],fake=new FakeDuindorpNative(B,{now:adapterNow});
  let sidecar;
  t.after(async()=>{await sidecar?.close();await rm(dir,{recursive:true,force:true});});
  const oldCommand=randomUUID(),journal={version:1,binding:binding(B),commits:{},commands:{[oldCommand]:{status:'applied',content:'preserved-existing-command'}}};
  const config={...B,origin:B.environment,port:0,grantTokenFile:join(dir,'grant'),localTokenFile:join(dir,'local-token'),sequenceFile:join(dir,'sidecar-sequence.json')};
- const epoch=randomUUID(),now=Date.now(),packet={version:1,gameId:B.gameId,environment:B.environment,generation:B.generation,serverTime:now,grant:{role:'engine',expiresAt:now+60000},commands:[],snapshot:{schemaVersion:1,profile:'duindorp-v22',brandId:'vlampie',gameId:B.gameId,environment:B.environment,generation:B.generation,version:{game:1,studio:1},roundIndex:0,goalIndex:0,epoch,drawn:[],lastNumber:null,commitId:null,replayEffects:false,phase:'running',hold:'pause',scene:'pause',programme:{source:'2d',camera:'wide'},preview:{},audio:{owner:'existing-output',speaking:false,mouth:0}}};
- sidecar=await startSidecar(config,{grantToken:'isolated-fake-grant-1234567890',localToken:'isolated-local-diagnostics-1234567890',fetchImpl:async(_url,input)=>{
+ const epoch=randomUUID(),now=serverNow(),packet={version:1,gameId:B.gameId,environment:B.environment,generation:B.generation,serverTime:now,grant:{role:'engine',expiresAt:now+60000},commands:[],snapshot:{schemaVersion:1,profile:'duindorp-v22',brandId:'vlampie',gameId:B.gameId,environment:B.environment,generation:B.generation,version:{game:1,studio:1},roundIndex:0,goalIndex:0,epoch,drawn:[],lastNumber:null,commitId:null,replayEffects:false,phase:'running',hold:'pause',scene:'pause',programme:{source:'2d',camera:'wide'},preview:{},audio:{owner:'existing-output',speaking:false,mouth:0}}};
+ sidecar=await startSidecar(config,{grantToken:'isolated-fake-grant-1234567890',localToken:'isolated-local-diagnostics-1234567890',now:serverNow,fetchImpl:async(_url,input)=>{
   const body=JSON.parse(input.body);requests.push(body);
   onRequest(body,requests.length,packet);
   if(requests.length>=failureAt&&requests.length<failureAt+failureCount)return new Response(JSON.stringify({error:{code,message:SECRET},token:SECRET}),{status});
-  return new Response(JSON.stringify({...packet,serverTime:Date.now()}),{status:200});
+  return new Response(JSON.stringify({...packet,serverTime:serverNow()}),{status:200});
  }});
  const journalFile=join(dir,'adapter-journal.json');await writeFile(journalFile,JSON.stringify(journal),{mode:0o600});
  let nativeCalls=0;
@@ -97,11 +97,14 @@ test('a backoff timer that overshoots the six-second deadline cannot send anothe
  }finally{clearTimeout(jumpTimer);Date.now=realNow;}
 });
 test('a backoff that outlives the already observed grant cannot send a fresh request',async t=>{
- const realNow=Date.now;let jumpTimer;
- const f=await fixture(t,{failureAt:2,failureCount:20,adapterNow:()=>Date.now(),onRequest:(_r,n)=>{if(n===2)jumpTimer=setTimeout(()=>{Date.now=()=>realNow()+300;},10);}});
+ let clock=Date.now(),jumpTimer;const now=()=>clock;
+ const f=await fixture(t,{failureAt:2,failureCount:20,adapterNow:now,serverNow:now,onRequest:(_r,n)=>{
+  if(n===2)jumpTimer=setTimeout(()=>{clock+=300;},10);
+ }});
  try{
-  f.packet.grant.expiresAt=realNow()+250;await f.adapter.step();
+  f.packet.grant.expiresAt=clock+250;await f.adapter.step();
   await assert.rejects(f.adapter.step(),e=>e.code==='conflict'&&e.upstreamAction==='heartbeat');
+  assert.ok(clock>=f.packet.grant.expiresAt);
   assert.equal(f.requests.length,2);assert.equal(f.nativeCalls(),1);
- }finally{clearTimeout(jumpTimer);Date.now=realNow;}
+ }finally{clearTimeout(jumpTimer);}
 });
