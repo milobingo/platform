@@ -51,8 +51,21 @@ async function fixture(t,{now=()=>Date.now()}={}){
  return {p,b,dir,received,fake,config,expireNativeLease:()=>{sidecarClock+=11000;},setPrivateResult:value=>{privatePresentation=value;},adapter:await createAdapter(config,{now,nativeApply:fakeHttpApply(fake)})};
 }
 test('real loopback sidecar → adapter → simulated native: 1,15,16,31 exactly once, N31 last',async t=>{
- const f=await fixture(t);await f.adapter.step();let officialAnnouncements=0;
- for(const n of [1,15,16,31]){f.p.snapshot.scene='spin';f.p.snapshot.pending={number:n,token:'not-for-native'};let x=await f.adapter.step();assert.equal(x.presentation.reveal,null);assert.equal(x.presentation.snapshot.lastNumber,f.p.snapshot.drawn.at(-1)??null);delete f.p.snapshot.pending;f.p.snapshot.scene='drawing';commit(f.p,n);officialAnnouncements++;await f.adapter.step();await f.adapter.step();}
+ let clock=Date.now();
+ const f=await fixture(t,{now:()=>clock});
+ await f.adapter.step();
+ let officialAnnouncements=0;
+ for(const n of [1,15,16,31]){
+  clock+=100;
+  f.p.snapshot.scene='spin';f.p.snapshot.pending={number:n,token:'not-for-native'};
+  const spinning=await f.adapter.step();
+  assert.equal(spinning.presentation.reveal,null);
+  assert.equal(spinning.presentation.snapshot.lastNumber,f.p.snapshot.drawn.at(-1)??null);
+  clock+=100;
+  delete f.p.snapshot.pending;f.p.snapshot.scene='drawing';commit(f.p,n);
+  officialAnnouncements++;
+  await f.adapter.step();await f.adapter.step();
+ }
  assert.deepEqual(f.fake.native.state.drawn,[1,15,16,31]);assert.equal(f.fake.native.state.lastNumber,31);assert.equal(f.fake.native.state.letter,'N');assert.equal(f.fake.native.state.reveals.length,4);assert.equal(new Set(f.fake.native.state.reveals).size,4);assert.equal(f.fake.native.state.playedAudio,0);assert.equal(officialAnnouncements,4);assert.equal(f.adapter.status.applied,true);assert.equal(f.adapter.status.programme,'2d-not-verified');assert.equal(f.fake.native.state.cells.filter(c=>c.drawn).length,4);
  assert.deepEqual(f.received[0].body.capabilities.functions,[]);assert.ok(f.received.some(x=>x.body.build==='Duindorp-V22-SIMULATED-receiver'));
  const sequences=f.received.map(x=>x.body.sequence);assert.equal(new Set(sequences).size,sequences.length);assert.equal(f.received.every(x=>!Object.hasOwn(x.body,'proof')),true);
