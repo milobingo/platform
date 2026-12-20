@@ -7,11 +7,20 @@ const {STAGING, BUILDS, atomicJson, validOrigin, projectWindow, nativeLaunchArgu
 const {ObsControl} = require('./obs.cjs');
 const {StudioBridge} = require('./bridge.cjs');
 const {initializeManagedObs} = require('./managed-obs.cjs');
+const {prepareTestSignals} = require('./test-signals.cjs');
 
 const panel = path.join(__dirname, 'ui', 'index.html');
 const panelUrl = pathToFileURL(panel).href;
 const obs = new ObsControl();
 const managedObs = path.join(process.resourcesPath, 'OBSStudio', 'bin', '64bit', 'obs64.exe');
+const packaged = path.join(process.resourcesPath, 'StudioRuntime', 'DuindorpLive.exe');
+const desktopOnly = app.isPackaged && !require('node:fs').existsSync(packaged);
+if (desktopOnly && !app.commandLine.hasSwitch('user-data-dir')) {
+  // Keep unpacked test runs and their recordings separate from the installer.
+  const data = path.join(path.dirname(process.execPath), 'StudioData');
+  require('node:fs').mkdirSync(data, {recursive: true});
+  app.setPath('userData', data);
+}
 const usesManagedObs = () => app.isPackaged && state.obs === managedObs;
 const processes = {
   obs: new LocalProcess('obs'),
@@ -115,6 +124,8 @@ async function status() {
     obs: obsStartup ? null : await obs.status().catch(() => null),
     obsPort: state.obsPort,
     obsManaged: usesManagedObs(),
+    desktopOnly,
+    paired: Boolean(bridge.binding),
     obsPasswordSaved: Boolean(state.obsPassword),
   };
 }
@@ -241,6 +252,14 @@ const actions = {
   'obs-preview': () => obs.project('preview'),
   'obs-program': () => obs.project('program'),
   'obs-scenes': () => obs.scenes(),
+  async 'obs-test-signals'() {
+    if (!usesManagedObs() || compositor || bridge.binding) {
+      throw Error('Gebruik de ingebouwde OBS zonder gekoppelde show voor deze lokale proef.');
+    }
+    await ensureObs();
+    if (!processes.obs.child || compositor || bridge.binding) throw Error('Start OBS vanuit deze regie zonder gekoppelde show.');
+    return prepareTestSignals(obs, path.join(process.resourcesPath, 'TestSignals'));
+  },
   'obs-prepare': (sceneUuid) => {
     if (compositor) throw Error('Bereid Program voor vanuit de gekoppelde stagingregie.');
     return obs.prepareScene(sceneUuid);
@@ -312,7 +331,6 @@ else {
     const data = app.getPath('userData');
     stateFile = path.join(data, 'settings.json');
     await fs.mkdir(data, {recursive: true});
-    const packaged = path.join(process.resourcesPath, 'StudioRuntime', 'DuindorpLive.exe');
     const installedNative = app.isPackaged && await fs.stat(packaged).then(stat => stat.isFile(), () => false);
     runtimeData = installedNative ? path.join(path.dirname(process.execPath), 'StudioData') : data;
     await fs.mkdir(runtimeData, {recursive: true});

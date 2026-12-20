@@ -4,6 +4,82 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {WebSocketServer} = require('ws');
 const {ObsControl} = require('./obs.cjs');
+const {prepareTestSignals} = require('./test-signals.cjs');
+const signalDirectory = require('node:path').join(__dirname, 'test-signals');
+
+function localStudio() {
+  const obs = new ObsControl();
+  const actions = [];
+  const inputs = [];
+  const settings = new Map();
+  const scenes = [{sceneUuid: 'original', sceneName: 'Regie'}];
+  const state = {
+    GetRecordStatus: {outputActive: false}, GetStreamStatus: {outputActive: false},
+    GetStudioModeEnabled: {studioModeEnabled: true}, GetSpecialInputs: {},
+    GetSceneList: {currentProgramSceneUuid: 'original', currentPreviewSceneUuid: 'original', scenes},
+    GetInputList: {inputs},
+  };
+  obs.call = async (op, data) => {
+    actions.push(op);
+    if (Object.hasOwn(state, op)) return state[op];
+    if (op === 'CreateScene') {
+      const scene = {sceneName: data.sceneName, sceneUuid: 'id' + scenes.length};
+      scenes.push(scene);
+      return scene;
+    }
+    if (op === 'CreateInput') {
+      const input = {inputName: data.inputName, inputKind: data.inputKind, inputUuid: 'in-' + data.sceneUuid};
+      inputs.push(input);
+      settings.set(input.inputUuid, data.inputSettings);
+      return input;
+    }
+    if (op === 'SetInputAudioMonitorType') return assert.equal(data.monitorType, 'OBS_MONITORING_TYPE_NONE');
+    if (op === 'GetInputSettings') return {inputSettings: settings.get(data.inputUuid)};
+    if (op === 'GetSceneItemList') return {sceneItems: [{sourceUuid: 'in-' + data.sceneUuid, sceneItemEnabled: true}]};
+    if (op === 'SetCurrentPreviewScene') { state.GetSceneList.currentPreviewSceneUuid = data.sceneUuid; return; }
+    assert.fail('Unexpected OBS action: ' + op);
+  };
+  return {state, actions, settings, prepare: () => prepareTestSignals(obs, signalDirectory)};
+}
+
+test('local signals create two offline inputs and prepare only Preview, reusing verified scenes after a TAKE', async () => {
+  const {state, actions, settings, prepare} = localStudio();
+  const first = await prepare();
+  assert.equal(first.name, 'Vlampie testbeeld A');
+  assert.equal(state.GetSceneList.currentProgramSceneUuid, 'original');
+  assert.equal(state.GetSceneList.currentPreviewSceneUuid, first.preview);
+  assert.ok([...settings.values()].every(item => item.is_local_file && item.looping && item.local_file.startsWith(signalDirectory)));
+  state.GetSceneList.currentProgramSceneUuid = first.preview;
+  assert.equal((await prepare()).name, 'Vlampie testbeeld B');
+  assert.equal(actions.filter(action => action === 'CreateScene').length, 2);
+  assert.equal(actions.filter(action => action === 'CreateInput').length, 2);
+  assert.equal(state.GetSceneList.currentProgramSceneUuid, first.preview);
+});
+
+test('offline signals reject active outputs, global audio devices, and non-studio mode before any edit', async () => {
+  for (const [command, value] of Object.entries({
+    GetRecordStatus: {outputActive: true}, GetStreamStatus: {outputActive: true},
+    GetSpecialInputs: {mic1: 'Mic'}, GetStudioModeEnabled: {studioModeEnabled: false},
+  })) {
+    const {state, actions, prepare} = localStudio();
+    state[command] = value;
+    await assert.rejects(prepare(), /studiomodus|microfoon/);
+    assert.ok(actions.every(action => action.startsWith('Get')));
+  }
+});
+
+test('offline signals never replace a similarly named scene or a changed media source', async () => {
+  const {state, settings, actions, prepare} = localStudio();
+  state.GetSceneList.scenes.push({sceneName: 'Vlampie testbeeld B', sceneUuid: 'other'});
+  await assert.rejects(prepare(), /overschreven/);
+  assert.ok(actions.every(action => action.startsWith('Get')));
+  state.GetSceneList.scenes.pop();
+  await prepare();
+  settings.get('in-id2').local_file = 'someone-else.mp4';
+  actions.length = 0;
+  await assert.rejects(prepare(), /overschreven/);
+  assert.ok(actions.every(action => action.startsWith('Get')));
+});
 
 const hash = (value) => createHash('sha256').update(value).digest('base64');
 

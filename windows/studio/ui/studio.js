@@ -19,14 +19,20 @@ async function refresh() {
   if (refreshing) return;
   refreshing = true;
   try {
-    const {paths, processes, obs, obsPort, obsManaged, obsPasswordSaved, bridge, compositor} = await window.studio.status();
-    set('unreal-path', paths.unreal || 'Selecteer de verpakte DuindorpLive.exe');
+    const {paths, processes, obs, obsPort, obsManaged, obsPasswordSaved, bridge, compositor, desktopOnly, paired} = await window.studio.status();
+    set('environment', desktopOnly ? 'LOKALE REGIE · BESLOTEN STAGING · ZONDER MEEGELEVERDE 3D-SPELER' : 'BESLOTEN STAGING');
+    set('unreal-path', paths.unreal || 'De 3D-speler ontbreekt in deze testversie. De lokale OBS-proef is beschikbaar.');
+    button('start-unreal').disabled = button('restart-unreal').disabled = button('stop-unreal').disabled = !paths.unreal;
     set('obs-path', paths.obs || 'Selecteer obs64.exe');
     set('unreal-status', processes.unreal);
     set('obs-status', processes.obs);
     set('bridge-status', bridge);
     set('compositor-status', compositor.status);
     byId('obs-websocket-config').hidden = obsManaged;
+    byId('test-signals').hidden = !obsManaged || paired || compositor.active;
+    button('obs-test-signals').disabled = Boolean(obs?.recording || obs?.streaming);
+    set('preview-label', paired ? 'Native Preview' : 'OBS Preview');
+    set('program-label', paired ? 'Native uitvoer' : 'OBS Program');
     byId('livekit-config').hidden = !obsManaged;
     byId('start-livekit').disabled = !obs || !compositor.active || obs.streaming;
     button('stop-staging-stream').disabled = !obs?.streaming;
@@ -38,7 +44,8 @@ async function refresh() {
     set('preview-title', obs?.preview || '—');
     set('program-title', obs?.program || '—');
     set('broadcast-state', obs ? `${obs.recording ? `Opname ${obs.timecode} · ` : ''}${obs.streaming ? 'OBS streamt' : 'OBS verbonden'}` : 'OBS niet verbonden');
-    set('video-status', obs ? `${obs.width} × ${obs.height} · ${obs.fps.toFixed(2)} fps · Renderverlies ${obs.renderSkipped} · Uitvoerverlies ${obs.outputSkipped}` : 'Verbind OBS via de lokale WebSocket.');
+    set('video-status', obs ? `${obs.width} × ${obs.height} · ${obs.fps.toFixed(2)} fps · Renderverlies ${obs.renderSkipped} · Uitvoerverlies ${obs.outputSkipped}` :
+      (obsManaged ? 'Start OBS of zet direct een testbeeld klaar.' : 'Verbind OBS via de lokale WebSocket.'));
     button('start-record').disabled = !obs || obs.recording;
     button('stop-record').disabled = !obs?.recording;
     button('obs-preview').disabled = !obs?.preview;
@@ -99,17 +106,30 @@ async function showMixer() {
   }));
 }
 
+function showScenes(scenes) {
+  byId('obs-scenes').replaceChildren(...scenes.map(scene => new Option(scene.sceneName, scene.sceneUuid)));
+  button('prepare-scene').disabled = scenes.length === 0;
+}
+
 document.addEventListener('click', async (event) => {
   const target = event.target.closest('[data-action]');
   if (!target) return;
   const {action} = target.dataset;
   if (action === 'refresh-mixer') return showMixer();
-  if (action === 'refresh-scenes') {
-    const result = await act('obs-scenes');
+  if (action === 'obs-test-signals') {
+    expectedPreview = null;
+    button('take-scene').disabled = true;
+    const result = await act(action);
     if (result) {
-      byId('obs-scenes').replaceChildren(...result.value.map(scene => new Option(scene.sceneName, scene.sceneUuid)));
-      button('prepare-scene').disabled = result.value.length === 0;
+      showScenes(result.value.scenes);
+      expectedPreview = result.value.preview;
+      byId('obs-scenes').value = expectedPreview;
+      button('take-scene').disabled = false;
+      feedback(`${result.value.name} staat klaar. Controleer OBS Preview, druk op TAKE en start dan een lokale opname.`);
     }
+  } else if (action === 'refresh-scenes') {
+    const result = await act('obs-scenes');
+    if (result) showScenes(result.value);
   } else if (action === 'prepare-scene') {
     const scene = byId('obs-scenes').value;
     if (await act('obs-prepare', scene)) {

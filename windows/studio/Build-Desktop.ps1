@@ -104,7 +104,10 @@ try {
     $config.directories.output = $target
     $resources = @()
     if ($runtimeSource) { $resources += @{from=$runtimeSource;to='StudioRuntime'} }
-    if ($obsSource) { $resources += @{from=$obsSource;to='OBSStudio'} }
+    if ($obsSource) {
+        $resources += @{from=$obsSource;to='OBSStudio'}
+        $resources += @{from=(Join-Path $PSScriptRoot 'test-signals');to='TestSignals';filter=@('Vlampie-A.mp4','Vlampie-B.mp4')}
+    }
     if ($nodeSource) { $resources += @{from=$nodeSource;to='GeometryNode'} }
     if ($resources.Count) { $config | Add-Member -NotePropertyName extraResources -NotePropertyValue $resources }
     $configFile = Join-Path $env:TEMP ('vlampie-build-' + [Guid]::NewGuid().ToString('N') + '.json')

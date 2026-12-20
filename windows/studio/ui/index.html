@@ -11,7 +11,7 @@
 <body>
   <header>
     <div>
-      <p class="environment">BESLOTEN STAGING</p>
+      <p class="environment" id="environment">BESLOTEN STAGING</p>
       <h1>Vlampie Studio <span>V6.1</span></h1>
     </div>
     <div class="controls dashboard-only">
@@ -44,9 +44,15 @@
     </section>
     <section>
       <h2>Preview &amp; Program</h2>
+      <div id="test-signals" class="row dashboard-only" hidden>
+        <div><strong>Lokale beeld- en geluidsproef</strong>
+          <p class="secondary">Twee bewegende testbeelden met testtoon. Alleen TAKE wisselt Program.</p>
+        </div>
+        <button data-action="obs-test-signals">Zet testbeeld klaar</button>
+      </div>
       <div class="feeds">
-        <div><strong>Native Preview</strong><img id="native-preview" alt="Beeld van de voorbereide Unreal-camera" hidden><p id="preview-title">—</p><button data-action="obs-preview">Open OBS Preview</button></div>
-        <div><strong>Native uitvoer</strong><img id="native-programme" alt="Beeld van de actieve Unreal-camera" hidden><p id="program-title">—</p><button data-action="obs-program">Open OBS Program</button></div>
+        <div><strong id="preview-label">OBS Preview</strong><img id="native-preview" alt="Beeld van de voorbereide Unreal-camera" hidden><p id="preview-title">—</p><button data-action="obs-preview">Open OBS Preview</button></div>
+        <div><strong id="program-label">OBS Program</strong><img id="native-programme" alt="Beeld van de actieve Unreal-camera" hidden><p id="program-title">—</p><button data-action="obs-program">Open OBS Program</button></div>
       </div>
       <div class="row">
         <div><strong id="broadcast-state">OBS niet verbonden</strong><p id="video-status" class="secondary"></p></div>

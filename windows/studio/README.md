@@ -15,6 +15,23 @@ Run from this directory on Windows x64 with Node 24 and npm. The PowerShell wrap
 
 The installer is in `dist`. NSIS uses a separate V6.1 app identity, desktop shortcut and uninstaller so the existing V6.0 preview remains installed. It automatically selects the packaged Unreal player and the portable OBS copy. Choose an installation drive with enough free space and a writable per-user install location. Follow the DuindorpV22 instructions and `Build-PlatformStudio.ps1` for the exact engine. `-DesktopOnly` produces a developer package for UI verification while the native payload is unavailable. The build checks the OBS ZIP against the versioned release digest. [OBS Studio 32.0.4 release](https://github.com/obsproject/obs-studio/releases/tag/32.0.4)
 
+## Local picture and sound check
+
+With the packaged OBS selected and no show connected, choose **Zet testbeeld klaar**.
+The desktop starts its own OBS if necessary, adds two local 720p30 test scenes and prepares one in Preview.
+The check requires idle outputs and disabled global audio devices. It leaves Program unchanged.
+Use **Open OBS Preview** to check motion, then **TAKE** to put the first signal on Program.
+Prepare the other signal before starting a local recording. During recording, press **TAKE**
+to change the picture and tone. Stop and play back the file shown by the desktop.
+The gold signal uses 440 Hz, the turquoise signal 660 Hz. Monitoring is disabled
+on the test sources, so check the recording for sound.
+
+The two clips are bundled. To recreate them in a separate directory, run
+`New-TestSignals.ps1 -FFmpeg <path-to-ffmpeg.exe> -Destination <new-directory>`
+on Windows with the Segoe UI fonts. The unpacked DesktopOnly build keeps its
+own settings and recordings in `StudioData` beside its executable unless a
+test harness supplies a separate user data directory.
+
 ## Staging session
 
 1. Open the existing control room from the desktop dashboard and sign in with the staged operator account.
