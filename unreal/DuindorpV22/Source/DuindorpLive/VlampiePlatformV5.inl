@@ -280,7 +280,7 @@
         }
         if(auto* H=Cast<AV13Titels>(Player->GetHUD()))
         {
-            H->bNood=Lost;H->Boven=TEXT("VLAMPIE’S OUDEJAANSBINGO");
+            H->bNood=Lost;H->Boven=TEXT("VLAMPIE’S OUDEJAARSBINGO");
             H->Midden=Balls.IsEmpty()?FString():FString::Printf(TEXT("%c  %d"),TEXT("BINGO")[(Balls.Last()-1)/15],Balls.Last());
             H->Onder=Held?TEXT("Gepauzeerd"):Spin?TEXT("De molen draait"):PlatformCaption;
         }

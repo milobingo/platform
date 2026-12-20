@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { cp, lstat, mkdir, readFile, readdir, realpath, writeFile } from 'node:fs/promises';
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { applyWindowsSign } from './windows-sign.mjs';
 
 const overlay = resolve(dirname(fileURLToPath(import.meta.url)), '../../unreal/DuindorpV22');
 const projectFiles = ['DuindorpLive.uproject', 'Config', 'Content', 'Source'];
@@ -124,10 +125,15 @@ export async function prepareUnrealProject({ source, target, engine, platform })
     });
   }
   await cp(resolve(overlay, 'Source'), resolve(target, 'Source'), { recursive: true, force: true });
-  if (platform === 'Win64') await mergeWindowsConfig(target);
+  let windowsSign;
+  if (platform === 'Win64') {
+    await mergeWindowsConfig(target);
+    windowsSign = await applyWindowsSign(target, overlay);
+  }
   const receipt = {
     version: 1, profile: 'duindorp-v22', engineBuild: build, source, target,
     createdAt: new Date().toISOString(), originalSource,
+    ...(windowsSign && { windowsSign }),
     integratedSource: await sourceReceipt(target), compiled: false, runtimeTested: false,
   };
   await writeFile(resolve(target, 'Platform-V5-Source-Receipt.json'), JSON.stringify(receipt, null, 2) + '\n', { flag: 'wx' });

@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { applyWindowsSign, windowsSignHashes } from '../scripts/vlampie-v5/windows-sign.mjs';
 
 const repo = fileURLToPath(new URL('../', import.meta.url));
 const scriptPath = 'scripts/vlampie-v5/prepare-unreal-project.mjs';
@@ -46,6 +47,7 @@ async function fixture(t) {
   const script = resolve(root, scriptPath);
   await mkdir(dirname(script), { recursive: true });
   await cp(resolve(repo, scriptPath), script);
+  await cp(resolve(repo, dirname(scriptPath), 'windows-sign.mjs'), resolve(dirname(script), 'windows-sign.mjs'));
   await cp(resolve(repo, overlayPath, 'Config'), resolve(root, overlayPath, 'Config'), { recursive: true });
   const { prepareUnrealProject } = await import(pathToFileURL(script).href);
   const source = resolve(root, 'source');
@@ -60,6 +62,9 @@ test('prepares Win64 separately, preserving original project files, plugin sourc
 
   assert.equal(receipt.compiled, false);
   assert.equal(receipt.runtimeTested, false);
+  assert.equal(receipt.windowsSign, undefined);
+  assert.equal(await readFile(resolve(target, 'Content/V14/Sign.dlb'), 'utf8'), 'sign');
+  await assert.rejects(readFile(resolve(target, 'Config/Windows/Oudejaarsbord.delta')), { code: 'ENOENT' });
   assert.notEqual(receipt.originalSource[0].sha256, receipt.integratedSource[0].sha256);
   assert.equal(await readFile(resolve(target, 'Source/DuindorpLive/V22Speler.inl'), 'utf8'), 'platform overlay');
   assert.equal(await readFile(resolve(source, 'Source/DuindorpLive/V22Speler.inl'), 'utf8'), baselineSource);
@@ -80,6 +85,80 @@ test('prepares Win64 separately, preserving original project files, plugin sourc
   assert.match(cook, /DirectoriesToAlwaysCook=\(Path="\/Engine\/BasicShapes"\)/);
   await assert.rejects(readFile(resolve(target, 'Saved/V22/private-test.json')), { code: 'ENOENT' });
   await assert.rejects(prepareUnrealProject({ source, target, engine, platform: 'Win64' }), /already exists/);
+});
+
+const digest = value => createHash('sha256').update(value).digest();
+test('the Windows sign delta has both pinned endpoints and the native titles agree', async () => {
+  const delta = await readFile(resolve(repo, overlayPath, 'Config/Windows/Oudejaarsbord.delta'));
+  assert.equal(digest(delta).toString('hex'), windowsSignHashes.deltaSha256);
+  assert.equal(delta.toString('hex', 4, 36), windowsSignHashes.originalSha256);
+  assert.equal(delta.toString('hex', 36, 68), windowsSignHashes.correctedSha256);
+  for (const [file, count] of [['V13Regie.cpp', 2], ['VlampiePlatformV5.inl', 1]]) {
+    const text = await readFile(resolve(repo, overlayPath, 'Source/DuindorpLive', file), 'utf8');
+    assert.equal(text.match(/VLAMPIE’S OUDEJAARSBINGO/g)?.length, count);
+    assert.doesNotMatch(text, /OUDEJAANSBINGO/i);
+  }
+});
+
+function operation(offset, length, literal = '') {
+  const op = Buffer.alloc(8);
+  op.writeUInt32LE(offset);
+  op.writeUInt32LE(length, 4);
+  return Buffer.concat([op, Buffer.from(literal)]);
+}
+
+test('VLB1 applies only to the exact original, verifies the output and records both hashes', async t => {
+  const { root } = await fixture(t);
+  const target = resolve(root, 'sign-copy');
+  const overlay = resolve(root, overlayPath);
+  const file = resolve(target, 'Content/V14/Sign.dlb');
+  const deltaPath = resolve(overlay, 'Config/Windows/Oudejaarsbord.delta');
+  await mkdir(dirname(file), { recursive: true });
+  const original = Buffer.from('DLB2\x14\0\0\0before-N-after');
+  const corrected = Buffer.from('DLB2\x14\0\0\0before-RR-after');
+  const prefix = Buffer.concat([Buffer.from('VLB1'), digest(original), digest(corrected)]);
+  const ops = Buffer.concat([operation(0, 15), operation(0xffffffff, 2, 'RR'), operation(16, 6)]);
+  const delta = Buffer.concat([prefix, ops]);
+  const expected = {
+    originalSha256: digest(original).toString('hex'),
+    correctedSha256: digest(corrected).toString('hex'),
+    deltaSha256: digest(delta).toString('hex'),
+  };
+  const apply = (changes = {}) => applyWindowsSign(target, overlay, { ...expected, ...changes });
+
+  await writeFile(file, original);
+  await writeFile(deltaPath, delta);
+  assert.equal(await applyWindowsSign(target, overlay), undefined);
+  await assert.rejects(apply({ deltaSha256: digest('different').toString('hex') }), /delta hash mismatch/);
+  await assert.rejects(apply({ correctedSha256: digest('different').toString('hex') }), /Corrected V22 sign hash/);
+  assert.deepEqual(await readFile(file), original);
+
+  const badInput = Buffer.from(delta);
+  badInput[4] ^= 1;
+  const badOutput = Buffer.from(delta);
+  badOutput[36] ^= 1;
+  const badMesh = Buffer.from('incorrect mesh header');
+  for (const [invalid, error] of [
+    [badInput, /original sign hash/],
+    [badOutput, /Corrected V22 sign hash/],
+    [Buffer.alloc(76), /Invalid VLB1 header/],
+    [delta.subarray(0, 68), /Invalid VLB1 header/],
+    [delta.subarray(0, -1), /Truncated VLB1 operation/],
+    [Buffer.concat([prefix, operation(0, 0)]), /output length/],
+    [Buffer.concat([prefix, operation(0, 0xffffffff)]), /output length/],
+    [Buffer.concat([prefix, operation(0xffffffff, 2, 'R')]), /Truncated VLB1 literal/],
+    [Buffer.concat([prefix, operation(original.length, 1)]), /outside the source/],
+    [Buffer.concat([prefix.subarray(0, 36), digest(badMesh), operation(0xffffffff, badMesh.length, badMesh)]),
+      /mesh header mismatch/],
+  ]) {
+    await writeFile(deltaPath, invalid);
+    await assert.rejects(apply({ deltaSha256: digest(invalid).toString('hex') }), error);
+    assert.deepEqual(await readFile(file), original);
+  }
+  await writeFile(deltaPath, delta);
+  assert.deepEqual(await apply(), { path: 'Content/V14/Sign.dlb', ...expected });
+  assert.deepEqual(await readFile(file), corrected);
+  assert.equal(await apply(), undefined);
 });
 
 test('preserves ordinary preparation and refuses an incomplete Windows cook', async (t) => {
