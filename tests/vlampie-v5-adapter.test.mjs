@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
-import {mkdir,writeFile,readFile,rm} from 'node:fs/promises';
+import {mkdir,writeFile,readFile,rm,mkdtemp,readdir,rename} from 'node:fs/promises';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createServer} from 'node:http';
-import {DuindorpProjection,createAdapter,fileNativeReceiver,filePrivateResultReceiver,validateNativeReceipt,nativeCapabilities,DUINDORP_CAPABILITIES} from '../scripts/vlampie-v5/adapter.mjs';
+import {tmpdir} from 'node:os';
+import {atomicJson,DuindorpProjection,createAdapter,fileNativeReceiver,filePrivateResultReceiver,validateNativeReceipt,nativeCapabilities,DUINDORP_CAPABILITIES} from '../scripts/vlampie-v5/adapter.mjs';
 import {FakeDuindorpNative,startFakeNative,fakeHttpApply} from '../scripts/vlampie-v5/fake-native.mjs';
 import {startSidecar,nativePacket} from '../scripts/studio-3d/sidecar.mjs';
 import {V22_RESULT_GAMES,canonicalPrivateResult,resultFingerprint,resultEntrantOrderHash,inspectV22Geometry,loadResultArtifact,resultSourceCapabilities} from '../scripts/vlampie-v5/result-artifacts.mjs';
@@ -15,6 +16,40 @@ import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import {duplicateDigest} from '../scripts/vlampie-v5/duplicate-result-probe.mjs';
 import {grantFixtureEveryoneRead,makeStudioPrivateFixture} from './helpers/studio-private-fixture.mjs';
+
+test('Windows native IPC retries a sharing collision with the same staged bytes and sequence', async t => {
+ const folder=await mkdtemp(join(tmpdir(),'vlampie-native-json-'));
+ t.after(()=>rm(folder,{recursive:true,force:true}));
+ const target=join(folder,'platform-v5.json'), staged=new Set();
+ await atomicJson(target,{sequence:1});
+ const failures=['EPERM','EACCES','EBUSY'];
+ await atomicJson(target,{sequence:2},{platform:'win32',replace:async(src,dst)=>{
+  staged.add(src);
+  assert.equal(await readFile(dst,'utf8'),'{"sequence":1}');
+  assert.equal(await readFile(src,'utf8'),'{"sequence":2}');
+  if(failures.length)throw Object.assign(Error('reader active'),{code:failures.shift()});
+  await rename(src,dst);
+ }});
+ assert.equal(staged.size,1);
+ assert.equal(await readFile(target,'utf8'),'{"sequence":2}');
+ assert.deepEqual(await readdir(folder),['platform-v5.json']);
+});
+
+test('permanent native IPC failures keep the last packet, bound retries and leave no partial files', async t => {
+ const folder=await mkdtemp(join(tmpdir(),'vlampie-native-json-'));
+ t.after(()=>rm(folder,{recursive:true,force:true}));
+ const target=join(folder,'binding-v5.json');
+ await atomicJson(target,{sequence:10});
+ for(const [platform,code,expected] of [['win32','EPERM',6],['win32','ENOSPC',1],['linux','EBUSY',1]]){
+  let attempts=0;
+  await assert.rejects(atomicJson(target,{sequence:11},{platform,replace:async()=>{
+   attempts++;throw Object.assign(Error('sharing failure'),{code});
+  }}),{code});
+  assert.equal(attempts,expected);
+  assert.equal(await readFile(target,'utf8'),'{"sequence":10}');
+  assert.deepEqual(await readdir(folder),['binding-v5.json']);
+ }
+});
 const B={gameId:'10000000-0000-4000-8000-000000000001',engineId:'10000000-0000-4000-8000-000000000002',generation:3,environment:'https://staging.example.test'};
 function packet(b=B,now=Date.now()){return {version:1,gameId:b.gameId,environment:b.environment,generation:b.generation,serverTime:now,grant:{role:'engine',expiresAt:now+3600000},snapshot:{schemaVersion:1,profile:'duindorp-v22',brandId:'vlampie',gameId:b.gameId,environment:b.environment,generation:b.generation,version:{game:1,studio:1},roundIndex:0,goalIndex:0,epoch:randomUUID(),drawn:[],lastNumber:null,commitId:null,phase:'playing',hold:null,scene:'drawing',programme:{source:'2d',camera:'wide'},preview:{camera:null},audio:{owner:'existing-output',speaking:false,mouth:0},replayEffects:false},commands:[]};}
 function commit(p,n){p.snapshot.drawn.push(n);p.snapshot.lastNumber=n;p.snapshot.commitId=randomUUID();p.snapshot.version.game++;p.serverTime=Date.now();return p;}

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /** Duindorp V22 is a read-only renderer. Never call Studio22.prepare(ball) here. */
 import {randomUUID,createHash} from 'node:crypto';
-import {readFile,mkdir,open,rename,lstat,realpath} from 'node:fs/promises';
+import {readFile,mkdir,open,rename,unlink,lstat,realpath} from 'node:fs/promises';
+import {setTimeout as delay} from 'node:timers/promises';
 import {resolve,dirname} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {readPrivateFile,readEngineErrorCode} from '../studio-3d/sidecar.mjs';
@@ -46,11 +47,28 @@ export function validateAdapterConfig(raw){
  if(raw.previewDirectory&&(!isV51NativeBinding(bound)||resolve(raw.previewDirectory)!==resolve(raw.nativeDirectory,'..','preview-jpeg')))fail('Only the independent V5.1 private Preview directory is accepted.');
  return {...bound,...(raw.previewDirectory?{previewDirectory:resolve(raw.previewDirectory),nativeBuildSha256:raw.nativeBuildSha256}:{}),allowPrivatePreparation:raw.allowPrivatePreparation===true,allowPrivateBroadcast:raw.allowPrivateBroadcast===true,allowDuplicateResultProbe:raw.allowDuplicateResultProbe===true,duplicateResultRequestFile:raw.allowDuplicateResultProbe===true?raw.duplicateResultRequestFile:null,resultArtifactDirectory:raw.resultArtifactDirectory?resolve(raw.resultArtifactDirectory):null,resultSourceDirectory:raw.resultSourceDirectory?resolve(raw.resultSourceDirectory):null,sidecarUrl:sidecar.href,localTokenFile:resolve(raw.localTokenFile),journalFile:resolve(raw.journalFile),nativeDirectory:resolve(raw.nativeDirectory),pollMs:Math.max(100,Math.min(1000,Number(raw.pollMs)||250)),nativeTimeoutMs:Math.max(500,Math.min(10000,Number(raw.nativeTimeoutMs)||8000))};
 }
-async function atomicJson(path,value){
- await mkdir(dirname(path),{recursive:true,mode:0o700});
- const temp=path+'.tmp-'+randomUUID(),file=await open(temp,'wx',0o600);
- try{await file.writeFile(JSON.stringify(value));await file.sync();}finally{await file.close();}
- await rename(temp,path);
+// Unreal's Windows file reader can temporarily deny replacement. Retry only
+// the same atomic rename, never the command, sequence number or game action.
+export async function atomicJson(path, value, {platform = process.platform, replace = rename} = {}) {
+  await mkdir(dirname(path), {recursive: true, mode: 0o700});
+  const temp = path + '.tmp-' + randomUUID();
+  const file = await open(temp, 'wx', 0o600);
+  try {
+    try {
+      await file.writeFile(JSON.stringify(value));
+      await file.sync();
+    } finally { await file.close(); }
+    for (let retry = 0; ; retry++) {
+      try { await replace(temp, path); return; }
+      catch (error) {
+        if (platform !== 'win32' || retry >= 5 || !['EPERM', 'EACCES', 'EBUSY'].includes(error.code)) throw error;
+        await delay(20);
+      }
+    }
+  } catch (error) {
+    await unlink(temp).catch(missing => { if (missing.code !== 'ENOENT') throw missing; });
+    throw error;
+  }
 }
 export async function assertPrivateDirectory(path){
  await mkdir(path,{recursive:true,mode:0o700});const st=await lstat(path);
