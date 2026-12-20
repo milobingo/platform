@@ -62,12 +62,18 @@ export async function windowsProcessIdentity(pid){
  const powershell=join(root,'System32','WindowsPowerShell','v1.0','powershell.exe');
  const script=`
   $ErrorActionPreference='Stop'
-  $process=Get-Process -Id ([int]$env:VLAMPIE_GEOMETRY_PID) -ErrorAction SilentlyContinue
-  if($process){[Console]::Write($process.StartTime.ToUniversalTime().Ticks)}
+  try { $process=[Diagnostics.Process]::GetProcessById([int]$env:VLAMPIE_GEOMETRY_PID) }
+  catch [ArgumentException] { exit 0 }
+  try { [Console]::Write($process.StartTime.ToUniversalTime().Ticks) }
+  finally { $process.Dispose() }
+  exit 0
  `;
- const {stdout}=await execFileAsync(powershell,['-NoProfile','-NonInteractive','-EncodedCommand',Buffer.from(script,'utf16le').toString('base64')],
-  {env:{SYSTEMROOT:root,VLAMPIE_GEOMETRY_PID:String(pid)},windowsHide:true,timeout:5000,maxBuffer:16384});
- const identity=stdout.trim();
+ let identity;
+ try{
+  const {stdout}=await execFileAsync(powershell,['-NoProfile','-NonInteractive','-EncodedCommand',Buffer.from(script,'utf16le').toString('base64')],
+   {env:{SYSTEMROOT:root,VLAMPIE_GEOMETRY_PID:String(pid)},windowsHide:true,timeout:10000,maxBuffer:16384});
+  identity=stdout.trim();
+ }catch{fail('The Windows geometry process identity could not be verified.');}
  if(!identity)return null;
  if(!/^\d{17,19}$/.test(identity))fail('The Windows geometry process identity could not be verified.');
  return identity;
