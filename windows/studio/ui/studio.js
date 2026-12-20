@@ -132,6 +132,8 @@ document.addEventListener('click', async (event) => {
     if (result) showScenes(result.value);
   } else if (action === 'prepare-scene') {
     const scene = byId('obs-scenes').value;
+    expectedPreview = null;
+    button('take-scene').disabled = true;
     if (await act('obs-prepare', scene)) {
       expectedPreview = scene;
       button('take-scene').disabled = false;

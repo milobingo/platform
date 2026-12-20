@@ -128,8 +128,20 @@ class ObsControl {
     if (!(await this.call('GetStudioModeEnabled')).studioModeEnabled) {
       throw Error('Schakel Studiomodus in OBS in om Preview klaar te zetten.');
     }
-    if (!(await this.scenes()).some((scene) => scene.sceneUuid === sceneUuid)) throw Error('Deze OBS-scène is niet beschikbaar.');
+    const before = await this.call('GetSceneList');
+    if (!before.scenes.some((scene) => scene.sceneUuid === sceneUuid)) throw Error('Deze OBS-scène is niet beschikbaar.');
     await this.call('SetCurrentPreviewScene', {sceneUuid});
+    // OBS posts the scene change to its UI thread. A successful response may
+    // still be followed by the old Preview. Never send the switch twice.
+    const deadline = Date.now() + this.requestTimeoutMs;
+    do {
+      const current = await this.call('GetSceneList');
+      if (current.currentProgramSceneUuid !== before.currentProgramSceneUuid) break;
+      if (current.currentPreviewSceneUuid === sceneUuid) return;
+      if (current.currentPreviewSceneUuid !== before.currentPreviewSceneUuid || Date.now() >= deadline) break;
+      await delay(100);
+    } while (Date.now() <= deadline);
+    throw Error('Preview is onbevestigd. Controleer de OBS-scènes.');
   }
 
   async take(expectedPreview) {

@@ -81,6 +81,37 @@ test('offline signals never replace a similarly named scene or a changed media s
   assert.ok(actions.every(action => action.startsWith('Get')));
 });
 
+test('OBS may acknowledge the request before changing Preview, without repeating the request', async () => {
+  const obs = new ObsControl();
+  let writes = 0, reads = 0;
+  const scenes = [{sceneUuid: 'one'}, {sceneUuid: 'two'}];
+  obs.call = async (op) => {
+    if (op === 'GetStudioModeEnabled') return {studioModeEnabled: true};
+    if (op === 'SetCurrentPreviewScene') { writes++; return; }
+    assert.equal(op, 'GetSceneList');
+    return {scenes, currentPreviewSceneUuid: ++reads >= 3 ? 'two' : 'one', currentProgramSceneUuid: 'pgm'};
+  };
+  await obs.prepareScene('two');
+  assert.equal(writes, 1);
+  assert.equal(reads, 3);
+});
+
+test('unconfirmed preview, third-party selection and a changed program cannot arm TAKE', async () => {
+  for (const [preview, program] of [['one','pgm'], ['operator','pgm'], ['two','other']]) {
+    const obs = new ObsControl({requestTimeoutMs: 1});
+    let writes = 0;
+    obs.call = async op => {
+      if (op === 'GetStudioModeEnabled') return {studioModeEnabled: true};
+      if (op === 'SetCurrentPreviewScene') { writes++; return; }
+      assert.equal(op, 'GetSceneList');
+      return {scenes: [{sceneUuid: 'two'}], currentPreviewSceneUuid: writes ? preview : 'one',
+        currentProgramSceneUuid: writes ? program : 'pgm'};
+    };
+    await assert.rejects(obs.prepareScene('two'), /onbevestigd/);
+    assert.equal(writes, 1);
+  }
+});
+
 const hash = (value) => createHash('sha256').update(value).digest('base64');
 
 test('portable OBS waits for Program before enabling Studio Mode and verifies both mixes afterwards', async () => {
