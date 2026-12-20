@@ -30,11 +30,59 @@
         Writer->WriteArrayStart(TEXT("entrants"));for(const auto& V:R->GetArrayField(TEXT("entrants"))){const FDict E=V->AsObject();Writer->WriteObjectStart();for(const TCHAR* K:{TEXT("id"),TEXT("label"),TEXT("ticket")})Writer->WriteValue(K,E->GetStringField(K));Writer->WriteObjectEnd();}Writer->WriteArrayEnd();Writer->WriteObjectEnd();Writer->Close();
         FTCHARToUTF8 Utf8(*Raw);TArray<uint8> Bytes;Bytes.Append(reinterpret_cast<const uint8*>(Utf8.Get()),Utf8.Length());return PlatformSHA256(Bytes);
     }
-    bool PlatformGameCapacity(const FString& Game,int32 N) const
+    // The same limits drive the capability receipt and private result validation.
+    // Extensions only describe existing V22 geometry playback, never a winner or code to execute.
+    struct FPlatformGameRuleV5
     {
-        int32 Max=Game==TEXT("race")?12:Game==TEXT("case")?8:Game==TEXT("pusher")?4:Game==TEXT("midnight")?128:
-            (Game==TEXT("plingo")||Game==TEXT("stack")||Game==TEXT("wheel"))?6:0;
-        return N>=2&&N<=Max;
+        FString Id;
+        int32 MinEntrants,MaxEntrants,MinSeconds,MaxSeconds;
+    };
+    TArray<FPlatformGameRuleV5> PlatformGameRulesV5={
+        {TEXT("plingo"),2,6,45,90}, {TEXT("race"),2,12,45,60}, {TEXT("stack"),2,6,60,90},
+        {TEXT("wheel"),2,6,30,60}, {TEXT("case"),2,8,45,90}, {TEXT("pusher"),2,4,60,90},
+        {TEXT("midnight"),2,128,30,60}
+    };
+    void InitPlatformGamesV5()
+    {
+        const FDict Config=VlampieCustom::ReadJson(TEXT("Games.json"),16384);
+        const TArray<TSharedPtr<FJsonValue>>* Games=nullptr;
+        double Version=0;
+        if(!Config||Config->Values.Num()!=2||!Config->HasTypedField(TEXT("version"),EJson::Number)||
+            !Config->TryGetNumberField(TEXT("version"),Version)||Version!=1||
+            !Config->TryGetArrayField(TEXT("games"),Games)||!Games||Games->Num()>32)return;
+
+        TArray<FPlatformGameRuleV5> Pending=PlatformGameRulesV5;
+        for(const auto& Item:*Games)
+        {
+            const FDict* Entry=nullptr;
+            FPlatformGameRuleV5 AddedGame{};
+            if(!Item||!Item->TryGetObject(Entry)||!Entry||!Entry->IsValid()||(*Entry)->Values.Num()!=5||
+                !(*Entry)->HasTypedField(TEXT("id"),EJson::String)||!(*Entry)->TryGetStringField(TEXT("id"),AddedGame.Id)||
+                AddedGame.Id.Len()<2||AddedGame.Id.Len()>24)return;
+            for(int32 I=0;I<AddedGame.Id.Len();++I)
+            {
+                const TCHAR Ch=AddedGame.Id[I];
+                if(!(Ch>='a'&&Ch<='z')&&!(I>0&&((Ch>='0'&&Ch<='9')||Ch=='-')))return;
+            }
+            for(const auto& Existing:Pending)if(Existing.Id==AddedGame.Id)return;
+            auto ReadInt=[Entry](const TCHAR* Field,int32 Lower,int32 Upper,int32& Out)
+            {
+                double Value=0;
+                if(!(*Entry)->HasTypedField(Field,EJson::Number)||!(*Entry)->TryGetNumberField(Field,Value)||
+                    !FMath::IsFinite(Value)||Value<Lower||Value>Upper||Value!=FMath::FloorToDouble(Value))return false;
+                Out=int32(Value);return true;
+            };
+            if(!ReadInt(TEXT("min"),2,128,AddedGame.MinEntrants)||!ReadInt(TEXT("max"),AddedGame.MinEntrants,128,AddedGame.MaxEntrants)||
+                !ReadInt(TEXT("minSeconds"),30,90,AddedGame.MinSeconds)||!ReadInt(TEXT("maxSeconds"),AddedGame.MinSeconds,90,AddedGame.MaxSeconds))return;
+            Pending.Add(MoveTemp(AddedGame));
+        }
+        PlatformGameRulesV5=MoveTemp(Pending);
+    }
+    bool PlatformGameCapacity(const FString& Game,int32 N,double Seconds) const
+    {
+        for(const auto& Limits:PlatformGameRulesV5)
+            if(Game==Limits.Id)return N>=Limits.MinEntrants&&N<=Limits.MaxEntrants&&Seconds>=Limits.MinSeconds&&Seconds<=Limits.MaxSeconds;
+        return false;
     }
     bool ValidatePlatformGeometryV5(const TArray<uint8>& Bytes,int32 ExpectedFrames,int32 ExpectedObjects)
     {
@@ -93,7 +141,7 @@
             (*Result)->TryGetNumberField(TEXT("roundIndex"),Round)&&Round==PlatformRound&&(*Result)->TryGetNumberField(TEXT("goalIndex"),Goal)&&Goal==PlatformGoal&&
             (*Result)->TryGetNumberField(TEXT("seed"),Seed)&&Seed>=0&&Seed<=4294967295.&&Seed==FMath::FloorToDouble(Seed)&&
             (*Result)->TryGetNumberField(TEXT("preparedAt"),PreparedAt)&&PreparedAt>=0&&PreparedAt<=9007199254740991.&&PreparedAt==FMath::FloorToDouble(PreparedAt)&&(*Result)->TryGetNumberField(TEXT("durationSeconds"),ResultSeconds)&&ResultSeconds==FMath::FloorToDouble(ResultSeconds)&&
-            (*Result)->TryGetStringField(TEXT("winnerId"),WinnerId)&&(*Result)->TryGetArrayField(TEXT("entrants"),Entrants)&&Entrants&&PlatformGameCapacity(Game,Entrants->Num())&&
+            (*Result)->TryGetStringField(TEXT("winnerId"),WinnerId)&&(*Result)->TryGetArrayField(TEXT("entrants"),Entrants)&&Entrants&&PlatformGameCapacity(Game,Entrants->Num(),ResultSeconds)&&
             (*Artifact)->TryGetStringField(TEXT("path"),Path)&&!FPaths::IsRelative(Path)&&(*Artifact)->TryGetStringField(TEXT("preparationHash"),PreparationHash)&&PreparationHash.Len()==64&&
             (*Artifact)->TryGetStringField(TEXT("sha256"),GeometryHash)&&GeometryHash.Len()==64&&(*Artifact)->TryGetNumberField(TEXT("bytes"),ByteCount)&&ByteCount>=40&&ByteCount<=268435456.&&ByteCount==FMath::FloorToDouble(ByteCount)&&
             (*Artifact)->TryGetNumberField(TEXT("crc32"),Crc)&&Crc>=0&&Crc<=4294967295.&&Crc==FMath::FloorToDouble(Crc)&&(*Artifact)->TryGetNumberField(TEXT("frameCount"),Frames)&&Frames>=1&&Frames<=3400&&Frames==FMath::FloorToDouble(Frames)&&
@@ -101,9 +149,7 @@
             (*Artifact)->TryGetNumberField(TEXT("durationSeconds"),Seconds)&&Seconds>=30&&Seconds<=90&&(*Artifact)->TryGetNumberField(TEXT("totalSeconds"),Total)&&Total==Seconds+22&&Frames==Total*30;
         FString Full=FPaths::ConvertRelativePathToFull(Path),PrivateRoot=FPaths::ConvertRelativePathToFull(PlatformDirectory)/TEXT("results/");
         FPaths::NormalizeFilename(Full);FPaths::CollapseRelativeDirectories(Full);FPaths::NormalizeFilename(PrivateRoot);
-        const double Minimum=Game==TEXT("stack")||Game==TEXT("pusher")?60:Game==TEXT("plingo")||Game==TEXT("race")||Game==TEXT("case")?45:30;
-        const double Maximum=Game==TEXT("wheel")||Game==TEXT("race")||Game==TEXT("midnight")?60:90;
-        Valid=Valid&&Seconds==ResultSeconds&&Seconds>=Minimum&&Seconds<=Maximum&&Full.StartsWith(PrivateRoot)&&FPaths::GetCleanFilename(Full)==TEXT("geometry.bin");
+        Valid=Valid&&Seconds==ResultSeconds&&Full.StartsWith(PrivateRoot)&&FPaths::GetCleanFilename(Full)==TEXT("geometry.bin");
         TSet<FString> Seen;int32 Winners=0;
         if(Valid)for(const auto& V:*Entrants){FDict E=V->AsObject();FString EId,Label,TicketText;
             if(!E||!E->TryGetStringField(TEXT("id"),EId)||EId.Len()!=36||Seen.Contains(EId)||!E->TryGetStringField(TEXT("label"),Label)||Label.IsEmpty()||Label.Len()>100||!E->TryGetStringField(TEXT("ticket"),TicketText)||TicketText.Len()>100){Valid=false;break;}

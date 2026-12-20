@@ -93,9 +93,11 @@ test('the Windows sign delta has both pinned endpoints and the native titles agr
   assert.equal(digest(delta).toString('hex'), windowsSignHashes.deltaSha256);
   assert.equal(delta.toString('hex', 4, 36), windowsSignHashes.originalSha256);
   assert.equal(delta.toString('hex', 36, 68), windowsSignHashes.correctedSha256);
+  const custom = await readFile(resolve(repo, overlayPath, 'Source/DuindorpLive/VlampieCustomization.h'), 'utf8');
+  assert.match(custom, /VLAMPIE’S OUDEJAARSBINGO/);
   for (const [file, count] of [['V13Regie.cpp', 2], ['VlampiePlatformV5.inl', 1]]) {
     const text = await readFile(resolve(repo, overlayPath, 'Source/DuindorpLive', file), 'utf8');
-    assert.equal(text.match(/VLAMPIE’S OUDEJAARSBINGO/g)?.length, count);
+    assert.equal(text.match(/VlampieCustom::Title\(\)/g)?.length, count);
     assert.doesNotMatch(text, /OUDEJAANSBINGO/i);
   }
 });

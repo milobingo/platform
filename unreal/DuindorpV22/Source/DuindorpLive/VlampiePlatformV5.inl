@@ -61,6 +61,7 @@
         PlatformCapture=FVlampiePlatformCaptureV5::Start(PlatformDirectory,PlatformNativeBuildHash);
         FString CaptureArgument;if(FParse::Value(FCommandLine::Get(),TEXT("VlampiePlatformCaptureDirectory="),CaptureArgument)&&!PlatformCapture)return false;
         if(!InitPlatformPreviewV51())return false;
+        InitPlatformGamesV5();
         InitPlatformCallBubblesV51();
         StopTracks();if(Music.IsValid())Music->Stop();
         UE_LOG(LogTemp,Display,TEXT("Duindorp V22 platform mode: read-only projection; no local audio or local cue transport."));
@@ -100,7 +101,9 @@
         R->SetNumberField(TEXT("controlProtocolVersion"),3);
         R->SetNumberField(TEXT("resultProtocolVersion"),1);R->SetStringField(TEXT("nativeBuildSha256"),PlatformNativeBuildHash);
         TArray<TSharedPtr<FJsonValue>> Moves;for(const TCHAR* Move:{TEXT("grand-opening"),TEXT("grand-intro"),TEXT("grand-finale")}){FDict M=MakeShared<FJsonObject>();M->SetStringField(TEXT("id"),Move);M->SetNumberField(TEXT("durationMs"),PlatformMoveDuration(Move));Moves.Add(MakeShared<FJsonValueObject>(M));}R->SetArrayField(TEXT("supportedMoves"),Moves);
-        TArray<TSharedPtr<FJsonValue>> ResultGames;for(const TCHAR* Game:{TEXT("plingo"),TEXT("race"),TEXT("stack"),TEXT("wheel"),TEXT("case"),TEXT("pusher"),TEXT("midnight")})ResultGames.Add(MakeShared<FJsonValueString>(Game));R->SetArrayField(TEXT("supportedResultGames"),ResultGames);
+        TArray<TSharedPtr<FJsonValue>> ResultGames;
+        for(const auto& Limits:PlatformGameRulesV5)ResultGames.Add(MakeShared<FJsonValueString>(Limits.Id));
+        R->SetArrayField(TEXT("supportedResultGames"),ResultGames);
         R->SetObjectField(TEXT("previewState"),PlatformPreviewReceiptV51());R->SetObjectField(TEXT("callVisualState"),PlatformCallReceiptV51());
         const auto Mouth=Host.PlatformMouthReceiptV51();Mouth->SetNumberField(TEXT("audioEnvelopeAgeMs"),FMath::Max(0.,(Time13()-PlatformReceived)*1000.));R->SetObjectField(TEXT("presenterVisualState"),Mouth);
         R->SetObjectField(TEXT("cameraMove"),PlatformMoveReceipt(Time13()));R->SetObjectField(TEXT("resultState"),PlatformResultReceiptV5());
@@ -280,7 +283,7 @@
         }
         if(auto* H=Cast<AV13Titels>(Player->GetHUD()))
         {
-            H->bNood=Lost;H->Boven=TEXT("VLAMPIE’S OUDEJAARSBINGO");
+            H->bNood=Lost;H->Boven=VlampieCustom::Title();
             H->Midden=Balls.IsEmpty()?FString():FString::Printf(TEXT("%c  %d"),TEXT("BINGO")[(Balls.Last()-1)/15],Balls.Last());
             H->Onder=Held?TEXT("Gepauzeerd"):Spin?TEXT("De molen draait"):PlatformCaption;
         }

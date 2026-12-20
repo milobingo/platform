@@ -134,9 +134,14 @@ export function nativeCapabilities(receipt,{minigames=[],rehearsalMinigames=[]}=
  const ids=[2,3].includes(receipt?.controlProtocolVersion)&&Array.isArray(raw)&&raw.length<=80&&new Set(raw).size===raw.length&&raw.every(id=>typeof id==='string')?new Set(raw):new Set();
  const functions=DUINDORP_CAPABILITIES.functions.filter(item=>ids.has(item.id)&&(!item.id.startsWith('camera.move.')||receipt.controlProtocolVersion===3));
  const moves=receipt?.controlProtocolVersion===3&&Array.isArray(receipt.supportedMoves)&&receipt.supportedMoves.length<=3&&new Set(receipt.supportedMoves.map(m=>m?.id)).size===receipt.supportedMoves.length?DUINDORP_CAPABILITIES.moves.filter(move=>receipt.supportedMoves.some(m=>m?.id===move.id&&m.durationMs===NATIVE_MOVES[move.id])):[];
- const resultDecoder=receipt?.simulated!==true&&receipt?.resultProtocolVersion===1&&/^[a-f0-9]{64}$/.test(receipt?.nativeBuildSha256||'')&&Array.isArray(receipt.supportedResultGames)&&receipt.supportedResultGames.length<=7&&new Set(receipt.supportedResultGames).size===receipt.supportedResultGames.length;
- const games=resultDecoder?minigames.filter(game=>game.nativeBuildSha256===receipt.nativeBuildSha256&&receipt.supportedResultGames.includes(game.id)).map(({id,label})=>({id,label})):[];
- const rehearsal=resultDecoder?rehearsalMinigames.filter(game=>receipt.supportedResultGames.includes(game.id)).map(({id,label})=>({id,label})):[];
+ // The seven original games and up to 32 additions still require separate source and show approval.
+ const codes=receipt?.supportedResultGames;
+ const supported=Array.isArray(codes)&&codes.length<=7+32?new Set(codes):null;
+ const resultDecoder=receipt?.simulated!==true&&receipt?.resultProtocolVersion===1&&
+  typeof receipt.nativeBuildSha256==='string'&&/^[a-f0-9]{64}$/.test(receipt.nativeBuildSha256)&&
+  supported&&supported.size===codes.length&&[...supported].every(id=>typeof id==='string'&&/^[a-z][a-z0-9-]{1,23}$/.test(id));
+ const games=resultDecoder?minigames.filter(game=>game.nativeBuildSha256===receipt.nativeBuildSha256&&supported.has(game.id)).map(({id,label})=>({id,label})):[];
+ const rehearsal=resultDecoder?rehearsalMinigames.filter(game=>supported.has(game.id)).map(({id,label})=>({id,label})):[];
  return {...DUINDORP_CAPABILITIES,functions,moves,minigames:games,...(rehearsalMinigames.length?{rehearsalMinigames:rehearsal}:{})};
 }
 export function validateNativeReceipt(receipt,presentation){

@@ -5,6 +5,45 @@ platformmodus. Dit pakket bevat **geen volledig Unreal-contentproject**. Het
 originele bronmanifest staat in `Original-Source-SHA256.json`; de oorspronkelijke
 bestanden worden niet aangepast om controlefouten te verbergen.
 
+## Lokaal decor en aanvullende spellen op Windows
+
+De Win64-speler leest bij het openen optionele UTF-8-bestanden uit
+`%LOCALAPPDATA%\VlampieStudio\StudioCustom\v1`. Wijzig bestanden tussen
+repetities. Zonder deze map blijven het meegeleverde bord, de schermtitel
+en de zeven oorspronkelijke spellen beschikbaar.
+
+- `Title.json` bevat bijvoorbeeld `{"version":1,"title":"Vlampie’s Oudejaarsbingo"}`
+  voor de titels in beeld. De letters op het fysieke bord zijn onderdeel van de geometrie.
+- `Decor.json` bepaalt de opstelling. De maten zijn in centimeters, de rotaties
+  in graden. Het bord heeft een relatieve verschuiving en schaal. Geef voor
+  maximaal acht losse objecten de positie van het middelpunt op. De opties
+  voor `shape` zijn `box`, `sphere` en `cylinder`.
+
+```json
+{
+  "version": 1,
+  "sign": {"offset": [0,0,0], "scale": 0.86, "color": "#80d6fc"},
+  "props": [
+    {"shape":"cylinder","position":[150,-320,60],"rotation":[0,0,0],"size":[72,72,120],"color":"#d99e3d"}
+  ]
+}
+```
+
+Voor een eigen bord zet je `custom` in `sign` op `true` en plaats je
+`Sign.dlb` in dezelfde map. Voor een eigen voorwerp vervang je de hele
+vermelding door bijvoorbeeld `{"slot":1,"position":[150,-320,60],"scale":1}`
+en lever je `Prop1.dlb` aan. De speler accepteert DLB2 met acht
+lampgroepen voor een bord en uitsluitend statische secties voor voorwerpen.
+Ongeldige decorinstellingen leiden tot het standaarddecor.
+
+Bij koppeling kan `Games.json` maximaal 32 extra codes voor de bestaande
+V22-speler registreren. Een voorbeeld van de indeling is
+`{"version":1,"games":[{"id":"sneeuwrace","min":2,"max":6,"minSeconds":30,"maxSeconds":90}]}`.
+Het bestand registreert alleen capaciteit en tijdsgrenzen. Geometrie, spelregels,
+officiële uitslag en vrijgave blijven afhankelijk van de exporteur, server,
+regie en afzonderlijke repetitie per spel. Houd de oorspronkelijke bronset
+intact. Nieuwe spelinhoud vereist een eigen versie en controles.
+
 ## Versie en installatie
 
 V22 gebruikt Unreal **5.9.0 Preview 2, CL60738873, ++UE5+Release-5.9**.
