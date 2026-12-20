@@ -133,7 +133,7 @@ async function ensureObs() {
   if (obsStartup) return obsStartup;
   obsStartup = (async () => {
     if (await obs.status().catch(() => null)) return;
-    const managed = usesManagedObs() ? await initializeManagedObs(managedObs) : null;
+    const managed = usesManagedObs() ? await initializeManagedObs(managedObs, path.join(runtimeData, 'recordings')) : null;
     const port = managed?.port ?? state.obsPort;
     const password = managed?.password ?? savedObsPassword();
     state.obsPort = port;

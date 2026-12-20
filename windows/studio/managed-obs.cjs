@@ -5,7 +5,8 @@ const path = require('node:path');
 const {pathToFileURL} = require('node:url');
 const {atomicJson} = require('./control.cjs');
 
-const launchArgs = ['--portable', '--multi', '--studio-mode', '--disable-updater', '--only-bundled-plugins'];
+const profileName = 'Vlampie Studio';
+const launchArgs = ['--portable', '--multi', '--studio-mode', '--disable-updater', '--only-bundled-plugins', '--profile', profileName];
 
 async function availablePort() {
   const server = net.createServer();
@@ -18,16 +19,25 @@ async function availablePort() {
   return port;
 }
 
-async function initializeManagedObs(executable) {
+async function initializeManagedObs(executable, recordingDirectory) {
   const {ensureProtectedDirectory, readPrivateFile} = await import(pathToFileURL(path.join(__dirname, 'dist-bridge', 'platform.mjs')).href);
   const config = path.resolve(path.dirname(executable), '..', '..', 'config');
   const data = path.join(config, 'obs-studio');
   const plugins = path.join(data, 'plugin_config');
   const websocket = path.join(plugins, 'obs-websocket');
-  for (const directory of [config, data, plugins, websocket]) await ensureProtectedDirectory(directory);
+  for (const directory of [config, data, plugins, websocket, recordingDirectory]) await ensureProtectedDirectory(directory);
 
-  await fs.writeFile(path.join(data, 'user.ini'), '[General]\r\nFirstRun=true\r\n[Basic]\r\nConfigOnNewProfile=false\r\n', {flag: 'wx', mode: 0o600})
-    .catch(error => { if (error.code !== 'EEXIST') throw error; });
+  const profile = path.join(data, 'basic', 'profiles', 'Vlampie');
+  await fs.mkdir(profile, {recursive: true, mode: 0o700});
+  const userSettings = ['[General]', 'FirstRun=true', '[Basic]', 'ConfigOnNewProfile=false',
+    `Profile=${profileName}`, 'ProfileDir=Vlampie', ''].join('\r\n');
+  const recordingSettings = ['[General]', `Name=${profileName}`, '[Output]', 'Mode=Simple', '[SimpleOutput]',
+    `FilePath=${recordingDirectory.replaceAll('\\', '/')}`, 'RecFormat2=hybrid_mp4', '[Video]', 'BaseCX=1280', 'BaseCY=720',
+    'OutputCX=1280', 'OutputCY=720', 'FPSType=0', 'FPSCommon=30', '[Audio]', 'ChannelSetup=Stereo', ''].join('\r\n');
+  for (const [file, contents] of [[path.join(data, 'user.ini'), userSettings], [path.join(profile, 'basic.ini'), recordingSettings]]) {
+    await fs.writeFile(file, contents, {flag: 'wx', mode: 0o600})
+      .catch(error => { if (error.code !== 'EEXIST') throw error; });
+  }
   const settings = path.join(websocket, 'config.json');
   let value;
   try {
