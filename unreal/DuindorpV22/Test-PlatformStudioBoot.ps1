@@ -3,11 +3,12 @@
 param(
     [Parameter(Mandatory = $true)][string]$PackageRoot,
     [Parameter(Mandatory = $true)][string]$EvidenceDirectory,
-    [ValidateRange(30, 600)][int]$BootTimeoutSeconds = 180
+    [ValidateRange(30, 600)][int]$BootTimeoutSeconds = 360
 )
 
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'Package-Inventory.ps1')
+. (Join-Path $PSScriptRoot 'Native-Inspection.ps1')
 $package = (Resolve-Path -LiteralPath $PackageRoot).Path
 $evidence = [IO.Path]::GetFullPath($EvidenceDirectory)
 $insidePackage = $evidence.StartsWith($package.TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase)
@@ -27,12 +28,13 @@ $patterns = [ordered]@{
     map = '(?im)LogLoad:[^\r\n]*Took[^\r\n]*seconds to LoadMap\(/Game/DuindorpLive/L_StudioV4\b[^\r\n]*'
     d3d12 = '(?im)LogD3D12RHI:[^\r\n]*Creating D3D12 RHI[^\r\n]*\bSM6\b[^\r\n]*'
     online = '(?m)[^\r\n]*V22 ONLINE \| player[^\r\n]*'
+    controller = '(?m)[^\r\n]*V13 ONLINE [^\r\n]*'
     originalRig = '(?m)[^\r\n]*V22 ACTORS:[^\r\n]*rig=V22\b[^\r\n]*'
     light = '(?m)[^\r\n]*V22 LIGHT \| floor[^\r\n]*'
     wall = '(?m)[^\r\n]*V22 WALL \| beach[^\r\n]*'
 }
 $proof = [ordered]@{
-    schema = 'vlampie-v22-win64-development-native-boot-v1'
+    schema = 'vlampie-v22-win64-development-native-boot-v2'
     packageRoot = $package
     originalMap = $map
     profile = 'offline-original-runtime-d3d12-offscreen'
@@ -40,41 +42,8 @@ $proof = [ordered]@{
     runtimeLog = $runtimeLog
     userDirectory = $userDirectory
     completed = $false
+    cameraFrames = @()
     milestones = [ordered]@{}
-}
-
-function Find-FullFrame {
-    $frameFiles = Get-ChildItem -LiteralPath $userDirectory -Recurse -File -Filter '*.png' -ErrorAction SilentlyContinue |
-        Where-Object { $_.DirectoryName -match '\\Screenshots\\' } | Sort-Object LastWriteTime -Descending
-    foreach ($frame in $frameFiles) {
-        try {
-            $bitmap = [Drawing.Bitmap]::new($frame.FullName)
-            try {
-                $minimum = 255
-                $maximum = 0
-                for ($row = 1; $row -lt 16; $row++) {
-                    for ($column = 1; $column -lt 24; $column++) {
-                        $pixel = $bitmap.GetPixel([int]($column * $bitmap.Width / 24), [int]($row * $bitmap.Height / 16))
-                        $value = 0.2126 * $pixel.R + 0.7152 * $pixel.G + 0.0722 * $pixel.B
-                        $minimum = [Math]::Min($minimum, $value)
-                        $maximum = [Math]::Max($maximum, $value)
-                    }
-                }
-                if ($maximum - $minimum -lt 8) { continue }
-                return [ordered]@{
-                    path = $frame.FullName
-                    width = $bitmap.Width
-                    height = $bitmap.Height
-                    sha256 = (Get-FileHash -LiteralPath $frame.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
-                    sampledLuminanceRange = [Math]::Round($maximum - $minimum, 2)
-                }
-            } finally {
-                $bitmap.Dispose()
-            }
-        } catch {
-            # The renderer may still be writing the PNG. The next poll can retry.
-        }
-    }
 }
 
 try {
@@ -95,7 +64,7 @@ try {
     $env:TMP = $tempDirectory
     $arguments = @($map, '-d3d12', '-sm6', '-RenderOffscreen', '-unattended', '-windowed',
         '-ResX=1280', '-ResY=720', '-nosound', '-nosplash', '-nop4', '-NoCrashDialog', '-nocrashreports',
-        '-stdout', '-FullStdOutLogOutput', '-ExecCmds="t.MaxFPS 30,Shot"',
+        '-stdout', '-FullStdOutLogOutput', '-FORCELOGFLUSH', '-V22Inspect', '-ExecCmds="t.MaxFPS 30"',
         ('-UserDir="{0}"' -f $userDirectory), ('-ABSLOG="{0}"' -f $runtimeLog))
     $process = Start-Process -FilePath $runtimeExe -WorkingDirectory $package -ArgumentList $arguments `
         -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $evidence 'runtime-stdout.log') `
@@ -110,8 +79,8 @@ try {
         $process.Refresh()
         $log = Get-Content -LiteralPath $runtimeLog -Raw -ErrorAction SilentlyContinue
         if ($log) {
-            if ($log -match '(?im)Fatal error:|DXGI_ERROR_DEVICE_REMOVED|DXGI_ERROR_DEVICE_HUNG') {
-                throw 'Unreal rapporteerde een fatale boot- of GPU-fout.'
+            if ($log -match '(?im)Fatal error:|DXGI_ERROR_DEVICE_REMOVED|DXGI_ERROR_DEVICE_HUNG|V22 LIGHT \| incomplete bindings|V13 installation incomplete|V22 load/playback failure') {
+                throw 'Unreal rapporteerde een onvolledige studio of een opstart- of GPU-fout.'
             }
             foreach ($key in $patterns.Keys) {
                 if ($log -match $patterns[$key]) { $proof.milestones[$key] = $Matches[0].Trim() }
@@ -129,9 +98,18 @@ try {
                 $healthySince = [DateTime]::UtcNow
                 $proof['runtimeStartupSeconds'] = [Math]::Round(($healthySince - $runtimeStarted).TotalSeconds, 2)
             }
-            $frame = Find-FullFrame
-            if ($frame) { $proof['gpuFrame'] = $frame }
-            if (([DateTime]::UtcNow - $healthySince).TotalSeconds -ge 10) {
+            $inspection = Join-Path $userDirectory 'Saved\V22'
+            if (!$proof.cameraFrames.Count -and (Test-Path -LiteralPath $inspection -PathType Container)) {
+                $wide = Request-V22CameraFrame $inspection 'wide' 1 $process $deadline
+                $proof.cameraFrames += $wide.evidence
+                $proof['gpuFrame'] = $wide.evidence
+                $hostFrame = Request-V22CameraFrame $inspection 'host' 2 $process $deadline
+                $proof.cameraFrames += $hostFrame.evidence
+                $proof['cameraChange'] = Measure-V22CameraChange $wide $hostFrame
+                continue
+            }
+            if ($proof.cameraFrames.Count -eq 2 -and $log -match 'V22 INSPECT 001 ' -and
+                $log -match 'V22 INSPECT 002 ' -and ([DateTime]::UtcNow - $healthySince).TotalSeconds -ge 10) {
                 $proof.completed = $true
                 break
             }
@@ -141,7 +119,7 @@ try {
 
     if (-not $proof.completed) {
         $missing = $patterns.Keys | Where-Object { -not $proof.milestones.Contains($_) }
-        throw "De runtime bevestigde de bootproef niet binnen $BootTimeoutSeconds seconden. Mijlpalen open: $($missing -join ', ')."
+        throw "De runtime bevestigde de bootproef niet binnen $BootTimeoutSeconds seconden. Mijlpalen open: $($missing -join ', '). Camerabeelden: $($proof.cameraFrames.Count)/2."
     }
 } catch {
     $proof['error'] = $_.Exception.Message
@@ -151,15 +129,25 @@ try {
         $process.Refresh()
         if (-not $process.HasExited) {
             try {
-                $process.Kill()
+                if ($proof.completed) {
+                    try {
+                        Write-V22InspectionFile (Join-Path $inspection 'inspect22.txt') '-1'
+                        $proof['cleanExit'] = $process.WaitForExit(15000) -and $process.ExitCode -eq 0
+                    } catch { $proof['cleanExit'] = $false }
+                    if (!$proof.cleanExit) { $proof['ownedRuntimeStopError'] = 'Native inspectie sloot niet normaal af.' }
+                }
+                if (!$process.HasExited) { $process.Kill() }
                 $proof['ownedRuntimeStopped'] = $process.WaitForExit(5000)
                 if (-not $proof.ownedRuntimeStopped) { $proof['ownedRuntimeStopError'] = 'Exit was not observed within five seconds.' }
             } catch {
                 $proof['ownedRuntimeStopError'] = $_.Exception.Message
             }
+        } elseif ($proof.completed) {
+            $proof['ownedRuntimeStopError'] = 'De inspectiespeler sloot voortijdig af.'
         }
         $process.Dispose()
     }
+    if ($proof.ownedRuntimeStopError) { $proof.completed = $false }
     foreach ($name in $temporaryEnvironment.Keys) {
         [Environment]::SetEnvironmentVariable($name, $temporaryEnvironment[$name], 'Process')
     }
