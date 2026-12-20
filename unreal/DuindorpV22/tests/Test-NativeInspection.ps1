@@ -50,7 +50,23 @@ try {
     Assert-Rejection { Request-V22CameraFrame $directory 'wide' 1 $runtime ([DateTime]::UtcNow.AddSeconds(1)) } 'Laatste antwoordnummer 0'
     $runtime.HasExited = $true
     Assert-Rejection { Request-V22CameraFrame $directory 'wide' 1 $runtime ([DateTime]::UtcNow.AddSeconds(1)) } 'Speler gestopt'
-    Write-Output "PowerShell $($PSVersionTable.PSVersion) - acht controles geslaagd met tijdelijke testpatronen."
+    $game = @{path='DuindorpLive/Binaries/Win64/DuindorpLive-Win64-Shipping.exe'; bytes=128}
+    $launcher = @{path='DuindorpLive.exe'; bytes=64}
+    $package = @{configuration='Shipping'; files=@($game,$launcher)}
+    if ((Get-V22InspectionBinary $package Shipping).path -cne $game.path) { throw 'Launcher geselecteerd.' }
+    Assert-Rejection { Get-V22InspectionBinary $package Development } 'wijkt af'
+    $package.files += @{path='DuindorpLive/Binaries/Win64/DuindorpLive.exe'; bytes=64}
+    Assert-Rejection { Get-V22InspectionBinary $package Shipping } 'niet eenduidig'
+    $package.files = @($launcher)
+    Assert-Rejection { Get-V22InspectionBinary $package Shipping } 'niet eenduidig'
+    $log = "V22 INSPECT 001 wide V22 INSPECT 002 host"
+    if (Test-V22InspectionReady Development $null $true 2 10) { throw 'Ontbrekend log geaccepteerd.' }
+    if (Test-V22InspectionReady Development $log $false 2 10) { throw 'Ontbrekende mijlpalen geaccepteerd.' }
+    if (!(Test-V22InspectionReady Development $log $true 2 10)) { throw 'Development met alle controles afgewezen.' }
+    if (Test-V22InspectionReady Shipping $null $false 1 11) { throw 'Ontbrekend Shipping-beeld geaccepteerd.' }
+    if (Test-V22InspectionReady Shipping $null $false 2 9) { throw 'Te korte Shipping-proef geaccepteerd.' }
+    if (!(Test-V22InspectionReady Shipping $null $false 2 10)) { throw 'Shipping zonder debuglog afgewezen.' }
+    Write-Output "PowerShell $($PSVersionTable.PSVersion) - 18 controles geslaagd met tijdelijk testmateriaal."
 } finally {
     foreach ($file in 'wide.png','host.png','black.png','scaled.png','inspect22.txt','v22.json','response22.json') {
         [IO.File]::Delete((Join-Path $directory $file))

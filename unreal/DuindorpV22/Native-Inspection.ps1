@@ -1,5 +1,26 @@
-# Echte V22-inspectie in de eigen Saved-map van de offline Development-speler.
+# Echte V22-inspectie in de eigen Saved-map van de offline speler.
 # Geen cues, trekkingen, audio, platformverbinding of toegang tot een bestaande show.
+function Get-V22InspectionBinary {
+    param($Receipt, [ValidateSet('Development', 'Shipping')][string]$Configuration)
+    if ($Receipt.configuration -ne $Configuration) { throw 'De pakketconfiguratie wijkt af.' }
+    $runtimes = @($Receipt.files | Where-Object path -In @(
+        'DuindorpLive/Binaries/Win64/DuindorpLive.exe',
+        "DuindorpLive/Binaries/Win64/DuindorpLive-Win64-$Configuration.exe"
+    ))
+    if ($runtimes.Count -ne 1 -or $runtimes[0].bytes -lt 1) { throw "De geverifieerde $Configuration-runtime is niet eenduidig." }
+    return $runtimes[0]
+}
+
+function Test-V22InspectionReady {
+    param([ValidateSet('Development', 'Shipping')][string]$Configuration,
+        [string]$Log, [bool]$AllMilestones, [int]$Frames, [double]$Seconds)
+    if ($Frames -ne 2 -or $Seconds -lt 10) { return $false }
+    # Shipping disables UE_LOG by default. Camera validation and the clean
+    # shutdown handshake are mandatory in both configurations.
+    if ($Configuration -eq 'Shipping') { return $true }
+    return $AllMilestones -and $Log -match 'V22 INSPECT 001 ' -and $Log -match 'V22 INSPECT 002 '
+}
+
 function Write-V22InspectionFile([string]$Path, [string]$Text) {
     $temporary = $Path + '.tmp'
     [IO.File]::WriteAllText($temporary, $Text, [Text.UTF8Encoding]::new($false))

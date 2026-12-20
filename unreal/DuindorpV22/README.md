@@ -256,3 +256,22 @@ blijft beschikbaar onder
 `/workspace/Vlampie/Codex-V5-Rehearsal-20261215/full-v22-773d0d76`, met verwijzing
 naar originele Content en zonder credentials. De pod en andere projecten zijn
 niet gestopt of gewijzigd.
+
+## Win64-speler na het verpakken controleren
+
+Voer vanuit de repository in PowerShell de offline proef uit met een nieuwe
+bewijsmap buiten het pakket. Geef bij Shipping de door electron-builder
+verpakte kopie in `win-unpacked\resources\StudioRuntime` op.
+
+```powershell
+& .\unreal\DuindorpV22\Test-PlatformStudioBoot.ps1 -Configuration Shipping `
+    -PackageRoot $shippingRoot -EvidenceDirectory $newEvidenceDirectory
+```
+
+De proef verifieert de pakketbestanden, start de interne gamebinary zonder
+showkoppeling en vraagt via de V22-inspectie twee verschillende beelden op.
+Beide PNG's moeten 1280 × 720 zijn. Alleen na een normale afsluiting slaagt
+de proef. Development vereist bovendien de logregels voor de engineversie,
+het level, D3D12/SM6, de studio en de twee camerawissels. Shipping kan zonder
+UE-log werken. In dat geval beschrijft het rapport het aangevraagde level
+en renderer. De vastgelegde beelden bevestigen dan alleen de camera-uitvoer.

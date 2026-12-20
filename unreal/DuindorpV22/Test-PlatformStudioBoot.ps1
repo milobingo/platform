@@ -3,7 +3,8 @@
 param(
     [Parameter(Mandatory = $true)][string]$PackageRoot,
     [Parameter(Mandatory = $true)][string]$EvidenceDirectory,
-    [ValidateRange(30, 600)][int]$BootTimeoutSeconds = 360
+    [ValidateRange(30, 600)][int]$BootTimeoutSeconds = 360,
+    [ValidateSet('Development', 'Shipping')][string]$Configuration = 'Development'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -21,6 +22,8 @@ $userDirectory = Join-Path $evidence 'user'
 $runtimeLog = Join-Path $evidence 'DuindorpLive.log'
 $proofPath = Join-Path $evidence 'V22-Native-Boot-Evidence.json'
 $map = '/Game/DuindorpLive/L_StudioV4'
+$shipping = $Configuration -eq 'Shipping'
+$inspection = Join-Path $userDirectory 'Saved\V22'
 $process = $null
 $temporaryEnvironment = @{ TEMP = $env:TEMP; TMP = $env:TMP }
 $patterns = [ordered]@{
@@ -34,10 +37,13 @@ $patterns = [ordered]@{
     wall = '(?m)[^\r\n]*V22 WALL \| beach[^\r\n]*'
 }
 $proof = [ordered]@{
-    schema = 'vlampie-v22-win64-development-native-boot-v2'
+    schema = "vlampie-v22-win64-$($Configuration.ToLowerInvariant())-native-boot-v2"
+    configuration = $Configuration
     packageRoot = $package
-    originalMap = $map
-    profile = 'offline-original-runtime-d3d12-offscreen'
+    requestedMap = $map
+    requestedRenderer = 'D3D12 SM6'
+    profile = 'offline-original-runtime-offscreen'
+    requiresDevelopmentLog = !$shipping
     startedUtc = [DateTime]::UtcNow.ToString('o')
     runtimeLog = $runtimeLog
     userDirectory = $userDirectory
@@ -47,25 +53,24 @@ $proof = [ordered]@{
 }
 
 try {
-    $receipt = Assert-PlatformStudioPackage -PackageRoot $package -Configuration Development
+    $receipt = Assert-PlatformStudioPackage -PackageRoot $package -Configuration $Configuration
     $receiptPath = Join-Path $package 'Vlampie-Windows-Package-Receipt.json'
     $proof['packageReceiptSha256'] = (Get-FileHash -LiteralPath $receiptPath -Algorithm SHA256).Hash.ToLowerInvariant()
     $proof['sourceReceiptSha256'] = $receipt.sourceReceiptSha256
-    $runtimeRelative = @($receipt.files | Where-Object path -In @(
-        'DuindorpLive/Binaries/Win64/DuindorpLive.exe',
-        'DuindorpLive/Binaries/Win64/DuindorpLive-Win64-Development.exe'
-    ))
-    if ($runtimeRelative.Count -ne 1) { throw 'De geverifieerde Development-runtime is niet eenduidig.' }
-    $runtimeExe = Join-Path $package ($runtimeRelative[0].path.Replace('/', '\'))
-    $proof['runtimeBinary'] = $runtimeRelative[0]
+    $binary = Get-V22InspectionBinary $receipt $Configuration
+    $runtimeExe = Join-Path $package ($binary.path.Replace('/', '\'))
+    $proof['runtimeBinary'] = $binary
     $tempDirectory = Join-Path $evidence 'temp'
     [void][IO.Directory]::CreateDirectory($tempDirectory)
     $env:TEMP = $tempDirectory
     $env:TMP = $tempDirectory
     $arguments = @($map, '-d3d12', '-sm6', '-RenderOffscreen', '-unattended', '-windowed',
-        '-ResX=1280', '-ResY=720', '-nosound', '-nosplash', '-nop4', '-NoCrashDialog', '-nocrashreports',
-        '-stdout', '-FullStdOutLogOutput', '-FORCELOGFLUSH', '-V22Inspect', '-ExecCmds="t.MaxFPS 30"',
-        ('-UserDir="{0}"' -f $userDirectory), ('-ABSLOG="{0}"' -f $runtimeLog))
+        '-ForceRes', '-ResX=1280', '-ResY=720', '-nosound', '-nosplash', '-nop4', '-NoCrashDialog', '-nocrashreports',
+        '-V22Inspect', ('-UserDir="{0}"' -f $userDirectory))
+    if (!$shipping) {
+        $arguments += @('-stdout', '-FullStdOutLogOutput', '-FORCELOGFLUSH', '-ExecCmds="t.MaxFPS 30"',
+            ('-ABSLOG="{0}"' -f $runtimeLog))
+    }
     $process = Start-Process -FilePath $runtimeExe -WorkingDirectory $package -ArgumentList $arguments `
         -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $evidence 'runtime-stdout.log') `
         -RedirectStandardError (Join-Path $evidence 'runtime-stderr.log')
@@ -92,14 +97,15 @@ try {
                 }
             }
         }
-        if ($process.HasExited) { throw "De Development-runtime stopte voortijdig met exitcode $($process.ExitCode)." }
-        if ($proof.milestones.Count -eq $patterns.Count) {
+        if ($process.HasExited) { throw "De $Configuration-runtime stopte voortijdig met exitcode $($process.ExitCode)." }
+        $logged = $proof.milestones.Count -eq $patterns.Count
+        if ($logged) { $proof['originalMap'] = $map }
+        if (($logged -or $shipping) -and (Test-Path -LiteralPath $inspection -PathType Container)) {
             if ($null -eq $healthySince) {
                 $healthySince = [DateTime]::UtcNow
                 $proof['runtimeStartupSeconds'] = [Math]::Round(($healthySince - $runtimeStarted).TotalSeconds, 2)
             }
-            $inspection = Join-Path $userDirectory 'Saved\V22'
-            if (!$proof.cameraFrames.Count -and (Test-Path -LiteralPath $inspection -PathType Container)) {
+            if (!$proof.cameraFrames.Count) {
                 $wide = Request-V22CameraFrame $inspection 'wide' 1 $process $deadline
                 $proof.cameraFrames += $wide.evidence
                 $proof['gpuFrame'] = $wide.evidence
@@ -108,8 +114,8 @@ try {
                 $proof['cameraChange'] = Measure-V22CameraChange $wide $hostFrame
                 continue
             }
-            if ($proof.cameraFrames.Count -eq 2 -and $log -match 'V22 INSPECT 001 ' -and
-                $log -match 'V22 INSPECT 002 ' -and ([DateTime]::UtcNow - $healthySince).TotalSeconds -ge 10) {
+            $seconds = ([DateTime]::UtcNow - $healthySince).TotalSeconds
+            if (Test-V22InspectionReady $Configuration $log $logged $proof.cameraFrames.Count $seconds) {
                 $proof.completed = $true
                 break
             }
@@ -118,7 +124,7 @@ try {
     } while ([DateTime]::UtcNow -lt $deadline)
 
     if (-not $proof.completed) {
-        $missing = $patterns.Keys | Where-Object { -not $proof.milestones.Contains($_) }
+        $missing = $patterns.Keys | Where-Object { !$shipping -and !$proof.milestones.Contains($_) }
         throw "De runtime bevestigde de bootproef niet binnen $BootTimeoutSeconds seconden. Mijlpalen open: $($missing -join ', '). Camerabeelden: $($proof.cameraFrames.Count)/2."
     }
 } catch {
@@ -148,6 +154,7 @@ try {
         $process.Dispose()
     }
     if ($proof.ownedRuntimeStopError) { $proof.completed = $false }
+    if (!(Test-Path -LiteralPath $runtimeLog)) { $proof.runtimeLog = $null }
     foreach ($name in $temporaryEnvironment.Keys) {
         [Environment]::SetEnvironmentVariable($name, $temporaryEnvironment[$name], 'Process')
     }
