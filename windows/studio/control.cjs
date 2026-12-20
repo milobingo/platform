@@ -44,6 +44,23 @@ function readGrant(value) {
   return {gameId: value.gameId, engineId: value.engineId, generation: value.generation, environment: STAGING, token: value.token};
 }
 
+function nativeLaunchArguments(runtimeData, pairing) {
+  const args = [`-UserDir=${path.join(runtimeData, 'unreal')}`, '-nosound', '-d3d12', '-sm6',
+    '-windowed', '-ForceRes', '-ResX=1280', '-ResY=720'];
+  if (!pairing) return args;
+  const {nativeDirectory, capture, preview} = pairing;
+  const root = path.dirname(nativeDirectory);
+  if (!path.isAbsolute(root) || nativeDirectory !== path.join(root, 'native') ||
+      capture !== path.join(root, 'capture') || preview !== path.join(root, 'preview-capture')) {
+    throw Error('Onvolledige of afwijkende mappen voor de besloten studiokoppeling.');
+  }
+  // This enables validation of the server's privateBroadcast envelope.
+  // The actual 3D permission must be present in every accepted projection.
+  return [...args, '-VlampiePlatformV5', '-VlampiePrivateBroadcastV5',
+    `-VlampiePlatformDirectory=${nativeDirectory}`, `-VlampiePlatformCaptureDirectory=${capture}`,
+    `-VlampiePlatformPreviewCaptureDirectory=${preview}`];
+}
+
 class LocalProcess {
   constructor(kind, {restartDelays = [], audit = () => {}} = {}) {
     this.kind = kind;
@@ -144,4 +161,4 @@ class LocalProcess {
   }
 }
 
-module.exports = {STAGING, BUILDS, atomicJson, validOrigin, projectWindow, readGrant, LocalProcess};
+module.exports = {STAGING, BUILDS, atomicJson, validOrigin, projectWindow, readGrant, nativeLaunchArguments, LocalProcess};

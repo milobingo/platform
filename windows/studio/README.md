@@ -19,10 +19,12 @@ The installer is in `dist`. NSIS uses a separate V6.1 app identity, desktop shor
 
 1. Open the existing control room from the desktop dashboard and sign in with the staged operator account.
 2. The desktop starts the bundled OBS when pairing Unreal or when selecting **Start**. This copy uses its own portable configuration and generates a new password for its OBS WebSocket. The desktop connects to `127.0.0.1`. If you select an external OBS installation, configure its WebSocket password first. The desktop can store an external password with Electron `safeStorage`.
-3. Enable OBS Studio Mode and configure its scenes. The dashboard can open both mix projectors, prepare an OBS scene, take the confirmed Preview, monitor audio tracks, adjust input levels, and control local Program recording.
+3. Wait for Program and Preview. On first launch the desktop waits for an actual Program scene in its own idle portable OBS before enabling Studio Mode. Enable Studio Mode manually when using an external OBS installation. The dashboard can open both mix projectors, prepare a scene, take the confirmed Preview, monitor audio tracks, adjust input levels, and control local Program recording. It checks OBS recording status after a start or stop request. If confirmation times out, check the OBS status before issuing another command.
 4. Select the packaged `DuindorpLive.exe` after verifying the Win64 build receipt. For a paired session, paste a JSON object containing `gameId`, `engineId`, `generation`, `environment`, and the short-lived `token`. The environment must be the configured staging origin. Do not place a grant in a source file or the installer.
 
 The OBS recording and monitor controls are local. In a paired session, the native frame monitors require a current engine receipt and an exact show/engine/generation binding. They do not publish their frames. The bridge uses the existing show-bound projection and snapshot recovery. Native 3D programme publication, observed audio isolation, packaged studio performance, and a real staging rehearsal are tested separately.
+
+The Windows packaging overlay targets D3D12/SM6 and the BGRA8 back buffer required by the V22 capture code. It limits rendering to 30 fps. A paired launch supplies the three private IPC and capture directories and enables Unreal's private broadcast checks. Each 3D projection still requires the separate server permission bound to the active show, engine, generation and expiry. The startup command contains no grant token. An unpaired launch omits the platform and private broadcast switches.
 
 ## Authoritative OBS TAKE
 

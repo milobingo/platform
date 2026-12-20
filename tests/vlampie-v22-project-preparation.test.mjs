@@ -75,6 +75,7 @@ test('prepares Win64 separately, preserving original project files, plugin sourc
   assert.ok(windowsConfig.startsWith(existingWindowsConfig));
   assert.match(windowsConfig, /DefaultGraphicsRHI=DefaultGraphicsRHI_DX12/);
   assert.match(windowsConfig, /\+D3D12TargetedShaderFormats=PCD3D_SM6/);
+  assert.match(windowsConfig, /\[SystemSettings\]\s+r\.DefaultBackBufferPixelFormat=0\s+t\.MaxFPS=30/);
   const cook = await readFile(resolve(target, 'Config/Windows/WindowsGame.ini'), 'utf8');
   assert.match(cook, /DirectoriesToAlwaysCook=\(Path="\/Engine\/BasicShapes"\)/);
   await assert.rejects(readFile(resolve(target, 'Saved/V22/private-test.json')), { code: 'ENOENT' });

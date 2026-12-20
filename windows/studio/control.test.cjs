@@ -4,7 +4,7 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const os = require('node:os');
 const {setTimeout: delay} = require('node:timers/promises');
-const {STAGING, validOrigin, projectWindow, readGrant, LocalProcess} = require('./control.cjs');
+const {STAGING, validOrigin, projectWindow, readGrant, nativeLaunchArguments, LocalProcess} = require('./control.cjs');
 
 const grant = {
   gameId: '11111111-1111-4111-8111-111111111111',
@@ -22,6 +22,23 @@ test('desktop authorization stays on the staging origin', () => {
   }
   assert.throws(() => readGrant({...grant, generation: 0}), /stagingshow/);
   assert.deepEqual(readGrant({...grant, allowPrivateBroadcast: true}), grant);
+});
+
+test('only paired native launches enable private projection checks, with both capture paths and no grant on the command line', () => {
+  const root = path.join(os.tmpdir(), 'Vlampie Studio', 'session');
+  const pairing = {nativeDirectory: path.join(root, 'native'), capture: path.join(root, 'capture'),
+    preview: path.join(root, 'preview-capture'), token: grant.token};
+  const standalone = nativeLaunchArguments(root);
+  assert.equal(standalone.some(arg => arg.startsWith('-Vlampie')), false);
+  const args = nativeLaunchArguments(root, pairing);
+  for (const flag of ['-nosound', '-ForceRes', '-ResX=1280', '-ResY=720', '-d3d12', '-sm6',
+    '-VlampiePlatformV5', '-VlampiePrivateBroadcastV5', '-VlampiePlatformDirectory=' + pairing.nativeDirectory,
+    '-VlampiePlatformCaptureDirectory=' + pairing.capture, '-VlampiePlatformPreviewCaptureDirectory=' + pairing.preview]) {
+    assert.ok(args.includes(flag), flag);
+  }
+  assert.equal(args.join(' ').includes(grant.token), false);
+  assert.throws(() => nativeLaunchArguments(root, {...pairing, preview: pairing.capture}), /mappen/);
+  assert.throws(() => nativeLaunchArguments(root, {...pairing, capture: path.join(root, '..', 'capture')}), /mappen/);
 });
 
 test('saved windows return to the default display after a monitor is unplugged', () => {
