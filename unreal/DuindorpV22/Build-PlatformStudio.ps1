@@ -44,6 +44,21 @@ function Get-BuildPath([string]$Path) {
     return $resolved
 }
 
+function Get-LocalCacheRoot([string]$ScratchPath, [string]$WorkspaceCache, [string[]]$Excluded) {
+    # The two local packaging jobs have separate scratch directories. Only
+    # Unreal's keyed, regenerable data may persist across their clean copies.
+    $parent = $ScratchPath
+    if (Test-WithinDirectory $ScratchPath $WorkspaceCache) { $parent = $WorkspaceCache }
+    $root = Join-Path $parent 'v22-ue-60738873'
+    foreach ($path in $Excluded) {
+        if ((Test-WithinDirectory $root $path) -or (Test-WithinDirectory $path $root)) {
+            throw 'Houd de lokale Unreal-cache gescheiden van bron, engine en uitvoer.'
+        }
+    }
+    foreach ($name in 'ddc', 'zen') { Assert-DirectPath (Join-Path $root $name) }
+    return $root
+}
+
 if ([Environment]::OSVersion.Platform -ne [PlatformID]::Win32NT -or
     -not [Environment]::Is64BitOperatingSystem) {
     throw 'Voor deze Win64-build is een 64-bits Windows-host vereist.'
@@ -94,12 +109,15 @@ $projectRoot = Join-Path $runRoot 'project'
 $archive = Join-Path $runRoot 'archive'
 $logs = Join-Path $runRoot 'logs'
 $temp = Join-Path $runRoot 'temp'
-$ddc = Join-Path $runRoot 'ddc'
-$zen = Join-Path $runRoot 'zen'
+$workspaceCache = Get-BuildPath (Join-Path $PSScriptRoot '..\..\..\.cache')
+$cacheRoot = Get-LocalCacheRoot $scratch $workspaceCache @($sourceProject, $engine, $output)
+$ddc = Join-Path $cacheRoot 'ddc'
+$zen = Join-Path $cacheRoot 'zen'
 foreach ($directory in @($runRoot, $logs, $temp, $ddc, $zen)) {
     [void][IO.Directory]::CreateDirectory($directory)
 }
 Write-Host "V22-bouwlogboeken en tijdelijke bestanden staan in $runRoot"
+Write-Host "Lokale Unreal-cache voor deze engineversie: $cacheRoot"
 
 & $node $prepareScript $sourceProject $projectRoot $engine 'Win64'
 if ($LASTEXITCODE -ne 0) {

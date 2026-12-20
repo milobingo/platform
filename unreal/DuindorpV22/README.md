@@ -33,6 +33,13 @@ Model 6. Geef een originele V22-projectmap en een nieuwe uitvoermap op.
   -Configuration Development
 ```
 
+Development en Shipping houden elk een eigen projectkopie, logboek en pakket.
+Voor beide gebruikt Unreal dezelfde lokale cache voor afgeleide gegevens
+wanneer de werkmappen onder de `.cache` van de werkruimte staan. Bij een
+externe werkmap staat `v22-ue-60738873` onder `-ScratchRoot`. Bewaar die map
+voor volgende builds. Unreal bepaalt zelf welke gegevens het kan hergebruiken.
+De C++-compilatie en de controle van de pakketbestanden blijven afzonderlijke stappen.
+
 Start het verpakte `DuindorpLive.exe` uit de uitvoermap. Gebruik
 `-Configuration Shipping` voor het releaseprofiel. De pakket-receipt bevat de
 SHA-256 van elk verpakt bestand, inclusief losse DLL's en assets, met
