@@ -1,4 +1,5 @@
 const {OBSWebSocket} = require('obs-websocket-js/json');
+const {setTimeout: delay} = require('node:timers/promises');
 const {STAGING} = require('./control.cjs');
 
 function stagingWhipSettings(value) {
@@ -165,7 +166,17 @@ class ObsControl {
 
   async record(active) {
     if ((await this.call('GetRecordStatus')).outputActive === active) return {};
-    return this.call(active ? 'StartRecord' : 'StopRecord');
+    const result = await this.call(active ? 'StartRecord' : 'StopRecord');
+    // OBS can return the filename while the muxer is still finalizing the MP4.
+    // Observe the state change without resending the operator's command.
+    const deadline = Date.now() + this.requestTimeoutMs;
+    do {
+      if ((await this.call('GetRecordStatus')).outputActive === active) return result;
+      if (Date.now() >= deadline) break;
+      await delay(200);
+    } while (Date.now() <= deadline);
+    throw Error(active ? 'OBS heeft de opnamestart nog niet bevestigd.' :
+      'OBS heeft het stoppen van de opname nog niet bevestigd.');
   }
 
   async startStagingStream(grant, expectedScene) {

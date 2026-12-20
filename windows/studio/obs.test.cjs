@@ -111,6 +111,33 @@ test('authenticated OBS loopback reports independent scene roles and records onc
   assert.equal(commands.includes('StartStream'), false);
 });
 
+test('recording waits for confirmed OBS state and preserves the filename without repeating a command', async () => {
+  const obs = new ObsControl();
+  const commands = [];
+  const reports = [false, false, true, true, true, false];
+  obs.call = async (command) => {
+    commands.push(command);
+    if (command === 'GetRecordStatus') return {outputActive: reports.shift()};
+    return command === 'StopRecord' ? {outputPath: 'local.mp4'} : {};
+  };
+  await obs.record(true);
+  assert.deepEqual(await obs.record(false), {outputPath: 'local.mp4'});
+  assert.deepEqual(reports, []);
+  assert.deepEqual(commands.filter(name => name !== 'GetRecordStatus'), ['StartRecord', 'StopRecord']);
+});
+
+test('recording rejects an unconfirmed stop even when OBS returned a path', async () => {
+  const obs = new ObsControl({requestTimeoutMs: 1});
+  let stops = 0;
+  obs.call = async (command) => {
+    if (command === 'GetRecordStatus') return {outputActive: true};
+    stops++;
+    return {outputPath: 'pending.mp4'};
+  };
+  await assert.rejects(obs.record(false), /stoppen van de opname/);
+  assert.equal(stops, 1);
+});
+
 test('OBS TAKE verifies the exact prepared preview immediately before transitioning', async (t) => {
   const {obs, port, commands} = await fixture(t);
   await obs.connect(port, 'fixture-password');
