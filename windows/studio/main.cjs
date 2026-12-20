@@ -141,10 +141,12 @@ async function ensureObs() {
     if (closing) return;
     await processes.obs.start(state.obs, managed?.launchArgs);
     if (!password) return;
-    for (let attempt = 0; attempt < 12 && !closing; attempt++) {
+    const deadline = Date.now() + 150000;
+    while (!closing && Date.now() < deadline) {
       await delay(2500);
       if (closing || await obs.status().catch(() => null)) return;
       if (await obs.connect(port, password).then(() => true, () => false)) return;
+      if (!processes.obs.child) throw Error('OBS is afgesloten vóór de WebSocket-verbinding.');
     }
     if (!closing) throw Error('OBS gestart, WebSocket-verbinding nog onbevestigd.');
   })();
