@@ -97,6 +97,20 @@ class ObsControl {
     };
   }
 
+  async readyForStudio({ownedPortable = false} = {}) {
+    const scenes = await this.call('GetSceneList');
+    if (!scenes?.currentProgramSceneName) return false;
+    if (!ownedPortable) return true;
+    const {studioModeEnabled} = await this.call('GetStudioModeEnabled');
+    if (studioModeEnabled) return Boolean(scenes.currentPreviewSceneName);
+    if (studioModeEnabled !== false) return false;
+    const [record, stream] = await Promise.all([this.call('GetRecordStatus'), this.call('GetStreamStatus')]);
+    if (record?.outputActive !== false || stream?.outputActive !== false) return false;
+    await this.call('SetStudioModeEnabled', {studioModeEnabled: true});
+    // Wait for a fresh read of both mixes. This must never perform a TAKE.
+    return false;
+  }
+
   async project(role) {
     if (!['preview', 'program'].includes(role)) throw Error('Onbekende monitor.');
     if (role === 'preview' && !(await this.call('GetStudioModeEnabled')).studioModeEnabled) {

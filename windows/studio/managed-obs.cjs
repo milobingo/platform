@@ -6,7 +6,9 @@ const {pathToFileURL} = require('node:url');
 const {atomicJson} = require('./control.cjs');
 
 const profileName = 'Vlampie Studio';
-const launchArgs = ['--portable', '--multi', '--studio-mode', '--disable-updater', '--only-bundled-plugins', '--profile', profileName];
+// On a fresh collection OBS 32 can leave Program empty if started with
+// --studio-mode. Enable it over the authenticated socket after Program exists.
+const launchArgs = ['--portable', '--multi', '--disable-updater', '--only-bundled-plugins', '--profile', profileName];
 
 async function availablePort() {
   const server = net.createServer();

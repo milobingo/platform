@@ -7,6 +7,39 @@ const {ObsControl} = require('./obs.cjs');
 
 const hash = (value) => createHash('sha256').update(value).digest('base64');
 
+test('portable OBS waits for Program before enabling Studio Mode and verifies both mixes afterwards', async () => {
+  const obs = new ObsControl();
+  const calls = [];
+  const state = {
+    GetSceneList: {currentProgramSceneName: null, currentPreviewSceneName: 'Scène'},
+    GetStudioModeEnabled: {studioModeEnabled: false},
+    GetRecordStatus: {outputActive: false}, GetStreamStatus: {outputActive: false},
+  };
+  obs.call = async (command, data) => {
+    calls.push([command, data]);
+    return state[command];
+  };
+  const ready = () => obs.readyForStudio({ownedPortable: true});
+  assert.equal(await ready(), false);
+  assert.deepEqual(calls.map(([name]) => name), ['GetSceneList']);
+  state.GetSceneList = {currentProgramSceneName: 'Scène', currentPreviewSceneName: null};
+  assert.equal(await obs.readyForStudio(), true);
+  for (const command of ['GetRecordStatus', 'GetStreamStatus']) {
+    state[command].outputActive = true;
+    assert.equal(await ready(), false);
+    state[command].outputActive = false;
+  }
+  assert.equal(calls.some(([name]) => name.startsWith('Set')), false);
+  assert.equal(await ready(), false);
+  state.GetStudioModeEnabled.studioModeEnabled = true;
+  assert.equal(await ready(), false);
+  state.GetSceneList.currentPreviewSceneName = 'Scène';
+  assert.equal(await ready(), true);
+  assert.deepEqual(calls.filter(([name]) => !name.startsWith('Get')), [
+    ['SetStudioModeEnabled', {studioModeEnabled: true}],
+  ]);
+});
+
 async function fixture(t, requiresPassword = true) {
   const server = new WebSocketServer({host: '127.0.0.1', port: 0});
   const commands = [];

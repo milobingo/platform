@@ -132,7 +132,8 @@ function nativeDefaults() {
 async function ensureObs() {
   if (obsStartup) return obsStartup;
   obsStartup = (async () => {
-    if (await obs.status().catch(() => null)) return;
+    const current = await obs.status().catch(() => null);
+    if (current?.program && (!usesManagedObs() || current.preview)) return;
     const managed = usesManagedObs() ? await initializeManagedObs(managedObs, path.join(runtimeData, 'recordings')) : null;
     const port = managed?.port ?? state.obsPort;
     const password = managed?.password ?? savedObsPassword();
@@ -147,14 +148,15 @@ async function ensureObs() {
     while (!closing && Date.now() < deadline) {
       if (!obs.connected) await connect();
       if (obs.connected) {
-        const scenes = await obs.call('GetSceneList').catch(() => null);
-        if (scenes?.currentProgramSceneName) return;
+        const ownedPortable = Boolean(managed && processes.obs.child);
+        if (await obs.readyForStudio({ownedPortable}).catch(() => false)) return;
       } else if (startingOwnedObs && !processes.obs.child) {
         throw Error('OBS is afgesloten vóór de WebSocket-verbinding.');
       }
       await delay(2500);
     }
-    if (!closing) throw Error('OBS gestart, WebSocket-verbinding nog onbevestigd.');
+    if (!closing) throw Error(obs.connected ? 'OBS is verbonden, maar de scènes zijn nog niet gereed.' :
+      'OBS gestart, WebSocket-verbinding nog onbevestigd.');
   })();
   try { await obsStartup; } finally { obsStartup = null; }
 }
