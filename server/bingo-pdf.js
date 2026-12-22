@@ -1,3 +1,5 @@
+import {BingoError,VLAMPIE_PRINT_VERSION,resolveBookPrint} from './bingo-model.js';
+import {vlampieBookPdf} from './bingo-pdf-v3.js';
 import {BRAND_PRINT_TEMPLATES} from './brand-print-assets.js';
 import {brandId,showBrand} from './show-brands.js';
 import {PDFDocument,StandardFonts,rgb} from 'pdf-lib';
@@ -7,8 +9,26 @@ import {A5,MM,PRINT_LAYOUT,printTools,printPalette,drawRoundTitles} from './bing
 import {MILO_PRINT_VERSION,miloPrintBackground,miloPrintPalette} from './milo-print-layout.js';
 import {showTimeParts} from './show-time.js';
 export {PRINT_VERSION} from './bingo-print-layout.js';
-export function printVersion(game){const base=brandId(game)==='milo'?MILO_PRINT_VERSION:'a5-grand-show-v2';return game.scheduleRevision?base+'-schedule-'+game.scheduleRevision:base;}
-export async function bookPdf(game,bookIds,{mode='color',demo=false,format='a5'}={}){
+export function printVersion(game,{layout}={}){
+ const base=layout?VLAMPIE_PRINT_VERSION:brandId(game)==='milo'?MILO_PRINT_VERSION:'a5-grand-show-v2';
+ return game.scheduleRevision?base+'-schedule-'+game.scheduleRevision:base;
+}
+export async function bookPdf(game,bookIds,{mode,demo=false,format,layout}={}){
+ if(!Array.isArray(bookIds)||!bookIds.length||bookIds.length>150||new Set(bookIds).size!==bookIds.length){
+  throw new BingoError('Kies 1 tot en met 150 verschillende boekjes per PDF.');
+ }
+ // HTTP downloads already pass resolved options. A direct reprint can also
+ // infer the original V3 binding, while old template scripts still get A5.
+ const saved=format===undefined&&layout===undefined
+  ?game.batches?.find(b=>b.print?.layout&&bookIds.every(id=>b.bookIds.includes(id)))?.print
+  :undefined;
+ if(layout!==undefined||saved){
+  const print=resolveBookPrint(game,{mode,format,layout},saved);
+  if(print.layout)return vlampieBookPdf(game,bookIds,{...print,demo});
+  ({mode,format}=print);
+ }
+ if(format===undefined)format='a5';
+ if(mode===undefined)mode='color';
  if(!['color','mono'].includes(mode))throw new Error('Onbekende printuitvoering');
  if(!['a5','a4'].includes(String(format).toLowerCase()))throw new Error('Kies A5 of A4 voor de printuitvoering');
  format=String(format).toLowerCase();

@@ -60,9 +60,9 @@ test('simultaneous creation retries make one show and retain legacy retry identi
 });
 test('50 A5 books have 200 unique cards, persistent reprints, unique codes and show-specific activation',async()=>{
  const h=setup(),{game}=await create(h),route=`/games/${game.id}`;
- const generated=await h.call(route+'/generate',{method:'POST',body:{count:50,requestId:'batch-request-50'}},201);assert.equal(generated.game.books.length,50);assert.equal(new Set(generated.game.books.flatMap(b=>b.cards.map(cardSignature))).size,200);assert.equal(new Set(generated.game.books.map(b=>b.ticket)).size,50);assert.equal(h.db.prepare('SELECT COUNT(*) n FROM bingo_codes').get().n,50);
+ const generated=await h.call(route+'/generate',{method:'POST',body:{count:50,printFormat:'a5',requestId:'batch-request-50'}},201);assert.equal(generated.game.books.length,50);assert.equal(new Set(generated.game.books.flatMap(b=>b.cards.map(cardSignature))).size,200);assert.equal(new Set(generated.game.books.map(b=>b.ticket)).size,50);assert.equal(h.db.prepare('SELECT COUNT(*) n FROM bingo_codes').get().n,50);
  for(const b of generated.game.books)for(const card of b.cards){assert.equal(card[12],0);assert.equal(new Set(card.filter(Boolean)).size,24);card.forEach((n,i)=>{if(n)assert(n>=i%5*15+1&&n<=i%5*15+15);});}
- const again=await h.call(route+'/generate',{method:'POST',body:{count:50,requestId:'batch-request-50'}},201);assert.deepEqual(again.game.books,generated.game.books);
+ const again=await h.call(route+'/generate',{method:'POST',body:{count:50,printFormat:'a5',requestId:'batch-request-50'}},201);assert.deepEqual(again.game.books,generated.game.books);
  const pdf=await handleBingo(h.req(generated.pdf.replace('/api/bingo','')),h.env);assert.equal(pdf.status,200);const bytes=new Uint8Array(await pdf.arrayBuffer());const doc=await PDFDocument.load(bytes);assert.equal(doc.getPageCount(),50);assert(doc.getPages().every(p=>Math.abs(p.getWidth()-148*72/25.4)<.01&&Math.abs(p.getHeight()-210*72/25.4)<.01));await fs.writeFile(path.join(tmpdir(),`milo-bingo-test-50-${process.pid}.pdf`),bytes);
  const reprint=await handleBingo(h.req(generated.pdf.replace('/api/bingo','')),h.env);assert.deepEqual(new Uint8Array(await reprint.arrayBuffer()),bytes);
  const more=await h.call(route+'/generate',{method:'POST',body:{count:2}},201);assert.equal(new Set(more.game.books.flatMap(b=>b.cards.map(cardSignature))).size,208);const large=await h.call(route+'/generate',{method:'POST',body:{count:150}},201);assert.equal(large.game.books.length,202);assert.equal(h.db.prepare('SELECT COUNT(*) n FROM bingo_codes').get().n,202);
@@ -75,9 +75,9 @@ test('50 A5 books have 200 unique cards, persistent reprints, unique codes and s
 test('A5 appearance is persisted, reprints are isolated and legacy books remain printable',async()=>{
  const h=setup(),{game}=await create(h),route=`/games/${game.id}`;
  await h.call(route+'/generate',{method:'POST',body:{count:1,printMode:'invalid'}},400);
- const generated=await h.call(route+'/generate',{method:'POST',body:{count:1,printMode:'mono',requestId:'a5-idempotent'}},201),batch=generated.batch,pdfRoute=generated.pdf.replace('/api/bingo','');
+ const generated=await h.call(route+'/generate',{method:'POST',body:{count:1,printMode:'mono',printFormat:'a5',requestId:'a5-idempotent'}},201),batch=generated.batch,pdfRoute=generated.pdf.replace('/api/bingo','');
  assert.deepEqual(batch.print,{format:'A5',mode:'mono',template:PRINT_VERSION});
- const repeated=await h.call(route+'/generate',{method:'POST',body:{count:1,printMode:'color',requestId:'a5-idempotent'}},201);assert.deepEqual(repeated.batch,batch);assert.equal(repeated.game.books.length,1);
+ const repeated=await h.call(route+'/generate',{method:'POST',body:{count:1,printMode:'color',printFormat:'a5',requestId:'a5-idempotent'}},201);assert.deepEqual(repeated.batch,batch);assert.equal(repeated.game.books.length,1);
  const oldKey=`bingo-pdfs/${game.id}/${batch.id}`;h.files.set(oldKey,new TextEncoder().encode('OLD A4'));
  const before=(await h.store.game(game.id)).data;
  const download=async suffix=>{const response=await handleBingo(h.req(pdfRoute+suffix),h.env);assert.equal(response.status,200);assert.match(response.headers.get('Content-Disposition'),/A5/);return new Uint8Array(await response.arrayBuffer());};

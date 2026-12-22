@@ -1,4 +1,4 @@
-import {BingoError,integer,cleanText,generateBooks,assertBookAccountLimit} from './bingo-model.js';
+import {BingoError,integer,cleanText,generateBooks,batchPrint,assertBookAccountLimit} from './bingo-model.js';
 import {brandId} from './show-brands.js';
 import {birthAge} from './player-identity.js';
 import {normalizeShowTime} from './show-time.js';
@@ -248,11 +248,11 @@ export function fulfillOrder(game,family,order,{hostId},now=Date.now()){
  if(game.books.some(book=>book.orderId===order.id&&!batch?.bookIds.includes(book.id)))invalid();
  const alreadyOwned=batch?.bookIds.filter(id=>game.books.find(book=>book.id===id)?.accountId===order.accountId).length||0;
  assertBookAccountLimit(game,order.accountId,null,{additional:order.quantity-alreadyOwned});
- if(!batch)batch=generateBooks(game,order.quantity,`order:${order.id}`,now,{mode:'color'});
+ if(!batch)batch=generateBooks(game,order.quantity,`order:${order.id}`,now);
  else if(batch.bookIds.length<order.quantity){
   const resumeId=`order:${order.id}:resume:${batch.bookIds.length}`;
   if(game.batches.some(other=>other.requestId===resumeId))invalid();
-  const extra=generateBooks(game,order.quantity-batch.bookIds.length,resumeId,now,{mode:'color'});
+  const extra=generateBooks(game,order.quantity-batch.bookIds.length,resumeId,now);
   for(const id of extra.bookIds){game.books.find(book=>book.id===id).batchId=batch.id;batch.bookIds.push(id);}
   game.batches.splice(game.batches.indexOf(extra),1);
  }
@@ -291,5 +291,5 @@ const mailView=mail=>({status:mail?.status||'not_sent',sentAt:mail?.sentAt||null
 export function projectOrder(order,game,{admin=false}={}){
  const verified=orderPaymentVerified(order),downloadReady=orderDownloadReady(game,order),issuance={state:downloadReady?'ready':order.issuance?.state==='failed'?'failed':verified?'pending':'not_started',error:order.issuance?.error||null,canRetry:verified&&game.status==='draft'&&!['fulfilled','cancelled','rejected'].includes(order.status)&&!order.refund?.state};
  const payment=order.payment?{state:order.payment.state,amountCents:order.payment.amountCents,currency:order.payment.currency,...(admin?{verifiedAt:order.payment.verifiedAt||null,verifiedBy:order.payment.verifiedBy||null}:{})}:verified?{state:'verified',amountCents:order.amountCents,currency:'EUR',...(admin?{verifiedAt:order.paymentVerifiedAt||order.approvedAt||null,verifiedBy:order.approvedBy||null}:{})}:null;
- return {id:order.id,number:order.number,status:order.status,createdAt:order.createdAt,updatedAt:order.updatedAt,quantity:order.quantity,fulfillmentChoice:FULFILLMENT_CHOICES.includes(order.fulfillmentChoice)?order.fulfillmentChoice:'unknown',show:structuredClone(order.show),amountCents:order.amountCents,unitPriceCents:order.unitPriceCents,paymentUrl:order.paymentUrl,note:order.note||'',rejectionReason:order.rejectionReason||'',paymentReportedAt:order.paymentReportedAt||null,approvedAt:order.approvedAt||null,payment,issuance,downloadReady,reconciliation:order.reconciliation?{state:order.reconciliation.state,reason:order.reconciliation.reason}:null,refund:order.refund?{state:order.refund.state,amountCents:order.refund.amountCents,currency:order.refund.currency}:null,paymentMail:mailView(order.paymentMail),readyMail:mailView(order.readyMail),profileIds:[...(order.profileIds||[])],bookIds:[...(order.bookIds||[])],books:(order.bookIds||[]).map(id=>game.books.find(b=>b.id===id&&b.accountId===order.accountId)).filter(Boolean).map(b=>({id:b.id,ticket:b.ticket,profileId:b.profileId,name:b.name,admitted:!!b.admitted,revokedAt:b.revokedAt||null})),...(admin?{accountId:order.accountId,email:order.email,customerName:order.customerName,paymentMailReconciliation:paymentMailReconciliation(order)}:{})};
+ return {id:order.id,number:order.number,status:order.status,createdAt:order.createdAt,updatedAt:order.updatedAt,quantity:order.quantity,fulfillmentChoice:FULFILLMENT_CHOICES.includes(order.fulfillmentChoice)?order.fulfillmentChoice:'unknown',show:structuredClone(order.show),amountCents:order.amountCents,unitPriceCents:order.unitPriceCents,paymentUrl:order.paymentUrl,note:order.note||'',rejectionReason:order.rejectionReason||'',paymentReportedAt:order.paymentReportedAt||null,approvedAt:order.approvedAt||null,payment,issuance,downloadReady,print:downloadReady?batchPrint(game,order.batchId):undefined,reconciliation:order.reconciliation?{state:order.reconciliation.state,reason:order.reconciliation.reason}:null,refund:order.refund?{state:order.refund.state,amountCents:order.refund.amountCents,currency:order.refund.currency}:null,paymentMail:mailView(order.paymentMail),readyMail:mailView(order.readyMail),profileIds:[...(order.profileIds||[])],bookIds:[...(order.bookIds||[])],books:(order.bookIds||[]).map(id=>game.books.find(b=>b.id===id&&b.accountId===order.accountId)).filter(Boolean).map(b=>({id:b.id,ticket:b.ticket,profileId:b.profileId,name:b.name,admitted:!!b.admitted,revokedAt:b.revokedAt||null})),...(admin?{accountId:order.accountId,email:order.email,customerName:order.customerName,paymentMailReconciliation:paymentMailReconciliation(order)}:{})};
 }

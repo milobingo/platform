@@ -19,13 +19,13 @@ import {canAccessVlampieV5Fixture,isPrivateVlampieV5Record,assertVlampieV5Fixtur
 import {assertVlampieV5ResultRelease} from './vlampie-v5-results.js';
 import {holdVlampieV5Media} from './vlampie-v5-media-state.js';
 import {assertV5RundownMediaScope,assertV5RundownMediaAssets} from './vlampie-v5-rundown-media.js';
-import {BingoError,minigamesForBrand,enabledMinigameIds,assertDrawAvailable,assertShowNotCancelled,forceCancelGame,normalizeBingoPlan,assertClaimContext,assertOwnedBook,bookCanParticipate,assertBookAccountLimit,assertBookAccountsReady,makeGame,gameSettings,integer,cleanText,bingoPrintMode,generateBooks,activateBlock,reserveBall,commitBall,beginBingo,claimBook,settleWindow,playerGame,randomIndex,checkAccount} from './bingo-model.js';
+import {BingoError,minigamesForBrand,enabledMinigameIds,assertDrawAvailable,assertShowNotCancelled,forceCancelGame,normalizeBingoPlan,assertClaimContext,assertOwnedBook,bookCanParticipate,assertBookAccountLimit,assertBookAccountsReady,makeGame,gameSettings,integer,cleanText,generateBooks,activateBlock,reserveBall,commitBall,beginBingo,claimBook,settleWindow,playerGame,randomIndex,checkAccount} from './bingo-model.js';
 import {normalizeShowTime} from './show-time.js';
 import {publishGameRules,assertRulesCurrent,prepareAutomaticRules,finalizeGameRules} from './game-rules.js';
 import {automaticRules,isStandardMiloGame,STANDARD_MILO_PROFILE,loadStandardMiloPlan,resetDrawClock} from './standard-show.js';
 import {PresentationStore} from './presentation-store.js';
 import {presentationSelection,freezePresentation} from './presentation-model.js';
-import {bookPdf,PRINT_VERSION,printVersion} from './bingo-pdf.js';
+import {generationPrintOptions,downloadBookPdf} from './bingo-book-download.js';
 import {handleBingoOrders} from './bingo-orders.js';
 import {assertStartCapacity,gameCapacity} from './game-capacity.js';
 import {recordResultMailEvent,dispatchPublishedPrizeMail} from './mail-domain-events.js';
@@ -176,17 +176,26 @@ export async function handleBingo(request,env={}){
     });return json({game:hostGame(result.game)});
    }
    if(action==='publish-rules'&&request.method==='POST'){requireHost();const result=await store.mutate(id,options,(g,_family,now)=>{normalizeBingoPlan(g.plan,g);assertBookAccountsReady(g);publishGameRules(g,now);productionEvent(g,'rules-published',{version:g.rulesPublication.version,publicationId:g.rulesPublication.id},now);});return json({game:hostGame(result.game)});}
-   if(action==='generate'&&request.method==='POST'){requireHost();const result=await store.mutate(id,options,(g,_family,now)=>generateBooks(g,body.count,requestId,now,{mode:body.printMode}));const batch=result.result||result.game.batches.find(b=>b.requestId===requestId);return json({game:hostGame(result.game),batch,pdf:`/api/bingo/games/${id}/batches/${batch.id}/pdf`},201);}
+   if(action==='generate'&&request.method==='POST'){
+    requireHost();
+    const print=generationPrintOptions(row.data,body,url.searchParams);
+    const result=await store.mutate(id,options,(g,_family,now)=>generateBooks(g,body.count,requestId,now,print));
+    const batch=result.result||result.game.batches.find(b=>b.requestId===requestId);
+    return json({game:hostGame(result.game),batch,pdf:`/api/bingo/games/${id}/batches/${batch.id}/pdf`},201);
+   }
    const batchMatch=action.match(/^batches\/([a-f0-9-]{36})\/pdf$/),bookMatch=action.match(/^books\/([a-f0-9-]{36})\/pdf$/);
    if((batchMatch||bookMatch)&&request.method==='GET'){
-    const game=row.data;let bookIds,fileId,batch;
-    if(batchMatch){requireHost();batch=game.batches.find(b=>b.id===batchMatch[1]);if(!batch)throw new BingoError('Deze PDF bestaat niet.',404);bookIds=batch.bookIds;for(const bookId of bookIds){const book=game.books.find(item=>item.id===bookId);assertOrderBookIntegrity(game,book,{accountId:book?.accountId,download:true});}fileId=batch.id;}
-    else{const book=game.books.find(b=>b.id===bookMatch[1]&&(admin||b.accountId===user));if(!book)throw new BingoError('Dit boekje hoort niet bij jouw account.',403);assertOrderBookIntegrity(game,book,{accountId:admin?book.accountId:user,download:true});bookIds=[book.id];fileId=`boek-${book.id}`;batch=game.batches.find(b=>b.id===book.batchId);}
-    // Appearance only affects this rendering; existing cards, codes and batch metadata stay intact.
-    const format=url.searchParams.get('format')||'a5';if(!['a5','a4'].includes(format))throw new BingoError('Kies A5 of A4 als afdrukformaat.');
-    const mode=bingoPrintMode(url.searchParams.has('mode')?url.searchParams.get('mode'):batch?.print?.mode??'mono'),key=`bingo-pdfs/${printVersion(game)}/${brandId(game)}/${format.toUpperCase()}/${mode}/${id}/${fileId}`,pdfHeaders={...headers,'Content-Type':'application/pdf','Content-Disposition':`attachment; filename="${showBrand(game).name.replace(/ /g,'-')}-${format.toUpperCase()}-${mode==='color'?'kleur':'zwart-wit'}-${bookIds.length}-${bookIds.length===1?'boekje':'boekjes'}.pdf"`};
-    const file=await env.SETTINGS?.get(key);if(file)return new Response(file.body,{headers:pdfHeaders});
-    const bytes=await bookPdf(game,bookIds,{mode,format});await env.SETTINGS?.put(key,bytes,{httpMetadata:{contentType:'application/pdf'}});return new Response(bytes,{headers:pdfHeaders});
+    const game=row.data,params=url.searchParams,host=admin&&params.get('player')!=='1';
+    if(batchMatch){
+     if(!host)throw new BingoError('Alleen de host kan deze printbatch downloaden.',403);
+     const batch=game.batches.find(b=>b.id===batchMatch[1]);
+     if(!batch)throw new BingoError('Deze PDF bestaat niet.',404);
+     return await downloadBookPdf({game,bookIds:batch.bookIds,batch,fileId:batch.id,params,env});
+    }
+    const book=game.books.find(b=>b.id===bookMatch[1]&&(host||b.accountId===user));
+    if(!book)throw new BingoError('Dit boekje hoort niet bij jouw account.',403);
+    const batch=game.batches.find(b=>b.id===book.batchId);
+    return await downloadBookPdf({game,bookIds:[book.id],batch,fileId:`boek-${book.id}`,accountId:host?book.accountId:user,params,env});
    }
    if(action==='register'&&request.method==='POST'){
     const result=await store.mutate(id,ownOptions,(g,f,now)=>{prepareAutomaticRules(g,now);checkAccount(f,g,now);if(g.status!=='draft')throw new BingoError('Deze show is gestart of afgelopen. Nieuwe boekjes koppelen is gesloten.',409);const profile=f.profiles.find(p=>p.id===body.profileId);if(!profile)throw new BingoError('Kies eerst een persoon binnen jouw account.');f.codeAttempts=f.codeAttempts?.until>now?f.codeAttempts:{count:0,until:now+600000};if(f.codeAttempts.count>=10)throw new BingoError('Te veel onjuiste codes. Probeer over tien minuten opnieuw.',429);const code=String(body.code||'').toUpperCase().replace(/[^A-Z0-9]/g,''),book=g.books.find(b=>body.token?b.token===body.token:b.code===code);if(!book){f.codeAttempts.count++;return {error:'Deze code hoort niet bij dit spel.'};}if(book.revokedAt)throw new BingoError('Dit boekje is ingetrokken. Vraag de host om hulp.',409);assertOrderBookIntegrity(g,book);if(book.accountId&&(book.accountId!==user||book.profileId&&book.profileId!==profile.id))throw new BingoError('Dit boekje is al aan een persoon gekoppeld.',409);assertBookAccountLimit(g,user,book.id);book.accountId=user;book.profileId=profile.id;book.name=profile.name;book.age=profile.dateOfBirth?birthAge(profile.dateOfBirth):profile.age;if(book.issueStatus==='paid-ready'){book.admitted=true;book.issueStatus='assigned';}f.codeAttempts.count=0;return {bookId:book.id};});if(result.result?.error)throw new BingoError(result.result.error);return json({game:playerGame(result.game,user),family:result.family});

@@ -1,8 +1,7 @@
-import {BingoError,playerGame,bingoPrintMode} from './bingo-model.js';
-import {orderingConfig,orderingAvailable,orderShow,orderById,createOrder,setPaymentLink,reportOrderPaid,closeOrder,confirmOrderPayment,fulfillOrder,failOrderIssuance,assignOrderBook,projectOrder,assertOrderBookIntegrity,reconcileOrderPayment,paymentReceiptHash,changeOrderedShow,orderPaymentVerified} from './bingo-order-model.js';
+import {BingoError,playerGame} from './bingo-model.js';
+import {orderingConfig,orderingAvailable,orderShow,orderById,createOrder,setPaymentLink,reportOrderPaid,closeOrder,confirmOrderPayment,fulfillOrder,failOrderIssuance,assignOrderBook,projectOrder,reconcileOrderPayment,paymentReceiptHash,changeOrderedShow,orderPaymentVerified} from './bingo-order-model.js';
 import {dispatchOrderMail} from './bingo-order-mail.js';
-import {bookPdf,printVersion} from './bingo-pdf.js';
-import {brandId} from './show-brands.js';
+import {downloadBookPdf} from './bingo-book-download.js';
 import {recoverOrderMailEvents} from './mail-domain-events.js';
 import {automaticRules} from './standard-show.js';
 import {prepareAutomaticRules} from './game-rules.js';
@@ -72,15 +71,9 @@ export async function handleBingoOrders({path,request,url,body,requestId,user,em
  if(!action&&request.method==='GET')return response(order.id);
  if(action==='pdf'&&request.method==='GET'){
   if(order.status!=='fulfilled'||!orderPaymentVerified(order))throw new BingoError('De organisatie heeft deze betaalde bestelling nog niet vrijgegeven.',403,'order_not_ready');
-  if(order.bookIds.length!==order.quantity||order.bookIds.some(id=>!row.data.books.some(b=>b.id===id&&b.accountId===order.accountId&&b.orderId===order.id)))throw new BingoError('De bladen van deze bestelling moeten door de organisatie worden gecontroleerd.',409);
-  for(const id of order.bookIds)assertOrderBookIntegrity(row.data,row.data.books.find(b=>b.id===id),{accountId:order.accountId,download:true});
-  const mode=bingoPrintMode(url.searchParams.get('mode')||'color'),format=url.searchParams.get('format')||'a5';
-  if(!['a5','a4'].includes(format))throw new BingoError('Kies A5 of A4 als afdrukformaat.');
-  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(order.bookIds.join(':')))),v=>v.toString(16).padStart(2,'0')).join('');
-  const key=`bingo-orders/${printVersion(row.data)}/${brandId(row.data)}/${gameId}/${order.id}/${format}/${mode}/${hash}`;
-  const headers={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Content-Type':'application/pdf','Content-Disposition':`attachment; filename="Bingobladen-${order.number}-${format.toUpperCase()}-${mode==='color'?'kleur':'zwart-wit'}.pdf"`};
-  const cached=await env.SETTINGS?.get(key);if(cached)return new Response(cached.body,{headers});
-  const bytes=await bookPdf(row.data,order.bookIds,{mode,format});await env.SETTINGS?.put(key,bytes,{httpMetadata:{contentType:'application/pdf'}});return new Response(bytes,{headers});
+  if(order.bookIds?.length!==order.quantity)throw new BingoError('De bladen van deze bestelling moeten door de organisatie worden gecontroleerd.',409);
+  const batch=row.data.batches.find(b=>b.id===order.batchId);
+  return downloadBookPdf({game:row.data,bookIds:order.bookIds,batch,order,accountId:order.accountId,params:url.searchParams,env});
  }
  if(request.method!=='POST')throw new BingoError('Deze methode is niet beschikbaar.',405);
  if(action==='payment-link'){
