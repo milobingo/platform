@@ -40,6 +40,37 @@ export class BingoError extends Error{constructor(message,status=400,code='inval
 export function integer(v,min,max,label){const n=Number(v);if(!Number.isInteger(n)||n<min||n>max)throw new BingoError(`${label}: kies ${min} tot en met ${max}.`);return n;}
 export function cleanText(v,max,label){if(typeof v!=='string'||!v.trim()||v.trim().length>max)throw new BingoError(`Vul een geldige ${label} in.`);return v.trim();}
 export function bingoPrintMode(value='color'){if(!['color','mono'].includes(value))throw new BingoError('Kies kleur of zwart-wit voor de bingoboekjes.');return value;}
+export const VLAMPIE_PRINT_VERSION='vlampie-v3';
+export function supportsV3(game){
+ const blocks=game?.plan?.blocks;
+ const roundCount=Array.isArray(blocks)?blocks.filter(block=>block?.type==='round').length:game?.rounds?.length??game?.roundCount;
+ return brandId(game)==='vlampie'&&roundCount===4;
+}
+// Only new batches get a new default. Pass an empty saved print record for
+// historical batches that predate print metadata. Their default was mono A5.
+export function resolveBookPrint(game,{mode,layout,format}={},savedPrint){
+ const available=supportsV3(game);
+ if(layout!==undefined&&format!==undefined)throw new BingoError('Kies óf een boekje óf het oude A5/A4-formaat.');
+ if(layout===undefined&&format===undefined){
+  if(available)layout=savedPrint?savedPrint.layout:'fold';
+  if(layout===undefined)format=!savedPrint?.layout&&savedPrint?.format==='A4'?'a4':'a5';
+ }
+ if(mode===undefined)mode=savedPrint?.mode??(savedPrint?'mono':'color');
+ bingoPrintMode(mode);
+ if(layout!==undefined){
+  if(!['fold','staple'].includes(layout))throw new BingoError('Kies Vouwboekje of Nietboekje.');
+  if(!available)throw new BingoError('Het boekje van acht pagina’s is alleen beschikbaar voor Vlampie met precies vier rondes.');
+  return {mode,layout};
+ }
+ if(!['a5','a4'].includes(format))throw new BingoError('Kies A5 of A4 als afdrukformaat.');
+ return {mode,format};
+}
+export function batchPrint(game,batchId){
+ const print=game.batches?.find(batch=>batch.id===batchId)?.print;
+ if(!print)return undefined;
+ const {mode,layout,format,template}=print;
+ return {mode,layout,format,template};
+}
 export function randomIndex(length,random=crypto){if(!length)throw new BingoError('Er zijn geen deelnemers.');const ceiling=Math.floor(4294967296/length)*length,word=new Uint32Array(1);do{random.getRandomValues(word);}while(word[0]>=ceiling);return word[0]%length;}
 export function shuffle(values,random=crypto){const result=[...values];for(let i=result.length-1;i>0;i--){const j=randomIndex(i+1,random);[result[i],result[j]]=[result[j],result[i]];}return result;}
 export function defaultGamePlan(roundCount=4){
@@ -80,11 +111,13 @@ export function generateBooks(game,count,requestId,now=Date.now(),print={}){
  const prior=game.batches.find(b=>b.requestId===requestId);if(prior)return prior;
  if(game.status!=='draft')throw new BingoError('Genereer boekjes vóór de show wordt gestart.');
  normalizeBingoPlan(game.plan,game);
- const mode=bingoPrintMode(print?.mode);
+ const {mode,layout,format}=resolveBookPrint(game,print);
  count=integer(count,1,150,'Aantal boekjes per PDF');const rounds=game.plan.blocks.filter(b=>b.type==='round').length;
  if((game.books.length+count)*rounds>4000||game.books.length+count>9999)throw new BingoError('Dit spel ondersteunt maximaal 4.000 rondekaarten en 9.999 lotnummers.');
  const signatures=new Set(game.books.flatMap(b=>b.cards.map(cardSignature))),codes=new Set(game.books.map(b=>b.code)),alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
- const batch={id:crypto.randomUUID(),requestId,createdAt:now,bookIds:[],print:{format:'A5',mode,template:brandId(game)==='milo'?'milo-friends-sterrenmagie-a5-v4':'a5-grand-show-v2'}};
+ const batch={id:crypto.randomUUID(),requestId,createdAt:now,bookIds:[],print:layout
+  ?{format:'A4',mode,layout,template:VLAMPIE_PRINT_VERSION}
+  :{format:format.toUpperCase(),mode,template:brandId(game)==='milo'?'milo-friends-sterrenmagie-a5-v4':'a5-grand-show-v2'}};
  for(let n=0;n<count;n++){
   const ticket=String(game.books.length+1).padStart(4,'0');let code;do{code=Array.from({length:4},()=>alphabet[randomIndex(alphabet.length)]).join('')+ticket;}while(codes.has(code));codes.add(code);
   const cards=[];for(let r=0;r<rounds;r++){let card,signature;do{card=Array(25);for(let c=0;c<5;c++){const nums=shuffle(Array.from({length:15},(_,i)=>c*15+i+1));for(let row=0;row<5;row++)card[row*5+c]=row===2&&c===2?0:nums[row];}signature=cardSignature(card);}while(signatures.has(signature));signatures.add(signature);cards.push(card);}
@@ -237,7 +270,7 @@ export function familyDefault(email=''){return {email,profiles:[],blocked:false,
 export function playerGame(game,accountId){
  const {settings,plan,state}=game,goal=activeGoal(game),window=state.window;
  const privateProgramme=!!vlampieV22Profile(game)&&game.technicalFixture?.broadcastTag==='vlampie-v5-private-broadcast-v1';
-  return {id:game.id,brandId:brandId(game),...(vlampieV22Profile(game)?{callProfile:'vlampie-v5-prepared-v1',v5Announcement:activeV5Announcement(game,'players')}:{}),title:game.title,date:game.date,status:game.status,cancelledAt:game.cancelledAt||null,...((brandId(game)==='milo'||privateProgramme)&&game.programBroadcast?.version===1?{programBroadcast:{enabled:game.programBroadcast.enabled===true,state:game.programBroadcast.status||'prepared',...(privateProgramme?{privateRehearsal:true}:{})}}:{}),settings,rounds:plan.blocks.filter(b=>b.type==='round').map(b=>({id:b.id,title:b.title})),revision:game.revision,showRules:brandId(game)==='milo'?[...projectedGameRules(game).rules,...(game.presentationSnapshot?.rules||[]).filter(rule=>!rule.id?.startsWith('core-'))]:game.presentationSnapshot?.rules||[],rulesPublication:projectedGameRules(game),production:playerProduction(game,accountId),state:{epoch:state.epoch,claimContext:claimContext(game),history:(state.history||[]).filter(entry=>Number.isInteger(entry.roundIndex)&&entry.roundIndex>=0).map(entry=>({roundIndex:entry.roundIndex,drawn:[...new Set((entry.drawn||[]).filter(number=>Number.isInteger(number)&&number>=1&&number<=75))],closedAt:entry.closedAt})),phase:state.phase,paused:state.paused,drawHold:state.drawHold?{id:state.drawHold.id,reason:'Belmoment: de trekking wacht op bevestigde terugkeer.',checkpoint:state.drawHold.checkpoint}:null,roundIndex:state.roundIndex,goalIndex:state.goalIndex,drawn:state.drawn,goal:goal?{pattern:goal.pattern,prize:{...goal.prize,image:goal.prize.image?`/api/bingo/prize-image?game=${game.id}&id=${goal.prize.image.split('/').at(-1)}`:''},round:goal.round.title,step:state.goalIndex+1,total:goal.round.goals.length,next:game.plan.patterns.find(p=>p.id===goal.round.goals[state.goalIndex+1]?.patternId)?.title||''}:null,window:window?{id:window.id,status:window.status,startedAt:window.startedAt,endsAt:window.endsAt,frozenAt:window.frozenAt,announced:window.announcements.some(a=>a.accountId===accountId),announcementStatus:window.announcements.find(a=>a.accountId===accountId)?.status||null,claims:window.claims.filter(c=>c.accountId===accountId).map(({operation,...claim})=>claim)}:null},books:game.books.filter(b=>b.accountId===accountId).map(({token,...b})=>({...b,admitted:bookCanParticipate(game,b)})),results:game.results.filter(r=>r.acknowledged).map(r=>{
+  return {id:game.id,brandId:brandId(game),...(vlampieV22Profile(game)?{callProfile:'vlampie-v5-prepared-v1',v5Announcement:activeV5Announcement(game,'players')}:{}),title:game.title,date:game.date,status:game.status,cancelledAt:game.cancelledAt||null,...((brandId(game)==='milo'||privateProgramme)&&game.programBroadcast?.version===1?{programBroadcast:{enabled:game.programBroadcast.enabled===true,state:game.programBroadcast.status||'prepared',...(privateProgramme?{privateRehearsal:true}:{})}}:{}),settings,rounds:plan.blocks.filter(b=>b.type==='round').map(b=>({id:b.id,title:b.title})),revision:game.revision,showRules:brandId(game)==='milo'?[...projectedGameRules(game).rules,...(game.presentationSnapshot?.rules||[]).filter(rule=>!rule.id?.startsWith('core-'))]:game.presentationSnapshot?.rules||[],rulesPublication:projectedGameRules(game),production:playerProduction(game,accountId),state:{epoch:state.epoch,claimContext:claimContext(game),history:(state.history||[]).filter(entry=>Number.isInteger(entry.roundIndex)&&entry.roundIndex>=0).map(entry=>({roundIndex:entry.roundIndex,drawn:[...new Set((entry.drawn||[]).filter(number=>Number.isInteger(number)&&number>=1&&number<=75))],closedAt:entry.closedAt})),phase:state.phase,paused:state.paused,drawHold:state.drawHold?{id:state.drawHold.id,reason:'Belmoment: de trekking wacht op bevestigde terugkeer.',checkpoint:state.drawHold.checkpoint}:null,roundIndex:state.roundIndex,goalIndex:state.goalIndex,drawn:state.drawn,goal:goal?{pattern:goal.pattern,prize:{...goal.prize,image:goal.prize.image?`/api/bingo/prize-image?game=${game.id}&id=${goal.prize.image.split('/').at(-1)}`:''},round:goal.round.title,step:state.goalIndex+1,total:goal.round.goals.length,next:game.plan.patterns.find(p=>p.id===goal.round.goals[state.goalIndex+1]?.patternId)?.title||''}:null,window:window?{id:window.id,status:window.status,startedAt:window.startedAt,endsAt:window.endsAt,frozenAt:window.frozenAt,announced:window.announcements.some(a=>a.accountId===accountId),announcementStatus:window.announcements.find(a=>a.accountId===accountId)?.status||null,claims:window.claims.filter(c=>c.accountId===accountId).map(({operation,...claim})=>claim)}:null},books:game.books.filter(b=>b.accountId===accountId).map(({token,...b})=>({...b,print:batchPrint(game,b.batchId),admitted:bookCanParticipate(game,b)})),results:game.results.filter(r=>r.acknowledged).map(r=>{
  const prize=p=>({title:p.title,description:p.description,image:p.image?`/api/bingo/prize-image?game=${game.id}&id=${p.image.split('/').at(-1)}`:''});
  const entrant=e=>({name:e.name,ticket:e.ticket,...(e.accountId===accountId?{bookId:e.bookId}:{}),entrantId:`${r.id}:${r.entrants.findIndex(candidate=>candidate.bookId===e.bookId)}`});
  return {id:r.id,type:r.type,roundIndex:r.roundIndex,goalIndex:r.goalIndex,pattern:r.pattern?{id:r.pattern.id,title:r.pattern.title,cells:r.pattern.cells,freeCenter:true,variant:r.pattern.variant}:undefined,completeAt:r.completeAt,minigame:r.minigame,createdAt:r.createdAt,acknowledged:true,acknowledgedAt:r.acknowledgedAt,delivered:!!r.delivered,deliveredAt:r.deliveredAt??null,consolations:(r.consolations||[]).map(a=>({id:a.id,...(a.accountId===accountId?{bookId:a.bookId}:{}),name:a.name,ticket:a.ticket,completeAt:a.completeAt,prize:prize(a.prize),delivered:!!a.delivered,deliveredAt:a.deliveredAt??null,mine:a.accountId===accountId})),winner:entrant(r.winner),entrants:r.entrants.map(entrant),prize:prize(r.prize),mine:r.winner.accountId===accountId};

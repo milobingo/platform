@@ -7,7 +7,7 @@ import {handleBingo} from '../../server/bingo.js';
 import {handleLiveFeed} from '../../server/live-feed.js';
 import {handlePlayerAuth} from '../../server/player-auth.js';
 import {makeGame} from '../../server/bingo-model.js';
-import {prepareAutomaticRules} from '../../server/game-rules.js';
+import {prepareAutomaticRules,publishGameRules} from '../../server/game-rules.js';
 import {CHARACTERS} from '../../server/characters.js';
 import {defaultPresentation} from '../../server/presentation-model.js';
 
@@ -19,10 +19,10 @@ const host='orders-browser-host',family='orders-browser-family',stranger='orders
 const paymentUrl='https://bunq.me/o/VoorbeeldCode123';
 const share='🙏 Betaal € 5,00 voor "test" via '+paymentUrl;
 const choices=[['print','Zelf printen',1],['pickup','Ophalen',3],['both','Zelf printen én ophalen',2]];
-async function fixture(page,testInfo){
+async function fixture(page,testInfo,brandId='milo'){
  const origin=new URL(testInfo.project.use.baseURL).origin,db=createSqliteDatabase(':memory:'),store=new BingoStore(db),files=new Map(),state={role:family,failMail:0,failGeneration:0,failApproval:0};
- const game=makeGame({brandId:'milo',title:'Fictieve Milo bestelshow',date:'2028-12-02T12:30:00Z',roundCount:4},host,origin);
- game.ordering={enabled:true,unitPriceCents:250,maxQuantity:30,description:'Alleen fictieve testbestellingen.',deadline:null};prepareAutomaticRules(game);await store.create(game);
+ const game=makeGame({brandId,title:brandId==='milo'?'Fictieve Milo bestelshow':'Vlampie’s Oudejaarsbingo',date:'2028-12-02T12:30:00Z',roundCount:4},host,origin);
+ game.ordering={enabled:true,unitPriceCents:250,maxQuantity:30,description:'Alleen fictieve testbestellingen.',deadline:null};if(brandId==='milo')prepareAutomaticRules(game);else publishGameRules(game);await store.create(game);
  const second=makeGame({brandId:'milo',title:'Andere fictieve bestelshow',date:'2028-12-09T12:30:00Z',roundCount:4},host,origin);second.ordering={...game.ordering};prepareAutomaticRules(second);await store.create(second);
  await store.editFamily(family,'fictief-gezin@example.test',value=>Object.assign(value,{ownerName:'Fictief gezin',onboardingComplete:true,profiles:[{id:'qa-noor',name:'Noor',age:8}],accountProfileId:'qa-noor'}));
  const proof={writes:[],mail:[],errors:[],unexpected:[],external:[],downloads:[],paymentLinkOpens:[],generationFailures:0};
@@ -35,7 +35,7 @@ async function fixture(page,testInfo){
  };
  const call=async(path,options={},expected=200)=>{const response=await raw(path,options),data=await response.json();expect(response.status,data.error?.message).toBe(expected);return data;};
  await page.context().route('https://bunq.me/**',route=>{proof.paymentLinkOpens.push(route.request().url());return route.fulfill({contentType:'text/html',body:'<!doctype html><p>Fictieve betaalpagina. Geen betaling of providerverbinding.</p>'});});
- await page.addInitScript(()=>localStorage.setItem('mf-production','milo'));page.on('pageerror',error=>proof.errors.push(error.message));
+ await page.addInitScript(brand=>localStorage.setItem('mf-production',brand),brandId);page.on('pageerror',error=>proof.errors.push(error.message));
  await page.route('**/*',async route=>{
   const request=route.request(),url=new URL(request.url());if(url.origin!==origin){proof.external.push(url.origin);return route.abort('blockedbyclient');}if(url.pathname==='/favicon.ico')return route.fulfill({status:204});if(!url.pathname.startsWith('/api/')&&!url.pathname.startsWith('/auth/'))return route.continue();
   if(state.failApproval&&request.method()==='POST'&&/\/approve$/.test(url.pathname)){state.failApproval--;proof.writes.push({path:url.pathname,body:request.postDataJSON(),status:503});return route.fulfill({status:503,json:{error:{message:'SIMULATIE: betaling tijdelijk niet opgeslagen. Probeer opnieuw.'}}});}
@@ -71,7 +71,7 @@ async function approveThroughScreen(dialog,order){
  await dialog.getByRole('button',{name:'Betaald',exact:true}).click();await expect(dialog.getByRole('heading',{name:'Betaling bevestigen',exact:true})).toBeVisible();await expect(dialog.getByRole('textbox')).toHaveCount(0);await expect(dialog.getByRole('checkbox')).toHaveCount(0);await expect(dialog).toContainText(order.number);await expect(dialog).toContainText(order.customerName);await expect(dialog).toContainText(new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR'}).format(order.amountCents/100));
  await dialog.getByRole('button',{name:'Ja, betaald',exact:true}).evaluate(node=>{node.click();node.click();});
 }
-async function noSheets(h){const value=await h.read();expect(value.books).toEqual([]);expect(value.batches).toEqual([]);expect(value.orders.every(order=>order.bookIds.length===0&&!order.issuance?.startedAt)).toBe(true);expect((await h.db.prepare('SELECT count(*) AS n FROM bingo_codes').first()).n).toBe(0);expect([...h.files.keys()].filter(key=>/^bingo-(orders|pdfs)\//.test(key))).toEqual([]);return value;}
+async function noSheets(h){const value=await h.read();expect(value.books).toEqual([]);expect(value.batches).toEqual([]);expect((value.orders??[]).every(order=>order.bookIds.length===0&&!order.issuance?.startedAt)).toBe(true);expect((await h.db.prepare('SELECT count(*) AS n FROM bingo_codes').first()).n).toBe(0);expect([...h.files.keys()].filter(key=>/^bingo-(orders|pdfs)\//.test(key))).toEqual([]);return value;}
 async function evidence(page,h,name){await mkdir(output,{recursive:true});await page.screenshot({path:output+'/'+name+'.png',fullPage:false});await writeFile(output+'/'+name+'.json',JSON.stringify({...h.proof,limits:'Isolated real handlers and SQLite memory; supplied server identities; captured mail; no live auth, bank, mail provider or remote storage.'},null,2)+'\n');}
 
 for(const width of [1366,390])test(`order flow ${width}px: three fulfillment choices, explicit bunq mail, paid-only identical family/pickup sheets`,async({page},info)=>{
@@ -116,4 +116,140 @@ test('bunq validation retains bad input; captured mail failure retries; generati
   await h.store.mutate(h.game.id,{},value=>{delete value.orders[0].fulfillmentChoice;delete value.orders[0].issuance;});await dialog.getByRole('button',{name:'Sluiten',exact:true}).click();await page.getByRole('button',{name:'Bestellingen verversen',exact:true}).click();dialog=await openOrder(page,order.number);await expect(dialog).toContainText('Onbekend');await h.call(`/games/${h.game.id}/orders/${order.id}/approve`,{user:host,method:'POST',body:{}});expect((await h.read()).books).toEqual(identities);await evidence(page,h,'generation-recovered-legacy');
   expect(h.proof.errors).toEqual([]);expect(h.proof.unexpected).toEqual([]);expect(h.proof.external).toEqual([]);
  }catch(error){if(!page.isClosed()){await evidence(page,h,'failure-'+test.info().title.slice(0,22).replaceAll(/[^a-z0-9]/gi,'-'));await writeFile(output+'/failure-body.txt',await page.locator('body').innerText());}throw error;}finally{await page.close();await h.close();}
+});
+
+for(const width of [1440,390]) test('Vlampie V3 proefdruk, oplage en herdruk '+width+'px', async({page},info)=>{
+  test.setTimeout(100000);
+  await page.setViewportSize({width,height:width===390?844:1024});
+  const h=await fixture(page,info,'vlampie');
+  const screenshot=async name=>{
+    if(!process.env.BOOKLET_EVIDENCE_ROOT)return;
+    await page.screenshot({path:process.env.BOOKLET_EVIDENCE_ROOT+'/'+name+'-'+width+'.png',animations:'disabled'});
+  };
+  const radio=(scope,name)=>scope.getByRole('radio',{name,exact:true});
+  const choose=async(scope,name)=>{
+    const target=radio(scope,name);
+    await target.locator('..').click();
+    await expect(target).toBeChecked();
+  };
+  try {
+    h.state.role=host;
+    await page.goto('/#/books');
+    const preview=page.getByRole('region',{name:'Voorbeeld en drukinstellingen'});
+    await expect(preview).toBeVisible();
+    await expect(radio(preview,'Vouwboekje')).toBeChecked();
+    await expect(radio(preview,'Kleur')).toBeChecked();
+    await radio(preview,'Vouwboekje').press('ArrowRight');
+    await expect(radio(preview,'Nietboekje')).toBeChecked();
+    for(const [layout,layoutName] of [['fold','Vouwboekje'],['staple','Nietboekje']]){
+      await choose(preview,layoutName);
+      for(const [mode,modeName] of [['color','Kleur'],['mono','Zwart-wit (inktarm)']]){
+        await choose(preview,modeName);
+        const base='/assets/vlampie-print/'+layout+'-'+mode;
+        for(const [n,label] of [[1,'Voorzijde'],[2,'Achterzijde']]){
+          await choose(preview,label);
+          const image=preview.getByRole('img',{name:/ongeldige proefdruk/});
+          await expect(image).toHaveAttribute('src',base+'-'+n+'.webp');
+          await image.evaluate(img=>img.decode());
+          expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+          await screenshot(layout+'-'+mode+'-'+n);
+        }
+        const proof=preview.getByRole('link',{name:'Proefdruk downloaden'});
+        await expect(proof).toHaveAttribute('href',base+'.pdf');
+        const [download]=await Promise.all([page.waitForEvent('download'),proof.click()]);
+        expect(await download.failure()).toBeNull();
+      }
+    }
+    await noSheets(h);
+    await preview.getByRole('button',{name:'Nieuwe boekjes genereren'}).click();
+    const modal=page.getByRole('dialog');
+    await expect(radio(modal,'Nietboekje')).toBeChecked();
+    await expect(radio(modal,'Zwart-wit (inktarm)')).toBeChecked();
+    for(const text of ['25 boekjes','25 A4-vellen','50 PDF-pagina’s'])await expect(modal).toContainText(text);
+    await screenshot('aantal');
+    await modal.getByRole('spinbutton').fill('2');
+    await expect(modal).toContainText('4 PDF-pagina’s');
+    await modal.getByRole('button',{name:'Genereer unieke boekjes'}).click();
+    const batch=page.locator('.bp-batch').filter({hasText:'Batch 1'});
+    await expect(batch).toContainText('Nietboekje · Zwart-wit (inktarm)');
+    const initial=await h.read();
+    expect(initial.batches).toHaveLength(1);
+    expect(initial.batches[0].print).toMatchObject({layout:'staple',mode:'mono',format:'A4',template:'vlampie-v3'});
+    await batch.getByRole('button',{name:'Andere uitvoering'}).click();
+    await expect(radio(batch,'Nietboekje')).toBeChecked();
+    await choose(batch,'Vouwboekje');
+    await choose(batch,'Kleur');
+    const link=batch.getByRole('link',{name:'Opnieuw downloaden'});
+    await expect(link).toHaveAttribute('href',/pdf\?layout=fold&mode=color$/);
+    const file=await link.evaluate(async a=>{
+      const response=await fetch(a.href);
+      return {status:response.status,header:response.headers.get('content-disposition'),bytes:(await response.arrayBuffer()).byteLength};
+    });
+    expect(file.status).toBe(200);
+    expect(file.header).toContain('Vouwboekje');
+    expect(file.bytes).toBeGreaterThan(10000);
+    expect(JSON.stringify((await h.read()).books)===JSON.stringify(initial.books)).toBe(true);
+    expect(h.proof.writes.filter(p=>p.path.endsWith('/generate'))).toHaveLength(1);
+    expect(h.proof.errors).toEqual([]);
+  } finally {await page.close();await h.close();}
+});
+
+test('Vlampie V3 herdruk via ophaalplanning, bestelling, los boekje en gezinsaccount',async({page},info)=>{
+  test.setTimeout(90000);
+  await page.setViewportSize({width:390,height:844});
+  const h=await fixture(page,info,'vlampie');
+  const orders='/games/'+h.game.id+'/orders';
+  const checkReprint=async(scope,path,{player=false,expanded=false}={})=>{
+    const link=scope.getByRole('link',{name:'Opnieuw downloaden',exact:true});
+    if(!expanded){
+      await expect(link).toHaveAttribute('href','/api/bingo'+path+'/pdf'+(player?'?player=1':''));
+      await scope.getByRole('button',{name:'Andere uitvoering',exact:true}).click();
+    }
+    await expect(scope.getByRole('radio',{name:'Vouwboekje'})).toBeChecked();
+    await expect(scope.getByRole('radio',{name:'Kleur',exact:true})).toBeChecked();
+    for(const [layout,label] of [['fold','Vouwboekje'],['staple','Nietboekje']]){
+      await scope.getByRole('radio',{name:label}).check();
+      for(const [mode,variant] of [['color','Kleur'],['mono','Zwart-wit (inktarm)']]){
+        await scope.getByRole('radio',{name:variant,exact:true}).check();
+        await expect(link).toHaveAttribute('href','/api/bingo'+path+'/pdf?layout='+layout+'&mode='+mode+(player?'&player=1':''));
+      }
+    }
+    const download=await link.evaluate(async anchor=>{
+      const response=await fetch(anchor.href);
+      return {name:response.headers.get('content-disposition'),bytes:(await response.arrayBuffer()).byteLength};
+    });
+    expect(download.name).toContain('Nietboekje-zwart-wit');
+    expect(download.bytes).toBeGreaterThan(1000);
+    expect(h.proof.downloads.at(-1)).toMatchObject({path:'/api/bingo'+path+'/pdf',status:200});
+  };
+  try{
+    const {order}=await h.call(orders,{user:family,method:'POST',body:{quantity:1,profileIds:['qa-noor'],fulfillmentChoice:'both'}},201);
+    const orderPath=orders+'/'+order.id;
+    const {order:adminOrder}=await h.call(orderPath+'/payment-link',{user:host,method:'POST',body:{paymentUrl,amountCents:250}});
+    await adminScreen(page,h);
+    const pickup=page.getByRole('region',{name:'Ophaalplanning'});
+    await expect(pickup).toContainText(order.number);
+    await expect(pickup.getByRole('link')).toHaveCount(0);
+    const dialog=await openOrder(page,order.number);
+    await approveThroughScreen(dialog,adminOrder);
+    await expect(dialog.getByRole('heading',{name:'Alles staat klaar.'})).toBeVisible();
+    const before=await h.read();
+    expect(before.books).toHaveLength(1);
+    const bookPath='/games/'+h.game.id+'/books/'+before.books[0].id;
+    await checkReprint(dialog,orderPath);
+    await dialog.getByRole('button',{name:'Sluiten',exact:true}).click();
+    await checkReprint(pickup,orderPath);
+    await page.goto('/#/books');
+    await page.getByRole('button',{name:'Andere uitvoering voor boekje '+before.books[0].ticket}).click();
+    await checkReprint(page.getByRole('dialog'),bookPath,{expanded:true});
+    await familyScreen(page,h);
+    await checkReprint(page.locator('.fam-book'),bookPath,{player:true});
+    await page.getByRole('navigation',{name:'Boekjes en bestellingen'}).getByRole('button',{name:'Mijn bestellingen',exact:true}).click();
+    await checkReprint(page.locator('.fo-ready'),orderPath,{player:true});
+    const after=await h.read();
+    expect(JSON.stringify(after.books)===JSON.stringify(before.books)).toBe(true);
+    expect(after.batches).toEqual(before.batches);
+    expect(h.proof.writes.some(p=>p.path.endsWith('/generate'))).toBe(false);
+    expect(h.proof.errors).toEqual([]);
+  } finally {await page.close();await h.close();}
 });
