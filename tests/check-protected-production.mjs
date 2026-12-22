@@ -139,7 +139,7 @@ function checkReleaseException(change={}){
   },
   loadAcceptance:async path=>{
    assert.equal(path,'/etc/dg-sites/'+decision.siteId+'/staging-acceptance/'+candidate+'.json');
-   return JSON.stringify(record)+'\n';
+   return JSON.stringify(record)+(change.terminator??'\n');
   },
  });
 }
@@ -153,6 +153,7 @@ test('Vlampie V3 exception records an explicit waiver without reporting any prac
  assert.equal(proof.acceptanceRequired,true);
  assert.equal(proof.stagingAcceptance.source,'root-only-release-exception');
  assert.equal(proof.stagingAcceptance.waived,true);
+ assert.deepEqual(proof.stagingAcceptance.observations,decision.observations);
  assert.doesNotMatch(JSON.stringify(proof.stagingAcceptance),/"status":"passed"/);
  assert.deepEqual(Object.keys(decision.observations).sort(),[...PROTECTED_PRODUCTION_ACCEPTANCE_CHECKS].sort());
  assert(!Object.values(decision.observations).includes('passed'));
@@ -167,17 +168,21 @@ test('Vlampie V3 exception still requires green CI, main ancestry and the exact 
   // record must not transfer the public decision to a different candidate.
   {candidate:sha},{stageId:decision.stagingRunId+1},{stageAttempt:2},
   {stage:{updated_at:relativeTime(5000)}},
-  {policy:{allowedConfigIds:['other-production']}},{policy:{allowedConfigIds:[decision.productionConfig,'extra']}},
+  {policy:{allowedConfigIds:undefined}},{policy:{allowedConfigIds:['other-production']}},{policy:{allowedConfigIds:[decision.productionConfig,'extra']}},
  ])await assert.rejects(checkReleaseException(change),JSON.stringify(change));
 });
 
 test('Vlampie V3 exception is time bounded and locked to one workflow control source, run and attempt',async()=>{
+ const expires=Date.parse(decision.expiresAt);
+ await checkReleaseException({now:approved,stage:{updated_at:relativeTime(0)},production:{created_at:relativeTime(0)}});
+ await checkReleaseException({now:expires-1});
  for(const change of [
-  {now:approved-1},{now:Date.parse(decision.expiresAt)+1},{production:{created_at:relativeTime(-1000)}},
-  {production:{head_sha:stageControl}},{production:{status:'completed',conclusion:'success'}},
+  {now:approved-1},{now:expires},{now:expires+1},{production:{created_at:relativeTime(-1)}},
+  {production:{created_at:relativeTime(30001)}},{production:{created_at:'invalid'}},
+  {production:{head_sha:stageControl},record:{controlSha:stageControl}},{production:{status:'completed',conclusion:'success'}},
   {productionAttempt:2},{record:{controlSha:stageControl}},{record:{productionRunId:301}},{record:{productionAttempt:2}},
   {record:{releaseSha:sha}},{record:{stagingReleaseId:'200-2'}},
-  {record:{decisionSha256:'0'.repeat(64)}},{record:{extra:'unreviewed'}},
+  {record:{decisionSha256:'0'.repeat(64)}},{record:{extra:'unreviewed'}},{terminator:''},
  ])await assert.rejects(checkReleaseException(change),JSON.stringify(change));
 });
 
