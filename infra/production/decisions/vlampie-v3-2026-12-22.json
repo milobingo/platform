@@ -1,0 +1,21 @@
+{
+  "decisionId": "vlampie-v3-2026-12-22",
+  "type": "one-production-dispatch",
+  "siteId": "milobingo-production",
+  "releaseSha": "7bec4685c0cc636b73357f8ef1981c9706e9c3eb",
+  "stagingRunId": 51074847303,
+  "stagingReleaseId": "51074847303-1",
+  "stagingConfig": "staging-vlampie-v51-full-r5-2026-12-22",
+  "productionConfig": "production-2026-11-15-v1",
+  "approvedAt": "2026-12-22T14:23:32Z",
+  "expiresAt": "2026-12-22T16:30:00Z",
+  "authorization": "De opdrachtgever heeft uitdrukkelijk verzocht de vrijgaveprocedure formeel aan te passen en deze versie met de ontbrekende praktijkcontroles uit te rollen.",
+  "risk": "Gezinsaanmelding, bestellen, mailbezorging, showaudio en live bellen zijn op deze stagingrelease niet volledig in de praktijk bevestigd. De eerdere productieversie blijft beschikbaar voor herstel.",
+  "observations": {
+    "familyAuth": "partial",
+    "regieAuthorization": "observed",
+    "ordersAndPdf": "partial",
+    "mailGateway": "not-run",
+    "showAudioAndLiveCall": "not-run"
+  }
+}

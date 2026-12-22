@@ -19,13 +19,13 @@ const metadata={accounts,configIds:['fixture-v2','fixture-v3']},sha='a'.repeat(4
 let cached;const bundle=()=>cached??=(renderProtectedProductionBundle(profile,metadata));
 const input=()=>({repository:profile.repository,integrationBranch:'main',sha,requiredChecks:PROTECTED_PRODUCTION_CHECKS,githubToken:'synthetic-read-only-token',deploymentRun:{id:'300',attempt:1},deploymentWorkflow:'deploy-production.yml'});
 const acceptance=()=>({format:1,releaseSha:sha,stagingRunId:200,stagingReleaseId:'200-2',observedAt:new Date(now-1000).toISOString(),checks:Object.fromEntries(PROTECTED_PRODUCTION_ACCEPTANCE_CHECKS.map(name=>[name,{status:'passed',evidence:'verification/staging-'+name+'.json'}]))});
-function githubFixture(change={}){
+function githubFixture(change={},candidate=sha,stageId=200,stageAttempt=2){
  const calls=[];
  const repository={full_name:profile.repository},base={repository,head_repository:repository,head_branch:'main'};
- const ci={...base,id:100,run_attempt:1,head_sha:sha,workflow_id:10,status:'completed',conclusion:'success',event:'push'};
- const stage={...base,id:200,run_attempt:2,head_sha:stageControl,workflow_id:20,status:'completed',conclusion:'success',event:'workflow_dispatch',path:'.github/workflows/deploy-staging.yml',html_url:'https://github.com/milobingo/platform/actions/runs/200',run_started_at:new Date(now-120000).toISOString(),updated_at:new Date(now-60000).toISOString(),...change.stage};
+ const ci={...base,id:100,run_attempt:1,head_sha:candidate,workflow_id:10,status:'completed',conclusion:'success',event:'push'};
+ const stage={...base,id:stageId,run_attempt:stageAttempt,head_sha:stageControl,workflow_id:20,status:'completed',conclusion:'success',event:'workflow_dispatch',path:'.github/workflows/deploy-staging.yml',html_url:'https://github.com/milobingo/platform/actions/runs/'+stageId,run_started_at:new Date(now-120000).toISOString(),updated_at:new Date(now-60000).toISOString(),...change.stage};
  const production={...base,id:300,run_attempt:1,head_sha:head,workflow_id:30,status:'in_progress',conclusion:null,event:'workflow_dispatch',...change.production};
- const health={status:'ok',revision:sha,releaseId:'200-2',configVersion:'staging-v2',...change.health};
+ const health={status:'ok',revision:candidate,releaseId:stageId+'-'+stageAttempt,configVersion:'staging-v2',...change.health};
  const fetchFn=async(target,options={})=>{
   const url=new URL(target);calls.push({url:url.href,options});assert.equal(options.redirect,'error');
   if(url.origin==='https://milo-staging.dgwebservices.nl'){assert.equal(url.pathname,'/api/health');assert.equal(new Headers(options.headers).has('authorization'),false);return Response.json(health);}
@@ -33,17 +33,17 @@ function githubFixture(change={}){
   const path=url.pathname.replace('/repos/milobingo/platform','');
   if(!path)return Response.json({id:1,full_name:profile.repository});
   if(path==='/branches/main')return Response.json({name:'main',commit:{sha:head}});
-  if(path==='/commits/'+sha)return Response.json({sha});
+  if(path==='/commits/'+candidate)return Response.json({sha:candidate});
   if(path.startsWith('/compare/'))return Response.json({status:change.ancestry||'ahead',base_commit:{sha:path.slice('/compare/'.length).split('...')[0]}});
   if(path.startsWith('/actions/workflows/')){
    const id=path.split('/')[3];
    if(id==='10'&&path.endsWith('/runs'))return Response.json({workflow_runs:change.ciRuns||[ci]});
    const names={'ci.yml':10,'deploy-staging.yml':20,'deploy-production.yml':30};assert(names[id]);return Response.json({id:names[id],state:'active',path:'.github/workflows/'+id});
   }
-  if(path==='/actions/runs/100/attempts/1/jobs')return Response.json({jobs:[{name:'verify',run_id:100,head_sha:sha,status:'completed',conclusion:'success',...change.ciJob}]});
-  if(path==='/actions/runs/200/attempts/2/jobs')return Response.json({jobs:change.stageJobs||['release-gate','deploy','verify-public'].map(name=>({name,run_id:200,head_sha:stageControl,status:'completed',conclusion:'success'}))});
+  if(path==='/actions/runs/100/attempts/1/jobs')return Response.json({jobs:[{name:'verify',run_id:100,head_sha:candidate,status:'completed',conclusion:'success',...change.ciJob}]});
+  if(path==='/actions/runs/'+stageId+'/attempts/'+stageAttempt+'/jobs')return Response.json({jobs:change.stageJobs||['release-gate','deploy','verify-public'].map(name=>({name,run_id:stageId,head_sha:stageControl,status:'completed',conclusion:'success'}))});
   if(path==='/actions/runs/100')return Response.json({...ci,...change.latestCi});
-  if(path==='/actions/runs/200')return Response.json(stage);
+  if(path==='/actions/runs/'+stageId)return Response.json(stage);
   if(path==='/actions/runs/300')return Response.json(production);
   throw Error('Unexpected external evidence request: '+url.href);
  };
@@ -110,6 +110,82 @@ test('actual staging run, health, all three job identities and full five-check r
  for(const change of [{releaseSha:'b'.repeat(40)},{stagingRunId:201},{stagingReleaseId:'200-1'},{observedAt:new Date(now-120000).toISOString()},{observedAt:new Date(now+1000).toISOString()},{checks:{...good.checks,mailGateway:{status:'disabled',evidence:'verification/mail.json'}}},{checks:{...good.checks,familyAuth:{status:'pending',evidence:'verification/auth.json'}}},{checks:{...good.checks,showAudioAndLiveCall:{status:'passed',evidence:'https://evil.example/proof'}}},{extra:'unreviewed'}])assert.throws(()=>validateProtectedProductionAcceptance(JSON.stringify({...good,...change}),binding));
  const fixture=githubFixture();await assert.rejects(verifyProtectedProductionRelease(profile,input(),proofOptions(fixture,{loadAcceptance:async()=>{throw Error('missing');}})),/record is missing/);await assert.rejects(verifyProtectedProductionRelease(profile,input(),proofOptions(fixture,{loadRootPolicy:async()=>JSON.stringify({productionProfileSha256:'0'.repeat(64)})})),/profile pin/);
 });
+// The decision and profile are public. All provider responses, the clock and
+// both protected file reads are local fixtures, including after the expiry date.
+const decision=JSON.parse(readFileSync(new URL('../infra/production/decisions/vlampie-v3-2026-12-22.json',import.meta.url)));
+const productionProfile=JSON.parse(readFileSync(new URL('../infra/production/profile.json',import.meta.url)));
+const approved=Date.parse(decision.approvedAt);
+const relativeTime=ms=>new Date(approved+ms).toISOString();
+function checkReleaseException(change={}){
+ const candidate=change.candidate??decision.releaseSha;
+ const stageId=change.stageId??decision.stagingRunId,stageAttempt=change.stageAttempt??Number(decision.stagingReleaseId.split('-')[1]);
+ const productionAttempt=change.productionAttempt??1;
+ const fixture=githubFixture({
+  ciJob:change.ciJob,stageJobs:change.stageJobs,ancestry:change.ancestry,
+  stage:{run_started_at:relativeTime(-120000),updated_at:relativeTime(-60000),...change.stage},
+  health:{configVersion:decision.stagingConfig,...change.health},
+  production:{created_at:relativeTime(10000),run_attempt:productionAttempt,...change.production},
+ },candidate,stageId,stageAttempt);
+ const record={
+  format:2,decisionSha256:sha256(JSON.stringify(decision)),releaseSha:candidate,
+  stagingReleaseId:stageId+'-'+stageAttempt,controlSha:head,productionRunId:300,productionAttempt,...change.record,
+ };
+ const policy={productionProfileSha256:profileDigest(productionProfile),allowedConfigIds:[decision.productionConfig],...change.policy};
+ return verifyProtectedProductionRelease(productionProfile,{...input(),sha:candidate,deploymentRun:{id:'300',attempt:productionAttempt}},{
+  fetchFn:fixture.fetchFn,now:change.now??approved+30000,
+  loadRootPolicy:async path=>{
+   assert.equal(path,'/etc/dg-sites/'+decision.siteId+'/protected-deploy.json');
+   return JSON.stringify(policy);
+  },
+  loadAcceptance:async path=>{
+   assert.equal(path,'/etc/dg-sites/'+decision.siteId+'/staging-acceptance/'+candidate+'.json');
+   return JSON.stringify(record)+(change.terminator??'\n');
+  },
+ });
+}
+
+test('Vlampie V3 exception records an explicit waiver without reporting any practice check as passed',async()=>{
+ const proof=await checkReleaseException();
+ assert.equal(proof.sha,decision.releaseSha);
+ assert.equal(proof.staging.id,decision.stagingRunId);
+ assert.equal(proof.staging.releaseId,decision.stagingReleaseId);
+ assert.equal(proof.staging.configVersion,decision.stagingConfig);
+ assert.equal(proof.acceptanceRequired,true);
+ assert.equal(proof.stagingAcceptance.source,'root-only-release-exception');
+ assert.equal(proof.stagingAcceptance.waived,true);
+ assert.deepEqual(proof.stagingAcceptance.observations,decision.observations);
+ assert.doesNotMatch(JSON.stringify(proof.stagingAcceptance),/"status":"passed"/);
+ assert.deepEqual(Object.keys(decision.observations).sort(),[...PROTECTED_PRODUCTION_ACCEPTANCE_CHECKS].sort());
+ assert(!Object.values(decision.observations).includes('passed'));
+ assert(!JSON.stringify(proof).includes(input().githubToken));
+});
+
+test('Vlampie V3 exception still requires green CI, main ancestry and the exact healthy staging release',async()=>{
+ for(const change of [
+  {ciJob:{conclusion:'failure'}},{ancestry:'behind'},{stage:{conclusion:'failure'}},{stageJobs:[]},
+  {health:{status:'unhealthy'}},{health:{revision:sha}},{health:{configVersion:'other-stage'}},
+  // Even synchronized substitutions in CI, health, workflow and the private
+  // record must not transfer the public decision to a different candidate.
+  {candidate:sha},{stageId:decision.stagingRunId+1},{stageAttempt:2},
+  {stage:{updated_at:relativeTime(5000)}},
+  {policy:{allowedConfigIds:undefined}},{policy:{allowedConfigIds:['other-production']}},{policy:{allowedConfigIds:[decision.productionConfig,'extra']}},
+ ])await assert.rejects(checkReleaseException(change),JSON.stringify(change));
+});
+
+test('Vlampie V3 exception is time bounded and locked to one workflow control source, run and attempt',async()=>{
+ const expires=Date.parse(decision.expiresAt);
+ await checkReleaseException({now:approved,stage:{updated_at:relativeTime(0)},production:{created_at:relativeTime(0)}});
+ await checkReleaseException({now:expires-1});
+ for(const change of [
+  {now:approved-1},{now:expires},{now:expires+1},{production:{created_at:relativeTime(-1)}},
+  {production:{created_at:relativeTime(30001)}},{production:{created_at:'invalid'}},
+  {production:{head_sha:stageControl},record:{controlSha:stageControl}},{production:{status:'completed',conclusion:'success'}},
+  {productionAttempt:2},{record:{controlSha:stageControl}},{record:{productionRunId:301}},{record:{productionAttempt:2}},
+  {record:{releaseSha:sha}},{record:{stagingReleaseId:'200-2'}},
+  {record:{decisionSha256:'0'.repeat(64)}},{record:{extra:'unreviewed'}},{terminator:''},
+ ])await assert.rejects(checkReleaseException(change),JSON.stringify(change));
+});
+
 test('hosted gate may report pending root acceptance but cannot manufacture the five-check root receipt',async()=>{
  const fixture=githubFixture(),result=await verifyProtectedProductionRelease(profile,input(),{...proofOptions(fixture),requireAcceptance:false,loadAcceptance:()=>{throw Error('Hosted code cannot read root acceptance');}});assert.equal(result.acceptanceRequired,false);assert(!result.stagingAcceptance);
  const b=await bundle();assert(b.files['release-gate.mjs'].content.includes('runInstalledProtectedProductionGate'));assert(b.files['release-gate.mjs'].content.includes('requireAcceptance = true'));assert(!b.files['deploy-helper.py'].content.includes('requireAcceptance'));

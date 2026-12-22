@@ -3,6 +3,7 @@ import {dirname,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {validateProductionProfile,loadProductionProfile,profileDigest,sha256} from './production-profile.mjs';
 import {verifyRelease,readJsonInput,ReleaseGateError} from '../../infra/protected/release-gate.mjs';
+import decision from '../../infra/production/decisions/vlampie-v3-2026-12-22.json' with {type:'json'};
 
 const requireValue=(condition,message)=>{if(!condition)throw new ReleaseGateError(message);};
 const SHA=/^[a-f0-9]{40}$/;
@@ -33,6 +34,35 @@ export function validateProtectedProductionAcceptance(raw,{releaseSha,stagingRun
  }
  return {source:'root-only-production-staging-acceptance-record',observedAt:value.observedAt,checks:PROTECTED_PRODUCTION_ACCEPTANCE_CHECKS,digest:sha256(JSON.stringify(value))};
 }
+// The reviewed decision alone grants no permission. A separate private root
+// record must name the exact production run and control commit. A GitHub rerun
+// increments run_attempt, so even the original run cannot reuse the decision.
+function validateReleaseException(raw,{profile,policy,ci,staging,production,now}){
+ const approved=Date.parse(decision.approvedAt),expires=Date.parse(decision.expiresAt);
+ const created=Date.parse(production.created_at);
+ requireValue(staging.notBefore<=approved&&approved<=created&&created<=now&&now<expires,
+  'Release exception is outside its approved window');
+ requireValue(profile.siteId===decision.siteId&&ci.sha===decision.releaseSha&&
+  staging.id===decision.stagingRunId&&staging.releaseId===decision.stagingReleaseId&&
+  staging.configVersion===decision.stagingConfig,'Release exception belongs to different staging evidence');
+ // The broker checks the requested config against this same policy before
+ // calling the gate. This decision is valid only for a singleton allowlist.
+ requireValue(profile.configVersion===decision.productionConfig&&
+  Array.isArray(policy.allowedConfigIds)&&policy.allowedConfigIds.length===1&&
+  policy.allowedConfigIds[0]===decision.productionConfig,'Release exception requires the exact production configuration');
+ requireValue(production.head_sha===ci.branchHead&&production.run_attempt===1,
+  'Release exception requires the first attempt on the approved control commit');
+ const binding={
+  format:2,decisionSha256:sha256(JSON.stringify(decision)),releaseSha:ci.sha,
+  stagingReleaseId:staging.releaseId,controlSha:production.head_sha,
+  productionRunId:production.id,productionAttempt:1,
+ };
+ // Match canonical bytes, including field order. Unknown or repeated fields,
+ // alternate encodings and embedded claims about test results are refused.
+ requireValue(raw===JSON.stringify(binding)+'\n','Root release decision differs from the reviewed scope');
+ return {source:'root-only-release-exception',waived:true,decisionId:decision.decisionId,
+  observations:decision.observations,expiresAt:decision.expiresAt,binding,digest:sha256(raw)};
+}
 async function jsonResponse(response,limit=1048576){
  requireValue(response.ok,'Required release evidence is unavailable');const reader=response.body?.getReader();requireValue(reader,'Required release evidence has no body');const chunks=[];let size=0;
  try{for(;;){const part=await reader.read();if(part.done)break;size+=part.value.byteLength;requireValue(size<=limit,'Required release evidence exceeds its bound');chunks.push(part.value);}}finally{if(size>limit)await reader.cancel().catch(()=>{});reader.releaseLock();}
@@ -52,7 +82,7 @@ async function productionRun(api,input,branchHead){
  const workflow=await api('/actions/workflows/deploy-production.yml'),run=await api('/actions/runs/'+input.deploymentRun.id);
  requireValue(workflow.path==='.github/workflows/deploy-production.yml'&&workflow.state==='active'&&Number.isSafeInteger(workflow.id),'Fixed production workflow is unavailable');
  requireValue(run.id===Number(input.deploymentRun.id)&&run.run_attempt===input.deploymentRun.attempt&&run.workflow_id===workflow.id&&run.event==='workflow_dispatch'&&run.head_branch==='main'&&run.head_repository?.full_name==='milobingo/platform'&&run.repository?.full_name==='milobingo/platform'&&run.status==='in_progress'&&run.conclusion===null,'The own running production workflow attempt differs');
- await containedControl(api,run,branchHead);return 'https://github.com/milobingo/platform/actions/runs/'+run.id;
+ await containedControl(api,run,branchHead);return run;
 }
 async function stagingProof(api,pages,input,branchHead,fetchFn){
  let health;try{health=await jsonResponse(await fetchFn('https://milo-staging.dgwebservices.nl/api/health',{headers:{Accept:'application/json','Cache-Control':'no-cache'},redirect:'error',cache:'no-store',signal:AbortSignal.timeout(15000)}),65536);}catch{throw new ReleaseGateError('The actual staging release is unavailable');}
@@ -69,9 +99,9 @@ async function stagingProof(api,pages,input,branchHead,fetchFn){
  return {id:run.id,attempt:run.run_attempt,url:run.html_url,releaseId:health.releaseId,configVersion:health.configVersion,notBefore:Math.max(...times)};
 }
 export async function verifyProtectedProductionRelease(profile,input,{fetchFn=fetch,loadRootPolicy=path=>readProtectedProductionFile(path,32768),loadAcceptance=readProtectedProductionFile,now=Date.now(),requireAcceptance=true}={}){
- const p=validateProductionProfile(profile),paths=protectedProductionGatePaths(p);
+ const p=validateProductionProfile(profile),paths=protectedProductionGatePaths(p);let policy;
  if(requireAcceptance){
-  let policy;try{policy=JSON.parse(await loadRootPolicy(paths.policy));}catch{throw new ReleaseGateError('The root production policy is unavailable');}
+  try{policy=JSON.parse(await loadRootPolicy(paths.policy));}catch{throw new ReleaseGateError('The root production policy is unavailable');}
   requireValue(policy?.productionProfileSha256===profileDigest(p),'Root production policy profile pin differs');
  }
  requireValue(input&&Object.keys(input).length===7&&Object.keys(input).every(key=>['repository','integrationBranch','sha','requiredChecks','githubToken','deploymentRun','deploymentWorkflow'].includes(key))&&input.deploymentWorkflow==='deploy-production.yml','Use only the fixed production release interface');
@@ -79,11 +109,15 @@ export async function verifyProtectedProductionRelease(profile,input,{fetchFn=fe
  // The independent CI gate deliberately receives no caller-selected workflow.
  const candidate={repository:input.repository,integrationBranch:input.integrationBranch,sha:input.sha,requiredChecks:input.requiredChecks,githubToken:input.githubToken};
  const ci=await verifyRelease(candidate,{fetchFn});
- const {api,pages}=githubApi(input.githubToken,fetchFn),deploymentRunUrl=await productionRun(api,input,ci.branchHead);
+ const {api,pages}=githubApi(input.githubToken,fetchFn),production=await productionRun(api,input,ci.branchHead);
+ const deploymentRunUrl='https://github.com/milobingo/platform/actions/runs/'+production.id;
  const staging=await stagingProof(api,pages,input,ci.branchHead,fetchFn);let stagingAcceptance;
  if(requireAcceptance){
   const path=paths.acceptanceDirectory+'/'+input.sha+'.json';let raw;try{raw=await loadAcceptance(path,8192);}catch{throw new ReleaseGateError('The root-only five-check staging acceptance record is missing');}
-  stagingAcceptance={...validateProtectedProductionAcceptance(raw,{releaseSha:input.sha,stagingRunId:staging.id,stagingReleaseId:staging.releaseId,notBefore:staging.notBefore,now}),path};
+  const record=typeof raw==='string'&&raw.startsWith('{"format":2,')
+   ?validateReleaseException(raw,{profile:p,policy,ci,staging,production,now})
+   :validateProtectedProductionAcceptance(raw,{releaseSha:input.sha,stagingRunId:staging.id,stagingReleaseId:staging.releaseId,notBefore:staging.notBefore,now});
+  stagingAcceptance={...record,path};
  }
  return {...ci,deploymentRunUrl,profileDigest:profileDigest(p),staging,...(stagingAcceptance?{stagingAcceptance}:{}),acceptanceRequired:requireAcceptance};
 }
