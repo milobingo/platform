@@ -239,7 +239,7 @@ herstelcredentials zijn opgeruimd. Backup, masterkeys en runtimebundel zijn
 behouden. De nacontrole bevestigt alle zeven bestaande apps gezond en hun
 services, Caddyfragmenten, listeners en release-identiteiten ongewijzigd.
 
-## Productie vereist echte stagingacceptatie
+## Standaard vereist productie echte stagingacceptatie
 
 De [productiegate](../scripts/deploy/protected-production-root-gate.mjs) controleert
 zelfstandig eigen main-afstamming, nieuwste exacte geslaagde CI, de lopende eigen
@@ -278,6 +278,46 @@ configuratie `staging-2026-11-11-v2`. Deze gebruikersverklaring is in het
 root-only acceptatierecord vastgelegd. Codex heeft Google-/mail-/LiveKit-/OBS-
 apparatuur of providers niet zelf gerepeteerd. De verklaring wordt niet
 stilzwijgend aan een nieuwe appcommit of andere stagingrun gekoppeld.
+
+### Eenmalig vrijgavebesluit voor Vlampie V3 op 22 december 2026
+
+De opdrachtgever heeft uitdrukkelijk ingestemd met uitrol van de bestaande
+stagingrelease zonder de ontbrekende praktijkproeven. Het
+[vrijgavebesluit](../infra/production/decisions/vlampie-v3-2026-12-22.json)
+registreert de risico’s en feitelijke waarnemingen. De gewone vijf controles
+houden hun betekenis. Alleen een afzonderlijk, door beheer vastgelegd besluit
+van formaat 2 mag voor deze ene uitrol de praktijkacceptatie vervangen.
+
+- De applicatie blijft exact `7bec4685c0cc636b73357f8ef1981c9706e9c3eb` met
+  [geslaagde CI](https://github.com/milobingo/platform/actions/runs/51070991334)
+  en [stagingrelease 51074847303-1](https://github.com/milobingo/platform/actions/runs/51074847303).
+  De beheerwijziging krijgt een eigen review en CI op main. De productieversie
+  gebruikt de ongewijzigde configuratie `production-2026-11-15-v1`.
+- De vaste GitHub-workflow, het productieprofiel en de rechten blijven gelijk.
+  De beheerder controleert de actieve release, de ruimte voor de build, de
+  werkelijke configuratie en de oorspronkelijke hashes op de host. Vergelijk de
+  bestaande gate byte voor byte met de bundel uit de oude bron. Controleer het
+  verschil met de nieuwe bundel. Installeer uitsluitend de beoordeelde gate en
+  haar bijbehorende hash in de bestaande policy, met een privéback-up en met
+  beide uitrolvergrendelingen vast. Laat alle andere policyvelden intact.
+- De productiehost vereist op het bestaande beschermde acceptatiepad één
+  root-owned bestand met modus 0600. Beheer koppelt dit bestand aan de nieuwe
+  handmatige productierun. De gate vergelijkt de canonieke JSON-regel met het
+  besluit, de geverifieerde workflow en de stagingidentiteit. Het record bevat
+  in volgorde `format` (2), `decisionSha256` (SHA-256 van het met JSON.stringify
+  geserialiseerde besluit), `releaseSha`, `stagingReleaseId`, `controlSha`,
+  `productionRunId` en `productionAttempt` (1). Het bevat geen testuitslagen.
+  De host weigert een andere run of poging, een andere main-stand, afwijkende
+  configuraties en een vrijgave vanaf 16.30 UTC op 22 december 2026.
+- Alleen de praktijkacceptatie valt onder dit besluit. Exacte app-CI,
+  main-afstamming, de geslaagde stagingworkflow en de actuele stagingidentiteit,
+  de eigen lopende productieworkflow, de backendcontrole vóór activatie,
+  de publieke nacontrole en de bestaande herstelprocedure blijven gelden.
+- Archiveer het besluit na deze poging bij de beheerder, ook bij een fout.
+  Herstel de oorspronkelijke gate en policy onder beide vergrendelingen en
+  vergelijk de hashes. Verifieer de appversie en configuratie opnieuw. Voor een
+  volgende poging geldt de normale procedure. Een nieuwe productierun of een
+  herhaling krijgt geen toestemming uit dit record.
 
 ## Een normale productierelease na volledige inrichting
 
