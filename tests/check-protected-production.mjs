@@ -22,7 +22,7 @@ const acceptance=()=>({format:1,releaseSha:sha,stagingRunId:200,stagingReleaseId
 function githubFixture(change={},candidate=sha,stageId=200,stageAttempt=2){
  const calls=[];
  const repository={full_name:profile.repository},base={repository,head_repository:repository,head_branch:'main'};
- const ci={...base,id:100,run_attempt:1,head_sha:candidate,workflow_id:10,status:'completed',conclusion:'success',event:'push'};
+ const ci={...base,id:change.ciId??100,run_attempt:1,head_sha:candidate,workflow_id:10,status:'completed',conclusion:'success',event:'push'};
  const stage={...base,id:stageId,run_attempt:stageAttempt,head_sha:stageControl,workflow_id:20,status:'completed',conclusion:'success',event:'workflow_dispatch',path:'.github/workflows/deploy-staging.yml',html_url:'https://github.com/milobingo/platform/actions/runs/'+stageId,run_started_at:new Date(now-120000).toISOString(),updated_at:new Date(now-60000).toISOString(),...change.stage};
  const production={...base,id:300,run_attempt:1,head_sha:head,workflow_id:30,status:'in_progress',conclusion:null,event:'workflow_dispatch',...change.production};
  const health={status:'ok',revision:candidate,releaseId:stageId+'-'+stageAttempt,configVersion:'staging-v2',...change.health};
@@ -40,9 +40,10 @@ function githubFixture(change={},candidate=sha,stageId=200,stageAttempt=2){
    if(id==='10'&&path.endsWith('/runs'))return Response.json({workflow_runs:change.ciRuns||[ci]});
    const names={'ci.yml':10,'deploy-staging.yml':20,'deploy-production.yml':30};assert(names[id]);return Response.json({id:names[id],state:'active',path:'.github/workflows/'+id});
   }
-  if(path==='/actions/runs/100/attempts/1/jobs')return Response.json({jobs:[{name:'verify',run_id:100,head_sha:candidate,status:'completed',conclusion:'success',...change.ciJob}]});
+  if(path==='/actions/runs/'+ci.id+'/attempts/1/jobs')return Response.json({jobs:[{name:'verify',run_id:ci.id,head_sha:candidate,status:'completed',conclusion:'success',...change.ciJob}]});
   if(path==='/actions/runs/'+stageId+'/attempts/'+stageAttempt+'/jobs')return Response.json({jobs:change.stageJobs||['release-gate','deploy','verify-public'].map(name=>({name,run_id:stageId,head_sha:stageControl,status:'completed',conclusion:'success'}))});
-  if(path==='/actions/runs/100')return Response.json({...ci,...change.latestCi});
+  if(path==='/actions/runs/'+ci.id)return Response.json({...ci,...change.latestCi});
+  if(path==='/actions/runs/300/approvals')return Response.json(change.approvals??[]);
   if(path==='/actions/runs/'+stageId)return Response.json(stage);
   if(path==='/actions/runs/300')return Response.json(production);
   throw Error('Unexpected external evidence request: '+url.href);
@@ -125,7 +126,8 @@ test('the Vlampie B proposal is not production acceptance, even for its exact he
 });
 // The decision and profile are public. All provider responses, the clock and
 // both protected file reads are local fixtures, including after the expiry date.
-const decision=JSON.parse(readFileSync(new URL('../infra/production/decisions/vlampie-v3-2026-12-22.json',import.meta.url)));
+const decision=JSON.parse(readFileSync(new URL('../infra/production/decisions/vlampie-b-7603000-2026-12-24.json',import.meta.url)));
+const deploymentReview={state:'approved',user:{id:decision.reviewerId},environments:[{id:decision.environmentId,name:'production'}]};
 const productionProfile=JSON.parse(readFileSync(new URL('../infra/production/profile.json',import.meta.url)));
 const approved=Date.parse(decision.approvedAt);
 const relativeTime=ms=>new Date(approved+ms).toISOString();
@@ -134,6 +136,7 @@ function checkReleaseException(change={}){
  const stageId=change.stageId??decision.stagingRunId,stageAttempt=change.stageAttempt??Number(decision.stagingReleaseId.split('-')[1]);
  const productionAttempt=change.productionAttempt??1;
  const fixture=githubFixture({
+  ciId:change.ciId??decision.ciRunId,approvals:change.approvals??[deploymentReview],
   ciJob:change.ciJob,stageJobs:change.stageJobs,ancestry:change.ancestry,
   stage:{run_started_at:relativeTime(-120000),updated_at:relativeTime(-60000),...change.stage},
   health:{configVersion:decision.stagingConfig,...change.health},
@@ -157,7 +160,9 @@ function checkReleaseException(change={}){
  });
 }
 
-test('Vlampie V3 exception records an explicit waiver without reporting any practice check as passed',async()=>{
+test('the Vlampie B decision retains the exact proposal scope and all five unconfirmed checks',async()=>{
+ const proposal=JSON.parse(readFileSync(new URL('../infra/production/decisions/vlampie-b-7603000.proposal.json',import.meta.url)));
+ for(const key of ['siteId','releaseSha','ciRunId','stagingRunId','stagingReleaseId','stagingConfig','productionConfig','observations'])assert.deepEqual(decision[key],proposal[key]);
  const proof=await checkReleaseException();
  assert.equal(proof.sha,decision.releaseSha);
  assert.equal(proof.staging.id,decision.stagingRunId);
@@ -173,8 +178,20 @@ test('Vlampie V3 exception records an explicit waiver without reporting any prac
  assert(!JSON.stringify(proof).includes(input().githubToken));
 });
 
-test('Vlampie V3 exception still requires green CI, main ancestry and the exact healthy staging release',async()=>{
+test('Vlampie B requires personal GitHub approval on the exact production run and environment',async()=>{
+ for(const approvals of [
+  [],{},[null],[deploymentReview,deploymentReview],
+  [{...deploymentReview,state:'rejected'}],[{...deploymentReview,state:'pending'}],
+  [{...deploymentReview,user:{id:decision.reviewerId+1}}],[{...deploymentReview,user:null}],
+  [{...deploymentReview,environments:[]}],
+  [{...deploymentReview,environments:[{id:decision.environmentId,name:'staging'}]}],
+  [{...deploymentReview,environments:[{id:decision.environmentId+1,name:'production'}]}],
+ ])await assert.rejects(checkReleaseException({approvals}),/Explicit approval/);
+});
+
+test('Vlampie B still requires the approved green CI run, main ancestry and the exact healthy staging release',async()=>{
  for(const change of [
+  {ciId:decision.ciRunId+1},
   {ciJob:{conclusion:'failure'}},{ancestry:'behind'},{stage:{conclusion:'failure'}},{stageJobs:[]},
   {health:{status:'unhealthy'}},{health:{revision:sha}},{health:{configVersion:'other-stage'}},
   // Even synchronized substitutions in CI, health, workflow and the private
@@ -185,7 +202,7 @@ test('Vlampie V3 exception still requires green CI, main ancestry and the exact 
  ])await assert.rejects(checkReleaseException(change),JSON.stringify(change));
 });
 
-test('Vlampie V3 exception is time bounded and locked to one workflow control source, run and attempt',async()=>{
+test('Vlampie B exception is time bounded and locked to one workflow control source, run and attempt',async()=>{
  const expires=Date.parse(decision.expiresAt);
  await checkReleaseException({now:approved,stage:{updated_at:relativeTime(0)},production:{created_at:relativeTime(0)}});
  await checkReleaseException({now:expires-1});

@@ -3,7 +3,7 @@ import {dirname,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {validateProductionProfile,loadProductionProfile,profileDigest,sha256} from './production-profile.mjs';
 import {verifyRelease,readJsonInput,ReleaseGateError} from '../../infra/protected/release-gate.mjs';
-import decision from '../../infra/production/decisions/vlampie-v3-2026-12-22.json' with {type:'json'};
+import decision from '../../infra/production/decisions/vlampie-b-7603000-2026-12-24.json' with {type:'json'};
 
 const requireValue=(condition,message)=>{if(!condition)throw new ReleaseGateError(message);};
 const SHA=/^[a-f0-9]{40}$/;
@@ -37,11 +37,13 @@ export function validateProtectedProductionAcceptance(raw,{releaseSha,stagingRun
 // The reviewed decision alone grants no permission. A separate private root
 // record must name the exact production run and control commit. A GitHub rerun
 // increments run_attempt, so even the original run cannot reuse the decision.
-function validateReleaseException(raw,{profile,policy,ci,staging,production,now}){
+async function validateReleaseException(raw,{profile,policy,ci,staging,production,now,api}){
  const approved=Date.parse(decision.approvedAt),expires=Date.parse(decision.expiresAt);
  const created=Date.parse(production.created_at);
- requireValue(staging.notBefore<=approved&&approved<=created&&created<=now&&now<expires,
+ requireValue(staging.notBefore<=approved&&approved<=created&&created<expires,
   'Release exception is outside its approved window');
+ requireValue(ci.ciRuns.length===1&&ci.ciRuns[0].runId===decision.ciRunId&&ci.ciRuns[0].attempt===decision.ciAttempt,
+  'Release exception belongs to different CI evidence');
  requireValue(profile.siteId===decision.siteId&&ci.sha===decision.releaseSha&&
   staging.id===decision.stagingRunId&&staging.releaseId===decision.stagingReleaseId&&
   staging.configVersion===decision.stagingConfig,'Release exception belongs to different staging evidence');
@@ -60,6 +62,16 @@ function validateReleaseException(raw,{profile,policy,ci,staging,production,now}
  // Match canonical bytes, including field order. Unknown or repeated fields,
  // alternate encodings and embedded claims about test results are refused.
  requireValue(raw===JSON.stringify(binding)+'\n','Root release decision differs from the reviewed scope');
+ // The proposal and private run binding are insufficient. GitHub must also
+ // report the designated owner's approval for this specific production job.
+ const reviews=await api('/actions/runs/'+production.id+'/approvals');
+ // Read the actual clock after the last remote check. Only fixtures supply a fixed time.
+ const checkedAt=now??Date.now();
+ requireValue(created<=checkedAt&&checkedAt<expires,'Release exception is outside its approved window');
+ requireValue(Array.isArray(reviews)&&reviews.length===1&&reviews[0]?.state==='approved'&&
+  reviews[0].user?.id===decision.reviewerId&&Array.isArray(reviews[0].environments)&&
+  reviews[0].environments.length===1&&reviews[0].environments[0]?.id===decision.environmentId&&
+  reviews[0].environments[0].name==='production','Explicit approval of this production deployment is required');
  return {source:'root-only-release-exception',waived:true,decisionId:decision.decisionId,
   observations:decision.observations,expiresAt:decision.expiresAt,binding,digest:sha256(raw)};
 }
@@ -98,7 +110,7 @@ async function stagingProof(api,pages,input,branchHead,fetchFn){
  const times=[run.run_started_at,run.updated_at].map(value=>Date.parse(value)).filter(Number.isFinite);requireValue(times.length===2,'Staging deployment time is unavailable');
  return {id:run.id,attempt:run.run_attempt,url:run.html_url,releaseId:health.releaseId,configVersion:health.configVersion,notBefore:Math.max(...times)};
 }
-export async function verifyProtectedProductionRelease(profile,input,{fetchFn=fetch,loadRootPolicy=path=>readProtectedProductionFile(path,32768),loadAcceptance=readProtectedProductionFile,now=Date.now(),requireAcceptance=true}={}){
+export async function verifyProtectedProductionRelease(profile,input,{fetchFn=fetch,loadRootPolicy=path=>readProtectedProductionFile(path,32768),loadAcceptance=readProtectedProductionFile,now,requireAcceptance=true}={}){
  const p=validateProductionProfile(profile),paths=protectedProductionGatePaths(p);let policy;
  if(requireAcceptance){
   try{policy=JSON.parse(await loadRootPolicy(paths.policy));}catch{throw new ReleaseGateError('The root production policy is unavailable');}
@@ -115,7 +127,7 @@ export async function verifyProtectedProductionRelease(profile,input,{fetchFn=fe
  if(requireAcceptance){
   const path=paths.acceptanceDirectory+'/'+input.sha+'.json';let raw;try{raw=await loadAcceptance(path,8192);}catch{throw new ReleaseGateError('The root-only five-check staging acceptance record is missing');}
   const record=typeof raw==='string'&&raw.startsWith('{"format":2,')
-   ?validateReleaseException(raw,{profile:p,policy,ci,staging,production,now})
+   ?await validateReleaseException(raw,{profile:p,policy,ci,staging,production,now,api})
    :validateProtectedProductionAcceptance(raw,{releaseSha:input.sha,stagingRunId:staging.id,stagingReleaseId:staging.releaseId,notBefore:staging.notBefore,now});
   stagingAcceptance={...record,path};
  }
