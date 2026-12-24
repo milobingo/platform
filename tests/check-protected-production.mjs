@@ -110,6 +110,19 @@ test('actual staging run, health, all three job identities and full five-check r
  for(const change of [{releaseSha:'b'.repeat(40)},{stagingRunId:201},{stagingReleaseId:'200-1'},{observedAt:new Date(now-120000).toISOString()},{observedAt:new Date(now+1000).toISOString()},{checks:{...good.checks,mailGateway:{status:'disabled',evidence:'verification/mail.json'}}},{checks:{...good.checks,familyAuth:{status:'pending',evidence:'verification/auth.json'}}},{checks:{...good.checks,showAudioAndLiveCall:{status:'passed',evidence:'https://evil.example/proof'}}},{extra:'unreviewed'}])assert.throws(()=>validateProtectedProductionAcceptance(JSON.stringify({...good,...change}),binding));
  const fixture=githubFixture();await assert.rejects(verifyProtectedProductionRelease(profile,input(),proofOptions(fixture,{loadAcceptance:async()=>{throw Error('missing');}})),/record is missing/);await assert.rejects(verifyProtectedProductionRelease(profile,input(),proofOptions(fixture,{loadRootPolicy:async()=>JSON.stringify({productionProfileSha256:'0'.repeat(64)})})),/profile pin/);
 });
+test('the Vlampie B proposal is not production acceptance, even for its exact healthy staging release',async()=>{
+ const raw=readFileSync(new URL('../infra/production/decisions/vlampie-b-7603000.proposal.json',import.meta.url),'utf8');
+ const proposal=JSON.parse(raw);
+ assert.equal(proposal.status,'pending-review');
+ assert.deepEqual(proposal.observations,Object.fromEntries(PROTECTED_PRODUCTION_ACCEPTANCE_CHECKS.map(key=>[key,'unconfirmed'])));
+ assert.equal(proposal.stagingReleaseId,proposal.stagingRunId+'-1');
+ const fixture=githubFixture({health:{configVersion:proposal.stagingConfig}},proposal.releaseSha,proposal.stagingRunId,1);
+ const candidate={...input(),sha:proposal.releaseSha};
+ const options=proofOptions(fixture,{loadAcceptance:async()=>raw});
+ const hosted=await verifyProtectedProductionRelease(profile,candidate,{...options,requireAcceptance:false});
+ assert.equal(hosted.staging.releaseId,proposal.stagingReleaseId);
+ await assert.rejects(verifyProtectedProductionRelease(profile,candidate,options),/Root staging acceptance/);
+});
 // The decision and profile are public. All provider responses, the clock and
 // both protected file reads are local fixtures, including after the expiry date.
 const decision=JSON.parse(readFileSync(new URL('../infra/production/decisions/vlampie-v3-2026-12-22.json',import.meta.url)));

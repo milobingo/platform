@@ -1,0 +1,27 @@
+{
+  "type": "one-production-dispatch-proposal",
+  "status": "pending-review",
+  "requestedOn": "2026-12-24",
+  "siteId": "milobingo-production",
+  "releaseSha": "760300082309e928513ea3f9cec9b863e2647167",
+  "ciRunId": 51499831483,
+  "stagingRunId": 51503070544,
+  "stagingReleaseId": "51503070544-1",
+  "stagingConfig": "staging-vlampie-v5-2026-12-15",
+  "productionConfig": "production-2026-11-15-v1",
+  "previousRelease": {
+    "releaseSha": "7bec4685c0cc636b73357f8ef1981c9706e9c3eb",
+    "releaseId": "51091254161-1"
+  },
+  "requestedScope": "Eén nieuwe productierun voor deze appversie en stagingrelease, uitsluitend na beoordeling en formele vrijgave. Het besluit vervalt na de eerste poging, ook bij een fout. De eerdere poging 51503724886-1 blijft afgesloten.",
+  "riskAcceptance": "De opdrachtgever aanvaardt het risico van de ontbrekende praktijkbevestigingen. Gezinnen kunnen problemen ondervinden bij aanmelden, bestellen of mail ontvangen. Regietoegang, showaudio en live bellen zijn op deze stagingrelease niet volledig in de praktijk bevestigd.",
+  "observations": {
+    "familyAuth": "unconfirmed",
+    "regieAuthorization": "unconfirmed",
+    "ordersAndPdf": "unconfirmed",
+    "mailGateway": "unconfirmed",
+    "showAudioAndLiveCall": "unconfirmed"
+  },
+  "retainedChecks": "De controles op bron, CI, staging, productieconfiguratie, backend, publieke bereikbaarheid en terugval blijven van kracht. De beheerder legt de geldigheidsduur en de binding aan de goedgekeurde run afzonderlijk vast.",
+  "exclusions": "Geen wijziging aan spelregels, showgegevens, boekjes, QR-routes of database. Geen tweede poging of hergebruik voor een andere versie."
+}
