@@ -1,0 +1,42 @@
+.v4lt{
+  position:absolute;inset:0;isolation:isolate;overflow:hidden;container-type:size;
+  color:#fffaf0;background:radial-gradient(ellipse at 50% 65%,#183bbe,#020c28);
+  text-align:center;font-family:'Manrope','DM Sans',system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;pointer-events:none;user-select:none;
+}
+.v4lt>canvas,.v4lt>img.v4lt-brand,.v4lt .v4lt-caption>img.v4lt-prize{
+  position:absolute;display:block;max-width:none;max-height:none;object-fit:contain;inset:auto;margin:0;padding:0;border:0;background:none
+}
+.v4lt>canvas{inset:0;width:100%;height:100%;object-fit:fill}
+.v4lt>img.v4lt-brand{top:4.7cqh;left:3.5cqw;width:13.6cqw;height:17cqh;filter:drop-shadow(0 .3cqw .65cqw #02082580)}
+.v4lt .v4lt-heading{
+  position:absolute;top:5.9cqh;left:17%;width:66%;display:grid;justify-items:center;gap:1cqh;
+  color:#fff;text-shadow:0 .2cqw .08cqw #020a2f,0 .3cqw 1cqw #02081d;
+}
+.v4lt .v4lt-heading span,.v4lt .v4lt-caption span{
+  display:block;font:800 2.12cqw/1 'DM Sans',system-ui,sans-serif;letter-spacing:.14em;color:#ffdb8d;text-transform:uppercase;
+}
+.v4lt .v4lt-heading span{display:flex;align-items:center;gap:1.55cqw}
+.v4lt .v4lt-heading span::before,.v4lt .v4lt-heading span::after{
+  display:block;content:'';width:7.3cqw;height:.13cqw;background:linear-gradient(90deg,transparent,#ffd479);
+}
+.v4lt .v4lt-heading span::after{transform:rotate(180deg)}
+.v4lt .v4lt-heading strong{font:800 4.65cqw/1.03 'Manrope','DM Sans',system-ui,sans-serif;letter-spacing:-.043em;color:white;white-space:nowrap}
+.v4lt .v4lt-caption{
+  position:absolute;bottom:4.9cqh;left:50%;transform:translateX(-50%);box-sizing:border-box;
+  width:max-content;max-width:84cqw;min-height:14cqh;padding:1.8cqh 4.1cqw;
+  display:flex;align-items:center;justify-content:center;gap:1.8cqw;
+  border:.15cqw solid transparent;border-radius:2.55cqw;
+  background:linear-gradient(164deg,#1549ac,#0b255f 28%,#05143a 73%,#143976) padding-box,linear-gradient(115deg,#c98934,#fff2b1,#ffa736,#fff6c2,#b36a12) border-box;
+  box-shadow:inset 0 .17cqw .12cqw #ffffff2b,0 .5cqw 1.15cqw #00063fa8;
+}
+.v4lt .v4lt-caption>div{min-width:0;display:grid;gap:.45cqh;text-align:center;justify-items:center}
+.v4lt .v4lt-caption span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:100%;letter-spacing:.05em;font-size:1.94cqw;line-height:1.13}
+.v4lt .v4lt-caption strong{
+  color:white;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  overflow-wrap:anywhere;letter-spacing:-.03em;line-height:1.08;font-family:'Manrope','DM Sans',system-ui,sans-serif;font-weight:800;
+}
+.v4lt .v4lt-caption>img.v4lt-prize{position:relative;width:9.6cqw;height:14.2cqh;flex:none;margin:-1cqh 0 -1cqh -1.5cqw;filter:drop-shadow(0 .3cqw .5cqw #0007)}
+.v4lt .v4lt-heading,.v4lt .v4lt-caption,.v4lt .v4lt-caption>div,.v4lt .v4lt-caption span,.v4lt .v4lt-caption strong{box-sizing:border-box}
+.v4lt .v4lt-readout{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%);white-space:nowrap}
+.v4lt .v4lt-fallback{position:absolute;inset:27cqh 0 auto;font-size:15cqw;color:#ffdb8d;font-weight:800;letter-spacing:.03em}

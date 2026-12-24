@@ -18,7 +18,7 @@ const ASSETS='/assets/milo-friends/characters/';
 const LABELS={milo:'Milo Magico',stella:'Stella Sterrenstof',otto:'Otto Octa',pip:'Pip Popcorn',lola:'Lola Lumière',bella:'Bella Bellissimo',piko:'Professor Piko',bruno:'Bruno Bonbon',nino:'Nino Nonsens',benny:'Benny Bubbels',kora:'Kapitein Kora',coco:'Coco Calypso'};
 const cache=new Map();
 let productionAssets;
-function loadProductionAssets(){return productionAssets??=Promise.all(['race-environments.png','show-environments.png','game-sprites.png','horse-gallop-atlas.png','gift-components-atlas.png','hosts/milo-games.webp'].map(name=>loadImage('/assets/'+name).catch(()=>null))).then(([races,shows,sprites,gallop,giftParts,brandBackground])=>({races,shows,sprites,gallop,giftParts,brandBackground,brandId:'milo'}));}
+function loadProductionAssets(){return productionAssets??=Promise.all(['race-environments.webp','show-environments.webp','game-sprites.webp','horse-gallop-atlas.webp','gift-components-atlas.webp','hosts/milo-games.webp'].map(name=>loadImage('/assets/'+name).catch(()=>null))).then(([races,shows,sprites,gallop,giftParts,brandBackground])=>({races,shows,sprites,gallop,giftParts,brandBackground,brandId:'milo'}));}
 export const MAGIC_MOMENTS=MAGIC_CUES;
 
 function loadImage(src){

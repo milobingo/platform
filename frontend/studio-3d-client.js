@@ -1,3 +1,4 @@
+import {preview as rehearsalServices} from './studio-environment.js';
 /** The visualisation client shares the existing producer. It never owns audio. */
 export async function studio3DRequest(gameId,{body,signal,fetcher=globalThis.fetch}={}){
  const response=await fetcher('/api/studio-3d?game='+encodeURIComponent(gameId),{
@@ -23,7 +24,7 @@ export function studio3DBinding(status,engine,action,fields={},requestId=crypto.
 
 export const STUDIO_TRANSITION_LABELS=Object.freeze({
  'waiting-engine':'Wachten op studioverbinding',applying:'Wordt in de studio toegepast',
- 'waiting-output':'Studio toegepast · wachten op OBS',confirmed:'Uitgezonden beeld bevestigd',failed:'Overgang mislukt',
+ 'waiting-output':'Studio toegepast · wachten op OBS',confirmed:(rehearsalServices?'Lokale beeldkeuze bevestigd':'Uitgezonden beeld bevestigd'),failed:'Overgang mislukt',
 });
 
 /** A monitor URL is authenticated through this platform, never an arbitrary URL. */

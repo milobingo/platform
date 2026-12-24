@@ -1,8 +1,9 @@
+import {store as localStorage} from '../storage.js';
 // Google Cast Web Sender, Default Media Receiver: no receiver account or paid
 // service is required. Actual receiver playback, not loadMedia(), mutes local sound.
 const sdkLoads=new WeakMap();
 export const CAST_RECEIVER_MARKER='milo-programme-cast-receiver-v1';
-const browserStorage=()=>{try{return globalThis.localStorage;}catch{return null;}};
+const browserStorage=()=>{try{return localStorage;}catch{return null;}};
 export function castReceiverMayBeActive(storage=browserStorage()){try{return !!storage?.getItem(CAST_RECEIVER_MARKER);}catch{return false;}}
 export function loadCastSDK(win=globalThis.window,doc=globalThis.document){
  if(win?.cast?.framework&&win?.chrome?.cast)return Promise.resolve({framework:win.cast.framework,cast:win.chrome.cast});

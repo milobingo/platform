@@ -21,6 +21,7 @@
     "ws": "8.22.1"
   },
   "scripts": {
+    "dev:vlampie": "node development/dev.mjs",
     "dev": "node scripts/prepare-next.mjs && MILO_LOCAL_AUTH=true WATCHPACK_POLLING=true next dev --webpack --hostname 127.0.0.1 --port ${PORT:-4173}",
     "build": "node scripts/prepare-next.mjs && next build --webpack && node scripts/package-standalone.mjs",
     "start": "next start --hostname 127.0.0.1 --port ${PORT:-4173}",

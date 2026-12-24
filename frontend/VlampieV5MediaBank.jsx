@@ -1,3 +1,4 @@
+import {store as localStorage} from '../storage.js';
 import React,{useEffect,useRef,useState} from 'react';
 import {Button,Modal} from './components.jsx';
 import {studio3DBinding} from './studio-3d-client.js';

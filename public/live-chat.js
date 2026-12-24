@@ -1,3 +1,4 @@
+import {installChatFollow} from './live-chat-follow.js';
 import {bt} from './brand-ui.js?v=37';
 import {FAMILY_REACTIONS,familyReaction} from './family-reactions.js';
 const EMOJI = ['😀','🥳','🤩','😍','😂','👏','🙌','👍','❤️','🔥','🎉','🎁','⭐','🍀','🎯','🏆','🎄','🍪','👋','💃'];
@@ -22,7 +23,7 @@ export class LiveChat {
   this.root.innerHTML=`<header class="lc-header"><div class="lc-heading"><span class="lc-eyebrow">SAMEN IN DE SHOW</span><h2>${this.simulated?'Demochat':'Live chat'} <span class="lc-status" data-ref="status" role="status">Kies een spel</span></h2></div><button type="button" class="lc-icon-button lc-manage" data-action="members" title="Chat beheren" aria-label="Chat beheren" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 7h16M4 17h16M8 4v6m8 4v6"/></svg></button></header><div class="lc-body"><div class="lc-messages" data-ref="messages" role="log" aria-label="Berichten in de showchat" aria-live="off" tabindex="0"></div><div class="lc-empty" data-ref="empty"><span class="lc-empty-icon" aria-hidden="true">✦</span><strong data-ref="emptyTitle">De show begint samen</strong><p data-ref="emptyText">Kies een spel om de chat te openen.</p><button type="button" class="lc-button" data-action="retry" data-ref="retry" hidden>Opnieuw verbinden</button></div><button type="button" class="lc-new-messages" data-action="latest" data-ref="latest" hidden></button></div><div class="lc-notice" data-ref="notice" role="status" hidden></div><form class="lc-composer" data-ref="form"><div class="lc-compose-meta"><label class="lc-person-label" data-ref="personLabel"><span>Je reageert als</span><select data-ref="profile" aria-label="Kies wie reageert" hidden></select><strong data-ref="identity">—</strong></label><span class="lc-char-count" data-ref="count">0 / 500</span></div><div class="lc-input-wrap"><textarea data-ref="input" rows="2" maxlength="500" placeholder="Typ een bericht of vraag met @${bt("Vlampie")}…" aria-label="Je chatbericht" disabled></textarea></div><div class="lc-compose-footer"><button type="button" class="lc-emoji-button" data-action="emoji" data-ref="emojiButton" aria-label="Emoji toevoegen" aria-expanded="false" disabled><span aria-hidden="true">☺</span><span>Emoji</span></button><span class="lc-compose-hint" data-ref="hint">Enter om te verzenden</span><button type="submit" class="lc-send" data-ref="send" disabled><span data-ref="sendLabel">Verstuur</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m4 4 17 8-17 8 3-8-3-8Z M7 12h14"/></svg></button></div><div class="lc-emoji-picker" data-ref="emoji" role="group" aria-label="Kies een emoji" hidden></div></form><section class="lc-overlay" data-ref="overlay" role="dialog" aria-modal="false" aria-label="Chat beheren" hidden><header><div><span class="lc-eyebrow">CHATBEHEER</span><h3 data-ref="overlayTitle">Deelnemers</h3></div><button type="button" class="lc-icon-button" data-action="close-overlay" aria-label="Chatbeheer sluiten">×</button></header><div class="lc-overlay-content" data-ref="overlayContent"></div></section><span class="lc-sr-only" data-ref="announcer" aria-live="polite" aria-atomic="true"></span>`;
   this.refs=Object.fromEntries([...this.root.querySelectorAll('[data-ref]')].map(node=>[node.dataset.ref,node]));
   this.refs.input.rows=this.compact?1:2;
-  if(this.quickReactions){const reactions=el('div','lc-quick-reactions');reactions.setAttribute('role','group');reactions.setAttribute('aria-label','Korte publieksreactie');for(const reaction of FAMILY_REACTIONS){const control=button(reaction.text,'quick-reaction','lc-quick-reaction');control.dataset.reactionId=reaction.id;control.setAttribute('aria-label','Reageer met '+reaction.label);control.disabled=true;reactions.append(control);}this.refs.form.before(reactions);this.reactionControls=[...reactions.querySelectorAll('button')];}
+  if(this.quickReactions){const reactions=el('div','lc-quick-reactions');reactions.setAttribute('role','group');reactions.setAttribute('aria-label','Korte publieksreactie');for(const reaction of FAMILY_REACTIONS){const control=button(reaction.text,'quick-reaction','lc-quick-reaction');if(this.root.closest?.('.vs-chat-layer')){const icon=el('span','lc-reaction-emoji',reaction.text.split(' ')[0]);icon.setAttribute('aria-hidden','true');control.replaceChildren(icon,el('span','lc-reaction-label',reaction.label));control.title=reaction.text;}control.dataset.reactionId=reaction.id;control.setAttribute('aria-label','Reageer met '+reaction.label);control.disabled=true;reactions.append(control);}this.refs.form.before(reactions);this.reactionControls=[...reactions.querySelectorAll('button')];}
   this.manageButton=this.root.querySelector('.lc-manage');
   for(const emoji of EMOJI){const node=button(emoji,'insert-emoji','lc-emoji-option');node.dataset.emoji=emoji;node.setAttribute('aria-label',`Emoji ${emoji}`);this.refs.emoji.append(node);}
   const signal=this.listenerController.signal;
@@ -31,7 +32,7 @@ export class LiveChat {
   this.refs.input.addEventListener('input',()=>this.updateComposer(),{signal});
   this.refs.input.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing&&event.keyCode!==229){event.preventDefault();void this.send();}if(event.key==='Escape'&&!this.refs.emoji.hidden){event.preventDefault();event.stopPropagation();this.toggleEmoji(false);}},{signal});
   this.refs.profile.addEventListener('change',()=>{this.selectedProfile=this.refs.profile.value;this.pendingDraft=null;this.updateComposer();},{signal});
-  this.refs.messages.addEventListener('scroll',()=>{if(this.nearBottom())this.clearUnread();},{signal,passive:true});
+  this.follow=installChatFollow(this);
   this.root.addEventListener('keydown',event=>{if(event.key==='Escape'&&(!this.refs.emoji.hidden||!this.refs.overlay.hidden)){event.preventDefault();event.stopPropagation();this.toggleEmoji(false);this.closeOverlay();}},{signal});
   this.refs.input.maxLength=1000;
   if(typeof window!=='undefined')window.addEventListener('online',()=>{if(this.gameId&&!this.disposed&&!this.terminalError){if(!this.initialized)void this.initialLoad(this.epoch);else{this.beginPolling();this.scheduleStream(0);}}},{signal});
@@ -41,6 +42,7 @@ export class LiveChat {
   const id=String(gameId||'');
   if(id===this.gameId){if(profiles&&this.self){this.self={...this.self,profiles};this.updateIdentity();}return this.readyPromise;}
   this.stopTransport();this.gameId=id;this.epoch++;this.cursor=0;this.messages.clear();this.deletedIds.clear();this.members.clear();this.nodes.clear();this.self=null;this.sending=false;this.pendingDraft=null;this.pendingReaction=null;this.selectedProfile='';this.unread=0;this.lastSync=0;this.failures=0;this.serverOffset=0;this.selfVersion={cursor:-1,time:0};this.initialFailures=0;this.initialBusy=false;this.terminalError=false;
+  this.follow.reset();
   this.refs.messages.replaceChildren();this.refs.input.value='';this.refs.announcer.textContent='';this.refs.latest.hidden=true;this.closeOverlay();this.toggleEmoji(false);this.notice('');
   this.controller=new AbortController();this.updateIdentity();
   if(!id){this.status('empty','Kies een spel','Selecteer een spel om de showchat te openen.');this.empty('De show begint samen','Kies een spel om de chat te openen.');this.readyPromise=Promise.resolve();return this.readyPromise;}
@@ -77,7 +79,7 @@ export class LiveChat {
   if(!snapshot&&responseCursor<this.cursor)return;
   if(Number.isFinite(Number(data.serverTime)))this.serverOffset=Number(data.serverTime)-Date.now();
   this.acceptSelf(data);
-  const atBottom=this.nearBottom(),anchor=atBottom?null:this.readingAnchor(),before=new Set(this.messages.keys()),newMessages=[];
+  const before=new Set(this.messages.keys()),newMessages=[];
   if(snapshot||data.reset||Array.isArray(data.messages)){
    this.messages.clear();for(const message of data.messages||[])this.setMessage(message);
    this.cursor=Math.max(0,Number(data.cursor)||0);
@@ -92,8 +94,8 @@ export class LiveChat {
    this.cursor=Math.max(this.cursor,Number(data.cursor)||0);
   }
   for(const [id,message]of this.messages)if(!before.has(id)&&!message.deleted)newMessages.push(message);
-  this.lastSync=Date.now();this.renderMessages();if(anchor)this.restoreAnchor(anchor);
-  if(snapshot||atBottom)this.scrollBottom();else if(newMessages.length){this.unread+=newMessages.length;this.refs.latest.textContent=`${this.unread} nieuw${this.unread===1?' bericht':'e berichten'} ↓`;this.refs.latest.hidden=false;}
+  this.lastSync=Date.now();this.renderMessages();
+  if(snapshot)this.scrollBottom();else if(!this.follow.following&&newMessages.length){this.unread+=newMessages.length;this.refs.latest.textContent=`${this.unread} nieuw${this.unread===1?' bericht':'e berichten'} ↓`;this.refs.latest.hidden=false;}
   if(!snapshot&&newMessages.length){const last=newMessages.at(-1);this.refs.announcer.textContent=newMessages.length>1?`${newMessages.length} nieuwe berichten. ${last.name}: ${last.text}`:`${last.name}: ${last.text}`;}
   if(data.hasMore)this.beginPolling(0);
  }
@@ -132,6 +134,7 @@ export class LiveChat {
   this.refs.form.setAttribute('aria-busy',String(this.sending));
  }
  renderMessages(){
+  this.follow.beforeRender();
   const messages=[...this.messages.values()].sort((a,b)=>Number(a.seq)-Number(b.seq)).slice(-300),wanted=new Set(messages.map(message=>String(message.id)));
   for(const id of this.messages.keys())if(!wanted.has(id))this.messages.delete(id);
   for(const [id,node]of this.nodes)if(!wanted.has(id)){node.remove();this.nodes.delete(id);}
@@ -142,7 +145,7 @@ export class LiveChat {
    if(this.refs.messages.children[position]!==node)this.refs.messages.insertBefore(node,this.refs.messages.children[position]||null);position++;
    if(node._signature===signature)continue;node._signature=signature;node.replaceChildren();
    node.className=`lc-message${message.role==='host'?' lc-message-host':''}${message.deleted?' lc-message-deleted':''}${message.memberId===this.self?.memberId?' lc-message-own':''}`;
-   const meta=el('div','lc-message-meta'),name=el('strong','lc-message-name',message.role==='host'?'Host':message.name||'Speler');meta.append(name);
+   const meta=el('div','lc-message-meta'),name=el('strong','lc-message-name',message.role==='host'?(this.root.closest?.('.vs-chat-layer')?'Vlampie':'Host'):message.name||'Speler');meta.append(name);
    if(!message.deleted&&message.moderationState==='pending')meta.append(el('span','lc-role lc-message-pending','Wacht op goedkeuring'));
    if(['host','moderator'].includes(message.role))meta.append(el('span',`lc-role lc-role-${message.role}`,ROLES[message.role]));
    const time=el('time','lc-message-time',timeLabel(message.at));const date=new Date(message.at);if(!Number.isNaN(date.getTime())){time.dateTime=date.toISOString();time.title=date.toLocaleString('nl-NL');}meta.append(time);
@@ -151,13 +154,13 @@ export class LiveChat {
   }
   this.refs.empty.hidden=messages.length>0;
   if(!messages.length&&this.self)this.empty('Iedereen is welkom',bt('Zeg hallo, leef mee en praat met Vlampie. Houd het gezellig voor alle spelers.'));
+  this.follow.afterRender();
  }
  canModerate(message){const role=this.self?.role;return role==='host'||role==='moderator'&&message?.role!=='host'&&(message?.role!=='moderator'||message?.memberId===this.self?.memberId);}
  canVlampie(){return this.hostView&&this.self?.role==='host';}
- nearBottom(){const node=this.refs.messages;return !Number.isFinite(node.scrollHeight)||node.scrollHeight-node.scrollTop-node.clientHeight<65;}
  readingAnchor(){if(typeof this.refs.messages.getBoundingClientRect!=='function')return null;const top=this.refs.messages.getBoundingClientRect().top;for(const node of this.refs.messages.children){const bounds=node.getBoundingClientRect();if(bounds.bottom>top)return{id:node.dataset.messageId,offset:bounds.top-top};}return null;}
  restoreAnchor(anchor){const node=this.nodes.get(anchor.id);if(node&&typeof node.getBoundingClientRect==='function'){const offset=node.getBoundingClientRect().top-this.refs.messages.getBoundingClientRect().top;this.refs.messages.scrollTop+=offset-anchor.offset;}}
- scrollBottom(){this.refs.messages.scrollTop=this.refs.messages.scrollHeight;this.clearUnread();}
+ scrollBottom(){this.follow.latest();}
  clearUnread(){this.unread=0;this.refs.latest.hidden=true;}
  empty(title,text,retry=false){this.refs.empty.hidden=false;this.refs.emptyTitle.textContent=title;this.refs.emptyText.textContent=text;this.refs.retry.hidden=!retry;}
  notice(message,error=false){this.refs.notice.textContent=message||'';this.refs.notice.hidden=!message;this.refs.notice.classList.toggle('lc-notice-error',error);}
@@ -194,9 +197,10 @@ export class LiveChat {
   const sameDraft=this[key]?.text===text&&this[key].profileId===profileId;const payload=sameDraft?this[key]:{requestId:uuid(),profileId,text};this[key]=payload;this.sending=true;this.notice('');this.toggleEmoji(false);this.updateComposer();
   try{
    const data=await this.api('',{method:'POST',body:payload},epoch);if(!this.current(epoch))return;if(!data.message?.id&&!data.events&&!data.messages)throw new Error('Het bericht is nog niet bevestigd.');
-   if(data.message?.id){this.setMessage(data.message);this.renderMessages();this.scrollBottom();}
+   if(data.message?.id){this.setMessage(data.message);this.renderMessages();}
    this.acceptSelf(data);
    if(data.events||data.messages)this.apply(data);
+   this.scrollBottom();
    if(!reaction&&this.refs.input.value.trim()===text)this.refs.input.value='';this[key]=null;this.notice(this.messages.get(String(data.message?.id))?.moderationState==='pending'?(reaction?'Je reactie wacht op goedkeuring van de regie.':'Je bericht wacht op goedkeuring van de regie.'):reaction?'Reactie bevestigd in de showchat.':'');this.beginPolling(0);
   }catch(error){if(this.current(epoch)&&error.name!=='AbortError'){const uncertain=!error.status||error.retriable;this.notice(uncertain?(reaction?'Je reactie is nog niet bevestigd. Kies dezelfde reactie om veilig opnieuw te proberen.':'Het verzenden is nog niet bevestigd. Je bericht staat klaar; probeer veilig opnieuw.'):error.message,true);if(!uncertain)this[key]=null;this.beginPolling(0);}}
   finally{if(this.current(epoch)){this.sending=false;this.updateComposer();if(!this.refs.input.disabled)this.refs.input.focus();}}

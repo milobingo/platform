@@ -1,5 +1,5 @@
-import React,{useId,useState} from 'react';
-import {BookOpen,Check,ChevronDown,Download,Files,Plus,Printer,Scissors} from 'lucide-react';
+import React,{useId,useState,useRef} from 'react';
+import {BookOpen,Check,ChevronDown,Download,Files,Plus,Printer,Scissors,Maximize2,X,ZoomIn,ZoomOut} from 'lucide-react';
 import './booklet-print.css';
 
 const layouts={fold:'Vouwboekje',staple:'Nietboekje'};
@@ -43,21 +43,27 @@ function PrintGuide({layout}){
 }
 
 export function BookletPreview({value,onChange,onGenerate,disabled}){
- const [side,setSide]=useState('1');
+ const [side,setSide]=useState('1'),[zoom,setZoom]=useState(false);const viewer=useRef(null);
  return <section className="mf-panel bp-preview" aria-label="Voorbeeld en drukinstellingen">
   <div className="bp-paper">
-   <img src={sample(value)+'-'+side+'.webp'} alt={sides[side]+' van de ongeldige proefdruk · '+printName(value)} width="210" height="297"/>
+   <button type="button" className="mn-enlarge" aria-label="Vergroot de proefdruk" onClick={()=>{setZoom(false);viewer.current?.showModal();}}><img src={sample(value)+'-'+side+'.webp'} alt={sides[side]+' van de ongeldige proefdruk · '+printName(value)} width="210" height="297"/><span><Maximize2 size={15}/>Vergroten</span></button>
+   <dialog className="mn-proof" ref={viewer} aria-label="Vergrote proefdruk" onClick={e=>{if(e.target===viewer.current)viewer.current.close();}}>
+    <div><header><strong>{printName(value)}</strong><Choice label="Zijde" options={sides} value={side} onChange={setSide} compact/>
+    <button type="button" title={zoom?'Uitzoomen':'Inzoomen'} aria-label={zoom?'Uitzoomen':'Inzoomen'} onClick={()=>setZoom(!zoom)}>{zoom?<ZoomOut size={20}/>:<ZoomIn size={20}/>}</button>
+    <button type="button" title="Sluiten" aria-label="Proefdruk sluiten" onClick={()=>viewer.current?.close()}><X size={20}/></button></header>
+    <div className="mn-sheet" data-zoom={zoom}><img src={sample(value)+'-'+side+'.webp'} alt={sides[side]+' van de proefdruk'}/></div></div>
+   </dialog>
    <Choice label="Kies een zijde" options={sides} value={side} onChange={setSide} compact/>
   </div>
   <div className="bp-settings">
-   <div><span className="bp-kicker">PROEFDRUK · 8 PAGINA’S</span><h2>Vlampie’s Oudejaarsbingo</h2></div>
+   <div><span className="bp-kicker">A4 · DUBBELZIJDIG · 8 PAGINA’S</span><h2>Drukinstellingen</h2></div>
    <BookletOptions value={value} onChange={onChange}/>
    <div className="bp-actions">
-    <a className="bp-button" download={'Vlampie-Proefdruk-'+layouts[value.layout]+'-'+(value.mode==='mono'?'Zwart-Wit':'Kleur')+'.pdf'} href={sample(value)+'.pdf'}><Download size={17}/>Proefdruk downloaden</a>
-    <button className="bp-button bp-primary" type="button" disabled={disabled} onClick={onGenerate}><Plus size={17}/>Nieuwe boekjes genereren</button>
+    <a className="bp-button" download={'Vlampie-Proefdruk-'+layouts[value.layout]+'-'+(value.mode==='mono'?'Zwart-Wit':'Kleur')+'.pdf'} href={sample(value)+'.pdf'}><Download size={17}/>Proefdruk als PDF</a>
+    <button className="bp-button bp-primary" type="button" disabled={disabled} onClick={onGenerate}><Plus size={17}/>Boekjes genereren</button>
    </div>
-   <div className="bp-note">De ongeldige proefdruk toont voorbeeldkaarten en standaarddoelen. De echte boekjes krijgen de titels en patronen van deze show.{disabled&&' Nieuwe boekjes kun je alleen vóór de start aanmaken.'}</div>
-   <PrintGuide layout={value.layout}/>
+   <div className="bp-note">De proefdruk bevat voorbeeldkaarten en is ongeldig voor deelname.{disabled&&' Nieuwe boekjes kun je alleen vóór de start aanmaken.'}</div>
+   <details className="mn-guide"><summary><Printer size={16}/>Printen en afwerken<ChevronDown size={16}/></summary><PrintGuide layout={value.layout}/></details>
   </div>
  </section>;
 }

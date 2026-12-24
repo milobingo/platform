@@ -1,3 +1,4 @@
+import {preview as rehearsalServices} from './studio-environment.js';
 import React,{useEffect,useRef,useState} from 'react';
 import {CheckCircle2,Monitor,RefreshCw,Volume2} from 'lucide-react';
 import {Button,Panel} from './components.jsx';
@@ -11,7 +12,7 @@ export default function BroadcastPreparation({s,bridge,onPrepare,onOpenOutput,on
  const status=s.outputPreparation||bridge?.preparationStatus||{},connected=status.gameId===gameId&&status.connected,audioActivated=status.gameId===gameId&&status.audioActivated;
  useEffect(()=>{epoch.current++;lock.current=false;setBusy('');setError('');setPlayed(false);setMixerChecked(false);setRecordChecked(false);return()=>{epoch.current++;};},[gameId]);
  useEffect(()=>{setPlayed(false);setMixerChecked(false);setRecordChecked(false);},[audioActivated,status.testId]);
- const run=async(kind,action)=>{if(lock.current||s.demo)return;const id=gameId,attempt=++epoch.current;lock.current=true;setBusy(kind);setError('');if(kind==='sound'){setPlayed(false);setMixerChecked(false);setRecordChecked(false);}
+ const run=async(kind,action)=>{if(lock.current||(s.demo&&!rehearsalServices))return;const id=gameId,attempt=++epoch.current;lock.current=true;setBusy(kind);setError('');if(kind==='sound'){setPlayed(false);setMixerChecked(false);setRecordChecked(false);}
   try{await action();if(attempt!==epoch.current||id!==current.current)return;if(kind==='sound')setPlayed(true);}
   catch(e){if(attempt===epoch.current&&id===current.current)setError(e.message||'De uitzending kon niet worden getest. Probeer opnieuw.');}
   finally{if(attempt===epoch.current){lock.current=false;setBusy('');}}
@@ -19,9 +20,10 @@ export default function BroadcastPreparation({s,bridge,onPrepare,onOpenOutput,on
  const prepare=async()=>{await onPrepare?.(gameId);};
  const open=()=>void run('open',()=>onOpenOutput?.(gameId));
  const sound=()=>void run('sound',async()=>{await prepare();if(onTestSound)await onTestSound(gameId);else if(bridge)await bridge.testSound();else throw Error('Open de regie opnieuw om het testgeluid af te spelen.');});
- const disabled=!!busy||s.working||s.demo;
+ const disabled=!!busy||s.working||(s.demo&&!rehearsalServices);
  return <Panel title="Uitzending testen" subtitle="Verbind het beeld, activeer geluid en controleer daarna OBS."><div className="mf-editor-content mf-broadcast-preparation">
-  {s.demo?<p>Maak een show om het uitzendvenster en OBS te verbinden.</p>:<>
+  {(s.demo&&!rehearsalServices)?<p>Maak een show om het uitzendvenster en OBS te verbinden.</p>:<>
+  {rehearsalServices&&<p>Het uitzendvenster werkt lokaal in deze browser. OBS en tv zijn gesimuleerd.</p>}
    <div className="mf-obs-actions"><Button icon={Monitor} disabled={disabled} onClick={open}>Open uitzendvenster</Button><Button icon={Volume2} disabled={disabled} onClick={sound}>{busy==='sound'?'Testgeluid afspelen…':'Speel testgeluid'}</Button>{!connected&&<Button icon={RefreshCw} disabled={disabled} onClick={()=>void run('connect',prepare)}>Opnieuw verbinden</Button>}</div>
    <ol className="mf-broadcast-checks">
     <li><strong>1. Verbinding met regie</strong><p role="status">{connected?'Verbonden met deze show. Houd de regiepagina open.':'Open het uitzendvenster om deze show te verbinden.'}</p></li>

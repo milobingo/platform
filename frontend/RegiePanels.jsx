@@ -1,3 +1,4 @@
+import {store as localStorage} from '../storage.js';
 import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {ArrowLeft,ArrowRight,Columns3,ExternalLink,GripVertical,PanelBottomClose,RotateCcw} from 'lucide-react';

@@ -1,5 +1,12 @@
 import {SHOW_BRANDS} from '../server/show-brands.js';
 
+// The selected production retains its server identity. The family UI has one visual identity.
+export const vlampieArt={
+ brandId:'vlampie',title:'Vlampie’s Oudejaarsbingo',name:'Vlampie',short:'Vlampie',
+ logo:'/assets/brand/logo.webp',mascot:'/assets/brand/vlampie.webp',backdrop:'/assets/brand/studio.webp',
+ palette:SHOW_BRANDS.vlampie.palette,
+};
+
 const hasBrand=id=>Object.hasOwn(SHOW_BRANDS,id);
 
 /** The family entrance is Milo by default. A selected stored show always keeps

@@ -11,7 +11,7 @@ const outcomeLabels={declined:'De oproep is geweigerd.',missed:'Er is niet opgen
 const availabilityLabels={requested:'Beschikbaar',available:'Beschikbaar',invited:'Uitgenodigd',accepted:'Apparaat gecontroleerd',checked:'Apparaat gecontroleerd',released:'Beschikbaar'};
 const blankContext=name=>({callName:name||'',pronunciation:'',reason:'Een gezellig gesprek met de show',note:''});
 const active=call=>!!call&&call.phase!=='completed';
-const presenterName=(s,id)=>s.characters?.find(c=>c.id===id)?.short||s.characters?.find(c=>c.id===id)?.name||'Milo';
+const presenterName=(s,id)=>s.characters?.find(c=>c.id===id)?.short||s.characters?.find(c=>c.id===id)?.name||'Vlampie';
 const checksReady=call=>!!call?.checks?.soundChecked&&!!call?.checks?.explanationGiven;
 const connected=(call,role)=>!!(call?.media?.[role]?.connected||call?.checks?.[role+'Connected']);
 function Detail({title,children,icon:Icon=Info}){return <div className="lcd-detail"><Icon size={17}/><div><b>{title}</b><p>{children}</p></div></div>;}

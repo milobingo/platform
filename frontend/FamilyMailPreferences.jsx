@@ -3,9 +3,9 @@ import {Mail,CheckCircle2,RefreshCw,AlertCircle} from 'lucide-react';
 import {getDemoMailPreferences,setDemoMailPreferences} from './mail-demo.js';
 import './family-mail.css';
 
-export default function FamilyMailPreferences({brandId='milo',accountId,demo=false}){
+export default function FamilyMailPreferences({brandId='vlampie',accountId,demo=false}){
  const [data,setData]=useState(null),[choice,setChoice]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[reload,setReload]=useState(0),epoch=useRef(0);
- const title=brandId==='vlampie'?'Vlampie’s Bingo':'Milo & Friends BingoShow';
+ const title='Vlampie’s Oudejaarsbingo';
  useEffect(()=>{const id=++epoch.current,controller=new AbortController();setData(null);setChoice(false);setError('');setNotice('');setBusy(false);
   const read=async()=>{try{let result;if(demo)result=getDemoMailPreferences(brandId,accountId);else{const response=await fetch('/api/mail/preferences?brand='+encodeURIComponent(brandId),{credentials:'same-origin',headers:{'X-Vlampie-Player':'1'},signal:controller.signal});result=await response.json();if(!response.ok)throw Error(result.error?.message||result.error||'Je e-mailvoorkeur kon niet worden geladen.');}if(epoch.current!==id)return;setData(result);setChoice(result.subscribed===true);}catch(e){if(epoch.current===id&&e.name!=='AbortError')setError(e.message);}};void read();return()=>{epoch.current++;controller.abort();};
  },[brandId,accountId,demo,reload]);

@@ -35,7 +35,7 @@ function harness(fetcher=async()=>Response.json({}),pathname='/'){
  const raf=fn=>timeout(()=>fn(performance.now()),16),matchMedia=()=>({matches:false,addEventListener(){},removeEventListener(){},addListener(){},removeListener(){}});
  const context={window,document,location,history:{replaceState(){}},navigator:{userAgent:'dom-qa',clipboard:{writeText:async()=>{}}},localStorage,sessionStorage,
   console:{...console,error:(...s)=>{errors.push(s.map(String).join(' '));console.error(...s);}},setTimeout:timeout,clearTimeout,setInterval:interval,clearInterval,requestAnimationFrame:raf,cancelAnimationFrame:clearTimeout,performance,crypto:globalThis.crypto,queueMicrotask,structuredClone,fetch,Headers,Response,Request,AbortController,AbortSignal,URL,URLSearchParams,TextEncoder,TextDecoder,Blob,atob,btoa,
-  Image:ImageStub,ResizeObserver:Observer,IntersectionObserver:Observer,MutationObserver:window.MutationObserver,BroadcastChannel:Channel,SpeechSynthesisUtterance:class{constructor(t){this.text=t;}},speechSynthesis,Event:window.Event,CustomEvent:window.CustomEvent,HTMLElement:window.HTMLElement,HTMLInputElement:window.HTMLInputElement,SVGElement:window.SVGElement,Element:window.Element,Node:window.Node,NodeFilter:window.NodeFilter,getComputedStyle:computed,matchMedia,
+  Image:ImageStub,ResizeObserver:Observer,IntersectionObserver:Observer,MutationObserver:window.MutationObserver,BroadcastChannel:Channel,SpeechSynthesisUtterance:class{constructor(t){this.text=t;}},speechSynthesis,EventTarget:window.EventTarget,Event:window.Event,CustomEvent:window.CustomEvent,HTMLElement:window.HTMLElement,HTMLInputElement:window.HTMLInputElement,SVGElement:window.SVGElement,Element:window.Element,Node:window.Node,NodeFilter:window.NodeFilter,getComputedStyle:computed,matchMedia,
   FormData:class{constructor(form){this.values=new Map([...form.querySelectorAll('input,select,textarea')].filter(e=>e.name).map(e=>[e.name,e.value??e.getAttribute('value')??'']));}get(k){return this.values.get(k)||null;}}};
  Object.assign(window,{location,localStorage,sessionStorage,matchMedia,getComputedStyle:computed,requestAnimationFrame:raf,cancelAnimationFrame:clearTimeout,Image:ImageStub,ResizeObserver:Observer,IntersectionObserver:Observer,BroadcastChannel:Channel,fetch,speechSynthesis});
  for(const name of ['addEventListener','removeEventListener','dispatchEvent'])context[name]=window[name].bind(window);
@@ -51,17 +51,18 @@ function harness(fetcher=async()=>Response.json({}),pathname='/'){
 
 async function checkFamilyCompletion(){
  const {generateBooks,playerGame}=await import('../server/bingo-model.js');
- const full=makeGame({brandId:'milo',title:'Family UI regressie',timeZone:'Europe/Amsterdam',date:'2026-11-01T14:00',roundCount:4},'qa-owner','https://bingo.example');generateBooks(full,2,'family-completion');full.production=(await import('../server/production-model.js')).productionSettings();full.production.calls.enabled=true;
- const separateVlampie=makeGame({brandId:'vlampie',title:'Vlampie blijft apart',timeZone:'Europe/Amsterdam',date:'2026-12-05T19:00'},'qa-owner','https://bingo.example');separateVlampie.status='running';
+ const full=makeGame({brandId:'vlampie',title:'Family UI regressie',timeZone:'Europe/Amsterdam',date:'2026-11-01T14:00',roundCount:4},'qa-owner','https://bingo.example');generateBooks(full,2,'family-completion');full.production=(await import('../server/production-model.js')).productionSettings();full.production.calls.enabled=true;
+ const separateShow=makeGame({brandId:'milo',title:'Andere show',timeZone:'Europe/Amsterdam',date:'2026-12-05T19:00'},'qa-owner','https://bingo.example');separateShow.status='running';
  full.status='running';Object.assign(full.state,{phase:'running',roundIndex:0,blockIndex:full.plan.blocks.findIndex(b=>b.type==='round'),epoch:'qa-family-epoch',drawn:[7,24,62]});full.settings.youtubeId='abcdefghijk';
  const family={accountProfileId:'parent',ownerName:'Ouder',email:'parent@example.test',profiles:[{id:'noor',name:'Noor',age:8,dateOfBirth:'2018-01-02'}],cooldowns:{},blockedGames:{}};
  for(const b of full.books)Object.assign(b,{accountId:'qa-family',profileId:'noor',name:'Noor',age:8,admitted:true});
  const h=harness(({url,method,body})=>{
   if(url==='/api/player/session')return Response.json({authenticated:true,accountId:'qa-family',email:family.email,method:'email',family});
-  if(url.startsWith('/api/player/brand'))return Response.json({brandId:'milo'});
+  if(url.startsWith('/api/player/brand'))return Response.json({brandId:'vlampie'});
   if(url==='/api/bingo/me')return Response.json({accountId:'qa-family',family});
-  if(url==='/api/bingo/games')return Response.json({games:[separateVlampie,full]});
+  if(url==='/api/bingo/games')return Response.json({games:[separateShow,full]});
   if(url==='/api/bingo/games/'+full.id+'?player=1'||url.startsWith('/api/bingo/games/'+full.id+'/live?'))return Response.json({game:playerGame(full,'qa-family'),complete:true,familyRevision:1,booksVersion:'fixture',scope:'qa-family',serverTime:Date.now()});
+  if(url.startsWith('/api/bingo/games/'+full.id+'/chat'))return Response.json({cursor:0,messages:[],self:{role:'player',memberId:'qa-family',canSend:true,profiles:family.profiles},serverTime:Date.now()});
   if(url==='/api/bingo/games/'+full.id+'/participation'&&method==='POST')return Response.json({game:playerGame(full,'qa-family')});
   if(url==='/api/bingo/games/'+full.id+'/begin'&&method==='POST'){full.state.windowSequence=(full.state.windowSequence||0)+1;full.state.window={id:'qa-window',status:'open',startedAt:Date.now(),endsAt:Date.now()+30000,announcements:[{accountId:'qa-family',status:'accepted'}],claims:[]};return Response.json({game:playerGame(full,'qa-family'),serverTime:Date.now()});}
   if(url==='/api/bingo/games/'+full.id+'/claim'&&method==='POST'){const claim={id:'qa-claim',accountId:'qa-family',bookId:body.bookId,status:'received'};full.state.window.claims.push(claim);return Response.json({game:playerGame(full,'qa-family'),claim,serverTime:Date.now()});}
@@ -71,35 +72,41 @@ async function checkFamilyCompletion(){
   h.run(await bundle({stdin:{contents:`import React from 'react';import {createRoot} from 'react-dom/client';import FamilyApp from './frontend/FamilyApp.jsx';createRoot(document.getElementById('root')).render(React.createElement(FamilyApp));`,resolveDir:root,loader:'jsx'}}));await wait(850);
   assert.equal(h.document.querySelector('.fam-lounge-intro'),null,'The broadcast should not be pushed down by a welcome hero');
   assert.equal(h.document.querySelector('.fam-game-focus'),null,'The old sidebar must not compete with the full-width broadcast');
-  assert.equal(h.document.querySelector('.family-app')?.dataset.brand,'milo');
-  assert.equal(h.document.querySelector('.fam-brand img')?.getAttribute('src'),'/assets/milo-friends/logo.png');
-  assert.deepEqual([...h.document.querySelectorAll('.fam-tabs button span')].map(e=>e.textContent),['Kijken','Boekjes','Gezin','Meedoen','Prijzen']);
-  const persistentBroadcast=h.document.querySelector('.fam-broadcast-persistent');
+  assert.equal(h.document.querySelector('.family-app')?.dataset.brand,'vlampie');
+  assert.equal(h.document.querySelector('.vs-logo img')?.getAttribute('src'),'/assets/brand/logo.webp');
+  assert.deepEqual([...h.document.querySelectorAll('.vs-tabs button span:not(.vs-active-tab)')].map(e=>e.textContent),['Spelen','Boekjes','Gezin','Meedoen','Prijzen']);
+  const persistentBroadcast=h.document.querySelector('.vs-stream');
   const iframe=h.document.querySelector('.fam-youtube-frame iframe');assert(iframe,'Running show must mount the YouTube player');
-  const rows=[...h.document.querySelectorAll('.fam-number-grid > .fam-number-row')];
+  const rows=[...h.document.querySelectorAll('.vs-board > .vs-number-row')];
   assert.equal(rows.length,5,'The called-number board must contain five rows');
-  for(const row of rows)assert.equal(row.querySelectorAll('.fam-number-ball').length,15,'Every row must contain fifteen numbered balls');
-  const balls=[...h.document.querySelectorAll('.fam-number-grid .fam-number-ball')];
+  for(const row of rows)assert.equal(row.querySelectorAll('[data-number]').length,15,'Every row must contain fifteen numbered balls');
+  const balls=[...h.document.querySelectorAll('.vs-board [data-number]')];
   assert.deepEqual(balls.map(el=>Number(el.dataset.number)),Array.from({length:75},(_,i)=>i+1),'All official numbers must remain visible in numerical order');
-  const boardState=()=>({drawn:[...h.document.querySelectorAll('.fam-number-ball.is-drawn')].map(el=>Number(el.dataset.number)),latest:[...h.document.querySelectorAll('.fam-number-ball.is-latest')].map(el=>Number(el.dataset.number))});
+  const boardState=()=>({drawn:[...h.document.querySelectorAll('.vs-board [aria-selected="true"]')].map(el=>Number(el.dataset.number)),latest:[...h.document.querySelectorAll('.vs-board .last')].map(el=>Number(el.dataset.number))});
   assert.deepEqual(boardState(),{drawn:[7,24,62],latest:[62]},'Only server-confirmed numbers may light up');
-  assert.deepEqual([...h.document.querySelectorAll('.fam-broadcast-persistent,.fam-play-console,.fam-chat')].map(el=>el===persistentBroadcast?'broadcast':el.classList.contains('fam-play-console')?'numbers-and-bingo':'chat'),['broadcast','numbers-and-bingo','chat'],'Watching, official numbers/BINGO and chat must follow the requested order');
-  const sphere=h.document.querySelector('button.fam-bingo-sphere');assert(sphere,'The show must provide the spherical BINGO action');assert.equal(sphere.disabled,false);
+  assert(persistentBroadcast);
+  assert.deepEqual([...h.document.querySelectorAll('.vs-play > section')].map(e=>Array.from(e.classList)[0]),['vs-monitor','vs-draws','vs-ticket'],'Broadcast, official numbers and playable card must stay together');
+  const bingo=h.document.querySelector('button.vs-call');assert(bingo,'The show must provide the BINGO action');assert.equal(bingo.disabled,false);
+  h.click('Chat');await wait(150);
+  assert(h.document.querySelector('[role=dialog] .fam-chat .lc-composer'),'Chat must open on the same screen');
+  assert(h.requests.some(r=>r.url.startsWith('/api/bingo/games/'+full.id+'/chat')));
+  h.event(h.document.querySelector('[role=dialog] button[aria-label="Sluiten"]'),'click');await wait(350);
+  assert.equal(h.document.querySelector('.fam-youtube-frame iframe'),iframe,'Opening the chat must preserve playback');
   const writesBeforeBoard=h.requests.filter(r=>r.method==='POST').length;h.event(balls[74],'click');await wait(20);assert.equal(h.requests.filter(r=>r.method==='POST').length,writesBeforeBoard,'The official number board is read-only');
   full.state.drawn.push(53);full.revision=(full.revision||0)+1;await wait(3150);
   assert.deepEqual(boardState(),{drawn:[7,24,53,62],latest:[53]},'Server refresh must light the new ball and clear the old latest highlight');
-  assert.equal(h.document.querySelector('.fam-number-ball[data-number="62"]'),balls[61],'Updating the draw must preserve existing ball elements');
-  h.click('Meedoen');await wait(420);assert.equal(h.document.querySelector('.fam-broadcast-persistent'),persistentBroadcast,'Broadcast must remain mounted across family tabs');
-  assert(h.body().includes('Niet alleen kijken. Meedoen!'));assert(h.body().includes('Hallo Noor!'));
+  assert.equal(h.document.querySelector('.vs-board [data-number="62"]'),balls[61],'Updating the draw must preserve existing ball elements');
+  h.click('Meedoen');await wait(420);assert.equal(h.document.querySelector('.vs-stream'),persistentBroadcast,'Broadcast must remain mounted across family tabs');
+  assert(h.body().includes('Groeten en bellen'));assert(h.body().includes('Hallo Noor!'));
   const greeting=[...h.document.querySelectorAll('button')].find(b=>b.textContent.includes('Meld begroeting aan'));assert(greeting.disabled,'Consent gate should disable greeting');
   const consent=h.document.querySelector('.greeting input[type=checkbox]');consent.checked=true;h.event(consent,'click');await wait(40);
   assert.equal(greeting.disabled,false,'Greeting should enable after consent');h.click('Meld begroeting aan');await wait(40);
   const request=h.requests.find(r=>r.url.endsWith('/participation'));assert.equal(request.body.kind,'greeting');assert.equal(request.body.profileId,'noor');assert.equal(request.body.consent,true);assert.equal(request.headers['X-Vlampie-Player'],'1');
   h.click('Boekjes');await wait(420);const number=[...h.document.querySelectorAll('.fam-card-numbers button')].find(b=>!b.classList.contains('free'));const label=number.getAttribute('aria-label');h.event(number,'click');await wait(30);assert.equal(number.getAttribute('aria-pressed'),'true');h.click('Gezin');await wait(420);h.click('Boekjes');await wait(420);assert([...h.document.querySelectorAll('.fam-card-numbers button')].some(b=>b.getAttribute('aria-label')===label+', afgestreept'&&b.getAttribute('aria-pressed')==='true'),'Marks must survive tab navigation');
-  h.click('Kijken');await wait(420);assert.equal(h.document.querySelector('.fam-youtube-frame iframe'),iframe,'YouTube iframe must not reload on tab changes');const beforeClaim=h.requests.filter(r=>/\/(begin|claim)$/.test(r.url)).length;h.click('BINGO!');await wait(50);assert(h.body().includes('Heb je écht BINGO?'));assert.equal(h.requests.filter(r=>/\/(begin|claim)$/.test(r.url)).length,beforeClaim,'Opening a BINGO confirmation must not announce bingo');h.click('Ja, meld deze BINGO!');await wait(90);const begin=h.requests.find(r=>r.url.endsWith('/begin')),claim=h.requests.find(r=>r.url.endsWith('/claim'));assert.equal(begin.body.claimContext.epoch,'qa-family-epoch');assert.equal(claim.body.bookId,full.books[0].id);assert.equal(claim.body.windowId,'qa-window');h.click('Terug naar de show');await wait(220);
+  h.click('Spelen');await wait(420);assert.equal(h.document.querySelector('.fam-youtube-frame iframe'),iframe,'YouTube iframe must not reload on tab changes');const beforeClaim=h.requests.filter(r=>/\/(begin|claim)$/.test(r.url)).length;h.click('BINGO!');await wait(50);assert(h.body().includes('Heb je écht BINGO?'));assert.equal(h.requests.filter(r=>/\/(begin|claim)$/.test(r.url)).length,beforeClaim,'Opening a BINGO confirmation must not announce bingo');h.click('Ja, meld deze BINGO!');await wait(90);const begin=h.requests.find(r=>r.url.endsWith('/begin')),claim=h.requests.find(r=>r.url.endsWith('/claim'));assert.equal(begin.body.claimContext.epoch,'qa-family-epoch');assert.equal(claim.body.bookId,full.books[0].id);assert.equal(claim.body.windowId,'qa-window');h.click('Terug naar de show');await wait(220);
   h.click('Boekjes');await wait(420);h.click('Open QR-scanner');await wait(80);assert(h.body().includes('Scan jullie bingoboekje.'));assert(h.body().includes('Camera openen'));h.click('Ik vul de acht tekens zelf in');await wait(80);assert(h.body().includes('Een eigen boekje voor iedere speler.'));
   assert.equal([...h.document.querySelectorAll('a')].some(a=>a.getAttribute('href')?.includes('/klassiek')),false);
-  assert.deepEqual(h.errors,[]);console.log('✓ Family: broadcast → read-only 5×15 number board with live refresh → chat, spherical confirmed BINGO, Milo logo, persistent YouTube, saved marks, consent and QR/manual workflow');
+  assert.deepEqual(h.errors,[]);console.log('✓ Family: broadcast → read-only 5×15 number board with live refresh → chat, confirmed BINGO, Vlampie logo, persistent YouTube, saved marks, consent and QR/manual workflow');
  }finally{h.close();}
 }
 async function checkExplicitVlampieEntrance(){
@@ -114,7 +121,37 @@ async function checkExplicitVlampieEntrance(){
  },'/spelen?spel='+full.id);
  try{
   h.run(await bundle({stdin:{contents:`import React from 'react';import {createRoot} from 'react-dom/client';import FamilyApp from './frontend/FamilyApp.jsx';createRoot(document.getElementById('root')).render(React.createElement(FamilyApp));`,resolveDir:root,loader:'jsx'}}));await wait(850);
-  assert.equal(h.document.querySelector('.family-app')?.dataset.brand,'vlampie');assert.equal(h.document.querySelector('.fam-brand img')?.getAttribute('src'),'/assets/studio-logo.png');assert.equal(h.document.querySelector('.fam-waiting-backdrop')?.getAttribute('src'),'/assets/studio-master-v14.png');assert(h.body().includes('Vlampie blijft apart'));assert(!h.document.querySelector('img[src="/assets/milo-friends/logo.png"]'));assert.deepEqual(h.errors,[]);console.log('✓ Brand separation: generic entrance prefers Milo; explicit Vlampie keeps its logo, studio and selected game');
+  assert.equal(h.document.querySelector('.family-app')?.dataset.brand,'vlampie');assert.equal(h.document.querySelector('.vs-logo img')?.getAttribute('src'),'/assets/brand/logo.webp');assert.equal(h.document.querySelector('.vs-background')?.getAttribute('src'),'/assets/brand/studio.webp');assert(h.body().includes('Vlampie blijft apart'));assert(!h.document.querySelector('img[src="/assets/milo-friends/logo.png"]'));assert.deepEqual(h.errors,[]);console.log('✓ Brand separation: generic entrance prefers Vlampie, explicit Vlampie keeps its logo, studio and selected game');
+ }finally{h.close();}
+}
+async function checkExplicitBookEntrance(){
+ const {playerGame}=await import('../server/bingo-model.js');
+ const show=makeGame({brandId:'vlampie',title:'QR test',timeZone:'Europe/Amsterdam',date:'2027-12-31T14:00'},'qa-owner','https://bingo.example');
+ const accountId='qa-qr',token='test-'.repeat(12),family={ownerName:'Test',profiles:[{id:'p1',name:'Test',age:30}]};
+ const h=harness(({url,method})=>{
+  if(url==='/api/player/session')return Response.json({authenticated:true,accountId,method:'email',family});
+  if(url.startsWith('/api/player/brand'))return Response.json({brandId:'vlampie'});
+  if(url==='/api/bingo/me')return Response.json({accountId,family});
+  if(url==='/api/bingo/games')return Response.json({games:[{id:'ander-spel',brandId:'vlampie',status:'running'}]});
+  if(url.startsWith('/api/bingo/games/'+show.id+'/live?')||(url==='/api/bingo/games/'+show.id+'/register'&&method==='POST'))
+   return Response.json({game:playerGame(show,accountId),complete:true,familyRevision:1,booksVersion:'fixture',scope:accountId,serverTime:Date.now()});
+  return Response.json({error:{message:'Unexpected fixture route'}},{status:404});
+ },'/spelen?spel='+show.id+'&boek='+token+'&tab=orders');
+ try{
+  h.run(await bundle({stdin:{contents:`import React from 'react';import {createRoot} from 'react-dom/client';import FamilyApp from './frontend/FamilyApp.jsx';createRoot(document.getElementById('root')).render(React.createElement(FamilyApp));`,resolveDir:root,loader:'jsx'}}));await wait(700);
+  assert(h.body().includes('QR-code gevonden!'));
+  assert(h.document.querySelector('.vs-context select').disabled);
+  assert.equal(h.requests.some(r=>r.method==='POST'||r.url.includes(token)||r.url.includes('ander-spel')),false);
+  h.click('Koppelen');await wait(100);
+  assert(h.body().includes('De QR-code staat klaar.'));
+  h.event(h.document.querySelector('[role=dialog] form'),'submit');await wait(250);
+  const writes=h.requests.filter(r=>r.method==='POST');assert.equal(writes.length,1);
+  assert.equal(writes[0].url,'/api/bingo/games/'+show.id+'/register');
+  assert.equal(writes[0].body.token,token);assert.equal(writes[0].body.profileId,'p1');
+  assert.equal(Object.hasOwn(writes[0].body,'code'),false);
+  assert.equal(h.context.sessionStorage.getItem('vlampie-pending-book'),null);
+  assert(!h.body().includes('QR-code gevonden!'));assert.deepEqual(h.errors,[]);
+  console.log('✓ Explicit QR: exact off-catalogue show, no automatic registration, profile and token only after confirmation');
  }finally{h.close();}
 }
 async function checkCallAvailability(){
@@ -159,4 +196,4 @@ async function checkMiloPersistentCallPermission(){
  }finally{h.close();}
 }
 
-await checkMiloPersistentCallPermission();await checkFamilyCompletion();await checkExplicitVlampieEntrance();await checkCallAvailability();await checkQrParser();await checkCallLifecycle();
+await checkMiloPersistentCallPermission();await checkFamilyCompletion();await checkExplicitVlampieEntrance();await checkExplicitBookEntrance();await checkCallAvailability();await checkQrParser();await checkCallLifecycle();

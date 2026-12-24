@@ -29,7 +29,7 @@ export const SHOTS={
 // Art-specific integration coordinates are defined alongside the asset names.
 export const ART={
  "master": {
-  "file": "studio-master-v14.png",
+  "file": "studio-master-v14.webp",
   "led": [
    [
     622,
@@ -130,13 +130,13 @@ export const ART={
   }
  },
  "desk": {
-  "file": "studio-desk-v17.png",
+  "file": "studio-desk-v17.webp",
   "led": [[435,622],[1486,622],[1486,822],[435,822]],
   "deskMask": [[272,554],[314,544],[574,538],[960,536],[1344,539],[1605,545],[1647,554],[1658,938],[264,938]],
   "presenter": {"x":960,"y":910,"height":820}
  },
  "machine": {
-  "file": "studio-machine-v11.png",
+  "file": "studio-machine-v11.webp",
   "machine": {
    "globe": [
     1192.32,
@@ -160,9 +160,9 @@ export const ART={
 export const THEMES={
  showtime:ART,
  sinterklaas:{
-  master:{...ART.master,file:'sinterklaas-master-v14.png',led:[[591,564],[1272,564],[1272,757],[591,757]]},
-  desk:{...ART.desk,file:'sinterklaas-desk-v17.png',led:[[428,591],[1490,591],[1490,817],[428,817]],deskMask:[[273,535],[459,530],[960,528],[1435,530],[1647,536],[1658,935],[264,935]]},
-  machine:{...ART.machine,file:'sinterklaas-machine-v12.png'},
+  master:{...ART.master,file:'sinterklaas-master-v14.webp',led:[[591,564],[1272,564],[1272,757],[591,757]]},
+  desk:{...ART.desk,file:'sinterklaas-desk-v17.webp',led:[[428,591],[1490,591],[1490,817],[428,817]],deskMask:[[273,535],[459,530],[960,528],[1435,530],[1647,536],[1658,935],[264,935]]},
+  machine:{...ART.machine,file:'sinterklaas-machine-v12.webp'},
  }
 };
 
@@ -184,8 +184,8 @@ const HOST_SHOTS={...SHOTS,front:{plate:'master',cx:850,cy:525,zoom:1.13,host:'f
 // Generated props stay anchored in art space, so every camera crops them with
 // the set. The crops remove transparent padding, not any visible objects.
 const FESTIVE_PROPS={
- gifts:{file:'sinterklaas-presents-v13.png',crop:[35,75,1410,910]},
- biscuits:{file:'sinterklaas-kruidnoten-v13.png',crop:[25,170,2025,445]},
+ gifts:{file:'sinterklaas-presents-v13.webp',crop:[35,75,1410,910]},
+ biscuits:{file:'sinterklaas-kruidnoten-v13.webp',crop:[25,170,2025,445]},
 };
 const FESTIVE_LAYOUT={
  master:[['gifts',675,970,245],['gifts',1460,806,170],['biscuits',945,946,580],['biscuits',1580,947,420],['biscuits',180,892,240]],
@@ -215,16 +215,16 @@ export class VlampieStudio25D {
   let count=0;const done=()=>progress(Math.round(++count/7*100));
   const [master,desk,machine,presenter,mouth,blink,gift,races,shows,sprites,gallop,giftParts,logo]=await Promise.all([
    ...Object.values(ART).map(a=>this.loadImage(`assets/${a.file}`).then(i=>{done();return i;})),
-   this.loadImage('assets/vlampie-illustrated-v10.png').then(i=>{done();return i;}),
-   this.loadImage('assets/vlampie-mouth-open-v12.png').then(i=>{done();return i;}).catch(()=>{done();return null;}),
-   this.loadImage('assets/vlampie-blink-v18.png').then(i=>{done();return i;}).catch(()=>{done();return null;}),
-   this.loadImage('assets/sinterklaas-presents-v13.png').then(i=>{done();return i;}).catch(()=>{done();return null;}),
-   this.loadImage('assets/race-environments.png').catch(()=>null),
-   this.loadImage('assets/show-environments.png').catch(()=>null),
-   this.loadImage('assets/game-sprites.png').catch(()=>null),
-   this.loadImage('assets/horse-gallop-atlas.png').catch(()=>null),
-   this.loadImage('assets/gift-components-atlas.png').catch(()=>null),
-   this.loadImage('assets/studio-logo.png'),
+   this.loadImage('assets/vlampie-illustrated-v10.webp').then(i=>{done();return i;}),
+   this.loadImage('assets/vlampie-mouth-open-v12.webp').then(i=>{done();return i;}).catch(()=>{done();return null;}),
+   this.loadImage('assets/vlampie-blink-v18.webp').then(i=>{done();return i;}).catch(()=>{done();return null;}),
+   this.loadImage('assets/sinterklaas-presents-v13.webp').then(i=>{done();return i;}).catch(()=>{done();return null;}),
+   this.loadImage('assets/race-environments.webp').catch(()=>null),
+   this.loadImage('assets/show-environments.webp').catch(()=>null),
+   this.loadImage('assets/game-sprites.webp').catch(()=>null),
+   this.loadImage('assets/horse-gallop-atlas.webp').catch(()=>null),
+   this.loadImage('assets/gift-components-atlas.webp').catch(()=>null),
+   this.loadImage('/assets/brand/logo.webp'),
   ]);
   this.logo=logo;this.images={master,desk,machine};this.gameAssets={races,shows,sprites,gallop,giftParts};
   this.themeCache.set('showtime',Promise.resolve(this.images));
@@ -233,7 +233,7 @@ export class VlampieStudio25D {
  }
  async prepareWorld(identity){
   const b=showBrand(identity);if(b.id==='vlampie'&&!this.brandCache.has(b.id))return;if(!this.brandCache.has(b.id)){
-   const promise=Promise.all([this.loadImage(b.mascot),this.loadImage(`/assets/hosts/${b.id}-talking.png`),this.loadImage(b.logo),this.loadImage(`/assets/hosts/${b.id}-games.webp`)]).then(([image,mouth,logo,games])=>({presenter:createBrandPresenter(image,{brandId:b.id,mouthImage:mouth,canvasFactory:this.makeCanvas}),logo,games}));this.brandCache.set(b.id,promise);promise.catch(()=>{if(this.brandCache.get(b.id)===promise)this.brandCache.delete(b.id);});
+   const promise=Promise.all([this.loadImage(b.mascot),this.loadImage(`/assets/hosts/${b.id}-talking.webp`),this.loadImage(b.logo),this.loadImage(`/assets/hosts/${b.id}-games.webp`)]).then(([image,mouth,logo,games])=>({presenter:createBrandPresenter(image,{brandId:b.id,mouthImage:mouth,canvasFactory:this.makeCanvas}),logo,games}));this.brandCache.set(b.id,promise);promise.catch(()=>{if(this.brandCache.get(b.id)===promise)this.brandCache.delete(b.id);});
   }
   if(!this.themeCache.has(b.theme)){const promise=Promise.all(Object.entries(THEMES[b.theme]).map(async([key,art])=>[key,await this.loadImage(`assets/${art.file}`)])).then(Object.fromEntries);this.themeCache.set(b.theme,promise);promise.catch(()=>{if(this.themeCache.get(b.theme)===promise)this.themeCache.delete(b.theme);});}
   await Promise.all([this.brandCache.get(b.id),this.themeCache.get(b.theme)]);

@@ -1,0 +1,101 @@
+
+html{scroll-behavior:smooth;scroll-padding-top:18px}
+.vw-site{color:#0a1a3b;background:#f6f8fe;font:500 16px/1.6 'DM Sans',system-ui,sans-serif;--width:min(1190px,90%);min-height:100dvh}
+.vw-site :is(a,button),.prototype-rules button,.login-card button{display:inline-flex;align-items:center;justify-content:center;gap:10px;font-weight:700;color:inherit;text-decoration:none;background:none;border:0;padding:0;cursor:pointer;transition:background .2s,transform .2s,color .2s}
+.vw-site :is(a,button):focus-visible{outline-offset:5px}
+.vw-intro{isolation:isolate;position:relative;background:#061441;color:white;overflow:hidden}
+.vw-intro::before{content:'';position:absolute;inset:0;background:linear-gradient(95deg,#071737de 0%,#07143838 52%,transparent 100%),url('/assets/brand/gala.webp') center 50% /cover no-repeat;z-index:-1}
+.vw-intro header,.vw-intro main,.vw-content,.vw-site footer>div{max-width:var(--width);margin:auto}
+.vw-intro header{height:110px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff24;position:relative;z-index:5}
+.vw-intro header img{width:140px;display:block}
+.vw-intro nav{display:flex;gap:clamp(20px,3vw,45px);align-items:center}
+.vw-intro nav a{font-size:15px;font-weight:600}.vw-intro nav a:hover,.vw-site footer a:hover{color:#ffcb54}
+.vw-site .vw-toapp,.vw-actions button{background:#ffffff17;border:1px solid #ffffff57;padding:11px 20px;min-height:46px;line-height:1.3;border-radius:12px;backdrop-filter:blur(16px)}
+.vw-toapp svg,.vw-actions svg,.vw-site .vw-gold svg{width:19px;height:19px}
+.vw-site .vw-toapp:hover,.vw-actions button:hover{background:#ffffff2e}
+.vw-site button.vw-menu{display:none}
+.vw-intro main{position:relative;display:flex;align-items:center;padding:clamp(68px,7vw,100px) 0}
+.vw-title{position:relative;width:59%;z-index:2}
+.vw-date{background:#ffffff12;border:1px solid #ffffff2e;color:#ffe4a3;border-radius:999px;display:inline-flex;align-items:center;gap:12px;font-weight:650;font-size:15px;padding:7px 16px}
+.vw-date i{width:4px;height:4px;border-radius:50%;background:#ffcb4b}.vw-date svg{width:17px}
+.vw-title h1{font:800 clamp(44px,6.6vw,99px)/1.04 Manrope;letter-spacing:-.063em;margin:24px 0}
+.vw-title h1 em{font-style:normal;color:#ffcd62;background:linear-gradient(180deg,#fff1aa,#ffbf3e 74%,#fda733);background-clip:text;-webkit-text-fill-color:transparent}
+.vw-title p{font-size:clamp(17px,1.48vw,21px);line-height:1.6;font-weight:450;color:#e3eafe;max-width:525px;margin:0 0 32px}
+.vw-mascot{position:absolute;height:97%;max-width:49%;bottom:0;right:-1%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 10px 24px #020e2e77)}
+.vw-actions{display:flex;gap:12px;flex-wrap:wrap}
+.vw-site a.vw-gold{background:linear-gradient(180deg,#ffd569,#ffbb3c);color:#071638;border-radius:13px;font-weight:800;min-height:52px;padding:12px 23px;box-shadow:0 8px 26px #e9a2261c}
+.vw-site a.vw-gold:hover{transform:translateY(-3px);background:#ffd972}
+.vw-title small{display:block;color:#b9c9eb;font-size:13px;margin-top:22px}
+.vw-content{padding:80px 0}
+.vw-content h2,.login-card h1,.prototype-rules h1{font:800 clamp(30px,3.8vw,52px)/1.15 Manrope;letter-spacing:-.052em;margin:6px 0 32px}
+.vw-label,.login-eyebrow{font-size:13px;font-weight:800;color:#1b50df;text-transform:uppercase;letter-spacing:.13em}
+.vw-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.vw-steps article{display:flex;flex-direction:column;background:#fff;border:1px solid #e1e9fa;border-radius:22px;padding:clamp(20px,2.4vw,36px);position:relative;box-shadow:0 4px 11px #0f244504}
+.vw-steps article>div{display:flex;align-items:center;justify-content:space-between}
+.vw-steps article>div svg{background:#ebf1ff;color:#174ce0;padding:13px;width:54px;height:54px;border-radius:17px}
+.vw-steps article>div b{font:800 38px Manrope;letter-spacing:-.06em;color:#e4ebfb}
+.vw-steps h3{font:800 clamp(20px,1.7vw,25px)/1.3 Manrope;letter-spacing:-.04em;margin:24px 0 0}
+.vw-content p{color:#536483;margin:12px 0 24px}
+.vw-steps a{color:#174ce0;align-self:start;margin-top:auto}.vw-steps a svg{width:17px}
+.vw-steps a:hover{transform:translateX(4px)}
+.vw-book{isolation:isolate;background:#071e52;color:white;display:grid;align-items:center;grid-template-columns:1fr 1fr;border-radius:26px;gap:6%;padding:5%;position:relative;overflow:hidden}
+.vw-book:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 0%,#071943 65%),url('/assets/brand/gala.webp') right/cover;z-index:-2}
+.vw-book .vw-label{color:#ffcb4b}.vw-book h2{margin-bottom:20px}.vw-book p{color:#d8e6ff;max-width:460px}
+.vw-book>div{position:relative;width:100%;aspect-ratio:1.3}
+.vw-book img{width:84%;position:absolute;filter:drop-shadow(0 16px 27px #020a2d8a);transform:rotate(-9deg);border-radius:8px}
+.vw-book img+img{bottom:0;right:0;transform:rotate(8deg)}
+.vw-book ul{list-style:none;padding:0;line-height:2;margin:0 0 24px}.vw-book li{display:flex;align-items:center;gap:12px}.vw-book svg{color:#ffcc56;width:18px}.vw-book a svg{color:#071638}
+.vw-questions{width:min(820px,90%)}
+.vw-questions article{border-bottom:1px solid #d5def0}.vw-questions article>div{overflow:hidden}
+.vw-questions article button{display:flex;gap:14px;justify-content:space-between;padding:18px 0;width:100%;font-size:18px;text-align:left}
+.vw-questions article button[aria-expanded=true]{color:#194de5}
+.vw-questions article svg{flex:none}.vw-questions p{margin:0 0 24px}
+.vw-site footer{background:#071633}.vw-site footer>div{display:flex;gap:26px;align-items:center;flex-wrap:wrap;color:white;padding:28px 0;font-size:14px}.vw-site footer img{width:126px;margin-right:auto}
+.vw-site .vw-cover{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#020a22c9;backdrop-filter:blur(10px)}
+.vw-cover section{position:relative;max-width:min(95vw,1000px);display:grid;justify-items:center;gap:14px}.vw-cover img{border-radius:20px;width:min(1000px,100vw - 32px,1120dvh / 9);height:auto;aspect-ratio:16/9;object-fit:contain;background:#081837;max-width:100%}.vw-cover section button{position:absolute;right:12px;top:12px;background:#061638c9;color:white;padding:10px;border-radius:50%}
+.login-page{background:#07173c url('/assets/brand/gala.webp') center/cover fixed;display:grid;place-items:center;min-height:100dvh;padding:32px 16px}
+.login-card{width:min(430px,100%);background:#fff;border-radius:24px;box-shadow:0 18px 60px #01081759;padding:28px 34px;text-align:center;display:grid;gap:13px}
+.login-card img{display:block;width:167px;margin:auto}.login-card h1{font-size:30px;margin:0}.login-card p{color:#566a8a;font-size:15px;line-height:1.5;margin:0}
+.login-card button,.prototype-rules button{min-height:45px;padding:10px 15px;border-radius:11px;font-size:15px;background:#194de5;color:white;width:100%}
+.login-card button:hover,.prototype-rules button:hover{background:#0d3cc3}
+.login-card .secondary{background:#eef3ff;color:#1843bc}.login-card .secondary:hover{background:#dde7ff}
+.login-card label{text-align:left;font-size:14px;font-weight:650;display:grid;gap:6px}.login-card input{width:100%;border-radius:10px;padding:12px 14px;border:1px solid #d2dced;font:500 16px 'DM Sans';color:#0c1c3e}
+.login-card form,.login-card fieldset{display:grid;gap:12px}.login-card fieldset{margin:8px 0 0;border:none;border-top:1px solid #dbe5f6;padding:14px 0 0}.login-card legend{padding:0 8px;color:#586c92;font:700 11px 'DM Sans';letter-spacing:.1em}
+.login-card .login-note{font-size:13px}.login-card .login-error{color:#ce3b36}
+.login-card a,.prototype-rules a{color:#194de5;font-weight:700}
+.prototype-rules{width:min(760px,94%);margin:40px auto;background:#fff;border-radius:24px;padding:clamp(24px,4vw,60px);box-shadow:0 15px 50px #1939640c}
+.prototype-rules>img{display:block;width:186px;margin:0 auto 30px}
+.prototype-rules h2{font:800 20px Manrope;letter-spacing:-.03em}.prototype-rules p{white-space:pre-line;line-height:1.6;color:#536483}.prototype-rules section{border-top:1px solid #dee5f5;padding:6px 0}
+.prototype-rules button{width:auto;margin:22px 18px 0 0}
+@media(max-width:930px){
+ .vw-site button.vw-menu{display:flex}.vw-intro .vw-toapp{margin-left:auto;margin-right:20px}
+ .vw-intro header{height:90px}.vw-intro header img{width:112px}
+ .vw-intro nav{display:none}.vw-intro nav[data-open=true]{display:grid;position:absolute;top:85%;right:0;width:min(360px,100%);background:#14295a;border-radius:14px;gap:0;box-shadow:0 12px 32px #0716383d;padding:8px}
+ .vw-intro nav a{padding:11px;justify-content:start}
+ .vw-title{width:68%}.vw-mascot{max-width:45%;right:-5%}
+ .vw-book{gap:4%}.vw-book h2{font-size:32px}
+}
+@media(max-width:730px){
+ .vw-intro::before{background:linear-gradient(180deg,#061740a1,transparent 52%,#04143855),url('/assets/brand/gala.webp') 73% center/cover}
+ .vw-intro header{height:81px}.vw-intro header img{width:99px}.vw-intro .vw-toapp{font-size:14px;min-height:38px;padding:8px 12px}
+ .vw-intro main{padding:34px 0 0;display:block;text-align:center}.vw-title{width:100%}
+ .vw-date{font-size:14px;padding:6px 13px}.vw-title h1{font-size:clamp(38px,11vw,65px);margin:18px 0}
+ .vw-title p{margin:0 auto 22px;font-size:16px;max-width:450px}
+ .vw-actions{justify-content:center;gap:8px}.vw-actions button,.vw-actions a.vw-gold{font-size:14px;gap:7px;padding:10px 13px;min-height:44px}
+ .vw-title small{font-size:12px;margin:15px 0}
+ .vw-mascot{position:relative;display:block;max-width:min(91%,380px);bottom:auto;right:auto;margin:0 auto -8%;height:auto}
+ .vw-content:not(.vw-book){padding:42px 0}.vw-content h2{margin-bottom:20px}
+ .vw-steps,.vw-book{grid-template-columns:1fr;gap:12px}
+ .vw-book{gap:38px;padding:30px 22px}.vw-book>div{width:min(88%,370px);margin:auto}.vw-book li{font-size:14px}
+ .vw-site footer>div{display:grid;gap:16px;justify-items:center}.vw-site footer img{margin:auto}
+ .vw-questions article button{font-size:16px}.login-card{padding:22px}
+}
+@media(max-width:390px){.vw-actions button,.vw-actions a.vw-gold{width:100%}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.vw-site *{transition:none!important}}
+@media print{.prototype-rules{margin:0 auto;width:100%;box-shadow:none}.prototype-rules a,.prototype-rules button{display:none}}
+
+@media(min-width:731px){
+ .vw-title h1{font-size:clamp(44px,min(6.15vw,83px),86px)}
+ .vw-mascot{max-width:46%}
+ .vw-intro::after{content:'';position:absolute;inset:0 0 auto;height:165px;background:linear-gradient(#04122b8a,transparent);z-index:-1;pointer-events:none}
+}
