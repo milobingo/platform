@@ -1,0 +1,26 @@
+{
+  "decisionId": "vlampie-b-7603000-2026-12-24",
+  "type": "one-production-dispatch",
+  "proposal": 43,
+  "siteId": "milobingo-production",
+  "releaseSha": "760300082309e928513ea3f9cec9b863e2647167",
+  "ciRunId": 51499831483,
+  "ciAttempt": 1,
+  "stagingRunId": 51503070544,
+  "stagingReleaseId": "51503070544-1",
+  "stagingConfig": "staging-vlampie-v5-2026-12-15",
+  "productionConfig": "production-2026-11-15-v1",
+  "environmentId": 26371862322,
+  "reviewerId": 212954104,
+  "approvedAt": "2026-12-24T13:34:06Z",
+  "expiresAt": "2026-12-24T16:30:00Z",
+  "authorization": "De beheerder heeft voorstel #43 uitdrukkelijk goedgekeurd voor één poging. De productieomgeving vraagt bij die poging afzonderlijk om de persoonlijke goedkeuring van de beheerder in GitHub.",
+  "risk": "De vijf praktijkproeven zijn onbevestigd. Problemen met aanmelden, regietoegang, bestellen, pdf, mail, audio en bellen blijven mogelijk. De terugval naar A is lokaal getest. De hersteltijd op productie is onbekend.",
+  "observations": {
+    "familyAuth": "unconfirmed",
+    "regieAuthorization": "unconfirmed",
+    "ordersAndPdf": "unconfirmed",
+    "mailGateway": "unconfirmed",
+    "showAudioAndLiveCall": "unconfirmed"
+  }
+}
