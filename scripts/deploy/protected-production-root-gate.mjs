@@ -40,7 +40,7 @@ export function validateProtectedProductionAcceptance(raw,{releaseSha,stagingRun
 async function validateReleaseException(raw,{profile,policy,ci,staging,production,now,api}){
  const approved=Date.parse(decision.approvedAt),expires=Date.parse(decision.expiresAt);
  const created=Date.parse(production.created_at);
- requireValue(staging.notBefore<=approved&&approved<=created&&created<=now&&now<expires,
+ requireValue(staging.notBefore<=approved&&approved<=created&&created<expires,
   'Release exception is outside its approved window');
  requireValue(ci.ciRuns.length===1&&ci.ciRuns[0].runId===decision.ciRunId&&ci.ciRuns[0].attempt===decision.ciAttempt,
   'Release exception belongs to different CI evidence');
@@ -65,6 +65,9 @@ async function validateReleaseException(raw,{profile,policy,ci,staging,productio
  // The proposal and private run binding are insufficient. GitHub must also
  // report the designated owner's approval for this specific production job.
  const reviews=await api('/actions/runs/'+production.id+'/approvals');
+ // Read the actual clock after the last remote check. Only fixtures supply a fixed time.
+ const checkedAt=now??Date.now();
+ requireValue(created<=checkedAt&&checkedAt<expires,'Release exception is outside its approved window');
  requireValue(Array.isArray(reviews)&&reviews.length===1&&reviews[0]?.state==='approved'&&
   reviews[0].user?.id===decision.reviewerId&&Array.isArray(reviews[0].environments)&&
   reviews[0].environments.length===1&&reviews[0].environments[0]?.id===decision.environmentId&&
@@ -107,7 +110,7 @@ async function stagingProof(api,pages,input,branchHead,fetchFn){
  const times=[run.run_started_at,run.updated_at].map(value=>Date.parse(value)).filter(Number.isFinite);requireValue(times.length===2,'Staging deployment time is unavailable');
  return {id:run.id,attempt:run.run_attempt,url:run.html_url,releaseId:health.releaseId,configVersion:health.configVersion,notBefore:Math.max(...times)};
 }
-export async function verifyProtectedProductionRelease(profile,input,{fetchFn=fetch,loadRootPolicy=path=>readProtectedProductionFile(path,32768),loadAcceptance=readProtectedProductionFile,now=Date.now(),requireAcceptance=true}={}){
+export async function verifyProtectedProductionRelease(profile,input,{fetchFn=fetch,loadRootPolicy=path=>readProtectedProductionFile(path,32768),loadAcceptance=readProtectedProductionFile,now,requireAcceptance=true}={}){
  const p=validateProductionProfile(profile),paths=protectedProductionGatePaths(p);let policy;
  if(requireAcceptance){
   try{policy=JSON.parse(await loadRootPolicy(paths.policy));}catch{throw new ReleaseGateError('The root production policy is unavailable');}
