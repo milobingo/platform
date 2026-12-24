@@ -59,7 +59,7 @@ export default function OrderAdministration({s,engine,scopeGameId=null}){
   {view==='orders'&&<section className="mn-inbox">
    <div className="mn-filters">
     <label className="mn-search"><Search size={17}/><input aria-label="Bestellingen zoeken" type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Zoek gezin, e-mail of bestelnummer"/></label>
-    {shows.length>1&&<select aria-label="Bestellingen voor show" disabled={!!scopeGameId} value={scope} onChange={e=>setScope(e.target.value)}><option value="all">Alle shows</option>{shows.map(show=><option value={show.id} key={show.id}>{show.title}</option>)}</select>}
+    {(shows.length>1||!!scopeGameId)&&<select aria-label="Bestellingen voor show" disabled={!!scopeGameId} value={scope} onChange={e=>setScope(e.target.value)}><option value="all">Alle shows</option>{shows.map(show=><option value={show.id} key={show.id}>{show.title}</option>)}</select>}
     <select aria-label="Bestelstatus filteren" value={status} onChange={e=>setStatus(e.target.value)}><option value="all">Alle statussen</option>{Object.entries(ORDER_STATUS).map(([id,value])=><option value={id} key={id}>{value.label}</option>)}</select>
     <select aria-label="Bestellingen sorteren" value={sort} onChange={e=>setSort(e.target.value)}><option value="new">Nieuwste eerst</option><option value="old">Oudste eerst</option><option value="family">Gezin A–Z</option><option value="amount">Hoogste bedrag</option></select>
     {(query||status!=='all')&&<button type="button" aria-label="Filters wissen" title="Filters wissen" className="mn-icon" onClick={()=>{setQuery('');setStatus('all');}}><X size={17}/></button>}

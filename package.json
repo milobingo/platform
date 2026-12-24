@@ -29,7 +29,7 @@
     "lint": "eslint app components server/node-*.js tests scripts/check-config.mjs scripts/prepare-next.mjs scripts/package-standalone.mjs scripts/start-standalone-test.mjs scripts/deploy scripts/run-checks.mjs playwright.config.mjs",
     "typecheck": "tsc --noEmit",
     "test": "node scripts/run-checks.mjs",
-    "test:browser": "playwright test",
+    "test:browser": "node tests/check-regie-next-live.mjs && playwright test",
     "check:config": "node scripts/check-config.mjs"
   },
   "devDependencies": {
