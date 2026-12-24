@@ -10,6 +10,10 @@ import {
   Volume2,VolumeX,WandSparkles,X,ZoomIn
 } from 'lucide-react'
 import {drawControl} from './RegieWorkspace.jsx'
+import {Stage} from './components.jsx'
+import {startReadiness} from './start-readiness.js'
+import {cueBlockReason} from './ShowCuePanel.jsx'
+import {preview as rehearsalServices} from './studio-environment.js'
 import {activeGoal} from '../server/bingo-model.js'
 import {BLOCK_TYPES,formatDuration} from '../server/plan-model.js'
 import {studio3DBinding,studio3DRequest} from './studio-3d-client.js'
@@ -105,7 +109,7 @@ function Rundown({game,blocks,index,select,selected,jump,locked,go,onClose}){
         <div><strong>{b.title}</strong><small>{BLOCK_TYPES[b.type]?.short||b.type}
           {i===index?<b>NU</b>:b.type==='round'?' · '+(b.goals?.length||1)+((b.goals?.length||1)===1?' patroon':' patronen'):(b.seconds||b.duration)?' · '+formatDuration(b.seconds||b.duration):null}</small></div>
         {selected===i&&<ChevronRight size={14}/>}
-      </button><CueLink game={game} blocks={blocks} i={i} live/></React.Fragment>)}
+      </button>{rehearsalServices&&<CueLink game={game} blocks={blocks} i={i} live/>}</React.Fragment>)}
     </div>
     <div className="rn-cuedetail">
       <div className="rn-kicker">Cue {digits(selected+1)}</div><strong>{block?.title}</strong>
@@ -137,12 +141,12 @@ function BingoDesk({s,engine,run,go,jump,locked,control,reduced}){
       {showClaim&&<div className="rn-claim" role="status">
         <strong>{result?'Uitslag':('Bingomelding · '+Math.max(0,Math.ceil((state.window.endsAt-s.now)/1000))+' s')}</strong>
         {claims.map(c=><span key={c.id}>{c.name} · {c.status==='valid'?'Geldig':c.status==='false'?'Ongeldig':'In controle'}</span>)}
-        {result&&<><span>{result.winner?.name} · {result.prize?.title}</span><Btn className="rn-gold" icon={ArrowRight} disabled={s.working||engine.resultBusy} onClick={()=>run(()=>engine.resultNext())}>Verder met uitslag</Btn></>}
+        {result&&<><span>{result.winner?.name} · {result.prize?.title}</span><Btn className="rn-gold" icon={ArrowRight} disabled={s.working||engine.resultBusy||!!control.readOnly} onClick={()=>run(()=>engine.resultNext())}>Verder met uitslag</Btn></>}
       </div>}
       <div className="rn-between"><span className="rn-kicker">Nummerbord</span><strong>{drawn.length} / 75</strong></div>
       <div className="rn-numbers" aria-label="Nummerbord">{nums.map(n=><span key={n} className={last===n?'rn-last':drawn.includes(n)?'rn-drawn':''}>{n}</span>)}</div>
       <div className="rn-draw">
-        <div className="rn-between"><strong>Trekking</strong><Switch disabled={control.drawHeld} label="Automatisch" checked={s.autoDraw} onChange={v=>{engine.runner.autoDraw=v;engine.emit()}}/></div>
+        <div className="rn-between"><strong>Trekking</strong><Switch disabled={control.drawHeld||!!control.readOnly} label="Automatisch" checked={s.autoDraw} onChange={v=>{engine.runner.autoDraw=v;engine.emit()}}/></div>
         {!round&&!showClaim?<Btn className="rn-blue" icon={CirclePlay} disabled={locked||first<0||gameFinished} onClick={()=>jump(first)}>Start bingoronde</Btn>:
           <Btn className="rn-gold" icon={Sparkles} title={control.reason} disabled={!control.canDraw} onClick={()=>run(()=>engine.draw())}>Volgende bal <kbd>N</kbd></Btn>}
         {round&&!showClaim&&<small role="status">{control.reason}</small>}
@@ -241,7 +245,11 @@ function StudioTools({s,run,go,engine,rig,command,send,tab,setTab,audio,pad,setP
   </div>
 }
 
-export default function RegieNext({s,engine,run,go}){
+export default function RegieNext(props){
+  return rehearsalServices?<RehearsalDesk {...props}/>:<ConnectedDesk {...props}/>
+}
+
+function RehearsalDesk({s,engine,run,go}){
   const reduced=useReducedMotion()
   const [rig,setRig]=useState(null),[tab,setTab]=useState('host'),[transition,setTransition]=useState('cut'),[expanded,setExpanded]=useState(''),[pad,setPad]=useState(''),[drawer,setDrawer]=useState(false),[elapsed,setElapsed]=useState(0),[blend,setBlend]=useState(0)
   const [toast,setToast]=useState(''),[duration,setDuration]=useState(.6)
@@ -381,6 +389,144 @@ export default function RegieNext({s,engine,run,go}){
       <Btn icon={CircleStop} className="rn-stop" onClick={stop} aria-label="Noodstop">Noodstop</Btn>
     </div>
     {toast&&<button type="button" className="rn-toast" onClick={()=>{engine.error='';engine.emit();setToast('')}}><span role="alert">{toast}</span><X size={15}/></button>}
+    {expanded&&<div className="rn-overlay" role="dialog" aria-modal="true" aria-label="Monitor" onClick={()=>setExpanded('')}>{monitor(expanded)}</div>}
+    {drawer&&<div className="rn-overlay rn-drawer" role="dialog" aria-modal="true" aria-label="Draaiboek" onClick={e=>{if(e.currentTarget===e.target)setDrawer(false)}}><Rundown {...rundown} onClose={()=>setDrawer(false)}/></div>}
+  </div>
+}
+
+// A normal Next session uses the two existing 2D stages. A preview selection
+// never touches Program, the output bridge or a 3D pairing endpoint.
+function LiveMonitor({slot,state,expand,expanded}){
+  const name=slot==='program'?'Program':'Preview'
+  return <section className={'rn-monitor rn-'+slot} aria-label={name}>
+    <div className="rn-monitorhead">
+      <b><i/>{name}</b>
+      <span>{state.camera==='tour'?'Studiotour':shot(state.camera)[1]}</span>
+      <Btn className="rn-ghost" icon={expanded?X:Maximize2} aria-label={name+(expanded?' sluiten':' vergroten')} onClick={expand}/>
+    </div>
+    <div className="rn-frame">
+      <Stage state={state}/>
+      {slot==='program'&&state.gameId&&<Signal id={state.gameId}/>}
+    </div>
+  </section>
+}
+
+function LiveTools({engine,s,run,go,readOnly}){
+  const [mix,setMix]=useState(false),[script,setScript]=useState('')
+  const speaking=s.voicePhase!=='idle'
+  const blocked=readOnly||!!cueBlockReason(s,engine)
+  return <div className="rn-tools rn-panel">
+    <div className="rn-tabs" role="group" aria-label="Regietools">
+      <Btn icon={Mic} aria-pressed={!mix} onClick={()=>setMix(false)}>Presentator</Btn>
+      <Btn icon={AudioLines} aria-pressed={mix} onClick={()=>setMix(true)}>Audio</Btn>
+      <Btn icon={UsersRound} onClick={()=>go('audience')}>Publiek & bellen</Btn>
+      <Btn icon={ExternalLink} className="rn-more" onClick={()=>go('live/'+s.game.id+'/uitgebreid')}>Alle functies</Btn>
+    </div>
+    <div className="rn-toolbody">
+      {mix?<fieldset disabled={readOnly}><Mixer {...{engine,s,run}}/></fieldset>:<div className="rn-presenter">
+        <div className="rn-person">
+          <div className="rn-hosticon"><img alt="" src="/assets/brand/vlampie.webp"/></div>
+          <div><strong>Vlampie</strong><small>{speaking?'Stem actief':s.stage.movement?'In beweging':'Stand-by'}</small></div>
+          {speaking&&<Btn icon={Square} aria-label="Stop stem" onClick={()=>run(()=>engine.stopSpeech())}/>}
+          {s.stage.movement&&<Btn icon={Square} aria-label="Stop beweging" onClick={()=>run(()=>engine.stopShowCue())}/>}
+        </div>
+        <div className="rn-pose">{[['wave','Zwaai',Hand],['point','Wijs',CornerDownRight],['cheer','Juich',Sparkles],['bow','Buig',WandSparkles]].map(([id,title,icon])=>
+          <Btn key={id} icon={icon} disabled={blocked} onClick={()=>run(()=>engine.setMotion(id))}>{title}</Btn>)}</div>
+        <div className="rn-say">
+          <input value={script} aria-label="Directe tekst" placeholder="Wat mag Vlampie zeggen?" onChange={e=>setScript(e.target.value)}/>
+          <Btn className="rn-blue" icon={Mic} disabled={readOnly||speaking||!script.trim()||s.voiceMode!=='ai'||!s.apiStatus?.configured||engine.liveCalls?.onAir||engine.liveCalls?.switchingLive} onClick={()=>run(()=>engine.speak(script.trim(),'vlampie','ai'))}>Spreek</Btn>
+        </div>
+      </div>}
+    </div>
+  </div>
+}
+
+function ConnectedDesk({s,engine,run,go}){
+  const {game,runner,stage}=s, {state}=game, blocks=game.plan.blocks
+  const active=runner.active, index=active?runner.index:-1, paused=state.paused||stage.paused
+  const [selected,select]=useState(Math.max(0,active?index:s.selectedCue||0))
+  const [drawer,setDrawer]=useState(false),[expanded,setExpanded]=useState('')
+  const reduced=useReducedMotion()
+  const pending=useRef(false)
+  const [busy,setBusy]=useState(false)
+  const running=game.status==='running', finished=game.status==='finished'
+  const control=drawControl(s,engine), lease=state.control
+  const now=engine.serverNow()
+  const other=lease&&lease.id!==engine.clientId&&lease.until>now
+  const recover=running&&(!active||!lease||lease.id!==engine.clientId||!(lease.until>now))
+  const readOnly=!!(busy||s.working||finished||other||recover||!s.serverStatusVerified)
+  const held=!!(state.window?.status==='open'||state.resultId||state.pending||state.callId||engine.liveCalls?.active||engine.calls?.held||
+    control.mediaHeld||control.drawHeld||s.presentationReplay||s.showRuntime?.manual||stage.movement||stage.showCue||stage.magic||engine.director?.flow?.kind==='draw')
+  const locked=readOnly||held||!active
+  const readiness=!active&&!running?startReadiness(s,engine.liveCalls?.getSnapshot?.()||{}):null
+  const startBlocked=!!(busy||s.working||other||finished||(!recover&&(!active?!readiness?.canStart:engine.calls?.held||paused&&held)))
+  const preview=engine.previewStage(), previewId=aliases[preview.camera]||preview.camera
+  const invoke=fn=>{
+    if(pending.current||engine.game.id!==game.id||engine.demo)return
+    pending.current=true
+    setBusy(true)
+    return run(async()=>{try{await fn()}finally{pending.current=false;setBusy(false)}})
+  }
+  const jump=i=>{if(!locked)invoke(()=>engine.cue(i))}
+  const changeCamera=id=>engine.setCamera(id,false)
+  const take=()=>{if(!readOnly)invoke(()=>engine.takeScene())}
+  const toggle=()=>{if(!startBlocked)invoke(()=>recover?engine.resumeRegie():active?engine.pause(!paused):engine.start())}
+  const stop=()=>run(()=>engine.stop())
+  const drawReady=control.canDraw&&!locked
+  const reason=other?'Ander regievenster actief':recover?'Hervat eerst de bestaande regie':control.reason
+  const pickTransition=type=>{engine.cameraTransition=type;engine.emit()}
+  useEffect(()=>{if(index>=0)select(index)},[index])
+  useEffect(()=>{
+    const key=e=>{
+      if(e.defaultPrevented||e.repeat||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return
+      if(expanded||drawer){if(e.key==='Escape'){setExpanded('');setDrawer(false)}return}
+      if(e.target.closest?.('input,textarea,select,button,a,[contenteditable=true],[role=dialog]')||document.querySelector('[aria-modal=true]'))return
+      if(e.key==='Escape')stop()
+      else if(e.code==='Space'&&active&&!recover)toggle()
+      else if(e.key.toLowerCase()==='t')take()
+      else if(e.key.toLowerCase()==='n'&&drawReady)invoke(()=>engine.draw())
+      else if(/^[1-6]$/.test(e.key))changeCamera(shots[Number(e.key)-1][0])
+      else return
+      e.preventDefault()
+    }
+    window.addEventListener('keydown',key)
+    return ()=>window.removeEventListener('keydown',key)
+  })
+  const monitor=slot=><LiveMonitor {...{slot,expanded}} state={slot==='program'?stage:preview} expand={()=>setExpanded(expanded?'':slot)}/>
+  const rundown={game,blocks,index,select,selected,jump,locked,go}
+  const status=other||recover?reason:readiness?.blockers[0]?.detail||((control.drawHeld||control.mediaHeld)&&control.reason)
+  return <div className="rn rn-connected">
+    <div className="rn-main">
+      <Rundown {...rundown}/>
+      <div className="rn-center">
+        <div className="rn-monitors">{monitor('preview')}{monitor('program')}</div>
+        <div className="rn-switcher">
+          <div className="rn-mode">{[['cut','Cut'],['smooth','Mix']].map(([id,label])=><Btn key={id} aria-pressed={stage.cameraTransition===id} onClick={()=>pickTransition(id)}>{label}</Btn>)}</div>
+          <span>{s.previewSceneId||shot(previewId)[1]}<ArrowRight size={14}/></span>
+          <Btn className="rn-gold" icon={ArrowRightLeft} disabled={readOnly} onClick={take}>TAKE <kbd>T</kbd></Btn>
+        </div>
+        <div className="rn-shotsection">
+          <div className="rn-head"><h2><Camera/>Camera’s</h2><small>{s.outputConnected?'Uitzendvenster verbonden':'Geen bevestigde uitvoer'}</small></div>
+          <div className="rn-shots">{shots.map(([id,label,scale,x,y],i)=><button key={id} type="button" aria-pressed={previewId===id} onClick={()=>changeCamera(id)}
+            className={cls('rn-shot',previewId===id&&'rn-preview',stage.camera===id&&'rn-program')} title={label+' in Preview · '+(i+1)}>
+            <img className="rn-image" src="/assets/studio-master-v14.webp" style={{transform:'scale('+scale+')',transformOrigin:x+'% '+y+'%'}} alt=""/>
+            <span>{i+1}</span><strong>{label}</strong>
+          </button>)}</div>
+        </div>
+        {status&&<div className="rn-live-status" role="status">{status}{readiness?.blockers.length>0&&<Btn onClick={()=>go('script/check')}>Startcheck</Btn>}</div>}
+        <LiveTools {...{s,engine,run,go,readOnly}}/>
+      </div>
+      <BingoDesk {...{s,engine,run,go,jump,locked,reduced}} control={{...control,reason,canDraw:drawReady,readOnly:readOnly||!active}}/>
+    </div>
+    <div className="rn-transport">
+      <Btn className="rn-open" icon={ListVideo} aria-label="Draaiboek" onClick={()=>setDrawer(true)}/>
+      <div className="rn-time"><Clock3 size={17}/><div><strong>{new Date(now).toLocaleTimeString('nl-NL',{timeZone:'Europe/Amsterdam'})}</strong><small>{active?blocks[index]?.title:game.title}</small></div></div>
+      <Btn className="rn-blue" icon={active&&!paused&&!recover?Pause:Play} disabled={startBlocked} onClick={toggle}>{finished?'Afgelopen':recover?'Hervat regie':active?(paused?'Hervat':'Pauze'):'Start show'}</Btn>
+      <Btn icon={SkipForward} aria-label="Volgende cue" disabled={locked||paused} onClick={()=>invoke(()=>engine.nextCue())}>Volgende cue</Btn>
+      <button type="button" className="rn-status" onClick={()=>go('live/'+s.game.id+'/uitgebreid')}><span><i className={s.outputConnected?'rn-on':''}/>Uitgebreide regie</span></button>
+      <Btn icon={CircleStop} className="rn-stop" onClick={stop} aria-label="Noodstop">Noodstop</Btn>
+    </div>
+    {(s.error||s.notice)&&<button type="button" className="rn-toast" onClick={()=>{engine.error='';engine.notice='';engine.emit()}}><span role={s.error?'alert':'status'}>{s.error||s.notice}</span><X size={15}/></button>}
     {expanded&&<div className="rn-overlay" role="dialog" aria-modal="true" aria-label="Monitor" onClick={()=>setExpanded('')}>{monitor(expanded)}</div>}
     {drawer&&<div className="rn-overlay rn-drawer" role="dialog" aria-modal="true" aria-label="Draaiboek" onClick={e=>{if(e.currentTarget===e.target)setDrawer(false)}}><Rundown {...rundown} onClose={()=>setDrawer(false)}/></div>}
   </div>

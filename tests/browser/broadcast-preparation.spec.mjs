@@ -42,9 +42,9 @@ async function instrumentAudio(page,{allow=true}={}){
  },allow);
 }
 async function fixture(context,testInfo,{outputOnly=false}={}){
- const origin=new URL(testInfo.project.use.baseURL).origin,game=makeGame({brandId:'milo',title:'QA eenvoudige uitzendvoorbereiding',date:'2027-11-18T13:30',timeZone:'Europe/Amsterdam'},'qa-preparation-regie',origin);
- game.status='running';activateBlock(game,game.plan.blocks.findIndex(block=>block.type==='round'),0);game.state.paused=true;game.state.drawn=[7,19,41];game.state.lastCommit={number:41,committedAt:Date.now()-20000};game.state.window={id:'qa-open-bingo',status:'open',startedAt:Date.now()-1000,endsAt:Date.now()+600000,announcements:[],claims:[]};game.revision=1;
- let relay=outputOnly?{producer:{id:'qa-producer',instanceId:'qa-instance',gameId:game.id,generation:1,until:Date.now()+600000},generation:1,seq:1,publishedAt:Date.now(),snapshot:{production:'milo',gameId:game.id,gameTitle:game.title,hostId:'milo',speakerId:'milo',camera:'host',motion:'idle',paused:true,lastNumber:41,drawn:[7,19,41],bingoPending:true},show:{scene:'host',paused:true,title:game.title,drawBlocked:true},output:null,routing:true,mixer:{voice:100,music:25,effects:50},events:[],voice:null}:null;
+ const origin=new URL(testInfo.project.use.baseURL).origin,game=makeGame({brandId:'vlampie',title:'QA eenvoudige uitzendvoorbereiding',date:'2027-11-18T13:30',timeZone:'Europe/Amsterdam'},'qa-preparation-regie',origin);
+ game.status='running';activateBlock(game,game.plan.blocks.findIndex(block=>block.type==='round'),0);game.state.paused=true;game.state.drawn=[7,19,41];game.state.lastCommit={number:41,committedAt:Date.now()-20000};game.state.window={id:'qa-open-bingo',status:'open',startedAt:Date.now()-1000,endsAt:Date.now()+600000,announcements:[],claims:[]};game.revision=1;delete game.state.deck;
+ let relay=outputOnly?{producer:{id:'qa-producer',instanceId:'qa-instance',gameId:game.id,generation:1,until:Date.now()+600000},generation:1,seq:1,publishedAt:Date.now(),snapshot:{production:'vlampie',gameId:game.id,gameTitle:game.title,hostId:'vlampie',speakerId:'vlampie',camera:'host',motion:'idle',paused:true,lastNumber:41,drawn:[7,19,41],bingoPending:true},show:{scene:'host',paused:true,title:game.title,drawBlocked:true},output:null,routing:true,mixer:{voice:100,music:25,effects:50},events:[],voice:null}:null;
  const audio=createBrowserAudioFixture({owner:'qa-preparation-regie',getGame:async()=>game});
  let disconnected=false;
  const evidence={origin,gameId:game.id,outputOnly,requests:[],producerActions:[],heartbeats:[],leaseHeartbeats:[],forbiddenWrites:[],external:[],unexpected:[],errors:[],expectedNetworkErrors:[],initialGameState:structuredClone(game.state)};
@@ -52,6 +52,9 @@ async function fixture(context,testInfo,{outputOnly=false}={}){
  await context.route('**/*',async route=>{
   const request=route.request(),url=new URL(request.url()),scoped=url.pathname.startsWith('/api/obs/');
   if(url.origin!==origin){evidence.external.push(url.origin+url.pathname);return route.abort('blockedbyclient');}
+  // Stop the normal receiver before it can claim output. The same popup will
+  // load the scoped OBS receiver after Web Audio instrumentation is installed.
+  if(url.pathname==='/uitzending'&&url.searchParams.get('show')===game.id)return route.fulfill({contentType:'text/html',body:'<!doctype html>'});
   if(url.pathname==='/favicon.ico')return route.fulfill({status:204});if(!url.pathname.startsWith('/api/')&&!url.pathname.startsWith('/auth/'))return route.continue();
   evidence.requests.push({path:url.pathname,method:request.method(),scoped});
   if(scoped){expect(request.headers()['x-milo-obs-token']).toBe(TOKEN);if(disconnected)return route.abort('failed');}
@@ -74,8 +77,10 @@ async function fixture(context,testInfo,{outputOnly=false}={}){
   if(request.method()!=='GET'){evidence.forbiddenWrites.push({path:url.pathname,method:request.method(),body:request.postDataJSON()});return route.fulfill({status:403,json:{error:{message:'Game mutations and real providers are forbidden in browser QA.'}}});}
   let data;
   if(url.pathname==='/api/auth/session')data={authenticated:true,user:'qa-preparation-regie',email:'regie@example.test',role:'regie',local:false,configured:true,localAvailable:false};
+  else if(url.pathname==='/api/bingo/orders')data={orders:[],shows:[]};
   else if(url.pathname==='/api/bingo/games')data={games:[{id:game.id,brandId:game.brandId,title:game.title,status:game.status,date:game.date,timeZone:game.timeZone,roundCount:4,bookCount:0}]};
   else if(url.pathname===`/api/bingo/games/${game.id}`)data={game,serverTime:Date.now()};
+  else if(url.pathname===`/api/bingo/games/${game.id}/moments`)data={moment:{display:null},serverTime:Date.now()};
   else if(url.pathname===`/api/bingo/games/${game.id}/chat`||url.pathname===`/api/bingo/games/${game.id}/chat/stream`){data={...(url.searchParams.has('after')?{events:[]}:{messages:[]}),cursor:0,hasMore:false,self:{memberId:'qa-host',role:'host',canSend:true,mutedUntil:0,reason:'',profiles:[]},serverTime:Date.now()};if(url.pathname.endsWith('/stream'))return route.fulfill({body:`event: sync\ndata: ${JSON.stringify({...data,reconnect:true})}\n\n`,headers:{'Content-Type':'text/event-stream; charset=utf-8'}});}
   else if(url.pathname===`/api/bingo/games/${game.id}/chat/members`)data={members:[],serverTime:Date.now()};
   else if(url.pathname==='/api/characters')data={characters:Object.values(CHARACTERS),revision:0};
@@ -140,17 +145,27 @@ async function verifyRecordedClip(page,{stallMainThreadMs=0}={}){
 }
 
 test('two-page broadcast preparation plays the actual programme test, records image/audio and reconnects the same paused bingo; simulated relay',async({context,page},testInfo)=>{
- test.setTimeout(100000);await page.setViewportSize({width:1366,height:900});const h=await fixture(context,testInfo),outputPage=await context.newPage();h.observe(page);h.observe(outputPage);await outputPage.setViewportSize({width:1920,height:1080});await instrumentAudio(outputPage);
+ test.setTimeout(100000);await page.setViewportSize({width:1366,height:900});const h=await fixture(context,testInfo);h.observe(page);
+ let outputPage;
  try{
-  await page.goto('/#/overview');await expect(page.locator('.mf-top-show>strong')).toHaveText(h.game.title);await page.getByRole('button',{name:'Hervat regie',exact:true}).click();await expect(page).toHaveURL(/#\/live/);await page.evaluate(()=>{location.hash='#/overview';});await page.getByRole('navigation',{name:'Show voorbereiden'}).getByRole('button',{name:/Uitzending testen/}).click();const card=page.locator('.mf-panel').filter({has:page.getByRole('heading',{name:'Uitzending testen',exact:true})}).first();
-  await card.getByRole('button',{name:'Opnieuw verbinden',exact:true}).click();await expect.poll(()=>h.getRelay()?.snapshot?.gameId).toBe(h.game.id);
-  await outputPage.goto('/uitzending#obs='+TOKEN);await activate(outputPage,h.evidence);await expect(card).toContainText('Geluid in het uitzendvenster geactiveerd.');expect(h.evidence.heartbeats.some(item=>item.testAck?.status==='played')).toBe(false);await expect(card).not.toContainText('OBS door jou gecontroleerd');
-  await page.bringToFront();h.evidence.recordingPreparation={focusBeforeCapture:'regie',paused:h.game.state.paused};const metadata=await startRecording(outputPage);h.evidence.recording=metadata;await card.getByRole('button',{name:'Speel testgeluid',exact:true}).click();await outputPage.bringToFront();await outputPage.evaluate(()=>window.__qaAwaitRecordingStarted());await expect(card.getByRole('button',{name:'Speel testgeluid',exact:true})).toBeEnabled();await expect(card).toContainText('Geluid afgespeeld.');
+  await page.goto('/#/overview');await expect(page.locator('.vc-mast h1')).toHaveText(h.game.title);
+  await page.getByRole('button',{name:'Open regiestudio',exact:true}).click();await expect(page).toHaveURL(/#\/live/);
+  await page.getByRole('button',{name:'Hervat regie',exact:true}).click();
+  await expect.poll(()=>h.evidence.leaseHeartbeats.length).toBeGreaterThan(0);
+  await page.getByRole('button',{name:'Alle functies',exact:true}).click();
+  const card=page.getByRole('region',{name:'Beeld en uitzendaudio'});
+  const popup=page.waitForEvent('popup');
+  await page.locator('.rd-console-status').getByRole('button',{name:'Uitzendvenster',exact:true}).click();
+  outputPage=await popup;h.observe(outputPage);
+  await outputPage.setViewportSize({width:1920,height:1080});await instrumentAudio(outputPage);
+  await expect.poll(()=>h.getRelay()?.snapshot?.gameId).toBe(h.game.id);
+  await outputPage.goto('/uitzending#obs='+TOKEN);await activate(outputPage,h.evidence);await expect(card).toContainText('Uitzendaudio geactiveerd');expect(h.evidence.heartbeats.some(item=>item.testAck?.status==='played')).toBe(false);await expect(card.getByRole('checkbox')).not.toBeChecked();await expect(card.getByRole('checkbox')).toBeDisabled();
+  await page.bringToFront();h.evidence.recordingPreparation={focusBeforeCapture:'regie',paused:h.game.state.paused};const metadata=await startRecording(outputPage);h.evidence.recording=metadata;await card.getByRole('button',{name:'Testgeluid afspelen',exact:true}).click();await outputPage.bringToFront();await outputPage.evaluate(()=>window.__qaAwaitRecordingStarted());await expect(card.getByRole('button',{name:'Testgeluid afspelen',exact:true})).toBeEnabled();await expect(card).toContainText('Geluid afgespeeld in uitzendvenster.');await expect(card.getByRole('checkbox')).toBeEnabled();await expect(card.getByRole('checkbox')).not.toBeChecked();
   await expect.poll(()=>h.evidence.heartbeats.filter(item=>item.testAck?.status==='played').map(item=>item.testAck.id).filter((id,index,items)=>items.indexOf(id)===index).length).toBe(1);await shot(outputPage,'broadcast-programme-active');await shot(page,'broadcast-preparation-three-checks');
   await outputPage.waitForTimeout(1100);const recording=await outputPage.evaluate(()=>window.__qaFinishRecording());expect(recording.videoTracks).toBe(1);expect(recording.audioTracks).toBe(1);expect(recording.peak).toBeGreaterThan(.01);expect(recording.programRenderedFrames).toBeGreaterThan(0);expect(recording.microphoneRequests).toBe(0);expect(recording.bytes.length).toBeGreaterThan(10000);await mkdir(output,{recursive:true});await writeFile(output+'/browser-programme-test.webm',Buffer.from(recording.bytes));const decoded=await verifyRecordedClip(outputPage,{stallMainThreadMs:1200});expect(decoded.videoWidth).toBe(metadata.width);expect(decoded.videoHeight).toBe(metadata.height);expect(decoded.decodedAudioChannels).toBeGreaterThan(0);expect(decoded.decodedAudioDuration).toBeGreaterThan(1);expect(decoded.decodedPeakRms).toBeGreaterThan(.01);expect(decoded.recordedPlaybackRms).toBeGreaterThan(.01);expect(decoded.recordedPlaybackAudioFrames).toBeGreaterThan(0);expect(decoded.recordedPlaybackEnded).toBe(true);expect(decoded.recordedVideoPixelRange).toBeGreaterThan(20);h.evidence.recording={...metadata,...decoded,bytes:recording.bytes.length,peak:recording.peak,programRenderedFrames:recording.programRenderedFrames,programMainThreadSampledRms:recording.programMainThreadSampledRms,microphoneRequests:recording.microphoneRequests,actualOBSRecording:false};
   const before=structuredClone(h.game.state);delete before.control;h.disconnect(true);await expect(outputPage.locator('.output-unlock--obs')).toBeVisible();await expect(outputPage.getByRole('button',{name:'Opnieuw verbinden',exact:true})).toHaveCount(0);h.disconnect(false);await expect(outputPage.locator('.output-unlock')).toBeHidden({timeout:15000});await expect.poll(()=>h.getRelay()?.snapshot?.lastNumber).toBe(41);expect(h.getRelay().snapshot.drawn).toEqual([7,19,41]);expect(h.getRelay().snapshot.paused).toBe(true);const restored=structuredClone(h.game.state);delete restored.control;expect(restored).toEqual(before);expect(h.game.state.window.id).toBe('qa-open-bingo');await shot(outputPage,'broadcast-reconnected-existing-show');
   expect(h.evidence.forbiddenWrites).toEqual([]);expect(h.evidence.unexpected).toEqual([]);expect(h.evidence.external).toEqual([]);expect(h.evidence.errors).toEqual([]);h.evidence.finalGameState=structuredClone(h.game.state);
- }finally{h.evidence.audioPhases=await outputPage.evaluate(()=>window.__qaAudioPhases).catch(()=>[]);await proof('broadcast-two-page-record-reconnect',h.evidence);await outputPage.close();}
+ }finally{h.evidence.audioPhases=await outputPage?.evaluate(()=>window.__qaAudioPhases).catch(()=>[]);await proof('broadcast-two-page-record-reconnect',h.evidence);await outputPage?.close();}
 });
 
 test('blocked autoplay keeps a compact activation fallback until a real programme tone finishes; simulated scoped API',async({context,page},testInfo)=>{

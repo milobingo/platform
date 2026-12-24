@@ -27,7 +27,8 @@ export default function OrderAdministration({s,engine,scopeGameId=null}){
  const request=useCallback((path,options)=>s.demo?orderAdminDemoRequest(path,options):bingoApi(path,options),[s.demo]);
  const refresh=useCallback(async()=>{const seq=++version.current;try{const r=await request('/orders');if(current.current&&seq===version.current){setData({orders:r.orders||[],shows:r.shows||[]});setError('');}}catch(e){if(current.current&&seq===version.current)setError(e.message||'De bestellingen konden niet worden opgehaald.');}finally{if(current.current&&seq===version.current)setLoading(false);}},[request]);
  useEffect(()=>{current.current=true;setData(emptyData);setLoading(true);setSelectedId('');setConfigId('');setScope(scopeGameId||'all');setPickupScope(scopeGameId||'all');refresh();const timer=setInterval(refresh,15000),change=()=>refresh();globalThis.addEventListener?.(ORDER_DEMO_EVENT,change);globalThis.addEventListener?.('storage',change);return()=>{current.current=false;version.current++;clearInterval(timer);globalThis.removeEventListener?.(ORDER_DEMO_EVENT,change);globalThis.removeEventListener?.('storage',change);};},[refresh,s.production,scopeGameId]);
- const shows=data.shows.filter(show=>show.brandId==='vlampie'&&(!scopeGameId||show.id===scopeGameId)),showIds=new Set(shows.map(show=>show.id));
+ const production=!engine.vlampieOnly&&s.production==='milo'?'milo':'vlampie';
+ const shows=data.shows.filter(show=>show.brandId===production&&(!scopeGameId||show.id===scopeGameId)),showIds=new Set(shows.map(show=>show.id));
  const orders=data.orders.filter(order=>showIds.has(order.show?.id)),selected=orders.find(order=>order.id===selectedId),configShow=shows.find(show=>show.id===configId);
  const collection=orders.filter(order=>isPickupOrder(order)&&!['cancelled','rejected'].includes(order.status)&&(pickupScope==='all'||order.show.id===pickupScope)).sort((a,b)=>a.createdAt-b.createdAt);
  const pickupOrders=collection.filter(order=>!readyOnly||orderDownloadReady(order)&&!order.pickedUpAt);
@@ -42,7 +43,7 @@ export default function OrderAdministration({s,engine,scopeGameId=null}){
   const cells=[['Bestelnummer','Gezin','E-mail','Show','Besteld op','Boekjes','Bedrag (€)','Status','Ontvangst','Opgehaald op'],...shown.map(o=>[ref(o),o.customerName,o.email,o.show.title,date(o.createdAt),o.quantity,Number.isInteger(o.amountCents)?(o.amountCents/100).toFixed(2).replace('.',','):'',statusFor(o).label,fulfillmentLabel(o.fulfillmentChoice),o.pickedUpAt?date(o.pickedUpAt):''])];
   const quote=c=>'"'+String(c??'').replace(/^([\s]*[=+@-])/,"'$1").replaceAll('"','""')+'"';
   const file=new Blob(['\uFEFF',cells.map(row=>row.map(quote).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download='Vlampie-'+(view==='orders'?'bestellingen':'afhaallijst')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=(production==='milo'?'Milo-':'Vlampie-')+(view==='orders'?'bestellingen':'afhaallijst')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
  };
  const counts=[['requested','Nieuwe aanvragen',ShoppingBag],['payment_pending','Wacht op betaling',Link],['payment_reported','Te controleren',ShieldCheck],['fulfilled','Boekjes klaar',CheckCircle2]];
  return <div className="oa-workspace">

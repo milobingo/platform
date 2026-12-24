@@ -40,6 +40,6 @@ test('trusted show identity determines logo and studio while old unbranded games
  assert.equal(familyBrandId({id:'m',brandId:'milo'}),'milo');
  assert.equal(familyBrandAssets('milo').logo,'/assets/milo-friends/logo.png');
  assert.equal(familyBrandAssets('milo').backdrop,'/assets/milo-friends/studio/sterrenplein-grand-room.webp');
- assert.equal(familyBrandAssets({id:'v',brandId:'vlampie'}).logo,'/assets/studio-logo.png');
+ assert.equal(familyBrandAssets({id:'v',brandId:'vlampie'}).logo,'/assets/brand/logo.webp');
  assert.equal(familyBrandAssets('rocco').logo,'/assets/hosts/rocco-logo.png');
 });

@@ -1,3 +1,4 @@
+import {openClassicStudio} from '../helpers/classic-studio.mjs';
 import {createBrowserAudioFixture} from '../helpers/browser-audio-fixture.mjs';
 import {test,expect} from '@playwright/test';
 import {mkdir,writeFile} from 'node:fs/promises';
@@ -81,6 +82,7 @@ for(const width of [390,1366]){
  test(`Milo preparation autosaves, retains a failed edit and starts once without manual rules publication ${width}px; real isolated Bingo API`,async({page},testInfo)=>{
   test.setTimeout(90000);await page.setViewportSize({width,height:width===390?844:900});await page.emulateMedia({reducedMotion:'reduce'});
   const h=await savedShow(page,testInfo),{evidence}=h;
+  await openClassicStudio(page);
   try{
    await page.goto('/#/overview');await expect(page.locator('.mf-top-show>strong')).toHaveText(h.game.title);await expect(page.locator('.mf-top-show')).not.toContainText('Oefenstudio');
    const main=page.locator('main#mf-main'),steps=main.getByRole('navigation',{name:'Show voorbereiden'});

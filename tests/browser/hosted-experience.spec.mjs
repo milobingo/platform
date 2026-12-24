@@ -46,8 +46,8 @@ for(const failSession of [false,true])test(`hosted family ignores demo flag and 
  expect(new URL(page.url()).searchParams.get('spel')).toBe('chosen-show');
  expect(new URL(page.url()).searchParams.get('bestelling')).toBe('selected-order');
  expect(new URL(page.url()).hash).toBe('#/books');
- await expect(page.locator('.fam-demo-banner,.fam-demo-video')).toHaveCount(0);
- await expect(page.getByRole('navigation',{name:'Spelersomgeving'})).toHaveCount(0);
+ await expect(page.locator('.vs-demo-tag,.vs-monitor')).toHaveCount(0);
+ await expect(page.getByRole('navigation',{name:'Familie-app'})).toHaveCount(0);
  await expect(page.getByRole('link',{name:/demo|oefen/i})).toHaveCount(0);
  expect(await page.evaluate(()=>window.__MILO_LOCAL_PREVIEW_AVAILABLE__)).toBe(false);
  clean(proof);
@@ -72,7 +72,7 @@ test('hosted empty studio offers a first real show without sample books, partici
  await expect(page.getByText('Old fictional show',{exact:true})).toHaveCount(0);
  await expect.poll(()=>new URL(page.url()).searchParams.has('demo')).toBe(false);
  await page.getByRole('combobox',{name:'Productie kiezen',exact:true}).selectOption('vlampie');
- await expect(page.locator('.mf-empty-brand img')).toHaveAttribute('alt','Vlampies Bingo');
+ await expect(page.locator('.mf-empty-brand img')).toHaveAttribute('alt','Vlampie’s Oudejaarsbingo');
  await expect(page.getByRole('button',{name:'Nieuwe show',exact:true})).toBeVisible();
  clean(proof);
 });

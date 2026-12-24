@@ -43,7 +43,7 @@ test('new/reloaded Milo cues use active production and selected character; Vlamp
  assert.equal(createBlock('call',{...repaired,leadId:'stella'},'milo').text,'Tijd voor een gezellig moment met Stella!');
  assert.equal(createBlock('call',{},'milo').text,'Tijd voor een gezellig moment met Milo!');
  assert.equal(createBlock('call',original,'vlampie').text,'Tijd voor een gezellig moment met Vlampie!');
- assert(createBlock('welcome',original,'vlampie').text.includes('Vlampie’s Bingo'));
+ assert(createBlock('welcome',original,'vlampie').text.includes('Vlampie’s Oudejaarsbingo'));
  assert.deepEqual(repairLegacyPlanBrand(original,'vlampie'),original);
  assert(Object.values(BLOCK_TYPES).every(b=>!b.description.includes('Vlampie')));
  assert(!blockSummary({type:'story',text:''},repaired).includes('Vlampie'));

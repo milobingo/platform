@@ -1,6 +1,6 @@
 .vx-led{position:absolute;inset:0;isolation:isolate;overflow:hidden;container-type:size;z-index:6;background:radial-gradient(ellipse at 78% 55%,#305ee7,transparent 58%),linear-gradient(130deg,#061538,#0a2b78);color:#fff;font:600 16px/1.26 'DM Sans',system-ui,sans-serif;text-align:left;pointer-events:none}
 .vx-led *,.vx-invite *{box-sizing:border-box}
-.vx-stars{position:absolute;inset:0;opacity:.5;background:url(/assets/brand/gala.webp) center/cover;mix-blend-mode:screen;mask-image:linear-gradient(130deg,#0002,#000)}
+.vx-stars{position:absolute;inset:0;opacity:.5;background-position:center;background-size:cover;mix-blend-mode:screen;mask-image:linear-gradient(130deg,#0002,#000)}
 .vx-watermark{position:absolute;left:5cqw;top:3cqw;width:16cqw;height:10cqw;object-fit:contain;z-index:2}
 .vx-slate,.vx-wall{position:absolute;inset:0;display:grid;grid-template-columns:58% 42%;align-items:center;padding:11cqw 5cqw 3cqw;gap:0}
 .vx-slate>div{min-width:0;z-index:1}.vx-slate>img,.vx-wall>img{width:107%;height:100%;max-height:39cqw;object-fit:contain;filter:drop-shadow(0 1.5cqw 2cqw #07153077)}

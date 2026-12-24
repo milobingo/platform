@@ -9,6 +9,7 @@ import {prepareAutomaticRules} from '../../server/game-rules.js';
 import {createBlock} from '../../server/plan-model.js';
 import {defaultPresentation} from '../../server/presentation-model.js';
 import {createBrowserAudioFixture} from '../helpers/browser-audio-fixture.mjs';
+import {openClassicStudio} from '../helpers/classic-studio.mjs';
 import {splitSpeechText} from '../../public/speech-text.js';
 import {NUMBER_NINE_AUDIENCE} from '../../public/bingo-speech.js';
 
@@ -63,6 +64,9 @@ async function fixture(page,testInfo,{running=false}={}){
   else{proof.unexpected.push(url.pathname+url.search);return route.fulfill({status:404,json:{error:{message:'Unknown isolated audio QA endpoint.'}}});}
   return route.fulfill({json:body,headers:{'Cache-Control':'private, no-store'}});
  });
+ // The dialogue bank and automatic 15-second draw are specific to version A.
+ // Keep their real controls in the isolated browser, outside the Vlampie app.
+ await openClassicStudio(page);
  return {game,story,guest,audio,state,proof,read:async()=>(await store.game(game.id)).data,mutate:operation=>store.mutate(game.id,{},operation),close:()=>db.close()};
 }
 

@@ -1,6 +1,8 @@
 import React,{useEffect,useMemo,useState,useSyncExternalStore} from 'react'
 import {createPortal} from 'react-dom'
 import {Phone,PhoneOff,Gift,Hand,Check,MessageCircleHeart} from 'lucide-react'
+import {obsFetch} from '../public/obs-access.js'
+import {snapshot,observe} from './live.js'
 import {store} from '../storage.js'
 import {keyFor,read,themes,duration,approvedChat} from './model.js'
 import {send,activeKey,rehearsal,inactive,chatKey} from './store.js'
@@ -14,11 +16,12 @@ const listen=notify=>{
  return ()=>{window.removeEventListener('storage',run);window.removeEventListener('moment-change',run)}
 }
 export function useKey(k){return useSyncExternalStore(listen,()=>rehearsal?store.getItem(k):null,()=>null)}
+const useConfirmed=id=>useSyncExternalStore(observe,()=>rehearsal?null:snapshot(id),()=>null)
 export function useMoment(id){
  const active=useKey(activeKey)
  const showId=id||active
- const val=useKey(keyFor(showId))
- return useMemo(()=>rehearsal?{...read(val),showId}:inactive,[val,showId])
+ const val=useKey(keyFor(showId)),confirmed=useConfirmed(showId)
+ return useMemo(()=>rehearsal?{...read(val),showId}:confirmed||inactive,[val,showId,confirmed])
 }
 export function useClock(needed=true){
  const [now,set]=useState(Date.now)
@@ -26,16 +29,16 @@ export function useClock(needed=true){
  return now
 }
 export function useMessages(showId){
- const raw=useKey(chatKey('vlampie-family-demo',showId))
+ const raw=useKey(chatKey('vlampie-family-demo',showId)),confirmed=useConfirmed(showId)
  return useMemo(()=>{
-   if(!rehearsal)return []
+   if(!rehearsal)return confirmed?.messages||[]
    const room=raw?JSON.parse(raw):null
    const messages=room?.messages||[
      ['Lieke','Veel geluk allemaal!',8],['Sem','Onze stiften zijn er klaar voor! ⭐',7],['Fenna','Die knuffel ziet er mooi uit. 🎁',5],['Noor','Ik heb net nummer 24 afgestreept!',4],['Lieke','Wij zitten klaar met onze boekjes!',1]
    ].reverse().map(([name,text,i])=>({name,text,role:'player',id:'vlampie-family-demo-bericht-'+(i+1)}))
    const blocked=new Set((room?.members||[]).filter(member=>member.blocked||member.mutedUntil>Date.now()).map(x=>x.memberId))
    return messages.filter(x=>x.role==='player'&&!x.deleted&&!x.blocked&&!blocked.has(x.memberId)&&x.text).reverse()
- },[raw])
+ },[raw,confirmed])
 }
 export function Countdown({end}){
  const now=useClock(!!end),secs=Math.max(0,Math.ceil((end-Math.max(now,Date.now()))/1000))
@@ -47,8 +50,8 @@ export function LED({m,d=m.display}){
  const messages=useMessages(m.showId)
  const now=useClock(!!d?.until)
  const [failedPicture,setFailedPicture]=useState(null)
- if(!rehearsal||!d||d.until&&now>=d.until)return null
- const chat=approvedChat(m,messages,d,now)
+ if(!d||d.until&&now>=d.until)return null
+ const chat=approvedChat(m,m.messages||messages,d,now)
  if(d.type==='chat'&&!chat.length)return null
  const picture=d.image??m.art[d.id]
  const call=m.call
@@ -56,7 +59,7 @@ export function LED({m,d=m.display}){
  return <div className={'vx-led vx-mode-'+d.type}>
  {d.type==='draw'?<Onthulling theme={d.theme} ticket={d.ticket} startedAt={d.startedAt} duration={duration} prize={d.prize} image={m.art[d.prizeId]} winner={d.winner} reducedMotion={window.matchMedia('(prefers-reduced-motion: reduce)').matches}/>:
  <>
- <div className="vx-stars"/><img className="vx-watermark" src="/assets/brand/logo.webp" alt="Vlampie’s Oudejaarsbingo"/>
+ <div className="vx-stars" style={{backgroundImage:"url(/assets/brand/gala.webp)"}}/><img className="vx-watermark" src="/assets/brand/logo.webp" alt="Vlampie’s Oudejaarsbingo"/>
  {d.type==='screen'&&<div className={'vx-slate vx-'+d.screen}>
  <div><small>{({start:'De show begint zo',pauze:'We zijn zo terug',einde:'Tot volgend jaar'})[d.screen]}</small>
  <strong className={d.title.length>24?'vx-long':''}>{d.title}</strong><p>{d.line}</p>{d.end&&<Countdown end={d.end}/>}</div>
@@ -70,6 +73,34 @@ export function LED({m,d=m.display}){
  </div>
 }
 export function Signal({id}){const m=useMoment(id);return <LED m={m}/>}
+
+// A browser source receives only the currently visible programme. The OBS
+// capability must never be embedded in an image URL or sent to a planner API.
+export function ObsSignal({moment}){
+ const d=moment?.display
+ const source=d?.type==='draw'?moment.art?.[d.prizeId]:d?.type==='prize'?d.image:null
+ const [image,setImage]=useState(null)
+ useEffect(()=>{
+  if(!source||!/^\/api\/obs\/output\?momentImage=[a-f0-9-]{36}$/.test(source))return
+  const controller=new AbortController()
+  let url
+  void obsFetch(source,{signal:controller.signal}).then(async response=>{
+   if(!response.ok||response.headers.get('Content-Type')?.split(';')[0]!=='image/png')return
+   const blob=await response.blob()
+   if(controller.signal.aborted)return
+   url=URL.createObjectURL(blob)
+   setImage({source,url})
+  }).catch(()=>{}) // The prize text and gift icon remain visible without art.
+  return ()=>{
+   controller.abort()
+   if(url)URL.revokeObjectURL(url)
+  }
+ },[source])
+ if(!d)return null
+ const picture=image?.source===source?image?.url:''
+ const art=d.type==='draw'?{[d.prizeId]:picture}:{}
+ return <LED m={{...moment,art,display:{...d,image:picture}}}/>
+}
 
 // Een lokale knop hoort bij het oefenvenster dat heeft opgenomen. Bij vernieuwen
 // hervat dat venster het bestaande gesprek. Een extra tab krijgt een eigen rol.

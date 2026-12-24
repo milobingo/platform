@@ -36,7 +36,7 @@ function result(game,{id,name,ticket,bookId,accountId=ACCOUNT_ID,title,descripti
  return {id,type:'bingo',roundIndex,goalIndex,completeAt:18,pattern:copy(game.plan.patterns.find(p=>p.id==='patroon-hoeken')||game.plan.patterns[0]),prize:{id:'demo-prijs-'+id,title,description,image:''},winner:entrant,entrants:[entrant],createdAt:now-720000,acknowledged:true,acknowledgedAt:now-690000,delivered,deliveredAt:delivered?now-660000:null,simulated:true};
 }
 function createGame(family,{id,brandId='milo',finished=false},now){
- const game=makeGame({timeZone:'Europe/Amsterdam',brandId,title:brandId==='vlampie'?'Vlampie’s Bingo · Demovoorbeeld':finished?'Milo’s Magische BingoShow · Terugblik (demo)':'Milo’s Magische BingoShow · Live demovoorbeeld',date:'2026-11-11T13:30',roundCount:4},'family-demo-studio','https://family-demo.invalid',now);
+ const game=makeGame({timeZone:'Europe/Amsterdam',brandId,title:brandId==='vlampie'?'Vlampie’s Oudejaarsbingo · Demovoorbeeld':finished?'Milo’s Magische BingoShow · Terugblik (demo)':'Milo’s Magische BingoShow · Live demovoorbeeld',date:brandId==='vlampie'?'2026-12-31T14:00':'2026-11-11T13:30',roundCount:4},'family-demo-studio','https://family-demo.invalid',now);
  game.id=id;game.revision=1;
  game.books=family.profiles.map((profile,index)=>({id:id+'-boek-'+profile.id,code:'DEMO'+(1041+index),ticket:String(1041+index),token:'demo-niet-geldig-'+index,accountId:ACCOUNT_ID,profileId:profile.id,name:profile.name,age:profile.age,admitted:true,issueStatus:'assigned',batchId:'demo-batch',cards:Array.from({length:4},(_,round)=>demoCard((brandId==='vlampie'?7200:1041)+index*137+round*311))}));
  const rounds=game.plan.blocks.filter(block=>block.type==='round'),roundIndex=finished?3:1;
@@ -48,10 +48,10 @@ function createGame(family,{id,brandId='milo',finished=false},now){
  game.status=finished?'finished':'running';game.startedAt=now-1800000;
  if(finished)game.finishedAt=now-120000;
  Object.assign(game.state,{phase:finished?'finished':'running',roundIndex,blockIndex:game.plan.blocks.indexOf(rounds[roundIndex]),goalIndex:0,epoch:'family-demo-epoch-'+id,drawn,history:[{roundIndex:0,drawn:[...pool],closedAt:now-900000}],goalOpenedAt:0,paused:false});
- game.production=productionSettings({calls:{enabled:!finished,instructions:'Demovoorbeeld: de aanmelding is fictief. Er wordt geen microfoon, LiveKit of OpenAI geopend.'},memory:{enabled:true,message:'Een magische voorbeeldherinnering aan Milo & Friends. Wat fijn dat jullie erbij waren!'}},game);
+ game.production=productionSettings({calls:{enabled:!finished,instructions:'Demovoorbeeld: de aanmelding is fictief. Er wordt geen microfoon, LiveKit of OpenAI geopend.'},memory:{enabled:true,message:brandId==='vlampie'?'Wat leuk dat jullie samen met Vlampie het jaar afsluiten!':'Een magische voorbeeldherinnering aan Milo & Friends. Wat fijn dat jullie erbij waren!'}},game);
  game.presentationSnapshot={rules:[{id:'demo-boekje',title:'Ieder een eigen boekje',text:'Noor en Sem hebben allebei een uniek voorbeeldboekje met drie rondes en een finaleronde.'},{id:'demo-bingo',title:'Het patroon bepaalt de bingo',text:'In dit voorbeeld is Noors patroon in ronde 2 compleet. Probeer de BINGO-bal; de melding blijft binnen deze demostand.'},{id:'demo-privacy',title:'Alles is een voorbeeld',text:'Namen, berichten, prijzen en aanmeldingen zijn fictief. Er wordt niets naar de echte spelserver of uitzending verstuurd.'}]};
  game.participation=family.profiles.map((profile,index)=>({accountId:ACCOUNT_ID,profileId:profile.id,name:profile.name,greeting:index===0,greetingConsentAt:index===0?now-300000:null,greetingStatus:index===0?'requested':'none',callConsentAt:index===0&&!finished?now-180000:null,callStatus:index===0&&!finished?'requested':'none',parentConsent:true,microphone:false,connection:false,headphones:false,simulated:true}));
- game.results=[result(game,{id:id+'-prijs-noor',name:'Noor',ticket:1041,bookId:game.books[0].id,title:'Milo’s Goocheldoos',description:'Een vrolijke doos vol kaarttrucs, een toverstokje en een geheime goochelhandleiding.',delivered:true,now}),result(game,{id:id+'-prijs-lieke',name:'Lieke',ticket:1088,bookId:'demo-boek-lieke',accountId:'demo-ander-gezin',title:'De Sterrenknuffel',description:'Een zachte knuffel om na de show nog even mee te dromen.',goalIndex:1,now})];
+ game.results=[result(game,{id:id+'-prijs-noor',name:'Noor',ticket:1041,bookId:game.books[0].id,title:brandId==='vlampie'?'Vlampie’s feestpakket':'Milo’s Goocheldoos',description:brandId==='vlampie'?'Een feestelijke verrassing voor oudejaarsavond.':'Een vrolijke doos vol kaarttrucs, een toverstokje en een geheime goochelhandleiding.',delivered:true,now}),result(game,{id:id+'-prijs-lieke',name:'Lieke',ticket:1088,bookId:'demo-boek-lieke',accountId:'demo-ander-gezin',title:'De Sterrenknuffel',description:'Een zachte knuffel om na de show nog even mee te dromen.',goalIndex:1,now})];
  if(finished)game.results.push(result(game,{id:id+'-prijs-sem',name:'Sem',ticket:1042,bookId:game.books[1].id,title:'Het Magische Knutselpakket',description:'Maak je eigen sterrenvlinder en een kleurrijke goochelhoed.',roundIndex:2,now}));
  return game;
 }
@@ -59,8 +59,11 @@ function createState(){
  const now=Date.now(),family={ownerName:'Familie Jansen',email:'familie.jansen@voorbeeld.invalid',profiles:[{id:'noor-demo',name:'Noor',age:8,dateOfBirth:'2018-02-14'},{id:'sem-demo',name:'Sem',age:6,dateOfBirth:'2020-03-22'}],blocked:false,blockedGames:{},cooldowns:{},falseCounts:{}};
  const games=new Map();
  for(const options of [{id:FAMILY_DEMO_GAME_ID},{id:FAMILY_DEMO_FINISHED_ID,finished:true},{id:'vlampie-family-demo',brandId:'vlampie'}])games.set(options.id,createGame(family,options,now));
- const lines=[['host','Studio','Welkom bij het live demovoorbeeld! Milo presenteert vandaag. ✨'],['player','Lieke','Wij zitten klaar met onze boekjes!'],['player','Jayden','Milo, hoe verdween dat sterretje nou? 🪄'],['host','Studio','Ronde 2 is begonnen. We spelen voor de vier hoeken.'],['player','Noor','Ik heb net nummer 24 afgestreept!'],['player','Fenna','Die goocheldoos ziet er mooi uit. 🎁'],['moderator','Team Bingo','Een gezellig berichtje mag altijd. Kies bij je bericht de juiste speler.'],['player','Sem','Onze stiften zijn er klaar voor! ⭐'],['player','Lieke','Veel geluk allemaal!'],['host','Studio','De laatste voorbeeldbal is 53. Kijk goed naar je vier hoeken!']];
- const messages=new Map([...games.keys()].map(id=>[id,lines.map(([role,name,text],index)=>({id:id+'-bericht-'+(index+1),seq:index+1,memberId:role==='host'?'demo-studio':role==='moderator'?'demo-moderator':name==='Noor'||name==='Sem'?ACCOUNT_ID:'demo-gezin-'+name.toLowerCase(),role,name,text,profileId:name==='Noor'?'noor-demo':name==='Sem'?'sem-demo':undefined,at:now-(lines.length-index)*45000,simulated:true}))]));
+ const chatLines=brand=>[['host','Studio','Welkom bij het live demovoorbeeld! '+(brand==='vlampie'?'Vlampie':'Milo')+' presenteert vandaag. ✨'],['player','Lieke','Wij zitten klaar met onze boekjes!'],['player','Jayden',brand==='vlampie'?'Vlampie, tel jij straks ook mee? 🎆':'Milo, hoe verdween dat sterretje nou? 🪄'],['host','Studio','Ronde 2 is begonnen. We spelen voor de vier hoeken.'],['player','Noor','Ik heb net nummer 24 afgestreept!'],['player','Fenna',brand==='vlampie'?'Dat feestpakket ziet er mooi uit. 🎁':'Die goocheldoos ziet er mooi uit. 🎁'],['moderator','Team Bingo','Een gezellig berichtje mag altijd. Kies bij je bericht de juiste speler.'],['player','Sem','Onze stiften zijn er klaar voor! ⭐'],['player','Lieke','Veel geluk allemaal!'],['host','Studio','De laatste voorbeeldbal is 53. Kijk goed naar je vier hoeken!']];
+ const messages=new Map([...games].map(([id,game])=>{
+  const lines=chatLines(game.brandId);
+  return [id,lines.map(([role,name,text],index)=>({id:id+'-bericht-'+(index+1),seq:index+1,memberId:role==='host'?'demo-studio':role==='moderator'?'demo-moderator':name==='Noor'||name==='Sem'?ACCOUNT_ID:'demo-gezin-'+name.toLowerCase(),role,name,text,profileId:name==='Noor'?'noor-demo':name==='Sem'?'sem-demo':undefined,at:now-(lines.length-index)*45000,simulated:true}))];
+ }));
  return {family,games,messages,ops:new Map(),counter:0,authenticated:true};
 }
 const getState=()=>state??=(createState());
@@ -138,4 +141,8 @@ export async function familyDemoFetch(input,options={}){
 }
 export function resetFamilyDemo(){state=undefined;resetOrderDemo();}
 /** Static watermarked sample, never a valid or account-specific player book. */
-export function familyDemoPdf(mode='color'){return mode==='mono'?'/assets/milo-friends/example-mono.pdf':'/assets/milo-friends/example-color.pdf';}
+export function familyDemoPdf(mode='color',brand='milo'){
+ const display=mode==='mono'?'mono':'color';
+ const base=brand==='vlampie'?'/assets/vlampie-print/fold-':'/assets/milo-friends/example-';
+ return base+display+'.pdf';
+}

@@ -9,7 +9,7 @@ import {readOrderDemo,ORDER_DEMO_EVENT,ORDER_DEMO_KEY} from './order-demo-store.
 import {planIssues} from '../server/plan-model.js';
 export const links=[
  ['Shows', [['overview','Overzicht',LayoutGrid],['shows','Shows',CalendarDays],['script','Draaiboek',Clapperboard],['prizes','Prijzen',Gift]]],
- ['Studio',[['live','Regiestudio',Radio],...(preview?[['showmomenten','Showmomenten',PartyPopper]]:[]),['studio','Studio & camera’s',Camera],['characters','Presentator',Mic2],['library','Showelementen',Shapes],['audience','Publiek & bellen',MessagesSquare]]],
+ ['Studio',[['live','Regiestudio',Radio],['showmomenten','Showmomenten',PartyPopper],['studio','Studio & camera’s',Camera],['characters','Presentator',Mic2],['library','Showelementen',Shapes],['audience','Publiek & bellen',MessagesSquare]]],
  ['Beheer',[['books','Bingoboekjes',Ticket],['orders','Bestellingen',ShoppingBag],['people','Deelnemers',Users],['mail','Communicatie',Mail]]]
 ];
 export const navigation=[...links.flatMap(l=>l[1]),['vlampie-v5','Studiotechniek',SlidersHorizontal],['settings','Instellingen',Settings]];
@@ -69,14 +69,14 @@ export function Chrome({s,section,title,go,run,choose,windowOpen,menu,setMenu,me
  {!focused&&<><aside ref={sidebar} className="vc-side" id="mf-workspace-navigation" aria-label="Productiemenu">
   <a className="vc-logo" href="#/overview" aria-label="Vlampie’s Oudejaarsbingo · Overzicht" onClick={()=>setMenu(false)}><img src="/assets/brand/logo.webp" alt="Vlampie’s Oudejaarsbingo"/><img src="/assets/brand/vlampie.webp" alt=""/></a>
   <button className="vc-close" aria-label="Sluiten" onClick={()=>setMenu(false)}><X/></button>
-  <nav aria-label="Hoofdnavigatie">{links.map(([group,items],i)=><section key={group}><h3>{['Productie','Uitzending','Beheer'][i]}</h3>{items.map(row=>nextLink(...row))}</section>)}</nav>
+  <nav aria-label="Hoofdnavigatie">{links.map(([group,items],i)=><section key={group}><h3>{['Productie','Uitzending','Beheer'][i]}</h3>{items.filter(([id])=>id!=='showmomenten'||preview||!s.demo&&s.production==='vlampie').map(row=>nextLink(...row))}</section>)}</nav>
   <footer>{nextLink('settings','Instellingen',Settings)}{preview&&<button onClick={()=>{setMenu(false);choose('prototype')}} title="Oefenomgeving en rollen"><FlaskConical/><span>Oefenomgeving</span><ChevronRight/></button>}</footer>
  </aside>{menu&&<button className="vc-dim" aria-label="Menu sluiten" onClick={()=>setMenu(false)}/>}</>}
  <div className="vc-work" inert={menu?true:undefined}>
  {focused?<header className="vc-blackbar">
    <button onClick={()=>go(live?'overview':'live')} aria-label={live?'Terug naar overzicht':'Terug naar regiestudio'}><ArrowLeft/></button><span className="vc-divider"/>
    <b>{title}</b><span className="vc-current">{prodTitle}</span><span className="vc-practice"><i/>{s.demo?'Repetitie':s.game.status==='running'?(s.game.state.paused?'Gepauzeerd':'Live'):'Regie'}</span>
-   <div/>{preview&&<button className="vx-open" title="Showmomenten" aria-label="Showmomenten" onClick={()=>go('showmomenten')}><PartyPopper/><span>Showmomenten</span></button>}{preview&&live&&s.demo&&<a className="vc-joined" href={familyApp+'&koppel=1&tab=show'} target="_blank" rel="noopener" aria-label="Koppel speelapp" title="Open de speelapp in een tweede tab en start een bingoronde"><Smartphone/><span>Koppel speelapp</span></a>}{(!live||preview||v5Available)&&<button onClick={()=>go(live?'vlampie-v5':'live')} title={live?'Studiotechniek':'Regiestudio'}>{live?<SlidersHorizontal/>:<Radio/>}<span>{live?'Studiotechniek':'Regiestudio'}</span></button>}
+   <div/>{(preview||!s.demo&&s.production==='vlampie')&&<button className="vx-open" title="Showmomenten" aria-label="Showmomenten" onClick={()=>go('showmomenten')}><PartyPopper/><span>Showmomenten</span></button>}{preview&&live&&s.demo&&<a className="vc-joined" href={familyApp+'&koppel=1&tab=show'} target="_blank" rel="noopener" aria-label="Koppel speelapp" title="Open de speelapp in een tweede tab en start een bingoronde"><Smartphone/><span>Koppel speelapp</span></a>}{(!live||preview||v5Available)&&<button onClick={()=>go(live?'vlampie-v5':'live')} title={live?'Studiotechniek':'Regiestudio'}>{live?<SlidersHorizontal/>:<Radio/>}<span>{live?'Studiotechniek':'Regiestudio'}</span></button>}
    <button title="Uitzendvenster" className="vc-pgm" onClick={()=>run(windowOpen)}><MonitorPlay/><span>Uitzendvenster</span><ArrowUpRight/></button>
  </header>:<header className="vc-head">
    <button className="vc-hamburger" ref={menuTrigger} onClick={()=>{if(matchMedia('(max-width:980px)').matches)setMenu(!menu);else {store.setItem('vl-narrow',mini?'0':'1');setMini(!mini)}}} aria-label="Navigatie in- of uitklappen" aria-controls="mf-workspace-navigation" aria-expanded={menu||!mini}><PanelLeft/><Menu/></button>

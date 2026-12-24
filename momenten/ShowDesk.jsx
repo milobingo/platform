@@ -3,12 +3,17 @@ import {Ticket,PhoneCall,PhoneOff,Hand,MonitorPlay,Gift,MessagesSquare,Monitor,R
 import {LED,Invitation,Countdown,useMoment,useClock,useMessages} from './Beeld.jsx'
 import {themes,pool,readyPeople,rolling,duration,approvedChat,ledText,drawBlocked,canContinueCall} from './model.js'
 import {markShow,send,current,rehearsal} from './store.js'
+import {connect} from './live.js'
 import {decodePrize} from './png.js'
 import './desk.css'
 const tabs=[['loting','Lotingen',Ticket],['chat','Chat op LED',MessagesSquare],['schermen','Schermen',Monitor],['prijzen','Prijzen',Gift]]
 const screenTypes={start:'Startscherm',pauze:'Pauzescherm',einde:'Eindscherm'}
 const href=(t,r)=>'#/showmomenten/'+t+(r?'/'+r:'')
 const prizeFor=(game,c)=>game.plan.prizes.find(p=>p.id===c.prizeId)||game.plan.prizes[(c.round-1)%game.plan.prizes.length]||{id:'geen',title:'Verrassingsprijs'}
+export function LiveDriver({id,regieId}){
+ useEffect(()=>connect(id,regieId),[id,regieId])
+ return null
+}
 export function MomentDriver({s,engine}){
  const g=s.game,m=useMoment(g.id),c=m.call
  const revoked=c&&!['waiting','closing'].includes(c.status)&&!canContinueCall(g,c)
@@ -28,7 +33,7 @@ export function MomentDriver({s,engine}){
 }
 export function CueLink({game,blocks,i,live=false}){
  const m=useMoment(game.id)
- if(!rehearsal||blocks[i].type!=='round')return null
+ if(blocks[i].type!=='round')return null
  const r=blocks.slice(0,i+1).filter(b=>b.type==='round').length,c=m.cues[r-1]
  if(!c?.enabled)return null
  return <a className={'vx-cue'+(live?' vx-dark':'')} href={href('loting',r)}><Ticket size={17}/><div><small>Na ronde {r} · {m.results[r]?'Getrokken':'Belmoment'}</small><strong>{themes[c.theme]}</strong></div><ChevronRight size={15}/></a>
@@ -64,23 +69,27 @@ function ScreenEdit({m,selected,setScreen,setDraft,draft,act,end,setEnd,game}){
  <p>Alleen het studiobeeld wisselt. Pauzeer of hervat de bingo apart in de regiestudio.</p></>
 }
 export default function ShowDesk(props){
- return rehearsal?<RehearsalDesk {...props}/>:null
+ const m=useMoment(props.s.game.id)
+ if(!rehearsal&&!m.ready)return <section className="vx-desk"><h1>Showmomenten</h1><p role={m.error?'alert':'status'}>{m.error||'Actuele showmomenten laden…'}</p><a href="#/shows">Naar de shows</a></section>
+ return <MomentControls {...props}/>
 }
-function RehearsalDesk({s,route,engine,choose}){
+function MomentControls({s,route,engine,choose}){
  const game=s.game,id=game.id,m=useMoment(id),call=m.call,now=useClock(!!(call||m.display?.type==='draw'||m.display?.until))
  const [,,n]=route.split('/'),tab=tabs.find(([v])=>route.split('/')[1]===v)?.[0]||'loting'
  const round=call?.round||m.pending||(rolling(m,now)?m.display.round:[1,2,3].includes(Number(n))?Number(n):m.display?.type==='draw'?m.display.round:m.cues.find(c=>c.enabled&&!m.results[c.round])?.round||1)
  const cue=m.cues[round-1],r=m.results[round],tickets=pool(game),people=readyPeople(game,m),prizes=game.plan.prizes
  const [skip,setSkip]=useState(false)
- const [end,setEnd]=useState({mode:'0',at:null}),[reason,setReason]=useState('oefening')
+ const [end,setEnd]=useState({mode:'0',at:null}),[reason,setReason]=useState(rehearsal?'oefening':'geen-beller')
  const [screen,setChoice]=useState('start'),[draft,setDraft]=useState(m.screens.start),[pId,setP]=useState(new URLSearchParams(location.search).get('prijs')||''),[test,setTest]=useState(false),[err,setErr]=useState(''),[secs,setSecs]=useState(30),[confirm,setConfirm]=useState(false)
  const messages=useMessages(id),approved=approvedChat(m,messages,{type:'chat',ids:m.approved}),ref=useRef()
  const selected=prizes.find(p=>p.id===route.split('/')[2])||prizes.find(p=>p.id===pId)||prizes[0]
  const active=m.display&&(!m.display.until||m.display.until>now)?m.display:null,locked=!!call||rolling(m,now)
  const prize=prizeFor(game,cue),hasRound=game.plan.blocks.filter(b=>b.type==='round').length>=round
- const unavailable=!hasRound||!tickets.length||!cue.enabled||!!r||m.pending&&m.pending!==round||s.runner?.active&&!m.pending||drawBlocked(game)||engine.liveCalls?.active||!prizes.length
+ const inRound=game.status==='running'&&game.state?.roundIndex===round-1
+ const unavailable=!rehearsal?(!inRound||!tickets.length||!cue.enabled||!!r||!!(m.pending&&m.pending!==round)||!prizes.length):!hasRound||!tickets.length||!cue.enabled||!!r||m.pending&&m.pending!==round||s.runner?.active&&!m.pending||drawBlocked(game)||engine.liveCalls?.active||!prizes.length
  const setScreen=v=>{setChoice(v);setDraft(m.screens[v]);setEnd({mode:'0',at:null})}
  useEffect(()=>{
+   if(!rehearsal)return
    for(const a of m.approved)if(!approved.some(q=>q.id===a))send(id,{type:'approve',id:a,on:false}).catch(()=>{})
  },[id,m.approved,messages])
  const act=async a=>{setErr('');try{await send(id,a);return true}catch(e){setErr(e.message);return false}}
@@ -90,10 +99,10 @@ function RehearsalDesk({s,route,engine,choose}){
  const take=value=>act({type:'display',value})
  const preview=tab==='schermen'?{type:'screen',screen,...draft,end:end.at}:tab==='chat'?approved.length?{type:'chat',ids:approved.map(x=>x.id)}:null:tab==='prijzen'?selected&&{...selected,type:'prize',image:m.art[selected.id]||selected.image||''}:call||active?.type==='draw'&&active.round===round?active:r?{...r,type:'draw',startedAt:1}:{type:'draw',theme:cue.theme,prize:prize.title,prizeId:prize.id}
  const onAir=tab==='loting'&&preview===active&&!!active
- const url='/spelen?demo=1&brand=vlampie&oefenshow='+encodeURIComponent(id)+(call?'&oproep='+call.nonce:'')
+ const url=!rehearsal?'/spelen?spel='+encodeURIComponent(id):'/spelen?demo=1&brand=vlampie&oefenshow='+encodeURIComponent(id)+(call?'&oproep='+call.nonce:'')
  const disableDisplay=!!call||rolling(m,now)
  return <div className="vx-desk">
- <header><div><div className="vx-over">Vlampie’s Oudejaarsbingo · Repetitie</div><h1>Showmomenten</h1></div>
+ <header><div><div className="vx-over">Vlampie’s Oudejaarsbingo · {rehearsal?'Repetitie':game.title}</div><h1>Showmomenten</h1></div>
  <div className="vx-actions"><a href="#/live"><Radio/>Regiestudio</a><a href={url} target="_blank" rel="noopener"><Smartphone/>Speelapp</a><a href="/uitzending/" target="_blank" rel="noopener"><MonitorPlay/>Uitzending</a></div></header>
  <nav>{tabs.map(([v,t,Icon])=><a key={v} href={href(v)} aria-current={tab===v?'page':undefined}><Icon/>{t}</a>)}</nav>
  <div className="vx-cols">
@@ -113,15 +122,18 @@ function RehearsalDesk({s,route,engine,choose}){
  {active?.type==='screen'&&active.screen==='pauze'&&game.status==='running'&&!game.state.paused&&<p role="alert">Het pauzescherm staat aan, maar het spel loopt door. Pauzeer de bingo apart in de regiestudio.</p>}
  {tab==='loting'&&<>
  <div className="vx-over">Trekking {round} van 3</div><h2>{themes[cue.theme]}</h2>
- <div className="vx-meta"><span><Ticket/> {tickets.length} oefenloten</span><span><Phone/> {people.length} belbaar</span></div>
+ <div className="vx-meta"><span><Ticket/> {tickets.length} {rehearsal?'oefenloten':'gekoppelde loten'}</span>{rehearsal&&<span><Phone/> {people.length} belbaar</span>}</div>
  {call?<><div className="vx-contact"><div><b>{call.name}</b><span>{({ringing:'Vlampie belt…',talk:'In gesprek',armed:'Knop vrijgegeven',closing:'Gesprek afronden…',waiting:'Druk ontvangen'})[call.status]}</span></div><Countdown end={call.until}/></div>
  {call.status==='ringing'&&<p>Laat {call.name} opnemen in de speelapp of speel hier beide rollen.</p>}
  {call.status==='talk'&&<><div className="vx-script"><small>Autocue · Vlampie</small>“Hé {call.name}! {['Hoe gaat het met de bingo? Heb je al bijna een volle kaart? Jij mag het vuurwerk starten!','Zit iedereen bij jou klaar? Jij mag de geluksmachine laten draaien!','Wat wens jij iedereen voor het nieuwe jaar? Steek jij zo het geluksvuur aan?'][Object.keys(themes).indexOf(cue.theme)]} Zie je die rode knop? Als ik tot drie tel mag jij de loting starten. Eén, twee, drie!”</div>
  <button className="vx-cta" onClick={()=>callAction('arm')}><Hand/>Rode knop vrijgeven</button></>}
  {call.status==='armed'&&<p>Alleen {call.name} kan nu op de knop drukken.</p>}
  {call.status==='waiting'&&<><p>De druk is bewaard. Controleer de loten en openstaande spelacties voor je de loting hervat.</p><button className="vx-cta" onClick={()=>act({type:'reveal',nonce:call.nonce,game,round,prize})}>Loting hervatten</button></>}
- {!['closing','waiting'].includes(call.status)&&<><button className="vx-soft" onClick={()=>setTest(!test)}><Smartphone/>{test?'Spelersbeeld sluiten':'Speel als '+call.name}</button>
+ {rehearsal&&!['closing','waiting'].includes(call.status)&&<><button className="vx-soft" onClick={()=>setTest(!test)}><Smartphone/>{test?'Spelersbeeld sluiten':'Speel als '+call.name}</button>
  {test&&<Invitation inline id={id} call={call}/>}<button onClick={()=>callAction('end')}><PhoneOff/>Gesprek beëindigen</button></>}
+ {!rehearsal&&<><a className="vx-text" href="#/audience">Naar de belbediening</a>
+ {call.status!=='waiting'&&<button onClick={()=>callAction('end')}>Loting loskoppelen</button>}
+ <p>Rond het gesprek af in de belbediening. De loting wacht tot de spelacties vrij zijn.</p></>}
  </>:r?<>{rolling(m,now)&&m.display.round===round?<div className="vx-contact">Onthulling bezig <Countdown end={r.startedAt+duration}/></div>:<>
  <div className="vx-result"><strong>Lot {r.ticket} · {r.winner}</strong><span>{r.prize}</span><small>Gestart door {r.caller}</small></div>
  <button disabled={disableDisplay} onClick={()=>take({...r,type:'draw',startedAt:1})}><Monitor/>Toon uitslag opnieuw</button>
@@ -130,9 +142,12 @@ function RehearsalDesk({s,route,engine,choose}){
  <label>Onthulling<select value={cue.theme} disabled={!!m.pending} onChange={e=>configure({theme:e.target.value})}>{Object.entries(themes).map(([k,t])=><option key={k} value={k}>{t}</option>)}</select></label>
  <label>Prijs<select value={prize.id} disabled={!!m.pending} onChange={e=>configure({prizeId:e.target.value})}>{prizes.map(p=><option key={p.id} value={p.id}>{p.title}</option>)}</select></label>
  {prizes.length>0&&<a href={href('prijzen',prize.id)} className="vx-text"><Upload/>Prijsafbeelding instellen</a>}
- <button className="vx-cta" disabled={!!unavailable||!people.length||locked} onClick={()=>act({type:'invite',round,game})}><PhoneCall/>Bel een deelnemer</button>
- {unavailable?<p>{!hasRound?'Deze ronde ontbreekt in het draaiboek.':!prizes.length?'Voeg eerst een prijs toe.':!tickets.length?'Koppel eerst oefenboekjes aan spelers.':!cue.enabled?'Schakel dit moment in om te oefenen.':'Wacht op de geplande loting en rond eerst lopende acties af.'}</p>:<p>{people.length?'Oefenoproep met een willekeurige speler. Elke gekoppelde lotcode maakt evenveel kans.':'Geen nieuwe bellers. De regie kan zelf starten.'}</p>}
- {confirm?<div className="vx-confirm"><p>Zelf één lot trekken zonder gesprek?</p><label>Reden<select value={reason} onChange={e=>setReason(e.target.value)}><option value="oefening">Losse oefening</option><option value="onbereikbaar">Niet opgenomen of geweigerd</option><option value="geen-beller">Geen beschikbare beller</option><option value="storing">Verbindingsprobleem</option></select></label><button className="vx-cta" disabled={!!unavailable||locked} onClick={()=>act({type:'manual',confirm:true,round,game,prize,reason})}>Ja, start loting</button><button onClick={()=>setConfirm(false)}>Annuleren</button></div>:<button disabled={!!unavailable||locked} onClick={()=>setConfirm(true)}>Zelf starten zonder beller</button>}
+ {!rehearsal&&<><a href="#/audience" className="vx-text"><PhoneCall/>Open Publiek &amp; bellen</a>
+ <p>Pauzeer de bijbehorende ronde en verbind een beschikbare speler via de belbediening. Koppel het gesprek zodra de speler live is.</p>
+ <button className="vx-cta" disabled={!!unavailable||locked} onClick={()=>act({type:'invite',round})}>Koppel live beller</button></>}
+ {rehearsal&&<button className="vx-cta" disabled={!!unavailable||!people.length||locked} onClick={()=>act({type:'invite',round,game})}><PhoneCall/>Bel een deelnemer</button>}
+ {rehearsal&&(unavailable?<p>{!hasRound?'Deze ronde ontbreekt in het draaiboek.':!prizes.length?'Voeg eerst een prijs toe.':!tickets.length?'Koppel eerst oefenboekjes aan spelers.':!cue.enabled?'Schakel dit moment in om te oefenen.':'Wacht op de geplande loting en rond eerst lopende acties af.'}</p>:<p>{people.length?'Oefenoproep met een willekeurige speler. Elke gekoppelde lotcode maakt evenveel kans.':'Geen nieuwe bellers. De regie kan zelf starten.'}</p>)}
+ {confirm?<div className="vx-confirm"><p>Zelf één lot trekken zonder gesprek?</p><label>Reden<select value={reason} onChange={e=>setReason(e.target.value)}>{rehearsal&&<option value="oefening">Losse oefening</option>}<option value="onbereikbaar">Niet opgenomen of geweigerd</option><option value="geen-beller">Geen beschikbare beller</option><option value="storing">Verbindingsprobleem</option></select></label><button className="vx-cta" disabled={!!unavailable||locked} onClick={()=>act({type:'manual',confirm:true,round,game,prize,reason})}>Ja, start loting</button><button onClick={()=>setConfirm(false)}>Annuleren</button></div>:<button disabled={!!unavailable||locked||(!rehearsal&&drawBlocked(game))} onClick={()=>setConfirm(true)}>Zelf starten zonder beller</button>}
  </>}
  {!call&&!r&&m.pending===round&&!locked&&(skip?<div className="vx-confirm"><p>Verdergaan zonder lotnummer voor deze ronde?</p><button onClick={async()=>{if(await act({type:'skip',round,confirm:true}))location.hash='#/live'}}>Ja, sla deze loting over</button><button onClick={()=>setSkip(false)}>Annuleren</button></div>:<button onClick={()=>setSkip(true)}>Loting overslaan…</button>)}
  <a className="vx-text" href="#/script"><Clapperboard/>Draaiboek bekijken</a>

@@ -279,3 +279,7 @@
  .rn-preset label{font-size:0}
  .rn-preset select{font-size:11px}
 }
+.rn-connected .rn-frame .mf-stage-frame{width:100%;height:100%;margin:0;border:0;border-radius:0}
+.rn-connected .rn-toolbody fieldset{margin:0;padding:0;border:0;min-width:0}
+.rn-connected .rn-live-status{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px var(--pad);background:#342c27;border-radius:7px;color:#ffe7a9;margin-bottom:8px;overflow-wrap:anywhere}
+@media(max-width:700px){.rn-connected .rn-tools .rn-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}

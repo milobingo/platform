@@ -55,6 +55,7 @@ checks.unshift('tests/vlampie-v51-telemetry.test.mjs');
 checks.unshift('tests/vlampie-v51-script-number-spacing.test.mjs');
 checks.unshift('tests/private-publication-hold.test.mjs','tests/vlampie-v51-r4-app-scope.test.mjs');
 checks.unshift('tests/bingo-v3-print.test.mjs','tests/bingo-v3-downloads.test.mjs','tests/bingo-v3-patterns.test.mjs');
+checks.unshift('tests/family-chat-follow.test.mjs','tests/family-entry.test.mjs','tests/showmomenten-development.test.mjs','tests/show-moments-server.test.mjs');
 await mkdir('verification/local-testlogs',{recursive:true});
 const results=[];
 for(const path of checks){

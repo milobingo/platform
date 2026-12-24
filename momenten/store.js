@@ -1,3 +1,4 @@
+import {execute} from './live.js'
 import {store,updateRecord} from '../storage.js'
 import {keyFor,read,change} from './model.js'
 export const rehearsal=typeof __VLAMPIE_DEV__!=='undefined'&&__VLAMPIE_DEV__
@@ -19,7 +20,8 @@ export const current=id=>{
  return previousValue
 }
 export async function send(id,a){
- if(!rehearsal||!id||(a.game&&a.game.id!==id))throw Error('Kies een lokale oefenshow.')
+ if(!rehearsal)return execute(id,a)
+ if(!id||(a.game&&a.game.id!==id))throw Error('Kies een lokale oefenshow.')
  return updateRecord(keyFor(id),raw=>JSON.stringify(change(read(raw),a)))
 }
 export function markShow(id){

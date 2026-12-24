@@ -25,7 +25,7 @@ function setup(){
 test('reguliere app zonder dev-vlag schrijft geen oefenopdrachten',async()=>{
  markShow('voorbeeld')
  assert.equal(momentBlocked('voorbeeld'),false)
- await assert.rejects(send('voorbeeld',{type:'hold'}),/lokale oefenshow/)
+ await assert.rejects(send('voorbeeld',{type:'hold'}),/actuele show in de regie/)
 })
 test('belbeperking per profiel en winkans per boekje, blokkades en retouren tellen mee',()=>{
  const t=setup(),g=t.game
