@@ -24,11 +24,12 @@ const providerUrl='wss://qa-regie-settings.livekit.cloud';
 
 async function simulatedSavedShow(page,testInfo){
  const origin=new URL(testInfo.project.use.baseURL).origin;
- const game=makeGame({brandId:'milo',title:'QA opgeslagen show',date:'2027-11-18T13:30',timeZone:'Europe/Amsterdam',roundCount:1},'qa-browser-regie',origin);
+ const game=makeGame({brandId:'vlampie',title:'QA opgeslagen show',date:'2027-11-18T13:30',timeZone:'Europe/Amsterdam',roundCount:1},'qa-browser-regie',origin);
  game.revision=1;
- const templates=listMailTemplates('milo').map(template=>({...template,...(template.id==='auth-code'?{editable:false}:{})}));
+ const archived=makeGame({brandId:'milo',title:'QA historische show',date:'2027-11-17T13:30',timeZone:'Europe/Amsterdam',roundCount:1},'qa-browser-regie',origin);
+ const templates=listMailTemplates('vlampie').map(template=>({...template,...(template.id==='auth-code'?{editable:false}:{})}));
  expect(templates).toHaveLength(17);
- const mail={brandId:'milo',revision:'qa-mail-1',settings:{newsletterEnabled:true},templates,campaigns:[],outbox:[],audience:{subscribed:0,total:0},provider:{configured:false,from:'organisatie@example.invalid',canManage:false,marketingAvailable:false}};
+ const mail={brandId:game.brandId,revision:'qa-mail-1',settings:{newsletterEnabled:true},templates,campaigns:[],outbox:[],audience:{subscribed:0,total:0},provider:{configured:false,from:'organisatie@example.invalid',canManage:false,marketingAvailable:false}};
  const openai={configured:true,canManage:true,source:'environment',environmentConfigured:true,revision:'qa-openai-1',connectionTest:null,liveVerified:false};
  const livekit={configured:true,canManage:true,source:'environment',environmentConfigured:true,url:providerUrl,apiKeyConfigured:true,secretConfigured:true,revision:'qa-livekit-1',connectionTest:null};
  const directory=await mkdtemp(join(tmpdir(),'milo-browser-provider-')),storage=await createStorageEnvironment({SQLITE_PATH:join(directory,'app.sqlite'),OBJECT_STORAGE_PATH:join(directory,'objects')});
@@ -85,7 +86,7 @@ async function simulatedSavedShow(page,testInfo){
   proof.gets[url.pathname]=(proof.gets[url.pathname]||0)+1;
   let body;
   if(url.pathname==='/api/auth/session')body={authenticated:true,user:'qa-browser-regie',email:'regie@example.test',role:'regie',local:false,configured:true,localAvailable:false};
-  else if(url.pathname==='/api/bingo/games')body={games:[{id:game.id,brandId:game.brandId,title:game.title,status:game.status,date:game.date,timeZone:game.timeZone,roundCount:1,bookCount:0}]};
+  else if(url.pathname==='/api/bingo/games')body={games:[archived,game].map(({id,brandId,title,status,date,timeZone})=>({id,brandId,title,status,date,timeZone,roundCount:1,bookCount:0}))};
   else if(url.pathname==='/api/bingo/games/'+game.id){proof.requestedSavedGame++;body={game,serverTime:Date.now()};}
   else if(url.pathname===`/api/bingo/games/${game.id}/chat`||url.pathname===`/api/bingo/games/${game.id}/chat/stream`){
    const self={memberId:'qa-browser-chat-host',role:'host',mutedUntil:0,canSend:true,reason:'',profiles:[]};
@@ -93,7 +94,7 @@ async function simulatedSavedShow(page,testInfo){
    if(url.pathname.endsWith('/stream'))return route.fulfill({body:`event: sync\ndata: ${JSON.stringify({...body,reconnect:true})}\n\n`,headers:{'Content-Type':'text/event-stream; charset=utf-8','Cache-Control':'private, no-store'}});
   }
   else if(url.pathname===`/api/bingo/games/${game.id}/chat/members`)body={members:[],serverTime:Date.now()};
-  else if(url.pathname==='/api/mail/state'&&url.searchParams.get('brand')==='milo'){
+  else if(url.pathname==='/api/mail/state'&&url.searchParams.get('brand')===game.brandId){
    proof.requestedMailState++;
    if(proof.requestedMailState===1){proof.mailResponses.push(503);return route.fulfill({status:503,json:{error:{message:'QA: de mailwerkplek is tijdelijk niet bereikbaar.'}},headers:{'Cache-Control':'private, no-store'}});}
    proof.mailResponses.push(200);body=mail;
@@ -105,6 +106,7 @@ async function simulatedSavedShow(page,testInfo){
   else if(url.pathname==='/api/output')body={state:null,serverTime:Date.now()};
   else if(url.pathname==='/api/presentation/document')body={document:defaultPresentation(),revision:0};
   else if(url.pathname==='/api/bingo/families')body={families:[]};
+  else if(url.pathname==='/api/bingo/orders')body={orders:[],shows:[{id:game.id,brandId:game.brandId}]};
   else {proof.unexpected.push(url.pathname+url.search);return route.fulfill({status:404,json:{error:{message:'Unknown browser QA endpoint.'}}});}
   return route.fulfill({json:body,headers:{'Cache-Control':'private, no-store'}});
  });
@@ -165,8 +167,11 @@ for(const width of [390,1366]){
   try{
    await page.goto('/#/overview');
    const main=page.locator('main#mf-main');await expect(main).toBeVisible();
-   await expect(page.locator('.mf-top-show>strong')).toHaveText('QA opgeslagen show');
-   await expect(page.locator('.mf-top-show')).not.toContainText('Oefenstudio');
+   await expect(page.locator('.mf-shell')).toHaveAttribute('data-brand','vlampie');
+   await expect(main.locator('.vc-status')).toHaveText('In voorbereiding');
+   await expect(main).not.toContainText('Oefenstudio');
+   await expect(main.getByRole('heading',{name:'QA opgeslagen show',exact:true})).toBeVisible();
+   await expect(page.getByText('QA historische show',{exact:true})).toHaveCount(0);
    expect(proof.requestedSavedGame).toBeGreaterThan(0);
    await openRoute(page,'mail');
    const workspace=main.locator('.cm-workspace');
@@ -178,7 +183,7 @@ for(const width of [390,1366]){
    expect(proof.requestedMailState).toBe(1);
    await noOverflow(page);await screenshot(page,width,'mail-load-error');
    const tabs=workspace.getByRole('navigation',{name:'Communicatieonderdelen'});
-   await tabs.getByRole('button',{name:'Acties & triggers',exact:true}).click();
+   await tabs.getByRole('button',{name:'Automatisering',exact:true}).click();
    await expect(workspace.getByRole('heading',{name:loadError,exact:true})).toBeVisible();
    await tabs.getByRole('button',{name:'Mailtemplates',exact:true}).click();
    await expect(workspace.getByRole('heading',{name:loadError,exact:true})).toBeVisible();
@@ -187,6 +192,8 @@ for(const width of [390,1366]){
    await expect(workspace.locator('.cm-template-list>button')).toHaveCount(17);
    await expect(workspace.getByRole('heading',{name:loadError,exact:true})).toHaveCount(0);
    expect(proof.requestedMailState).toBe(2);expect(proof.mailResponses).toEqual([503,200]);
+   await expect(workspace.locator('.cm-editor>header h2')).toHaveText(templatesName('books-ready'));
+   await workspace.locator('.cm-template-list>button').filter({hasText:templatesName('auth-code')}).click();
    await expect(workspace.locator('.cm-editor>header h2')).toHaveText(templatesName('auth-code'));
    await expect(workspace.locator('.cm-toggle input')).toBeDisabled();
    await workspace.locator('.cm-template-list>button').filter({hasText:'Bingobladen staan klaar'}).click();
@@ -233,4 +240,4 @@ for(const width of [390,1366]){
   }
  });
 }
-function templatesName(id){return listMailTemplates('milo').find(template=>template.id===id).name;}
+function templatesName(id){return listMailTemplates('vlampie').find(template=>template.id===id).name;}

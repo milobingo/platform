@@ -56,7 +56,7 @@ export default function ResendSettings({request=requestResendSettings,onChanged}
  const testedAt=settings?.connectionTest?.testedAt?new Date(settings.connectionTest.testedAt).toLocaleString('nl-NL',{dateStyle:'medium',timeStyle:'short'}):null;
  return <Panel className="mf-resend-settings" title="Resend e-mailkoppeling" subtitle="Eén veilige verbinding voor showmails en nieuwsbrieven." action={<Badge tone={tested?'green':settings?.configured?'purple':'amber'}>{tested?'Sleutel gecontroleerd':settings?.configured?'Opgeslagen · nog testen':'Nog niet gekoppeld'}</Badge>}>
   <div className="mf-editor-content">
-   <p>Beheer hier de mailverbinding voor Milo & Friends en Vlampie. Hun eigen templates, nieuwsbrieven en toestemmingen blijven apart.</p>
+   <p>Beheer de mailverbinding voor Vlampie’s Oudejaarsbingo.</p>
    {error&&<p role="alert">{error}</p>}{notice&&<p role="status">{notice}</p>}
    {!settings?<div><p>{busy==='load'?'Instellingen laden…':'De instellingen zijn niet beschikbaar.'}</p>{!busy&&<Button type="button" icon={RefreshCw} onClick={load}>Opnieuw laden</Button>}</div>:<>
     <p>{settings.disabled?'De koppeling is bewust uitgeschakeld.':settings.source==='regie'?'De mailverbinding wordt vanuit deze regie beheerd.':settings.source==='environment'?'Er staan bestaande serverinstellingen klaar. Je kunt hier een eigen Resend-koppeling opslaan.':'Voeg je Resend-sleutel en geverifieerde afzenderadres toe.'}</p>

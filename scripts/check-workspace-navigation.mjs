@@ -72,7 +72,7 @@ const buttons=(selector='button')=>[...main().querySelectorAll(selector)];
 const clickExact=async(label,scope=main())=>{const options=[...scope.querySelectorAll('button')],el=options.find(e=>e.textContent.trim()===label)||options.find(e=>e.textContent.trim().startsWith(label));assert(el,'Missing reachable control: '+label);h.event(el,'click');await wait(240);return el;};
 const routeIds=['overview','shows','script','live','live3d','audience','studio','characters','library','books','orders','mail','people','settings'];
 try{
- h.run(await bundle({entryPoints:[root+'/frontend/main.jsx']}));await wait(900);
+ h.run(await bundle({entryPoints:[root+'/frontend/classic-entry.jsx']}));await wait(900);
  const beforeSkip=h.context.location.hash,skip=h.document.querySelector('a.mf-skip'),skipEvent=new h.window.Event('click',{bubbles:true,cancelable:true});assert(skip);skip.dispatchEvent(skipEvent);if(!skipEvent.defaultPrevented)h.context.location.hash=skip.getAttribute('href');await wait(240);assert.equal(h.context.location.hash,beforeSkip,'Skip-to-content must not replace the workspace hash route');assert.equal(h.document.activeElement,main(),'Skip-to-content must focus the main landmark');
  const nav=[...h.document.querySelectorAll('nav[aria-label="Hoofdnavigatie"]>a')];
  assert.equal(nav.length,14,'The thirteen existing workspaces and the separate Milo 3D workspace must remain reachable');

@@ -1,3 +1,4 @@
+import {store as localStorage} from '../storage.js';
 import React,{useEffect,useRef,useState} from 'react';
 import {Button} from './components.jsx';
 import './vlampie-v5-autocue.css';

@@ -1,3 +1,4 @@
+import {preview as rehearsalServices} from './studio-environment.js';
 import React,{useEffect,useId,useRef,useState} from 'react';
 import {CheckCircle2,RefreshCw} from 'lucide-react';
 import {Button,Field,Panel} from './components.jsx';
@@ -7,7 +8,7 @@ import './broadcast-settings.css';
 /** Show-bound operational metadata; never saves a plan or unlocks game rules. */
 export default function BroadcastSettings({s,engine,delay=650}){
  const game=s.game,id=game.id,serverId=game.settings.youtubeId||'',revision=game.broadcastRevision||0;
- const editable=!s.demo&&!game.cancelledAt&&['draft','running'].includes(game.status),helpId=useId();
+ const editable=!(s.demo&&!rehearsalServices)&&!game.cancelledAt&&['draft','running'].includes(game.status),helpId=useId();
  const [input,setInput]=useState(serverId),[phase,setPhase]=useState('saved'),[error,setError]=useState(''),[conflict,setConflict]=useState(false);
  const current=useRef({id,input:serverId,version:0,edited:false,base:revision,known:{youtubeId:serverId,revision},locked:false,retry:null,alive:true});
  const state=current.current;state.input=input;state.editable=editable;
@@ -45,7 +46,7 @@ export default function BroadcastSettings({s,engine,delay=650}){
  const useSaved=()=>{const local=current.current;local.edited=false;local.retry=null;local.base=local.known.revision;setInput(local.known.youtubeId);setPhase('saved');setError('');setConflict(false);};
  return <Panel title="YouTube-uitzending" subtitle="De video voor gezinnen. Dit verandert geen spelregels of spelstand."><div className="mf-editor-content mf-broadcast-settings">
   <Field label="YouTube-video-ID of link" hint={editable?'Plak de elf tekens van de video-ID of een YouTube-link. Wijzigingen worden automatisch opgeslagen.':'De opgeslagen YouTube-uitzending van deze show.'}><input value={editable?input:serverId} disabled={!editable} onChange={event=>change(event.target.value)} onBlur={()=>{if(phase==='waiting')void save();}} aria-describedby={helpId} autoComplete="off" spellCheck={false} maxLength={2048} placeholder="Bijvoorbeeld ezsA3hsxIEc of een YouTube-link"/></Field>
-  {!editable?<p id={helpId} className="mf-broadcast-readonly">{s.demo?'Maak een opgeslagen show om een YouTube-uitzending te koppelen.':game.cancelledAt?'Deze show is geannuleerd. De opgeslagen uitzending blijft bewaard.':'Deze show is afgelopen. De opgeslagen uitzending blijft bewaard.'}</p>:<>
+  {!editable?<p id={helpId} className="mf-broadcast-readonly">{(s.demo&&!rehearsalServices)?'Maak een opgeslagen show om een YouTube-uitzending te koppelen.':game.cancelledAt?'Deze show is geannuleerd. De opgeslagen uitzending blijft bewaard.':'Deze show is afgelopen. De opgeslagen uitzending blijft bewaard.'}</p>:<>
    <div id={helpId} className={'mf-broadcast-save-state '+(phase==='error'?'has-error':'')} role={phase==='error'?'alert':'status'}>{phase==='error'?<><strong>Niet opgeslagen</strong><p>{error}</p><Button icon={RefreshCw} onClick={()=>void save(true)}>Opnieuw proberen</Button>{conflict&&<><p>Nu opgeslagen: <b>{current.current.known.youtubeId||'geen uitzending'}</b>. Opnieuw proberen bewaart jouw invoer.</p><Button kind="text" onClick={useSaved}>Opgeslagen uitzending gebruiken</Button></>}</>:phase==='saved'?<><CheckCircle2 size={16}/><span>Opgeslagen{current.current.known.youtubeId?' · '+current.current.known.youtubeId:''}</span></>:<span>Opslaan…</span>}</div>
    <p className="mf-broadcast-save-help">{game.status==='running'?'Een nieuwe video opent bij gezinnen zodra hun familie-app de wijziging ontvangt. De trekking blijft ongewijzigd.':'Gezinnen zien deze video zodra de show is gestart.'} Controleer zelf dat de video ingesloten mag worden.</p>
   </>}

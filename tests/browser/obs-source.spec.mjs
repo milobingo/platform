@@ -15,7 +15,7 @@ async function noOverflow(page){await expect.poll(()=>page.evaluate(()=>document
 async function noPersistedCapability(page){expect(await page.evaluate(token=>[localStorage,sessionStorage].some(store=>Object.keys(store).some(key=>String(store.getItem(key)).includes(token))),TOKEN)).toBe(false);}
 
 async function savedShow(page,testInfo){
- const origin=new URL(testInfo.project.use.baseURL).origin,game=makeGame({brandId:'milo',title:'QA OBS-browserbron',date:'2027-11-18T13:30',timeZone:'Europe/Amsterdam',roundCount:1},'qa-browser-regie',origin);game.revision=1;
+ const origin=new URL(testInfo.project.use.baseURL).origin,game=makeGame({brandId:'vlampie',title:'QA OBS-browserbron',date:'2027-11-18T13:30',timeZone:'Europe/Amsterdam',roundCount:1},'qa-browser-regie',origin);game.revision=1;
  let access=null;
  const proof={origin,gameId:game.id,gets:{},fixtureMutations:[],blockedWrites:[],external:[],unexpected:[],errors:[]};
  const state=()=>({gameId:game.id,requestedGameId:game.id,configured:!!access,activeGameId:access?game.id:null,currentAccessId:access?.id||null,expiresAt:access?.expiresAt||null,expired:false});
@@ -40,6 +40,7 @@ async function savedShow(page,testInfo){
    body={...(url.searchParams.has('after')?{events:[]}:{messages:[]}),cursor:0,hasMore:false,self:{memberId:'qa-host',role:'host',canSend:true,mutedUntil:0,reason:'',profiles:[]},serverTime:Date.now()};
    if(url.pathname.endsWith('/stream'))return route.fulfill({body:`event: sync\ndata: ${JSON.stringify({...body,reconnect:true})}\n\n`,headers:{'Content-Type':'text/event-stream; charset=utf-8'}});
   }else if(url.pathname===`/api/bingo/games/${game.id}/chat/members`)body={members:[],serverTime:Date.now()};
+  else if(url.pathname==='/api/bingo/orders')body={orders:[],shows:[]};
   else if(url.pathname==='/api/characters')body={characters:Object.values(CHARACTERS),revision:0};
   else if(url.pathname==='/api/openai/status'||url.pathname==='/api/livekit/settings')body={configured:false,canManage:true,source:'none',environmentConfigured:false,revision:null};
   else if(url.pathname==='/api/live-calls')body={call:null,serverTime:Date.now()};
@@ -56,7 +57,7 @@ for(const width of [390,1366])test(`saved-show OBS link management is explicit a
  test.setTimeout(90000);await page.setViewportSize({width,height:width===390?844:768});await page.emulateMedia({reducedMotion:'reduce'});
  const {proof,origin,game}=await savedShow(page,testInfo);
  try{
-  await page.goto('/#/studio');await expect(page.locator('.mf-top-show>strong')).toHaveText('QA OBS-browserbron');
+  await page.goto('/#/studio');await expect(page.locator('.mf-panel').filter({hasText:'OBS-browserbron'}).first()).toContainText('QA OBS-browserbron');
   const card=page.locator('.mf-panel').filter({has:page.getByRole('heading',{name:'OBS-browserbron',exact:true})});
   await expect(card).toBeVisible();expect(proof.gets['/api/obs/access']||0).toBe(0);
   await card.getByRole('button',{name:'OBS-link beheren',exact:true}).click();await expect(card.getByRole('button',{name:'OBS-link maken',exact:true})).toBeVisible();expect(proof.gets['/api/obs/access']).toBe(1);expect(proof.fixtureMutations).toEqual([]);

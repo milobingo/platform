@@ -1,3 +1,4 @@
+import {openClassicStudio} from '../helpers/classic-studio.mjs';
 import {test,expect} from '@playwright/test';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {CHARACTERS} from '../../server/characters.js';
@@ -28,7 +29,7 @@ async function fixture(page,testInfo,{brandId='milo',...options}={}){
   if(url.pathname==='/favicon.ico')return route.fulfill({status:204});
   if(!url.pathname.startsWith('/api/')&&!url.pathname.startsWith('/auth/'))return route.continue();
   if(await audio.handle(route))return;
-  const read=method==='GET'&&['/api/bingo/games',path,'/api/bingo/families'].includes(url.pathname),write=method==='POST'&&['heartbeat','pause',...(state.allowForceCancel?['force-cancel']:[])].some(action=>url.pathname===path+'/'+action);
+  const read=method==='GET'&&['/api/bingo/games',path,path+'/moments','/api/bingo/families'].includes(url.pathname),write=method==='POST'&&['heartbeat','pause',...(state.allowForceCancel?['force-cancel']:[])].some(action=>url.pathname===path+'/'+action);
   if(read||write){
    const body=write?request.postDataJSON():undefined;
    if(url.pathname===path+'/force-cancel'){
@@ -48,6 +49,7 @@ async function fixture(page,testInfo,{brandId='milo',...options}={}){
    if(url.pathname.endsWith('/stream'))return route.fulfill({body:`event: sync\ndata: ${JSON.stringify({...body,reconnect:true})}\n\n`,headers:{'Content-Type':'text/event-stream; charset=utf-8','Cache-Control':'private, no-store'}});
   }
   else if(url.pathname===path+'/chat/members')body={members:[],serverTime:Date.now()};
+  else if(url.pathname==='/api/bingo/orders')body={orders:[],shows:[]};
   else if(url.pathname==='/api/characters')body={characters:Object.values(CHARACTERS),revision:0};
   else if(url.pathname==='/api/openai/status')body={configured:true,canManage:true,source:'isolated-fixture',environmentConfigured:false,revision:null};
   else if(url.pathname==='/api/livekit/settings')body={configured:false,canManage:true,source:'none',environmentConfigured:false,revision:null};
@@ -57,6 +59,7 @@ async function fixture(page,testInfo,{brandId='milo',...options}={}){
   else {evidence.unexpected.push(url.pathname+url.search);return route.fulfill({status:404,json:{error:{message:'Unexpected isolated regie QA endpoint.'}}});}
   return route.fulfill({json:body,headers:{'Cache-Control':'private, no-store'}});
  });
+ if(brandId==='milo')await openClassicStudio(page);
  return {game,state,evidence,audio,read:async()=>(await store.game(game.id)).data,mutate:operation=>store.mutate(game.id,{},operation),close:()=>db.close()};
 }
 async function noOverflow(page){await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth)).toBeLessThanOrEqual(1);}
@@ -109,9 +112,9 @@ test('regie refresh preserves the separate Vlampie console and all seven modules
  await page.setViewportSize({width:1366,height:900});await page.emulateMedia({reducedMotion:'reduce'});await page.addInitScript(()=>localStorage.setItem('mf-production','vlampie'));
  const h=await fixture(page,testInfo,{brandId:'vlampie'});
  try{
-  await page.goto('/#/live');await expect(page.locator('body')).toHaveAttribute('data-brand','vlampie');const workspace=page.locator('.rd-workspace');await expect(workspace).toBeVisible();
-  await expect(page.locator('.mf-top-show>strong')).toHaveText(h.game.title);
-  await expect(page.locator('.mf-top-show')).not.toContainText('Oefenstudio');
+  await page.goto('/#/live');await expect(page.locator('body')).toHaveAttribute('data-brand','vlampie');await page.getByRole('button',{name:'Alle functies'}).click();const workspace=page.locator('.rd-workspace');await expect(workspace).toBeVisible();
+  await expect(page.locator('.vc-current')).toHaveText(h.game.title);
+  await expect(page.locator('.vc-practice')).not.toContainText('Repetitie');
   await expect(workspace.locator('.mf-live-essentials,.mf-live-advanced')).toHaveCount(0);await expect(workspace.getByRole('button',{name:'Volgende bal',exact:false})).toBeVisible();await expect(workspace.getByRole('button',{name:/^(Pauzeren|Hervatten)$/})).toBeVisible();await expect(workspace.getByRole('button',{name:'TAKE',exact:true})).toBeVisible();
   await expect(workspace.locator('[data-module-id]')).toHaveCount(7);const modules=[];
   for(const control of await workspace.locator('[data-module-id]').all()){
@@ -134,7 +137,7 @@ for(const width of [1366,390]){
    const before=await h.read();await page.goto('/#/live');const workspace=page.locator('.mf-live-workspace');await expect(workspace.locator('.rd-alert-strip')).toContainText('Meldvenster actief');
    // A second actual browser tab restores the same server show under its lease.
    // The emergency cancellation must still work from the inactive first tab.
-   const bank=await h.audio.manifest();other=await page.context().newPage();await other.goto('/#/live');await other.getByRole('button',{name:'Hervat regie',exact:true}).click();
+   const bank=await h.audio.manifest();other=await page.context().newPage();await openClassicStudio(other);await other.goto('/#/live');await other.getByRole('button',{name:'Hervat regie',exact:true}).click();
    // Resume restores every cached byte before its success message. Wait for
    // that bounded operation explicitly, including on a two-worker CI runner.
    const loadedClips=()=>h.evidence.audioPreparationRequests.filter(request=>request.path.endsWith('/speech')&&request.completedAt!==null);

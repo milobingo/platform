@@ -1,3 +1,4 @@
+import {openClassicStudio} from '../helpers/classic-studio.mjs';
 import {test,expect} from '@playwright/test';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {CHARACTERS} from '../../server/characters.js';
@@ -13,7 +14,7 @@ const tabs={
  audience:['Live chat','Kijkersvragen','Belregie'],
  library:['Beweging & magie','Scènes & momenten','Beslisspellen','Voorprogramma','Verhaallijnen','Geluid & stemmen','Prijzen & afsluiting'],
  people:['Boekjes & uitgifte','Gezinnen','Prijzen & verslag','Herstel'],
- mail:['Mailtemplates','Acties & triggers','Nieuwsbrieven','Verzendlog','Instellingen'],
+ mail:['Mailtemplates','Automatisering','Nieuwsbrieven','Verzendlog','Instellingen'],
  settings:['AI & stemmen','Deze show','E-mail & bellen','Profielen & spelregels','Herstel & controle'],
 };
 const characterTabs=['Stem & uitspraak','Karakter & wereld','Trucjes & show','Gesprek met kinderen','Kennis & geheugen','Beweging'];
@@ -36,6 +37,7 @@ async function simulatedTransport(page,testInfo){
   let body;
   if(url.pathname==='/api/auth/session')body={authenticated:true,user:'qa-browser-regie',email:'regie@example.test',role:'regie',local:false,configured:true,localAvailable:true};
   else if(url.pathname==='/api/bingo/games')body={games:[]};
+  else if(url.pathname==='/api/bingo/orders')body={orders:[],shows:[]};
   else if(url.pathname==='/api/characters')body={characters:Object.values(CHARACTERS),revision:0};
   else if(url.pathname==='/api/openai/status')body={configured:false,canManage:false,revision:null,liveVerified:false};
   else if(url.pathname==='/api/output')body={state:null,serverTime:Date.now()};
@@ -112,7 +114,7 @@ async function inspectLiveModules(page,main,width,modules){
 test('Milo preparation opens the actual pre-show settings and saving availability keeps the show unstarted; simulated transport',async({page},testInfo)=>{
  const proof=await simulatedTransport(page,testInfo);
  await page.addInitScript(()=>localStorage.setItem('mf-production-settings-milo',JSON.stringify({lobby:{enabled:false}})));
- await page.goto('/#/library/lobby');
+ await openClassicStudio(page);await page.goto('/#/library/lobby');
  const main=page.locator('main#mf-main'),toggle=main.getByRole('checkbox',{name:/Voorprogramma beschikbaar/});
  await expect(main.getByRole('heading',{name:'Al gezellig vóór de eerste bal',exact:true})).toBeVisible();await expect(toggle).not.toBeChecked();
  await main.getByRole('button',{name:'Beweging & magie',exact:true}).click();
@@ -136,7 +138,7 @@ for(const width of [390,1366]){
   await page.setViewportSize({width,height:width===1366?720:844});
   await page.emulateMedia({reducedMotion:'reduce'});
   const proof=await simulatedTransport(page,testInfo),visited=[],nested=[],modules=[];
-  await page.goto('/#/overview');
+  await openClassicStudio(page);await page.goto('/#/overview');
   const main=page.locator('main#mf-main');await expect(main).toBeVisible();
   await expect(page.locator('nav[aria-label="Hoofdnavigatie"]>a')).toHaveCount(14);
   await expect(page.locator('nav[aria-label="Hoofdnavigatie"]>a').filter({hasText:'3D-regie'})).toHaveCount(1);
@@ -188,6 +190,8 @@ test('handoff v6 short-screen workspace and family modals; simulated transport',
  const proof=await simulatedTransport(page,testInfo);
  await page.setViewportSize({width:390,height:568});await page.emulateMedia({reducedMotion:'reduce'});
  await page.goto('/#/overview');await expect(page.locator('main#mf-main')).toBeVisible();
+ await page.getByTitle('Andere show kiezen',{exact:true}).click();
+ await expect(page.locator('.mf-route-view[data-route="shows"]')).toBeVisible();
  await page.getByRole('button',{name:'Nieuwe show',exact:true}).click();
  const dialog=page.getByRole('dialog');await expect(dialog).toBeVisible();
  await inViewport(page,dialog.getByRole('button',{name:'Sluiten',exact:true}));
@@ -196,7 +200,7 @@ test('handoff v6 short-screen workspace and family modals; simulated transport',
  await expect(dialog.getByRole('button',{name:'Show aanmaken',exact:false})).toBeVisible();
  await noOverflow(page);await screenshot(page,'new-show-short-phone');
  await page.keyboard.press('Escape');await expect(dialog).toHaveCount(0);
- await page.goto('/spelen?demo=1');await expect(page.getByRole('navigation',{name:'Spelersomgeving'})).toBeVisible();
+ await page.goto('/spelen?demo=1');await expect(page.getByRole('navigation',{name:'Familie-app'})).toBeVisible();
  await page.getByRole('button',{name:'Account en instellingen'}).click();
  await expect(page.getByRole('dialog')).toBeVisible();
  await inViewport(page,page.getByRole('dialog').getByRole('button',{name:'Sluiten',exact:true}));
@@ -209,10 +213,10 @@ test('handoff v6 family orders, retained broadcast and whisper dialog; simulated
  test.setTimeout(90000);
  const proof=await simulatedTransport(page,testInfo);await page.setViewportSize({width:390,height:844});
  await page.emulateMedia({reducedMotion:'reduce'});
- await page.goto('/spelen?demo=1');const stage=page.locator('.fam-demo-video');await expect(stage).toBeVisible();
+ await page.goto('/spelen?demo=1');const stage=page.locator('.vs-monitor');await expect(stage).toBeVisible();
  await stage.evaluate(node=>node.dataset.handoffMount='retained');
  await screenshot(page,'family-phone');
- await page.getByRole('navigation',{name:'Spelersomgeving'}).getByRole('button',{name:'Boekjes',exact:false}).click();
+ await page.getByRole('navigation',{name:'Familie-app'}).getByRole('button',{name:'Boekjes',exact:false}).click();
  const subnav=page.getByRole('navigation',{name:'Boekjes en bestellingen'});
  for(const name of ['Mijn boekjes','Bingobladen bestellen','Mijn bestellingen']){
   await subnav.getByRole('button',{name,exact:true}).click();await expect(stage).toHaveAttribute('data-handoff-mount','retained');await noOverflow(page);
@@ -242,7 +246,7 @@ test('handoff v6 actual tour transport, new magic reveal and order detail; simul
  test.setTimeout(90000);
  const proof=await simulatedTransport(page,testInfo);await page.setViewportSize({width:1366,height:720});
  await page.emulateMedia({reducedMotion:'no-preference'});
- await page.goto('/#/library');const library=page.locator('.sc-library');await expect(library).toBeVisible();
+ await openClassicStudio(page);await page.goto('/#/library');const library=page.locator('.sc-library');await expect(library).toBeVisible();
  await library.locator('.sc-card').filter({hasText:'Milo’s studiorondje'}).click();
  const preview=library.locator('.sc-preview');await expect(preview.getByRole('heading',{name:'Milo’s studiorondje'})).toBeVisible();
  await preview.getByRole('button',{name:'Voorbeeld afspelen',exact:true}).click();
@@ -262,9 +266,11 @@ test('handoff v6 actual tour transport, new magic reveal and order detail; simul
  await expect.poll(()=>art.evaluate(node=>node.complete&&node.naturalWidth>0)).toBe(true);
  await position.fill('14');await expect(preview.locator('.sc-magic-phases>.active')).toHaveText('Onthulling');
  await expect(preview.locator('canvas')).toBeVisible();await screenshot(page,'linking-rings-reveal-desktop');
- await openRoute(page,'orders');await page.locator('.oa-order-row').first().click();
+ await openRoute(page,'orders');
+ const order=page.locator('.mn-order').filter({hasText:'MF-DEMO-1041'});await expect(order).toBeVisible();await order.click();
  const detail=page.getByRole('dialog');await expect(detail).toBeVisible();
- await expect(detail.getByText('Fictief voorbeeld',{exact:true})).toBeVisible();
+ await expect(detail.getByRole('heading',{name:'Bestelling MF-DEMO-1041',exact:true})).toBeVisible();
+ await expect(detail.locator('.oa-notice.demo')).toHaveText('Oefening met voorbeeldgegevens. Er wordt niets verstuurd of afgeschreven.');
  await expect(detail.locator('.oa-timeline>li')).toHaveCount(4);
  await screenshot(page,'order-detail-desktop');await page.keyboard.press('Escape');await expect(detail).toHaveCount(0);
  expect(proof.errors).toEqual([]);expect(proof.external).toEqual([]);expect(proof.writes).toEqual([]);expect(proof.unexpected).toEqual([]);

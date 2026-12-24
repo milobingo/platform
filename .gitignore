@@ -15,3 +15,7 @@ __pycache__/
 *.tsbuildinfo
 public/vendor/
 !verification/**/*.log
+
+# Also ignore local development symlinks.
+/node_modules
+/.local

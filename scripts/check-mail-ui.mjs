@@ -52,18 +52,22 @@ const click=async label=>{const node=button(label);assert(node,'Missing button: 
 const stored=()=>JSON.parse(demoStorage.getItem('milo-mail-workspace-demo-v1:milo'));
 try{
  vm.runInNewContext(bundle,context,{filename:'mail-ui-bundle.js'});await wait(70);
- assert(text().includes('Fictieve voorbeeldgezinnen'));
+ assert(text().includes('Oefenomgeving · Er worden geen e-mails verstuurd.'));
+ assert(text().includes('Fictieve gegevens'));
  assert.equal(document.querySelectorAll('.cm-template-list>button').length,17);
  const preview=document.querySelector('iframe');assert(preview);assert.equal(preview.getAttribute('sandbox'),'');assert((preview.srcDoc||preview.getAttribute('srcDoc')||preview.getAttribute('srcdoc')||'').includes('<base target="_blank">'),'Preview links cannot navigate the live application');
+ const templateButton=name=>[...document.querySelectorAll('.cm-template-list>button')].find(btn=>btn.textContent.includes(name));
+ assert.equal(templateButton('Bingobladen staan klaar').getAttribute('aria-pressed'),'true');
+ event(templateButton('Veilig inloggen'));await wait(30);
  const enabled=document.querySelector('.cm-toggle input');assert(enabled.disabled,'Security mail must remain enabled');
  const urlField=[...document.querySelectorAll('label')].find(l=>l.textContent.includes('Link van de knop'));assert(urlField.querySelector('input').disabled,'Transactional CTA must retain its authoritative link');
- const booksButton=[...document.querySelectorAll('.cm-template-list>button')].find(b=>b.textContent.includes('Bingobladen staan klaar'));event(booksButton);await wait(30);
+ event(templateButton('Bingobladen staan klaar'));await wait(30);
  const field=label=>[...document.querySelectorAll('.cm-form label')].find(l=>l.querySelector('input')&&l.querySelector('span')?.textContent===label)?.querySelector('input');
  const typeInput=async(node,value)=>{Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set.call(node,value);event(node,'input');await wait(25);};
  await typeInput(field('Onderwerp'),'{{voornaam}}, jullie bingobladen staan klaar!');await click('Template opslaan');await wait(30);assert(button('Template opslaan').disabled,'Saving a changed subject must clear dirty state');
  await typeInput(field('Kop in de mail'),'Een beetje magie voor {{gezinsnaam}}');await click('Template opslaan');await wait(30);assert(button('Template opslaan').disabled,'Saving a second changed field must clear dirty state');
  await typeInput(field('Kop in de mail'),'Nog meer magie voor ');const titleField=field('Kop in de mail');titleField.selectionStart=titleField.value.length;titleField.selectionEnd=titleField.value.length;event(titleField,'focusin');const chip=[...document.querySelectorAll('.cm-shortcodes button')].find(b=>b.querySelector('code')?.textContent==='{{gezinsnaam}}');event(chip);await wait(25);assert(field('Kop in de mail').value.includes('{{gezinsnaam}}'));await click('Template opslaan');await wait(30);assert(button('Template opslaan').disabled,'Saving after shortcode insertion must clear dirty state regardless of object-key order');
- await click('Acties & triggers');assert.equal(document.querySelectorAll('.cm-automation-row').length,17);assert(text().includes('Na bevestigde publicatie door de regie'));
+ await click('Automatisering');assert.equal(document.querySelectorAll('.cm-automation-row').length,17);assert(text().includes('Na bevestigde publicatie door de regie'));
  await click('Nieuwsbrieven');const campaignButton=[...document.querySelectorAll('.cm-campaign-list>button')].find(b=>b.textContent.includes('Een nieuwe show vol verwondering'));event(campaignButton);await wait(35);
  await click('Ontvangers klaarzetten');assert.equal(stored().campaigns[0].status,'prepared');assert.equal(stored().campaigns[0].stats.accepted,0);
  await click('Verzending controleren');const confirm=button('Campagne simuleren');assert(confirm.disabled,'Opening a confirmation must not authorize sending');assert.equal(stored().campaigns[0].stats.accepted,0);
@@ -71,7 +75,7 @@ try{
  await click('Campagne simuleren');assert(stored().campaigns[0].stats.accepted>0,'Confirmed campaign should process a first local batch');
  await click('Verzending pauzeren');await wait(450);const count=stored().campaigns[0].stats.accepted;assert.equal(count,5);assert(stored().campaigns[0].stats.pending>0);assert(text().includes('Verder verzenden'));await wait(420);assert.equal(stored().campaigns[0].stats.accepted,count,'Pause must prevent later batches without undoing the current one');
  window.qaClose();await wait(30);window.qaRender(window.qaProps);await wait(70);assert.equal(stored().campaigns[0].stats.accepted,count,'Remount/refresh must not restart a partial campaign');
- assert(requests.every(path=>['/assets/milo-friends/logo.png','/assets/studio-logo.png'].includes(path)),'Demo UI must never request mail/provider APIs');
+ assert(requests.every(path=>['/assets/milo-friends/logo.png','/assets/brand/logo.webp'].includes(path)),'Demo UI must never request mail/provider APIs');
  // Exercise requests generated by the real non-demo form against the real API,
  // with an ephemeral SQLite/D1 adapter. This catches plain-context versus
  // template-shortcode mismatches that a browser demo alone cannot reveal.
@@ -99,33 +103,44 @@ try{
  const defer=()=>{let resolve,reject;const promise=new Promise((done,fail)=>{resolve=done;reject=fail;});return {promise,resolve,reject};};
  const loadAlert=()=>[...document.querySelectorAll('[role="alert"]')].find(node=>node.querySelector('h2')?.textContent==='Je mailtemplates konden niet worden geladen');
  const assertLoadFailure=label=>{assert(loadAlert(),label+': a persistent load-error heading must explain the failure');assert(button('Opnieuw laden'),label+': explicit retry must be available');assert(!document.querySelector('.cm-library'),label+': a failed load must not display a template count');assert(!document.querySelector('.cm-editor'),label+': a failed load must not display an editable template');assert(!text().includes('Geen mail bij deze zoekopdracht'),label+': a transport failure is not a search result');};
- const assertLoaded=brand=>{assert.equal(document.querySelector('.cm-workspace')?.getAttribute('data-mail-brand'),brand);assert.equal(document.querySelectorAll('.cm-template-list>button').length,17);assert(!loadAlert(),'Successful loading must clear the load error');assert(!document.querySelector('.cm-feedback.error'),'Successful loading must clear the old transport message');assert.equal(document.querySelector('.cm-editor>header h2')?.textContent,'Veilig inloggen');assert(document.querySelector('.cm-toggle input')?.disabled,'The Auth template remains mandatory after retry');assert(button('Template opslaan')?.disabled,'The externally managed Auth template cannot become writable after retry');assert(field('Link van de knop')?.disabled,'The Auth CTA remains protected after retry');};
+ const assertLoaded=async brand=>{
+  assert.equal(document.querySelector('.cm-workspace')?.getAttribute('data-mail-brand'),brand);
+  assert.equal(document.querySelectorAll('.cm-template-list>button').length,17);
+  assert(!loadAlert(),'Successful loading must clear the load error');
+  assert(!document.querySelector('.cm-feedback.error'),'Successful loading must clear the old transport message');
+  const login=templateButton('Veilig inloggen');
+  if(login.getAttribute('aria-pressed')!=='true'){event(login);await wait(30);}
+  assert.equal(document.querySelector('.cm-editor>header h2')?.textContent,'Veilig inloggen');
+  assert(document.querySelector('.cm-toggle input')?.disabled,'The Auth template remains mandatory after retry');
+  assert(button('Template opslaan')?.disabled,'The externally managed Auth template cannot become writable after retry');
+  assert(field('Link van de knop')?.disabled,'The Auth CTA remains protected after retry');
+ };
  const remount=async brand=>{window.qaClose();await wait(10);sessionStorage.clear();window.qaProps={s:{...window.qaProps.s,demo:false,production:brand},engine:{}};window.qaRender(window.qaProps);await wait(70);};
  // Stored credentials must not expose a send action when the separately
  // selected delivery policy is off. Legacy snapshots without that field
  // retain their existing configured-provider behavior.
  for(const brand of ['milo','vlampie']){
-  stateTransport=()=>Response.json({...states[brand],provider:{...states[brand].provider,configured:true,deliveryEnabled:false,deliveryReason:'Kies een toegestane verzendmodus bij Instellingen.'}});await remount(brand);assertLoaded(brand);assert(button('Testmail').disabled,'An explicitly disabled policy must prevent testmail offers');assert(text().includes('De mailkoppeling is opgeslagen. Verzending staat uit.'));assert(!requests.some(path=>path==='/api/mail/test'));
+  stateTransport=()=>Response.json({...states[brand],provider:{...states[brand].provider,configured:true,deliveryEnabled:false,deliveryReason:'Kies een toegestane verzendmodus bij Instellingen.'}});await remount(brand);await assertLoaded(brand);assert(button('Testmail').disabled,'An explicitly disabled policy must prevent testmail offers');assert(text().includes('De mailkoppeling is opgeslagen. Verzending staat uit.'));assert(!requests.some(path=>path==='/api/mail/test'));
   stateTransport=()=>Response.json({...states[brand],provider:{...states[brand].provider,configured:true,deliveryEnabled:undefined}});await remount(brand);assert(!button('Testmail').disabled,'Legacy status without a policy flag keeps its existing configured-provider behavior');
  }
  const failures=[['401',()=>Response.json({error:{message:'Log opnieuw in om de mailwerkplek te laden.'}},{status:401})],['503',()=>Response.json({error:{message:'De mailadministratie is tijdelijk niet beschikbaar.'}},{status:503})],['offline',()=>{throw new TypeError('Failed to fetch');}],['invalid-json-200',()=>new Response('<html>Unexpected proxy response</html>')],['missing-fields-200',()=>Response.json({})],['empty-templates-200',brand=>Response.json({...states[brand],templates:[]})]];
  for(const brand of ['milo','vlampie'])for(const [name,reply] of failures){
   stateTransport=()=>reply(brand);await remount(brand);assertLoadFailure(brand+' '+name);
-  await click('Acties & triggers');assertLoadFailure(brand+' '+name+' after tab change');await click('Mailtemplates');assertLoadFailure(brand+' '+name+' after returning');
+  await click('Automatisering');assertLoadFailure(brand+' '+name+' after tab change');await click('Mailtemplates');assertLoadFailure(brand+' '+name+' after returning');
   const pending=defer();stateTransport=()=>pending.promise;await click('Opnieuw laden');assert(document.querySelector('.cm-loading'),'An explicit retry must enter loading');assert(button('Communicatie verversen').disabled,'Refresh must not enqueue a second request while loading');assert(!document.querySelector('.cm-library'),'Retry must not expose the empty template count');
-  pending.resolve(Response.json(states[brand]));await wait(70);assertLoaded(brand);
+  pending.resolve(Response.json(states[brand]));await wait(70);await assertLoaded(brand);
  }
  for(const brand of ['milo','vlampie']){
-  stateTransport=()=>Response.json(states[brand]);await remount(brand);assertLoaded(brand);
-  const pending=defer();stateTransport=()=>pending.promise;await click('Communicatie verversen');assert(document.querySelector('.cm-loading'),'Header refresh must re-enter loading');assert(button('Communicatie verversen').disabled);pending.resolve(Response.json(states[brand]));await wait(70);assertLoaded(brand);
+  stateTransport=()=>Response.json(states[brand]);await remount(brand);await assertLoaded(brand);
+  const pending=defer();stateTransport=()=>pending.promise;await click('Communicatie verversen');assert(document.querySelector('.cm-loading'),'Header refresh must re-enter loading');assert(button('Communicatie verversen').disabled);pending.resolve(Response.json(states[brand]));await wait(70);await assertLoaded(brand);
  }
  // Resolve an old production request even if the transport ignores abort, to
  // prove the component's response scope rather than relying on cancellation.
  for(const outcome of ['success','failure']){
   const old=defer(),current={...states.vlampie,templates:states.vlampie.templates.map(template=>template.id==='auth-code'?{...template,subject:'Vlampie nieuwste snapshot {{inlogcode}}'}:template)};
   stateTransport=path=>new URL('https://handoff.invalid'+path).searchParams.get('brand')==='milo'?old.promise:Response.json(current);
-  await remount('milo');assert(document.querySelector('.cm-loading'));window.qaProps={...window.qaProps,s:{...window.qaProps.s,production:'vlampie'}};window.qaRender(window.qaProps);await wait(70);assertLoaded('vlampie');assert.equal(field('Onderwerp').value,'Vlampie nieuwste snapshot {{inlogcode}}');
-  if(outcome==='success')old.resolve(Response.json(states.milo));else old.reject(new Error('Late failed Milo response'));await wait(70);assertLoaded('vlampie');assert.equal(field('Onderwerp').value,'Vlampie nieuwste snapshot {{inlogcode}}','An older production response cannot overwrite the current template');
+  await remount('milo');assert(document.querySelector('.cm-loading'));window.qaProps={...window.qaProps,s:{...window.qaProps.s,production:'vlampie'}};window.qaRender(window.qaProps);await wait(70);await assertLoaded('vlampie');assert.equal(field('Onderwerp').value,'Vlampie nieuwste snapshot {{inlogcode}}');
+  if(outcome==='success')old.resolve(Response.json(states.milo));else old.reject(new Error('Late failed Milo response'));await wait(70);await assertLoaded('vlampie');assert.equal(field('Onderwerp').value,'Vlampie nieuwste snapshot {{inlogcode}}','An older production response cannot overwrite the current template');
  }
  stateTransport=null;assert.equal(backendSends,0,'Load failures, retries and stale responses must not contact a mail provider');
  assert.equal(errors.filter(e=>!e.includes('act(')).length,0,errors.join('\n'));

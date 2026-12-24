@@ -1,3 +1,4 @@
+import {store as localStorage} from '../storage.js';
 // Programme tokens are short lived and stay in memory. Never put them in logs,
 // localStorage, an iframe URL, or a call-room connection.
 export async function programBroadcastRequest(gameId,action,{body,signal,fetcher=globalThis.fetch}={}){

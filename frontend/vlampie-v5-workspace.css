@@ -26,3 +26,13 @@
 .v5-source-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px;border-top:1px solid #ffffff15}.v5-source-actions strong{margin-right:auto}.v5-source-actions small{flex:1 0 100%;color:#a7bacb}
 
 @media(max-width:700px){.v5-programme-receiver:not([data-phase=live]){aspect-ratio:auto}.v5-programme-receiver-status{gap:8px;padding:12px 12px 40px}.v5-programme-receiver-status>strong{font-size:12px;line-height:1.35}.v5-programme-receiver-label{right:8px;font-size:9px;letter-spacing:.4px;line-height:1.3}}
+.v5-workspace.v5-workspace {
+  --v5-bg:#071635;--v5-panel:#0d2046;--v5-raised:#1a3059;--v5-line:#293f65;
+  --v5-text:#f6f9ff;--v5-muted:#adc0e0;--v5-gold:#ffc44a;--v5-mint:#41e4ac;
+  font-family:'DM Sans',system-ui,sans-serif;--font-studio:'DM Sans',system-ui;
+}
+.v5-workspace .v5-top,.v5-workspace .v5-taskbar,.v5-workspace .v5-monitor>header,.v5-workspace .v5-camera-bank>button,.v5-workspace .v5-footer{background:#0d2046}
+.v5-workspace .v5-taskbar button[aria-current=page]{background:#194de5;color:white}
+.v5-workspace .v5-camera-bank>button .rn-feed img{opacity:1}
+.v5-workspace .v5-native-monitor .rn-graphics img{width:44%;height:84%;object-fit:contain}
+.v5-workspace .v5-top h1,.v5-workspace .v5-panel h2{font-family:Manrope,'DM Sans',system-ui,sans-serif}

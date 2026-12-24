@@ -3,8 +3,8 @@ import dynamic from 'next/dynamic';
 import { Component, useEffect, useState, type ReactNode } from 'react';
 import {configureLocalPreview} from '../frontend/local-preview-access.js';
 const Loading = () => <div className="app-loading">Een wereld vol verwondering wordt klaargezet…</div>;
-const Studio = dynamic(() => import('../frontend/App.jsx'), { ssr: false, loading: Loading });
-const Family = dynamic(() => import('../frontend/FamilyApp.jsx'), { ssr: false, loading: Loading });
+const Studio = dynamic(() => import('./StudioEntry.jsx'), { ssr: false, loading: Loading });
+const Family = dynamic(() => import('./FamilyEntry.jsx'), { ssr: false, loading: Loading });
 class AppBoundary extends Component<{children: ReactNode}, {error: Error|null}> {
   state = {error: null as Error|null};
   static getDerivedStateFromError(error: Error) { return {error}; }

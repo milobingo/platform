@@ -11,8 +11,9 @@ test('the14 source messages plus3 operational messages have a complete email fra
  for(const brandId of ['milo','vlampie'])for(const t of listMailTemplates(brandId)){
   const payload=render(t.id,{brandId,context:sampleMailContext(t.id,brandId,origin)});
   assert.deepEqual(payload.to,['ouder@voorbeeld.invalid']);assert(payload.text.length>120);assert(payload.html.includes('<table role="presentation"'));
-  assert(payload.html.includes('https://bingo.test'+(brandId==='milo'?'/assets/milo-friends/logo.png':'/assets/studio-logo.png')));
-  assert(!payload.html.includes(brandId==='milo'?'/assets/studio-logo.png':'/assets/milo-friends/logo.png'));
+  assert(payload.html.includes('https://bingo.test'+(brandId==='milo'?'/assets/milo-friends/logo.png':'/assets/brand/logo.webp')));
+  assert(!payload.html.includes(brandId==='milo'?'/assets/brand/logo.webp':'/assets/milo-friends/logo.png'));
+  assert(!payload.html.includes('/assets/studio-logo.png'));
   assert(!/\{\{[a-z_]+\}\}/.test(payload.subject+payload.text+payload.html));
  }
 });

@@ -1,3 +1,4 @@
+import {preview as rehearsalServices} from './studio-environment.js';
 import {CallConnection,active,ON_AIR,requestCall} from '../public/call-common.js';
 import {CallOutput} from '../public/call-output.js';
 import {apiJSON} from '../public/openai-voice.js';
@@ -60,7 +61,7 @@ export class AudienceRuntime{
  }
  selectQuestion(message,{automatic=false}={}){this.reviewToken++;this.review=message?{automatic,expiresAt:automatic?this.now()+90000:null,source:{id:message.id,name:message.name,text:message.text,memberId:message.memberId},gameId:this.engine.game.id,characterId:this.engine.speakerId||this.engine.hostId,phase:'selected',approved:false,text:''}:null;this.emit();}
  async prepareQuestion(characterId,{automatic=false}={}){if(!this.review)throw new Error('Kies eerst een vraag uit de chat.');const review=this.review,token=++this.reviewToken;this.review={...review,characterId,phase:'preparing',approved:false,text:''};this.emit();
-  try{if(!this.engine.apiStatus?.configured)throw new Error('Stel eerst de globale OpenAI-koppeling in.');const data=await this.api('present',{gameId:review.gameId,messageId:review.source.id,characterId,...(automatic?{automatic:true,regieId:this.engine.clientId}:{})});if(token!==this.reviewToken||review.gameId!==this.engine.game.id)return;if(data.action!=='reply'){this.review={...this.review,phase:'skipped',reason:data.reason||'Deze vraag wordt overgeslagen.'};return;}this.review={...this.review,phase:'review',text:data.text,name:data.name,question:data.question,messageId:data.messageId,memberId:data.memberId||review.source.memberId,characterId:data.characterId||characterId,approved:automatic};}
+  try{if(!rehearsalServices&&!this.engine.apiStatus?.configured)throw new Error('Stel eerst de globale OpenAI-koppeling in.');const data=rehearsalServices?rehearsalServices.demoReply(review,characterId):await this.api('present',{gameId:review.gameId,messageId:review.source.id,characterId,...(automatic?{automatic:true,regieId:this.engine.clientId}:{})});if(token!==this.reviewToken||review.gameId!==this.engine.game.id)return;if(data.action!=='reply'){this.review={...this.review,phase:'skipped',reason:data.reason||'Deze vraag wordt overgeslagen.'};return;}this.review={...this.review,phase:'review',text:data.text,name:data.name,question:data.question,messageId:data.messageId,memberId:data.memberId||review.source.memberId,characterId:data.characterId||characterId,approved:automatic};}
   catch(error){if(token===this.reviewToken)this.review={...this.review,phase:'error',reason:error.message};throw error;}finally{this.emit();}
  }
  approveQuestion(value){if(this.review?.phase==='review'){this.review={...this.review,approved:!!value};this.emit();}}
@@ -75,25 +76,26 @@ export class AudienceRuntime{
   if(!review||review.phase!=='review'||!review.approved)throw new Error('Lees de reactie na en keur hem eerst goed.');
   if(review.gameId!==e.game.id)throw new Error('Deze reactie hoort bij een andere show.');
   this.assertQuestionQuiet();
-  await this.api('validate',{gameId:review.gameId,messageId:review.messageId||review.source.id,...(review.automatic?{automatic:true,regieId:e.clientId}:{})});
+  if(rehearsalServices){if(this.chat?.messages.get(review.source.id)?.deleted)throw Error('Dit bericht is al uit de oefenchat verwijderd.');}
+  else await this.api('validate',{gameId:review.gameId,messageId:review.messageId||review.source.id,...(review.automatic?{automatic:true,regieId:e.clientId}:{})});
   if(this.review!==review||review.gameId!==e.game.id)return;
   // Validation can cross a manual cue start. Never speak over that new moment.
   this.assertQuestionQuiet();
   this.questionRestore={scene:e.director.scene,camera:e.camera};
-  e.director.configure({question:{name:review.name||review.source.name,text:review.question||review.source.text,phase:'answer'}});e.director.setScene('question',undefined,true);this.questionRevision=e.director.sceneRevision;e.camera='portrait';e.speak(review.text,review.characterId,'ai');this.review={...review,phase:'aired',approved:false};this.lastReaction=this.now();if(review.memberId)this.cooldowns.set(review.memberId,this.now());this.emit();e.bridge.sendLocal();
+  e.director.configure({question:{name:review.name||review.source.name,text:review.question||review.source.text,phase:'answer'}});e.director.setScene('question',undefined,true);this.questionRevision=e.director.sceneRevision;e.camera='portrait';e.speak(review.text,review.characterId,rehearsalServices?'browser':'ai');this.review={...review,phase:'aired',approved:false};this.lastReaction=this.now();if(review.memberId)this.cooldowns.set(review.memberId,this.now());this.emit();e.bridge.sendLocal();
  }
  clearQuestion(){this.reviewToken++;this.review=null;const e=this.engine;if(this.questionRestore&&e.director.scene==='question'&&e.director.sceneRevision===this.questionRevision){e.director.configure({question:null});e.director.setScene(this.questionRestore.scene,undefined,true);e.camera=this.questionRestore.camera;e.emit();e.bridge.sendLocal();}this.questionRestore=null;this.emit();}
  ensureChat(){
   if(this.chat||this.engine.isOutput||typeof document==='undefined')return this.chat;
   this.chatSurface=document.createElement('div');this.chatParking=document.createDocumentFragment();this.chatParking.append(this.chatSurface);
-  this.chat=new this.Chat({root:this.chatSurface,hostView:true,onVlampie:message=>this.selectQuestion(message)});
+  this.chat=new this.Chat({root:this.chatSurface,hostView:true,...(rehearsalServices?{streaming:false,simulated:true,fetcher:rehearsalServices.hostDemoFetch}:{}),onVlampie:message=>this.selectQuestion(message)});
   const rename=()=>{for(const button of this.chatSurface.querySelectorAll('[data-action="vlampie"]'))if(button.textContent!=='Klaarzetten als kijkersvraag')button.textContent='Klaarzetten als kijkersvraag';};
   if(typeof MutationObserver!=='undefined'){this.chatObserver=new MutationObserver(rename);this.chatObserver.observe(this.chatSurface,{childList:true,subtree:true});}
   return this.chat;
  }
  syncChat(){
   const e=this.engine,chat=this.ensureChat();if(!chat)return;
-  const id=e.demo?'':e.game.id;if(id!==this.chatGameId){this.chatGameId=id;this.clearQuestion();this.bootAt=this.now();this.lastReaction=0;this.lastScan=0;this.seen.clear();this.cooldowns.clear();void chat.setGame(id);}
+  const id=rehearsalServices?e.production+'-family-demo':e.demo?'':e.game.id;if(id!==this.chatGameId){this.chatGameId=id;this.clearQuestion();this.bootAt=this.now();this.lastReaction=0;this.lastScan=0;this.seen.clear();this.cooldowns.clear();void chat.setGame(id);}
  }
  mountChat(host,compact=false){
   if(!host)return noop;this.ensureChat();if(!this.chatSurface)return noop;

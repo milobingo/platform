@@ -35,9 +35,10 @@ import {activeOrders,orderShow,assertOrderStartReady,assertOrderBookIntegrity} f
 import {duplicateShowDraft,freshProduction,freshOrdering,showCreateBinding} from './show-duplicate.js';
 import {isProgrammeTestFixture} from './programme-test-fixture.js';
 import {takeOverShowControl} from './control-takeover.js';
+import {showMoments} from './show-moments.js';
 const headers={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'};
 const json=(data,status=200)=>Response.json(data,{status,headers});
-const hostGame=game=>{const copy=structuredClone(game);copy.plan=repairLegacyPlanBrand(copy.plan,copy);copy.production=productionSettings(copy.production,copy);copy.capacity=gameCapacity(game);copy.preparationRevision=game.preparationRevision||0;copy.broadcastRevision=broadcastSettings(game).revision;copy.serverTime=Date.now();delete copy.state.deck;delete copy.chat;return copy;};
+const hostGame=game=>{const copy=structuredClone(game);copy.plan=repairLegacyPlanBrand(copy.plan,copy);copy.production=productionSettings(copy.production,copy);copy.capacity=gameCapacity(game);copy.preparationRevision=game.preparationRevision||0;copy.broadcastRevision=broadcastSettings(game).revision;copy.serverTime=Date.now();delete copy.state.deck;delete copy.chat;delete copy.showMoments;return copy;};
 async function hostGameWithCleanup(game,env){
  const copy=hostGame(game);if(!copy.cancellation)return copy;
  let pending=!!(game.state.callId||game.state.drawHold);
@@ -66,7 +67,9 @@ export async function handleBingo(request,env={}){
  if(!env.DB?.prepare)return json({error:{code:'unavailable',message:'De speladministratie is tijdelijk niet beschikbaar.'}},503);
  const store=new BingoStore(env.DB),now=Date.now();
  try{
-  const body=write?await bodyOf(request):{},requestId=typeof body.requestId==='string'&&/^[a-zA-Z0-9_-]{8,100}$/.test(body.requestId)?body.requestId:crypto.randomUUID();
+  const body=write?await bodyOf(request):{};
+  if(!body||typeof body!=='object'||Array.isArray(body))throw new BingoError('Controleer de aanvraag.');
+  const requestId=typeof body.requestId==='string'&&/^[a-zA-Z0-9_-]{8,100}$/.test(body.requestId)?body.requestId:crypto.randomUUID();
   const requireHost=()=>{if(!admin)throw new BingoError('Alleen de host kan deze functie gebruiken.',403);};
   if(path==='/me'&&request.method==='GET'){const row=await store.family(user,email);return json({accountId:user,host:admin,family:refreshAges(row.data),serverTime:Date.now(),minigames:minigamesForBrand(url.searchParams.get('brand'))});}
   if(path==='/profiles'&&request.method==='POST'){
@@ -109,6 +112,7 @@ export async function handleBingo(request,env={}){
    if(body.remoteCommandId){options.lockedOutputState=true;const priorOutputGuard=options.outputGuard;options.authorize=async g=>{assertShowNotCancelled(g);await assertRemoteGameMutation(g,{env,body,action,requestId,replay:g.ops?.includes(scopedId)});};options.outputGuard=async g=>{await priorOutputGuard?.(g);return assertRemoteGameMutation(g,{env,body,action,requestId,replay:true});};}
    const preparationCheck=game=>{if(body.expectedPreparationRevision!==undefined&&(!Number.isSafeInteger(body.expectedPreparationRevision)||body.expectedPreparationRevision!==(game.preparationRevision||0)))throw new BingoError('Het draaiboek is in een ander venster gewijzigd. Jouw invoer is bewaard. Vergelijk de actuele voorbereiding voordat je opnieuw opslaat.',409,'preparation_conflict');};
    const control=(game,now)=>{assertShowNotCancelled(game);if(game.status==='finished')throw new BingoError('Deze show is afgelopen. Maak een nieuwe show.',409,'show_finished');const client=cleanText(body.regieId,100,'regievenster');if(game.state.control&&game.state.control.id!==client&&game.state.control.until>now)throw new BingoError('Dit spel wordt al vanuit een ander regievenster bestuurd. Sluit dat venster of wacht 15 seconden.',409,'control_busy');game.state.control={id:client,until:now+15000};};
+   if(action==='moments'||action.startsWith('moments/images/'))return await showMoments({request,env,row,store,user,admin,id,action,body,scopedId,control,json,digest:operationDigest});
    if(action==='duplicate'&&request.method==='POST'){
     requireHost();if(!/^application\/json(?:;|$)/i.test(request.headers.get('content-type')||''))throw new BingoError('Verstuur de nieuwe showgegevens als JSON.',415,'content_type');
     const duplicated=await duplicateShowDraft({store,source:row.data,ownerId:user,origin:url.origin,now,body,id:await creationId(user,body.requestId)});

@@ -1,0 +1,29 @@
+.mf-broadcast-shell .mf-top-actions .bs-demo-toggle{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:35px;padding:0 12px;border:1px solid #e6d6b4;color:#785019;background:#fff8e6;border-radius:9px;cursor:pointer;font:650 14px/1.1 inherit;font-size:14px;font-weight:650}
+.bs-demo-body{padding:18px 22px 24px;font-size:16px;line-height:1.55}.bs-demo-body p{margin:0 0 16px}.bs-demo-list{display:grid;gap:7px;margin:12px 0 18px}.bs-demo-list a{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid #dfe3ec;border-radius:12px;background:#f8f9fd;color:#25264a;text-decoration:none;font-weight:600}.bs-demo-list a:hover{background:#ede9fe;border-color:#aaa0e3}.bs-demo-list svg{width:20px;color:#664bb6}
+.prototype-rules{margin:32px auto;max-width:740px;padding:clamp(20px,4vw,48px);font:16px/1.6 system-ui;color:#172541;background:white;border-radius:22px}.prototype-rules img{max-width:175px;max-height:110px}.prototype-rules h1{font-size:32px;line-height:1.2}.prototype-rules h2{font-size:19px;line-height:1.3}.prototype-rules section{border-top:1px solid #d7dce5}.prototype-rules button,.prototype-rules a{cursor:pointer;display:inline-block;font-weight:600;text-decoration:none;background:#2c3870;padding:12px 16px;color:white;border:0;border-radius:10px;margin:5px 12px 5px 0}
+@media(max-width:640px){.mf-broadcast-shell .mf-top-actions .bs-demo-toggle{padding:0 8px;gap:3px;min-height:34px}.bs-demo-body{padding:14px}}
+@media print{.prototype-rules{margin:0;padding:0}.prototype-rules button,.prototype-rules a{display:none}.prototype-rules section{break-inside:avoid}}
+.mf-broadcast-shell[data-brand] .bs-next-step h2,.mf-broadcast-shell[data-brand] .bs-workflow h2{color:#402a50}
+.mf-broadcast-shell[data-brand] .bs-next-step p,.mf-broadcast-shell[data-brand] .bs-next-step>small{color:#675d75!important}
+.mf-broadcast-shell[data-brand] .bs-next-step .mf-btn.text{color:#fff}
+.mf-broadcast-shell[data-brand] .bs-studio-monitor :is(header small,footer span){color:#e1d7ec!important;font-size:12px}
+.mf-broadcast-shell[data-brand] .bs-studio-monitor header span{font-size:12px;color:#fff4dc}
+.mf-broadcast-shell[data-brand] .bs-studio-monitor .mf-stage{background:#25142c url('/assets/vlampie-v5/wide.webp') center/cover}
+.mf-broadcast-shell[data-brand=milo] .bs-studio-monitor .mf-stage{background-image:url('/assets/milo-friends/studio/sterrenplein-grand-preview.webp')}
+.mf-broadcast-shell[data-brand] :is(.mf-nav-label,.mf-production-select>span){font-size:11px;letter-spacing:.11em}
+.mf-broadcast-shell[data-brand] .mf-sidebar nav>a{font-size:14px}
+.mf-broadcast-shell[data-brand] .mf-brand b,.mf-broadcast-shell[data-brand] .mf-brand small{font-size:12px;letter-spacing:.02em}
+.mf-broadcast-shell[data-brand] .mf-brand>img[src*=studio-logo], img[src*="studio-logo.png"]{mix-blend-mode:screen;filter:none}
+.prototype-rules img[src*="studio-logo.png"]{mix-blend-mode:normal;border-radius:10px}
+.mf-broadcast-shell[data-brand] .bs-show-meta,.mf-broadcast-shell[data-brand] .bs-show-brief>p,.mf-broadcast-shell[data-brand] .bs-overview-heading p{font-size:14px!important;color:#665d74!important}
+.mf-broadcast-shell[data-brand] .bs-show-label>b,.mf-broadcast-shell[data-brand] .bs-show-kicker,.mf-broadcast-shell[data-brand] .mf-eyebrow{font-size:12px;letter-spacing:.09em}
+.mf-broadcast-shell[data-page=overview] :is(.bs-preflight,.bs-show-brief,.bs-workflow,.bs-next-step) :is(.mf-btn,b){font-size:14px}
+.mf-broadcast-shell[data-page=overview] .bs-preflight small{font-size:12px}
+.mf-broadcast-shell[data-page=overview] .bs-next-step{display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
+.mf-broadcast-shell[data-page=overview] .bs-hero-actions{gap:10px}
+.mf-broadcast-shell[data-page=overview] .bs-show-meta{flex-wrap:wrap;row-gap:6px}
+@media(min-width:981px){.mf-broadcast-shell[data-brand] .mf-sidebar,.mf-broadcast-shell[data-brand] .mf-topbar{--mf-sidebar-width:226px}.mf-broadcast-shell[data-brand] .mf-main-wrap{--mf-sidebar-width:226px}}
+@media(max-width:520px){.mf-broadcast-shell[data-brand] .mf-top-actions{flex-shrink:0;gap:6px}.mf-broadcast-shell[data-brand] .mf-breadcrumb-parent,.mf-broadcast-shell[data-brand] .mf-breadcrumb>svg{display:none}.mf-broadcast-shell[data-brand] .mf-top-context{min-width:0}.mf-broadcast-shell[data-brand] .mf-top-context b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}.mf-broadcast-shell[data-page=overview] .bs-show-brief h2{font-size:clamp(22px,6.6vw,29px)}}
+
+.mf-broadcast-shell[data-brand] .mf-sidebar nav{scrollbar-width:thin}
+@media(min-width:981px){.mf-broadcast-shell[data-brand] .mf-sidebar nav>a{gap:8px;padding-inline:8px}}

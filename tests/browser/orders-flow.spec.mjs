@@ -19,11 +19,14 @@ const host='orders-browser-host',family='orders-browser-family',stranger='orders
 const paymentUrl='https://bunq.me/o/VoorbeeldCode123';
 const share='🙏 Betaal € 5,00 voor "test" via '+paymentUrl;
 const choices=[['print','Zelf printen',1],['pickup','Ophalen',3],['both','Zelf printen én ophalen',2]];
-async function fixture(page,testInfo,brandId='milo'){
+// Three rounds use the original one-page sheet. Four rounds select the
+// V3 booklet, whose two-sided layouts are covered in the print tests below.
+async function fixture(page,testInfo,{roundCount=3}={}){
  const origin=new URL(testInfo.project.use.baseURL).origin,db=createSqliteDatabase(':memory:'),store=new BingoStore(db),files=new Map(),state={role:family,failMail:0,failGeneration:0,failApproval:0};
- const game=makeGame({brandId,title:brandId==='milo'?'Fictieve Milo bestelshow':'Vlampie’s Oudejaarsbingo',date:'2028-12-02T12:30:00Z',roundCount:4},host,origin);
- game.ordering={enabled:true,unitPriceCents:250,maxQuantity:30,description:'Alleen fictieve testbestellingen.',deadline:null};if(brandId==='milo')prepareAutomaticRules(game);else publishGameRules(game);await store.create(game);
- const second=makeGame({brandId:'milo',title:'Andere fictieve bestelshow',date:'2028-12-09T12:30:00Z',roundCount:4},host,origin);second.ordering={...game.ordering};prepareAutomaticRules(second);await store.create(second);
+ const brandId='vlampie',game=makeGame({brandId,title:'Vlampie’s Oudejaarsbingo',date:'2028-12-02T12:30:00Z',roundCount},host,origin);
+ game.ordering={enabled:true,unitPriceCents:250,maxQuantity:30,description:'Alleen fictieve testbestellingen.',deadline:null};publishGameRules(game);await store.create(game);
+ const second=makeGame({brandId,title:'Andere fictieve bestelshow',date:'2028-12-09T12:30:00Z',roundCount},host,origin);second.ordering={...game.ordering};publishGameRules(second);await store.create(second);
+ const archived=makeGame({brandId:'milo',title:'Historische bestelshow',date:'2028-12-03T12:30:00Z',roundCount:4},host,origin);archived.ordering={...game.ordering};prepareAutomaticRules(archived);await store.create(archived);
  await store.editFamily(family,'fictief-gezin@example.test',value=>Object.assign(value,{ownerName:'Fictief gezin',onboardingComplete:true,profiles:[{id:'qa-noor',name:'Noor',age:8}],accountProfileId:'qa-noor'}));
  const proof={writes:[],mail:[],errors:[],unexpected:[],external:[],downloads:[],paymentLinkOpens:[],generationFailures:0};
  const batch=db.batch.bind(db);db.batch=async statements=>{if(state.failGeneration&&statements.some(value=>/INSERT INTO bingo_codes/.test(value.sql))){state.failGeneration--;proof.generationFailures++;throw Error('SIMULATIE: opslag van de bladen tijdelijk onderbroken.');}return batch(statements);};
@@ -56,16 +59,25 @@ async function fixture(page,testInfo,brandId='milo'){
   else if(url.pathname.endsWith('/chat/members'))data={members:[],serverTime:Date.now()};
   else{proof.unexpected.push({method:request.method(),path:url.pathname});return route.fulfill({status:404,json:{error:{message:'Onbekende geïsoleerde endpoint.'}}});}return route.fulfill({json:data});
  });
- return {game,second,db,store,state,files,proof,raw,call,read:async()=>(await store.game(game.id)).data,close:()=>db.close()};
+ return {game,second,archived,db,store,state,files,proof,raw,call,read:async()=>(await store.game(game.id)).data,close:()=>db.close()};
 }
-async function familyScreen(page,h){h.state.role=family;await page.goto('/spelen?spel='+h.game.id);await expect(page.getByRole('navigation',{name:'Spelersomgeving'})).toBeVisible();await page.getByRole('navigation',{name:'Spelersomgeving'}).getByRole('button',{name:'Boekjes',exact:false}).click();}
+async function familyScreen(page,h){h.state.role=family;await page.goto('/spelen?spel='+h.game.id);await expect(page.getByRole('navigation',{name:'Familie-app'})).toBeVisible();await page.getByRole('navigation',{name:'Familie-app'}).getByRole('button',{name:'Boekjes',exact:false}).click();}
 async function adminScreen(page,h){h.state.role=host;await page.goto('/#/orders');await expect(page.locator('.oa-workspace')).toBeVisible();}
 async function orderThroughScreen(page,h,choice,label,quantity){
- await page.getByRole('navigation',{name:'Boekjes en bestellingen'}).getByRole('button',{name:'Bingobladen bestellen',exact:true}).click();const form=page.getByRole('region',{name:'Bingobladen bestellen',exact:true});await form.getByLabel(/^Kies jullie show/).selectOption(h.game.id);await form.getByLabel('Aantal bingobladen',{exact:true}).fill(String(quantity));await form.getByRole('radio',{name:label,exact:true}).check();await form.getByRole('button',{name:'Controleer mijn bestelling',exact:true}).click();await expect(form.locator('.fo-review-choice')).toHaveText('Ontvangst: '+label);await form.getByRole('button',{name:'Verstuur mijn bestelling',exact:true}).click();await expect(page.getByRole('region',{name:'Mijn bestellingen',exact:true})).toBeVisible();
+ await page.getByRole('navigation',{name:'Boekjes en bestellingen'}).getByRole('button',{name:'Bingobladen bestellen',exact:true}).click();const form=page.getByRole('region',{name:'Bingobladen bestellen',exact:true});await form.getByLabel(/^Kies jullie show/).selectOption(h.game.id);await expect(form.getByLabel(/^Kies jullie show/)).not.toContainText('Historische bestelshow');await form.getByLabel('Aantal bingobladen',{exact:true}).fill(String(quantity));await form.getByRole('radio',{name:label,exact:true}).check();await form.getByRole('button',{name:'Controleer mijn bestelling',exact:true}).click();await expect(form.locator('.fo-review-choice')).toHaveText('Ontvangst: '+label);await form.getByRole('button',{name:'Verstuur mijn bestelling',exact:true}).click();await expect(page.getByRole('region',{name:'Mijn bestellingen',exact:true})).toBeVisible();
  const saved=(await h.read()).orders.at(-1);expect(saved.fulfillmentChoice).toBe(choice);expect(saved.quantity).toBe(quantity);expect(saved.amountCents).toBe(quantity*250);expect(saved.show.id).toBe(h.game.id);return saved;
 }
 async function paste(input,value){await input.fill('');await input.evaluate((node,text)=>{const clipboardData=new DataTransfer();clipboardData.setData('text/plain',text);node.dispatchEvent(new ClipboardEvent('paste',{clipboardData,bubbles:true,cancelable:true}));},value);}
-async function openOrder(page,number){await page.locator('.oa-order-row').filter({hasText:number}).click();const dialog=page.getByRole('dialog');await expect(dialog).toBeVisible();return dialog;}
+async function openPickup(page){
+ await page.getByRole('navigation',{name:'Besteloverzichten'}).getByRole('button',{name:/^Ophaalplanning/}).click();
+ const pickup=page.getByRole('region',{name:'Ophaalplanning',exact:true});
+ await expect(pickup).toBeVisible();
+ await expect(pickup.getByLabel('Ophaalbestellingen voor show')).not.toContainText('Historische bestelshow');
+ return pickup;
+}
+async function openOrder(page,number){
+ await page.getByRole('navigation',{name:'Besteloverzichten'}).getByRole('button',{name:/^Bestellingen/}).click();
+ await page.locator('.mn-order').filter({hasText:number}).click();const dialog=page.getByRole('dialog');await expect(dialog).toBeVisible();return dialog;}
 async function approveThroughScreen(dialog,order){
  await expect(dialog.getByRole('checkbox')).toHaveCount(0);await expect(dialog.getByLabel('Unieke transactie- of terugbetalingsreferentie',{exact:true})).toHaveCount(0);await expect(dialog.getByLabel(/^Bestelreferentie op het bewijs/)).toHaveCount(0);
  await dialog.getByRole('button',{name:'Betaald',exact:true}).click();await expect(dialog.getByRole('heading',{name:'Betaling bevestigen',exact:true})).toBeVisible();await expect(dialog.getByRole('textbox')).toHaveCount(0);await expect(dialog.getByRole('checkbox')).toHaveCount(0);await expect(dialog).toContainText(order.number);await expect(dialog).toContainText(order.customerName);await expect(dialog).toContainText(new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR'}).format(order.amountCents/100));
@@ -74,23 +86,51 @@ async function approveThroughScreen(dialog,order){
 async function noSheets(h){const value=await h.read();expect(value.books).toEqual([]);expect(value.batches).toEqual([]);expect((value.orders??[]).every(order=>order.bookIds.length===0&&!order.issuance?.startedAt)).toBe(true);expect((await h.db.prepare('SELECT count(*) AS n FROM bingo_codes').first()).n).toBe(0);expect([...h.files.keys()].filter(key=>/^bingo-(orders|pdfs)\//.test(key))).toEqual([]);return value;}
 async function evidence(page,h,name){await mkdir(output,{recursive:true});await page.screenshot({path:output+'/'+name+'.png',fullPage:false});await writeFile(output+'/'+name+'.json',JSON.stringify({...h.proof,limits:'Isolated real handlers and SQLite memory; supplied server identities; captured mail; no live auth, bank, mail provider or remote storage.'},null,2)+'\n');}
 
+test('historical orders keep the original mail, single-page PDF and booklet identities outside the current chooser',async({page},info)=>{
+ const h=await fixture(page,info);
+ try{
+  const path='/games/'+h.archived.id+'/orders';
+  const {order}=await h.call(path,{user:family,method:'POST',body:{quantity:1,profileIds:['qa-noor'],fulfillmentChoice:'both'}},201);
+  const base=path+'/'+order.id;
+  await h.call(base+'/payment-link',{user:host,method:'POST',body:{paymentUrl,amountCents:250}});
+  expect(h.proof.mail.filter(value=>value.context.kind==='payment')).toHaveLength(0);
+  await h.call(base+'/payment-link',{user:host,method:'POST',body:{paymentUrl,amountCents:250,sendMail:true}});
+  const payment=h.proof.mail.filter(value=>value.context.kind==='payment');expect(payment).toHaveLength(1);
+  for(const text of ['Betaal via bunq',paymentUrl,h.archived.title,order.number])expect(payment[0].message.html).toContain(text);
+  await h.call(base+'/pdf',{user:family},403);
+  await h.call(base+'/approve',{user:host,method:'POST',body:{confirm:true}});
+  const before=(await h.store.game(h.archived.id)).data.books;expect(before).toHaveLength(1);
+  const pdf=await h.raw(base+'/pdf',{user:family});expect(pdf.status).toBe(200);
+  expect((await PDFDocument.load(await pdf.arrayBuffer())).getPageCount()).toBe(1);
+  await h.call(base+'/pdf',{user:stranger},403);
+  await adminScreen(page,h);await openPickup(page);
+  await expect(page.getByRole('region',{name:'Ophaalplanning'})).not.toContainText(order.number);
+  await familyScreen(page,h);await page.getByRole('navigation',{name:'Boekjes en bestellingen'}).getByRole('button',{name:'Mijn bestellingen',exact:true}).click();
+  await expect(page.getByRole('region',{name:'Mijn bestellingen'})).toHaveAttribute('aria-busy','false');
+  await expect(page.locator('.fo-no-orders')).toBeVisible();
+  await expect(page.locator('[data-order-id="'+order.id+'"]')).toHaveCount(0);
+  expect((await h.store.game(h.archived.id)).data.books).toEqual(before);
+  expect(h.proof.errors).toEqual([]);expect(h.proof.unexpected).toEqual([]);expect(h.proof.external).toEqual([]);
+ } finally {await page.close();await h.close();}
+});
+
 for(const width of [1366,390])test(`order flow ${width}px: three fulfillment choices, explicit bunq mail, paid-only identical family/pickup sheets`,async({page},info)=>{
  test.setTimeout(180000);page.setDefaultTimeout(12000);await page.setViewportSize({width,height:width===390?844:1000});const h=await fixture(page,info);
  try{
   await familyScreen(page,h);const orders=[];for(const [choice,label,quantity] of choices)orders.push(await orderThroughScreen(page,h,choice,label,quantity));await noSheets(h);
   for(const order of orders){await h.call(`/games/${h.game.id}/orders/${order.id}/pdf`,{user:family},403);await h.call(`/games/${h.game.id}/orders/${order.id}/pdf`,{user:host},403);await h.call(`/games/${h.game.id}/orders/${order.id}/approve`,{user:family,method:'POST',body:{confirm:true}},403);}
-  await adminScreen(page,h);const pickup=page.getByRole('region',{name:'Ophaalplanning',exact:true});await expect(pickup).toBeVisible();await expect(pickup).toContainText(orders[1].number);await expect(pickup).toContainText(orders[2].number);await expect(pickup).not.toContainText(orders[0].number);await expect(pickup).toContainText('Fictief gezin');await expect(pickup.getByRole('link')).toHaveCount(0);await page.getByLabel('Ophaalbestellingen voor show',{exact:true}).selectOption(h.second.id);await expect(pickup).not.toContainText(orders[1].number);await page.getByLabel('Ophaalbestellingen voor show',{exact:true}).selectOption(h.game.id);
+  await adminScreen(page,h);const pickup=await openPickup(page);await expect(pickup).toContainText(orders[1].number);await expect(pickup).toContainText(orders[2].number);await expect(pickup).not.toContainText(orders[0].number);await expect(pickup).toContainText('Fictief gezin');await expect(pickup.getByRole('link')).toHaveCount(0);await page.getByLabel('Ophaalbestellingen voor show',{exact:true}).selectOption(h.second.id);await expect(pickup).not.toContainText(orders[1].number);await page.getByLabel('Ophaalbestellingen voor show',{exact:true}).selectOption(h.game.id);
   for(let i=0;i<orders.length;i++){
    const order=orders[i],dialog=await openOrder(page,order.number),input=dialog.getByLabel(/^Bunq-betaallink/),url=i===2?'https://bunq.me/o/CaseSensitiveCode?memo=Hi%20Milo&ref=XYZ':paymentUrl;
    await paste(input,i===1?share:i===2?'Betaal via “'+url+'”.':url);await expect(input).toHaveValue(url);await dialog.getByRole('button',{name:'Betaallink opslaan',exact:true}).click();await expect.poll(async()=>(await h.read()).orders.find(value=>value.id===order.id).paymentUrl).toBe(url);expect(h.proof.mail.filter(value=>value.context.kind==='payment')).toHaveLength(i);await noSheets(h);
-   const send=dialog.getByRole('button',{name:'Betaalverzoek versturen',exact:true});await expect(send).toBeEnabled();await send.evaluate(node=>{node.click();node.click();});await expect(dialog.getByText('Aangeboden aan de maildienst',{exact:true})).toBeVisible();expect(h.proof.mail.filter(value=>value.context.kind==='payment')).toHaveLength(i+1);const mail=h.proof.mail.filter(value=>value.context.kind==='payment').at(-1);expect(mail.message.to).toEqual(['fictief-gezin@example.test']);expect(mail.message.html).toContain('Betaal via bunq');expect(mail.message.html).toContain(url.replaceAll('&','&amp;'));expect(mail.message.html).toContain(h.game.title);expect(mail.message.html).toContain(order.number);expect(mail.message.html).toContain(String(order.quantity));expect(mail.message.text).toContain((order.amountCents/100).toFixed(2).replace('.',','));expect((await h.read()).orders.find(value=>value.id===order.id).payment?.state).not.toBe('verified');await noSheets(h);await dialog.getByRole('button',{name:'Sluiten',exact:true}).click();
+   const send=dialog.getByRole('button',{name:'Betaalverzoek versturen',exact:true});await expect(send).toBeEnabled();await send.evaluate(node=>{node.click();node.click();});await expect(dialog.getByText('Aangeboden aan de maildienst',{exact:true})).toBeVisible();expect(h.proof.mail.filter(value=>value.context.kind==='payment')).toHaveLength(i+1);const mail=h.proof.mail.filter(value=>value.context.kind==='payment').at(-1);expect(mail.message.to).toEqual(['fictief-gezin@example.test']);expect(mail.message.html).toContain('Open mijn betaallink');expect(mail.message.html).toContain(url.replaceAll('&','&amp;'));expect(mail.message.html).toContain(h.game.title);expect(mail.message.html).toContain(order.number);expect(mail.message.html).toContain(String(order.quantity));expect(mail.message.text).toContain((order.amountCents/100).toFixed(2).replace('.',','));expect((await h.read()).orders.find(value=>value.id===order.id).payment?.state).not.toBe('verified');await noSheets(h);await dialog.getByRole('button',{name:'Sluiten',exact:true}).click();
   }
   await familyScreen(page,h);await page.getByRole('navigation',{name:'Boekjes en bestellingen'}).getByRole('button',{name:'Mijn bestellingen',exact:true}).click();const pendingCard=page.locator(`[data-order-id="${orders[2].id}"]`);const popupReady=page.waitForEvent('popup');await pendingCard.getByRole('link',{name:'Open betaallink',exact:true}).click();const popup=await popupReady;await popup.waitForLoadState('domcontentloaded');await expect(popup.getByText('Fictieve betaalpagina.',{exact:false})).toBeVisible();await popup.close();expect(h.proof.paymentLinkOpens).toHaveLength(1);await noSheets(h);expect((await h.read()).orders.every(order=>order.payment?.state!=='verified')).toBe(true);await adminScreen(page,h);await evidence(page,h,'unpaid-pickup-'+width);
   // One cancelable confirmation replaces the transaction/order inputs and checkbox.
   // All three choices receive exactly the ordered count after backoffice approval.
   for(const order of orders){const dialog=await openOrder(page,order.number);await dialog.getByRole('button',{name:'Betaald',exact:true}).click();await expect(dialog.getByRole('button',{name:'Annuleren',exact:true})).toBeFocused();await dialog.getByRole('button',{name:'Annuleren',exact:true}).click();await expect(dialog.getByRole('button',{name:'Betaald',exact:true})).toBeVisible();expect((await h.read()).orders.find(value=>value.id===order.id).payment?.state).not.toBe('verified');await approveThroughScreen(dialog,order);await expect(dialog.getByRole('heading',{name:'Alles staat klaar.',exact:true})).toBeVisible();await expect(dialog.locator('.oa-book-assignments>div')).toHaveCount(order.quantity);expect(h.proof.writes.filter(value=>value.path.endsWith('/'+order.id+'/approve'))).toHaveLength(1);const approval=h.proof.writes.find(value=>value.path.endsWith('/'+order.id+'/approve'));expect(approval.body.confirm).toBe(true);expect(approval.body.paymentEvidence).toBeUndefined();expect(approval.body.paymentVerified).toBeUndefined();await dialog.getByRole('button',{name:'Sluiten',exact:true}).click();}
   const issued=await h.read(),identity=issued.books.map(book=>({id:book.id,ticket:book.ticket,code:book.code,cards:book.cards}));expect(issued.books).toHaveLength(6);expect((await h.db.prepare('SELECT count(*) AS n FROM bingo_codes').first()).n).toBe(6);expect(issued.orders.every(order=>order.payment.state==='verified'&&order.payment.verifiedBy===host&&order.payment.verifiedAt)).toBe(true);
-  await expect(pickup.getByRole('link',{name:'Printbladen',exact:true})).toHaveCount(2);
+  await openPickup(page);await expect(pickup.getByRole('link',{name:'Printbladen',exact:true})).toHaveCount(2);
   await familyScreen(page,h);await page.getByRole('navigation',{name:'Boekjes en bestellingen'}).getByRole('button',{name:'Mijn bestellingen',exact:true}).click();
   for(const order of orders){const card=page.locator(`[data-order-id="${order.id}"]`),toggle=card.locator('.fo-order-toggle');await expect(toggle).toBeVisible();if(await toggle.getAttribute('aria-expanded')==='false')await toggle.click();await expect(toggle).toHaveAttribute('aria-expanded','true');await expect(card.getByRole('link',{name:'Download kleur',exact:true})).toBeVisible();const stored=issued.orders.find(value=>value.id===order.id);for(const bookId of stored.bookIds)await expect(card.getByText('Blad #'+issued.books.find(book=>book.id===bookId).ticket,{exact:true})).toBeVisible();
    const href=await card.getByRole('link',{name:'Download kleur',exact:true}).getAttribute('href'),download=await page.evaluate(async url=>{const response=await fetch(url);return {status:response.status,type:response.headers.get('content-type'),cache:response.headers.get('cache-control'),bytes:(await response.arrayBuffer()).byteLength};},href);expect(download.status).toBe(200);expect(download.type).toBe('application/pdf');expect(download.cache).toBe('private, no-store');expect(download.bytes).toBeGreaterThan(1000);
@@ -121,7 +161,7 @@ test('bunq validation retains bad input; captured mail failure retries; generati
 for(const width of [1440,390]) test('Vlampie V3 proefdruk, oplage en herdruk '+width+'px', async({page},info)=>{
   test.setTimeout(100000);
   await page.setViewportSize({width,height:width===390?844:1024});
-  const h=await fixture(page,info,'vlampie');
+  const h=await fixture(page,info,{roundCount:4});
   const screenshot=async name=>{
     if(!process.env.BOOKLET_EVIDENCE_ROOT)return;
     await page.screenshot({path:process.env.BOOKLET_EVIDENCE_ROOT+'/'+name+'-'+width+'.png',animations:'disabled'});
@@ -134,6 +174,12 @@ for(const width of [1440,390]) test('Vlampie V3 proefdruk, oplage en herdruk '+w
   };
   try {
     h.state.role=host;
+    await page.goto('/#/shows');
+    const card=page.locator('[data-show-id="'+h.game.id+'"]');
+    await expect(card).toContainText(h.game.title);
+    await expect(page.locator('[data-show-id="'+h.archived.id+'"]')).toHaveCount(0);
+    await card.getByRole('button',{name:'Open show',exact:true}).click();
+    await expect(page.getByRole('heading',{name:h.game.title,exact:true})).toBeVisible();
     await page.goto('/#/books');
     const preview=page.getByRole('region',{name:'Voorbeeld en drukinstellingen'});
     await expect(preview).toBeVisible();
@@ -154,14 +200,14 @@ for(const width of [1440,390]) test('Vlampie V3 proefdruk, oplage en herdruk '+w
           expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
           await screenshot(layout+'-'+mode+'-'+n);
         }
-        const proof=preview.getByRole('link',{name:'Proefdruk downloaden'});
+        const proof=preview.getByRole('link',{name:'Proefdruk als PDF'});
         await expect(proof).toHaveAttribute('href',base+'.pdf');
         const [download]=await Promise.all([page.waitForEvent('download'),proof.click()]);
         expect(await download.failure()).toBeNull();
       }
     }
     await noSheets(h);
-    await preview.getByRole('button',{name:'Nieuwe boekjes genereren'}).click();
+    await preview.getByRole('button',{name:'Boekjes genereren'}).click();
     const modal=page.getByRole('dialog');
     await expect(radio(modal,'Nietboekje')).toBeChecked();
     await expect(radio(modal,'Zwart-wit (inktarm)')).toBeChecked();
@@ -197,7 +243,7 @@ for(const width of [1440,390]) test('Vlampie V3 proefdruk, oplage en herdruk '+w
 test('Vlampie V3 herdruk via ophaalplanning, bestelling, los boekje en gezinsaccount',async({page},info)=>{
   test.setTimeout(90000);
   await page.setViewportSize({width:390,height:844});
-  const h=await fixture(page,info,'vlampie');
+  const h=await fixture(page,info,{roundCount:4});
   const orders='/games/'+h.game.id+'/orders';
   const checkReprint=async(scope,path,{player=false,expanded=false}={})=>{
     const link=scope.getByRole('link',{name:'Opnieuw downloaden',exact:true});
@@ -227,7 +273,7 @@ test('Vlampie V3 herdruk via ophaalplanning, bestelling, los boekje en gezinsacc
     const orderPath=orders+'/'+order.id;
     const {order:adminOrder}=await h.call(orderPath+'/payment-link',{user:host,method:'POST',body:{paymentUrl,amountCents:250}});
     await adminScreen(page,h);
-    const pickup=page.getByRole('region',{name:'Ophaalplanning'});
+    const pickup=await openPickup(page);
     await expect(pickup).toContainText(order.number);
     await expect(pickup.getByRole('link')).toHaveCount(0);
     const dialog=await openOrder(page,order.number);
@@ -238,7 +284,7 @@ test('Vlampie V3 herdruk via ophaalplanning, bestelling, los boekje en gezinsacc
     const bookPath='/games/'+h.game.id+'/books/'+before.books[0].id;
     await checkReprint(dialog,orderPath);
     await dialog.getByRole('button',{name:'Sluiten',exact:true}).click();
-    await checkReprint(pickup,orderPath);
+    await openPickup(page);await checkReprint(pickup,orderPath);
     await page.goto('/#/books');
     await page.getByRole('button',{name:'Andere uitvoering voor boekje '+before.books[0].ticket}).click();
     await checkReprint(page.getByRole('dialog'),bookPath,{expanded:true});

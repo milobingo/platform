@@ -70,7 +70,7 @@ const h=harness(({url})=>{
  return Response.json({});
 });
 try{
- const app=await bundle({entryPoints:[root+'/frontend/main.jsx'],plugins:[rendererPlugin]});h.run(app);await wait(900);
+ const app=await bundle({entryPoints:[root+'/frontend/classic-entry.jsx'],plugins:[rendererPlugin]});h.run(app);await wait(900);
  assert(h.document.querySelector('.mf-broadcast-shell'));
  assert(h.document.querySelector('.mf-simple-preparation'));assert.equal(h.document.querySelectorAll('.mf-preparation-steps>button').length,3);assert.equal(h.document.querySelectorAll('.mf-standard-rounds>section').length,4);assert.equal(h.document.querySelectorAll('.mf-standard-rounds>section>ol>li').length,10);assert.equal(h.document.querySelector('.bs-show-hero'),null,'Milo opens its preparation route');
  assert.equal(h.document.querySelectorAll('.mf-sidebar .mf-nav-label').length,4);

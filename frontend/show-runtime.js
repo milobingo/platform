@@ -1,3 +1,4 @@
+import {store as localStorage} from '../storage.js';
 import {MINIGAMES,minigamesForBrand,activeGoal} from '../server/bingo-model.js';
 import {productionSettings,normalizeProduction,STORYLINES} from '../server/production-model.js';
 import {showPresentation} from '../server/presentation-model.js';

@@ -73,7 +73,7 @@ async function checkAdmin(){
   return Response.json({error:{message:'Unmocked UI route: '+url}},{status:404});
  });
  try{
-  h.run(await bundle({entryPoints:[root+'/frontend/main.jsx']}));await wait(900);
+  h.run(await bundle({entryPoints:[root+'/frontend/classic-entry.jsx']}));await wait(900);
   h.click('Nieuwe show');await wait(35);const form=h.document.querySelector('[role=dialog] form');assert.ok(form,'New-show modal form missing');
   form.querySelector('input[name=title]').value='Regressie familiepremière';h.event(form,'submit');await wait(420);
   const create=h.requests.find(r=>r.url==='/api/bingo/games'&&r.method==='POST');assert.equal(create?.body.title,'Regressie familiepremière');assert.equal(saved.title,'Regressie familiepremière');

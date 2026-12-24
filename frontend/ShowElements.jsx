@@ -51,7 +51,7 @@ export default function ShowElements({s,engine,run}){
   <div className="se-game-grid">{games.map((game,i)=>{
    const Icon=gameIcons[game.id]||Star,on=enabled.includes(game.id),magic=s.production==='milo'&&miloMagicGames.includes(game.id),title=minigameName(game,s.production);
    return <article className={'se-game '+(on?'enabled':'')+(magic?' se-game-magic':'')} key={game.id}>
-    <div className={'se-game-art game-'+game.kind+(magic?' has-game-thumbnail':'')} style={magic?undefined:{backgroundImage:`linear-gradient(180deg,#18123515,#170d33ba),url(${s.production==='vlampie'?'/assets/race-environments.png':'/assets/hosts/milo-games.webp'})`}}>
+    <div className={'se-game-art game-'+game.kind+(magic?' has-game-thumbnail':'')} style={magic?undefined:{backgroundImage:`linear-gradient(180deg,#18123515,#170d33ba),url(${s.production==='vlampie'?'/assets/race-environments.webp':'/assets/hosts/milo-games.webp'})`}}>
      <span>{String(i+1).padStart(2,'0')}</span>
      {magic?<MinigameThumbnail id={game.id} title={title}/>:game.id==='plingo'?<span className="se-plingo-art" aria-hidden="true">{Array.from({length:28},(_,p)=><i key={p} style={{left:(11+p%7*13)+'%',top:(18+Math.floor(p/7)*17)+'%'}}/>)}<b>✦</b><em/></span>:<Icon size={54}/>}
      <Badge tone={on?'gold':'gray'}>{on?'In de show':'Uitgeschakeld'}</Badge>

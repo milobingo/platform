@@ -75,7 +75,7 @@ const h=harness(({url})=>{
  return Response.json({});
 });
 try{
- h.run(await bundle({entryPoints:[root+'/frontend/main.jsx'],plugins:[rendererPlugin,{name:'qa-engine-access',setup(b){b.onLoad({filter:/frontend\/App\.jsx$/},({path})=>({loader:'jsx',contents:readFileSync(path,'utf8').replace('const engine=new StudioEngine();','const engine=new StudioEngine();window.qaEngine=engine;')}));}}]}));await wait(1000);
+ h.run(await bundle({entryPoints:[root+'/frontend/classic-entry.jsx'],plugins:[rendererPlugin,{name:'qa-engine-access',setup(b){b.onLoad({filter:/frontend\/ClassicStudio\.jsx$/},({path})=>({loader:'jsx',contents:readFileSync(path,'utf8').replace('const engine=new StudioEngine();','const engine=new StudioEngine();window.qaEngine=engine;')}));}}]}));await wait(1000);
  await h.navigate('live');const engine=h.window.qaEngine;assert.ok(engine.workspaceEnabled);
  assert.equal(h.document.querySelectorAll('.rd-program .mf-stage-frame').length,1);assert.equal(h.document.querySelectorAll('.rd-preview .mf-stage-frame').length,1);
  assert.equal(h.document.querySelectorAll('.rd-monitor-wall>.rd-program').length,1);assert.equal(h.document.querySelectorAll('.rd-monitor-wall>.rd-preview').length,1);

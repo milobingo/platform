@@ -1,6 +1,7 @@
 import {createHash,randomBytes,timingSafeEqual} from 'node:crypto';
 import {authOrigin,checkSameOrigin} from './node-auth.js';
 import {handleOutput,currentOutputState} from './output.js';
+import {obsShowMoment,obsMomentImage,assertObsMomentImage} from './show-moments.js';
 import {handleLiveCalls} from './live-calls.js';
 import {voicePath} from './voice-cache.js';
 import {buildShowAudioManifest,scopedShowAudioManifest} from './show-audio-manifest.js';
@@ -75,6 +76,9 @@ export async function handleObsAccess(request,env){
 }
 
 export async function verifyObsAccess(request,env){
+ return (await verifiedSelection(request,env)).access;
+}
+async function verifiedSelection(request,env){
  if(request.signal.aborted)throw problem('De OBS-aanvraag is geannuleerd.',408,'cancelled');
  if(!env.DB)throw problem('De OBS-opslag is niet beschikbaar.',503);
  checkSameOrigin(request,authOrigin(request,env));
@@ -88,8 +92,8 @@ export async function verifyObsAccess(request,env){
  let state;try{state=row?JSON.parse(row.document):null;}catch{}
  const access=state?.obsAccess,hash=digest(secret);
  if(!access||access.version!==1||access.id!==id||! /^[a-f0-9]{64}$/.test(access.hash||'')||!timingSafeEqual(Buffer.from(hash,'hex'),Buffer.from(access.hash,'hex'))||!Number.isSafeInteger(access.createdAt)||access.createdAt<0||access.createdAt>Date.now()+5000||!Number.isSafeInteger(access.expiresAt)||access.expiresAt<=access.createdAt||access.expiresAt<=Date.now()||access.expiresAt>access.createdAt+LIFETIME||!uuid(access.gameId))throw problem('Deze OBS-link is ingetrokken of verlopen. Maak in de regie een nieuwe link.',401,'obs_invalid');
- await assertOwner(env,row.owner_id,access.gameId);
- return {...access,ownerId:row.owner_id,state};
+ const game=await assertOwner(env,row.owner_id,access.gameId);
+ return {access:{...access,ownerId:row.owner_id,state},game};
 }
 
 const visualFields=['production','gameId','gameTitle','cancelledAt','audioPreparation','backgroundMusic','gameStatus','hostId','guestId','cohostId','speakerId','camera','movingCamera','cameraTransition','cameraDuration','motion','speaking','speechActive','voiceMode','outputRouting','mouth','caption','officialBall','lastNumber','drawn','roundTitle','pattern','paused','magic','theme','scene','showCue','movement','gestureEnergy','idleMotion','lipSync','blink','effects','lightShow','lookAt','bingoPending','bingoElapsed','bingoDrawn','bingoNumber','outputVersion','sceneRevision'];
@@ -137,7 +141,8 @@ export async function handleObsRequest(request,env,{providerFetch=fetch}={}){
  try{
   const url=new URL(request.url),path=url.pathname;
   if(!['GET','HEAD','POST'].includes(request.method))throw problem('Deze OBS-aanvraag wordt niet ondersteund.',405,'method');
-  let access=await verifyObsAccess(request,env);
+  const selection=await verifiedSelection(request,env);
+  let access=selection.access;
   if(path==='/api/obs/session'&&request.method==='GET')return json({authenticated:true,role:'output',gameId:access.gameId,expiresAt:access.expiresAt});
   if(path==='/api/obs/show-audio'&&request.method==='GET'){
    const manifest=await buildShowAudioManifest(env,access.ownerId,access.gameId);
@@ -158,11 +163,28 @@ export async function handleObsRequest(request,env,{providerFetch=fetch}={}){
    try{await verifyObsAccess(request,env);}catch(error){await response.body?.cancel().catch(()=>{});throw error;}
    return response;
   }
+  if(path==='/api/obs/output'&&url.searchParams.has('momentImage')){
+   const ids=url.searchParams.getAll('momentImage');
+   if(request.method!=='GET'||ids.length!==1)throw problem('Ongeldige beeldaanvraag.',400);
+   const image=await obsMomentImage(env,selection,ids[0]);
+   // Recheck the bearer, owner, active producer and programme after blob I/O.
+   assertObsMomentImage(await verifiedSelection(request,env),ids[0]);
+   return new Response(image,{headers:{'Content-Type':'image/png','Cache-Control':'private, no-store','Vary':'X-Milo-OBS-Token','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff'}});
+  }
   if(path==='/api/obs/output'){
    const body=request.method==='POST'?await readBody(request):undefined;
    if(body&&!['output-heartbeat','output-audio-start'].includes(body.action))throw problem('Een OBS-link kan geen uitzendbeeld of regie publiceren.');
    const response=await handleOutput(rewritten(request,'/api/output',body),native),data=await response.json();
-   access=await verifyObsAccess(request,env);if(data.state)data.state=obsOutputState(await currentOutputState(env,access.ownerId,data.state),access);return json(data,response.status);
+   const current=await verifiedSelection(request,env);
+   access=current.access;
+   if(data.state){
+    data.state=obsOutputState(await currentOutputState(env,access.ownerId,data.state),access);
+    if(response.ok&&data.state.snapshot&&!data.state.cancelledAt&&data.state.producer?.generation===access.state.producer?.generation){
+     const moment=await obsShowMoment(env,current);
+     if(moment)data.state.snapshot.moment=moment;
+    }
+   }
+   return json(data,response.status);
   }
   if(/^\/api\/obs\/clips\/[a-f0-9]{64}$/.test(path)&&request.method==='GET'){
    const clipId=path.split('/').at(-1);

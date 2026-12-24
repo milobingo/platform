@@ -35,7 +35,7 @@ function harness(pathname,{network=false}={}){
  const navigator={userAgent:'family-demo-qa',clipboard:{writeText:async()=>{}},mediaDevices:{getUserMedia:async options=>{devices.push(options);throw Error('Real device access is forbidden in the demo');}}};
  const context={__MILO_LOCAL_PREVIEW_AVAILABLE__:true,window,document,location,history:{replaceState(_state,_title,value){if(value)url.href=new URL(value,url).href;}},navigator,localStorage,sessionStorage,
   console:{...console,error:(...args)=>{errors.push(args.map(String).join(' '));console.error(...args);}},setTimeout:timeout,clearTimeout,setInterval:interval,clearInterval,requestAnimationFrame:raf,cancelAnimationFrame:clearTimeout,performance,crypto:globalThis.crypto,queueMicrotask,structuredClone,fetch,EventSource:Stream,Headers,Response,Request,AbortController,AbortSignal,DOMException,URL,URLSearchParams,TextEncoder,TextDecoder,Blob,File,atob,btoa,
-  Image:ImageStub,ResizeObserver:Observer,IntersectionObserver:Observer,MutationObserver:window.MutationObserver,BroadcastChannel:Channel,Event:window.Event,CustomEvent:window.CustomEvent,HTMLElement:window.HTMLElement,HTMLInputElement:window.HTMLInputElement,SVGElement:window.SVGElement,Element:window.Element,Node:window.Node,NodeFilter:window.NodeFilter,getComputedStyle:computed,matchMedia,
+  Image:ImageStub,ResizeObserver:Observer,IntersectionObserver:Observer,MutationObserver:window.MutationObserver,BroadcastChannel:Channel,EventTarget:window.EventTarget,Event:window.Event,CustomEvent:window.CustomEvent,HTMLElement:window.HTMLElement,HTMLInputElement:window.HTMLInputElement,SVGElement:window.SVGElement,Element:window.Element,Node:window.Node,NodeFilter:window.NodeFilter,getComputedStyle:computed,matchMedia,
   FormData:class{constructor(form){this.values=new Map([...form.querySelectorAll('input,select,textarea')].filter(node=>node.name).map(node=>[node.name,node.value??node.getAttribute('value')??'']));}get(key){return this.values.get(key)||null;}}};
  Object.assign(window,{location,localStorage,sessionStorage,matchMedia,getComputedStyle:computed,requestAnimationFrame:raf,cancelAnimationFrame:clearTimeout,Image:ImageStub,ResizeObserver:Observer,IntersectionObserver:Observer,BroadcastChannel:Channel,fetch,EventSource:Stream});
  Object.defineProperty(window,'navigator',{value:navigator,configurable:true});
@@ -56,6 +56,9 @@ async function checkTransport(){
   const session=await d.requestFamilyDemo('/api/player','/session',{});
   assert.equal(session.authenticated,true);assert.equal(session.method,'demo');assert.equal(session.family.profiles.length,2);
   const list=await d.requestFamilyDemo('/api/bingo','/games',{}),selected=list.games.find(game=>game.status==='running'&&game.brandId==='milo');assert(selected);
+  assert.equal(d.familyDemoPdf('color','vlampie'),'/assets/vlampie-print/fold-color.pdf');
+  assert.equal(d.familyDemoPdf('mono','vlampie'),'/assets/vlampie-print/fold-mono.pdf');
+  assert.equal(d.familyDemoPdf('color','milo'),'/assets/milo-friends/example-color.pdf');
   const read=()=>d.requestFamilyDemo('/api/bingo','/games/'+selected.id+'?player=1',{});
   const snapshot=await read(),game=snapshot.game;
   assert.equal(game.status,'running');assert.equal(game.rounds.length,4);assert.equal(game.books.length,2);
@@ -96,22 +99,29 @@ async function checkReactDemo(){
  h.sessionStorage.setItem('vlampie-otp',realOtp);h.sessionStorage.setItem('vlampie-pending-book',realPending);h.localStorage.setItem('mf-player-marks:real-account','{"keep":[3]}');
  try{
   h.run(await bundle(`import React from 'react';import {createRoot} from 'react-dom/client';import FamilyApp from './frontend/FamilyApp.jsx';const root=createRoot(document.getElementById('root'));root.render(React.createElement(FamilyApp));window.qaUnmount=()=>root.unmount();`));await wait(1000);
-  assert(h.document.querySelector('.fam-demo-banner'),'The active demo must be visibly marked');assert(h.document.querySelector('.fam-demo-video'),'A sample show stage replaces real media in demo');
+  assert.equal(h.document.querySelector('.vs-demo-tag')?.textContent,'Demo','The active demo must be visibly marked');
+  assert.equal(h.document.querySelector('.vs-background')?.getAttribute('src'),'/assets/brand/studio.webp','A sample show stage replaces real media in demo');
   assert.equal(h.document.querySelector('.fam-youtube-frame iframe'),null);
-  const broadcast=h.document.querySelector('.fam-broadcast-persistent'),stage=h.document.querySelector('.fam-demo-video');assert(broadcast);assert.equal(h.document.querySelectorAll('.fam-number-ball').length,75);assert(h.document.querySelectorAll('.fam-number-ball.is-drawn').length>=20);
+  const broadcast=h.document.querySelector('.vs-monitor'),stage=h.document.querySelector('.vs-background');assert(broadcast);assert.equal(h.document.querySelectorAll('.vs-board [data-number]').length,75);assert(h.document.querySelectorAll('.vs-board [aria-selected="true"]').length>=20);
+  h.click('Chat');await wait(150);
+  assert.doesNotMatch(h.body(),/\bmilo\b/i);
   assert(h.document.querySelectorAll('.lc-message').length>=6,'The show chat is filled');
   const composer=h.document.querySelector('.live-chat textarea');composer.value='Hallo vanuit de demo 🌟';h.event(composer,'input');h.event(h.document.querySelector('.lc-composer'),'submit');await wait(120);assert(h.document.querySelector('.lc-messages').textContent.includes('Hallo vanuit de demo 🌟'),'The actual chat sends to the local demo transport');
+  h.event(h.document.querySelector('[role=dialog] button[aria-label="Sluiten"]'),'click');await wait(350);
+  assert.equal(h.document.querySelector('.vs-monitor'),broadcast);
   h.click('Boekjes');await wait(420);assert.equal(h.document.querySelectorAll('.fam-book').length,2);assert.equal(h.document.querySelectorAll('.fam-round-tabs button').length,4);assert.equal(h.document.querySelectorAll('.fam-card-numbers button').length,50);
-  assert([...h.document.querySelectorAll('.fam-book-actions a')].every(link=>!link.getAttribute('href').startsWith('/api/')),'Demo PDF links must not reach real account routes');
+  const downloads=[...h.document.querySelectorAll('.fam-book a[href]')];
+  assert(downloads.length>=2,'Both example books need PDF links');
+  assert(downloads.every(link=>/^\/assets\/vlampie-print\/(fold|staple)-(color|mono)\.pdf$/.test(link.getAttribute('href'))),'Only Vlampie sample PDFs are allowed in this demo');
   const numbers=[...h.document.querySelectorAll('.fam-card-numbers button')],seeded=numbers.find(node=>!node.classList.contains('free')&&node.getAttribute('aria-pressed')==='true');assert(seeded,'An ongoing demo starts with previously called numbers marked');
   const seedNumber=seeded.textContent;h.event(seeded,'click');await wait(30);assert.equal(seeded.getAttribute('aria-pressed'),'false');
   const mark=numbers.find(node=>node!==seeded&&!node.classList.contains('free')&&node.getAttribute('aria-pressed')!=='true');assert(mark);h.event(mark,'click');await wait(30);assert.equal(mark.getAttribute('aria-pressed'),'true');
   h.click('Gezin');await wait(420);assert.equal(h.document.querySelectorAll('.fam-profile-card').length,2);assert(h.body().includes('Noor'));assert(h.body().includes('Sem'));
   h.click('Meedoen');await wait(420);assert(h.body().includes('Noor'));assert.match(h.body(),/demo|voorbeeld/i);
   const mic=[...h.document.querySelectorAll('button')].find(button=>/microfoon|verbinding controleren/i.test(button.textContent));if(mic&&!mic.disabled){h.event(mic,'click');await wait(80);}assert.equal(h.devices.length,0,'Demo must never open a microphone');
-  h.click('Prijzen');await wait(420);assert(h.document.querySelectorAll('.fam-prize').length>=1);assert(h.document.querySelector('.fam-results'));
+  h.click('Prijzen');await wait(420);assert.doesNotMatch(h.body(),/\bmilo\b/i);assert(h.document.querySelectorAll('.fam-prize').length>=1);assert(h.document.querySelector('.fam-results'));
   h.click('Boekjes');await wait(420);const firstBook=h.document.querySelector('.fam-book');assert.equal([...firstBook.querySelectorAll('.fam-card-numbers button')].find(node=>node.textContent===seedNumber)?.getAttribute('aria-pressed'),'false','Refreshing a demo must not restore a seeded mark the player removed');
-  h.click('Kijken');await wait(420);assert.equal(h.document.querySelector('.fam-broadcast-persistent'),broadcast);assert.equal(h.document.querySelector('.fam-demo-video'),stage);
+  h.click('Spelen');await wait(420);assert.equal(h.document.querySelector('.vs-monitor'),broadcast);assert.equal(h.document.querySelector('.vs-background'),stage);
   assert.equal(h.requests.length,0,'No demo family view may reach real APIs');assert.equal(h.streams.length,0,'No demo chat may open a real EventSource');
   assert.equal(h.sessionStorage.getItem('vlampie-otp'),realOtp);assert.equal(h.sessionStorage.getItem('vlampie-pending-book'),realPending);assert.equal(h.localStorage.getItem('mf-player-marks:real-account'),'{"keep":[3]}');
   assert.deepEqual(h.errors,[]);h.window.qaUnmount();console.log('✓ React demo: all 5 filled tabs, unique books/marks, sample prizes, persistent mock stage, isolated real session/storage and no real media/API connections');
