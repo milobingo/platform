@@ -179,8 +179,12 @@ for(const width of [1440,390]) test('Vlampie V3 proefdruk, oplage en herdruk '+w
     await expect(card).toContainText(h.game.title);
     await expect(page.locator('[data-show-id="'+h.archived.id+'"]')).toHaveCount(0);
     await card.getByRole('button',{name:'Open show',exact:true}).click();
-    await expect(page.getByRole('heading',{name:h.game.title,exact:true})).toBeVisible();
-    await page.goto('/#/books');
+    // The title also appears on the card. Wait for navigation to finish
+    // before leaving the chosen show's overview for the print controls.
+    await expect(page).toHaveURL(/#\/overview$/);
+    await expect(page.getByRole('heading',{name:h.game.title,exact:true,level:1})).toBeVisible();
+    await page.getByRole('link',{name:/^Bingoboekjes [0-9]+$/}).click();
+    await expect(page).toHaveURL(/#\/books$/);
     const preview=page.getByRole('region',{name:'Voorbeeld en drukinstellingen'});
     await expect(preview).toBeVisible();
     await expect(radio(preview,'Vouwboekje')).toBeChecked();
