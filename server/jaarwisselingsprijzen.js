@@ -53,8 +53,8 @@ export function standaardVerrassingen(game){
 
 // Invoked inside the normal owner-only preparation transaction, before the
 // plan is replaced. No client-supplied publication or drawing state is copied.
-export function prepareOudejaarsPrijzen(game,plan,{lotingPrijsWijziging:split,verwijderPrijsfoto:remove}={}){
- const requested=split!==undefined||remove!==undefined;
+export function prepareOudejaarsPrijzen(game,plan,{lotingPrijsWijziging:split,verwijderPrijsfoto:remove,prijsfoto:photo}={}){
+ const requested=split!==undefined||remove!==undefined||photo!==undefined;
  if(!isOudejaarsShow(game)&&!requested)return;
  const before=game.plan,m=game.showMoments;
  const oldSlots=slots(before),newSlots=slots(plan);
@@ -67,6 +67,8 @@ export function prepareOudejaarsPrijzen(game,plan,{lotingPrijsWijziging:split,ve
  }
  const items=new Map(plan.prizes.map(p=>[p.id,p]));
  const previous=new Map(before.prizes.map(p=>[p.id,p]));
+ if(photo!==undefined&&(!m?.art||!items.get(photo)?.image||remove!==undefined||m.pending||m.call))
+  fail('Controleer de gekozen prijs en wacht tot de loting is afgerond.');
  const copies=[];
  if(split!==undefined){
   const cue=m?.cues?.find(c=>c.round===split?.round);

@@ -56,6 +56,8 @@
 .oj-photo .vx-png{margin:0}
 .oj-remove{border:1px solid #efb8b8;border-radius:12px;padding:14px;display:grid;gap:12px;background:#fff7f7}
 .oj-remove p,.oj-actions .mf-btn.oj-delete{color:#99273c}
+.oj-keep-speech{display:flex;align-items:center;gap:9px;min-height:40px;font-size:14px;font-weight:650;cursor:pointer}
+.oj-keep-speech input[type=checkbox]{flex:none;width:18px;height:18px;margin:0;accent-color:#6332a3}
 .oj-remove .oj-delete{border:1px solid #e3a9ae;background:#fff}
 .oj-edit-prize{display:inline-flex;align-items:center;width:fit-content;color:#6332a3;font-size:13px;font-weight:700;min-height:36px}
 .oj-edit-prize:hover{text-decoration:underline}

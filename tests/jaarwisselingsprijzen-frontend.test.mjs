@@ -1,10 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {StudioEngine} from '../frontend/engine.js';
+import {ShowRuntime} from '../frontend/show-runtime.js';
+import {showAudioScripts} from '../server/show-audio-manifest.js';
 import {createSqliteDatabase} from '../server/node-storage.js';
 import {BingoStore} from '../server/bingo-store.js';
 import {handleBingo} from '../server/bingo.js';
-import {prijsmomenten,lotingPrijzen,pasPrijsAan,legePrijs,verrassing,standaardPrijszin} from '../frontend/oudejaarsprijzen.js';
+import {prijsmomenten,lotingPrijzen,pasPrijsAan,legePrijs,verrassing,standaardPrijszin,neutraleAankondiging} from '../frontend/oudejaarsprijzen.js';
 import {roundBlocks,roundEditAccess} from '../frontend/round-editor-model.js';
 import {generateBooks,makeGame,normalizeBingoPlan} from '../server/bingo-model.js';
 import {maakOudejaarsplan} from '../server/oudejaarsplan.js';
@@ -64,7 +66,7 @@ for(const order of [false,true])test('Voeg alle 13 prijzen toe, wijzig en verwij
  for(let i=12;i>=0;i--){
   const {speech,prize}=rows()[i];
   game.showMoments.art[prize.id]='/api/planner/images/'+crypto.randomUUID();
-  const {options}=edit(i,{remove:true});
+  const {options}=edit(i,{remove:true,keepSpeech:true});
   assert.equal(options.verwijderPrijsfoto,prize.id);
   assert.equal(legePrijs(rows()[i].prize,game.showMoments.art[prize.id]),true);
   assert.equal(rows()[i].speech,speech);
@@ -75,6 +77,62 @@ for(const order of [false,true])test('Voeg alle 13 prijzen toe, wijzig en verwij
  for(const key of ['books','orders','batches','rulesPublication','state','results'])assert.deepEqual(game[key],original[key]);
  assert.deepEqual(game.showMoments,original.showMoments);
  assert.match(standaardPrijszin(' '),/Verrassing/);
+});
+
+test('Alleen expliciet verwijderen vervangt de oude aankondiging voor tien patronen en drie lotingen',()=>{
+ const {game,edit,rows}=setup();
+ const calls=()=>game.plan.blocks.filter(b=>b.id.startsWith('v31-bel-loting-'));
+ const before=structuredClone(calls());
+ for(let i=0;i<13;i++){
+  const speech='De oude rode step gaat naar de winnaar!';
+  edit(i,{title:'Step',description:'Rood',speech});
+  edit(i,{title:'Rode step',description:'Gloednieuw'});
+  assert.equal(rows()[i].speech,speech);
+  edit(i,{remove:true,speech:'Rode step uit het formulier.'});
+  const slot=rows()[i];
+  assert.equal(slot.speech,slot.loting?neutraleAankondiging(slot):'');
+  const scripts=showAudioScripts(game).filter(script=>slot.loting
+   ?script.kind==='plan'&&script.id===slot.key
+   :script.kind==='prize'&&script.id===slot.goalId);
+  assert.deepEqual(scripts.map(script=>script.text),[neutraleAankondiging(slot)]);
+  assert.doesNotMatch(scripts[0].text,/step/i);
+  if(slot.loting)assert.match(scripts[0].text,/loting!.*boekje.*vier de cijfers.*lotnummer/);
+  else assert.match(scripts[0].text,/Verrassing/);
+ }
+ assert.equal(before.length,3);
+ assert.deepEqual(calls(),before);
+ edit(12,{title:'Spel',description:'Blauwe doos'});
+ assert.ok(showAudioScripts(game).some(s=>s.id===rows()[12].goalId&&s.kind==='prize'&&s.text===standaardPrijszin('Spel')));
+});
+
+test('Een leeg prijsmoment neemt geen omschrijving of foto over van de eerste prijs of de vorige scène',()=>{
+ const {game,engine,edit,rows}=setup();
+ edit(12,{title:'Fiets',description:'Rode fiets',speech:'We verloten een fiets.'});
+ edit(12,{remove:true});
+ const image='/api/planner/images/'+crypto.randomUUID();
+ Object.assign(game.plan.prizes[0],{description:'Andere prijs',image});
+ const runtime=new ShowRuntime(engine);
+ game.state.roundIndex=0;
+ game.state.goalIndex=0;
+ assert.equal(runtime.baseConfig().prizeImage,image);
+ game.state.roundIndex=3;
+ const previous={prize:'Anders',prizeDescription:'Vorige prijs',prizeImage:image};
+ runtime.manual={scene:'prize'};
+ const empty=show=>{
+  assert.equal(show.prize,verrassing);
+  assert.equal(show.prizeImage,'');
+  assert.equal(show.prizeDescription,'');
+ };
+ empty(runtime.baseConfig());
+ empty(runtime.visual(previous));
+ engine.production='vlampie';
+ engine.director={visual:()=>({...previous,scene:'call'})};
+ for(const row of rows().filter(r=>r.loting)){
+  game.state.blockIndex=game.plan.blocks.findIndex(b=>b.id===row.key);
+  const {show}=engine.stage();
+  assert.equal(show.planKind,'loting');
+  empty(show);
+ }
 });
 
 test('Een gedeelde loting krijgt een eigen prijs en foto zonder wijziging aan het patroon',()=>{
