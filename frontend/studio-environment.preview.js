@@ -7,7 +7,7 @@ import {pauseForDraw,momentBlocked,send,current} from '../momenten/store.js';
 import {personId,fresh as nieuweMomenten,keyFor} from '../momenten/model.js';
 import {oudejaar,store} from '../development/storage.js';
 import {maakOudejaarsplan} from '../server/oudejaarsplan.js';
-import {lotingPrijzen} from './oudejaarsprijzen.js';
+import {lotingPrijzen,verrassing} from './oudejaarsprijzen.js';
 
 function rehearsal(brand, fresh) {
  const previous=existingRehearsal(brand);
@@ -20,6 +20,7 @@ function rehearsal(brand, fresh) {
  if(oudejaar){
    for(const blok of game.plan.blocks)if(blok.type==='round')blok.interval=14;
    game.plan=lotingPrijzen(maakOudejaarsplan(game.plan,{claimSeconds:game.settings.claimSeconds}));
+   for(const prijs of game.plan.prizes)Object.assign(prijs,{title:verrassing,description:'',image:''});
    const momenten=nieuweMomenten();
    for(const cue of momenten.cues)cue.prizeId='v31-prijs-loting-'+cue.round;
    if(store.getItem(keyFor(game.id))===null)store.setItem(keyFor(game.id),JSON.stringify(momenten));
