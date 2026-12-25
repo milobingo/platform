@@ -239,3 +239,38 @@ test('public production verifier binds config and exact candidate assets even wh
  await assert.rejects(verifyProtectedProductionPublic(profile,{...options,sourceRoot:controlSource}),/asset differs/);
  await assert.rejects(verifyProtectedProductionPublic(profile,{...options,configId:'wrong-config'}),/identity/);
 });
+
+function showDispatch(change={}){
+ const candidate='0aa63e21d44c429e52098715a5704b83cb5b666a',release=change.release??candidate,owner={id:212954104},stageId=change.stageId??51700048142;
+ const created='2026-12-25T01:00:00Z',attempt=change.attempt??1;
+ const fixture=githubFixture({
+  ciId:change.ciId??51697343626,ciJob:change.ciJob,stageJobs:change.stageJobs,
+  stage:{run_started_at:'2026-12-25T00:50:00Z',updated_at:'2026-12-25T00:59:00Z',...change.stage},
+  health:{configVersion:'staging-vlampie-v5-2026-12-15',...change.health},
+  production:{created_at:created,run_attempt:attempt,actor:owner,triggering_actor:owner,...change.production},
+ },release,stageId,1);
+ const binding={format:3,releaseSha:candidate,ciRunId:51697343626,stagingReleaseId:'51700048142-1',controlSha:head,
+  productionRunId:300,productionAttempt:1,ownerId:owner.id,
+  observations:Object.fromEntries(PROTECTED_PRODUCTION_ACCEPTANCE_CHECKS.map(name=>[name,'unconfirmed'])),...change.binding};
+ const policy={productionProfileSha256:profileDigest(productionProfile),allowedConfigIds:[productionProfile.configVersion],...change.policy};
+ return verifyProtectedProductionRelease(productionProfile,{...input(),sha:release,deploymentRun:{id:'300',attempt}},{
+  fetchFn:fixture.fetchFn,now:Date.parse(change.now??'2026-12-25T01:01:00Z'),
+  loadRootPolicy:async()=>JSON.stringify(policy),
+  loadAcceptance:async()=>change.raw??JSON.stringify(binding)+'\n',
+ });
+}
+test('owner-directed show dispatch retains the five unconfirmed observations, identity and time limits',async()=>{
+ const proof=await showDispatch();
+ assert.equal(proof.stagingAcceptance.waived,true);
+ assert.deepEqual(proof.stagingAcceptance.observations,Object.fromEntries(PROTECTED_PRODUCTION_ACCEPTANCE_CHECKS.map(k=>[k,'unconfirmed'])));
+ for(const change of [
+  {raw:''},{binding:{productionRunId:301}},{binding:{controlSha:stageControl}},{binding:{stagingReleaseId:'51700048142-2'}},
+  {stageId:123,binding:{stagingReleaseId:'123-1'}},{binding:{observations:{familyAuth:'passed'}}},
+  {binding:{checks:{}}},{binding:{ownerId:123}},{binding:{releaseSha:sha}},{ciId:400},{ciJob:{conclusion:'failure'}},
+  {release:sha,binding:{releaseSha:sha}},{stageJobs:[]},{health:{configVersion:'other'}},
+  {policy:{allowedConfigIds:[productionProfile.configVersion,'another']}},{production:{actor:{id:123}}},
+  {production:{triggering_actor:null}},{production:{head_sha:stageControl}},{attempt:2,binding:{productionAttempt:2}},
+  {stage:{updated_at:'2026-12-25T01:00:01Z'}},{now:'2026-12-25T00:59:59Z'},{now:'2026-12-25T01:15:00Z'},
+  {production:{created_at:'2026-12-25T01:59:00Z'},now:'2026-12-25T02:00:00Z'}
+ ])await assert.rejects(showDispatch(change));
+});
