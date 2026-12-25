@@ -134,7 +134,17 @@ export function normalizePlan(input,{studioProfile=null}={}){
    return row;
   });unique(out.manualCues,'Microfoonteksten');
  }
- const scripts=blocks.flatMap(block=>[...(block.explanationSteps?.length?block.explanationSteps.map(step=>step.text):[block.text]),block.fallbackText,...Object.values(block.preparedCallLines||{}),...(block.dialogue||[]).map(turn=>turn.text)]).concat((out.manualCues||[]).map(cue=>cue.text));
+ if(input.prizeSpeeches!==undefined){
+  const seen=new Set();
+  out.prizeSpeeches=list(input.prizeSpeeches,100,'Prijsuitspraken').map(entry=>{
+   if(!entry||!id(entry.roundId)||!id(entry.goalId)||!blocks.some(b=>b.type==='round'&&b.id===entry.roundId&&b.goals.some(g=>g.id===entry.goalId)))throw new Error('Controleer de ronde en de prijsstap van de spreektekst.');
+   const key=entry.roundId+'/'+entry.goalId;
+   if(seen.has(key))throw new Error('Kies één spreektekst per prijsstap.');
+   seen.add(key);
+   return {roundId:entry.roundId,goalId:entry.goalId,text:speechText(entry.text,'Prijsuitspraak')};
+  });
+ }
+ const scripts=blocks.flatMap(block=>[...(block.explanationSteps?.length?block.explanationSteps.map(step=>step.text):[block.text]),block.fallbackText,...Object.values(block.preparedCallLines||{}),...(block.dialogue||[]).map(turn=>turn.text)]).concat((out.manualCues||[]).map(cue=>cue.text),(out.prizeSpeeches||[]).map(cue=>cue.text));
  if(scripts.reduce((count,value)=>count+(value?.trim()?splitSpeechText(value).length:0),0)>MAX_PLAN_SPEECH_CHUNKS)throw new Error('Het draaiboek bevat te veel stemfragmenten. Verdeel de teksten over meerdere shows.');
  if(input.leadId!==undefined){if(!ALL_CHARACTER_IDS.includes(input.leadId))throw new Error('Kies een bestaande hoofdhost.');out.leadId=input.leadId;}
  out.cohostId=input.cohostId??null;

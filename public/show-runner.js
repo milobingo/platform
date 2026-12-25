@@ -29,7 +29,7 @@ export class ShowRunner{
   if(this.director.drawBlocked&&this.plan?.blocks[index]?.type==='round')return this.holdRound(index);
   if(index>=this.plan.blocks.length){this.active=false;this.phase='complete';this.notify();return;}
   this.clearCastCue();this.index=index;this.age=0;this.goal=Number.isInteger(this.initialGoal)?this.initialGoal:0;this.initialGoal=null;const b=this.block,d=this.director;
-  d.configure({title:this.plan.title,planKind:b.type,planTitle:b.title,patternCells:null,prizeImage:'',prizeDescription:'',...(b.speakerId||this.plan.leadId?{speakerId:b.speakerId||this.plan.leadId}:{}),magicId:b.magicId||null,guestId:b.guestId||null});
+  d.configure({title:this.plan.title,planKind:b.type,planTitle:b.title,prizeSpeech:'',patternCells:null,prizeImage:'',prizeDescription:'',...(b.speakerId||this.plan.leadId?{speakerId:b.speakerId||this.plan.leadId}:{}),magicId:b.magicId||null,guestId:b.guestId||null});
   if(b.type==='round'){
    if(b.newBoard)d.reset();else d.cancel(false);
    this.afterRound?.();
@@ -72,7 +72,7 @@ export class ShowRunner{
   if(this.director.drawBlocked)return this.holdRound(this.index,'goal');
   const b=this.block,g=b.goals[this.goal],pattern=this.plan.patterns.find(p=>p.id===g.patternId),prize=this.plan.prizes.find(p=>p.id===g.prizeId),d=this.director;
   this.approvalBase=d.approvals;this.age=0;this.phase='round-intro';
-  d.configure({roundPatterns:b.goals.map(g=>this.plan.patterns.find(p=>p.id===g.patternId)),goalIndex:this.goal,patternPage:Math.floor(this.goal/3),round:b.title,pattern:pattern.title,patternCells:[...pattern.cells],patternFreeCenter:pattern.freeCenter,patternVariant:pattern.variant,prize:prize.title,prizeImage:prize.image,prizeDescription:prize.description});
+  d.configure({roundPatterns:b.goals.map(g=>this.plan.patterns.find(p=>p.id===g.patternId)),goalIndex:this.goal,patternPage:Math.floor(this.goal/3),round:b.title,pattern:pattern.title,patternCells:[...pattern.cells],patternFreeCenter:pattern.freeCenter,patternVariant:pattern.variant,prize:prize.title,prizeImage:prize.image,prizeDescription:prize.description,prizeSpeech:this.plan.prizeSpeeches?.find(line=>line.roundId===b.id&&line.goalId===g.id)?.text||''});
   d.take('round');this.notify();
  }
  drawNow(){
@@ -108,7 +108,7 @@ export class ShowRunner{
   if(this.phase==='flow'&&!d.flow){
    this.clearCastCue();
    this.age=0;
-   if(b.type==='call'&&b.advance==='manual'){this.phase='waiting';this.onNotice('De belronde wacht op de regie. Kies Volgend blok wanneer je verder wilt.');this.notify();return;}
+   if(b.type==='call'&&b.advance==='manual'){this.phase='waiting';this.onNotice(/^v31-loting-[1-3]$/.test(b.id)?'Open de loting en bevestig de uitslag voordat je verdergaat.':'De belronde wacht op de regie. Kies Volgend blok wanneer je verder wilt.');this.notify();return;}
    this.phase='hold';this.notify();return;
   }
   if(this.phase==='hold'){this.age+=delta;if(this.age>=(b.hold||0))this.enter(this.index+1);}

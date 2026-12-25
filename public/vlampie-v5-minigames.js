@@ -37,3 +37,21 @@ export function vlampieV51PlannedMinigame(game){
  const round=rounds[game.state?.roundIndex],goal=round?.goals?.[game.state?.goalIndex];
  return plan.minigamePlan.find(entry=>entry.roundId===round?.id&&entry.goalId===goal?.id)?.gameCode||'';
 }
+
+// An ordinary show with a local studio export. It has no V5 rehearsal
+// capabilities. A presentation is chosen only after the winner is saved.
+export function isOudejaarsShow(game){
+ const plan=game?.plan,blocks=plan?.blocks;
+ return game?.brandId==='vlampie'&&!game.technicalFixture&&!game.vlampieV5&&plan?.leadId==='vlampie'&&Array.isArray(blocks)&&
+   blocks.filter(b=>b.type==='round').length===4&&
+   ['v31-intro','v31-loting-1','v31-loting-2','v31-loting-3','v31-outro'].every(id=>blocks.some(b=>b.id===id));
+}
+export function oudejaarsSpel(game,count){
+ if(!isOudejaarsShow(game)||!Number.isInteger(count))return null;
+ const eligible=VLAMPIE_V22_GAMES.filter(g=>count>=g.minimumEntrants&&count<=g.maximumEntrants);
+ if(!eligible.length)return null;
+ if(game.state.roundIndex===3)return 'midnight';
+ // Least used first, in catalogue order for ties. Never truncate the field.
+ const uses=g=>game.results.filter(r=>r.type==='bingo'&&r.oudejaarsSpel===g.id).length;
+ return eligible.sort((a,b)=>uses(a)-uses(b))[0].id;
+}

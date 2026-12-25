@@ -1,5 +1,7 @@
 import {CueLink} from '../momenten/ShowDesk.jsx'
 import {Signal,useMoment} from '../momenten/Beeld.jsx'
+import {rundownStop,rundownAdvanceError} from '../momenten/rundown.js'
+import {DirecteUitslag,OudejaarsActie,SpelExport} from './OudejaarsSpellen.jsx';
 import React, {useEffect,useRef,useState} from 'react'
 import {motion,useReducedMotion,AnimatePresence} from 'motion/react'
 import {
@@ -131,6 +133,7 @@ function BingoDesk({s,engine,run,go,jump,locked,control,reduced}){
       <Btn className="rn-ghost" icon={UsersRound} title="Publiek en bellen" onClick={()=>go('audience')}>{s.game.books?.length||0}</Btn>
     </div>
     <div className="rn-bingobody">
+      <OudejaarsActie game={s.game}/>
       <div className="rn-round">
         <motion.div className="rn-ball" key={last||0} initial={reduced?false:{scale:.8}} animate={{scale:1}}>{last||'–'}</motion.div>
         <div><strong>{goal?.round?.title||'Nog geen ronde'}</strong><small>{goal?.pattern?.title||'Klaar voor de trekking'}</small>
@@ -141,7 +144,7 @@ function BingoDesk({s,engine,run,go,jump,locked,control,reduced}){
       {showClaim&&<div className="rn-claim" role="status">
         <strong>{result?'Uitslag':('Bingomelding · '+Math.max(0,Math.ceil((state.window.endsAt-s.now)/1000))+' s')}</strong>
         {claims.map(c=><span key={c.id}>{c.name} · {c.status==='valid'?'Geldig':c.status==='false'?'Ongeldig':'In controle'}</span>)}
-        {result&&<><span>{result.winner?.name} · {result.prize?.title}</span><Btn className="rn-gold" icon={ArrowRight} disabled={s.working||engine.resultBusy||!!control.readOnly} onClick={()=>run(()=>engine.resultNext())}>Verder met uitslag</Btn></>}
+        {result&&<><span>{result.winner?.name} · {result.prize?.title}</span><SpelExport game={s.game} result={result} disabled={!!control.readOnly}/><Btn className="rn-gold" icon={ArrowRight} disabled={s.working||engine.resultBusy||!!control.readOnly} onClick={()=>run(()=>result.oudejaarsSpel?engine.showRuntime.presentResult():engine.resultNext())}>{result.oudejaarsSpel?s.showRuntime?.manual?'Beslisspel bezig':'Speel beslisspel':'Verder met uitslag'}</Btn><DirecteUitslag game={s.game} result={result} engine={engine} run={run} disabled={s.working||!!control.readOnly}/></>}
       </div>}
       <div className="rn-between"><span className="rn-kicker">Nummerbord</span><strong>{drawn.length} / 75</strong></div>
       <div className="rn-numbers" aria-label="Nummerbord">{nums.map(n=><span key={n} className={last===n?'rn-last':drawn.includes(n)?'rn-drawn':''}>{n}</span>)}</div>
@@ -257,7 +260,10 @@ function RehearsalDesk({s,engine,run,go}){
   const {game,runner,stage}=s,blocks=game.plan.blocks,state=game.state,active=runner.active,paused=!!(state.paused||stage.paused),index=active?runner.index:-1
   const [selected,select]=useState(Math.max(0,index<0?s.selectedCue||0:index))
   const preview=rig?.preview?.camera||'portrait',program=rig?.programme?.camera||'wide',prepared=rig?.preview?.move,moving=['running','paused'].includes(rig?.cameraMove?.status)?rig.cameraMove:null
-  const moments=useMoment(game.id);const control=drawControl(s,engine),locked=!!moments.call||!!moments.pending||moments.display?.type==="draw"||s.working||state.window?.status==='open'||!!state.resultId||!!stage.movement||!!stage.showCue||!!stage.magic||!!s.showRuntime?.manual||control.mediaHeld||control.drawHeld||engine.director?.flow?.kind==='draw'
+  const moments=useMoment(game.id)
+  const toReveal=moments.call?.status==='waiting'&&index===state.blockIndex&&rundownStop(blocks[index])?.kind==='bel-loting'&&
+    !rundownAdvanceError(game,moments,index+1,{rehearsal:true})
+  const control=drawControl(s,engine),locked=(!toReveal&&(!!moments.call||!!moments.pending))||moments.display?.type==="draw"||s.working||state.window?.status==='open'||!!state.resultId||!!stage.movement||!!stage.showCue||!!stage.magic||!!s.showRuntime?.manual||control.mediaHeld||control.drawHeld||engine.director?.flow?.kind==='draw'
   const jump=i=>run(()=>engine.cue(i))
   const last=state.drawn?.at(-1)
   const tech=!!rig?.engine?.connected&&!!rig?.enabled,obs=!!rig?.compositor?.connected

@@ -1,6 +1,19 @@
-// One database per origin for this exercise. Keep the synchronous interface used by the game,
-// warm it before the studio is created, and mirror changes between tabs in this browser.
-const dbName='vlampie-oudejaarsbingo-2026-v1';
+// The dedicated December rehearsal has its own data and browser relay. Opening
+// this link must never replace a previously saved studio or its show moments.
+const view=new URL(location.href);
+// The studio opens its output window with only a show ID. Keep the two
+// windows on the same local relay, also when the output window reloads.
+if(view.pathname==='/uitzending'&&!view.searchParams.has('oudejaar')&&window.opener){
+ try{
+  const owner=new URL(window.opener.location.href);
+  if(owner.origin===view.origin&&owner.searchParams.get('oudejaar')==='1'){
+   view.searchParams.set('oudejaar','1');
+   history.replaceState(null,'',view);
+  }
+ }catch{/* An unrelated cross-origin opener has no rehearsal settings. */}
+}
+export const oudejaar=view.searchParams.get('oudejaar')==='1';
+const dbName='vlampie-oudejaarsbingo-2026-v1'+(oudejaar?'-v31':'');
 const dbStore='records';
 const cache=new Map();
 const channel=typeof BroadcastChannel==='function'?new BroadcastChannel(dbName):null;

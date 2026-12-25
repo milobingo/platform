@@ -22,7 +22,7 @@ export const DEFAULT_SHOW={title:bt('Vlampie’s Bingo'),round:'Ronde 1',pattern
 const comments={
  royale:['Een prachtige rij lichtjes. Houd die kaarten in de spotlights!','Een korte blik op je kaart. Welk nummer krijgt zo een hoofdrol?','Dames, heren en jonge eregasten: een applaus voor jullie allemaal!'],
  magico:['Kijk eens hoe het bord fonkelt. Welke vakjes schitteren er op jouw kaart?','Nog even goed kijken. Het volgende nummer blijft ook voor mij een verrassing!','De mooiste magie maken we samen. Wat gezellig dat jullie meespelen!'],
- showtime:['Zo, het bord begint al mooi te schitteren! Hoe gaat het op jullie kaarten?','Even goed kijken naar je kaart. Misschien komt jouw nummer er zo aan!','Wat een gezellige avond. Een applaus voor iedereen die meespeelt!'],
+ showtime:['Zo, het bord begint al mooi te schitteren! Hoe gaat het op jullie kaarten?','Even goed kijken naar je kaart. Misschien komt jouw nummer er zo aan!','Wat is het gezellig! Een applaus voor iedereen die meespeelt!'],
  sinterklaas:['De kruidnoten liggen klaar, maar eerst goed naar je kaart kijken!','Zou er een bingokaart in mijn schoen passen? Die zit vast vol geluksnummers!','Al die lichtjes op het bord! Het lijkt wel een cadeautje voor onze studio.'],
 };
 export function chooseBingoNumber(drawn,random=globalThis.crypto){
@@ -61,7 +61,7 @@ export class ShowDirector{
    {scene:'host',duration:1,camera:'desk',motion:'idle'},
   ]);
   else if(scene==='round')this.run('round',[{scene:'round',duration:5,camera:'wide',motion:'welcome',sound:'round',speech:roundSpeech(this.config.round,this.config.pattern),waitVoice:true},{scene:'host',duration:1,camera:'desk',motion:'idle'}]);
-  else if(scene==='prize')this.run('prize',[{scene:'prize',duration:6,camera:'wide',motion:'welcome',sound:'prize',speech:prizeSpeech(this.config.prize),waitVoice:true}]);
+  else if(scene==='prize')this.run('prize',[{scene:'prize',duration:6,camera:'wide',motion:'welcome',sound:'prize',speech:this.config.prizeSpeech||prizeSpeech(this.config.prize),waitVoice:true}]);
   else if(scene==='finale')this.run('finale',[{scene:'finale',duration:7,camera:'wide',motion:'cheer',sound:'finale',speech:FIXED_SHOW_SPEECH.thanks,waitVoice:true},{scene:'finale',duration:4,camera:'front',motion:'bow'}]);
   else {const target=SCENES.find(s=>s.id===scene);this.lookAt='camera';this.setScene(scene,target.camera,true);this.event('motion',{motion:scene==='host'?'idle':scene==='audience'?'welcome':'idle',lookAt:'camera'});if(scene==='audience'&&this.config.audience)this.event('sound',{cue:'applause'});}
   return true;

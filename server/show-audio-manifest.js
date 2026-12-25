@@ -37,7 +37,7 @@ export function showAudioScripts(game,{presenterIds=[]}={}){
   const speaker=block.speakerId||lead;
   if(block.type==='round'){
    roundSpeakers.add(speaker);
-   for(const goal of block.goals){const pattern=plan.patterns.find(item=>item.id===goal.patternId),prize=plan.prizes.find(item=>item.id===goal.prizeId);if(pattern)add(roundSpeech(block.title,pattern.title),speaker,'round',goal.id);if(prize)add(prizeSpeech(prize.title),speaker,'prize',goal.id);}
+   for(const goal of block.goals){const pattern=plan.patterns.find(item=>item.id===goal.patternId),prize=plan.prizes.find(item=>item.id===goal.prizeId);if(pattern)add(roundSpeech(block.title,pattern.title),speaker,'round',goal.id);if(prize)add(plan.prizeSpeeches?.find(x=>x.roundId===block.id&&x.goalId===goal.id)?.text||prizeSpeech(prize.title),speaker,'prize',goal.id);}
   }else if(block.type==='explanation'&&block.explanationSteps?.length){for(const [index,step]of block.explanationSteps.entries())add(step.text,speaker,'explanation',block.id+'-'+index);}
   else if(block.type!=='show')add(block.text,speaker,'plan',block.id);
   if(block.type==='random-call'){add(block.fallbackText,speaker,'call-fallback',block.id);for(const [key,text] of Object.entries(block.preparedCallLines||{}))add(text,speaker,'live-call-block',block.id+':'+key);}

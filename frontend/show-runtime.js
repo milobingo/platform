@@ -6,6 +6,7 @@ import {brandText,brandGameName} from '../server/show-brands.js';
 import {createBlock} from '../server/plan-model.js';
 import {getMagicCue} from '../server/magic-cues.js';
 import {apiJSON} from '../public/openai-voice.js';
+import {isOudejaarsShow,VLAMPIE_V22_GAMES} from '../server/vlampie-v5-minigames.js';
 import {minigameDuration} from '../public/milo-minigame-plan.js';
 
 export const SHOW_SCENES=Object.freeze([
@@ -79,9 +80,29 @@ export class ShowRuntime{
   const e=this.engine,g=e.game,r=g.results.find(r=>r.id===g.state.resultId);if(!r||r.acknowledged)throw Error('Er staat geen nieuwe uitslag klaar.');
   if(this.manual?.kind==='result')return;
   this.assertQuiet({result:true});if(!e.demo)await e.post('heartbeat');await e.audio.unlock();this.assertQuiet({result:true});
-  if(!r.minigame){await e.resultNext();return;}
-  const duration=minigameDuration(r.minigame);
-  this.generation++;this.setup('minigame',{gameStage:{type:'minigame',playId:crypto.randomUUID(),result:copy(r),duration}},{kind:'result',resultId:r.id,gameId:g.id,endAfter:duration+2});
+  if(e.game.id!==g.id||e.game.state.resultId!==r.id||this.manual)throw Error('Controleer de actuele uitslag voor je verdergaat.');
+  const special=isOudejaarsShow(g)&&r.type==='bingo'&&VLAMPIE_V22_GAMES.find(v=>v.id===r.oudejaarsSpel&&r.entrants.length>=v.minimumEntrants&&r.entrants.length<=v.maximumEntrants);
+  if(!r.minigame&&!special){await e.resultNext();return;}
+  let result=copy(r);
+  if(special){
+   const entry=({bookId,ticket,name})=>({bookId,ticket,name});
+   if(!r.winner?.bookId||!r.entrants.some(v=>v.bookId===r.winner.bookId))throw Error('De winnaar hoort niet bij deze finalisten.');
+   result={id:r.id,minigame:null,oudejaarsSpel:special.id,prize:{title:r.prize.title},winner:entry(r.winner),entrants:r.entrants.map(entry)};
+  }
+  const duration=special?{plingo:60,wheel:40,race:55,stack:75,case:60,pusher:75,midnight:30}[special.id]:minigameDuration(r.minigame);
+  this.generation++;this.setup('minigame',{gameStage:{type:'minigame',playId:crypto.randomUUID(),result,duration}},{kind:'result',resultId:r.id,gameId:g.id,endAfter:duration+2});
+ }
+ async announceOudejaarsWinner(resultId){
+  const e=this.engine,g=e.game;
+  const r=g.results.find(r=>r.id===resultId);
+  if(!isOudejaarsShow(g)||!r?.oudejaarsSpel||r.acknowledged||g.status!=='running'||g.state.resultId!==resultId||g.state.phase!=='result'||g.state.paused||e.resultBusy)
+   throw Error('Er staat geen actieve uitslag klaar om bekend te maken.');
+  this.assertQuiet({result:true});
+  if(this.manual){
+   if(this.manual.kind!=='result'||this.manual.resultId!==resultId||this.manual.processing)throw Error('Wacht tot de lopende bevestiging klaar is.');
+   this.returnToShow();
+  }
+  await e.resultNext();
  }
  async raffle(prize){this.assertQuiet();if(this.engine.demo)throw Error('Een echte lotnummerprijs trek je in een opgeslagen, lopende show.');if(this.engine.game.status!=='running')throw Error('Start eerst een echte show.');if(!prize?.trim())throw Error('Vul de naam van de extra prijs in.');await this.engine.post('raffle',{prize:prize.trim()});this.engine.emit();await this.presentResult();}
  async saveProduction(draft){const e=this.engine,p=normalizeProduction(draft);if(e.demo){p.revision=productionSettings(e.game.production).revision+1;e.game.production=p;localStorage.setItem('mf-production-settings-'+e.production,JSON.stringify(p));e.notify('Oefenproductie op dit apparaat opgeslagen.');}else{await e.post('production',{revision:p.revision,production:p});e.notify('Productie-instellingen opgeslagen.');}this.mix(p.levels);this.emit();}
@@ -101,6 +122,10 @@ export class ShowRuntime{
  stopArchive(){this.archiveToken=(this.archiveToken||0)+1;this.archiveAbort?.abort();clearTimeout(this.archiveWait);this.archiveWake?.();this.archiveWake=null;this.preparing=false;this.archiveMessage='Voorbereiding gestopt. Opgeslagen fragmenten blijven bewaard.';this.engine.emit();}
  tick(dt){
   const e=this.engine;if(e.game.id!==this.gameId){this.stopArchive();this.manual=null;this.restore=null;this.archive=null;this.gameId=e.game.id;this.hydrateDemo();}
+  if(this.manual?.kind==='result'&&this.manual.gameStage.result.oudejaarsSpel&&!this.manual.processing&&
+   (e.game.state.resultId!==this.manual.resultId||e.game.cancelledAt||e.game.status!=='running')){
+   this.returnToShow();return;
+  }
   if(!this.manual||this.manual.paused||!Number.isFinite(dt)||dt<=0)return;
   this.manual.age+=Math.min(.35,dt);
   if(this.manual.kind==='result'&&this.manual.age>=this.manual.endAfter&&!this.manual.processing){

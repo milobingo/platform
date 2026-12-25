@@ -1,3 +1,4 @@
+import {drawOudejaarsSpel} from './oudejaars-spellen.js';
 import {brandGameName,showBrand} from './show-brands.js?v=36';
 import {bt} from './brand-ui.js?v=37';
 import {MINIGAMES} from './bingo-model.js?v=36';
@@ -51,6 +52,7 @@ function celebration(c,age,reveal){
  for(let i=0;i<34;i++){const x=(i*233.37)%1860+30,travel=((i*137.9+age*46)%695)/695,y=175+travel*695;c.globalAlpha=reveal*.65*Math.sin(travel*Math.PI)**2;c.fillStyle=i%3?'#f0cf8b':'#afc6e9';c.save();c.translate(x,y);c.rotate(i+age*.6);c.fillRect(-2,-5,4,10);c.restore();}c.restore();
 }
 function drawMinigame(c,show,stage,assets){
+ if(show.brandId==='vlampie'&&stage.result.oudejaarsSpel&&!stage.result.minigame)return drawOudejaarsSpel(c,show,stage);
  const result=stage.result,game=MINIGAMES.find(m=>m.id===result.minigame)||MINIGAMES[0],frame=gameFrame(stage,show.age,show.reducedMotion),[atlas,tile]=atlasMap[game.id];frame.groups.forEach(g=>g.resultWinner=result.winner.bookId);
  c.save();c.translate(960,540);c.scale(1.024,1.024);c.translate(-960+Math.sin(frame.age*.22)*7,-540);background(c,assets.brandBackground||assets[atlas],assets.brandBackground?({horses:0,cookies:0,rockets:2,boats:3}[game.id]??1):tile);c.restore();
  const shade=c.createLinearGradient(0,0,0,1080);shade.addColorStop(0,'#040b1a55');shade.addColorStop(.5,'#040b1a1a');shade.addColorStop(1,'#040b1a70');c.fillStyle=shade;c.fillRect(0,0,1920,1080);

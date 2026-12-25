@@ -4,16 +4,26 @@ import {localSnapshot,localSelection,localShowList,lastShow,existingRehearsal,in
 import {linkStudio} from '../studio-api.js';
 import {linkLocalRound} from '../linked-round.js';
 import {pauseForDraw,momentBlocked,send,current} from '../momenten/store.js';
-import {personId} from '../momenten/model.js';
+import {personId,fresh as nieuweMomenten,keyFor} from '../momenten/model.js';
+import {oudejaar,store} from '../development/storage.js';
+import {maakOudejaarsplan} from '../server/oudejaarsplan.js';
+import {lotingPrijzen} from './oudejaarsprijzen.js';
 
 function rehearsal(brand, fresh) {
  const previous=existingRehearsal(brand);
- if(!fresh&&previous){
+ if(previous&&(!fresh||oudejaar)){
    if(previous.status==='running'){previous.state.paused=true;previous.state.pending=null;}
    return previous;
  }
- const input={timeZone:'Europe/Amsterdam',brandId:brand,title:'Vlampie’s Oudejaarsbingo',date:'2026-12-31T14:00',roundCount:4};
+ const input={timeZone:'Europe/Amsterdam',brandId:brand,title:'Vlampie’s Oudejaarsbingo',date:oudejaar?'2026-12-31T11:00':'2026-12-31T14:00',roundCount:4};
  const game=initRehearsal(makeGame(input,'rehearsal',location.origin));
+ if(oudejaar){
+   for(const blok of game.plan.blocks)if(blok.type==='round')blok.interval=14;
+   game.plan=lotingPrijzen(maakOudejaarsplan(game.plan,{claimSeconds:game.settings.claimSeconds}));
+   const momenten=nieuweMomenten();
+   for(const cue of momenten.cues)cue.prizeId='v31-prijs-loting-'+cue.round;
+   if(store.getItem(keyFor(game.id))===null)store.setItem(keyFor(game.id),JSON.stringify(momenten));
+ }
  localSnapshot(game);
  return game;
 }

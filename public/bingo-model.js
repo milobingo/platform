@@ -8,7 +8,7 @@ import {normalizeShowTime} from './show-time.js';
 import {projectedGameRules} from './game-rules.js';
 import {STANDARD_MILO_PROFILE,STANDARD_DRAW_RESERVATION_MS,standardMiloPlan,isStandardMiloGame,resetDrawClock,drawDueAt} from './standard-show.js';
 import {addMissingRandomCalls} from './call-rundown.js';
-import {vlampieV22Profile,VLAMPIE_V22_GAMES,vlampieV22Eligible} from './vlampie-v5-minigames.js';
+import {vlampieV22Profile,VLAMPIE_V22_GAMES,vlampieV22Eligible,isOudejaarsShow,oudejaarsSpel} from './vlampie-v5-minigames.js';
 
 export const MINIGAMES=Object.freeze([
  {id:'wheel',name:'Vlampie’s Vuurrad',kind:'wheel',description:'Het rad versnelt, de lampen jagen rond en de laatste tik beslist.'},
@@ -249,8 +249,9 @@ export function settleWindow(game,now=Date.now()){
  if(!valid.length){s.phase='running';if(isStandardMiloGame(game))s.pending=null;resetDrawClock(game,now);return {empty:true};}
  const prior=savedGoalResult(game);if(prior){s.resultId=prior.acknowledged?null:prior.id;s.goalWon=true;s.phase=prior.acknowledged?'running':'result';return prior;}
  const first=Math.min(...valid.map(c=>c.completeAt)),entrants=valid.filter(c=>c.completeAt===first),winner=entrants[randomIndex(entrants.length)],goal=activeGoal(game);
- const pool=enabledMinigameIds(game,{entrantCount:entrants.length}),profile=vlampieV22Profile(game);
+ const oudejaar=isOudejaarsShow(game),pool=oudejaar?[]:enabledMinigameIds(game,{entrantCount:entrants.length}),profile=vlampieV22Profile(game);
  const result={id:crypto.randomUUID(),type:'bingo',goalKey:goalIdentity(game),roundId:goal.round.id,goalId:goal.id,epoch:s.epoch,roundIndex:s.roundIndex,goalIndex:s.goalIndex,pattern:goal.pattern,prize:goal.prize,completeAt:first,winner:{...winner},entrants:entrants.map(c=>({...c})),minigame:entrants.length>1&&pool.length?pool[randomIndex(pool.length)]:null,...(profile?{presentationProfile:profile,...(entrants.length>1&&!pool.length?{presentationFallback:{mode:'announcement',reason:'capacity-or-selection'}}:{})}:{}),createdAt:now,acknowledged:false};
+ if(oudejaar&&entrants.length>1)result.oudejaarsSpel=oudejaarsSpel(game,entrants.length);
  // A consolation never joins the main draw or changes its saved winner. One
  // child can have several books, but receives at most one consolation here.
  result.consolations=[];

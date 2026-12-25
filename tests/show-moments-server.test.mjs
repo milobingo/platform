@@ -399,3 +399,89 @@ test('OBS prize images are scoped to the live producer and visible award, includ
  assert.equal((await out.scoped(url)).status,401);
  assert.equal((await out.scoped()).status,401);
 });
+
+async function yearEndFixture(t,round){
+ const h=await fixture(t);
+ const {maakOudejaarsplan}=await import('../server/oudejaarsplan.js');
+ await h.edit(g=>{
+  g.plan=maakOudejaarsplan(g.plan);
+  g.plan.prizes.push({id:'v31-prijs-loting-'+round,title:'Eigen prijs '+round,description:'',image:''});
+  const b=g.plan.blocks.filter(b=>b.type==='round')[round-1];
+  activateBlock(g,g.plan.blocks.indexOf(b),b.goals.length-1);
+ });
+ const {plan}=await h.current();
+ const index=(name,n=round)=>plan.blocks.findIndex(b=>b.id==='v31-'+name+'-'+n);
+ const activate=async(blockIndex,status=200)=>{
+  const response=await handleBingo(new Request(origin+'/api/bingo/games/'+h.game.id+'/activate',{
+   method:'POST',headers:{origin,'content-type':'application/json','x-vlampie-bingo':'1'},
+   body:JSON.stringify({regieId:controller,blockIndex,goalIndex:0,requestId:uuid()})
+  }),h.env(host));
+  assert.equal(response.status,status,JSON.stringify((await response.json()).error));
+ };
+ return {...h,activate,index};
+}
+
+for(const round of [1,2,3])test('Oudejaarsloting '+round+' bewaart uitsluitend de juiste rode knop tot de afzonderlijke onthulling',async t=>{
+ const h=await yearEndFixture(t,round),{index,activate}=h;
+ const invite={type:'invite',round};
+ const snapshot=await h.current();
+ await activate(index('bel-winnaar'));
+ await h.api(invite,{status:409});
+ await h.api({...manual,round},{status:409});
+ await activate(index('loting')+1,409);
+ await activate(index('tussenverhaal'));
+ await activate(index('bel-loting'));
+ await h.api({...manual,round},{status:409});
+ await h.api({type:'hold',round},{status:409});
+ const {c,complete}=await h.call();
+ await activate(index('loting'),409);
+ await h.edit(g=>{g.callHistory=[{accountId:c.accountId,profileId:c.profileId,callId:uuid(),invitedAt:Date.now()}];});
+ await h.api(invite,{status:409});
+ await h.edit(g=>{g.callHistory[0].callId=c.id;});
+ const {call}=await h.api(invite);
+ assert.equal(call.liveCallId,c.id);
+ const command={round,nonce:call.nonce};
+ const armed=await h.api({...command,type:'arm'});
+ await h.api({...command,type:'press',sequence:armed.call.sequence,clientId:device},{user:parent});
+ await complete();
+ h.tick(1500);
+ await h.api({...command,type:'reveal'},{status:409});
+ await activate(index('loting')+1,409);
+ await h.edit(g=>{g.state.lastCallRelease.callId=uuid();});
+ await activate(index('loting'),409);
+ await h.edit(g=>{g.state.lastCallRelease.callId=c.id;});
+ await activate(index('loting'));
+ await activate(index('loting')+1,409);
+ const {results}=await h.api({...command,type:'reveal'});
+ assert.equal(results[round].caller,'Evi');
+ assert.equal(results[round].prize,'Eigen prijs '+round);
+ assert.ok(['0001','0002'].includes(results[round].ticket));
+ await h.api({...command,type:'reveal'},{status:409});
+ h.tick(13000);
+ await activate(index('loting')+1,409);
+ await h.api({type:'resume',round});
+ await activate(index('loting')+1);
+ const saved=await h.current();
+ assert.deepEqual(saved.books,snapshot.books);
+ assert.deepEqual(saved.orders,snapshot.orders);
+ assert.equal(saved.showMoments.results[round].id,results[round].id);
+});
+
+test('Oudejaarsloting zonder beller kan met reden handmatig trekken of bewust worden overgeslagen',async t=>{
+ const h=await yearEndFixture(t,1),round=1;
+ await h.activate(h.index('bel-loting'));
+ await h.api({type:'configure',round,data:{enabled:false}},{status:409});
+ await h.activate(h.index('loting'));
+ await h.api({type:'skip',round,confirm:true},{status:409});
+ await h.api({type:'hold',round});
+ await h.api({type:'skip',round,confirm:false},{status:400});
+ await h.activate(h.index('loting')+1,409);
+ const m=await h.api({type:'skip',round,confirm:true});
+ assert.equal(m.cues[0].enabled,false);
+ assert.deepEqual(m.results,{});
+ await h.activate(h.index('loting')+1);
+ await h.activate(h.index('bel-loting',2));
+ await h.activate(h.index('loting',2));
+ const drawn=await h.api({...manual,round:2});
+ assert.equal(drawn.results[2].caller,'Regie');
+});
