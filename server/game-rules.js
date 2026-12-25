@@ -1,7 +1,34 @@
 import {brandId} from './show-brands.js';
-import {publishedPrizeRounds} from './jaarwisselingsprijzen.js';
-export {prijswijzigingToegestaan} from './jaarwisselingsprijzen.js';
+import {isOudejaarsShow} from './vlampie-v5-minigames.js';
 import {automaticRules,isStandardMiloGame,STANDARD_DRAW_INTERVAL_MS,patternRequirement} from './standard-show.js';
+
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const rounds=plan=>plan.blocks.filter(b=>b.type==='round');
+export const prizeSlots=plan=>rounds(plan).flatMap(r=>r.goals.map(g=>[r.id,g.id,g.prizeId]));
+function gameStructure(plan){
+ return [plan.patterns.map(p=>[p.id,p.title,p.variant,p.freeCenter,p.cells]),
+  rounds(plan).map(r=>[r.id,r.title,r.newBoard,r.interval,r.goals.map(g=>[g.id,g.patternId])])];
+}
+
+export function prijswijzigingToegestaan(game,nextPlan=game?.plan){
+ return game?.status==='draft'&&!game.cancelledAt&&!game.startedAt&&!game.results?.length&&
+  !Object.keys(game.showMoments?.results||{}).length&&isOudejaarsShow(game)&&
+  isOudejaarsShow({...game,plan:nextPlan})&&same(gameStructure(game.plan),gameStructure(nextPlan));
+}
+
+// The published version and its printed prize references remain untouched.
+// Only an exact server-recorded presentation may differ from that publication.
+export function prizePresentation(plan){
+ return prizeSlots(plan).map(([round,goal,id])=>{
+  const p=plan.prizes.find(item=>item.id===id);
+  return [round,goal,id,p?.title,p?.description||''];
+ });
+}
+function publishedPrizeRounds(game){
+ const current=game.oudejaarsPrijzen,publication=game.rulesPublication;
+ return current&&publication?.id&&current.publicationId===publication.id&&isOudejaarsShow(game)&&
+  same(current.slots,prizePresentation(game.plan))?publication.contract.rounds:null;
+}
 
 // The participation contract comes from the same values used by the game
 // server. Editable presentation copy is supplementary and cannot remove it.
