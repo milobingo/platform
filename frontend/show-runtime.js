@@ -49,7 +49,19 @@ export class ShowRuntime{
   this.manual={scene,age:0,paused:false,...config,...options};
   e.camera=options.camera||SHOW_SCENES.find(x=>x.id===scene)?.camera||'wide';e.motion=options.motion||'idle';this.emit();
  }
- baseConfig(){const e=this.engine,g=e.game,goal=activeGoal(g),p=productionSettings(g.production),presentation=showPresentation(g);return {brandId:e.production,title:g.title,round:goal?.round.title||g.plan.blocks.find(b=>b.type==='round')?.title||'De show begint zo',pattern:goal?.pattern.title||'',patternCells:goal?.pattern.cells||[],patternVariant:goal?.pattern.variant||'fixed',patternFreeCenter:goal?.pattern.freeCenter!==false,roundPatterns:goal?.round.goals.map(v=>g.plan.patterns.find(p=>p.id===v.patternId)).filter(Boolean)||[],goalIndex:g.state.goalIndex||0,prize:goal?.prize.title||g.plan.prizes[0]?.title||'Een mooie verrassing',prizeImage:goal?.prize.image||g.plan.prizes[0]?.image||'',prizeDescription:goal?.prize.description||g.plan.prizes[0]?.description||'',rules:presentation.rules,transition:'fade',transitionMs:650,pauseMinutes:5};}
+ baseConfig(){
+  const e=this.engine,g=e.game,goal=activeGoal(g),presentation=showPresentation(g);
+  // Pick the whole prize once. A blank image or description on the selected
+  // pattern must clear the previous visual rather than borrow another prize.
+  const prize=goal?goal.prize:g.plan.prizes[0];
+  return {
+   brandId:e.production,title:g.title,round:goal?.round.title||g.plan.blocks.find(b=>b.type==='round')?.title||'De show begint zo',
+   pattern:goal?.pattern.title||'',patternCells:goal?.pattern.cells||[],patternVariant:goal?.pattern.variant||'fixed',
+   patternFreeCenter:goal?.pattern.freeCenter!==false,roundPatterns:goal?.round.goals.map(v=>g.plan.patterns.find(p=>p.id===v.patternId)).filter(Boolean)||[],
+   goalIndex:g.state.goalIndex||0,prize:prize?.title||'Een mooie verrassing',prizeImage:prize?.image||'',
+   prizeDescription:prize?.description||'',rules:presentation.rules,transition:'fade',transitionMs:650,pauseMinutes:5,
+  };
+ }
  visual(base={}){
   if(!this.manual)return base;
   const p=productionSettings(this.engine.game.production),stage=this.manual.scene==='lobby'?{type:'lobby',startsAt:p.lobby.startAt||this.engine.game.date,rotateSeconds:p.lobby.rotateSeconds,message:p.lobby.message,prizes:this.engine.game.plan.prizes.map(x=>({title:x.title,description:x.description})),rules:showPresentation(this.engine.game).rules,greetings:(this.engine.game.participation||[]).filter(x=>x.greeting&&x.greetingApproved).map(x=>x.name)}:this.manual.gameStage||null;

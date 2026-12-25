@@ -16,7 +16,7 @@ const uuid=()=>crypto.randomUUID();
 const surprise={title:'Verrassing',description:'',image:''};
 const round=plan=>plan.blocks.find(b=>b.type==='round');
 const prize=(plan,id)=>plan.prizes.find(p=>p.id===id);
-async function setup(t,{regular=false,linked=true,ordered=false}={}){
+async function setup(t,{regular=false,linked=true,ordered=false,images=new Map()}={}){
  const owner=uuid(),family=uuid();
  const game=makeGame({title:'Oefeneditie',date:'2026-12-31T10:00:00Z',roundCount:4,brandId:'vlampie'},owner,origin);
  publishGameRules(game);
@@ -42,7 +42,7 @@ async function setup(t,{regular=false,linked=true,ordered=false}={}){
   const request=new Request(origin+'/api/bingo/games/'+game.id,{
    method:'PUT',headers:{Origin:origin,'Content-Type':'application/json','X-Vlampie-Bingo':'1'},body:JSON.stringify(body)
   });
-  const response=await handleBingo(request,{DB,AUTH_IDENTITY:{user,admin:user!==family}});
+  const response=await handleBingo(request,{DB,AUTH_IDENTITY:{user,admin:user!==family},SETTINGS:{get:key=>images.get(key)}});
   return {status:response.status,...await response.json()};
  };
  return {owner,family,read,save,change};
@@ -192,4 +192,26 @@ test('Een al vastgelegde loting kan ook bij een afwijkende conceptstatus niet wo
  prize(plan,'v31-prijs-loting-1').title='Andere verrassing';
  assert.equal((await h.save(plan)).status,409);
  assert.deepEqual(await h.read(),before);
+});
+
+test('Een prijsfoto voor het gezin en de LED-wand wordt in één voorbereiding opgeslagen',async t=>{
+ const images=new Map(),h=await setup(t,{images}),initial=await h.read();
+ const bytes=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIW2P4//8/AwAI/AL+KDv3WQAAAABJRU5ErkJggg==','base64');
+ const object={httpMetadata:{contentType:'image/png'},arrayBuffer:()=>Uint8Array.from(bytes).buffer};
+ for(const id of ['prijs-hoofdprijs','v31-prijs-loting-3']){
+  const before=await h.read(),plan=structuredClone(before.plan),imageId=uuid();
+  const item=prize(plan,id);
+  item.image='/api/planner/images/'+imageId;
+  images.set('show-prizes/'+uuid()+'/'+imageId,object);
+  assert.equal((await h.save(plan,{prijsfoto:id})).status,404);
+  assert.deepEqual(await h.read(),before);
+  images.set('show-prizes/'+h.owner+'/'+imageId,object);
+  assert.equal((await h.save(plan,{prijsfoto:id})).status,200);
+  const current=await h.read();
+  assert.equal(prize(current.plan,id).image,item.image);
+  assert.equal(current.showMoments.art[id],'/api/bingo/games/'+current.id+'/moments/images/'+imageId);
+  assert.deepEqual(current.rulesPublication,initial.rulesPublication);
+  assert.deepEqual(current.books,initial.books);
+  assert.ok(rulesCurrent(current));
+ }
 });

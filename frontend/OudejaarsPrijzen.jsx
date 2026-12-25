@@ -3,8 +3,9 @@ import {Mic,Check,Ticket,Trophy,ArrowRight,Trash2,Plus} from 'lucide-react';
 import {Button,Field,Panel} from './components.jsx';
 import {useMoment} from '../momenten/Beeld.jsx';
 import {Png} from '../momenten/ShowDesk.jsx';
+import {uploadPrizePng} from '../momenten/live.js';
 import {send as sendMoment} from '../momenten/store.js';
-import {prijsmomenten,standaardPrijszin,legePrijs,verrassing} from './oudejaarsprijzen.js';
+import {prijsmomenten,standaardPrijszin,neutraleAankondiging,legePrijs,verrassing} from './oudejaarsprijzen.js';
 import {roundEditAccess} from './round-editor-model.js';
 import {prijswijzigingToegestaan} from '../server/game-rules.js';
 import './oudejaarsregie.css';
@@ -16,6 +17,7 @@ function PrijsFormulier({row,rows,moment,s,engine,saving,setSaving,onSaved,onEdi
  const [speech,setSpeech]=useState(slot.speech);
  const [art,setArt]=useState();
  const [confirm,setConfirm]=useState(false);
+ const [keepSpeech,setKeepSpeech]=useState(false);
  const access=roundEditAccess(s.game,{demo:s.demo,busy:s.working,runnerActive:s.runner.active});
  const pending=!s.demo&&(!moment.ready||moment.showId!==s.game.id);
  const locked=access.locked||saving||pending||!!s.game.cancelledAt||!s.demo&&(!prijswijzigingToegestaan(s.game)||Object.keys(moment.results).length>0);
@@ -30,13 +32,15 @@ function PrijsFormulier({row,rows,moment,s,engine,saving,setSaving,onSaved,onEdi
   try{
    const before=engine.game;
    if(before.id!==s.game.id)throw Error('Open de geselecteerde show opnieuw.');
-   const {id,options}=await engine.saveOudejaarsPrijs(slot,{title,description,speech,art,remove},moment.cues);
+   const image=!s.demo&&!remove&&art?await uploadPrizePng(art):art;
+   if(engine.game.id!==before.id)throw Error('De gekozen show is gewijzigd.');
+   const {id,options}=await engine.saveOudejaarsPrijs(slot,{title,description,speech,art:image,remove,keepSpeech},moment.cues);
    stored=true;
    // The server already handles the raffle binding and removal atomically.
    // In the isolated preview the moment store is separate from the plan.
    if(s.demo&&options.lotingPrijsWijziging)await sendMoment(before.id,{type:'configure',round:slot.nr,data:{prizeId:id}});
    if(s.demo&&options.verwijderPrijsfoto)await sendMoment(before.id,{type:'art',id,value:''});
-   if(!remove&&art)await sendMoment(before.id,{type:'art',id,value:art});
+   if(s.demo&&!remove&&art)await sendMoment(before.id,{type:'art',id,value:art});
    if(engine.game.id===before.id)onSaved(remove,options);
   }catch(e){
    setError(stored?'De prijs is opgeslagen. Controleer de loting of foto en probeer de laatste wijziging opnieuw. '+e.message:e.message);
@@ -53,13 +57,16 @@ function PrijsFormulier({row,rows,moment,s,engine,saving,setSaving,onSaved,onEdi
    {pending?<p role="status">{moment.error||'De actuele lotingen en foto’s worden opgehaald…'}</p>:locked&&!saving?<p>{access.locked&&access.message||'Deze show staat vast. De prijzen blijven bewaard.'}</p>:shared&&<p>Wijzigingen aan deze prijs gelden alleen voor dit moment.</p>}
    {error&&<p role="alert">{error}</p>}
    {confirm?<div className="oj-remove" role="group" aria-label="Prijs verwijderen">
-     <p>Deze prijs, omschrijving en foto verwijderen voor {row.label.toLowerCase()} in ronde {row.nr}? Het moment blijft staan als ‘Verrassing’. De opgeslagen spreektekst blijft behouden.</p>
+     <p>Deze prijs, omschrijving en foto verwijderen voor {row.label.toLowerCase()} in ronde {row.nr}? Het moment blijft staan als ‘Verrassing’.</p>
+     {slot.speech&&<label className="oj-keep-speech"><input type="checkbox" checked={keepSpeech} disabled={saving} onChange={event=>setKeepSpeech(event.target.checked)}/>De opgeslagen spreektekst behouden</label>}
+     {keepSpeech?<p>Vlampie leest de bestaande tekst voor. Controleer of daarin nog een oude prijsnaam staat.</p>
+      :<p>Vlampie gebruikt de neutrale aankondiging “{neutraleAankondiging(slot)}”</p>}
      {changed&&<p>Niet-opgeslagen wijzigingen aan dit moment gaan verloren.</p>}
      <div className="oj-actions"><Button type="button" disabled={saving} onClick={()=>setConfirm(false)}>Annuleren</Button>
       <Button type="button" className="oj-delete" icon={Trash2} disabled={locked} onClick={()=>save(true)}>Ja, prijs verwijderen</Button></div>
    </div>:<div className="oj-actions">
     <Button type="submit" kind="primary" icon={empty?Plus:Check} disabled={locked}>{saving?'Opslaan…':empty&&title.trim()?'Prijs toevoegen':'Prijs en tekst opslaan'}</Button>
-    {!empty&&<Button type="button" kind="text" className="oj-delete" icon={Trash2} disabled={locked} onClick={()=>setConfirm(true)}>Prijs verwijderen</Button>}
+    {!empty&&<Button type="button" kind="text" className="oj-delete" icon={Trash2} disabled={locked} onClick={()=>{setKeepSpeech(false);setConfirm(true);}}>Prijs verwijderen</Button>}
     {!shared&&!changed&&<a href={'#/showmomenten/prijzen/'+row.prize.id}>In beeld <ArrowRight size={15}/></a>}
    </div>}
  </form>;

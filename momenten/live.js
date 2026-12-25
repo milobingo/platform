@@ -47,7 +47,7 @@ export function connect(id,regieId){
  };
 }
 
-async function upload(data){
+export async function uploadPrizePng(data){
  if(!data)return '';
  if(!data.startsWith('data:image/png;base64,'))throw Error('Kies een PNG-bestand.');
  const image=await (await fetch(data)).blob();
@@ -64,7 +64,7 @@ export async function execute(id,input){
  if(!session?.regieId||!session.value?.ready)throw Error('Wacht op de actuele show in de regie.');
  // Do not submit a full game, client-supplied winner or unmoderated chat content.
  const {game,prize,message,...action}=input;
- if(action.type==='art')action.value=await upload(action.value);
+ if(action.type==='art')action.value=await uploadPrizePng(action.value);
  if(action.type==='display'){
   const d=action.value;
   if(d?.type==='draw')action.value={type:'draw',round:d.round};

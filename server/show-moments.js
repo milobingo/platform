@@ -120,6 +120,16 @@ async function readPng(env,game,id){
  return bytes;
 }
 function imagePath(game,id){return '/api/bingo/games/'+game.id+'/moments/images/'+id;}
+// Resolve the same owner-checked PNG for both the card and the LED screen.
+export async function savePrizePng(env,game,plan,id){
+ const item=key(id)&&plan.prizes.find(p=>p.id===id);
+ requireValue(item?.image?.startsWith('/api/planner/images/'));
+ const imageId=item.image.split('/').at(-1);
+ await readPng(env,game,imageId);
+ const m=game.showMoments;
+ m.art[id]=imagePath(game,imageId);
+ if(m.display?.type==='prize'&&m.display.id===id)m.display.image=m.art[id];
+}
 function visibleImage(m){
  const d=m.display;
  return d?.type==='draw'?m.art[d.prizeId]:d?.type==='prize'?d.image:null;

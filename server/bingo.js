@@ -38,7 +38,7 @@ import {isProgrammeTestFixture} from './programme-test-fixture.js';
 import {takeOverShowControl} from './control-takeover.js';
 import {rundownAdvanceError} from '../momenten/rundown.js';
 import {fresh as freshMoments} from '../momenten/model.js';
-import {showMoments} from './show-moments.js';
+import {showMoments,savePrizePng} from './show-moments.js';
 const headers={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'};
 const json=(data,status=200)=>Response.json(data,{status,headers});
 const hostGame=game=>{const copy=structuredClone(game);copy.plan=repairLegacyPlanBrand(copy.plan,copy);copy.production=productionSettings(copy.production,copy);copy.capacity=gameCapacity(game);copy.preparationRevision=game.preparationRevision||0;copy.broadcastRevision=broadcastSettings(game).revision;copy.serverTime=Date.now();delete copy.state.deck;delete copy.chat;delete copy.showMoments;return copy;};
@@ -173,6 +173,7 @@ export async function handleBingo(request,env={}){
    if(!action&&request.method==='PUT'){
     requireHost();const presentation=body.presentationSelection?await new PresentationStore(env.DB).read(user):null;const result=await store.mutate(id,options,async(g,_family,now)=>{if(g.status!=='draft')throw new BingoError('De voorbereiding staat vast: deze show is bezig. Hervat de regie om verder te gaan.',409,'preparation_locked');assertV5RundownMediaScope(env,g,body.plan||g.plan,{user,admin});preparationCheck(g);const plan=maySaveUnpricedDraft(g)?normalizeUnpricedDraft(body.plan||g.plan):normalizeBingoPlan(body.plan||g.plan,g),schedule=body.date?normalizeShowTime(body.date,{timeZone:body.timeZone}):{date:g.date,timeZone:g.timeZone},rounds=plan.blocks.filter(b=>b.type==='round'),old=g.plan.blocks.filter(b=>b.type==='round');if((g.books.length||activeOrders(g))&&(rounds.length!==old.length||rounds.some((r,i)=>r.title!==old[i].title)||body.title&&body.title!==g.title||body.date&&schedule.date!==g.date))throw new BingoError('Spelnaam, datum en ronde-indeling staan vast zodra er boekjes of actieve bestellingen zijn.');await assertV5RundownMediaAssets(env,g,plan,{user,admin});
     prepareOudejaarsPrijzen(g,plan,body);
+    if(body.prijsfoto!==undefined)await savePrizePng(env,g,plan,body.prijsfoto);
     g.plan=plan;g.title=cleanText(body.title||g.title,60,'spelnaam');Object.assign(g,schedule);g.settings=gameSettings({...body.settings||g.settings,youtubeId:g.settings.youtubeId||''},g);if(presentation)g.presentationSelection=presentationValue(()=>presentationSelection(body.presentationSelection,presentation.document));if(automaticRules(g)){prepareAutomaticRules(g,now);}else if(g.rulesPublication){if(body.publishRules===true){const reason=cleanText(body.rulesChangeReason,300,'reden voor de gewijzigde regels');if(reason.length<10)throw new BingoError('Licht de gecontroleerde regelwijziging toe (minimaal tien tekens).');const oldVersion=g.rulesPublication.version;publishGameRules(g,now);if(g.rulesPublication.version!==oldVersion)productionEvent(g,'rules-republished',{previousVersion:oldVersion,version:g.rulesPublication.version,reason},now);}else assertRulesCurrent(g);}g.preparationRevision=(g.preparationRevision||0)+1;});return json({game:hostGame(result.game)});
    }
    if(action==='load-standard'&&request.method==='POST'){

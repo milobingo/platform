@@ -36,13 +36,23 @@ export function prijsmomenten(plan,cues=[]){
 }
 export function standaardPrijszin(title){return prizeSpeech(title.trim()||verrassing);}
 
+export function neutraleAankondiging(row){
+ if(!row.loting)return standaardPrijszin(verrassing);
+ const volgorde=['eerste','tweede','derde'][row.nr-1];
+ return 'Tijd voor de '+volgorde+' loting! Pak je geldige, gekoppelde boekje erbij. Kijk naar het scherm en vergelijk alle vier de cijfers van je lotnummer, ook een nul aan het begin. Daar gaan we!';
+}
+
 export function pasPrijsAan(plan,slot,fields,cues=[]){
  const rows=prijsmomenten(plan,cues),row=rows.find(x=>x.key===slot.key);
  if(!row?.prize||row.prize.id!==slot.prize?.id||slot.prize.title!==row.prize.title||slot.prize.description!==row.prize.description||slot.prize.image!==row.prize.image||row.speech!==slot.speech)
   throw Error('De prijs is intussen gewijzigd. Open dit moment opnieuw.');
  const reset=fields.remove===true;
  const title=reset?verrassing:fields.title.trim()||verrassing,description=reset?'':fields.description.trim();
- const speech=reset?row.speech:fields.speech.trim();
+ // Without a custom line, the runner and the audio manifest both use the
+ // current pattern prize. A raffle needs its own non-empty spoken cue.
+ let speech=row.speech;
+ if(reset&&fields.keepSpeech!==true)speech=row.loting?neutraleAankondiging(row):'';
+ if(!reset&&fields.speech!==undefined)speech=fields.speech.trim();
  if(title.length>90||description.length>180||Array.from(speech).length>10000)throw Error('Controleer de prijsnaam, omschrijving en spreektekst.');
  if(row.loting&&!speech)throw Error('Vul de aankondiging voor de loting in.');
  const options={};
@@ -57,6 +67,10 @@ export function pasPrijsAan(plan,slot,fields,cues=[]){
   }
   Object.assign(p,{title,description});
   if(reset||fields.art===''){p.image='';options.verwijderPrijsfoto=p.id;}
+  else if(fields.art?.startsWith('/api/planner/images/')){
+   p.image=fields.art;
+   options.prijsfoto=p.id;
+  }
  }
  if(row.loting)plan.blocks.find(b=>b.id===row.key).text=speech;
  else if(speech!==row.speech){
