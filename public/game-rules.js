@@ -1,21 +1,51 @@
 import {brandId} from './show-brands.js';
+import {isOudejaarsShow} from './vlampie-v5-minigames.js';
 import {automaticRules,isStandardMiloGame,STANDARD_DRAW_INTERVAL_MS,patternRequirement} from './standard-show.js';
+
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const rounds=plan=>plan.blocks.filter(b=>b.type==='round');
+export const prizeSlots=plan=>rounds(plan).flatMap(r=>r.goals.map(g=>[r.id,g.id,g.prizeId]));
+function gameStructure(plan){
+ return [plan.patterns.map(p=>[p.id,p.title,p.variant,p.freeCenter,p.cells]),
+  rounds(plan).map(r=>[r.id,r.title,r.newBoard,r.interval,r.goals.map(g=>[g.id,g.patternId])])];
+}
+
+export function prijswijzigingToegestaan(game,nextPlan=game?.plan){
+ return game?.status==='draft'&&!game.cancelledAt&&!game.startedAt&&!game.results?.length&&
+  !Object.keys(game.showMoments?.results||{}).length&&isOudejaarsShow(game)&&
+  isOudejaarsShow({...game,plan:nextPlan})&&same(gameStructure(game.plan),gameStructure(nextPlan));
+}
+
+// The published version and its printed prize references remain untouched.
+// Only an exact server-recorded presentation may differ from that publication.
+export function prizePresentation(plan){
+ return prizeSlots(plan).map(([round,goal,id])=>{
+  const p=plan.prizes.find(item=>item.id===id);
+  return [round,goal,id,p?.title,p?.description||''];
+ });
+}
+function publishedPrizeRounds(game){
+ const current=game.oudejaarsPrijzen,publication=game.rulesPublication;
+ return current&&publication?.id&&current.publicationId===publication.id&&isOudejaarsShow(game)&&
+  same(current.slots,prizePresentation(game.plan))?publication.contract.rounds:null;
+}
 
 // The participation contract comes from the same values used by the game
 // server. Editable presentation copy is supplementary and cannot remove it.
 const fail=(message,code='rules_unpublished')=>{throw Object.assign(new Error(message),{status:409,code});};
 export function rulesContract(game){
- const s=game.settings||{},p=game.production||{};
+ const s=game.settings||{},p=game.production||{},printed=publishedPrizeRounds(game);
  return {format:1,gameId:game.id,brandId:brandId(game),
   claimSeconds:s.claimSeconds??30,retroBalls:s.retroBalls??3,cooldownSeconds:s.cooldownSeconds??60,falseLimit:s.falseLimit??3,
   emptyLimit:p.emptyLimit??3,emptyCooldownSeconds:p.emptyCooldownSeconds??120,
   chanceUnit:'book',maxBooksPerAccount:150,maxOrderQuantity:game.ordering?.maxQuantity??30,
   consolationEnabled:s.consolationEnabled===true,consolationPrizeTitle:s.consolationPrizeTitle||'Een kleine verrassing',
   ...(isStandardMiloGame(game)?{drawIntervalSeconds:STANDARD_DRAW_INTERVAL_MS/1000}:{}),
-  rounds:(game.plan?.blocks||[]).filter(b=>b.type==='round').map(r=>({id:r.id,title:r.title,goals:r.goals.map(g=>{
+  rounds:(game.plan?.blocks||[]).filter(b=>b.type==='round').map((r,i)=>({id:r.id,title:r.title,goals:r.goals.map((g,j)=>{
    const pattern=game.plan.patterns.find(x=>x.id===g.patternId),prize=game.plan.prizes.find(x=>x.id===g.prizeId);
+   const original=printed?.[i]?.id===r.id&&printed[i].goals?.[j]?.id===g.id?printed[i].goals[j].prize:null;
    return {id:g.id,pattern:pattern?{id:pattern.id,title:pattern.title,cells:[...pattern.cells].sort((a,b)=>a-b),freeCenter:true,variant:pattern.variant||'fixed'}:null,
-    prize:prize?{id:prize.id,title:prize.title,description:prize.description||''}:null};
+    prize:prize?{id:original?.id??prize.id,title:original?.title??prize.title,description:original?.description??prize.description??''}:null};
   })}))};
 }
 export function bindingRules(contract){

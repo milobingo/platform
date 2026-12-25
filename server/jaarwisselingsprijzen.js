@@ -1,36 +1,11 @@
 import {isOudejaarsShow} from './vlampie-v5-minigames.js';
+import {prijswijzigingToegestaan,prizeSlots as slots,prizePresentation as presentation} from './game-rules.js';
 import {plannedPrizeId} from '../momenten/rundown.js';
 
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
-const rounds=plan=>plan.blocks.filter(b=>b.type==='round');
-const slots=plan=>rounds(plan).flatMap(r=>r.goals.map(g=>[r.id,g.id,g.prizeId]));
+
 const surprise=p=>p?.title==='Verrassing'&&!p.description&&!p.image;
 const fail=message=>{throw Object.assign(new Error(message),{status:409,code:'prize_conflict'});};
-
-function gameStructure(plan){
- return [plan.patterns.map(p=>[p.id,p.title,p.variant,p.freeCenter,p.cells]),
-  rounds(plan).map(r=>[r.id,r.title,r.newBoard,r.interval,r.goals.map(g=>[g.id,g.patternId])])];
-}
-
-export function prijswijzigingToegestaan(game,nextPlan=game?.plan){
- return game?.status==='draft'&&!game.cancelledAt&&!game.startedAt&&!game.results?.length&&
-  !Object.keys(game.showMoments?.results||{}).length&&isOudejaarsShow(game)&&
-  isOudejaarsShow({...game,plan:nextPlan})&&same(gameStructure(game.plan),gameStructure(nextPlan));
-}
-
-// The published version and its printed prize references remain untouched.
-// Only an exact server-recorded presentation may differ from that publication.
-function presentation(plan){
- return slots(plan).map(([round,goal,id])=>{
-  const p=plan.prizes.find(item=>item.id===id);
-  return [round,goal,id,p?.title,p?.description||''];
- });
-}
-export function publishedPrizeRounds(game){
- const current=game.oudejaarsPrijzen,publication=game.rulesPublication;
- return current&&publication?.id&&current.publicationId===publication.id&&isOudejaarsShow(game)&&
-  same(current.slots,presentation(game.plan))?publication.contract.rounds:null;
-}
 
 // Only replace untouched seed labels. A custom name, description or photo
 // survives the conversion, even if the original prize ID is still in use.
