@@ -22,3 +22,26 @@
 @media(max-width:650px){.lcd-root .mf-btn,.lcd-demo-faults .mf-btn{min-height:44px;font-size:13px}.lcd-root :is(input:not([type=checkbox]),select,textarea){font-size:16px!important;min-height:44px}.lcd-check{min-height:44px;font-size:13px}.lcd-queue>header>button{height:44px;width:44px}.lcd-head p,.lcd-detail p{font-size:13px}.lcd-eyebrow,.lcd-compact .lcd-eyebrow{font-size:11px}.lcd-demo-faults>summary{min-height:44px}}
 .lcd-root>.mf-btn{margin:0 20px 20px;max-width:calc(100% - 40px)}
 @media(max-width:650px){.lcd-root>.mf-btn{margin:0 16px 16px;max-width:calc(100% - 32px)}}
+
+.lcd-planned {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  align-items: center;
+  margin: 16px 20px;
+  padding: 16px;
+  border: 1px solid var(--lcd-line);
+  border-inline-start: 4px solid var(--lcd-gold);
+  border-radius: 12px;
+  background: var(--lcd-soft);
+}
+.lcd-planned > div:first-child { flex: 1 1 370px; }
+.lcd-planned h3 { margin: 0 0 8px; font-size: 19px; line-height: 1.25; }
+.lcd-planned p + p { margin-top: 6px; }
+.lcd-planned-winner { color: var(--lcd-green); }
+.lcd-planned-winner svg { vertical-align: middle; }
+.lcd-planned-links { display: flex; flex-wrap: wrap; gap: 8px; }
+@container call-workspace (max-width:560px) {
+  .lcd-planned { margin: 14px 16px; padding: 12px; }
+  .lcd-planned-links, .lcd-planned-links .mf-btn { width: 100%; }
+}

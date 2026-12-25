@@ -3,6 +3,7 @@ import {assertVlampieV5FixtureAccess,assertVlampieV5ProfileAccess,isPrivateVlamp
 import {isProgrammeTestFixture} from './programme-test-fixture.js';
 import {decodeV5ChatBody} from './vlampie-v5-chat-body.js';
 import {expireLiveCall,isVlampieCall} from './live-call-model.js';
+import {lotteryActionError,plannedLottery,plannedPrizeId} from '../momenten/rundown.js';
 import {fresh,change,approvedChat,ledText,personId,screenName,rolling} from '../momenten/model.js';
 
 const uuid=v=>typeof v==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(v);
@@ -169,13 +170,18 @@ function apply(m,action,now){
 }
 async function mutateMoment(db,game,a,actor,now){
  const m=game.showMoments??=fresh(),cue=m.cues[a.round-1];
+ const blocked=lotteryActionError(game,m,a);
+ available(!blocked,blocked);
  if(['invite','manual','reveal','hold','arm','press'].includes(a.type))activeRound(game,a.round);
  if(['invite','arm','press'].includes(a.type)){
   const c=await speaker(db,game,now);
   available(c&&c.hostId===(actor.admin?actor.regieId:game.state.control?.id),'Koppel eerst het actieve, opgenomen LiveKit-gesprek van deze show.');
   if(a.type==='invite'){
-   await drawGame(db,game);
-   attach(m,game,c,a,now);
+   const eligible=await drawGame(db,game);
+   if(plannedLottery(game,a.round)){
+    available(!game.callHistory?.some(h=>h.invitedAt&&h.callId!==c.id&&personId(h)===personId(c)),'Kies een nieuwe beller voor deze loting.');
+   }
+   attach(m,eligible,c,a,now);
    return;
   }
   const link=m.call;
@@ -200,7 +206,8 @@ async function mutateMoment(db,game,a,actor,now){
    available(call?.status==='waiting'&&game.state.lastCallRelease?.callId===call.liveCallId&&
     (!c||c.id===call.liveCallId&&c.returnState?.hostConfirmedAt),'Bevestig de terugkeer en hervat eerst de trekking vanuit de belregie.');
   }
-  const item=cue.prizeId?prize(game,cue.prizeId):game.plan.prizes[(a.round-1)%game.plan.prizes.length];
+  const prizeId=plannedPrizeId(game,cue);
+  const item=prizeId?prize(game,prizeId):game.plan.prizes[(a.round-1)%game.plan.prizes.length];
   available(item,'Kies een bestaande prijs voor deze loting.');
   apply(m,{...a,game:await drawGame(db,game),prize:item},now);
   return;
@@ -258,7 +265,7 @@ async function projection(db,game,actor,clientId,now){
   // Never send another family the speaker's account, profile or call history.
   view.display=null;
   const call=m.call,c=call&&await speaker(db,game,now);
-  if(c&&game.status==='running'&&game.state.control?.id===c.hostId&&game.state.control.until>now&&c.accountId===actor.user&&c.playerClientId===clientId&&c.id===call.liveCallId&&call.id===personId(c)&&now<call.until){
+  if(c&&!lotteryActionError(game,m,{type:'press',round:call.round})&&game.status==='running'&&game.state.control?.id===c.hostId&&game.state.control.until>now&&c.accountId===actor.user&&c.playerClientId===clientId&&c.id===call.liveCallId&&call.id===personId(c)&&now<call.until){
    const {name,nonce,status,round,until,liveCallId,sequence}=call;
    view.call={name,nonce,status,round,until,liveCallId,...(status==='armed'?{sequence}:{})};
    view.cues=m.cues.map(({theme})=>({theme}));

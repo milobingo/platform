@@ -48,7 +48,13 @@ export function drawShowGraphics(c,state,props={}){
  }else if(scene==='reveal'){
   dim(c,.48);const p=s.reducedMotion?1:clamp(age/.65,0,1),scale=.85+.15*(1-(1-p)**3);c.save();c.translate(960,520);c.scale(scale,scale);c.save();c.shadowColor='#e8ba61';c.shadowBlur=48;const g=c.createRadialGradient(-60,-90,0,0,0,187);g.addColorStop(0,'#fffefa');g.addColorStop(.52,'#ffe5a2');g.addColorStop(1,'#bd8127');c.fillStyle=g;c.beginPath();c.arc(0,0,187,0,Math.PI*2);c.fill();c.restore();c.strokeStyle='#fff6d2';c.lineWidth=5;c.stroke();text(c,s.number??'…',0,5,176,'#102242','center');tag(c,'DE GETROKKEN BAL',0,-276,'center');text(c,`${s.drawnCount} VAN 75 GETROKKEN`,0,287,30,'#fff1d1','center');c.restore();
  }else if(scene==='call'&&!s.liveCall){
-  dim(c,.38);panel(c,780,300,1050,470);tag(c,'BELRONDE',1305,359,'center');text(c,s.planTitle||bt('Een moment met Vlampie'),1305,454,68,'#ffe1a1','center',930);const remaining=Math.max(0,Math.ceil((s.callSeconds||120)-age));text(c,`${Math.floor(remaining/60).toString().padStart(2,'0')}:${(remaining%60).toString().padStart(2,'0')}`,1305,578,100,'#fff7e9','center');text(c,remaining?'Even tijd voor een gesprek':'De regie gaat zo verder',1305,708,32,'#bfcee5','center',950);
+  const draw=s.planKind==='loting';dim(c,.38);panel(c,780,300,1050,470);tag(c,draw?'RODE KNOP':'BELRONDE',1305,359,'center');text(c,s.planTitle||bt('Een moment met Vlampie'),1305,454,68,'#ffe1a1','center',930);const remaining=Math.max(0,Math.ceil((s.callSeconds||120)-age));if(draw){
+   text(c,s.prize||'Wie wint?',1305,555,52,'#fff7e9','center',930);
+   description(c,s.prizeDescription||'Houd je boekje bij de hand',1305,633);
+  }else{
+   text(c,`${Math.floor(remaining/60).toString().padStart(2,'0')}:${(remaining%60).toString().padStart(2,'0')}`,1305,578,100,'#fff7e9','center');
+   text(c,remaining?'Even tijd voor een gesprek':'De regie gaat zo verder',1305,708,32,'#bfcee5','center',950);
+  }
  }else if(scene==='checking'||scene==='rejected'||scene==='winner'){
   if(scene==='winner')confetti(c,age,s.reducedMotion);
   panel(c,250,813,1420,208);tag(c,scene==='winner'?'BINGO BEVESTIGD':scene==='checking'?'BINGO GEMELD — EVEN CONTROLEREN':'WE SPELEN GEZELLIG VERDER',960,857,'center');text(c,scene==='winner'?(s.winner?`Gefeliciteerd, ${s.winner}!`:'Gefeliciteerd!'):scene==='checking'?s.claim?.name||'Een deelnemer':'Nog even doorzoeken op je kaart',960,921,scene==='winner'?63:52,'#fff2cf','center',1300);

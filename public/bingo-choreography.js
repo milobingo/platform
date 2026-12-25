@@ -36,7 +36,15 @@ function planFor(result,groups){
  const plan={slots,swaps,elimination,events};plans.set(result,plan);return plan;
 }
 export function gameFrame(stage,age,reduced=false){const frame=motionFrame(stage,age,reduced);return {...frame,game:stage.result.minigame,plan:planFor(stage.result,frame.groups),result:stage.result,reduced};}
-export function gameEvents(stage){const f=gameFrame(stage,0),span=f.duration-1.2-f.intro;return f.plan.events.map(e=>({...e,time:typeof e.at==='number'?e.at:e.at==='intro-1'?f.intro/3:e.at==='intro-2'?f.intro*2/3:f.intro+e.p*span})).sort((a,b)=>a.time-b.time);}
+export function gameEvents(stage){
+ if(stage.result.oudejaarsSpel&&!stage.result.minigame){
+  const reveal=stage.duration-4;
+  const sound={plingo:'bump',wheel:'tick',race:'boost',case:'shuffle',pusher:'tick',midnight:'scan',stack:'beat'}[stage.result.oudejaarsSpel]||'beat';
+  return [{time:0,kind:'count'},{time:1,kind:'count'},{time:2,kind:'count'},{time:3,kind:'go'},
+   ...Array.from({length:10},(_,i)=>({time:3+(i+1)*(reveal-5)/11,kind:sound})),
+   {time:reveal-1,kind:'tension'},{time:reveal,kind:'reveal'}];
+ }
+ const f=gameFrame(stage,0),span=f.duration-1.2-f.intro;return f.plan.events.map(e=>({...e,time:typeof e.at==='number'?e.at:e.at==='intro-1'?f.intro/3:e.at==='intro-2'?f.intro*2/3:f.intro+e.p*span})).sort((a,b)=>a.time-b.time);}
 export function wheelRotation(frame){const winner=frame.groups.findIndex(g=>g.winning),tau=Math.PI*2,target=-Math.PI/2-(winner+.5)*tau/frame.groups.length,start=hash(frame.result.id+':wheel-start')%360*Math.PI/180,end=target+(Math.ceil((start-target)/tau)+13)*tau;return start+(end-start)*wheelTravel(frame.progress)/13;}
 export function objectPose(f,g){
  const {progress:p,groups,game,age,reveal}=f,n=groups.length,i=g.index,seed=g.seed,lane=1530/n,colorIndex=i,active=clamp(p*15),progress=competitionProgress(p,g,game);let x,y,size,angle=0,chipX,chipY,width,height=n>6?46:58,extra={};

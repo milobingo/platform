@@ -1,3 +1,4 @@
+import {VLAMPIE_V22_GAMES} from './vlampie-v5-minigames.js';
 import {createHash,randomBytes,timingSafeEqual} from 'node:crypto';
 import {authOrigin,checkSameOrigin} from './node-auth.js';
 import {handleOutput,currentOutputState} from './output.js';
@@ -108,7 +109,7 @@ function showView(show){
  if(show.claim)result.claim=pick(show.claim,['id','name','number','ticket','pattern','status']);
  if(show.winner&&typeof show.winner==='object')result.winner=entrantView(show.winner);
  if(show.question&&typeof show.question==='object')result.question=pick(show.question,['name','text','message']);
- const game=show.gameStage;if(game){result.gameStage=pick(game,['type','startsAt','rotateSeconds','message','rules','greetings','playId','duration']);if(Array.isArray(game.prizes))result.gameStage.prizes=game.prizes.map(prize=>pick(prize,['title','description','image']));if(game.result){result.gameStage.result=pick(game.result,['id','minigame']);result.gameStage.result.winner=entrantView(game.result.winner);result.gameStage.result.entrants=(game.result.entrants||[]).map(entrantView);result.gameStage.result.prize=pick(game.result.prize,['title','description','image']);}}
+ const game=show.gameStage;if(game){result.gameStage=pick(game,['type','startsAt','rotateSeconds','message','rules','greetings','playId','duration']);if(Array.isArray(game.prizes))result.gameStage.prizes=game.prizes.map(prize=>pick(prize,['title','description','image']));if(game.result){result.gameStage.result=pick(game.result,['id','minigame']);if(show.brandId==='vlampie'&&VLAMPIE_V22_GAMES.some(g=>g.id===game.result.oudejaarsSpel))result.gameStage.result.oudejaarsSpel=game.result.oudejaarsSpel;result.gameStage.result.winner=entrantView(game.result.winner);result.gameStage.result.entrants=(game.result.entrants||[]).map(entrantView);result.gameStage.result.prize=pick(game.result.prize,['title','description','image']);}}
  return result;
 }
 export function obsOutputState(state,access){

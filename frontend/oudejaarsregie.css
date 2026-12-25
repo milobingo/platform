@@ -1,0 +1,53 @@
+.oj-prizes{display:grid;grid-template-columns:minmax(210px,.7fr) minmax(0,1.3fr);gap:22px;align-items:start;padding:18px 22px 24px}
+.oj-prizes>*{min-width:0}
+.oj-prizes nav{display:grid;gap:5px;max-height:620px;overflow:auto;padding:3px;scrollbar-width:thin}
+.oj-prizes nav button{border:1px solid #e6e2f1;padding:10px 12px;border-radius:12px;background:#faf9ff;color:#352966;display:flex;align-items:center;text-align:left;gap:10px;cursor:pointer;font:inherit;font-size:13px;line-height:1.28;min-width:0}
+.oj-prizes nav .oj-draw{color:#874311;background:#fff8e7;border-color:#f8dfac}
+.oj-prizes nav button:hover,.oj-prizes nav button:focus-visible{border-color:#8551ce}
+.oj-prizes nav button[aria-pressed=true]{color:#fff;background:#352762;border-color:#352762}
+.oj-prizes nav button[aria-pressed=true] svg{color:#ffdc81}
+.oj-prizes nav span{display:grid;flex:1;min-width:0}
+.oj-prizes nav small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85;font-size:12px}
+.oj-fields{display:grid;gap:14px;min-width:0;color:#282140}
+.oj-fields>.mf-field,.oj-fields textarea,.oj-fields input{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+.oj-fields textarea{resize:vertical;line-height:1.5}
+.oj-fields h3,.oj-library h2,.oj-games h3{margin:0;line-height:1.2}
+.oj-fields h3{margin-top:-9px;font-size:21px}
+.oj-fields>small,.oj-library header>small{font-size:11px;font-weight:800;letter-spacing:1.4px;color:#7740b8}
+.oj-fields p,.oj-ok,.oj-library p{font-size:14px;line-height:1.48;margin:0}
+.oj-fields p,.oj-line{color:#64587b}
+.oj-ok,.oj-fields [role=alert]{padding:12px;border-radius:10px}
+.oj-ok{background:#e2f7ec;color:#185437;margin-bottom:16px}
+.oj-fields [role=alert]{background:#ffedef;color:#92293c}
+.oj-actions,.oj-line,.oj-games article>div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.oj-actions a,.oj-line span{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600}
+.oj-actions a{padding:10px 2px;color:#6031a4}
+.oj-line{margin-top:-8px;font-size:14px}
+.oj-library{display:grid;gap:16px;min-width:0;color:#2e214c}
+.oj-library header,.oj-library details{padding:20px;display:grid;gap:10px;border:1px solid #e6ddf7;background:#fff;border-radius:18px}
+.oj-library summary{cursor:pointer;font-weight:700}
+.oj-library details code{overflow-wrap:anywhere;white-space:normal;font-size:13px}
+.oj-library details p{margin-block:12px}
+.oj-games{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(224px,100%),1fr))}
+.oj-games article{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:20px;border-radius:18px;color:white;background:radial-gradient(ellipse at 99% 0%,#6746b3 0%,transparent 72%),#221948}
+.oj-games article:nth-child(3n+2){background:radial-gradient(ellipse at 99% 0%,#14708e 0%,transparent 72%),#1d224b}
+.oj-games article:nth-child(3n){background:radial-gradient(ellipse at 99% 0%,#a3477e 0%,transparent 72%),#2e1645}
+.oj-games article>div{color:#ffda8b;width:100%;margin-bottom:12px;font-weight:800}
+.oj-games h3{font-size:19px;color:#fff}
+.oj-games p{margin-bottom:8px;color:#ede9ff}
+.oj-cta{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 13px;border:0;border-radius:10px;cursor:pointer;font:inherit;font-size:13px;font-weight:700;background:#ffdd96;color:#30193f;text-decoration:none;line-height:1.3;max-width:100%;white-space:normal}
+.oj-games .oj-cta{margin-top:auto}
+.oj-cta:hover{background:#fff0c8}
+.oj-cta:disabled{opacity:.6;cursor:default}
+.oj-cta svg{flex-shrink:0}
+.oj-export{display:grid;gap:7px;min-width:0;margin-block:8px;line-height:1.35}
+.oj-export small{font-size:12px;white-space:normal}
+@media(max-width:850px){
+ .oj-prizes{grid-template-columns:minmax(0,1fr);padding:12px;gap:16px}
+ .oj-prizes nav{display:flex;scroll-snap-type:x proximity}
+ .oj-prizes nav button{flex:0 0 min(238px,90%);scroll-snap-align:start}
+ .oj-fields input,.oj-fields textarea{font-size:16px}
+ .oj-library header,.oj-library details{padding:14px}
+}
+.oj-file{display:inline-flex;align-items:center;gap:8px;color:#ffefcf;padding:8px 0;cursor:pointer;background:transparent;border:0;font:inherit;font-weight:600;font-size:13px}.oj-file:hover{text-decoration:underline}
+.oj-direct{border:1px solid currentColor;background:transparent;color:inherit;padding:9px 11px;font:inherit;line-height:1.35;font-size:13px;border-radius:8px;cursor:pointer}.oj-direct:hover{text-decoration:underline}.oj-direct:disabled{opacity:.55;cursor:default}

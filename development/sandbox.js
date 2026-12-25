@@ -1,4 +1,4 @@
-import {store as localStorage} from './storage.js';
+import {store as localStorage,oudejaar} from './storage.js';
 import {normalizedEntry} from '../server/site-entry.js';
 import {defaultPresentation} from '../server/presentation-model.js';
 import {regieApi} from './regie-api.js';
@@ -76,5 +76,12 @@ document.addEventListener('click',event=>{
   anchor.href='/assets/vlampie-print/'+layout+'-'+mode+'.pdf';
  }else if(url.pathname==='/spelen'&&!url.searchParams.has('brand')){
   url.searchParams.set('brand','vlampie');url.searchParams.set('demo','1');anchor.href=url.href;
+ }
+ if(oudejaar){
+  const next=new URL(anchor.href);
+  if(['/','/spelen','/regie','/uitzending','/verslag','/spelregels','/bingo','/bingo/'].includes(next.pathname)&&!next.searchParams.has('oudejaar')){
+   next.searchParams.set('oudejaar','1');
+   anchor.href=next.href;
+  }
  }
 },true);

@@ -1,3 +1,4 @@
+import {rundownStop,plannedLottery,rundownAdvanceError} from './rundown.js'
 import {execute} from './live.js'
 import {store,updateRecord} from '../storage.js'
 import {keyFor,read,change} from './model.js'
@@ -35,10 +36,13 @@ export function markShow(id){
 export function pauseForDraw(engine,index){
  if(!rehearsal||!engine.demo||engine.game.brandId!=='vlampie')return true
  const r=engine.runner,game=engine.game
+ // A custom script has its own guest and reveal. The old after-round
+ // interruption would otherwise open a second lottery before the winner.
+ if(r.active&&rundownStop(r.block))return !rundownAdvanceError(game,current(game.id),index,{rehearsal:true})
  if(momentBlocked(game.id))return false
  if(!r.active||r.index<0||r.block?.type!=='round'||index!==r.index+1)return true
  const round=r.plan.blocks.slice(0,index).filter(b=>b.type==='round').length
- if(!round||round>3)return true
+ if(!round||round>3||plannedLottery(game,round))return true
  const m=current(game.id)
  if(!m.cues[round-1].enabled||(m.results[round]&&!m.pending))return true
  if(!m.pending&&engine.waitingLottery!==round){
