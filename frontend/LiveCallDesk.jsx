@@ -79,10 +79,15 @@ function LegacyLiveCallDesk({s,engine,run,compact=false}){
  const participantsConnected=connected(call,'host')&&connected(call,'player'),savedContext=call?.context||{},contextDirty=hasCall&&['callName','pronunciation','reason','note'].some(key=>(context[key]||'')!==(savedContext[key]||'')),settings=state.settings?.gameId&&state.settings.gameId!==s.game.id?null:state.settings,configured=!!settings?.configured;
  const prepared=['vlampie-v5-prepared-v1','vlampie-v51-presenter-v1'].includes(call?.callProfile)&&call.mode==='prepared',v51=settings?.presenter?.available===true;
  useEffect(()=>{if(v51&&maxSeconds>45)setMaxSeconds(45);},[v51]);
+ const practice=!v5Prepared&&s.game.testOnly===true&&s.game.repetitie?.version===1;
  const privateRehearsal=v5Prepared&&s.game.technicalFixture?.broadcastTag==='vlampie-v5-private-broadcast-v1',selfHosted=privateRehearsal&&settings?.source==='private-rehearsal-self-hosted';
  const showServer=!v5Prepared&&settings?.source==='show-self-hosted'&&settings.scope==='vlampie-oudejaar';
- const connectionLabel=showServer||selfHosted?'EIGEN LIVEKIT-SERVER':settings?'LIVEKIT CLOUD':'LIVEKIT';
- const connectionHint=showServer
+ const connectionLabel=practice?'LIVEKIT · REPETITIE':showServer||selfHosted?'EIGEN LIVEKIT-SERVER':settings?'LIVEKIT CLOUD':'LIVEKIT';
+ const connectionHint=practice
+  ?configured&&settings.scope==='vlampie-oudejaar-repetitie'&&settings.connectionTest?.tested
+   ?'De aparte belserver voor de repetitie is bereikbaar. Controleer het geluid met een testgezin en het uitzendvenster.'
+   :'De aparte belverbinding voor de repetitie is nog niet bevestigd. Ververs de wachtrij.'
+  :showServer
   ?configured&&settings.connectionTest?.tested
    ?'De eigen LiveKit-server voor de oudejaarsshow is bereikbaar. Controleer het geluid ook met de regie, het uitzendvenster en een tweede apparaat.'
    :'De verbinding met de eigen LiveKit-server is nog niet bevestigd. Ververs de wachtrij om opnieuw te controleren.'
