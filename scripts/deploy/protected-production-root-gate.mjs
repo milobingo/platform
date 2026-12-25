@@ -79,13 +79,13 @@ async function validateReleaseException(raw,{profile,policy,ci,staging,productio
 // the five unverified observations as such. It cannot grant an environment
 // approval, and needs a separate private binding for the actual Actions run.
 function validateShowDispatch(raw,{profile,policy,ci,staging,production,now}){
- const release='0aa63e21d44c429e52098715a5704b83cb5b666a',owner=212954104;
+ const release='6aab99e1e840ab5a06739a5d6ebc35a5420c6e03',owner=212954104;
  const checked=now??Date.now(),created=Date.parse(production.created_at);
- const until=Date.parse('2026-12-25T02:00:00Z');
+ const until=Date.parse('2026-12-25T05:00:00Z');
  requireValue(profile.siteId==='milobingo-production'&&ci.sha===release&&
-  ci.ciRuns.length===1&&ci.ciRuns[0].runId===51697343626&&ci.ciRuns[0].attempt===1,
+  ci.ciRuns.length===1&&ci.ciRuns[0].runId===51720632778&&ci.ciRuns[0].attempt===1,
   'The show release requires the designated source and successful main checks');
- requireValue(staging.id===51700048142&&staging.releaseId==='51700048142-1'&&
+ requireValue(staging.id===51723146477&&staging.releaseId==='51723146477-1'&&
   staging.configVersion==='staging-vlampie-v5-2026-12-15'&&
   profile.configVersion==='production-2026-11-15-v1'&&Array.isArray(policy.allowedConfigIds)&&
   policy.allowedConfigIds.length===1&&policy.allowedConfigIds[0]===profile.configVersion,
@@ -93,7 +93,7 @@ function validateShowDispatch(raw,{profile,policy,ci,staging,production,now}){
  requireValue(production.head_sha===ci.branchHead&&production.run_attempt===1&&
   production.actor?.id===owner&&production.triggering_actor?.id===owner,
   'The show release requires a first dispatch by the owner from current main');
- requireValue(staging.notBefore>=Date.parse('2026-12-25T00:38:00Z')&&staging.notBefore<=created&&
+ requireValue(staging.notBefore>=Date.parse('2026-12-25T03:45:00Z')&&staging.notBefore<=created&&
   created<=checked&&checked<Math.min(until,created+15*60*1000),
   'The show release is outside its deployment window');
  const observations=Object.fromEntries(PROTECTED_PRODUCTION_ACCEPTANCE_CHECKS.map(name=>[name,'unconfirmed']));
