@@ -4,6 +4,7 @@ import {LiveKitMedia} from './livekit-media.js';
 import {LiveCallOutput} from './live-call-output.js';
 import {makeLiveCall,transitionLiveCall,returnLiveCall,callContext} from '../server/live-call-model.js';
 import {CHARACTERS} from '../server/characters.js';
+import {isOudejaarsShow} from '../server/vlampie-v5-minigames.js';
 import {scheduleCallCue,reserveCallCue,skipCallCue,completeCallCue} from '../server/call-cues.js';
 
 const noop=()=>{};
@@ -135,7 +136,33 @@ export class LiveCallRuntime{
  async privateMic(enabled){if(!this.matchesGame)throw Error('Open eerst de show die bij dit belmoment hoort.');if(this.demo){this.mediaState={...this.mediaState,micMuted:!enabled,simulated:true};this.emit();return;}await this.ensureMedia().setPrivateMic(enabled);this.emit();}
  async stop(){this.generation++;if(!this.active||['returning','returned'].includes(this.call.phase))return;void this.media?.disconnect();void this.output?.stop();if(this.demo){this.demoAction('cancel',{});return;}try{this.acceptResponse(await this.connection.action('cancel'));}catch(e){this.error=e.message;this.emit();throw e;}}
  cancel(){return this.stop();}
- async loadSettings(){if(!this.engine.isOutput&&this.engine.game?.brandId==='vlampie'&&this.engine.game.vlampieV5?.profile==='duindorp-v22'&&this.engine.game.technicalFixture?.broadcastTag==='vlampie-v5-private-broadcast-v1'){const data=await this.connection.poll(),settings=data?.privateConfiguration;if(settings?.gameId!==this.gameId||settings.scope!=='private-broadcast-rehearsal'||settings.source!=='private-rehearsal-self-hosted')throw Error('De beschermde besloten belverbinding is niet bevestigd.');this.settings=settings;this.engine.vlampieV51Presenter=settings.presenter?.available===true;}else this.settings=await this.request('/api/livekit/settings');this.emit();return this.settings;}
+ async loadSettings(){
+  const {game,isOutput}=this.engine,id=this.gameId,host=!isOutput&&!this.demo&&game?.brandId==='vlampie'&&!!id;
+  const rehearsal=host&&game.vlampieV5?.profile==='duindorp-v22'&&game.technicalFixture?.broadcastTag==='vlampie-v5-private-broadcast-v1';
+  const show=host&&game.date==='2026-12-31T10:00:00.000Z'&&!game.testOnly&&isOudejaarsShow(game);
+  const current=()=>!this.disposed&&id===this.gameId;
+  let settings;
+  if(show||rehearsal||this.settings?.gameId){this.settings=null;this.emit();}
+  if(show||rehearsal){
+   const data=await this.connection.poll();
+   if(!current())return null;
+   if(rehearsal){
+    settings=data?.privateConfiguration;
+    if(settings?.gameId!==id||settings.scope!=='private-broadcast-rehearsal'||settings.source!=='private-rehearsal-self-hosted')throw Error('De beschermde besloten belverbinding is niet bevestigd.');
+    this.engine.vlampieV51Presenter=settings.presenter?.available===true;
+   }else if(data?.callConfiguration!=null){
+    const value=data.callConfiguration;
+    if(value.gameId!==id||value.scope!=='vlampie-oudejaar'||value.source!=='show-self-hosted')throw Error('De belverbinding voor deze show is niet bevestigd.');
+    settings={gameId:id,scope:value.scope,source:value.source,configured:value.configured===true,
+     connectionTest:{tested:value.connectionTest?.tested===true,testedAt:value.connectionTest?.testedAt??null}};
+   }
+  }
+  if(!settings)settings=await this.request('/api/livekit/settings');
+  if(!current())return null;
+  this.settings=settings;
+  this.emit();
+  return settings;
+ }
  mountOutput(root){if(!this.engine.isOutput)return noop;this.outputRoot=root;if(!this.output)this.output=new this.Output({engine:this.engine,media:this.ensureMedia(),api:this.connection,onChange:()=>this.emit()});this.output.mount(root);void this.output.sync(this.call);return()=>{};}
  stagePatch(base){if(!this.onAir)return base;const liveBase={...base,showCue:null,movement:null,magic:null};if(this.output)return this.output.stagePatch(liveBase);const c=this.call,level=this.demo?0:Math.max(0,Math.min(1,Number(c.voiceLevel)||0)),speaking=level>.035;return {...liveBase,hostId:c.characterId,speakerId:c.characterId,camera:'host',speaking,mouth:Math.min(.95,level*1.25),motion:speaking?'speak':'listen',paused:false,caption:this.demo?'SIMULATIE · Hoi '+c.context.callName+'!':'',liveCall:{id:c.id,gameId:c.gameId,name:c.context.callName,phase:c.phase,mode:c.mode,characterId:c.characterId,simulated:this.demo},show:{...base.show,scene:'call',liveCall:true,paused:false}};}
  dispose(){if(this.disposed)return;this.disposed=true;clearInterval(this.timer);globalThis.window?.removeEventListener?.('pagehide',this.pagehide);this.connection.dispose();this.media?.dispose();this.output?.dispose();this.listeners.clear();}

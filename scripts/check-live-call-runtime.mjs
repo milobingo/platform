@@ -5,6 +5,7 @@ import {LiveCallRuntime} from '../frontend/live-call-runtime.js';
 import {makeGame,generateBooks} from '../server/bingo-model.js';
 import {makeLiveCall,transitionLiveCall} from '../server/live-call-model.js';
 import {CHARACTERS} from '../server/characters.js';
+import {maakOudejaarsplan} from '../server/oudejaarsplan.js';
 
 const noop=()=>{};
 const deferred=()=>{let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});return {promise,resolve,reject};};
@@ -165,6 +166,55 @@ for(const characterId of Object.keys(CHARACTERS)){
 {
  const f=fixture({demo:false}),gate=deferred();let outputTicks=0;f.engine.isOutput=true;f.engine.remoteStage={gameId:f.engine.game.id};f.runtime.lastGame=f.runtime.gameId;f.runtime.output={state:()=>({phase:'connecting'}),sync:()=>gate.promise,tick:()=>outputTicks++,dispose(){}};
  await f.runtime.tick();assert.equal(outputTicks,1);assert.equal(f.runtime.ticking,false);gate.resolve();await turn();f.runtime.dispose();
+}
+
+// Only the matching ordinary show can use its own call server. An untested
+// server remains untested and the private presenter profile stays separate.
+{
+ const {runtime,engine,realRequests}=fixture({demo:false});
+ const date='2026-12-31T10:00:00.000Z';
+ const game=makeGame({title:'Oefenshow',brandId:'vlampie',date},'host','https://bingo.example');
+ game.plan=maakOudejaarsplan(game.plan);
+ engine.game=game;
+ const show={gameId:game.id,scope:'vlampie-oudejaar',source:'show-self-hosted',configured:true,connectionTest:{tested:true,testedAt:1000}};
+ runtime.connection.poll=async()=>({callConfiguration:{...show,presenter:{available:true}}});
+ assert.deepEqual(await runtime.loadSettings(),show);
+ assert(!engine.vlampieV51Presenter);
+ show.connectionTest.tested=false;
+ assert.equal((await runtime.loadSettings()).connectionTest.tested,false);
+ for(const field of ['gameId','source','scope']){
+  const before=show[field];
+  show[field]='other';
+  await assert.rejects(runtime.loadSettings(),/niet bevestigd/);
+  assert.equal(runtime.getSnapshot().settings,null);
+  show[field]=before;
+ }
+ assert.deepEqual(realRequests,[]);
+ runtime.connection.poll=async()=>({cues:[]});
+ await runtime.loadSettings();
+ game.date='2027-01-01T10:00:00.000Z';
+ runtime.connection.poll=async()=>{throw Error('No show configuration expected');};
+ await runtime.loadSettings();
+ game.date=date;
+ game.testOnly=true;
+ await runtime.loadSettings();
+ delete game.testOnly;
+ assert.deepEqual(realRequests,Array(3).fill('/api/livekit/settings'));
+ game.vlampieV5={profile:'duindorp-v22'};
+ game.technicalFixture={broadcastTag:'vlampie-v5-private-broadcast-v1'};
+ runtime.connection.poll=async()=>({callConfiguration:show});
+ await assert.rejects(runtime.loadSettings(),/besloten belverbinding/);
+ const rehearsal={...show,scope:'private-broadcast-rehearsal',source:'private-rehearsal-self-hosted'};
+ runtime.connection.poll=async()=>({privateConfiguration:rehearsal});
+ assert.equal(await runtime.loadSettings(),rehearsal);
+ const pending=deferred();
+ runtime.connection.poll=()=>pending.promise;
+ const loading=runtime.loadSettings();
+ engine.game={...game,id:'other'};
+ pending.resolve({privateConfiguration:rehearsal});
+ assert.equal(await loading,null);
+ assert.equal(runtime.getSnapshot().settings,null);
+ runtime.dispose();
 }
 
 // The new compact card's demo route schedules without a hold, then uses the

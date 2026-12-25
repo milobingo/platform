@@ -1,3 +1,4 @@
+import {isOudejaarsShow} from './vlampie-v5-minigames.js';
 import {bookCanParticipate} from './bingo-model.js';
 import {playerIdentity} from './player-identity.js';
 import {BingoStore} from './bingo-store.js';
@@ -31,10 +32,41 @@ export function privateRehearsalLivekitConfiguration(input){
  if(!url||url.protocol!=='wss:'||url.username||url.password||url.port||url.pathname!=='/'||url.search||url.hash||!url.hostname.includes('.')||/^\d+(?:\.\d+){3}$/.test(url.hostname)||!/^[A-Za-z0-9_-]{8,160}$/.test(input.apiKey||'')||typeof input.apiSecret!=='string'||input.apiSecret.length<32||input.apiSecret.length>500)throw livekitError('De beschermde besloten LiveKit-verbinding is onvolledig.',503);
  const value={url:url.origin,apiKey:input.apiKey,apiSecret:input.apiSecret,connectionTest:{tested:false,testedAt:null}};privateRehearsalConfigurations.add(value);return value;
 }
+// Scope this server-side choice to the regular New Year's show. Keep Cloud
+// credentials and an explicit opt-out authoritative. Never persist or expose
+// the protected broadcast configuration via the settings or family API.
+const showConnections=new WeakSet();
+const recentTests=new Map();
+export async function showCallTransport(env,game,fetcher=fetch,{fresh=false,verify=true}={}){
+ if(env.NATIVE_PROVIDER_SETTINGS!==true||env.APP_URL!=='https://milo.dgwebservices.nl'||
+    game?.date!=='2026-12-31T10:00:00.000Z'||game.testOnly||!isOudejaarsShow(game))return null;
+ if(fresh&&(!game.production?.calls?.enabled||game.status==='finished'||game.cancelledAt))
+  throw livekitError('Aanmelden voor bellen staat voor deze show dicht.',403);
+ const cloud=await livekitSettings(env);
+ if(cloud.source!=='none'||cloud.mode!=='environment')return null;
+ const {broadcastConfiguration}=await import('./program-broadcast.js');
+ const config=await broadcastConfiguration(env);
+ if(config?.url!=='wss://milo.dgwebservices.nl')return null;
+ const key=await livekitCredentialFingerprint(config),cached=recentTests.get(key);
+ if(!fresh&&cached&&cached.until>Date.now())return cached.value;
+ recentTests.delete(key);
+ const value=privateRehearsalLivekitConfiguration(config);
+ showConnections.add(value);
+ // A probe outage must not prevent revocation or room cleanup.
+ if(!verify)return value;
+ await roomService(value,'ListRooms',{},fetcher);
+ const testedAt=Date.now();
+ value.connectionTest=Object.freeze({tested:true,testedAt});
+ Object.freeze(value);
+ recentTests.set(key,{value,until:testedAt+60000});
+ while(recentTests.size>4)recentTests.delete(recentTests.keys().next().value);
+ return value;
+}
 const environmentManaged=env=>!!(env.LIVEKIT_URL||env.LIVEKIT_API_KEY||env.LIVEKIT_API_SECRET);
 export const livekitCredentialFingerprint=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',encoder.encode(JSON.stringify([value.url,value.apiKey,value.apiSecret])))),byte=>byte.toString(16).padStart(2,'0')).join('');
 const credentialFingerprint=livekitCredentialFingerprint;
 export async function livekitSettings(env){
+ if(showConnections.has(env.SHOW_LIVEKIT))return {source:'show-self-hosted',value:env.SHOW_LIVEKIT};
  if(privateRehearsalConfigurations.has(env.PRIVATE_REHEARSAL_LIVEKIT))return {source:'private-rehearsal-self-hosted',value:env.PRIVATE_REHEARSAL_LIVEKIT};
  if(env.NATIVE_PROVIDER_SETTINGS){
   const saved=await readPrivateSetting(env,NATIVE_LIVEKIT),record=saved.value;
@@ -59,8 +91,14 @@ export async function roomService(settings,method,body={},fetcher=fetch,{ignoreM
  if(!livekitConfigured(settings))throw livekitError('Stel eerst de aparte LiveKit Cloud-koppeling in.',503);
  const room=body.room||body.name,video=method==='ListRooms'?{roomList:true}:['CreateRoom','DeleteRoom'].includes(method)?{roomCreate:true}:{roomAdmin:true,room};
  const token=await livekitJwt(settings,{video},{ttl:60,now}),url=settings.url.replace(/^wss:/,'https:')+'/twirp/livekit.RoomService/'+method;
- const response=await fetcher(url,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(12000)});
+ const response=await fetcher(url,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body),redirect:'error',signal:AbortSignal.timeout(12000)});
  if(!response.ok){let code='';try{code=(await response.json()).code||'';}catch{}if(ignoreMissing&&['not_found','participant_not_found','room_not_found'].includes(code))return {};throw livekitError(response.status===401||response.status===403?'LiveKit accepteert deze projectgegevens niet. Controleer de URL, API-key en API-secret.':'De LiveKit-verbinding kon niet worden bevestigd. De trekking blijft geblokkeerd.',502);}
+ if(showConnections.has(settings)&&method==='ListRooms'){
+  const result=await response.json().catch(()=>null);
+  if(!result||typeof result!=='object'||Array.isArray(result)||result.error||result.code||
+    (result.rooms!==undefined&&!Array.isArray(result.rooms)))throw livekitError('De eigen belserver gaf geen geldige reactie.',502);
+  return result;
+ }
  try{return await response.json();}catch{return {};}
 }
 export async function manageLivekitSettings(request,env,body,fetcher=fetch){
@@ -152,7 +190,7 @@ export async function handleLiveKit(request,env,fetcher=fetch){
    // exception never persists or weakens the ordinary Cloud settings.
    const {broadcastConfiguration}=await import('./program-broadcast.js'),configuration=await broadcastConfiguration(env);if(!configuration)throw livekitError('De beschermde eigen uitzendserver is nog niet ingericht.',503);
    settings=privateRehearsalLivekitConfiguration(configuration);await roomService(settings,'ListRooms',{},fetcher);
-  }else settings=(await livekitSettings(env)).value;
+  }else settings=await showCallTransport(env,row.data,fetcher,{fresh:true})??(await livekitSettings(env)).value;
   if(!livekitConfigured(settings))throw livekitError('De host heeft LiveKit Cloud nog niet gekoppeld. Er is geen echte verbindingsproef gestart.',503);
   const now=Date.now(),ttl=privateBroadcast?Math.min(60,Math.floor(((vlampieV5Configuration(env,row.data.id)?.expiresAt||0)-now)/1000)):60;if(ttl<1)throw livekitError('De besloten verbindingsproef is verlopen.',403);
   await store.mutate(row.data.id,{},g=>{const checks=g.livekitPreflights??={},old=checks[identity.user]||{at:0,count:0};if(old.at>now-20000||old.count>=30)throw livekitError('Wacht even voordat je de verbinding opnieuw test.',429);checks[identity.user]={at:now,count:old.count+1};});
