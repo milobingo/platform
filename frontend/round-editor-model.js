@@ -1,4 +1,5 @@
 import {createBlock,newId} from '../server/plan-model.js';
+import {isOudejaarsShow} from '../server/vlampie-v5-minigames.js';
 
 export const roundBlocks=plan=>(plan.blocks||[]).filter(block=>block.type==='round');
 const live=game=>game.status!=='draft';
@@ -8,7 +9,7 @@ export function roundEditAccess(game,{demo=false,busy=false,runnerActive=false}=
  const rulesBound=!demo&&!!game.rulesPublication&&(participating||orders.length>0);
  const cardsBound=!demo&&(books.length>0||orders.some(order=>!['cancelled','rejected'].includes(order.status)));
  return {locked,rulesBound,structureLocked:locked||rulesBound||cardsBound,goalsLocked:locked||rulesBound,
-  message:!demo&&live(game)?'Deze show is gestart. Rondes en patronen blijven bewaard; ga verder in de live regie.':runnerActive?'Stop eerst de repetitie om rondes te wijzigen.':rulesBound?'De rondes, patronen en prijzen staan vast voor bestaande deelnemers of bestellingen. Maak een nieuwe show voor andere spelregels.':cardsBound?'Er zijn al rondekaarten gemaakt. Het aantal, de namen en de volgorde van de rondes staan vast voor deze boekjes.':busy?'Wacht tot de huidige actie klaar is.':''};
+  message:!demo&&live(game)?'Deze show is gestart. Rondes en patronen blijven bewaard. Ga verder in de live regie.':runnerActive?'Stop eerst de repetitie om rondes te wijzigen.':rulesBound&&isOudejaarsShow(game)?'De rondes en patronen staan vast voor bestaande deelnemers of bestellingen. Verander de prijzen bij Prijzen per moment.':rulesBound?'De rondes, patronen en prijzen staan vast voor bestaande deelnemers of bestellingen. Maak een nieuwe show voor andere spelregels.':cardsBound?'Er zijn al rondekaarten gemaakt. Het aantal, de namen en de volgorde van de rondes staan vast voor deze boekjes.':busy?'Wacht tot de huidige actie klaar is.':''};
 }
 export function fullCardPattern(pattern){return pattern?.variant==='fixed'&&Array.from({length:25},(_,cell)=>cell).every(cell=>cell===12&&pattern.freeCenter||pattern.cells.includes(cell));}
 function findRound(plan,id){const round=roundBlocks(plan).find(block=>block.id===id);if(!round)throw Error('Deze ronde bestaat niet meer. Open het draaiboek opnieuw.');return round;}

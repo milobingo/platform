@@ -3,6 +3,7 @@ import {ArrowUp,ArrowDown,Plus,Trash2,BookOpen,ShieldCheck} from 'lucide-react';
 import {Button,Badge,Panel,Field,Pattern} from './components.jsx';
 import {isStandardMiloGame,patternRequirement} from '../server/standard-show.js';
 import {roundBlocks,roundEditAccess,addRound,removeRound,moveRound,addRoundGoal,removeRoundGoal,changeRoundGoal,canMoveRoundGoal,moveRoundGoal} from './round-editor-model.js';
+import {isOudejaarsShow} from '../server/vlampie-v5-minigames.js';
 import './round-editor.css';
 
 const accessFor=s=>roundEditAccess(s.game,{demo:s.demo,busy:s.working,runnerActive:s.runner?.active});
@@ -17,6 +18,7 @@ export function RoundGoalsEditor({s,operator,run,round,onChange}){
   <ol className="mf-round-step-list">{round.goals.map((goal,index)=>{const pattern=plan.patterns.find(value=>value.id===goal.patternId);return <li key={goal.id} data-goal-id={goal.id}>
    <div className="mf-round-step-pattern"><Pattern pattern={pattern}/><Badge tone="purple">{index+1}</Badge></div>
    <div className="mf-round-step-fields"><Field label={`Patroon prijsstap ${index+1}`}><select value={goal.patternId} disabled={access.goalsLocked} onChange={event=>edit(value=>changeRoundGoal(value,round.id,goal.id,'patternId',event.target.value))}>{plan.patterns.map(item=><option key={item.id} value={item.id}>{item.title}</option>)}</select></Field><small className="mf-round-pattern-rule">{patternRequirement(pattern)}</small><Field label={`Prijs prijsstap ${index+1}`}><select value={goal.prizeId} disabled={access.goalsLocked} onChange={event=>edit(value=>changeRoundGoal(value,round.id,goal.id,'prizeId',event.target.value))}>{!goal.prizeId&&<option value="">Kies een prijs</option>}{plan.prizes.map(item=><option key={item.id} value={item.id}>{item.title}</option>)}</select></Field>
+    {isOudejaarsShow(s.game)&&!access.locked&&<a className="oj-edit-prize" href={'#/script/prizes/'+round.id+'/'+goal.id}>Prijs voor dit patroon bewerken</a>}
     <div className="mf-round-step-actions"><Button kind="text" icon={ArrowUp} aria-label={`Prijsstap ${index+1} hoger`} disabled={access.goalsLocked||!canMoveRoundGoal(plan,round,goal.id,-1)} onClick={()=>edit(value=>moveRoundGoal(value,round.id,goal.id,-1))}>Hoger</Button><Button kind="text" icon={ArrowDown} aria-label={`Prijsstap ${index+1} lager`} disabled={access.goalsLocked||!canMoveRoundGoal(plan,round,goal.id,1)} onClick={()=>edit(value=>moveRoundGoal(value,round.id,goal.id,1))}>Lager</Button><Button kind="text" icon={Trash2} aria-label={`Prijsstap ${index+1} verwijderen`} disabled={access.goalsLocked||round.goals.length<=1} onClick={()=>edit(value=>removeRoundGoal(value,round.id,goal.id))}>Verwijderen</Button></div>
    </div></li>;})}</ol>
   <Button icon={Plus} disabled={access.goalsLocked||round.goals.length>=10} onClick={()=>edit(value=>addRoundGoal(value,round.id))}>Patroon en prijs toevoegen</Button>

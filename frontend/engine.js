@@ -33,6 +33,8 @@ import {PreparedShowAudio} from './prepared-show-audio.js';
 import {premierePlan,PREMIERE_TITLE,PREMIERE_DATE} from '../server/premiere-plan.js';
 import {manualCueAvailability,manualCuePlaybackHeld,resultSpeakingCues} from '../server/manual-cues.js';
 import {addRound,roundBlocks,roundEditAccess} from './round-editor-model.js';
+import {prijswijzigingToegestaan} from '../server/game-rules.js';
+import {pasPrijsAan} from './oudejaarsprijzen.js';
 import {MILO_BANTER,NUMBER_NINE_AUDIENCE,FIXED_SHOW_SPEECH,bingoNumberText,SPEECH_POLICY_VERSION} from '../public/bingo-speech.js';
 import {normalizeProduction} from '../server/production-model.js';
 import {normalizeShowTime} from '../server/show-time.js';
@@ -231,7 +233,7 @@ export class StudioEngine{
  makePreparationAutosave(){return new PreparationAutosave({
   read:()=>({id:this.game.id,demo:this.demo,brand:this.production,...preparationFields(this.game)}),
   persist:async(value,revision)=>{
-   const issues=planIssues(normalizePlan(value.plan,{studioProfile:vlampieV22Profile(this.game)}));if(issues.length)throw Error(issues[0]);
+   const issues=planIssues(normalizePlan(this.preparationSaveOptions?.plan??value.plan,{studioProfile:vlampieV22Profile(this.game)}));if(issues.length)throw Error(issues[0]);
    if(value.demo){const saved=preparation({...this.game,...value,settings:{...this.game.settings,...value.settings}});if(preview)preview.localSnapshot({...this.game,...saved,preparationRevision:revision+1});else localStorage.setItem('mf-rehearsal-plan-'+value.brand,JSON.stringify(saved));return {game:{...this.game,...saved,preparationRevision:revision+1}};}
    return bingoApi('/games/'+value.id,{method:'PUT',body:{...preparationFields(value),expectedPreparationRevision:revision,...(this.preparationSaveOptions||{})}});
   },
@@ -408,12 +410,35 @@ export class StudioEngine{
   return this.createShow(PREMIERE_TITLE,PREMIERE_DATE,'milo',{plan:premierePlan(),settings:{rulesProfile:STANDARD_MILO_PROFILE,mode:'auto'}});
  }
  async savePlan(options={}){this.preparationSaveOptions=options;try{await this.flushPreparation();}finally{this.preparationSaveOptions=null;}}
+ async saveOudejaarsPrijs(slot,fields,cues){
+  this.assertPlayableShow();
+  if(this.starting||this.runner.active||this.preparationAutosave.inflight)throw Error('Wacht tot de huidige actie is afgerond.');
+  const plan=structuredClone(this.game.plan);
+  const update=pasPrijsAan(plan,slot,fields,cues);
+  if(this.demo){
+   this.editPlan(draft=>{Object.assign(draft,plan);if(!plan.prizeSpeeches)delete draft.prizeSpeeches;});
+   await this.savePlan(update.options);
+  }else{
+   if(!prijswijzigingToegestaan(this.game,plan))throw Error('De prijzen van deze show staan vast.');
+   // Keep the current prize and its image visible until the owner-only PUT
+   // confirms the entire change, including any shared raffle binding.
+   this.preparationAutosave.mark({schedule:false});
+   await this.savePlan({...update.options,plan});
+  }
+  return update;
+ }
  editPlan(mutator){this.assertPlayableShow();if(this.starting)throw Error('De show wordt gestart. Wacht tot de start is bevestigd voordat je verder bewerkt.');if(this.game.status!=='draft'&&!this.demo)throw Error('De show is gestart; gebruik de live regie.');if(this.runner.active)throw Error('Stop eerst de repetitie voordat je het draaiboek bewerkt.');const next=structuredClone(this.game),access=roundEditAccess(this.game,{demo:this.demo});mutator(next.plan);
   if(next.plan.prizeSpeeches){
    next.plan.prizeSpeeches=next.plan.prizeSpeeches.filter(line=>next.plan.blocks.some(b=>b.type==='round'&&b.id===line.roundId&&b.goals.some(goal=>goal.id===line.goalId)));
    if(!next.plan.prizeSpeeches.length)delete next.plan.prizeSpeeches;
   }
-  if(next.plan.blocks.filter(b=>b.type==='random-call').length>2)throw Error('Een Milo-show heeft maximaal twee willekeurige belmomenten.');if(access.structureLocked&&JSON.stringify(roundBlocks(this.game.plan).map(b=>[b.id,b.title]))!==JSON.stringify(roundBlocks(next.plan).map(b=>[b.id,b.title])))throw Error(access.message);if(access.goalsLocked&&JSON.stringify([roundBlocks(this.game.plan).map(b=>[b.id,b.goals,b.interval,b.newBoard]),this.game.plan.patterns,this.game.plan.prizes])!==JSON.stringify([roundBlocks(next.plan).map(b=>[b.id,b.goals,b.interval,b.newBoard]),next.plan.patterns,next.plan.prizes]))throw Error(access.message);this.game=next;this.dirty=true;this.emit();}
+  if(next.plan.blocks.filter(b=>b.type==='random-call').length>2)throw Error('Een Milo-show heeft maximaal twee willekeurige belmomenten.');
+  const structure=plan=>roundBlocks(plan).map(b=>[b.id,b.title]);
+  const goals=plan=>[roundBlocks(plan).map(b=>[b.id,b.goals,b.interval,b.newBoard]),plan.patterns,plan.prizes];
+  if(access.structureLocked&&JSON.stringify(structure(this.game.plan))!==JSON.stringify(structure(next.plan)))throw Error(access.message);
+  if(access.goalsLocked&&JSON.stringify(goals(this.game.plan))!==JSON.stringify(goals(next.plan))&&!prijswijzigingToegestaan(this.game,next.plan))throw Error(access.message);
+  this.game=next;this.dirty=true;this.emit();
+ }
  addBlock(type){if(type==='random-call'&&(this.production!=='milo'||this.game.plan.blocks.filter(block=>block.type==='random-call').length>=2))throw Error('Een Milo-show heeft precies twee willekeurige belmomenten. Verplaats of bewerk een bestaand moment.');if(type==='show'&&this.production!=='milo')throw Error('Deze showelementen horen bij Milo & Friends.');this.editPlan(plan=>{if(type==='round'){const round=addRound(plan,{production:this.production,speakerId:this.hostId});this.selectedCue=plan.blocks.indexOf(round);return;}const b=createBlock(type,{...plan,leadId:this.hostId},this.production);b.speakerId=type==='magic'?'milo':this.hostId;if(type==='magic')b.magicId='star-hat';plan.blocks.splice(Math.max(0,plan.blocks.length-1),0,b);this.selectedCue=plan.blocks.indexOf(b);});}
  async generate(count,mode='color',layout){this.assertPlayableShow();return this.task(async()=>{await this.flushPreparation();if(this.demo){generateBooks(this.game,count,crypto.randomUUID(),Date.now(),{mode,layout});return;}await this.post('generate',{count,printMode:mode,printLayout:layout});},this.demo?'Unieke oefenboekjes gegenereerd.':'Unieke boekjes en printbatch aangemaakt.');}
  async saveCharacter(id,settings){if(!ALL_CHARACTER_IDS.includes(id))throw Error('Open eerst een geldig personage via Personages.');return this.task(async()=>{const r=await jsonFetch('/api/characters/'+id,{settings,revision:this.characterRevision},'PUT',{'X-Milo-Characters':'1'});this.characters=r.characters;this.characterRevision=r.revision;this.settingsReady=true;},'Personage-instellingen opgeslagen.');}

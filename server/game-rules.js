@@ -1,21 +1,24 @@
 import {brandId} from './show-brands.js';
+import {publishedPrizeRounds} from './jaarwisselingsprijzen.js';
+export {prijswijzigingToegestaan} from './jaarwisselingsprijzen.js';
 import {automaticRules,isStandardMiloGame,STANDARD_DRAW_INTERVAL_MS,patternRequirement} from './standard-show.js';
 
 // The participation contract comes from the same values used by the game
 // server. Editable presentation copy is supplementary and cannot remove it.
 const fail=(message,code='rules_unpublished')=>{throw Object.assign(new Error(message),{status:409,code});};
 export function rulesContract(game){
- const s=game.settings||{},p=game.production||{};
+ const s=game.settings||{},p=game.production||{},printed=publishedPrizeRounds(game);
  return {format:1,gameId:game.id,brandId:brandId(game),
   claimSeconds:s.claimSeconds??30,retroBalls:s.retroBalls??3,cooldownSeconds:s.cooldownSeconds??60,falseLimit:s.falseLimit??3,
   emptyLimit:p.emptyLimit??3,emptyCooldownSeconds:p.emptyCooldownSeconds??120,
   chanceUnit:'book',maxBooksPerAccount:150,maxOrderQuantity:game.ordering?.maxQuantity??30,
   consolationEnabled:s.consolationEnabled===true,consolationPrizeTitle:s.consolationPrizeTitle||'Een kleine verrassing',
   ...(isStandardMiloGame(game)?{drawIntervalSeconds:STANDARD_DRAW_INTERVAL_MS/1000}:{}),
-  rounds:(game.plan?.blocks||[]).filter(b=>b.type==='round').map(r=>({id:r.id,title:r.title,goals:r.goals.map(g=>{
+  rounds:(game.plan?.blocks||[]).filter(b=>b.type==='round').map((r,i)=>({id:r.id,title:r.title,goals:r.goals.map((g,j)=>{
    const pattern=game.plan.patterns.find(x=>x.id===g.patternId),prize=game.plan.prizes.find(x=>x.id===g.prizeId);
+   const original=printed?.[i]?.id===r.id&&printed[i].goals?.[j]?.id===g.id?printed[i].goals[j].prize:null;
    return {id:g.id,pattern:pattern?{id:pattern.id,title:pattern.title,cells:[...pattern.cells].sort((a,b)=>a-b),freeCenter:true,variant:pattern.variant||'fixed'}:null,
-    prize:prize?{id:prize.id,title:prize.title,description:prize.description||''}:null};
+    prize:prize?{id:original?.id??prize.id,title:original?.title??prize.title,description:original?.description??prize.description??''}:null};
   })}))};
 }
 export function bindingRules(contract){

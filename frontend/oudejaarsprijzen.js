@@ -1,19 +1,21 @@
 import {normalizePlan} from '../server/plan-model.js';
 import {prizeSpeech} from '../public/bingo-speech.js';
 
+export const verrassing='Verrassing';
+export const legePrijs=(prijs,foto)=>prijs?.title===verrassing&&!prijs.description&&!prijs.image&&!foto;
+
 export function oudejaarsplan(plan){
  return plan?.leadId==='vlampie'&&plan.blocks.some(b=>b.id==='v31-intro');
 }
 export function lotingPrijzen(plan){
  for(let nr=1;nr<=3;nr++){
   const id='v31-prijs-loting-'+nr;
-  if(!plan.prizes.some(p=>p.id===id))plan.prizes.push({id,title:'Prijs loting '+nr,description:'',image:''});
+  if(!plan.prizes.some(p=>p.id===id))plan.prizes.push({id,title:verrassing,description:'',image:''});
  }
  return plan;
 }
 
-// Preserve the printed goal IDs. Only split an award when the operator
-// actually changes a shared name or description for a particular step.
+// Goal and pattern identities always stay with the printed card.
 export function prijsmomenten(plan,cues=[]){
  const rows=[];
  for(const [index,b] of plan.blocks.filter(b=>b.type==='round').entries()){
@@ -32,31 +34,36 @@ export function prijsmomenten(plan,cues=[]){
  }
  return rows;
 }
-export function standaardPrijszin(title){return prizeSpeech(title);}
+export function standaardPrijszin(title){return prizeSpeech(title.trim()||verrassing);}
 
 export function pasPrijsAan(plan,slot,fields,cues=[]){
  const rows=prijsmomenten(plan,cues),row=rows.find(x=>x.key===slot.key);
- if(!row?.prize||row.prize.id!==slot.prize?.id||slot.prize.title!==row.prize.title||slot.prize.description!==row.prize.description||row.speech!==slot.speech)
+ if(!row?.prize||row.prize.id!==slot.prize?.id||slot.prize.title!==row.prize.title||slot.prize.description!==row.prize.description||slot.prize.image!==row.prize.image||row.speech!==slot.speech)
   throw Error('De prijs is intussen gewijzigd. Open dit moment opnieuw.');
- const title=fields.title.trim(),description=fields.description.trim(),speech=fields.speech.trim();
- if(!title||title.length>90||description.length>180||Array.from(speech).length>10000)throw Error('Controleer de prijsnaam, omschrijving en spreektekst.');
+ const reset=fields.remove===true;
+ const title=reset?verrassing:fields.title.trim()||verrassing,description=reset?'':fields.description.trim();
+ const speech=reset?row.speech:fields.speech.trim();
+ if(title.length>90||description.length>180||Array.from(speech).length>10000)throw Error('Controleer de prijsnaam, omschrijving en spreektekst.');
  if(row.loting&&!speech)throw Error('Vul de aankondiging voor de loting in.');
- if(title!==row.prize.title||description!==row.prize.description){
-  let p=row.prize;
+ const options={};
+ let p=row.prize;
+ if(reset||fields.art!==undefined||title!==p.title||description!==p.description){
   if(rows.some(x=>x.key!==row.key&&x.prize?.id===p.id)){
-   if(row.loting)throw Error('Deze loting deelt een prijs. Selecteer eerst een eigen prijs bij Lotingen.');
-   const goal=plan.blocks.find(b=>b.id===row.roundId).goals.find(g=>g.id===row.goalId);
    p={...p,id:'prijs-'+crypto.randomUUID()};
    plan.prizes.push(p);
-   goal.prizeId=p.id;
+   // The server binds a shared raffle prize to this round in the same save.
+   if(row.loting)options.lotingPrijsWijziging={round:row.nr,from:row.prize.id,to:p.id};
+   else plan.blocks.find(b=>b.id===row.roundId).goals.find(g=>g.id===row.goalId).prizeId=p.id;
   }
   Object.assign(p,{title,description});
+  if(reset||fields.art===''){p.image='';options.verwijderPrijsfoto=p.id;}
  }
  if(row.loting)plan.blocks.find(b=>b.id===row.key).text=speech;
- else{
+ else if(speech!==row.speech){
   const lines=(plan.prizeSpeeches||[]).filter(x=>x.roundId!==row.roundId||x.goalId!==row.goalId);
   if(speech)lines.push({roundId:row.roundId,goalId:row.goalId,text:speech});
   if(lines.length)plan.prizeSpeeches=lines;else delete plan.prizeSpeeches;
  }
  normalizePlan(plan);
+ return {id:p.id,options};
 }
