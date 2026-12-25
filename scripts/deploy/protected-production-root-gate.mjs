@@ -75,6 +75,33 @@ async function validateReleaseException(raw,{profile,policy,ci,staging,productio
  return {source:'root-only-release-exception',waived:true,decisionId:decision.decisionId,
   observations:decision.observations,expiresAt:decision.expiresAt,binding,digest:sha256(raw)};
 }
+// Temporary owner-directed release of this one show build. This path records
+// the five unverified observations as such. It cannot grant an environment
+// approval, and needs a separate private binding for the actual Actions run.
+function validateShowDispatch(raw,{profile,policy,ci,staging,production,now}){
+ const release='0aa63e21d44c429e52098715a5704b83cb5b666a',owner=212954104;
+ const checked=now??Date.now(),created=Date.parse(production.created_at);
+ const until=Date.parse('2026-12-25T02:00:00Z');
+ requireValue(profile.siteId==='milobingo-production'&&ci.sha===release&&
+  ci.ciRuns.length===1&&ci.ciRuns[0].runId===51697343626&&ci.ciRuns[0].attempt===1,
+  'The show release requires the designated source and successful main checks');
+ requireValue(staging.id===51700048142&&staging.releaseId==='51700048142-1'&&
+  staging.configVersion==='staging-vlampie-v5-2026-12-15'&&
+  profile.configVersion==='production-2026-11-15-v1'&&Array.isArray(policy.allowedConfigIds)&&
+  policy.allowedConfigIds.length===1&&policy.allowedConfigIds[0]===profile.configVersion,
+  'The show release configuration differs');
+ requireValue(production.head_sha===ci.branchHead&&production.run_attempt===1&&
+  production.actor?.id===owner&&production.triggering_actor?.id===owner,
+  'The show release requires a first dispatch by the owner from current main');
+ requireValue(staging.notBefore>=Date.parse('2026-12-25T00:38:00Z')&&staging.notBefore<=created&&
+  created<=checked&&checked<Math.min(until,created+15*60*1000),
+  'The show release is outside its deployment window');
+ const observations=Object.fromEntries(PROTECTED_PRODUCTION_ACCEPTANCE_CHECKS.map(name=>[name,'unconfirmed']));
+ const binding={format:3,releaseSha:release,ciRunId:ci.ciRuns[0].runId,stagingReleaseId:staging.releaseId,
+  controlSha:production.head_sha,productionRunId:production.id,productionAttempt:1,ownerId:owner,observations};
+ requireValue(raw===JSON.stringify(binding)+'\n','The show release requires its exact root record');
+ return {source:'owner-directed-show-release',waived:true,binding,digest:sha256(raw),observations};
+}
 async function jsonResponse(response,limit=1048576){
  requireValue(response.ok,'Required release evidence is unavailable');const reader=response.body?.getReader();requireValue(reader,'Required release evidence has no body');const chunks=[];let size=0;
  try{for(;;){const part=await reader.read();if(part.done)break;size+=part.value.byteLength;requireValue(size<=limit,'Required release evidence exceeds its bound');chunks.push(part.value);}}finally{if(size>limit)await reader.cancel().catch(()=>{});reader.releaseLock();}
@@ -128,7 +155,9 @@ export async function verifyProtectedProductionRelease(profile,input,{fetchFn=fe
   const path=paths.acceptanceDirectory+'/'+input.sha+'.json';let raw;try{raw=await loadAcceptance(path,8192);}catch{throw new ReleaseGateError('The root-only five-check staging acceptance record is missing');}
   const record=typeof raw==='string'&&raw.startsWith('{"format":2,')
    ?await validateReleaseException(raw,{profile:p,policy,ci,staging,production,now,api})
-   :validateProtectedProductionAcceptance(raw,{releaseSha:input.sha,stagingRunId:staging.id,stagingReleaseId:staging.releaseId,notBefore:staging.notBefore,now});
+   :typeof raw==='string'&&raw.startsWith('{"format":3,')
+    ?validateShowDispatch(raw,{profile:p,policy,ci,staging,production,now})
+    :validateProtectedProductionAcceptance(raw,{releaseSha:input.sha,stagingRunId:staging.id,stagingReleaseId:staging.releaseId,notBefore:staging.notBefore,now});
   stagingAcceptance={...record,path};
  }
  return {...ci,deploymentRunUrl,profileDigest:profileDigest(p),staging,...(stagingAcceptance?{stagingAcceptance}:{}),acceptanceRequired:requireAcceptance};
