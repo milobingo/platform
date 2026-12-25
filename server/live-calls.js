@@ -164,7 +164,8 @@ export async function handleLiveCalls(request,env,fetcher=fetch){
   if(c&&['returning','returned'].includes(c.phase)&&!(write&&action==='emergency-recover'))c=await cleanup(env,store,owner,c,fetcher);
   if(!write){
    const callConfiguration=role==='host'&&env.SHOW_LIVEKIT?{
-    gameId,scope:'vlampie-oudejaar',source:'show-self-hosted',configured:livekitConfigured(env.SHOW_LIVEKIT),
+    gameId,scope:env.VLAMPIE_OEFENSTUDIO===true?'vlampie-oudejaar-repetitie':'vlampie-oudejaar',
+    source:'show-self-hosted',configured:livekitConfigured(env.SHOW_LIVEKIT),
     connectionTest:env.SHOW_LIVEKIT.connectionTest
    }:null;
    let privateConfiguration;if(role==='host'&&isVlampieV5BroadcastShow(env,row.data)){const settings=(await livekitSettings(env)).value;privateConfiguration={...(v51?{presenter:{available:true,presenters:[...v51.presenters],allowAI:true}}:{}),gameId,scope:'private-broadcast-rehearsal',source:'private-rehearsal-self-hosted',configured:livekitConfigured(settings),connectionTest:{tested:settings.connectionTest?.tested===true,testedAt:settings.connectionTest?.testedAt||null}};}return json({call:c&&!(role==='player'&&c.holdConfirmed===false)?safe(c,role,clientId):null,...(role==='host'?{cues:row.data.callCues||[],...(privateConfiguration?{privateConfiguration}:{}),...(callConfiguration?{callConfiguration}:{})} :{}),serverTime:Date.now()});}

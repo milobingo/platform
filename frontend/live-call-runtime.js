@@ -139,7 +139,8 @@ export class LiveCallRuntime{
  async loadSettings(){
   const {game,isOutput}=this.engine,id=this.gameId,host=!isOutput&&!this.demo&&game?.brandId==='vlampie'&&!!id;
   const rehearsal=host&&game.vlampieV5?.profile==='duindorp-v22'&&game.technicalFixture?.broadcastTag==='vlampie-v5-private-broadcast-v1';
-  const show=host&&game.date==='2026-12-31T10:00:00.000Z'&&!game.testOnly&&isOudejaarsShow(game);
+  const practice=host&&game.testOnly===true&&game.repetitie?.version===1;
+  const show=practice||host&&game.date==='2026-12-31T10:00:00.000Z'&&!game.testOnly&&isOudejaarsShow(game);
   const current=()=>!this.disposed&&id===this.gameId;
   let settings;
   if(show||rehearsal||this.settings?.gameId){this.settings=null;this.emit();}
@@ -150,9 +151,9 @@ export class LiveCallRuntime{
     settings=data?.privateConfiguration;
     if(settings?.gameId!==id||settings.scope!=='private-broadcast-rehearsal'||settings.source!=='private-rehearsal-self-hosted')throw Error('De beschermde besloten belverbinding is niet bevestigd.');
     this.engine.vlampieV51Presenter=settings.presenter?.available===true;
-   }else if(data?.callConfiguration!=null){
-    const value=data.callConfiguration;
-    if(value.gameId!==id||value.scope!=='vlampie-oudejaar'||value.source!=='show-self-hosted')throw Error('De belverbinding voor deze show is niet bevestigd.');
+   }else if(practice||data?.callConfiguration!=null){
+    const value=data?.callConfiguration,scope=practice?'vlampie-oudejaar-repetitie':'vlampie-oudejaar';
+    if(value?.gameId!==id||value.scope!==scope||value.source!=='show-self-hosted')throw Error('De belverbinding voor deze show is niet bevestigd.');
     settings={gameId:id,scope:value.scope,source:value.source,configured:value.configured===true,
      connectionTest:{tested:value.connectionTest?.tested===true,testedAt:value.connectionTest?.testedAt??null}};
    }

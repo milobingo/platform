@@ -1,3 +1,4 @@
+import {kiesRepetitie,obsRepetitie} from './repetitie-studio.js';
 import {handleVlampieV5Community} from './vlampie-v5-community.js';
 import {handleVlampieV5Operations} from './vlampie-v5-operations.js';
 import {handleVlampieV5Bank} from './vlampie-v5-bank.js';
@@ -89,10 +90,21 @@ export async function dispatchNodeRequest(request,{env,authClientFactory,provide
   // A scoped, expiring machine grant cannot sign into the platform. This
   // endpoint validates that grant itself and never accepts a browser session.
   if(path==='/api/studio-3d/engine')return handleStudio3DEngine(cleanRequest,env);
-  if(path.startsWith('/api/obs/')&&path!=='/api/obs/access')return handleObsRequest(cleanRequest,env,{providerFetch});
+  if(path.startsWith('/api/obs/')&&path!=='/api/obs/access')return handleObsRequest(cleanRequest,await obsRepetitie(cleanRequest,env),{providerFetch});
   context=await createAuthContext(cleanRequest,env,{clientFactory:authClientFactory});
   const finish=response=>applyAuthCookies(response,context);
-  if(path.startsWith('/auth/')||authPaths.has(path))return finish(await handleNodeAuth(cleanRequest,env,context));
+  const authEnv=env,authIdentity=context.identity;
+  let oefening;
+  if(!context.error&&(!path.startsWith('/auth/')&&!authPaths.has(path)||path==='/api/auth/session')){
+   if(path==='/api/repetitie'&&cleanRequest.method!=='GET')checkSameOrigin(cleanRequest,context.origin);
+   oefening=await kiesRepetitie(cleanRequest,env,context);
+   if(oefening?.response)return finish(oefening.response);
+   if(oefening){env=oefening.env;context.identity=oefening.identity;}
+  }
+  if(path.startsWith('/auth/')||authPaths.has(path)){
+   if(env.APP_URL==='https://milo-staging.dgwebservices.nl'&&(path==='/auth/logout'||path==='/api/player/logout'))context.cookies.push('__Host-vlampie-oefenen=; Max-Age=0; Path=/; Secure; HttpOnly; SameSite=Lax');
+   return finish(await handleNodeAuth(cleanRequest,env,context));
+  }
   if(context.error)return finish(json(context.error.message,context.error.status,context.error.code));
   checkSameOrigin(cleanRequest,context.origin);
   if(!context.identity.user&&path!=='/api/player/brand'&&path!=='/api/player/session')return finish(json('Log in om deze functie te gebruiken.',401,'sign_in'));
@@ -108,8 +120,8 @@ export async function dispatchNodeRequest(request,{env,authClientFactory,provide
    let identity;
    if(context.client){
     const {data,error}=await context.client.auth.getUser();
-    if(error||!data?.user||data.user.id!==context.identity.user)return json('Je aanmelding kan niet meer worden bevestigd. Log opnieuw in.',error?.status>=500?503:401,'sign_in');
-    const role=await env.DB.prepare('SELECT role FROM app_user_roles WHERE user_id = ?').bind(data.user.id).first();
+    if(error||!data?.user||data.user.id!==authIdentity.user)return json('Je aanmelding kan niet meer worden bevestigd. Log opnieuw in.',error?.status>=500?503:401,'sign_in');
+    const role=await authEnv.DB.prepare('SELECT role FROM app_user_roles WHERE user_id = ?').bind(data.user.id).first();
     identity={user:data.user.id,email:data.user.email||'',admin:role?.role==='regie',role:role?.role==='regie'?'regie':'player',method:'supabase'};
    }else{
     const current=await createAuthContext(cleanRequest,env,{clientFactory:authClientFactory});
@@ -117,6 +129,7 @@ export async function dispatchNodeRequest(request,{env,authClientFactory,provide
     identity=current.identity;
    }
    if(!identity.user)return json('Log in om deze functie te gebruiken.',401,'sign_in');
+   if(oefening)identity=oefening.project(identity);
    assertProviderSettingsLease(locked);
    const guardedFetch=(target,options={})=>{
     assertProviderSettingsLease(locked);

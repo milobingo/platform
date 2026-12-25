@@ -32,21 +32,30 @@ export function privateRehearsalLivekitConfiguration(input){
  if(!url||url.protocol!=='wss:'||url.username||url.password||url.port||url.pathname!=='/'||url.search||url.hash||!url.hostname.includes('.')||/^\d+(?:\.\d+){3}$/.test(url.hostname)||!/^[A-Za-z0-9_-]{8,160}$/.test(input.apiKey||'')||typeof input.apiSecret!=='string'||input.apiSecret.length<32||input.apiSecret.length>500)throw livekitError('De beschermde besloten LiveKit-verbinding is onvolledig.',503);
  const value={url:url.origin,apiKey:input.apiKey,apiSecret:input.apiSecret,connectionTest:{tested:false,testedAt:null}};privateRehearsalConfigurations.add(value);return value;
 }
-// Scope this server-side choice to the regular New Year's show. Keep Cloud
-// credentials and an explicit opt-out authoritative. Never persist or expose
-// the protected broadcast configuration via the settings or family API.
+// Only the separate rehearsal runtime can set a boolean (not an env string).
+// A rehearsal must never fall back to the ordinary Cloud or production route.
 const showConnections=new WeakSet();
 const recentTests=new Map();
 export async function showCallTransport(env,game,fetcher=fetch,{fresh=false,verify=true}={}){
- if(env.NATIVE_PROVIDER_SETTINGS!==true||env.APP_URL!=='https://milo.dgwebservices.nl'||
+ const rehearsal=env.VLAMPIE_OEFENSTUDIO===true||game?.testOnly===true&&game.repetitie!=null;
+ const unavailable=()=>{
+  if(rehearsal)throw livekitError('De eigen belserver voor deze besloten repetitie is niet beschikbaar.',503);
+  return null;
+ };
+ if(rehearsal){
+  if(env.VLAMPIE_OEFENSTUDIO!==true||env.NATIVE_PROVIDER_SETTINGS!==true||env.DB?.kind!=='sqlite'||
+     env.APP_URL!=='https://milo-staging.dgwebservices.nl'||env.MAIL_ENVIRONMENT==='production'||
+     env.MILO_BROADCAST_CONFIG!=='/etc/milobingo-broadcast/staging.json'||environmentManaged(env)||
+     game?.testOnly!==true||game.repetitie?.version!==1||!isOudejaarsShow(game))return unavailable();
+ }else if(env.NATIVE_PROVIDER_SETTINGS!==true||env.APP_URL!=='https://milo.dgwebservices.nl'||
     game?.date!=='2026-12-31T10:00:00.000Z'||game.testOnly||!isOudejaarsShow(game))return null;
  if(fresh&&(!game.production?.calls?.enabled||game.status==='finished'||game.cancelledAt))
   throw livekitError('Aanmelden voor bellen staat voor deze show dicht.',403);
  const cloud=await livekitSettings(env);
- if(cloud.source!=='none'||cloud.mode!=='environment')return null;
+ if(cloud.source!=='none'||cloud.mode!=='environment')return unavailable();
  const {broadcastConfiguration}=await import('./program-broadcast.js');
  const config=await broadcastConfiguration(env);
- if(config?.url!=='wss://milo.dgwebservices.nl')return null;
+ if(config?.url!==(rehearsal?'wss://milo-staging.dgwebservices.nl':'wss://milo.dgwebservices.nl'))return unavailable();
  const key=await livekitCredentialFingerprint(config),cached=recentTests.get(key);
  if(!fresh&&cached&&cached.until>Date.now())return cached.value;
  recentTests.delete(key);
