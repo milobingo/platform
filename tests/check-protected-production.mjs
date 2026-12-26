@@ -126,7 +126,7 @@ test('the Vlampie B proposal is not production acceptance, even for its exact he
 });
 // The decision and profile are public. All provider responses, the clock and
 // both protected file reads are local fixtures, including after the expiry date.
-const decision=JSON.parse(readFileSync(new URL('../infra/production/decisions/vlampie-b-7603000-2026-12-24.json',import.meta.url)));
+const decision=JSON.parse(readFileSync(new URL('../infra/production/decisions/vlampie-boekjes-88dc0ec-2026-12-26.json',import.meta.url)));
 const deploymentReview={state:'approved',user:{id:decision.reviewerId},environments:[{id:decision.environmentId,name:'production'}]};
 const productionProfile=JSON.parse(readFileSync(new URL('../infra/production/profile.json',import.meta.url)));
 const approved=Date.parse(decision.approvedAt);
@@ -160,9 +160,25 @@ function checkReleaseException(change={}){
  });
 }
 
-test('the Vlampie B decision retains the exact proposal scope and all five unconfirmed checks',async()=>{
+test('the archived Vlampie B decision matches its proposal',()=>{
+ const decision=JSON.parse(readFileSync(new URL('../infra/production/decisions/vlampie-b-7603000-2026-12-24.json',import.meta.url)));
  const proposal=JSON.parse(readFileSync(new URL('../infra/production/decisions/vlampie-b-7603000.proposal.json',import.meta.url)));
  for(const key of ['siteId','releaseSha','ciRunId','stagingRunId','stagingReleaseId','stagingConfig','productionConfig','observations'])assert.deepEqual(decision[key],proposal[key]);
+});
+
+test('the booklet decision is restricted to the approved application and does not attest to any field tests',async()=>{
+ assert.equal(decision.releaseSha,'88dc0ec18f138fe9b9d9a51dcf65bafe4d97b3ff');
+ assert.equal(decision.ciRunId,51958056800);
+ assert.equal(decision.ciAttempt,1);
+ assert.equal(decision.stagingRunId,51960027461);
+ assert.equal(decision.stagingReleaseId,'51960027461-1');
+ assert.equal(decision.stagingConfig,'staging-vlampie-v5-2026-12-15');
+ assert.equal(decision.productionConfig,'production-2026-11-15-v1');
+ assert.equal(decision.siteId,'milobingo-production');
+ assert.equal(decision.reviewerId,212954104);
+ assert.equal(decision.environmentId,26371862322);
+ assert.equal(decision.expiresAt,'2026-12-26T17:30:00Z');
+ assert.deepEqual(decision.observations,Object.fromEntries(PROTECTED_PRODUCTION_ACCEPTANCE_CHECKS.map(key=>[key,'unconfirmed'])));
  const proof=await checkReleaseException();
  assert.equal(proof.sha,decision.releaseSha);
  assert.equal(proof.staging.id,decision.stagingRunId);
@@ -178,7 +194,7 @@ test('the Vlampie B decision retains the exact proposal scope and all five uncon
  assert(!JSON.stringify(proof).includes(input().githubToken));
 });
 
-test('Vlampie B requires personal GitHub approval on the exact production run and environment',async()=>{
+test('The booklet release requires personal GitHub approval on the exact production run and environment',async()=>{
  for(const approvals of [
   [],{},[null],[deploymentReview,deploymentReview],
   [{...deploymentReview,state:'rejected'}],[{...deploymentReview,state:'pending'}],
@@ -189,9 +205,9 @@ test('Vlampie B requires personal GitHub approval on the exact production run an
  ])await assert.rejects(checkReleaseException({approvals}),/Explicit approval/);
 });
 
-test('Vlampie B still requires the approved green CI run, main ancestry and the exact healthy staging release',async()=>{
+test('The booklet release still requires the approved green CI run, main ancestry and the exact healthy staging release',async()=>{
  for(const change of [
-  {ciId:decision.ciRunId+1},
+  {ciId:decision.ciRunId+1},{production:{id:51960622653}},
   {ciJob:{conclusion:'failure'}},{ancestry:'behind'},{stage:{conclusion:'failure'}},{stageJobs:[]},
   {health:{status:'unhealthy'}},{health:{revision:sha}},{health:{configVersion:'other-stage'}},
   // Even synchronized substitutions in CI, health, workflow and the private
@@ -202,7 +218,7 @@ test('Vlampie B still requires the approved green CI run, main ancestry and the 
  ])await assert.rejects(checkReleaseException(change),JSON.stringify(change));
 });
 
-test('Vlampie B exception is time bounded and locked to one workflow control source, run and attempt',async()=>{
+test('The booklet release exception is time bounded and locked to one workflow control source, run and attempt',async()=>{
  const expires=Date.parse(decision.expiresAt);
  await checkReleaseException({now:approved,stage:{updated_at:relativeTime(0)},production:{created_at:relativeTime(0)}});
  await checkReleaseException({now:expires-1});

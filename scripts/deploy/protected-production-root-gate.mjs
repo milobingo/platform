@@ -3,7 +3,7 @@ import {dirname,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {validateProductionProfile,loadProductionProfile,profileDigest,sha256} from './production-profile.mjs';
 import {verifyRelease,readJsonInput,ReleaseGateError} from '../../infra/protected/release-gate.mjs';
-import decision from '../../infra/production/decisions/vlampie-b-7603000-2026-12-24.json' with {type:'json'};
+import decision from '../../infra/production/decisions/vlampie-boekjes-88dc0ec-2026-12-26.json' with {type:'json'};
 
 const requireValue=(condition,message)=>{if(!condition)throw new ReleaseGateError(message);};
 const SHA=/^[a-f0-9]{40}$/;
