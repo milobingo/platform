@@ -1,3 +1,4 @@
+import {editDemoProfile,registerDemoFamily} from './family-demo-profiles.js';
 import {chatKey} from '../momenten/store.js';
 import {store as localStorage} from '../storage.js';
 import {makeGame,playerGame,activeGoal,completionIndex} from '../server/bingo-model.js';
@@ -11,8 +12,14 @@ const ACCOUNT_ID='family-demo-account';
 const DEMO_ERROR='Demostand: er wordt geen echte microfoon-, LiveKit- of AI-verbinding geopend.';
 let state;
 const profilesKey='bingoshow-sites-familie-v3';
-const readProfiles=()=>{try{const data=JSON.parse(localStorage.getItem(profilesKey));return Array.isArray(data)?data.filter(p=>p?.id?.startsWith('family-demo-profiel-')&&p.name):[];}catch{return [];}};
-const saveProfiles=profiles=>{try{localStorage.setItem(profilesKey,JSON.stringify(profiles.filter(p=>p.id.startsWith('family-demo-profiel-'))));}catch{}};
+const readProfiles=()=>{
+ try{
+  const data=JSON.parse(localStorage.getItem(profilesKey));
+  return data.filter(p=>typeof p?.id==='string'&&(p.id.startsWith('family-demo-profiel-')||['noor-demo','sem-demo'].includes(p.id))
+   &&typeof p.name==='string'&&p.name&&Number.isInteger(p.age)).map(({id,name,age})=>({id,name,age}));
+ }catch{return [];}
+};
+const saveProfiles=profiles=>{try{localStorage.setItem(profilesKey,JSON.stringify(profiles));}catch{}};
 const initialParams=new URLSearchParams(globalThis.location?.search||'');
 const loginPage=initialParams.get('aanmelden')==='1'||initialParams.get('login')==='1';
 
@@ -64,12 +71,16 @@ function createGame(family,{id,finished=false},now){
  return game;
 }
 function createState(){
- const now=Date.now(),family={ownerName:'Familie Jansen',email:'familie.jansen@voorbeeld.invalid',profiles:[{id:'noor-demo',name:'Noor',age:8,dateOfBirth:'2018-02-14'},{id:'sem-demo',name:'Sem',age:6,dateOfBirth:'2020-03-22'}],blocked:false,blockedGames:{},cooldowns:{},falseCounts:{}};
+ const now=Date.now(),family={ownerName:'Familie Jansen',email:'familie.jansen@voorbeeld.invalid',profiles:[{id:'noor-demo',name:'Noor',age:8},{id:'sem-demo',name:'Sem',age:6}],blocked:false,blockedGames:{},cooldowns:{},falseCounts:{}};
  const games=new Map();
  games.set(FAMILY_DEMO_GAME_ID,createGame(family,{id:FAMILY_DEMO_GAME_ID},now));
  const lines=[['host','Studio','Welkom bij het live demovoorbeeld! Vlampie presenteert vandaag. ✨'],['player','Lieke','Wij zitten klaar met onze boekjes!'],['player','Jayden','Vlampie, hoe verdween dat sterretje nou? 🪄'],['host','Studio','Ronde 2 is begonnen. We spelen voor de vier hoeken.'],['player','Noor','Ik heb net nummer 24 afgestreept!'],['player','Fenna','Die knuffel ziet er mooi uit. 🎁'],['moderator','Team Bingo','Een gezellig berichtje mag altijd. Kies bij je bericht de juiste speler.'],['player','Sem','Onze stiften zijn er klaar voor! ⭐'],['player','Lieke','Veel geluk allemaal!'],['host','Studio','De laatste voorbeeldbal is 53. Kijk goed naar je vier hoeken!']];
  const messages=new Map([...games.keys()].map(id=>[id,lines.map(([role,name,text],index)=>({id:id+'-bericht-'+(index+1),seq:index+1,memberId:role==='host'?'demo-studio':role==='moderator'?'demo-moderator':name==='Noor'||name==='Sem'?ACCOUNT_ID:'demo-gezin-'+name.toLowerCase(),role,name,text,profileId:name==='Noor'?'noor-demo':name==='Sem'?'sem-demo':undefined,at:now-(lines.length-index)*45000,simulated:true}))]));
- family.profiles.push(...readProfiles());
+ for(const profile of readProfiles()){
+  const current=family.profiles.find(p=>p.id===profile.id);
+  if(current)Object.assign(current,profile);
+  else if(family.profiles.length<30)family.profiles.push(profile);
+ }
  return {family,games,messages,ops:new Map(),counter:0,authenticated:!loginPage,needsOnboarding:false};
 }
 const getState=()=>state??=(createState());
@@ -139,12 +150,8 @@ async function dispatch(input,{method='GET',body,signal,studioHost=false}={}){
   s.authenticated=true;s.needsOnboarding=initialParams.get('nieuw')==='1';return {ok:true,simulated:true};
  }
  if(path==='/api/player/onboarding'&&verb==='POST'){
-  const name=String(data.name||'').trim().slice(0,40),birth=Date.parse(data.dateOfBirth);
-  if(!name||!Number.isFinite(birth)||birth>Date.now())throw error('Vul een naam en geboortedatum voor het voorbeeld in.');
-  let profile=s.family.profiles.find(p=>p.id===data.profileId);
-  if(!profile){profile={id:'family-demo-profiel-'+crypto.randomUUID()};s.family.profiles.push(profile);}
-  Object.assign(profile,{name,dateOfBirth:data.dateOfBirth,age:Math.floor((Date.now()-birth)/31557600000)});
-  s.family.accountProfileId=profile.id;s.family.ownerName=name;saveProfiles(s.family.profiles);
+  registerDemoFamily(s,data.players);
+  saveProfiles(s.family.profiles);
   s.needsOnboarding=false;s.authenticated=true;return identity(s);
  }
  if(path==='/api/player/session'&&verb==='GET')return {authenticated:s.authenticated,method:'demo',needsOnboarding:!!s.needsOnboarding,...identity(s)};
@@ -153,9 +160,9 @@ async function dispatch(input,{method='GET',body,signal,studioHost=false}={}){
  if(path==='/api/bingo/me'&&verb==='GET')return identity(s);
  if(path==='/api/bingo/games'&&verb==='GET')return {games:[...s.games.values()].map(({id,brandId,title,date,status})=>({id,brandId,title,date,status})),simulated:true};
  if(path==='/api/bingo/profiles'&&verb==='POST'){
-  const name=String(data.name||'').trim(),birth=Date.parse(data.dateOfBirth);
-  if(!name||name.length>40||!Number.isFinite(birth)||birth>Date.now()||s.family.profiles.length>=30)throw error('Vul een geldige voornaam en geboortedatum in.');
-  const profile={id:'family-demo-profiel-'+crypto.randomUUID(),name,dateOfBirth:data.dateOfBirth,age:Math.floor((Date.now()-birth)/31557600000)};s.family.profiles.push(profile);saveProfiles(s.family.profiles);return {...identity(s),result:profile};
+  const result=editDemoProfile(s,data);
+  saveProfiles(s.family.profiles);
+  return {...identity(s),result};
  }
  const match=path.match(/^\/api\/bingo\/games\/([^/]+)(.*)$/),game=match&&s.games.get(decodeURIComponent(match[1]));
  if(!game)throw error('Deze functie is niet aangesloten in de demostand. Er is geen echte aanvraag verstuurd.',404,'demo_unsupported');

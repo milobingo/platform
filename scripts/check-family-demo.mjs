@@ -73,7 +73,15 @@ async function checkTransport(){
   const book=game.books.find(item=>item.name==='Noor');assert(book);
   const claimed=await d.requestFamilyDemo('/api/bingo','/games/'+selected.id+'/claim',{method:'POST',body:{bookId:book.id,windowId:opened.game.state.window.id}});assert.equal(claimed.claim.status,'valid');assert.equal(claimed.claim.simulated,true);
   assert.deepEqual((await read()).game.state.drawn,game.state.drawn,'A local demo claim must not invent or draw extra numbers');
-  const profile=await d.requestFamilyDemo('/api/bingo','/profiles',{method:'POST',body:{name:'Lotte',dateOfBirth:'2017-03-01'}});assert.equal(profile.family.profiles.length,3);
+  const savePlayer=body=>d.requestFamilyDemo('/api/bingo','/profiles',{method:'POST',body});
+  const profile=await savePlayer({name:'Lotte',age:0});assert.equal(profile.family.profiles.length,3);
+  assert.equal(profile.result.age,0);assert(!('dateOfBirth' in profile.result));
+  const profileId=profile.result.id;
+  const edited=await savePlayer({operation:'update',profileId,name:'Lot',age:10});assert.equal(edited.result.age,10);assert.equal(edited.result.name,'Lot');
+  await assert.rejects(savePlayer({name:'Lot',age:2.5}),/hele jaren/);
+  await assert.rejects(savePlayer({operation:'delete',profileId:book.profileId}),/boekje/);
+  const removed=await savePlayer({operation:'delete',profileId});assert.equal(removed.family.profiles.length,2);
+  assert.deepEqual((await read()).game.books,game.books,'Profile changes must leave the cards and ownership intact');
   const aborted=new AbortController();aborted.abort();await assert.rejects(d.requestFamilyDemo('/api/bingo','/games',{signal:aborted.signal}),error=>error.name==='AbortError');
   const provider=await d.familyDemoFetch('/api/livekit/token',{method:'POST',body:'{}'}).then(response=>({response}),error=>({error}));
   if(provider.error)assert.match(provider.error.message,/demo|voorbeeld/i);else{assert.equal(provider.response.ok,false);assert.match(JSON.stringify(await provider.response.json()),/demo|voorbeeld/i);}
