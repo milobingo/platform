@@ -111,7 +111,7 @@ async function checkReactDemo(){
   assert.equal(h.document.querySelector('.vs-background')?.getAttribute('src'),'/assets/brand/studio.webp','A sample show stage replaces real media in demo');
   assert.equal(h.document.querySelector('.fam-youtube-frame iframe'),null);
   const broadcast=h.document.querySelector('.vs-monitor'),stage=h.document.querySelector('.vs-background');assert(broadcast);assert.equal(h.document.querySelectorAll('.vs-board [data-number]').length,75);assert(h.document.querySelectorAll('.vs-board [aria-selected="true"]').length>=20);
-  h.click('Chat');await wait(150);
+  h.click('Showchat');await wait(150);
   assert.doesNotMatch(h.body(),/\bmilo\b/i);
   assert(h.document.querySelectorAll('.lc-message').length>=6,'The show chat is filled');
   const composer=h.document.querySelector('.live-chat textarea');composer.value='Hallo vanuit de demo 🌟';h.event(composer,'input');h.event(h.document.querySelector('.lc-composer'),'submit');await wait(120);assert(h.document.querySelector('.lc-messages').textContent.includes('Hallo vanuit de demo 🌟'),'The actual chat sends to the local demo transport');
