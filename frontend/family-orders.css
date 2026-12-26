@@ -30,3 +30,5 @@
 
 .fo-fulfillment{display:flex;flex-direction:column;gap:9px;padding:14px;border:1px solid #e5dbea;border-radius:12px;margin:0;min-width:0}.fo-fulfillment legend{padding:0 5px;font-size:13px;font-weight:750;color:var(--fam-deep)}.fo-fulfillment label{display:flex;align-items:center;gap:9px;font-size:13px;cursor:pointer;min-height:30px}.family-app .fo-fulfillment input[type=radio]{width:17px;height:17px;min-height:0;margin:0;accent-color:#81549d;flex-shrink:0}.fo-fulfillment small{color:var(--fam-muted);font-size:12px;line-height:1.6}.fo-fulfillment-summary{padding:10px 20px;margin:0;font-size:13px;color:var(--fam-muted);border-bottom:1px solid #eee5f1}.fo-fulfillment-summary strong{color:var(--fam-deep)}.fo-review .fo-review-choice{display:block;margin-top:13px;font-size:13px}.fo-review-choice strong{color:var(--fam-deep)}
 @media(max-width:650px){.fo-fulfillment label{min-height:42px}.fo-fulfillment-summary{padding:10px 15px}}
+
+.fam-books-subnav[data-physical-only="true"]{grid-template-columns:repeat(2,minmax(0,1fr))}

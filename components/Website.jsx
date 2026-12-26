@@ -4,12 +4,12 @@ import {motion,MotionConfig,AnimatePresence} from 'motion/react'
 import {ArrowRight,Smartphone,ArrowUpRight,CalendarDays,Play,Ticket,Check,Plus,Menu,X,Printer,MonitorPlay,ShoppingBag,LockKeyhole} from 'lucide-react'
 import '../welcome.css'
 
-const steps=[
+const orderSteps=[
  [Ticket,'Kies je boekjes','Bestel voor iedereen die meespeelt een eigen boekje. Elk boekje bevat vier kaarten.','Bestellen','orders'],
  [Printer,'Leg je stift klaar','Print je boekje of kies voor ophalen. Je vindt de kaarten ook terug in de speelapp.','Mijn boekjes','books'],
  [MonitorPlay,'Speel samen mee','Kijk naar Vlampie en streep de nummers af. Heb je het patroon vol? Druk op de gouden bingoknop.','Naar de speelapp','show']
 ]
-const faq=[
+const orderFaq=[
  ['Hoe doe ik met mijn gezin mee?','Maak één gezinsaccount aan. Voeg daarna iedere speler toe en koppel aan elke speler een eigen boekje. Boven de kaart kun je van speler wisselen.'],
  ['Hoeveel rondes spelen we?','Je speelt drie rondes en een finale. Vlampie vertelt bij elk spel welk patroon je moet vullen. De speelapp toont het patroon bij de kaart.'],
  ['Wanneer krijg ik mijn boekje?','Na je bestelling krijg je een betaalverzoek. Zodra de organisatie de betaling heeft bevestigd, staat het boekje bij Mijn boekjes. Ook als je het laat klaarleggen. In deze oefenversie verloopt dit zonder echte betaling.'],
@@ -27,6 +27,17 @@ export default function Website({show, rehearsal=false}){
  },[rehearsal]);
  const [active,setActive]=useState(0),[menu,setMenu]=useState(false),[preview,setPreview]=useState(false);
  const config=show?.config||show?.ordering;
+ // Without an identified show, the public page must not promise a checkout.
+ // The authenticated player app resolves the sales policy for the selected show.
+ const physical=show?.physicalOnly===true||config?.physicalOnly===true;
+ const online=!physical&&(rehearsal||config?.enabled===true&&show?.available!==false);
+ const salesText=physical?'Boekjes zijn alleen te koop bij de container op het strand.':'Bij strandverkoop koop je een gedrukt boekje bij de container op het strand. In de speelapp zie je de verkoopvorm voor jouw show.';
+ const steps=online?orderSteps:[
+  [Ticket,'Haal je boekje',salesText,'Mijn boekjes','books'],
+  [Smartphone,'Koppel je boekje','Kies een speler en scan de QR-code. Je kunt ook de acht tekens op het boekje invoeren.','Boekje koppelen','books'],
+  orderSteps[2]
+ ];
+ const faq=online?orderFaq:orderFaq.map((entry,i)=>i===2?['Waar krijg ik mijn boekje?',salesText+' Neem voor iedere speler een eigen boekje mee.']:entry);
  const price=config?.unitPriceCents==null?'':new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR'}).format(config.unitPriceCents/100);
  const d=new Date(show?.date??NaN);
  const zone=rehearsal?{}:{timeZone:'Europe/Amsterdam'};
@@ -66,7 +77,7 @@ export default function Website({show, rehearsal=false}){
    <div className="vw-date"><CalendarDays/>{when}{time&&<><i/>{time} uur</>}</div>
    <h1>Vlampie’s<br/><em>Oudejaarsbingo</em></h1>
    <p>Vier rondes, mooie prijzen en een spetterende finale. Sluit het jaar af met Vlampie en speel met je hele gezin vanuit huis.</p>
-   <div className="vw-actions"><a className="vw-gold" href={url+(config?.enabled===false?'show':'orders')}><Ticket/>{config?.enabled===false?'Naar de speelapp':config?'Boekjes bestellen':'Bekijk de boekjes'}</a><button ref={previewButton} aria-haspopup="dialog" onClick={()=>{setMenu(false);setPreview(true)}}><Play size={17} fill="currentColor"/>Bekijk de studio</button></div>
+   <div className="vw-actions"><a className="vw-gold" href={url+(online?'orders':'books')}><Ticket/>{!online?'Mijn boekjes':config?'Boekjes bestellen':'Bekijk de boekjes'}</a><button ref={previewButton} aria-haspopup="dialog" onClick={()=>{setMenu(false);setPreview(true)}}><Play size={17} fill="currentColor"/>Bekijk de studio</button></div>
    {rehearsal&&<small>Oefenversie · Bestellen en meespelen met voorbeeldgegevens</small>}
   </motion.div>
   <motion.img initial={{opacity:0,y:25}} animate={{opacity:1,y:0}} transition={{duration:.65,delay:.1}} className="vw-mascot" src="/assets/brand/vlampie.webp" alt="Vlampie houdt nummer 31 omhoog"/>
@@ -76,9 +87,9 @@ export default function Website({show, rehearsal=false}){
  </section>
  <section className="vw-content vw-book" id="boekjes">
  <div><img loading="lazy" src="/assets/vlampie-print/fold-color-1.webp" alt="Voorzijde van het vouwboekje"/><img loading="lazy" src="/assets/vlampie-print/fold-color-2.webp" alt="Binnenzijde met vier bingokaarten"/></div>
- <article><span className="vw-label">Eén boekje per speler</span><h2>Vier keer kans op bingo</h2><p>Met één boekje speel je alle rondes mee, inclusief de finale. Kies bij je bestelling hoe je het wilt ontvangen.</p>
- <ul>{['Vier unieke bingokaarten','Zelf printen of laten klaarleggen','Ook in de speelapp beschikbaar'].map(t=><li key={t}><Check/>{t}</li>)}</ul>
- {config?.enabled===false?<p>De bestelperiode is gesloten.</p>:<a className="vw-gold" href={url+'orders'}><ShoppingBag/>{price?'Bestel voor '+price+' per boekje':'Bekijk de boekjes'}</a>}</article></section>
+ <article><span className="vw-label">Eén boekje per speler</span><h2>Vier keer kans op bingo</h2><p>Met één boekje speel je alle rondes mee, inclusief de finale. {online?'Kies bij je bestelling hoe je het wilt ontvangen.':'Bewaar je boekje om mee te spelen.'}</p>
+ <ul>{['Vier unieke bingokaarten',online?'Zelf printen of laten klaarleggen':'QR-code en persoonlijke boekjescode','Ook in de speelapp beschikbaar'].map(t=><li key={t}><Check/>{t}</li>)}</ul>
+ {!online?<a className="vw-gold" href={url+'books'}><Smartphone/>Boekje koppelen</a>:<a className="vw-gold" href={url+'orders'}><ShoppingBag/>{price?'Bestel voor '+price+' per boekje':'Bekijk de boekjes'}</a>}</article></section>
  <section className="vw-content vw-questions" id="vragen"><span className="vw-label">Goed om te weten</span><h2>Veelgestelde vragen</h2>
  {faq.map(([q,a],i)=><article key={q}><button aria-expanded={active===i} onClick={()=>setActive(active===i?-1:i)}>{q}{active===i?<X/>:<Plus/>}</button><AnimatePresence>{active===i&&<motion.div initial={{height:0,opacity:0}} animate={{height:'auto',opacity:1}} exit={{height:0,opacity:0}}><p>{rehearsal?a:a.replace(/ (?:In deze oefenversie|Het tv-venster toont hier).*$/,'')}</p></motion.div>}</AnimatePresence></article>)}</section>
  <footer><div><img src="/assets/brand/logo.webp" alt="Vlampie’s Oudejaarsbingo"/><a href={gameId?'/spelregels?spel='+gameId:'/spelregels/'}>Spelregels</a><a href={url+'family'}>Mijn gezin</a><a href={'/spelen?aanmelden=1&nieuw=1&brand=vlampie'+(gameId?'&spel='+gameId:'')}>Gezin aanmelden</a><a href="/login/"><LockKeyhole size={15}/>Regie</a></div></footer>
