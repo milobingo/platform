@@ -32,7 +32,7 @@ import {assertStartCapacity,gameCapacity} from './game-capacity.js';
 import {recordResultMailEvent,dispatchPublishedPrizeMail} from './mail-domain-events.js';
 import {broadcastSettings,normalizeYoutubeId} from './broadcast-settings.js';
 import {optionalSpeechCue,NUMBER_NINE_AUDIENCE} from '../public/bingo-speech.js';
-import {activeOrders,orderShow,assertOrderStartReady,assertOrderBookIntegrity} from './bingo-order-model.js';
+import {activeOrders,assertPrintAccess,orderShow,assertOrderStartReady,assertOrderBookIntegrity} from './bingo-order-model.js';
 import {duplicateShowDraft,freshProduction,freshOrdering,showCreateBinding} from './show-duplicate.js';
 import {isProgrammeTestFixture} from './programme-test-fixture.js';
 import {takeOverShowControl} from './control-takeover.js';
@@ -196,6 +196,7 @@ export async function handleBingo(request,env={}){
    const batchMatch=action.match(/^batches\/([a-f0-9-]{36})\/pdf$/),bookMatch=action.match(/^books\/([a-f0-9-]{36})\/pdf$/);
    if((batchMatch||bookMatch)&&request.method==='GET'){
     const game=row.data,params=url.searchParams,host=admin&&params.get('player')!=='1';
+    assertPrintAccess(game,host&&request.headers.get('x-vlampie-player')!=='1');
     if(batchMatch){
      if(!host)throw new BingoError('Alleen de host kan deze printbatch downloaden.',403);
      const batch=game.batches.find(b=>b.id===batchMatch[1]);

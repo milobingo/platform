@@ -117,3 +117,29 @@
 @media(max-width:650px){.oa-pickup>header{align-items:stretch;flex-direction:column;padding:17px}.oa-pickup header>label{min-width:0}.oa-pickup select{width:100%}.oa-pickup table{min-width:650px}.oa-payment-buttons{flex-direction:column}.oa-payment-buttons>.mf-btn{justify-content:center}}
 
 .oa-payment-confirmation>p{margin:0 0 20px}.oa-payment-confirmation dl{margin:0 0 22px;padding:4px 18px;background:#f4f7fc;border:1px solid #e3e9f4;border-radius:13px}.oa-payment-confirmation dl>div{display:flex;justify-content:space-between;gap:18px;padding:13px 0;border-bottom:1px solid #e3e9f4}.oa-payment-confirmation dl>div:last-child{border:0}.oa-payment-confirmation dt{color:#53657f;font-size:13px}.oa-payment-confirmation dd{margin:0;font-size:14px;font-weight:650;text-align:right;overflow-wrap:anywhere}.oa-payment-confirmation-actions{display:flex;justify-content:flex-end;gap:10px}.oa-payment-confirmation-actions .mf-btn{min-height:44px}.oa-payment-confirmation-actions .mf-btn.primary{color:#ffffff}@media(max-width:600px){.oa-payment-confirmation-actions{flex-direction:column-reverse}.oa-payment-confirmation-actions .mf-btn{width:100%;justify-content:center}.oa-payment-confirmation dl{padding-inline:13px}}
+
+/* Keep the save action legible inside both studio themes. */
+.oa-config > button.mf-btn.primary:not(:disabled) {
+  color: #fff;
+  background: #663691;
+  margin-bottom: 12px;
+}
+.oa-config > button.mf-btn.primary:not(:disabled):hover { background: #542778; }
+.oa-config .oa-toggle small { color: #465b77; }
+
+.oa-workspace .oa-sales-show {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid #c5d3e6;
+  border-radius: 9px;
+  background: #fff;
+  color: var(--oa-ink);
+  text-overflow: ellipsis;
+  font: inherit;
+  font-weight: 650;
+}
+.oa-workspace .oa-sales-show:focus-visible { outline: 3px solid #194de5; outline-offset: 2px; }

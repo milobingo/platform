@@ -32,7 +32,20 @@ export function orderDownloadReady(game,order){
 }
 export function orderingConfig(input={}){
  input=input&&typeof input==='object'?input:{};
- return {enabled:input.enabled===true,unitPriceCents:input.unitPriceCents==null||input.unitPriceCents===''?null:integer(input.unitPriceCents,0,1000000,'Prijs per bingoblad in centen'),maxQuantity:integer(input.maxQuantity??30,1,30,'Maximum aantal bingobladen'),description:text(input.description,300,'besteluitleg'),deadline:input.deadline?normalizeShowTime(input.deadline,{timeZone:input.timeZone}).date:null};
+ if(input.physicalOnly!==undefined&&typeof input.physicalOnly!=='boolean')throw new BingoError('Kies een geldige verkoopvorm.',400,'ordering_invalid');
+ const physicalOnly=input.physicalOnly===true;
+ return {...(physicalOnly?{physicalOnly:true}:{}),enabled:!physicalOnly&&input.enabled===true,unitPriceCents:input.unitPriceCents==null||input.unitPriceCents===''?null:integer(input.unitPriceCents,0,1000000,'Prijs per bingoblad in centen'),maxQuantity:integer(input.maxQuantity??30,1,30,'Maximum aantal bingobladen'),description:text(input.description,300,'besteluitleg'),deadline:input.deadline?normalizeShowTime(input.deadline,{timeZone:input.timeZone}).date:null};
+}
+export function salesChange(game,body){
+ const current=game.ordering?.physicalOnly===true;
+ // An older form without a physical-sale control must never reopen online orders.
+ if((current||body.expectedPhysicalOnly!==undefined)&&body.expectedPhysicalOnly!==current){
+  throw new BingoError('De verkoopvorm is gewijzigd. Vernieuw de bestellingen en open de verkoopinstellingen opnieuw.',409,'sales_changed');
+ }
+ return orderingConfig(body);
+}
+export function assertPrintAccess(game,host){
+ if(!host&&game.ordering?.physicalOnly===true)throw new BingoError('Alleen de organisatie kan boekjes voor deze show printen.',403,'host_print_only');
 }
 export function orderingAvailable(game,now=Date.now()){
  const config=orderingConfig(game.ordering),starts=Date.parse(game.date),deadline=Date.parse(config.deadline||game.date);

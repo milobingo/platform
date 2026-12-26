@@ -1,5 +1,5 @@
 import {BingoError,playerGame} from './bingo-model.js';
-import {orderingConfig,orderingAvailable,orderShow,orderById,createOrder,setPaymentLink,reportOrderPaid,closeOrder,confirmOrderPayment,fulfillOrder,failOrderIssuance,assignOrderBook,projectOrder,reconcileOrderPayment,paymentReceiptHash,changeOrderedShow,orderPaymentVerified} from './bingo-order-model.js';
+import {salesChange,assertPrintAccess,orderingConfig,orderingAvailable,orderShow,orderById,createOrder,setPaymentLink,reportOrderPaid,closeOrder,confirmOrderPayment,fulfillOrder,failOrderIssuance,assignOrderBook,projectOrder,reconcileOrderPayment,paymentReceiptHash,changeOrderedShow,orderPaymentVerified} from './bingo-order-model.js';
 import {dispatchOrderMail} from './bingo-order-mail.js';
 import {downloadBookPdf} from './bingo-book-download.js';
 import {recoverOrderMailEvents} from './mail-domain-events.js';
@@ -63,13 +63,14 @@ export async function handleBingoOrders({path,request,url,body,requestId,user,em
  }
  if(part==='config'){
   requireHost();if(request.method!=='POST')throw new BingoError('Deze methode is niet beschikbaar.',405);
-  await store.mutate(gameId,{requestId:scopedId},(game,_family,now)=>{if(game.status!=='draft')throw new BingoError('Bestellen kan alleen voor een show die nog niet is gestart.',409);const next=orderingConfig(body),publishedMaximum=game.rulesPublication?.contract?.maxOrderQuantity,flexible=automaticRules(game)&&game.rulesPublication?.automatic===true&&!game.rulesPublication.finalizedAt&&!(game.orders||[]).length&&!game.books.some(book=>book.accountId);if(game.rulesPublication&&!flexible&&next.maxQuantity!==(publishedMaximum??orderingConfig(game.ordering).maxQuantity))throw new BingoError('Het maximale aantal bladen per bestelling staat vast in de gepubliceerde spelregels. Pas de bindende regels alleen via een gecontroleerde regelwijziging aan.',409,'rules_locked');game.ordering=next;if(automaticRules(game))prepareAutomaticRules(game,now);});
+  await store.mutate(gameId,{requestId:scopedId},(game,_family,now)=>{if(game.status!=='draft')throw new BingoError('Bestellen kan alleen voor een show die nog niet is gestart.',409);const next=salesChange(game,body),publishedMaximum=game.rulesPublication?.contract?.maxOrderQuantity,flexible=automaticRules(game)&&game.rulesPublication?.automatic===true&&!game.rulesPublication.finalizedAt&&!(game.orders||[]).length&&!game.books.some(book=>book.accountId);if(game.rulesPublication&&!flexible&&next.maxQuantity!==(publishedMaximum??orderingConfig(game.ordering).maxQuantity))throw new BingoError('Het maximale aantal bladen per bestelling staat vast in de gepubliceerde spelregels. Pas de bindende regels alleen via een gecontroleerde regelwijziging aan.',409,'rules_locked');game.ordering=next;if(automaticRules(game))prepareAutomaticRules(game,now);});
   return response(null);
  }
  const order=orderById(row.data,part);
  if(!admin&&order.accountId!==user)throw new BingoError('Deze bestelling hoort niet bij jouw account.',403,'order_ownership');
  if(!action&&request.method==='GET')return response(order.id);
  if(action==='pdf'&&request.method==='GET'){
+  assertPrintAccess(row.data,admin);
   if(order.status!=='fulfilled'||!orderPaymentVerified(order))throw new BingoError('De organisatie heeft deze betaalde bestelling nog niet vrijgegeven.',403,'order_not_ready');
   if(order.bookIds?.length!==order.quantity)throw new BingoError('De bladen van deze bestelling moeten door de organisatie worden gecontroleerd.',409);
   const batch=row.data.batches.find(b=>b.id===order.batchId);
