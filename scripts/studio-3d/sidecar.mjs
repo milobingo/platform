@@ -3,9 +3,9 @@
 import { createServer } from 'node:http';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { open, unlink, rename } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import {readPrivateFile} from './private-file.mjs';
+import {assertPrivateWindowsAcl,readPrivateFile} from './private-file.mjs';
 export {readPrivateFile};
 import {validateNativeControl,validateNativeMove} from '../vlampie-v5/native-controls.mjs';
 import {V22_RESULT_GAMES} from '../vlampie-v5/result-artifacts.mjs';
@@ -145,9 +145,18 @@ export async function startSidecar(rawConfig, { fetchImpl = fetch, grantToken: s
   const grantToken = suppliedToken || await readPrivateFile(config.grantTokenFile);
   if (!/^[\x21-\x7e]{24,4096}$/.test(grantToken)) throw problem('Invalid private engine grant.', 500);
   const localToken = suppliedLocalToken || randomBytes(32).toString('hex');
+  if (process.platform === 'win32') {
+    // Both output files inherit from these directories. Check before any secret is written.
+    for (const directory of new Set([dirname(config.localTokenFile), dirname(config.sequenceFile)])) {
+      await assertPrivateWindowsAcl(directory);
+    }
+  }
   // Refuse to overwrite another sidecar's credentials; a stale file needs an explicit operator cleanup.
   const tokenFile = await open(config.localTokenFile, 'wx', 0o600);
-  await tokenFile.writeFile(localToken + '\n'); await tokenFile.close();
+  try {
+    try { await assertPrivateWindowsAcl(config.localTokenFile); await tokenFile.writeFile(localToken + '\n'); }
+    finally { await tokenFile.close(); }
+  } catch (error) { await unlink(config.localTokenFile).catch(() => {}); throw error; }
   let remoteSequence = 0, pending = false, closed = false, nativeInstance = null, nativeLastSeen = 0;
   try { const saved = JSON.parse(await readPrivateFile(config.sequenceFile)); if (saved.engineId !== config.engineId || saved.gameId !== config.gameId || saved.generation !== config.generation || !Number.isSafeInteger(saved.sequence) || saved.sequence < 0) throw problem('The sequence journal belongs to another pairing.', 500); remoteSequence = saved.sequence; }
   catch (error) { if (error.code !== 'ENOENT') { await unlink(config.localTokenFile).catch(() => {}); throw error; } }

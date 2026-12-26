@@ -12,16 +12,16 @@ const TYPES=new Set(NATIVE_TYPES);
 const CAMERAS=new Set(NATIVE_CAMERAS);
 const equal=(a,b)=>{const x=Buffer.from(a||''),y=Buffer.from(b||'');return x.length===y.length&&timingSafeEqual(x,y);};
 export class FakeDuindorpNative {
- constructor(expected){this.binding=binding(expected);this.session=null;this.sequence=0;this.seen=new Set();this.seenCommands=new Set();this.state={simulated:true,nativeBuild:null,programmeSource:'2d',camera:'wide',preview:null,drawn:[],lastNumber:null,reveals:[],playedAudio:0};}
+ constructor(expected,{now=()=>Date.now()}={}){this.binding=binding(expected);this.now=now;this.session=null;this.sequence=0;this.seen=new Set();this.seenCommands=new Set();this.state={simulated:true,nativeBuild:null,programmeSource:'2d',camera:'wide',preview:null,drawn:[],lastNumber:null,reveals:[],playedAudio:0};}
  prepareResult(packet){
-  if(packet.gameId!==this.binding.gameId||packet.engineId!==this.binding.engineId||packet.generation!==this.binding.generation||packet.sessionId!==this.session||packet.expiresAt<=Date.now())throw Error('Wrong private preparation binding.');
+  if(packet.gameId!==this.binding.gameId||packet.engineId!==this.binding.engineId||packet.generation!==this.binding.generation||packet.sessionId!==this.session||packet.expiresAt<=this.now())throw Error('Wrong private preparation binding.');
   const p=canonicalPrivateResult(packet.privateResult,this.binding,this.last);this.prepared={...packet,privateResult:p};this.state.privateLoaded=true;
   this.state.result={id:p.resultId,gameCode:p.gameCode,visible:false};
   return validateResultReceipt({version:1,profile:PROFILE,...this.binding,sessionId:packet.sessionId,sequence:packet.sequence,presentationId:p.id,resultId:p.resultId,status:'loaded',preparationHash:packet.artifact.preparationHash,geometrySha256:packet.artifact.sha256,frame:0,visible:false,localAudio:false,programmeConfirmed:false,simulated:true},packet);
  }
  apply(p){
   const b=this.binding;
-  if(p.version!==1||p.profile!==PROFILE||p.brandId!=='vlampie'||p.gameId!==b.gameId||p.environment!==b.environment||p.engineId!==b.engineId||p.generation!==b.generation||p.expiresAt<=Date.now()||p.replayAudio!==false||p.programmeSource!=='2d')throw Error('Incorrect or expired native binding.');
+  if(p.version!==1||p.profile!==PROFILE||p.brandId!=='vlampie'||p.gameId!==b.gameId||p.environment!==b.environment||p.engineId!==b.engineId||p.generation!==b.generation||p.expiresAt<=this.now()||p.replayAudio!==false||p.programmeSource!=='2d')throw Error('Incorrect or expired native binding.');
   const newSession=p.sessionId!==this.session;
   if(!newSession&&p.sequence<=this.sequence)throw Error('Stale native delivery.');
   this.session=p.sessionId;this.sequence=p.sequence;
@@ -54,8 +54,8 @@ export class FakeDuindorpNative {
   return {version:1,profile:PROFILE,...b,sessionId:p.sessionId,sequence:p.sequence,status:'applied',appliedVersion:s.version,drawn:[...s.drawn],lastNumber:s.lastNumber,audioOwner:'existing-output',localAudio:false,programmeConfirmed:false,commands,controlProtocolVersion:2,supportedFunctions:[...NATIVE_TYPES],simulated:true};
  }
 }
-export async function startFakeNative(expected,{token='fake-only-'+randomUUID(),port=0}={}){
- const native=new FakeDuindorpNative(expected);
+export async function startFakeNative(expected,{token='fake-only-'+randomUUID(),port=0,now}={}){
+ const native=new FakeDuindorpNative(expected,{now});
  const server=createServer(async(req,res)=>{
   const reply=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(data));};
   try{

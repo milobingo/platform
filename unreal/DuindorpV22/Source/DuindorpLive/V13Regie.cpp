@@ -1,4 +1,5 @@
 #include "V13Regie.h"
+#include "VlampieCustomization.h"
 #include "VlampieSHA256.h"
 #include "VlampiePlatformCaptureV5.h"
 #include "Engine/SceneCapture2D.h"
@@ -38,6 +39,7 @@
 #include "V14Film.h"
 #include "V22Licht.h"
 #include "HAL/FileManager.h"
+#include "HAL/PlatformProcess.h"
 #include "HAL/PlatformTime.h"
 
 void AV13Titels::DrawHUD()
@@ -60,7 +62,7 @@ void AV13Titels::DrawHUD()
     {
         DrawRect(FLinearColor(.004f,.011f,.052f,1.f),0,0,W,H);
         DrawRect(Gold,W*.32f,H*.47f,W*.36f,3*S);
-        Titel(TEXT("VLAMPIE’S OUDEJAANSBINGO"),H*.39f,75,Gold,1390);
+        Titel(VlampieCustom::Title(),H*.39f,75,Gold,1390);
         Titel(TEXT("We zijn zo terug"),H*.56f,60,FLinearColor::White,1280);
         return;
     }
@@ -428,7 +430,7 @@ struct FStudioV13
         }
         else
         {
-            H->Boven=bReplay?TEXT("HERHALING"):TEXT("VLAMPIE’S OUDEJAANSBINGO");H->Onder.Empty();
+            H->Boven=bReplay?FString(TEXT("HERHALING")):VlampieCustom::Title();H->Onder.Empty();
             if(Kind==TEXT("ball")&&T>=3.5f&&!Balls.IsEmpty()&&Balls.Last()>=1&&Balls.Last()<=75)
             {
                 H->Boven=bReplay?TEXT("HERHALING"):TEXT("GETROKKEN BAL");

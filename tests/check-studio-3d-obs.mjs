@@ -9,6 +9,7 @@ import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import {connectObs,validateObsConfig,applySourceTake,verifyObsLink,runCompositor,acquireCompositorLock} from '../scripts/studio-3d/obs-compositor.mjs';
 import {prepareObs} from '../scripts/studio-3d/prepare-obs.mjs';
+import {ensureProtectedDirectory,readPrivateFile} from '../scripts/studio-3d/private-file.mjs';
 const config={origin:'https://milo-staging.dgwebservices.nl',obsUrl:'ws://127.0.0.1:4455',gameId:crypto.randomUUID(),engineId:crypto.randomUUID(),generation:1,grantTokenFile:'/private/grant',obsPasswordFile:'/private/password',obsLinkFile:'/private/link',journalFile:'/private/journal',audioInput:'Milo browser',unrealWindow:'Milo Grand:UnrealWindow:Milo.exe',scenes:{'2d':{scene:'Milo 2D',videoInput:'Milo browser'},'3d':{scene:'Milo 3D',videoInput:'Milo Unreal'}}};
 const apply=(obs,cfg,cmd)=>{let clock=Date.now();return applySourceTake(obs,cfg,cmd,{verifyLink:async()=>true,now:()=>clock,delay:async ms=>{clock+=ms;}});};
 const command=(source='3d')=>({type:'source.take',gameId:config.gameId,generation:1,expiresAt:Date.now()+15000,payload:{source,transition:'blend',durationMs:1400}});
@@ -17,7 +18,7 @@ function fixture(){
  const state={program:'Milo 2D',preview:null,transitions:0,muted:{'Milo browser':false,'Milo Unreal':true},global:{},badFrame:false,failAfterTake:false,calls:[]};
  const obs={async request(type,data={}){
   state.calls.push({type,data});
-  if(type==='GetCurrentProgramScene')return {currentProgramSceneName:state.program};
+  if(type==='GetSceneList')return {currentProgramSceneName:state.program,currentPreviewSceneName:state.preview};
   if(type==='GetSceneItemList')return {sceneItems:(data.sceneName==='Milo 2D'?['Milo browser']:['Milo Unreal','Milo browser']).map((sourceName,sceneItemId)=>({sourceName,sceneItemId,sceneItemEnabled:true}))};
   if(type==='GetSpecialInputs')return state.global;
   if(type==='GetInputSettings')return {inputSettings:data.inputName==='Milo browser'?{url:'https://milo-staging.dgwebservices.nl/uitzending#obs=fixture'}:{capture_mode:'window',window:config.unrealWindow,capture_audio:false}};
@@ -57,6 +58,13 @@ test('missing video, extra global microphone, muted mix and unmuted Unreal fail 
 test('video loss during transition restores the previous programme and returns failure',async()=>{
  const h=fixture();h.state.failAfterTake=true;await assert.rejects(apply(h.obs,config,command()));assert.equal(h.state.program,'Milo 2D');assert(h.state.calls.some(call=>call.type==='SetCurrentProgramScene'));
 });
+
+test('a concurrent operator preview change blocks the reserved TAKE',async()=>{
+ const h=fixture(),request=h.obs.request.bind(h.obs);
+ h.obs.request=async(type,data)=>type==='GetSceneList'?{...await request(type,data),currentPreviewSceneName:'Another scene'}:request(type,data);
+ await assert.rejects(apply(h.obs,config,command()),/preview changed/);
+ assert.equal(h.state.transitions,0);
+});
 test('wrong show, old producer and expired command never reach OBS',async()=>{
  for(const patch of [{gameId:crypto.randomUUID()},{generation:0},{expiresAt:0}]){const h=fixture();await assert.rejects(apply(h.obs,config,{...command(),...patch}));assert.deepEqual(h.state.calls,[]);}
 });
@@ -85,15 +93,16 @@ test('actual loopback WebSocket uses OBS v5 challenge auth and request correlati
 });
 test('OBS preparation creates one shared browser input, never changes programme or starts streaming',async()=>{
  const calls=[],items=new Map([['Milo 2D',[]],['Milo 3D',[]]]);
- const obs={async request(type,data={}){calls.push({type,data});if(type==='GetCurrentProgramScene')return {currentProgramSceneName:'Existing scene'};if(type==='GetInputList')return {inputs:[]};if(type==='GetVideoSettings')return {baseWidth:1280,baseHeight:720};if(type==='GetSceneList')return {scenes:[]};if(type==='GetSceneItemList')return {sceneItems:items.get(data.sceneName)};if(type==='CreateInput'||type==='CreateSceneItem'){const id=items.get(data.sceneName).length;items.get(data.sceneName).push({sourceName:data.inputName||data.sourceName,sceneItemId:id});return {sceneItemId:id};}return {};}};
+ const obs={async request(type,data={}){calls.push({type,data});if(type==='GetInputList')return {inputs:[]};if(type==='GetVideoSettings')return {baseWidth:1280,baseHeight:720};if(type==='GetSceneList')return {currentProgramSceneName:'Existing scene',scenes:[]};if(type==='GetSceneItemList')return {sceneItems:items.get(data.sceneName)};if(type==='CreateInput'||type==='CreateSceneItem'){const id=items.get(data.sceneName).length;items.get(data.sceneName).push({sourceName:data.inputName||data.sourceName,sceneItemId:id});return {sceneItemId:id};}return {};}};
  const result=await prepareObs(obs,config,config.origin+'/uitzending#obs=isolated-capability',{verifyLink:async()=>true});assert.equal(result.programmeUnchanged,true);assert.equal(calls.filter(call=>call.type==='CreateInput'&&call.data.inputKind==='browser_source').length,1);assert(!calls.some(call=>/^(StartStream|SetCurrentProgramScene|TriggerStudioModeTransition)$/.test(call.type)));
 });
 
 async function runnerFixture(t){
- const directory=await mkdtemp(join(tmpdir(),'milo-obs-reservation-'));t.after(()=>rm(directory,{recursive:true,force:true}));
+ const root=await mkdtemp(join(tmpdir(),'milo-obs-reservation-'));t.after(()=>rm(root,{recursive:true,force:true}));
+ const directory=join(root,'private');await ensureProtectedDirectory(directory);
  const settings={...config,engineId:crypto.randomUUID(),grantTokenFile:join(directory,'grant'),obsPasswordFile:join(directory,'password'),obsLinkFile:join(directory,'link'),journalFile:join(directory,'journal')},link=config.origin+'/uitzending#obs='+'a'.repeat(43)+'.'+'b'.repeat(43);
  await Promise.all([[settings.grantTokenFile,'private-grant-for-isolated-tests'],[settings.obsPasswordFile,'private-obs-password'],[settings.obsLinkFile,link]].map(([path,value])=>writeFile(path,value,{mode:0o600})));
- const h=fixture(),requests=[],events=[],abort=new AbortController(),cmd={...command(),id:crypto.randomUUID(),sequence:1,version:{game:1,studio:1},payload:{source:'3d',transition:'cut',durationMs:0}},remote={accepted:false,final:null,polls:0},options={};
+ const now=Date.now(),h=fixture(),requests=[],events=[],abort=new AbortController(),cmd={...command(),expiresAt:now+15000,id:crypto.randomUUID(),sequence:1,version:{game:1,studio:1},payload:{source:'3d',transition:'cut',durationMs:0}},remote={accepted:false,final:null,polls:0},options={};
  const base=h.obs.request.bind(h.obs);h.obs.close=()=>events.push('closed');h.obs.request=async(type,data)=>{
   if(type==='GetInputSettings'&&data.inputName===settings.audioInput)return {inputSettings:{url:link}};
   if(/^(Set|Trigger)/.test(type)){
@@ -121,13 +130,23 @@ async function runnerFixture(t){
   }
   return Response.json(packet);
  };
- const run=extra=>runCompositor(settings,{signal:abort.signal,fetcher,connect:async()=>h.obs,delay:async()=>{if(options.stopOnDelay)abort.abort();},...extra});
+ const run=extra=>runCompositor(settings,{signal:abort.signal,fetcher,connect:async()=>h.obs,now:()=>now,delay:async()=>{if(options.stopOnDelay)abort.abort();},...extra});
  return {...h,settings,requests,events,abort,cmd,remote,options,fetcher,run,journal:async()=>JSON.parse(await readFile(settings.journalFile,'utf8'))};
 }
 
 test('compositor reserves on the server and journals applying before any OBS mutation; repeated queue does not repeat TAKE',async t=>{
  const h=await runnerFixture(t);Object.assign(h.options,{duplicateQueue:true,stopAfterFinal:false,stopOnDelay:true});await h.run();
- assert.equal(h.state.transitions,1);assert(h.events.indexOf('server:accepted')<h.events.findIndex(value=>value.startsWith('obs:')));const journal=await h.journal();assert.equal(journal.commands.length,1);assert.equal(journal.commands[0].phase,'applied');assert.equal(journal.commands[0].acknowledged,true);assert.equal(journal.commands[0].claimId,h.remote.claimId);assert.equal((await lstat(h.settings.journalFile)).mode&0o077,0);await assert.rejects(lstat(h.settings.journalFile+'.lock'),{code:'ENOENT'});
+ assert.equal(h.state.transitions,1);assert(h.events.indexOf('server:accepted')<h.events.findIndex(value=>value.startsWith('obs:')));const journal=await h.journal();assert.equal(journal.commands.length,1);assert.equal(journal.commands[0].phase,'applied');assert.equal(journal.commands[0].acknowledged,true);assert.equal(journal.commands[0].claimId,h.remote.claimId);assert.deepEqual(JSON.parse(await readPrivateFile(h.settings.journalFile)),journal);await assert.rejects(lstat(h.settings.journalFile+'.lock'),{code:'ENOENT'});
+});
+
+test('desktop OBS link and grant stay in memory while the private TAKE journal recovers',async t=>{
+ const h=await runnerFixture(t),proofs=[];
+ const credentials={token:await readPrivateFile(h.settings.grantTokenFile),link:await readPrivateFile(h.settings.obsLinkFile)};
+ for(const field of ['grantTokenFile','obsPasswordFile','obsLinkFile']){await unlink(h.settings[field]);delete h.settings[field];}
+ await h.run({credentials,onPoll:proof=>proofs.push(proof)});
+ assert.equal(h.state.transitions,1);assert.equal(proofs[0].source,'2d');
+ const journal=await readPrivateFile(h.settings.journalFile);
+ assert(!journal.includes(credentials.token));assert(!journal.includes(credentials.link));
 });
 
 for(const refusal of ['rejectAccepted','missingReceipt','wrongReceipt'])test(`compositor never mutates OBS when accepted reservation is ${refusal}`,async t=>{
@@ -149,11 +168,16 @@ test('recovery of an applied-but-unconfirmed TAKE never rolls back a later manua
  h.options.loseFinalResponse=false;await h.run();assert.equal(h.remote.final,'failed');assert.equal(h.state.program,'Milo 2D');assert.equal(h.state.transitions,1);assert.equal(h.events.filter(value=>value.startsWith('obs:')).length,mutations);assert.equal((await h.journal()).commands[0].phase,'failed');
 });
 
-test('a second actual compositor process cannot acquire the same journal; a dead PID needs explicit stale-lock cleanup',async t=>{
- const directory=await mkdtemp(join(tmpdir(),'milo-obs-process-lock-'));t.after(()=>rm(directory,{recursive:true,force:true}));const journal=join(directory,'journal');
+test('a second actual compositor process cannot acquire the same journal; a dead PID needs explicit stale-lock cleanup',{timeout:45000},async t=>{
+ const root=await mkdtemp(join(tmpdir(),'milo-obs-process-lock-'));t.after(()=>rm(root,{recursive:true,force:true}));const directory=join(root,'private');await ensureProtectedDirectory(directory);const journal=join(directory,'journal');
  const script=`import {acquireCompositorLock} from ${JSON.stringify(new URL('../scripts/studio-3d/obs-compositor.mjs',import.meta.url).href)};await acquireCompositorLock(process.argv[1]);process.stdout.write('locked\\n');setInterval(()=>{},1000);`;
  const child=spawn(process.execPath,['--input-type=module','-e',script,journal],{stdio:['ignore','pipe','pipe']});t.after(()=>{if(child.exitCode===null&&child.signalCode===null)child.kill('SIGKILL');});
- const timeout=setTimeout(()=>child.kill('SIGKILL'),5000);try{const [data]=await once(child.stdout,'data');assert.equal(data.toString(),'locked\n');}finally{clearTimeout(timeout);}
+ let stderr='';child.stderr.setEncoding('utf8').on('data',data=>{stderr+=data;});
+ const timeout=setTimeout(()=>child.kill('SIGKILL'),15000);
+ try{
+  const [data]=await Promise.race([once(child.stdout,'data'),once(child,'close').then(()=>{throw Error('Local compositor lock process stopped before readiness. '+stderr);})]);
+  assert.equal(data.toString(),'locked\n');
+ }finally{clearTimeout(timeout);}
  await assert.rejects(acquireCompositorLock(journal),{code:'COMPOSITOR_LOCKED'});const exited=once(child,'exit');child.kill('SIGKILL');await exited;await assert.rejects(acquireCompositorLock(journal),{code:'COMPOSITOR_LOCK_STALE'});await lstat(journal+'.lock');
  // This explicit removal is the operator action; acquisition itself never
  // removes a lock merely because the recorded PID no longer exists.
