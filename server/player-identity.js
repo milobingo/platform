@@ -16,4 +16,14 @@ export function birthAge(value,now=new Date()){
  const age=Number(today.slice(0,4))-Number(value.slice(0,4))-(today.slice(5)<value.slice(5)?1:0);
  if(value>today||age<0||age>120)throw Object.assign(new Error('Controleer de geboortedatum.'),{status:400,code:'birth_date'});return age;
 }
-export const refreshAges=family=>({...family,profiles:family.profiles.map(p=>({...p,age:p.dateOfBirth?birthAge(p.dateOfBirth):p.age}))});
+// Use the very same Amsterdam calendar for the one-time conversion, old
+// clients and profiles not yet converted. No anniversary is inferred from age.
+export function familieMetLeeftijden(family,now=new Date()){
+ return {...family,profiles:family.profiles.map(profile=>{
+  if(!Object.hasOwn(profile,'dateOfBirth'))return {...profile};
+  const {dateOfBirth,...copy}=profile;
+  if((dateOfBirth===null||dateOfBirth==='')&&Number.isInteger(copy.age)&&copy.age>=0&&copy.age<=120)return copy;
+  return {...copy,age:birthAge(dateOfBirth,now)};
+ })};
+}
+export const refreshAges=familieMetLeeftijden;

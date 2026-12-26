@@ -63,7 +63,7 @@ export async function proefboeken(db,owner,id){
   const {family:data}=await store.editFamily(accountId,accountId+'@example.invalid',f=>{
    if(f.profiles.length)return;
    const name='Proefspeler '+String.fromCharCode(64+n);
-   const p={id:crypto.randomUUID(),name,dateOfBirth:'1996-01-01',age:30};
+   const p={id:crypto.randomUUID(),name,age:30};
    f.profiles.push(p);
    Object.assign(f,{accountProfileId:p.id,ownerName:name,onboardingComplete:true});
   });

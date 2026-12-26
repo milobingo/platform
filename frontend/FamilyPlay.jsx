@@ -1,3 +1,4 @@
+import LotTabs from './LotTabs.jsx';
 import {FamilySignal} from '../momenten/Beeld.jsx'
 import React,{useEffect,useRef,useState} from 'react';
 import {motion} from 'motion/react';
@@ -11,7 +12,7 @@ function showTime(game) {
  return date.toLocaleString('nl-NL',{timeZone:'Europe/Amsterdam',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
 }
 const icons={show:Radio,books:Ticket,family:Users,participate:Mic,prizes:Gift};
-export function Topbar({tab,go,account,modal,connection,live,demo}){
+export function Topbar({tab,go,account,modal,connection,live,demo,help}){
  const nav=[['show','Spelen'],['books','Boekjes'],['family','Gezin'],['participate','Meedoen'],['prizes','Prijzen']];
  const name=account.ownerName||'Familie';
  return <header className="vs-header">
@@ -19,6 +20,7 @@ export function Topbar({tab,go,account,modal,connection,live,demo}){
    <nav className="vs-tabs" aria-label="Familie-app">{nav.map(([key,title])=>{const Icon=icons[key];return <button key={key} aria-current={tab===key?'page':undefined} onClick={()=>go(key)}>{tab===key&&<motion.span className="vs-active-tab" layoutId="vs-tab" transition={{type:'spring',stiffness:560,damping:42}}/>}<Icon size={20}/><span>{title}</span></button>})}</nav>
    <div className="vs-utilities">
     <span className="vs-demo-tag">{connection==='offline'?'Offline':demo?'Demo':connection!=='online'?'Verbinden…':live?'Live':'Verbonden'}</span>
+    <button className="vl-help" aria-label="Hulp en rondleiding met Vlampie" onClick={help}>?</button>
     <button className="vs-chat-btn" onClick={()=>modal('chat')} aria-label="Showchat openen"><MessageCircle size={20}/><span>Chat</span></button>
     <button className="vs-account-btn" onClick={()=>modal('account')} aria-label="Account en instellingen"><span>{name.split(' ').map(w=>w[0]).slice(0,2).join('')}</span><strong>{name}</strong><ChevronDown size={16}/></button>
    </div>
@@ -72,6 +74,12 @@ function Studio({game,latest,prefs,setModal,expanded,setExpanded,demo,stream,min
 export function Board({drawn=[]}){
  return <div className="vs-board" aria-label="Alle bingonummers" role="grid" aria-readonly="true" aria-rowcount={5} aria-colcount={15}>{Array.from({length:5},(_,row)=><div className="vs-number-row" key={row} role="row" aria-rowindex={row+1}><b aria-hidden="true">{letters[row]}</b>{Array.from({length:15},(_,j)=>{const n=row*15+j+1,hit=drawn.includes(n);return <span key={n} role="gridcell" data-number={n} aria-colindex={j+1} aria-label={'Nummer '+n+(drawn.at(-1)===n?', laatst getrokken':hit?', getrokken':', nog niet getrokken')} aria-selected={hit} className={drawn.at(-1)===n?'last':hit?'hit':''}>{n}</span>})}</div>)}</div>
 }
+export function Speelkaart({bookId,cells,checked,pattern,toggle}){
+ return <div className="vs-card"><div className="vs-letters">{letters.split('').map(v=><b key={v}>{v}</b>)}</div>
+    <div className="vs-cells">{cells.map((n,i)=>{const marked=!n||checked.includes(i),goalCell=pattern.includes(i);
+     return <motion.button key={bookId+':'+i} type="button" className={(marked?'marked ':'')+(goalCell?'target ':'')+(n===0?'free':'')} aria-label={n?'Nummer '+n+(marked?', afgestreept':''):'Vrij vak'} disabled={n===0} aria-pressed={marked} whileTap={{scale:.88}} onClick={()=>toggle(bookId,i)}>{n||<Star fill="currentColor" strokeWidth={1.7}/>} {n>0&&marked&&<Check className="vs-tick" strokeWidth={4}/>}</motion.button>})}</div>
+   </div>;
+}
 export function FamilyPlay({game,marks,toggle,bingo,claimBlocked,remaining,drawn,showModal,go,prefs,onPractice,chooseGame,bookId,setBookId,demo=preview,stream,minimized,miniHidden,hideMini,noSelection,claimHint}){
  const [expanded,setExpanded]=useState(false);
  useEffect(()=>{const esc=e=>{if(e.key==='Escape')setExpanded(false)};document.addEventListener('keydown',esc);return()=>document.removeEventListener('keydown',esc)},[]);
@@ -95,11 +103,8 @@ export function FamilyPlay({game,marks,toggle,bingo,claimBlocked,remaining,drawn
   </section>:<section className="vs-draws vs-coming"><h2>{preview?'De show begint op 31 december om 14.00 uur':game.cancelledAt?'Deze show is geannuleerd.':game.status==='finished'?'Deze show is afgelopen.':showTime(game)}</h2><p>{preview?'Bekijk de repetitie of zet je boekjes alvast klaar.':game.title}</p>{preview?<button className="vs-gold" onClick={chooseGame}>Naar de repetitie</button>:<button className="vs-gold" onClick={()=>go(game.status==='finished'?'prizes':'books')}>{game.status==='finished'?'Bekijk de prijzen':'Bekijk je boekjes'}</button>}</section>}
   <section className="vs-ticket" aria-label="Jouw speelkaart">
    <div className="vs-card-top"><div><h1>Mijn bingokaart</h1>{book&&<small>Boekje #{book.ticket}</small>}</div><button title="Spelregels" onClick={()=>showModal('rules')} aria-label="Spelregels bekijken"><Info size={20}/></button></div>
-   {book?<><div className="vs-players" aria-label="Kies een bingokaart">{books.map((b,i)=><button key={b.id} aria-pressed={b.id===book.id} onClick={()=>setBookId(b.id)}><b aria-hidden="true">{b.name?.[0]}</b><span>{b.name}{books.filter(x=>x.profileId===b.profileId).length>1?' #'+b.ticket:''}</span>{b.id===book.id&&<Check size={17} strokeWidth={3}/>}</button>)}</div>
-   <div className="vs-card"><div className="vs-letters">{letters.split('').map(v=><b key={v}>{v}</b>)}</div>
-    <div className="vs-cells">{cells.map((n,i)=>{const marked=!n||checked.includes(i),goalCell=pattern.includes(i);
-     return <motion.button key={book.id+':'+i} type="button" className={(marked?'marked ':'')+(goalCell?'target ':'')+(n===0?'free':'')} aria-label={n?'Nummer '+n+(marked?', afgestreept':''):'Vrij vak'} disabled={n===0} aria-pressed={marked} whileTap={{scale:.88}} onClick={()=>toggle(book.id,i)}>{n||<Star fill="currentColor" strokeWidth={1.7}/>} {n>0&&marked&&<Check className="vs-tick" strokeWidth={4}/>}</motion.button>})}</div>
-   </div></>:<div className="vs-coming"><Ticket size={42}/><h2>Je hebt nog geen kaart.</h2><button className="vs-gold" onClick={()=>go('books')}>Naar je boekjes</button></div>}
+   {book?<><LotTabs books={books} active={book.id} choose={setBookId}/>
+   <Speelkaart bookId={book.id} {...{cells,checked,pattern,toggle}}/></>:<div className="vs-coming"><Ticket size={42}/><h2>Je hebt nog geen kaart.</h2><button className="vs-gold" onClick={()=>go('books')}>Naar je boekjes</button></div>}
    {goal&&<button className="vs-goal" title={goal.round+' · Stap '+goal.step+' van '+goal.total} onClick={()=>showModal('rules')}>
     <span className="vs-goal-pattern">{Array.from({length:25},(_,i)=><i key={i} className={pattern.includes(i)?'yes':''}/>)}</span>
     <span><small>Speel voor</small><strong>{goal.pattern.title}</strong></span>

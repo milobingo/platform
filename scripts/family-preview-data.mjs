@@ -1,10 +1,11 @@
+import {editDemoProfile} from '../frontend/family-demo-profiles.js';
 // UI fixtures for preview-dev.mjs only. Never imported by the production Worker.
 // Explicitly opt in with /spelen?voorbeeld=1. No credentials or provider calls.
 import {makeGame,generateBooks,playerGame} from '../server/bingo-model.js';
 import {productionSettings} from '../server/production-model.js';
 
 const accountId='family-preview',origin='http://localhost';
-const family={ownerName:'Sophie Jansen',email:'sophie@voorbeeld.invalid',profiles:[{id:'noor-preview',name:'Noor',age:8,dateOfBirth:'2018-02-14'},{id:'sem-preview',name:'Sem',age:6,dateOfBirth:'2020-03-22'}],blocked:false,blockedGames:{},cooldowns:{},falseCounts:{}};
+const family={ownerName:'Sophie Jansen',email:'sophie@voorbeeld.invalid',profiles:[{id:'noor-preview',name:'Noor',age:8},{id:'sem-preview',name:'Sem',age:6}],blocked:false,blockedGames:{},cooldowns:{},falseCounts:{}};
 const games=new Map();
 for(const [brandId,id,title] of [['milo','milo-family-preview','Milo’s Magische BingoShow · Voorbeeld'],['vlampie','vlampie-family-preview','Vlampie’s Bingo · Voorbeeld']]){
  const game=makeGame({brandId,title,date:'2026-11-14T18:30',roundCount:3},'preview-host',origin);
@@ -57,6 +58,9 @@ export async function handleFamilyPreview(req,res,url){
   if(suffix==='/memory')return send({brandId:game.brandId,name:family.profiles.find(p=>p.id===url.searchParams.get('profile'))?.name||'Jullie gezin',title:game.title,date:game.date,prizes:[],message:game.production.memory.message,simulated:true});
   if(suffix.includes('/pdf'))return fail('De UI-preview maakt geen echte bingokaarten. PDF-downloads werken met de gekoppelde spelserver.');
  }
- if(path==='/api/bingo/profiles'&&method==='POST'){const body=await bodyOf(req),birth=Date.parse(body.dateOfBirth);if(!body.name||!Number.isFinite(birth))return fail('Vul een naam en geboortedatum in.');family.profiles.push({id:'preview-person-'+family.profiles.length,name:String(body.name).slice(0,40),dateOfBirth:body.dateOfBirth,age:Math.floor((Date.now()-birth)/31557600000)});return send(identity());}
+ if(path==='/api/bingo/profiles'&&method==='POST'){
+  try{const result=editDemoProfile({family,games},await bodyOf(req));return send({...identity(),result});}
+  catch(error){return fail(error.message);}
+ }
  return fail('Deze functie is niet aangesloten in de UI-preview. Er is geen echte aanvraag verstuurd.');
 }

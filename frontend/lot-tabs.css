@@ -1,0 +1,20 @@
+.vs-shell .lot-tabs{max-width:100%;min-width:0;display:flex;align-items:center;gap:3px;color:#fff;font-variant-numeric:tabular-nums}
+.lot-tabs [role=tablist]{flex:1;min-width:0;overflow-x:auto;display:flex;gap:5px;padding:4px;scrollbar-width:none;overscroll-behavior-x:contain}
+.lot-tabs [role=tablist]::-webkit-scrollbar{display:none}
+.vs-shell .lot-tabs button{font:inherit;font-weight:800;font-size:15px;letter-spacing:.025em;line-height:1;color:#fff;border:1px solid #536796;border-radius:12px;background:#172b54;min-width:58px;min-height:40px;padding:0 10px;display:grid;place-items:center;flex:none}
+.vs-shell .lot-tabs>button{padding:0;min-width:34px;background:transparent;color:#ffe397;border-color:#ffc4585c}
+.vs-shell .lot-tabs>button:disabled{opacity:.42}
+.vs-shell .lot-tabs[data-overflow=false]>button{display:none}
+.vs-shell .lot-tabs button[aria-selected=true]{color:#27190b;background:linear-gradient(#fff4af,#ffbd45);border-color:#ffe69d;box-shadow:inset 0 -3px #ab600a,0 0 10px #ffc44b45}
+.vs-shell .lot-tabs button:focus-visible{outline:2px solid white;outline-offset:1px}
+.vs-header .vs-utilities .vl-help{background:#122445;border:1px solid #cfa24c;border-radius:50%;width:40px;height:40px;display:grid;place-items:center;color:#ffdc81;font-size:23px;font-weight:900;padding:0;flex-shrink:0}
+@media (max-width:420px){.vs-shell .vs-utilities{gap:4px}.vs-shell .vs-header .vs-logo img{max-width:31vw}.vs-shell .vs-utilities .vs-demo-tag{position:absolute;clip-path:inset(50%)}}
+@media (max-height:730px){.vs-shell .lot-tabs button{min-height:34px}}
+.vs-ticket .lot-tabs>button{color:#193a71;background:#eff4ff;border-color:#bbcade}
+.vs-ticket .lot-tabs button:focus-visible{outline-color:#184ec6}
+@media (orientation:portrait) and (max-height:625px){
+ .vs-shell .vs-play{--video:clamp(78px,calc(var(--usable) - var(--board) - 276px),110px)}
+ .vs-shell .vs-play .vs-ticket{padding-block:5px;gap:3px}
+ .vs-shell .vs-ticket .lot-tabs [role=tablist]{padding-block:3px}
+ .vs-shell .vs-ticket .vs-cells{row-gap:2px}
+}

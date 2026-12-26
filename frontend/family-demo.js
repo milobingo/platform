@@ -1,3 +1,4 @@
+import {editDemoProfile} from './family-demo-profiles.js';
 import {makeGame,playerGame,activeGoal,completionIndex} from '../server/bingo-model.js';
 import {productionSettings} from '../server/production-model.js';
 import {matchFamilyOrderDemo} from './family-order-demo.js';
@@ -56,7 +57,7 @@ function createGame(family,{id,brandId='milo',finished=false},now){
  return game;
 }
 function createState(){
- const now=Date.now(),family={ownerName:'Familie Jansen',email:'familie.jansen@voorbeeld.invalid',profiles:[{id:'noor-demo',name:'Noor',age:8,dateOfBirth:'2018-02-14'},{id:'sem-demo',name:'Sem',age:6,dateOfBirth:'2020-03-22'}],blocked:false,blockedGames:{},cooldowns:{},falseCounts:{}};
+ const now=Date.now(),family={ownerName:'Familie Jansen',email:'familie.jansen@voorbeeld.invalid',profiles:[{id:'noor-demo',name:'Noor',age:8},{id:'sem-demo',name:'Sem',age:6}],blocked:false,blockedGames:{},cooldowns:{},falseCounts:{}};
  const games=new Map();
  for(const options of [{id:FAMILY_DEMO_GAME_ID},{id:FAMILY_DEMO_FINISHED_ID,finished:true},{id:'vlampie-family-demo',brandId:'vlampie'}])games.set(options.id,createGame(family,options,now));
  const chatLines=brand=>[['host','Studio','Welkom bij het live demovoorbeeld! '+(brand==='vlampie'?'Vlampie':'Milo')+' presenteert vandaag. ✨'],['player','Lieke','Wij zitten klaar met onze boekjes!'],['player','Jayden',brand==='vlampie'?'Vlampie, tel jij straks ook mee? 🎆':'Milo, hoe verdween dat sterretje nou? 🪄'],['host','Studio','Ronde 2 is begonnen. We spelen voor de vier hoeken.'],['player','Noor','Ik heb net nummer 24 afgestreept!'],['player','Fenna',brand==='vlampie'?'Dat feestpakket ziet er mooi uit. 🎁':'Die goocheldoos ziet er mooi uit. 🎁'],['moderator','Team Bingo','Een gezellig berichtje mag altijd. Kies bij je bericht de juiste speler.'],['player','Sem','Onze stiften zijn er klaar voor! ⭐'],['player','Lieke','Veel geluk allemaal!'],['host','Studio','De laatste voorbeeldbal is 53. Kijk goed naar je vier hoeken!']];
@@ -85,9 +86,8 @@ async function dispatch(input,{method='GET',body,signal}={}){
  if(path==='/api/bingo/me'&&verb==='GET')return identity(s);
  if(path==='/api/bingo/games'&&verb==='GET')return {games:[...s.games.values()].map(({id,brandId,title,date,status})=>({id,brandId,title,date,status})),simulated:true};
  if(path==='/api/bingo/profiles'&&verb==='POST'){
-  const name=String(data.name||'').trim(),birth=Date.parse(data.dateOfBirth);
-  if(!name||name.length>40||!Number.isFinite(birth)||birth>Date.now()||s.family.profiles.length>=30)throw error('Vul een geldige voornaam en geboortedatum in.');
-  const profile={id:'family-demo-profiel-'+(++s.counter),name,dateOfBirth:data.dateOfBirth,age:Math.floor((Date.now()-birth)/31557600000)};s.family.profiles.push(profile);return {...identity(s),result:profile};
+  const result=editDemoProfile(s,data);
+  return {...identity(s),result};
  }
  const match=path.match(/^\/api\/bingo\/games\/([^/]+)(.*)$/),game=match&&s.games.get(decodeURIComponent(match[1]));
  if(!game)throw error('Deze functie is niet aangesloten in de demostand. Er is geen echte aanvraag verstuurd.',404,'demo_unsupported');
