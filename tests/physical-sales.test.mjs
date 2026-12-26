@@ -70,7 +70,12 @@ test('Original and new print batches are for the host only. QR, code and cards a
  const {send,current,playerId}=await setup(t);
  const old=await send('generate',{count:1,printLayout:'fold',printMode:'mono'},host,201);
  const before=(await current()).books;
+ const reprint='books/'+before[0].id+'/pdf';
+ const playerHeader={'X-Vlampie-Player':'1'};
+ assert.equal((await send(reprint,null,host,200,playerHeader)).toString('ascii',0,5),'%PDF-');
+ await send(reprint,null,player,403,playerHeader);
  await send('orders/config',physical);
+ await send(reprint,null,host,403,playerHeader);
  assert.deepEqual((await current()).books,before);
  await send('generate',{count:1},player,403);
  const {batch}=await send('generate',{count:2,printLayout:'staple',printMode:'mono'},host,201);
