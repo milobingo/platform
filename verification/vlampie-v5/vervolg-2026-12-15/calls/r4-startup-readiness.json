@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "gameId": "cedb402c-8da7-4b0f-87ce-b3743ab0b266",
+  "generation": 4,
+  "at": 1797378799060,
+  "publisherPid": 516760,
+  "source": "2d",
+  "width": 1280,
+  "height": 720,
+  "frames": 864,
+  "connected": true,
+  "reconnects": 0,
+  "error": null,
+  "firstVideoAt": 1797378767756,
+  "firstAudioAt": null,
+  "lastAudioAt": null,
+  "audioRmsMax": 0,
+  "audioRmsLatest": 0,
+  "audioContextState": "running",
+  "videoTrackId": "57426177-2a67-47d1-9695-593b99f9efdc",
+  "audioTrackId": "bf5b8e8e-4e4e-496d-a5b5-7a75f89f4cd1",
+  "profile": "private-2d-call-retest",
+  "nativeLoopEnabled": false,
+  "nativeFrames": 0,
+  "normalAudioRouteActions": 1,
+  "familyBrowsersStarted": 0,
+  "callsStarted": 0,
+  "screenshot": {
+    "path": "calls/r4-actual-received-2d-start.png",
+    "bytes": 759075,
+    "sha256": "3697736f6cd849173f96e022a3e1feee41cb27e3699dad3d3a87b5b523b0a1c7"
+  },
+  "silentManualPauseAtStartup": true,
+  "startupDoesNotClaimPositivePCM": true,
+  "laterActualPlayedCueAndPCM": "r4-actual-live-audio-and-return.json",
+  "app": {
+    "at": 1797379113119,
+    "revision": "f784543d83a2b6cb8d94bd2bfdbb2de526c75941",
+    "releaseId": "49676516521-1",
+    "configId": "staging-vlampie-v5-broadcast-r4-2026-12-15"
+  },
+  "privateInitialConfigRefusal": {
+    "kind": "canonical-OBS-access-id-shape",
+    "browserOrWHIPAttempted": false,
+    "originalRefusalRetained": true,
+    "correctedToExact43CharacterBase64url": true
+  },
+  "publicSessionOrTokenData": false
+}

@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "scope": "explicit-private-transport-reconnect-after-unclassified-409",
+  "status": "passed",
+  "launch": {
+    "version": 1,
+    "at": 1797371593072,
+    "oldSidecarPid": 146916,
+    "newSidecarPid": 156094,
+    "newAdapterPid": 156106,
+    "oldAdapterAlreadyExited": true,
+    "oldJournalHashes": {
+      "private/adapter-journal.json": "db488857dd36e7eed7294412ed1a44e035191e6b66bd5d5255d0b8e9616e2bd1",
+      "adapter.log": "7de4191d9209878b66fc84172bcf7f7d082b16dd8b2eac020a10b9dcb1737ec1",
+      "ipc/platform-v5.json": "52892dec3255c8841d903119e0d19d5852047725271e06dc5ce67a3afbed3820",
+      "ipc/response-v5.json": "7cbfa35478e1414c17c75b5989e88e6fb759f55d9dde23880489ed00f46da0e2"
+    },
+    "oldSidecarSequence": 2387,
+    "archive": "/tmp/vlampie-v5-staging-broadcast-20261215-r3/private/diagnostic-reconnect-1797371592917",
+    "grantChanged": false,
+    "generationChanged": false,
+    "nativeRestarted": false
+  },
+  "observedAt": 1797371601599,
+  "sidecarPid": 156094,
+  "adapterPid": 156106,
+  "nativePid": 152139,
+  "nativeRestarted": false,
+  "newAdapterSessionId": "6ac08744-9ae9-4988-a198-c45c0e7fbf63",
+  "nativeCaptureId": "01a27ba5-7dfd-72ab-9b10-d8bcaaf3bef1",
+  "programmeSource": "2d",
+  "nativeReceiptStatus": "applied",
+  "resultState": {
+    "loaded": true,
+    "visible": true,
+    "released": true,
+    "frame": 2459,
+    "frameCount": 2460,
+    "gameCode": "plingo",
+    "presentationId": "862d9df4-48f5-4ded-a55f-5ffeb61f2d58",
+    "resultId": "5cc9b23e-41bb-4752-89c8-ea48ea570591",
+    "geometrySha256": "0d68e2b3f18c4f8d7f54417600f04f7c7f84e8a0ba1cb643799c7cd8199f613e",
+    "preparationHash": "85482acc7a88991eee9f360beac88d2fc0d752385a24fd198b11d96c154437df",
+    "localAudio": false,
+    "visibleMeshes": 0,
+    "objectCount": 343
+  },
+  "drawnCount": 24,
+  "lastNumber": 62,
+  "commands": [],
+  "captureAgeMsAtObservation": 55,
+  "diagnosticSource": {
+    "version": 1,
+    "diagnosticOnly": true,
+    "retryBehaviourChanged": false,
+    "nativeChanged": false,
+    "files": [
+      {
+        "name": "scripts/studio-3d/sidecar.mjs",
+        "oldSha256": "a1c79fcdcfa3dfe4f6c1336d22d9875e5d21cc0d1d8e8f960a54b3555571b2d3",
+        "sha256": "8dcf992cb936a85d18b90f4b1d7defa280f738f6c050fd0327ca4e824bd30972",
+        "bytes": 21251
+      },
+      {
+        "name": "scripts/vlampie-v5/adapter.mjs",
+        "oldSha256": "b84ca14b27d11aca59c58e7deb0c962527fd4522f3b377ab0568f8e1db3d890c",
+        "sha256": "61369a9efda00d2284fc4de2f17c6dc7dac404a75714986cdd4ad7b049e9efb8",
+        "bytes": 37971
+      }
+    ]
+  },
+  "tests": {
+    "passed": 50,
+    "total": 50,
+    "lintPassed": true,
+    "newRegressionFile": "tests/studio-3d-engine-error-diagnostics.test.mjs"
+  },
+  "retryBehaviourChanged": false,
+  "oldErrorReasonRecovered": false,
+  "old409Reason": "unavailable-discarded-before-diagnostic-update",
+  "grantChanged": false,
+  "generationChanged": false,
+  "engineChanged": false,
+  "expiryChanged": false,
+  "publisherChanged": false,
+  "audioChanged": false,
+  "grandTakeRetried": false,
+  "approvalGranted": false,
+  "reconnectRestoreObservation": {
+    "at": 1797371644342,
+    "firstNewSession": {
+      "at": 1797371593597,
+      "receiptSha": "16ca9dd5059b1fd5b1e338f111a587d2a0d4a773a1092a301243de684a9f6b79",
+      "result": {
+        "loaded": false,
+        "visible": false,
+        "released": false,
+        "frame": -1,
+        "frameCount": 2460,
+        "gameCode": "",
+        "presentationId": "",
+        "resultId": "",
+        "geometrySha256": "",
+        "preparationHash": "",
+        "localAudio": false,
+        "visibleMeshes": 0,
+        "objectCount": 0
+      },
+      "resultPresentation": {
+        "id": "862d9df4-48f5-4ded-a55f-5ffeb61f2d58",
+        "resultId": "5cc9b23e-41bb-4752-89c8-ea48ea570591",
+        "mode": "restore"
+      },
+      "commands": [],
+      "replayAudio": null,
+      "localAudio": false
+    },
+    "current": {
+      "sessionId": "6ac08744-9ae9-4988-a198-c45c0e7fbf63",
+      "sequence": 62,
+      "status": "applied",
+      "frame": 2459,
+      "resultPresentation": {
+        "id": "862d9df4-48f5-4ded-a55f-5ffeb61f2d58",
+        "resultId": "5cc9b23e-41bb-4752-89c8-ea48ea570591",
+        "mode": "continue"
+      },
+      "commands": [],
+      "replayAudio": false,
+      "localAudio": false,
+      "source": "2d",
+      "hold": "pause"
+    }
+  }
+}

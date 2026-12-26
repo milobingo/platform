@@ -1,0 +1,282 @@
+{
+  "version": 1,
+  "gameId": "cedb402c-8da7-4b0f-87ce-b3743ab0b266",
+  "generation": 4,
+  "kind": "offline-existing-received-recording-decode",
+  "source": {
+    "fileName": "received-programme-1797379098352.webm",
+    "bytes": 10087927,
+    "sha256": "b5424e6bd337f8b989d3ce50baff184a5bf2f2abd872d52aae4dec7d6b249704",
+    "keptPrivate": true
+  },
+  "performedAt": 1797379597329,
+  "liveInterval": {
+    "recordingStartedAt": 1797379099452,
+    "firstLiveSampleAt": 1797379137981,
+    "lastLiveSampleAt": 1797379145849,
+    "relativeStartSeconds": 38.529,
+    "relativeEndSeconds": 46.397,
+    "correlation": "Wall-clock receipt/MediaRecorder start timestamps; offline windows use an additional one-second interior margin. No frame-perfect RTP timestamp claim."
+  },
+  "networkRequests": 0,
+  "localHarnessCorrection": "decodeAudioData takes ownership of its input ArrayBuffer; decode a copy so the later video Blob retains the original recording bytes. Earlier local format refusal preserved.",
+  "openedNewLiveSession": false,
+  "stagingRequests": 0,
+  "newPublisher": false,
+  "providerAction": false,
+  "packageInstallation": false,
+  "physicalPlaybackDevice": false,
+  "videoDecode": {
+    "decoded": true,
+    "width": 1280,
+    "height": 720,
+    "mutedLocalReview": true,
+    "playbackStartedAtSeconds": 39.529,
+    "playbackEndedAtSeconds": 42.089244,
+    "mediaTimeProgressSeconds": 2.5602439999999973,
+    "decodedVideoFramesBefore": 72,
+    "decodedVideoFramesAfter": 140,
+    "decodedVideoFrameProgress": 68,
+    "actualVideoFrameCallbacks": 58,
+    "firstVideoFrame": {
+      "mediaTime": 39.548,
+      "presentedFrames": 2,
+      "width": 1280,
+      "height": 720
+    },
+    "lastVideoFrame": {
+      "mediaTime": 42.049,
+      "presentedFrames": 60,
+      "width": 1280,
+      "height": 720
+    },
+    "source": "Actual HTMLVideoElement playback of the existing recorded WebM Blob; no stream or SDK"
+  },
+  "audioDecode": {
+    "decoded": true,
+    "durationSeconds": 90.24,
+    "sampleRate": 48000,
+    "channels": 2,
+    "decodedFrames": 4331520,
+    "method": "Existing R3 audit: OfflineAudioContext.decodeAudioData;16384-sample Hann DFT;250ms steps; original recording bytes only",
+    "interiorLiveWindows": [
+      {
+        "seconds": 39.529,
+        "rms": 0.050417017115155185,
+        "tones": {
+          "997": 0.000001120604162188467,
+          "1433": 0.03592655113522336,
+          "1877": 0.0000017043209661267284
+        }
+      },
+      {
+        "seconds": 39.779,
+        "rms": 0.04839560482998261,
+        "tones": {
+          "997": 0.0000016768262467934478,
+          "1433": 0.03553453869199468,
+          "1877": 0.0000012842314819695072
+        }
+      },
+      {
+        "seconds": 40.029,
+        "rms": 0.04336452237046167,
+        "tones": {
+          "997": 0.000001926031898780187,
+          "1433": 0.03290336134539922,
+          "1877": 0.0000012256873196227763
+        }
+      },
+      {
+        "seconds": 40.279,
+        "rms": 0.04113068155924362,
+        "tones": {
+          "997": 0.0000014014200278279175,
+          "1433": 0.030330898296622492,
+          "1877": 4.098463500805502e-7
+        }
+      },
+      {
+        "seconds": 40.529,
+        "rms": 0.039152647534806476,
+        "tones": {
+          "997": 6.393421807949201e-8,
+          "1433": 0.030280715157226495,
+          "1877": 6.088943878978657e-7
+        }
+      },
+      {
+        "seconds": 40.779,
+        "rms": 0.037189225146481354,
+        "tones": {
+          "997": 9.828953738583667e-7,
+          "1433": 0.028515030339757344,
+          "1877": 0.0000010565396759881291
+        }
+      },
+      {
+        "seconds": 41.029,
+        "rms": 0.04049663127652693,
+        "tones": {
+          "997": 0.0000018070229912270896,
+          "1433": 0.029212368046243786,
+          "1877": 9.911365573456418e-7
+        }
+      },
+      {
+        "seconds": 41.279,
+        "rms": 0.04274649863550241,
+        "tones": {
+          "997": 0.0000010430126547106214,
+          "1433": 0.03141127439878943,
+          "1877": 0.0000014496964163625979
+        }
+      },
+      {
+        "seconds": 41.529,
+        "rms": 0.04127629105134111,
+        "tones": {
+          "997": 9.181651689855896e-7,
+          "1433": 0.03137926384581583,
+          "1877": 0.000002952773529920755
+        }
+      },
+      {
+        "seconds": 41.779,
+        "rms": 0.03868601148874369,
+        "tones": {
+          "997": 0.0000019564537614119245,
+          "1433": 0.02910610069918772,
+          "1877": 3.5979391655321515e-7
+        }
+      },
+      {
+        "seconds": 42.029,
+        "rms": 0.03797388610734468,
+        "tones": {
+          "997": 0.0000015796957939235054,
+          "1433": 0.029078409481155268,
+          "1877": 0.0000011681581989889407
+        }
+      },
+      {
+        "seconds": 42.279,
+        "rms": 0.041227968730017744,
+        "tones": {
+          "997": 0.0000023385446236399147,
+          "1433": 0.02915793477796857,
+          "1877": 0.0000023812167913518
+        }
+      },
+      {
+        "seconds": 42.529,
+        "rms": 0.04487351159447948,
+        "tones": {
+          "997": 9.243056120048644e-7,
+          "1433": 0.03314945774837713,
+          "1877": 0.0000029123649192015047
+        }
+      },
+      {
+        "seconds": 42.779,
+        "rms": 0.04554431801955703,
+        "tones": {
+          "997": 0.0000010352385372306587,
+          "1433": 0.03247154056494164,
+          "1877": 0.0000034082123927004402
+        }
+      },
+      {
+        "seconds": 43.029,
+        "rms": 0.0486431671946012,
+        "tones": {
+          "997": 0.0000018611231674047387,
+          "1433": 0.034089363181162485,
+          "1877": 0.000002116406678282941
+        }
+      },
+      {
+        "seconds": 43.279,
+        "rms": 0.050966797577571825,
+        "tones": {
+          "997": 0.000001538986395836687,
+          "1433": 0.03672910239491122,
+          "1877": 0.0000029653056657793143
+        }
+      },
+      {
+        "seconds": 43.529,
+        "rms": 0.05022887415599826,
+        "tones": {
+          "997": 1.3695851599444502e-7,
+          "1433": 0.035802418682251244,
+          "1877": 0.000003279145620447869
+        }
+      },
+      {
+        "seconds": 43.779,
+        "rms": 0.04928087793824565,
+        "tones": {
+          "997": 0.0000033803712997074813,
+          "1433": 0.034710108496734546,
+          "1877": 0.000001714240330177656
+        }
+      },
+      {
+        "seconds": 44.029,
+        "rms": 0.050240702182216414,
+        "tones": {
+          "997": 0.000002620452620319185,
+          "1433": 0.0358034323080124,
+          "1877": 0.00000238893227973914
+        }
+      },
+      {
+        "seconds": 44.279,
+        "rms": 0.05143430992680347,
+        "tones": {
+          "997": 0.0000027059908358656303,
+          "1433": 0.036126027155846646,
+          "1877": 0.0000012721495818231744
+        }
+      },
+      {
+        "seconds": 44.529,
+        "rms": 0.04989501206252426,
+        "tones": {
+          "997": 0.0000012211972502652757,
+          "1433": 0.036166115112797374,
+          "1877": 0.0000028340050667242405
+        }
+      },
+      {
+        "seconds": 44.779,
+        "rms": 0.04981522887674565,
+        "tones": {
+          "997": 0.000002489329516373333,
+          "1433": 0.03457181289513179,
+          "1877": 0.000003237040357951678
+        }
+      },
+      {
+        "seconds": 45.029,
+        "rms": 0.053162832533728124,
+        "tones": {
+          "997": 0.0000011873262140782227,
+          "1433": 0.03748740009283028,
+          "1877": 0.0000019566465498289596
+        }
+      }
+    ],
+    "peakLiveRms": 0.053162832533728124,
+    "peakLiveToneAmplitude": {
+      "997": 0.0000033803712997074813,
+      "1433": 0.03748740009283028,
+      "1877": 0.0000034082123927004402
+    }
+  },
+  "passed": true,
+  "cookies": 0,
+  "ownOfflineBrowserClosed": true,
+  "finishedAt": 1797379601659
+}

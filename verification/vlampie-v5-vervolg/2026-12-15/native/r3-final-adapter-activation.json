@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "scope": "final-committed-adapter-activation",
+  "status": "passed",
+  "platformMainCommit": "fd56eb04b2b88e3694cbd4b8ec5036c8eebe8f75",
+  "source": {
+    "version": 1,
+    "adapterOldSha256": "9300178c69c841286daaa5a62c13eeff2642fc319cf1ff856e21ebcb52536bb4",
+    "adapterSha256": "a63ad46f32cacc9f441231e2401e0b603102035a3cf8e4f64fdacf0307d6585f",
+    "bytes": 38834,
+    "maxRetries": 3,
+    "backoffMs": [
+      100,
+      200,
+      400
+    ],
+    "totalRequestDeadlineMs": 6000,
+    "explicitPreFetchDeadlineAndGrantGuard": true,
+    "testsPassed": 56,
+    "sidecarChanged": false,
+    "grantChanged": false
+  },
+  "firstAttempt": {
+    "version": 1,
+    "at": 1797372749384,
+    "oldAdapterPid": 156767,
+    "newAdapterPid": 158789,
+    "sidecarPid": 156094,
+    "sidecarRestarted": false,
+    "nativePid": 152139,
+    "nativeRestarted": false,
+    "oldAdapterSession": "7a54b511-27a2-4ec7-8573-dd25c5dff1d6",
+    "oldJournalHashes": {
+      "private/adapter-journal.json": "a0d157e3646e89684307e25ef4f4451f5f2ecfe1524ed853173aa6e119cab6bc",
+      "adapter-cas-conflict-1.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ipc/platform-v5.json": "453ef36b7b37a06dc76f9bb87d5d4c4173422e35f3b9a2e7503a049b5d981dc8",
+      "ipc/response-v5.json": "a133bb8a63a6245ef5ead165882ababcff88683daa9c92de22d4175b3bd199b4"
+    },
+    "oldSidecarSequence": 3343,
+    "archive": "/tmp/vlampie-v5-staging-broadcast-20261215-r3/private/final-adapter-reconnect-1797372748980",
+    "grantChanged": false,
+    "generationChanged": false,
+    "expiryChanged": false,
+    "status": "safely-rejected",
+    "code": "native_instance_busy",
+    "reason": "replacement-started-within-existing-ten-second-sidecar-native-instance-lease"
+  },
+  "correctedStart": {
+    "version": 1,
+    "at": 1797372788686,
+    "newAdapterPid": 159104,
+    "firstSafelyRejectedPid": 158789,
+    "firstError": "native_instance_busy",
+    "oldAdapterStoppedAt": 1797372749384,
+    "waitedSinceOldStopMs": 39302,
+    "archive": "/tmp/vlampie-v5-staging-broadcast-20261215-r3/private/final-adapter-after-lease-1797372788684",
+    "sourceSha256": "a63ad46f32cacc9f441231e2401e0b603102035a3cf8e4f64fdacf0307d6585f",
+    "journalSha256Before": "425706914e6ebce96f390dd3f6c1c590b5735b02bd8e9294912148751df09eb1",
+    "nativePid": 152139,
+    "sidecarPid": 156094,
+    "grantChanged": false,
+    "generationChanged": false,
+    "expiryChanged": false,
+    "nativeRestarted": false,
+    "sidecarRestarted": false
+  },
+  "observation": {
+    "at": 1797372798768,
+    "adapterAlive": true,
+    "adapterLog": "",
+    "projection": {
+      "sessionId": "dc5388cd-a02f-41e8-8bc5-5dec64bf0000",
+      "sequence": 12,
+      "resultPresentation": {
+        "id": "862d9df4-48f5-4ded-a55f-5ffeb61f2d58",
+        "resultId": "5cc9b23e-41bb-4752-89c8-ea48ea570591",
+        "mode": "continue"
+      },
+      "replayAudio": false
+    },
+    "snapshot": {
+      "hold": "pause",
+      "lastNumber": 62,
+      "drawn": [
+        13,
+        17,
+        38,
+        52,
+        66,
+        8,
+        20,
+        37,
+        58,
+        72,
+        10,
+        22,
+        57,
+        70,
+        12,
+        21,
+        41,
+        60,
+        69,
+        2,
+        29,
+        33,
+        50,
+        62
+      ]
+    },
+    "receipt": {
+      "status": "applied",
+      "programmeSource": "2d",
+      "captureId": "01a27ba5-7dfd-72ab-9b10-d8bcaaf3bef1",
+      "commands": [],
+      "localAudio": false,
+      "resultState": {
+        "loaded": true,
+        "visible": true,
+        "released": true,
+        "frame": 2459,
+        "frameCount": 2460,
+        "gameCode": "plingo",
+        "presentationId": "862d9df4-48f5-4ded-a55f-5ffeb61f2d58",
+        "resultId": "5cc9b23e-41bb-4752-89c8-ea48ea570591",
+        "geometrySha256": "0d68e2b3f18c4f8d7f54417600f04f7c7f84e8a0ba1cb643799c7cd8199f613e",
+        "preparationHash": "85482acc7a88991eee9f360beac88d2fc0d752385a24fd198b11d96c154437df",
+        "localAudio": false,
+        "visibleMeshes": 0,
+        "objectCount": 343
+      }
+    },
+    "captureAgeMs": 54
+  },
+  "busyRetryImplemented": false,
+  "sidecarChanged": false,
+  "nativeRestarted": false,
+  "newGrantCreated": false,
+  "grantExpiryChanged": false,
+  "programmeSourceChanged": false,
+  "gameStateWritten": false,
+  "approvalGranted": false
+}

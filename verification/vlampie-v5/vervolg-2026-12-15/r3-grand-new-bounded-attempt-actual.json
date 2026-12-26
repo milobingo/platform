@@ -1,0 +1,468 @@
+{
+  "version": 1,
+  "gameId": "02704d1c-297c-473c-8765-0315e8a56f3d",
+  "generation": 3,
+  "releaseSha": "b20c23a785c144cc70b06c87796078d62de621ab",
+  "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+  "epoch": "8fdfe6d2-c8f9-432d-b3ee-498f251c9a4c",
+  "drawn": [
+    13,
+    17,
+    38,
+    52,
+    66,
+    8,
+    20,
+    37,
+    58,
+    72,
+    10,
+    22,
+    57,
+    70,
+    12,
+    21,
+    41,
+    60,
+    69,
+    2,
+    29,
+    33,
+    50,
+    62
+  ],
+  "lastNumber": 62,
+  "testOnly": true,
+  "realParticipants": 0,
+  "physicalDevices": false,
+  "approvalGranted": false,
+  "scope": "New conscious Grand-intro attempt after tested adapter recovery; ordinary UI, server and direct native receipts. Independent AV recorded the same window and is assessed separately.",
+  "moveId": "fa2c5afa-3aef-4771-8ba6-a0b3d8f3d6d9",
+  "durationMs": 45000,
+  "allFiveOrdinaryCommandsApplied": true,
+  "nativeMovingFrozenResumedClocksPassed": true,
+  "cancelBeforeNaturalEnd": true,
+  "events": [
+    {
+      "action": "prepare",
+      "moveId": "fa2c5afa-3aef-4771-8ba6-a0b3d8f3d6d9",
+      "startedAt": 1797372862155,
+      "finishedAt": 1797372867479,
+      "serverVerdict": {
+        "passed": true,
+        "programmeUnchanged": true,
+        "nativeCameraUnchanged": true,
+        "firstNativeObservation": false,
+        "physicalPoseEqualityClaimed": false,
+        "clockUnchanged": true,
+        "officialGameUnchanged": true
+      },
+      "nativeAck": {
+        "commandId": "f7790dca-49e2-4771-ac4e-56cf301c4a67",
+        "status": "applied",
+        "sequence": 14,
+        "appliedVersion": {
+          "game": 1084,
+          "studio": 14
+        }
+      },
+      "directNative": {
+        "passed": true,
+        "receiptSha256": "9fbad2a757d5c3fc4f931dbd52aa9e9a7123ecb29b3277357d6de1f83ce25d1a",
+        "capturedAt": 1797372866995,
+        "sourceModifiedAt": 1797372866515,
+        "engineId": "07d1c8eb-44eb-4073-9956-2ca79ad6bcee",
+        "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+        "sequence": 106,
+        "appliedVersion": {
+          "game": 1084,
+          "studio": 14
+        },
+        "programmeSource": "3d",
+        "cameraMove": {
+          "id": "",
+          "move": "",
+          "status": "cancelled",
+          "positionMs": 0,
+          "durationMs": 0,
+          "previewMove": "grand-intro",
+          "previewMoveId": "fa2c5afa-3aef-4771-8ba6-a0b3d8f3d6d9"
+        },
+        "cameraState": {
+          "camera": "game",
+          "fov": 57,
+          "position": {
+            "x": -1210,
+            "y": 0,
+            "z": 350
+          }
+        }
+      },
+      "officialStateUnchanged": true
+    },
+    {
+      "action": "take",
+      "moveId": "fa2c5afa-3aef-4771-8ba6-a0b3d8f3d6d9",
+      "startedAt": 1797372942606,
+      "finishedAt": 1797372947990,
+      "serverVerdict": {
+        "passed": true,
+        "expectedStatus": "running",
+        "actualStatus": "running",
+        "sameMoveId": true,
+        "officialGameUnchanged": true,
+        "programmeUnchanged": true,
+        "positionPreserved": true
+      },
+      "nativeAck": {
+        "commandId": "920399e9-af6f-49fc-917f-395cee853057",
+        "status": "applied",
+        "sequence": 15,
+        "appliedVersion": {
+          "game": 1111,
+          "studio": 15
+        }
+      },
+      "directNative": {
+        "passed": true,
+        "receiptSha256": "69a196cb2e01e8b1e3ee6fb7242c66f1671e8578778a4c81bbb5866083fc5eda",
+        "capturedAt": 1797372947109,
+        "sourceModifiedAt": 1797372947027,
+        "engineId": "07d1c8eb-44eb-4073-9956-2ca79ad6bcee",
+        "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+        "sequence": 216,
+        "appliedVersion": {
+          "game": 1111,
+          "studio": 15
+        },
+        "programmeSource": "3d",
+        "cameraMove": {
+          "id": "fa2c5afa-3aef-4771-8ba6-a0b3d8f3d6d9",
+          "move": "grand-intro",
+          "status": "running",
+          "positionMs": 2012,
+          "durationMs": 45000,
+          "previewMove": "",
+          "previewMoveId": ""
+        },
+        "cameraState": {
+          "camera": "game",
+          "fov": 64,
+          "position": {
+            "x": -1510,
+            "y": 16.27640652656555,
+            "z": 365
+          }
+        }
+      },
+      "officialStateUnchanged": true
+    },
+    {
+      "action": "clock",
+      "moveId": null,
+      "startedAt": null,
+      "finishedAt": null,
+      "serverVerdict": {
+        "passed": true,
+        "positionDeltaMs": 1780,
+        "elapsedMs": 1780,
+        "paused": false
+      },
+      "nativeClock": {
+        "passed": true,
+        "positionDeltaMs": 2109,
+        "elapsedMs": 2099,
+        "paused": false,
+        "method": "separate-native-receipt-source-times",
+        "serverPauseReason": null,
+        "nativePauseReasonAvailable": false
+      },
+      "nativeReceiptTimes": {
+        "before": 1797372947027,
+        "after": 1797372949126
+      },
+      "officialStateUnchanged": true
+    },
+    {
+      "action": "pause",
+      "moveId": "fa2c5afa-3aef-4771-8ba6-a0b3d8f3d6d9",
+      "startedAt": 1797372952271,
+      "finishedAt": 1797372956947,
+      "serverVerdict": {
+        "passed": true,
+        "expectedStatus": "paused",
+        "actualStatus": "paused",
+        "sameMoveId": true,
+        "officialGameUnchanged": true,
+        "programmeUnchanged": true,
+        "positionPreserved": true
+      },
+      "nativeAck": {
+        "commandId": "3eaf9a4b-f82d-4e54-b219-84f279045c6a",
+        "status": "applied",
+        "sequence": 16,
+        "appliedVersion": {
+          "game": 1114,
+          "studio": 16
+        }
+      },
+      "directNative": {
+        "passed": true,
+        "receiptSha256": "67109a36e6dc0b336dc4e69cda0339a4331f85474c8d1be9abb51de44418ade0",
+        "capturedAt": 1797372956492,
+        "sourceModifiedAt": 1797372956162,
+        "engineId": "07d1c8eb-44eb-4073-9956-2ca79ad6bcee",
+        "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+        "sequence": 226,
+        "appliedVersion": {
+          "game": 1114,
+          "studio": 16
+        },
+        "programmeSource": "3d",
+        "cameraMove": {
+          "id": "fa2c5afa-3aef-4771-8ba6-a0b3d8f3d6d9",
+          "move": "grand-intro",
+          "status": "paused",
+          "positionMs": 10205,
+          "durationMs": 45000,
+          "previewMove": "",
+          "previewMoveId": ""
+        },
+        "cameraState": {
+          "camera": "game",
+          "fov": 64,
+          "position": {
+            "x": -1510,
+            "y": 29.683391332626343,
+            "z": 451.5099983215332
+          }
+        }
+      },
+      "officialStateUnchanged": true
+    },
+    {
+      "action": "paused-clock",
+      "moveId": null,
+      "startedAt": null,
+      "finishedAt": null,
+      "serverVerdict": {
+        "passed": true,
+        "positionDeltaMs": 0,
+        "elapsedMs": 1682,
+        "paused": true
+      },
+      "nativeClock": {
+        "passed": true,
+        "positionDeltaMs": 0,
+        "elapsedMs": 2031,
+        "paused": true,
+        "method": "separate-native-receipt-source-times",
+        "serverPauseReason": "operator",
+        "nativePauseReasonAvailable": false
+      },
+      "nativeReceiptTimes": {
+        "before": 1797372956162,
+        "after": 1797372958193
+      },
+      "officialStateUnchanged": true
+    },
+    {
+      "action": "resume",
+      "moveId": "fa2c5afa-3aef-4771-8ba6-a0b3d8f3d6d9",
+      "startedAt": 1797372959863,
+      "finishedAt": 1797372964293,
+      "serverVerdict": {
+        "passed": true,
+        "expectedStatus": "running",
+        "actualStatus": "running",
+        "sameMoveId": true,
+        "officialGameUnchanged": true,
+        "programmeUnchanged": true,
+        "positionPreserved": true
+      },
+      "nativeAck": {
+        "commandId": "0628e30e-17f1-4d8f-bc07-d33361b2369d",
+        "status": "applied",
+        "sequence": 17,
+        "appliedVersion": {
+          "game": 1116,
+          "studio": 17
+        }
+      },
+      "directNative": {
+        "passed": true,
+        "receiptSha256": "cc856eff5e420abece2fd6651b51c2a20c1642a5d014ab86a6bdb60a4aeaf821",
+        "capturedAt": 1797372963474,
+        "sourceModifiedAt": 1797372963033,
+        "engineId": "07d1c8eb-44eb-4073-9956-2ca79ad6bcee",
+        "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+        "sequence": 235,
+        "appliedVersion": {
+          "game": 1116,
+          "studio": 17
+        },
+        "programmeSource": "3d",
+        "cameraMove": {
+          "id": "fa2c5afa-3aef-4771-8ba6-a0b3d8f3d6d9",
+          "move": "grand-intro",
+          "status": "running",
+          "positionMs": 10792,
+          "durationMs": 45000,
+          "previewMove": "",
+          "previewMoveId": ""
+        },
+        "cameraState": {
+          "camera": "game",
+          "fov": 64,
+          "position": {
+            "x": -1510,
+            "y": 26.380826830863953,
+            "z": 464.4239959716797
+          }
+        }
+      },
+      "officialStateUnchanged": true
+    },
+    {
+      "action": "clock",
+      "moveId": null,
+      "startedAt": null,
+      "finishedAt": null,
+      "serverVerdict": {
+        "passed": true,
+        "positionDeltaMs": 1750,
+        "elapsedMs": 1750,
+        "paused": false
+      },
+      "nativeClock": {
+        "passed": true,
+        "positionDeltaMs": 2861,
+        "elapsedMs": 2866,
+        "paused": false,
+        "method": "separate-native-receipt-source-times",
+        "serverPauseReason": null,
+        "nativePauseReasonAvailable": false
+      },
+      "nativeReceiptTimes": {
+        "before": 1797372963033,
+        "after": 1797372965899
+      },
+      "officialStateUnchanged": true
+    },
+    {
+      "action": "cancel",
+      "moveId": "fa2c5afa-3aef-4771-8ba6-a0b3d8f3d6d9",
+      "startedAt": 1797372967332,
+      "finishedAt": 1797372973634,
+      "serverVerdict": {
+        "passed": true,
+        "expectedStatus": "cancelled",
+        "actualStatus": "cancelled",
+        "sameMoveId": true,
+        "officialGameUnchanged": true,
+        "programmeUnchanged": true,
+        "positionPreserved": true
+      },
+      "nativeAck": {
+        "commandId": "fccd1e95-dc85-497e-b724-ade3d7ef1ebb",
+        "status": "applied",
+        "sequence": 18,
+        "appliedVersion": {
+          "game": 1119,
+          "studio": 18
+        }
+      },
+      "directNative": {
+        "passed": true,
+        "receiptSha256": "25918c197517c4925be710d5bb1279af311810fad83555706efb1ffb367f1a31",
+        "capturedAt": 1797372972747,
+        "sourceModifiedAt": 1797372972170,
+        "engineId": "07d1c8eb-44eb-4073-9956-2ca79ad6bcee",
+        "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+        "sequence": 247,
+        "appliedVersion": {
+          "game": 1119,
+          "studio": 18
+        },
+        "programmeSource": "3d",
+        "cameraMove": {
+          "id": "fa2c5afa-3aef-4771-8ba6-a0b3d8f3d6d9",
+          "move": "grand-intro",
+          "status": "cancelled",
+          "positionMs": 19688,
+          "durationMs": 45000,
+          "previewMove": "",
+          "previewMoveId": ""
+        },
+        "cameraState": {
+          "camera": "game",
+          "fov": 57,
+          "position": {
+            "x": -1210,
+            "y": 0,
+            "z": 350
+          }
+        }
+      },
+      "officialStateUnchanged": true
+    }
+  ],
+  "oldFailedTakeResent": false,
+  "priorExpiredConfigsPreserved": true,
+  "takeRetries": 0,
+  "intentJournalClear": true,
+  "priorFailureProof": "r3-grand-single-attempt-failed.json",
+  "transportCauseFollowup": "The first upstream HTTP409 response body was discarded, so its exact code remains unknown. Only the second diagnostic incident proved HTTP409 code=conflict action=heartbeat. This new conscious attempt used the tested a63 bounded transport adapter.",
+  "avWindow": {
+    "holdStartedAt": 1797372918758,
+    "completedAt": 1797372979739,
+    "scope": "60 seconds including static intervals and the actual Grand cycle, not 60 seconds continuous motion",
+    "scheduledChimeOverlap": {
+      "plus45IntentAt": 1797372963776,
+      "plus45PlayedAckAt": 1797372968060,
+      "cancelIntentAt": 1797372967332,
+      "cancelConfirmedAt": 1797372973634,
+      "occurred": true,
+      "retry": false
+    }
+  },
+  "returnToSafe2D": {
+    "action": "return2d",
+    "commandId": "4e85e8d4-d3fe-46b5-b0d9-86dcb8acfca2",
+    "completedAt": 1797373001782,
+    "actualNormalUI": true,
+    "officialStateUnchanged": true,
+    "sameNativeResultFrame": true,
+    "sameAudioOwner": true,
+    "programmeOutputVerified": true
+  },
+  "manualPauseAfterAV": true,
+  "sameAudioOwner": true,
+  "availabilityGranted": false,
+  "credentialsPrinted": false,
+  "cancelPositions": {
+    "serverPositionMs": 20318,
+    "directNativePositionMs": 19688,
+    "scope": "Separate asynchronous server and native observations; both below fixed45000ms duration."
+  },
+  "renderQuality": {
+    "accepted": false,
+    "actualReceivedVsmOverflowWarning": true,
+    "rootVisuallyReviewedFrames": [
+      "r3-grand-received-33s.png",
+      "r3-grand-received-40s.png",
+      "r3-grand-received-47s.png"
+    ],
+    "warningVisibleAtRecordingSeconds": [
+      33,
+      40
+    ],
+    "review": "../../vlampie-v5-vervolg/2026-12-15/programme-receivers/r3-grand-received-visual-review.json",
+    "scope": "Successful command, clock and AV transport evidence does not establish clean native rendering; VSM overflow remains unresolved."
+  },
+  "independentNativeObserver": "verification/vlampie-v5-vervolg/2026-12-15/native/r3-grand-native-observer.json",
+  "toolSourceSha256": {
+    "scripts/vlampie-v5/private-grand-probe.mjs": "46729a2143b1e60bba08d827ac11ce5e86cde8f81f1f390a017bfdff01e8bfa6",
+    "scripts/vlampie-v5/native-controls.mjs": "ca87e30ac796e9c8d5ef1463900711d1257a5543c671d9f5ddb4c6087aa351d6"
+  }
+}

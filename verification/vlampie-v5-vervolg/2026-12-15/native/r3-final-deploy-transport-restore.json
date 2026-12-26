@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "kind": "explicit-normal-adapter-restart-after-final-app-deploy",
+  "appReleaseSha": "fd56eb04b2b88e3694cbd4b8ec5036c8eebe8f75",
+  "appReleaseId": "49662940351-3",
+  "authorityUnchanged": true,
+  "sidecarUnchanged": true,
+  "unrealUnchanged": true,
+  "grantExpiryUnchanged": 1797375271978,
+  "sourceUnchanged": true,
+  "launch": {
+    "version": 1,
+    "at": 1797374627345,
+    "pid": 171877,
+    "archive": "/tmp/vlampie-v5-staging-broadcast-20261215-r3/private/final-deploy-adapter-restore-1797374627345",
+    "log": "/tmp/vlampie-v5-staging-broadcast-20261215-r3/adapter-final-deploy-restore-1797374627345.log",
+    "sourceSha256": "a63ad46f32cacc9f441231e2401e0b603102035a3cf8e4f64fdacf0307d6585f",
+    "configSha256": "10f5e59ef93217b08da8ff59dd26a8fcab56b6407bcb485bf0b08d2e2b8c2b01",
+    "preserved": [
+      {
+        "name": "adapter.json",
+        "sha256": "10f5e59ef93217b08da8ff59dd26a8fcab56b6407bcb485bf0b08d2e2b8c2b01",
+        "bytes": 866
+      },
+      {
+        "name": "adapter-journal.json",
+        "sha256": "0017b2d1b6e83e1dff4c7d9b851a868c614886653f8c057b59a53328bc66db37",
+        "bytes": 6282
+      },
+      {
+        "name": "adapter-final-cas-after-lease.log",
+        "sha256": "d2265e5f4a18b2e82acda3bb55728ff21958e214d27d9956b0eaf59a99f5fe89",
+        "bytes": 184
+      },
+      {
+        "name": "platform-v5.json",
+        "sha256": "d22e271c4f02e8b6e16818274e412bcd8789f7b08187cc6c80ae1ed4cff509a5",
+        "bytes": 2285
+      },
+      {
+        "name": "response-v5.json",
+        "sha256": "26bf1634f0cde6636a6680d8e44482be38ea6b07fe750ac62fbea808812eb410",
+        "bytes": 2452
+      },
+      {
+        "name": "frame.json",
+        "sha256": "d17909c16129541ed786c91b4065e11d63125a9e31f17f459c1cab203deab1a1",
+        "bytes": 741
+      }
+    ],
+    "gameId": "02704d1c-297c-473c-8765-0315e8a56f3d",
+    "engineId": "07d1c8eb-44eb-4073-9956-2ca79ad6bcee",
+    "generation": 3,
+    "expiresAt": 1797375271978,
+    "newAuthority": false,
+    "sidecarPid": 156094,
+    "unrealPid": 152139
+  },
+  "observation": {
+    "at": 1797374636257,
+    "processes": {
+      "152139": true,
+      "156094": true,
+      "171877": true
+    },
+    "log": "",
+    "sessionId": "ffcbfc9c-6c5b-4206-8b59-814f8633c780",
+    "sequence": 10,
+    "receiptSequence": 10,
+    "receiptStatus": "applied",
+    "programmeSource": "2d",
+    "hold": "pause",
+    "drawnCount": 24,
+    "lastNumber": 62,
+    "resultPresentation": {
+      "id": "862d9df4-48f5-4ded-a55f-5ffeb61f2d58",
+      "resultId": "5cc9b23e-41bb-4752-89c8-ea48ea570591",
+      "mode": "continue"
+    },
+    "resultState": {
+      "loaded": true,
+      "visible": true,
+      "released": true,
+      "frame": 2459,
+      "frameCount": 2460,
+      "gameCode": "plingo",
+      "presentationId": "862d9df4-48f5-4ded-a55f-5ffeb61f2d58",
+      "resultId": "5cc9b23e-41bb-4752-89c8-ea48ea570591",
+      "geometrySha256": "0d68e2b3f18c4f8d7f54417600f04f7c7f84e8a0ba1cb643799c7cd8199f613e",
+      "preparationHash": "85482acc7a88991eee9f360beac88d2fc0d752385a24fd198b11d96c154437df",
+      "localAudio": false,
+      "visibleMeshes": 0,
+      "objectCount": 343
+    },
+    "commands": [],
+    "localAudio": false,
+    "captureId": "01a27ba5-7dfd-72ab-9b10-d8bcaaf3bef1",
+    "capturedAt": 1797374636218,
+    "captureAgeMs": 40,
+    "engineId": "07d1c8eb-44eb-4073-9956-2ca79ad6bcee",
+    "generation": 3,
+    "expiresAt": 1797374645889
+  },
+  "conclusion": "Fresh normal adapter session restores the same official end2459 with no commands/audio. No new play cue or authority was issued."
+}

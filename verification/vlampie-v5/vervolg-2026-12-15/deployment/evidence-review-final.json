@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "purpose": "final-evidence-review",
+  "checkedAt": "2026-12-16T01:05:35.986595+00:00",
+  "head": "8f0d8a3168d338036bc421ef290490c12381a6c7",
+  "trackedHeadFiles": 4112,
+  "passed": true,
+  "selection": {
+    "includedFiles": 186,
+    "deferredFiles": 0,
+    "excludedFiles": 14,
+    "publicAuditIncluded": true
+  },
+  "checks": {
+    "inputTextFilesScanned": 140,
+    "validInputJsonFiles": 124,
+    "localMarkdownLinksChecked": 271,
+    "inlineRepositoryReferencesChecked": 36,
+    "recursiveJsonArtifactReferencesChecked": 171,
+    "publicEvidenceHashReferencesChecked": 62,
+    "missingFiles": 0,
+    "unpublishableReferences": 0,
+    "publicHashMismatches": 0,
+    "secretPatternMatches": 0,
+    "changedDuringScan": 0,
+    "blockingErrors": 0
+  },
+  "method": {
+    "localLinksRequireSelectedOrTrackedHeadFileOrProvenDirectory": true,
+    "directoryLinksRequireExistingDirectoryAndSelectedOrTrackedHeadDescendant": true,
+    "recursiveInRepositoryArtifactsRequireSelectedOrTrackedHeadFile": true,
+    "currentPublicEvidenceHashesMatchActualBytes": true,
+    "patternAndSensitiveFieldScan": true,
+    "publicAuditGeneratedAfterInputScan": true,
+    "selfReferentialHashIncluded": false
+  },
+  "limits": [
+    "Pattern and field scans cannot prove absence of every possible secret.",
+    "Private and historical artifact hashes are classified separately; their original remote bytes were not all re-read by this document audit.",
+    "This audit adds no runtime, performance, hardware, provider or production approval. Historical failures retain their original scope; final normal-deployment proof describes the latest state."
+  ],
+  "runtimeActions": 0,
+  "gitActions": 0,
+  "credentialsIncluded": false,
+  "privatePathsIncluded": false
+}

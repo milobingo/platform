@@ -415,13 +415,21 @@ Voor de afzonderlijke R3-herhaling kan de read-only bronmeter gedurende
 maximaal vijf minuten echte voltooide native- en JPEG-metadata verzamelen:
 
 ```bash
-python3 -B /tmp/vlampie-v5-staging-broadcast-20261215-r3/tools/observe-programme-origin.py \
+python3 -B /tmp/vlampie-v5-r3-origin-observer-20261215-74f1e6e6/tools/observe-programme-origin.py \
   --runtime /tmp/vlampie-v5-staging-broadcast-20261215-r3 --seconds 240
 ```
 
 Start deze meter pas bij de echte R3-binding en vóór het officiële
 Plingo-moment. Hij leest uitsluitend eigen private metadata en de actuele
 native projectie; hij encodeert geen beelden en schrijft geen IPC of API.
+De genoemde afzonderlijke map bevat de werkelijk geteste R3-lezer
+`74f1e6e6…`. De eerste lezer in de bewaarde oorspronkelijke R3-bundel
+stopte op een tijdens atomic replace losgekoppelde inode; die bron en het
+foutlog zijn behouden. De gecorrigeerde lezer gebruikt `O_NOFOLLOW`, een
+geopende descriptor en inodevergelijking. Alleen vervanging, unlink en
+`ENOENT` worden als ongecount leesmoment overgeslagen. Verkeerde eigenaar,
+rechten, symlinks, hardlinks, payloadbinding en frameversheid blijven
+weigeringen. De oorspronkelijke 500ms-framegrens is niet verruimd.
 Een teller uit het ingestelde 30fps-profiel geldt niet als meting. De
 verzameling telt alleen daadwerkelijk waargenomen unieke voltooide frames
 van maximaal 500 ms oud. JPEG-herkomst wordt verbonden aan de hash van
@@ -434,7 +442,7 @@ inclusief de onafhankelijk gemeten klokoffset naar de Pod. Analyseer daarna
 hetzelfde bron-UTC-venster van minimaal zestig seconden:
 
 ```bash
-python3 -B /tmp/vlampie-v5-staging-broadcast-20261215-r3/tools/observe-programme-origin.py \
+python3 -B /tmp/vlampie-v5-r3-origin-observer-20261215-74f1e6e6/tools/observe-programme-origin.py \
   --analyse-events /private/events.jsonl \
   --window-start-ms <begin-in-bron-UTC-ms> --window-end-ms <einde-in-bron-UTC-ms>
 ```
@@ -447,3 +455,64 @@ onbekend; fase of ontbrekende frames worden niet ingevuld. Het rapport
 claimt nooit dat een ontvanger het programma heeft afgespeeld. Herstart,
 capture-/epochwissel, een andere showbinding of teruglopende broncounters
 maken een gecombineerd meetvenster ongeldig.
+
+De uitgevoerde R3-herhaling op app `b20c23a785c144cc70b06c87796078d62de621ab`
+en native module `a6dc5105…` heeft afzonderlijke bewijzen voor
+[verborgen voorbereiding, beweging en bevriezen](../../verification/vlampie-v5-vervolg/2026-12-15/native/r3-plingo-native-freeze.json),
+[de oorspronkelijke start-ACK](../../verification/vlampie-v5-vervolg/2026-12-15/native/r3-plingo-native-start.json),
+[de exacte dubbele startcue](../../verification/vlampie-v5-vervolg/2026-12-15/native/r3-plingo-native-duplicate.json)
+en [herstel na alleen Unreal herstarten](../../verification/vlampie-v5-vervolg/2026-12-15/native/r3-plingo-native-restart.json).
+Tijdens de echte UI-pauze bleef frame 386 gedurende 56,157 seconden staan,
+terwijl GPU-capture doorliep. De normale 3D–2D–3D-bronwissel veranderde de
+officiële uitslag, 24 nummers, laatste bal 62 en bestaande audio-eigenaar niet.
+Na hervatten eindigde dezelfde presentatie op frame 2459 van 2460. De warme
+herstart herstelde die eindstand zonder tweede startcue of lokaal geluid;
+de adapter bleef draaien en behield zijn sessie. De gemeten tijd van de
+nieuwe Unreal-processtart tot gecontroleerd eindherstel was 241,927 seconden.
+
+Het [bewegende bronvenster van zestig seconden](../../verification/vlampie-v5-vervolg/2026-12-15/native/r3-plingo-native-moving-source60.json)
+bevat 1798 werkelijk waargenomen voltooide GPU-frames (29,969 fps) en 1791
+JPEG-frames (29,852 fps). Er is geen uitgevoerde externe bewegende
+Plingo-proef aan dit venster gekoppeld. De afzonderlijke externe AV-proef
+van het eindbeeld heeft [een passend bronvenster](../../verification/vlampie-v5-vervolg/2026-12-15/native/r3-endstill-av-source-windows.json).
+Die metingen bewijzen geen 30 fps bij de ontvanger. Ongeclassificeerde
+meetmomenten blijven in de rapporten zichtbaar. De native VSM-waarschuwing
+is nog open; geen kandidaatinstelling of spelcapability is hiermee vrijgegeven.
+
+De latere R3-Grand-introproef kreeg een upstream 409 vóór de TAKE en is
+[als afzonderlijk transportincident bewaard](../../verification/vlampie-v5-vervolg/2026-12-15/native/r3-grand-transport-incident.json).
+De adapter stopte, waarna de native capture bij de bestaande pakketexpiry
+veilig ophield. De voorbereide beweging is niet gestart. De oorspronkelijke
+upstreamfoutcode was toen niet bewaard en kan niet achteraf worden vastgesteld.
+Een [bewuste, beperkte reconnect](../../verification/vlampie-v5-vervolg/2026-12-15/native/r3-grand-transport-reconnect.json)
+van alleen de eigen sidecar en adapter herstelde dezelfde eindstand in 2D.
+Unreal, regie, programma-audio, machtiging en journal bleven behouden.
+
+Nieuwe sidecar-/adapterdiagnose geeft uitsluitend een vaste, statusgebonden
+foutcode door, bijvoorbeeld `conflict`, `engine_sequence`, `grant_expired`
+of `producer_control_changed`. Berichtteksten, providerwaarden en ruwe bodies
+worden niet doorgestuurd. Deze wijziging voegt geen automatische retry toe;
+na een geweigerde heartbeat of ACK stopt dezelfde adapter nog steeds en
+herhaalt hij geen opdracht. De verworpen Grand-TAKE is niet opnieuw uitgevoerd.
+
+De diagnoseversie registreerde later daadwerkelijk `409/code=conflict` op
+een heartbeat. Hiervoor is [afzonderlijk beperkt herstel gebouwd en getest](../../verification/vlampie-v5-vervolg/2026-12-15/native/r3-cas-conflict-reconnect.json):
+alleen heartbeat/poll mag drie actuele aanvragen doen met nieuwe monotone
+volgnummers en wachttijden van 100, 200 en 400 ms. Alle pogingen samen
+behouden de oorspronkelijke zes seconden aanvraagdeadline. Een verlopen
+deadline of reeds waargenomen machtiging stopt vóór een nieuwe aanvraag.
+ACK, presentatie, ingetrokken rechten, andere 409-codes en onbekende codes
+blijven fataal en worden niet herhaald. Na een blijvend conflict stopt de
+adapter. Dit verandert geen game-, cue-, machtigings- of uitzendstatus.
+De uitgevoerde tweede reconnect gebruikte bron `9300178c…`; de latere extra
+deadlinecontrole aan het begin van de retryloop is afzonderlijk lokaal getest.
+Die twee bronversies blijven in het bewijs onderscheiden.
+
+De definitieve versie `a63ad46f…` is later
+[bewust geactiveerd met dezelfde bestaande koppeling](../../verification/vlampie-v5-vervolg/2026-12-15/native/r3-final-adapter-activation.json).
+Na een adapterstop bewaart de sidecar de eerdere `nativeInstance` nog tien
+seconden. Wacht bij een geplande adapterwissel minimaal elf seconden na
+bevestigde processtop vóór de vervanger wordt gestart. Een eerdere start
+wordt veilig geweigerd met `native_instance_busy`; die code heeft geen
+automatische retry. Het bewaarde activatiebewijs onderscheidt zo'n eerste
+weigering van de volgende bewuste start na de werkelijke leasewachttijd.

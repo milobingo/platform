@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "scope": "read-only-r3-grand-transport-incident",
+  "observedAt": 1797371355778,
+  "gameId": "02704d1c-297c-473c-8765-0315e8a56f3d",
+  "engineId": "07d1c8eb-44eb-4073-9956-2ca79ad6bcee",
+  "generation": 3,
+  "epoch": "8fdfe6d2-c8f9-432d-b3ee-498f251c9a4c",
+  "moveId": "0c63963c-2b90-45a9-a5de-9605884668ee",
+  "move": "grand-intro",
+  "nativeMoveStarted": false,
+  "nativeCommandsHadTake": false,
+  "lastAppliedPrepareId": "290b282b-f52a-4f4e-b6b6-00350236696e",
+  "takeCommandId": "a8ab1c0d-8fe4-4782-bab0-c25101fa6f46",
+  "takeCreatedAt": 1797371283820,
+  "lastNativeSequence": 2378,
+  "lastNativeVersion": {
+    "game": 554,
+    "studio": 10
+  },
+  "lastNativeReceiptMtime": 1797371282656,
+  "lastProjectionExpiry": 1797371292612,
+  "lastCompletedCaptureAt": 1797371292571,
+  "lastCompletedCaptureExpiry": 1797371292612,
+  "adapter": {
+    "pid": 146929,
+    "alive": false,
+    "lastLog": [
+      "Authenticated studio connection was not confirmed (409). Pair/reconnect the same show. Keep the existing 2D output. No game state was changed."
+    ],
+    "lastSidecarRemoteSequence": 2387,
+    "lastSidecarRemoteSequenceSavedAt": 1797371282936,
+    "exactUpstream409Code": "unavailable-response-body-discarded",
+    "causeOfExit": "authenticated-upstream-returned-409",
+    "nativeCrash": false
+  },
+  "preservedState": {
+    "drawnCount": 24,
+    "lastNumber": 62,
+    "sessionId": "47f8d75b-495d-4525-a445-3eb0f270e901",
+    "captureId": "01a27ba5-7dfd-72ab-9b10-d8bcaaf3bef1",
+    "resultFrame": 2459
+  },
+  "nativeAlive": true,
+  "sidecarAlive": true,
+  "geometryWorkerAlive": true,
+  "jpegHelperAlive": true,
+  "commandsIssuedByDiagnostic": 0,
+  "restartAttempted": false,
+  "programmeReceived": "separate-external-report",
+  "gpuCandidateApplied": false
+}

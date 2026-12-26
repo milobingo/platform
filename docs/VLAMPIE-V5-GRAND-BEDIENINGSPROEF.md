@@ -1,13 +1,19 @@
 # Besloten Grand-proef via bestaande regie
 
-Dit gereedschap is voorbereid; de geïntegreerde stagingproef is nog niet
-uitgevoerd. Alleen een afzonderlijk Go van de coördinator start de checkpoints.
+Dit gereedschap is voor afzonderlijk geautoriseerde checkpoints. De eerste
+R3-TAKE mislukte nadat de native-heartbeat verdween; die poging blijft als
+mislukt bewaard. Een later afzonderlijk geautoriseerde nieuwe beweging
+`fa2c5afa-3aef-4771-8ba6-a0b3d8f3d6d9` doorliep PREPARE, TAKE, pauze,
+hervatten en annuleren met vijf server- en nativebevestigingen. De ontvangen
+beeld- en audiometingen en hun grenzen staan verderop. Alleen een
+uitdrukkelijke opdracht van de coördinator start nieuwe checkpoints.
 Het importeert geen login en claimt geen lease. Het koppelt via CDP aan het
 bestaande private regievenster, op een uitsluitend lokaal debugendpoint, en
 klikt de normale knoppen in de werkelijk gedeployde app.
 
-De scope staat vast op fixture `e3a59cb6-f6f5-4a92-aad8-24561316915c`, de eigen
-fictieve organisator en de expliciete volledige main-release-SHA uit de
+De scope staat vast op één exact show-/marker-/eigenaarspaar uit
+`scripts/vlampie-v5/private-fixture-targets.mjs` (R1, R2 of de afzonderlijke
+R3-Plingo-herhaling) en de expliciete volledige main-release-SHA uit de
 configuratie. Kandidaatbron `2698204966da31ed720a5552c6ac72065662e2bc` is geen
 claim over de uiteindelijke merge/deploy. Een andere actuele release dan die
 in de configuratie wordt geweigerd. Een native ACK is een aparte
@@ -150,3 +156,70 @@ serverstatus voordat die met de verse native receipt wordt vergeleken. Dit
 houdt de bestaande spel-, bron-, versie-, preview- en autorisatieguards in
 stand terwijl een oude eerste ACK-snapshot niet onterecht als actuele preview
 wordt gebruikt. Een nieuwe serverlezing verstuurt geen tweede UIactie.
+
+## Werkelijke R3-uitval en normale terugval
+
+Op release `b20c23a785c144cc70b06c87796078d62de621ab` is de R3-intro van exact
+45 s bewust voorbereid, zonder wijziging van programmabron, camera of klok.
+De TAKE van die eerste poging (`a8ab1c0d-8fe4-4782-bab0-c25101fa6f46`, move
+`0c63963c-2b90-45a9-a5de-9605884668ee`) kreeg status `failed`; de laatste native
+heartbeat lag vóór het aanmaken van die opdracht. De directe receipt bevatte
+geen lopende Grand-move. De CLI stopte met `grand_live_binding`, liet het intent
+staan en verstuurde geen tweede TAKE, pause, resume of cancel. Zie
+[de ene mislukte poging](../verification/vlampie-v5/vervolg-2026-12-15/r3-grand-single-attempt-failed.json).
+De eerste adapterlog bewijst upstream HTTP 409, maar zijn responsebody werd
+weggegooid. Alleen een later incident is expliciet als 409/conflict/heartbeat
+vastgesteld. De tijdsvolgorde bewijst geen door Grand veroorzaakte native crash.
+
+Behandel een ontbrekende native verbinding als een incident. Lees eerst de
+bestaande commandstatus en verse ontvangst; herhaal geen onzekere TAKE. Gebruik
+voor herstel de gewone knop **Naar 2D-uitzending**, die ook zonder Unreal moet
+werken. Wacht op werkelijk bevestigd 2D-programma en behoud dezelfde
+audio-eigenaar. Zet daarna de show via de gewone bediening op handmatige pauze,
+met Automatisch uit en alle onafhankelijke holds intact. De Grand-meethulp zelf
+blijft juist weigeren zonder native verbinding; verruim die meetguard niet om een
+uitval tot een geslaagde cyclus te maken.
+
+Die normale [R3-uitval/2D-terugval](../verification/vlampie-v5/vervolg-2026-12-15/r3-native-loss-2d-fallback-actual.json)
+is werkelijk uitgevoerd met één bronklik en een aparte handmatige pauze:
+command `b6f792f8-fd38-45a1-a371-0227a9f76f10`, 2D-uitvoer `verified`, dezelfde
+epoch, officiële 24 nummers, laatste 62 en bestaande audiobron. Een herstelde
+2D-uitzending bewijst geen geslaagde Grand-animatie of nieuwe toestemming voor
+een tweede cyclus.
+
+
+## Nieuwe bewuste R3-poging na transportherstel
+
+De oude mislukte TAKE blijft definitief met zijn oorspronkelijke intent en
+move-ID bewaard. Zijn eerste upstream 409-responsebody was niet opgeslagen;
+het exacte foutcodeveld daarvan blijft onbekend. Een later afzonderlijk
+incident bewees 409/conflict/heartbeat. Na geteste begrensde afhandeling is op
+15 december 2026 om 22:14–22:16 UTC één nieuw bewust venster gestart, binnen de
+bestaande eigenaar-/enginebevoegdheid. De verlopen attempt2-configbestanden zijn
+bytegelijk behouden; de nieuwe config had deadline 22:45 UTC en appSHA
+`b20c23a785c144cc70b06c87796078d62de621ab`.
+
+[Het nieuwe normale UI-/nativebewijs](../verification/vlampie-v5/vervolg-2026-12-15/r3-grand-new-bounded-attempt-actual.json)
+bindt PREPARE, TAKE, pauze, hervat en annuleren aan één nieuw move-ID
+`fa2c5afa-3aef-4771-8ba6-a0b3d8f3d6d9`. De twee bewegende nativeklokvensters
+vorderden 2109/2099 en 2861/2866 ms; tijdens 2031 ms bleef de gepauzeerde klok exact
+stil. Annuleren gebeurde vóór natuurlijke afloop: server 20318 ms en afzonderlijke
+nativewaarneming 19688 ms van de vaste 45000 ms. De [onafhankelijke native-observer](../verification/vlampie-v5-vervolg/2026-12-15/native/r3-grand-native-observer.json) koppelt dezelfde vijf command-ACKs en bevestigt ook werkelijk stilstaande en hervatte cameraposes. Officiële epoch, 24 nummers,
+laatste 62 en één audio-eigenaar bleven gelijk. Daarna volgden normale
+manualpause en geverifieerde 2D-terugkeer.
+
+[De onafhankelijke ontvangen RTC/HLS-proef](../verification/vlampie-v5-vervolg/2026-12-15/programme-receivers/r3-grand-cycle-av60.json)
+registreerde 60 s inclusief statische intervallen en de daadwerkelijke cyclus,
+met recente positieve PCM op beide routes en NTP-gecontroleerde latentie.
+Een 195 ms RTC-freeze en herstelde 533 ms HLS-hapering blijven vermeld. De geplande
++45-testcue overlapte de annulering; beide kregen een echte ACK, zonder retry.
+Dit is geen volledige 45 s beweging, geen 60 s onafgebroken beweging, geen fysieke
+OBS-/Cast-/AirPlay-proef en geen integrale vrijgave.
+
+
+De coördinator heeft [drie echte ontvangen Grand-beelden](../verification/vlampie-v5-vervolg/2026-12-15/programme-receivers/r3-grand-received-visual-review.json)
+werkelijk bekeken: framing, Proefkind A en bal 62 kloppen, maar op opnameframes
+33 en 40 s is de native VSM-overflowwaarschuwing zichtbaar. Dit actuele
+renderprobleem blijft onopgelost. De geslaagde command-/klok-/transportproef
+betekent daarom geen visuele kwaliteitsvrijgave; er is geen waarschuwing
+verborgen en geen extra A/B-oplossing geclaimd.

@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "gameId": "02704d1c-297c-473c-8765-0315e8a56f3d",
+  "generation": 3,
+  "releaseSha": "b20c23a785c144cc70b06c87796078d62de621ab",
+  "epoch": "8fdfe6d2-c8f9-432d-b3ee-498f251c9a4c",
+  "drawn": [
+    13,
+    17,
+    38,
+    52,
+    66,
+    8,
+    20,
+    37,
+    58,
+    72,
+    10,
+    22,
+    57,
+    70,
+    12,
+    21,
+    41,
+    60,
+    69,
+    2,
+    29,
+    33,
+    50,
+    62
+  ],
+  "lastNumber": 62,
+  "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+  "realParticipants": 0,
+  "physicalDevices": false,
+  "approvalGranted": false,
+  "credentialsPrinted": false,
+  "scope": "one actual ordinary UI Grand prepare and TAKE attempt; not a successful Grand cycle",
+  "prepare": {
+    "passed": true,
+    "commandId": "290b282b-f52a-4f4e-b6b6-00350236696e",
+    "moveId": "0c63963c-2b90-45a9-a5de-9605884668ee",
+    "serverVerdict": {
+      "passed": true,
+      "programmeUnchanged": true,
+      "nativeCameraUnchanged": true,
+      "firstNativeObservation": false,
+      "physicalPoseEqualityClaimed": false,
+      "clockUnchanged": true,
+      "officialGameUnchanged": true
+    },
+    "directNative": true
+  },
+  "takeIntent": {
+    "id": "496dc5b9-b087-44c1-b5b1-d730a38393fd",
+    "at": 1797371283410,
+    "action": "take"
+  },
+  "takeCommand": {
+    "id": "a8ab1c0d-8fe4-4782-bab0-c25101fa6f46",
+    "sequence": 10,
+    "type": "camera.move.take",
+    "payload": {
+      "moveId": "0c63963c-2b90-45a9-a5de-9605884668ee",
+      "move": "grand-intro",
+      "durationMs": 45000
+    },
+    "status": "failed",
+    "createdAt": 1797371283820,
+    "expiresAt": 1797371303820
+  },
+  "cliSafeCode": "grand_live_binding",
+  "cliStoppedAt": 1797371292792,
+  "nativeLastSeen": 1797371282491,
+  "nativeLastSeenBeforeTake": true,
+  "nativeConnectedAtRead": false,
+  "cameraMoveAtRead": null,
+  "lastDirectNative": {
+    "capturedAt": 1797371284422,
+    "appliedVersion": {
+      "game": 554,
+      "studio": 10
+    },
+    "cameraMove": {
+      "id": "",
+      "move": "",
+      "status": "cancelled",
+      "positionMs": 0,
+      "durationMs": 0,
+      "previewMove": "grand-intro",
+      "previewMoveId": "0c63963c-2b90-45a9-a5de-9605884668ee"
+    },
+    "commands": []
+  },
+  "takeRetries": 0,
+  "subsequentGrandActions": 0,
+  "actualGrandStartProven": false,
+  "pauseResumeCancelProven": false,
+  "nativeLossCause": "Not established by this observer; separate adapter diagnostics required."
+}

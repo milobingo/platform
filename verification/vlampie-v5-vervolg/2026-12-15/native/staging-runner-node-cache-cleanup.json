@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "at": 1797374319180,
+  "finishedAt": 1797374319414,
+  "target": "/home/run-mil-stg/_work/_tool/node/24.18.0",
+  "uid": 1001,
+  "mode": "0o755",
+  "canonical": true,
+  "locks": [
+    "dg-build.lock",
+    "milobingo-staging.deploy.lock"
+  ],
+  "idleVerified": true,
+  "inUseReferences": [],
+  "allocatedBytesBefore": 211832832,
+  "before": {
+    "availableBytes": 6992826368,
+    "freeBytes": 13563592704,
+    "availableInodes": 6640256
+  },
+  "after": {
+    "availableBytes": 7204499456,
+    "freeBytes": 13775265792,
+    "availableInodes": 6646032
+  },
+  "actualAvailableBytesDelta": 211673088,
+  "actualInodesDelta": 5776,
+  "removed": true,
+  "currentUnchanged": "releases/b20c23a785c1-49647614532-1",
+  "optNodeSha256Unchanged": "41a74efb34cbde5c7632cdac0cf8bd1a14d0b8d73dc1e82755014d9a9ce70f5c",
+  "otherPathsChanged": false,
+  "scope": "Explicitly authorized Milo staging runner Node cache only; no release, Git, configuration, helper, floor, retention or native mutation.",
+  "capacityEvidence": {
+    "run": 49662940351,
+    "attempt": 2,
+    "packagingCompletedAt": "2026-12-15T22:35:33.447Z",
+    "minimumAvailableBytes": 4003454976,
+    "minimumAt": "2026-12-15T22:35:33.289Z",
+    "firstPostPackagingAvailableBytes": 4465205248,
+    "firstPostPackagingAt": "2026-12-15T22:35:33.489Z",
+    "requiredFloorBytes": 4294967296,
+    "artifactBytesApprox": 311000000,
+    "conclusion": "Consistent with capacity refusal after packaging; exact root exception unavailable, not asserted."
+  },
+  "additionalCacheSurvey": {
+    "npm": "absent",
+    "msPlaywright": "absent",
+    "actions": "absent",
+    "tempAllocatedBytes": 4096,
+    "diagAllocatedBytes": 3792896,
+    "gitReadOnly": {
+      "packs": 15,
+      "sizePack": "3.37 GiB",
+      "looseObjects": 0,
+      "garbage": 0,
+      "prunePackable": 0,
+      "modified": false
+    }
+  }
+}

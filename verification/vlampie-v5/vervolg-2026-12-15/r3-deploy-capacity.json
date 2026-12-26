@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "readOnlyServiceObservation": true,
+  "samples": 2996,
+  "minimumDuringTransientBuildBytes": 4161060864,
+  "finalAvailableBytes": 6859157504,
+  "firstAt": 1797368877085,
+  "latestAt": 1797369476935,
+  "completed": true,
+  "configWrites": 0,
+  "databaseReads": 0,
+  "capacityGateWasNotRelaxed": true,
+  "note": "The transient-build minimum is not the later artifact-sealing capacity checkpoint. Protected deployment succeeded after CI compiler-cache cleanup."
+}

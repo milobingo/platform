@@ -1,0 +1,261 @@
+{
+  "version": 1,
+  "purpose": "r4-post-update-ui-observer",
+  "passed": true,
+  "mediaStopped": true,
+  "avReadinessTested": false,
+  "priorLiveObserverCriteriaChanged": false,
+  "gameId": "cedb402c-8da7-4b0f-87ce-b3743ab0b266",
+  "generation": 4,
+  "releaseSha": "8f0d8a3168d338036bc421ef290490c12381a6c7",
+  "releaseId": "49687049553-1",
+  "capturedAt": 1797382471924,
+  "health": {
+    "at": 1797382466979,
+    "revision": "8f0d8a3168d338036bc421ef290490c12381a6c7",
+    "releaseId": "49687049553-1",
+    "configId": "staging-vlampie-v5-broadcast-r4-2026-12-15"
+  },
+  "readOnly": true,
+  "ordinaryDeployedApp": true,
+  "actualBrowserContextVerified": true,
+  "blockedWrites": 0,
+  "blockedExternal": 0,
+  "blockedSockets": 0,
+  "authorityChanged": false,
+  "programmeChanged": false,
+  "audioOwnerChanged": false,
+  "boardChanged": false,
+  "mediaActions": 0,
+  "viewports": [
+    320,
+    390,
+    1920
+  ],
+  "allSixLabelsRequired": true,
+  "allVisibleMonitorAndLabelAncestorsChecked": true,
+  "appPaddingIncluded": true,
+  "closedOnlyObserverPage": true,
+  "originalOwnerReloaded": false,
+  "ownerStillOpen": true,
+  "failedReads": [],
+  "layoutFailures": [],
+  "physicalDevice": false,
+  "credentialsPrinted": false,
+  "stateComparison": {
+    "before": {
+      "at": 1797382467220,
+      "gameId": "cedb402c-8da7-4b0f-87ce-b3743ab0b266",
+      "ownerId": "23258f80-b4b4-490b-84a3-81cf5ae0416e",
+      "fixtureMarker": "a24da9e1-a555-45f4-9029-c2c6de0c435c",
+      "releaseSha": "8f0d8a3168d338036bc421ef290490c12381a6c7",
+      "releaseId": "49687049553-1",
+      "configId": "staging-vlampie-v5-broadcast-r4-2026-12-15",
+      "generation": 4,
+      "control": "operator",
+      "clientId": "6e2b1866-635f-42ac-b8ec-851be60d2215",
+      "instanceId": "0dc61fff-85c4-4248-9dfe-fb730ae5ff88",
+      "controller": "6e2b1866-635f-42ac-b8ec-851be60d2215",
+      "controlUntil": 1797382481586,
+      "producer": {
+        "id": "6e2b1866-635f-42ac-b8ec-851be60d2215",
+        "instanceId": "0dc61fff-85c4-4248-9dfe-fb730ae5ff88",
+        "until": 1797382481904
+      },
+      "status": "running",
+      "mode": "manual",
+      "phase": "running",
+      "paused": true,
+      "goalWon": false,
+      "drawn": [],
+      "lastNumber": null,
+      "epoch": "7d5a03cc-a68d-4851-8c50-facb6b8a0467",
+      "roundIndex": 0,
+      "goalIndex": 0,
+      "blockIndex": 3,
+      "autoDraw": false,
+      "pending": false,
+      "holdId": null,
+      "callId": null,
+      "resultId": null,
+      "resultCount": 0,
+      "windowOpen": false,
+      "claims": false,
+      "programme": {
+        "source": "2d",
+        "camera": null,
+        "outputStatus": "disconnected",
+        "transitionId": null,
+        "transitionStatus": null
+      },
+      "nativeEngine": null,
+      "nativeGrantId": null,
+      "audio": {
+        "id": "62890d8b-1aba-4f0a-a278-f259a283dab3",
+        "generation": 4,
+        "audioReady": true,
+        "routing": true
+      },
+      "compositorConnected": false
+    },
+    "observer": {
+      "at": 1797382469323,
+      "gameId": "cedb402c-8da7-4b0f-87ce-b3743ab0b266",
+      "ownerId": "23258f80-b4b4-490b-84a3-81cf5ae0416e",
+      "fixtureMarker": "a24da9e1-a555-45f4-9029-c2c6de0c435c",
+      "releaseSha": "8f0d8a3168d338036bc421ef290490c12381a6c7",
+      "releaseId": "49687049553-1",
+      "configId": "staging-vlampie-v5-broadcast-r4-2026-12-15",
+      "generation": 4,
+      "control": "observer",
+      "clientId": "7c14c090-7465-4908-936e-f6dfc9131ab0",
+      "instanceId": "1ef354f5-bb84-414d-9c5c-a3c5ddd8114f",
+      "controller": "6e2b1866-635f-42ac-b8ec-851be60d2215",
+      "controlUntil": 1797382483709,
+      "producer": {
+        "id": "6e2b1866-635f-42ac-b8ec-851be60d2215",
+        "instanceId": "0dc61fff-85c4-4248-9dfe-fb730ae5ff88",
+        "until": 1797382483834
+      },
+      "status": "running",
+      "mode": "manual",
+      "phase": "running",
+      "paused": true,
+      "goalWon": false,
+      "drawn": [],
+      "lastNumber": null,
+      "epoch": "7d5a03cc-a68d-4851-8c50-facb6b8a0467",
+      "roundIndex": 0,
+      "goalIndex": 0,
+      "blockIndex": 3,
+      "autoDraw": false,
+      "pending": false,
+      "holdId": null,
+      "callId": null,
+      "resultId": null,
+      "resultCount": 0,
+      "windowOpen": false,
+      "claims": false,
+      "programme": {
+        "source": "2d",
+        "camera": null,
+        "outputStatus": "disconnected",
+        "transitionId": null,
+        "transitionStatus": null
+      },
+      "nativeEngine": null,
+      "nativeGrantId": null,
+      "audio": {
+        "id": "62890d8b-1aba-4f0a-a278-f259a283dab3",
+        "generation": 4,
+        "audioReady": true,
+        "routing": true
+      },
+      "compositorConnected": false
+    },
+    "after": {
+      "at": 1797382471719,
+      "gameId": "cedb402c-8da7-4b0f-87ce-b3743ab0b266",
+      "ownerId": "23258f80-b4b4-490b-84a3-81cf5ae0416e",
+      "fixtureMarker": "a24da9e1-a555-45f4-9029-c2c6de0c435c",
+      "releaseSha": "8f0d8a3168d338036bc421ef290490c12381a6c7",
+      "releaseId": "49687049553-1",
+      "configId": "staging-vlampie-v5-broadcast-r4-2026-12-15",
+      "generation": 4,
+      "control": "operator",
+      "clientId": "6e2b1866-635f-42ac-b8ec-851be60d2215",
+      "instanceId": "0dc61fff-85c4-4248-9dfe-fb730ae5ff88",
+      "controller": "6e2b1866-635f-42ac-b8ec-851be60d2215",
+      "controlUntil": 1797382486245,
+      "producer": {
+        "id": "6e2b1866-635f-42ac-b8ec-851be60d2215",
+        "instanceId": "0dc61fff-85c4-4248-9dfe-fb730ae5ff88",
+        "until": 1797382486230
+      },
+      "status": "running",
+      "mode": "manual",
+      "phase": "running",
+      "paused": true,
+      "goalWon": false,
+      "drawn": [],
+      "lastNumber": null,
+      "epoch": "7d5a03cc-a68d-4851-8c50-facb6b8a0467",
+      "roundIndex": 0,
+      "goalIndex": 0,
+      "blockIndex": 3,
+      "autoDraw": false,
+      "pending": false,
+      "holdId": null,
+      "callId": null,
+      "resultId": null,
+      "resultCount": 0,
+      "windowOpen": false,
+      "claims": false,
+      "programme": {
+        "source": "2d",
+        "camera": null,
+        "outputStatus": "disconnected",
+        "transitionId": null,
+        "transitionStatus": null
+      },
+      "nativeEngine": null,
+      "nativeGrantId": null,
+      "audio": {
+        "id": "62890d8b-1aba-4f0a-a278-f259a283dab3",
+        "generation": 4,
+        "audioReady": true,
+        "routing": true
+      },
+      "compositorConnected": false
+    }
+  },
+  "artifacts": [
+    {
+      "path": "r4-post-update-ui-layout-320.json",
+      "bytes": 39930,
+      "sha256": "e3f862c7263ae2d457869bf9a1cd96a1e768f7c1a6e68fe7c960feee1ec3ed2d"
+    },
+    {
+      "path": "r4-post-update-ui-full-320.png",
+      "bytes": 316039,
+      "sha256": "7c599c5fd49e9b3b3b11a909f8963bc22a53e3b20e3415f1c34faa4dfdaf3765"
+    },
+    {
+      "path": "r4-post-update-ui-monitors-320.png",
+      "bytes": 113154,
+      "sha256": "8bbddfc4eba59becdfba453c2a71cf1fa95088e5d8e1d7d5b99f738051b42982"
+    },
+    {
+      "path": "r4-post-update-ui-layout-390.json",
+      "bytes": 40218,
+      "sha256": "1e3af9e7fe0a11f8d15ded3b07932231a38138fdd7b8244761c8e898e3ead7e8"
+    },
+    {
+      "path": "r4-post-update-ui-full-390.png",
+      "bytes": 395040,
+      "sha256": "de183434fd491d7f7eb2e572a41b2ba5986728cec126c4d834d256debda4bad1"
+    },
+    {
+      "path": "r4-post-update-ui-monitors-390.png",
+      "bytes": 161168,
+      "sha256": "dafe370228a7986b5aa912ca10a351dd5f02485351351314beb447316f0a477f"
+    },
+    {
+      "path": "r4-post-update-ui-layout-1920.json",
+      "bytes": 39891,
+      "sha256": "69bb5ddd397067483d0ba8195ba7dae44d218a8cd7dd3ea21861e83c5789b8ca"
+    },
+    {
+      "path": "r4-post-update-ui-full-1920.png",
+      "bytes": 867352,
+      "sha256": "62ba13071dc1a16d5464f1371cf9dfdd66d29db7a5b69c8276dab66bea282f89"
+    },
+    {
+      "path": "r4-post-update-ui-monitors-1920.png",
+      "bytes": 517009,
+      "sha256": "4e65b0a00ecc4d66536363c207a15ca78b59ea21229982cf8bd345a255c5049a"
+    }
+  ],
+  "previousActualMobileVisibilityFailureRetained": "r4-observer-pre-label-fix.json",
+  "interpretation": "UI-only observer on the actual new deployed release; stopped media are deliberately not audio/video readiness evidence. All six labels and unchanged ancestor containment criteria pass at320/390/1920. No owner reload, lease, media or provider action."
+}

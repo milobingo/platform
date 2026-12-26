@@ -1,6 +1,99 @@
 # V5 — acceptatie en hervatpunten
 
-Datum: 15 december 2026. Bronbasis: `ec67da38b45593809a6a1cf7644a522015c9fbb3`. Exacte test-/release-identiteiten worden in `verification/vlampie-v5/2026-12-15` vastgelegd. **Geslaagd** beschrijft uitsluitend de genoemde componenten; **open** betekent dat de vereiste runtime- of operationele proef nog ontbreekt.
+De eerste platformfase hieronder heeft als bronbasis
+`ec67da38b45593809a6a1cf7644a522015c9fbb3`. Zij blijft als historische
+acceptatiemeting behouden. **Geslaagd** beschrijft uitsluitend de genoemde
+componenten; **open** betekent dat de vereiste runtime- of operationele proef
+nog ontbreekt. Latere resultaten zijn afzonderlijk aan hun app- en native build
+gebonden; een groene CI of aangepast runbook is geen uitgevoerde uitzendproef.
+
+## Actueel checkpoint: R4 gesloten, normale configuratie bevestigd
+
+Staging draait definitief `8f0d8a3168d338036bc421ef290490c12381a6c7`,
+release `49688491460-1`, normale configuratie
+`staging-vlampie-v5-2026-12-15`.
+[Exacte main-CI 49684668876](https://github.com/milobingo/platform/actions/runs/49684668876)
+en [beschermde deploy 49688491460](https://github.com/milobingo/platform/actions/runs/49688491460)
+zijn geslaagd. De [werkelijke eindcontrole](../verification/vlampie-v5/vervolg-2026-12-15/deployment/final-staging-normal-config.json)
+bevestigt de publieke release/configuratie en een verse alleen-lezen
+gegevenscontrole van 16 december 01:03:38.306 UTC: productie 1/1 en staging
+11/11 oorspronkelijke shows ongewijzigd, exact vijf bekende technische
+dossiers en nul R4-bestellingen. Productie bleef `d7d14958…`, release
+`45229874387-1`. Alle tijdelijke R4-scopes en eigen media/eigenaarprocessen zijn
+gesloten; de tijdelijke uitzendconfiguratie is niet meer actief. Dit is geen
+integrale vrijgave. Voor de UI-herhaling was dezelfde bron eerst daadwerkelijk
+uitgerold als [tijdelijke R4-release 49687049553-1](../verification/vlampie-v5/vervolg-2026-12-15/deployment/r4-final-mobile-staging-deployment.json).
+
+De [echte UI-herhaling op de nieuwe stagingrelease](../verification/vlampie-v5/vervolg-2026-12-15/deployment/r4-post-update-ui-report.json)
+is geslaagd op 320/390/1920 px: alle zes labels zichtbaar, tekst en kaarten binnen
+alle bovenliggende inhoudsgrenzen, zonder writes, media-activatie of sockets.
+Root heeft het [320px-monitorbeeld afzonderlijk bekeken](../verification/vlampie-v5/vervolg-2026-12-15/deployment/r4-post-update-ui-root-review.json).
+Dit was na mediastop een uitsluitend visuele controle, zonder nieuwe AV-claim.
+De [eerdere echte verborgen mobiele bronlabels](../verification/vlampie-v5/vervolg-2026-12-15/deployment/r4-observer-pre-label-fix.json)
+blijven als mislukte meting bewaard. PR19 is gemerged; zijn ongewijzigde volledige
+CI-poging 2 slaagde met 141/141 browserproeven en tien Chromium-tests. De
+[diagnose](../verification/vlampie-v5/vervolg-2026-12-15/deployment/pr19-ci-rerun-diagnosis.json)
+bewaart de eerdere 140/141-timeout en drie lokale geslaagde herhalingen; de
+precieze eerste timeoutoorzaak blijft onbewezen.
+
+De [werkelijke R4-A-oproep](../verification/vlampie-v5/vervolg-2026-12-15/calls/r4-actual-live-audio-and-return.json)
+hoort afzonderlijk bij de eerdere app `f784543d83a2b6cb8d94bd2bfdbb2de526c75941`,
+release `49676516521-1`. Privé-isolatie, gewone live-overgang met gedempte
+presentator en verse hoorbare retour slaagden: 26 programmametingen over
+7,868 s bij een achtsecondenactie, 1433 Hz op amplitude 0,08674 en 997/1877 Hz
+afwezig, zonder eigen echo. Root las de retour op 1010 ms meetouderdom vóór de
+gewone bevestigingen en bewuste holdvrijgave. Nul ballen, 2D en handmatige
+pauze bleven behouden. De latere UI-herhaling bewijst deze audio niet opnieuw.
+Vaste belspraak, naamuitspraak, magiekeuze, fysieke apparaten en volledige
+operatorrepetities blijven open.
+
+R4 is daarna [normaal gesloten en onafhankelijk gecontroleerd](../verification/vlampie-v5/vervolg-2026-12-15/deployment/r4-ordinary-closure-root-verified.json).
+De eerste sluitpoging weigerde vóór stop of intrekken door een ontbrekende
+ESM-`createRequire`-banner; [fout en diagnose blijven behouden](../verification/vlampie-v5/vervolg-2026-12-15/deployment/r4-closure-helper-packaging-failure-history.json).
+De afzonderlijk beoordeelde helper `9f3d071e…` voegt uitsluitend de standaardbanner
+van 109 bytes toe aan de bytegelijke `efb0495a…`-bedrijfslogica. Gewone sluiting
+slaagde om 00:57:46 UTC; eigen media, eigenaar en zeven browserprocessen zijn
+normaal gestopt. De [werkelijke providercontrole van 00:58:18.705 UTC](../verification/vlampie-v5/vervolg-2026-12-15/deployment/r4-final-provider-closure.json)
+bevestigt uitgeschakelde ingress, nul actieve egress en programme-rooms,
+verlopen leases, afwezige beperkte scopes en een voltooid gesprek met gesloten
+resources. Nul ballen, handmatige pauze en geen hold bleven behouden; er zijn
+geen rechten verlengd of eerdere shows verwijderd.
+
+De [volledige offline window7-reeks](../verification/vlampie-v5-vervolg/2026-12-15/native/vsm-ab-window7.json)
+voltooide 1 → 0 → 1 met Case82. Ondergrenzen van voltooide GPU-frames waren
+29,909 / 29,907 / 29,870 fps; dit zijn geen ontvangen programmafps.
+De initiële VSM-overflow staat in alle drie logs. Geen verbetering of
+renderkandidaat is goedgekeurd of overgenomen; zie de
+[bronverklaring](../unreal/DuindorpV22/V5-VSM-BRONANALYSE.md). De eerdere
+R1/R2/R3-mislukkingen blijven afzonderlijk bewaard. Er is geen integrale
+vrijgave of productie-uitrol.
+
+## Vervolgstatus na normale R3-afsluiting
+
+De R3-Plingo-/Grand-/AV-proeven zijn uitgevoerd op b20. De latere exacte
+fd56-uitrol (`49662940351-3`) is bewezen en de gewone tweede-tabobserver is
+uitgevoerd; de live-audiocorrectie is op R3
+[niet opnieuw werkelijk getest](../verification/vlampie-v5-vervolg/2026-12-15/calls/r3-fd56-call-retest-cutoff.json).
+De oude mislukte live-audiopoging blijft daarom mislukt.
+
+| Onderdeel | Status en precieze grens |
+| --- | --- |
+| Normale R3-sluiting | Uitgevoerd: eigen uitzending/grants gesloten, daarna alleen eigen native/helperprocessen normaal beëindigd. [Procesbewijs](../verification/vlampie-v5-vervolg/2026-12-15/native/r3-final-native-cleanup.json). R3-rechten zijn niet verlengd. |
+| Oorspronkelijke Unreal-bron en bundels | Geslaagd op 22:51 UTC: 490 originele bestanden, 36 bewaarde bundelbestanden, 26 native bronnen en de a6dc-/773d-modules bytegelijk. [Eindcontrole](../verification/vlampie-v5-vervolg/2026-12-15/native/originals-after-r3-final.json). Dit bewijst geen media- of frameratekwaliteit. |
+| Databasebehoud | Geslaagd op 22:52 UTC, vóór R4: productie 1/1 en staging 11/11 oorspronkelijke shows ongewijzigd; toen exact vier technische dossiers. [Verse alleen-lezen meting](../verification/vlampie-v5-vervolg/2026-12-15/native/r3-final-database-preservation.json). |
+| Historische bundelcontrole | Afzonderlijk op de host toegepast: helper f42be21a plus gepinde entry/sudoers; alle vijf bundels, beleid, accountidentiteiten en current behouden, zonder appherstart. [Onafhankelijke vóór-/nacontrole](../verification/vlampie-v5-vervolg/2026-12-15/native/historical-bundle-helper-update.json). Alleen historische integriteit mag een verstreken timestamp behouden; nieuwe activatie/runtime blijven verval afdwingen. |
+| R4-bel-/audioherproef | Eén echte fictieve A-oproep met synthetische volwassen tonen: privé-isolatie, live-muted-transport en verse hoorbare retour geslaagd op f784/release `49676516521-1`. Gewone bevestigingen en bewuste holdvrijgave; nul ballen/uitslagen, 2D en handmatige pauze behouden. Geen voorbereide belspraak, magiekeuze of fysieke luisterproef bewezen. [Werkelijk bewijs](../verification/vlampie-v5/vervolg-2026-12-15/calls/r4-actual-live-audio-and-return.json). |
+| Integrale vrijgave | Niet gegeven. Capabilitycatalogus blijft leeg. Bewegende programmadoorvoer op 30 unieke fps, vaste belspraak/magiekeuze, fysieke OBS/Cast/AirPlay en twee volledige operatorrepetities blijven afzonderlijke acceptatiepunten. De werkelijk ontvangen VSM-waarschuwing is niet opgelost verklaard. |
+
+De normale omschakeling naar een niet-verlopende configuratie
+[faalde vóór activatie](../verification/vlampie-v5/vervolg-2026-12-15/r3-normal-config-retirement-first-refusal.json).
+De toenmalige [publieke health na afsluiten](../verification/vlampie-v5/vervolg-2026-12-15/r3-post-closure-public-health.json)
+bevestigde fd56 met de R3-configuratie-ID; die ID bewijst geen nog geldige R3-toegang.
+De actuele R4-release staat hierboven afzonderlijk vastgelegd.
+De uitgebreidere scenario-evidence vóór de sluiting staat in de
+[afzonderlijke vervolgacceptatie van 22:46 UTC](VLAMPIE-V5-VERVOLG-ACCEPTATIECHECK.md).
+
+## Historische acceptatie van de eerste platformfase
 
 | Scenario | Status | Uitgevoerde of nog vereiste proef |
 | --- | --- | --- |
@@ -47,7 +140,7 @@ Datum: 15 december 2026. Bronbasis: `ec67da38b45593809a6a1cf7644a522015c9fbb3`. 
 | Oorspronkelijke bronnen en proefopruiming | Geslaagd | Na GPU-proef 490/490 oorspronkelijke projecthashes en 40/40 eigen bundlebestanden gelijk, module773d/23 bronnen gecontroleerd. Eigen enginegrant ingetrokken, zes eigen native/readerprocessen gestopt, private transportbestanden en eigen testcontainer verwijderd; pod/andere projecten behouden. API-eindstand 29/pauze/2D zonder enginegrant. Laatste verse DB-controle behoudt productie 1/1 en staging 11/11 plus exact één fixture; productiehealth/release ongewijzigd |
 | Productie | Niet geactiveerd | Afzonderlijk besluit vereist; de V5-runtimegate weigert productie |
 
-## Laatste releasecontrole
+## Historische releasecontrole van de eerste platformfase
 
 De beslissende hoofdbranch-CI [49459012094](https://github.com/milobingo/platform/actions/runs/49459012094) is in één ononderbroken run geslaagd op exact `2b83ef64efcf3a0747b282c33805982738a27648`: **172/172 contractgroepen en 112/112 browserproeven**, plus lint, typecheck, Next-build en de beschermde deploy-/rollbackgrenzen. Zie [platform-ci-final.json](../verification/vlampie-v5/2026-12-15/platform-ci-final.json).
 

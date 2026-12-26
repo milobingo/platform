@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "scope": "read-only-new-vsm-series-feasibility",
+  "assessedAt": 1797373267125,
+  "runtimeAttempted": false,
+  "additionalGpuAttemptAuthorized": false,
+  "decision": "defer-fixed-one-zero-one-series",
+  "gpuAvailable": true,
+  "missingGpuBlocked": false,
+  "outerDeadline": 1797375271978,
+  "deadlineExtended": false,
+  "protectedCallWindowUtc": "2026-12-15 22:28–22:33",
+  "localTests": {
+    "preparer": 5,
+    "phase": 12,
+    "endHeartbeat": 6,
+    "passed": 23,
+    "actualGpuEvidence": false
+  },
+  "earlierAttemptsPreserved": 3,
+  "earlierCompletedBaselines": 0,
+  "candidateRun": false,
+  "knownCorrections": [
+    "cold-frame-skip-never-counts-over-500ms",
+    "twelve-second-empty-end-heartbeats",
+    "consume-failed-image-future-once-and-record-snapshot-race"
+  ],
+  "thirdConcreteRuntimeExceptionKnown": false,
+  "expectedWarmThreePhaseMinutes": [
+    17,
+    18
+  ],
+  "coldStartupLimitSecondsPerPhase": 600,
+  "phaseLimitSeconds": 1000,
+  "conservativeCompletionMinutesExceeds": 35,
+  "independentGuards": {
+    "maxCountedFrameAgeMs": 500,
+    "activeFreshCaptureLossMs": 5000,
+    "completeGeometrySeconds": 82,
+    "postEndWindowMs": 10000,
+    "endHeartbeatSeconds": 12,
+    "onlyOneOwnRenderer": true
+  },
+  "sourceChanged": false,
+  "programmeSourceChanged": false,
+  "grantChanged": false,
+  "approvalGranted": false,
+  "plan": "unreal/DuindorpV22/V5-VSM-DIAGNOSE.md"
+}

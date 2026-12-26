@@ -1,0 +1,19 @@
+✔ Grand configuration pins one actual staging release, fixture, deliberate readiness and local private paths (1.874073ms)
+✔ only the existing live owner browser with an explicit loopback CDP endpoint is accepted (0.418089ms)
+✔ a changing UI cannot submit another move, source transition, game, generation or producer (0.62214ms)
+✔ Grand never claims control, clears holds, changes auto draw or resumes a paused show (0.735097ms)
+✔ prepare can change only the preview: no programme, native camera, clock or game reset (0.67238ms)
+✔ a first wide camera observation requires independent before/after native identity, lens and documented idle pose (0.591498ms)
+✔ explicit review reconciles only the original applied prepare intent without another UI action (0.747224ms)
+✔ take/pause/resume/cancel retain the same confirmed identity and chosen programme source (0.482357ms)
+✔ actual server clock must advance while running and remain fixed while paused (0.367989ms)
+✔ direct native receipt preserves module, epoch, source, move identity and pause-reason provenance (5.032222ms)
+✔ browser inspection only reads the actual existing fixture and same-origin GET profiles (1.09146ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 93.414054

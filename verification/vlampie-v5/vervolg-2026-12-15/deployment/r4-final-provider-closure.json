@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "kind": "actual-R4-normal-broadcast-scope-and-provider-closure",
+  "passed": true,
+  "actualCanonicalAndProviderReceipt": {
+    "version": 1,
+    "gameId": "cedb402c-8da7-4b0f-87ce-b3743ab0b266",
+    "ownerId": "23258f80-b4b4-490b-84a3-81cf5ae0416e",
+    "fixtureMarker": "a24da9e1-a555-45f4-9029-c2c6de0c435c",
+    "status": "running",
+    "phase": "running",
+    "settingsMode": "manual",
+    "paused": true,
+    "balls": 0,
+    "goalWon": false,
+    "holds": false,
+    "callId": null,
+    "resultId": null,
+    "nativeEngine": null,
+    "nativeGrant": null,
+    "compositor": null,
+    "compositorGrant": null,
+    "storedObsAccessAbsent": true,
+    "programmeSource": "2d",
+    "broadcastStopped": true,
+    "stoppedAt": 1797382664862,
+    "historicalEgressRetained": false,
+    "gameLeaseExpired": true,
+    "producerLeaseExpired": true,
+    "outputLeaseExpired": true,
+    "normalSerializers": [
+      "safeV5CallFixture",
+      "studioShow",
+      "studioStatus",
+      "publicOutputState"
+    ],
+    "rightsRenewed": false,
+    "at": 1797382698705,
+    "checkedAfterNormalBroadcastCloseAndOwnerStop": true,
+    "normalObsAccessGet": {
+      "method": "GET",
+      "route": "/api/obs/access?gameId=cedb402c-8da7-4b0f-87ce-b3743ab0b266",
+      "status": 200,
+      "configured": false,
+      "currentAccessId": null,
+      "activeGameId": null,
+      "source": "Existing handleObsAccess GET; canonical stored row; no HTTP/auth refresh/session creation",
+      "networkRequests": 0,
+      "providerRequests": 0
+    },
+    "call": {
+      "id": "c0c7717c-6199-4a91-8893-950548caa9b7",
+      "phase": "completed",
+      "resourcesClosed": true
+    },
+    "canonicalGameRevision": 7504,
+    "canonicalGameSha256": "fd16b69439ae2fa7a2651f1d3959a4908fecc5528237450374bffb5a29637dca",
+    "providerReadOnlyCalls": [
+      "Ingress.ListIngress",
+      "Egress.ListEgress",
+      "RoomService.ListRooms"
+    ],
+    "providerIngressCount": 1,
+    "ingressAllDisabled": true,
+    "activeEgressCount": 0,
+    "programmeRoomCount": 0,
+    "canonicalRowsUnchangedDuringVerification": true,
+    "gameWrites": 0,
+    "leaseClaims": 0,
+    "takeovers": 0,
+    "providerMutations": 0,
+    "expiredR4ScopeRequired": false,
+    "cleanupPerformed": false,
+    "credentialsIncluded": false
+  },
+  "reviewedImmutableTools": {
+    "installed": true,
+    "newImmutableToolPath": "/opt/milobingo-v5-r4-final-check-62148cb3",
+    "files": [
+      {
+        "name": "r4-closure-verifier-bundled.mjs",
+        "sha256": "62148cb3ef7a8c2ea965eefe047211a84c27a30ea9b22d948fe35152ed1bb25d",
+        "bytes": 1351432
+      },
+      {
+        "name": "r4-closure-views.mjs",
+        "sha256": "761a0453127a1b30bda3100540bb9012c180a891854050e6e66b50ddd7c58ce4",
+        "bytes": 94373
+      }
+    ],
+    "mode": "0700-directory/0600-files",
+    "oldToolsChanged": false,
+    "runtimeExecuted": false,
+    "providerMutations": false
+  },
+  "normalClosureAndOwnerStop": {
+    "performedByRootViaOrdinaryReviewedHelper": true,
+    "rootReportedNormalCloseCompletedAt": 1797382666379,
+    "earliestAllowedVerifierAt": 1797382686379,
+    "actualVerifierAt": 1797382698705,
+    "ownerAndMediaBrowsersStoppedBeforeVerifier": true
+  },
+  "verificationScope": "One final read-only verification of the preserved R4 game, completed call, ordinary studio/OBS serializers and exact programme-room provider lists. No auth, rights renewal, takeover, provider mutation or cleanup.",
+  "rawProviderKeysTokensAndSessionsPublished": false,
+  "originalShowsUnmodifiedByVerifier": true,
+  "failedEarlierPackagingAttemptPreserved": "r4-closure-helper-packaging-failure-history.json"
+}

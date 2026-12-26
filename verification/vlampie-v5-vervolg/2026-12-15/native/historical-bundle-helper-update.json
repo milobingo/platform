@@ -1,0 +1,218 @@
+{
+  "version": 1,
+  "updaterSha256": "051cd2199757abd2cd26172188c6680b5fa16737801f01c26587240df55bc061",
+  "sourceOnlyTests": {
+    "protectedDeployer": 38,
+    "updater": 6,
+    "productionRenderer": 12,
+    "bootstrap": 6,
+    "originalInstaller": 6
+  },
+  "verifyBefore": {
+    "version": 1,
+    "state": "original",
+    "changed": false,
+    "policyUnchanged": true
+  },
+  "apply": {
+    "version": 1,
+    "at": 1797375614260,
+    "operation": "--apply",
+    "state": "updated",
+    "policyUnchanged": true,
+    "configurationsUnchanged": true,
+    "currentUnchanged": "releases/fd56eb04b2b8-49662940351-3",
+    "serviceRestarted": false,
+    "helperSha256": "f42be21a9334b0a991296a8c3388101e4f85122a8a0a844bf42ca216d4c7078f",
+    "backup": "/etc/dg-sites/milobingo-staging/historical-integrity-f42be21a-backup"
+  },
+  "verifyAfter": {
+    "version": 1,
+    "state": "updated",
+    "changed": false,
+    "policyUnchanged": true
+  },
+  "independentBefore": {
+    "at": 1797375612576,
+    "files": [
+      {
+        "path": "/etc/dg-sites/milobingo-staging/protected-deploy.json",
+        "sha256": "c3d5acdc959dffb02399898e340a7c48731821b6e4d0a54851e5da2136379988",
+        "uid": 0,
+        "gid": 0,
+        "mode": "0o600",
+        "nlink": 1,
+        "canonical": true
+      },
+      {
+        "path": "/etc/dg-sites/milobingo-staging/configs/staging-2026-11-11-v2/runtime.json",
+        "sha256": "9a0606852a71352926c9635fb25413f0ff6026c0da9e0b750c85385fc6e3c6d5",
+        "uid": 0,
+        "gid": 0,
+        "mode": "0o600",
+        "nlink": 1,
+        "canonical": true
+      },
+      {
+        "path": "/etc/dg-sites/milobingo-staging/configs/staging-vlampie-v5-2026-12-15/runtime.json",
+        "sha256": "78b6c0b29ef67a6473b86b75fe307acb064a613ea74c9a8bfb1f14ca4a633732",
+        "uid": 0,
+        "gid": 0,
+        "mode": "0o600",
+        "nlink": 1,
+        "canonical": true
+      },
+      {
+        "path": "/etc/dg-sites/milobingo-staging/configs/staging-vlampie-v5-broadcast-2026-12-15/runtime.json",
+        "sha256": "f113ab24be290e04279f302d9a94e88fdb7a06c90008e28275d4996d4c4d2e71",
+        "uid": 0,
+        "gid": 0,
+        "mode": "0o600",
+        "nlink": 1,
+        "canonical": true
+      },
+      {
+        "path": "/etc/dg-sites/milobingo-staging/configs/staging-vlampie-v5-broadcast-r2-2026-12-15/runtime.json",
+        "sha256": "21da063bd77810dca9a5331428243fd6788e56d5ebfe5f6eeeec65ac9db2ac38",
+        "uid": 0,
+        "gid": 0,
+        "mode": "0o600",
+        "nlink": 1,
+        "canonical": true
+      },
+      {
+        "path": "/etc/dg-sites/milobingo-staging/configs/staging-vlampie-v5-broadcast-r3-2026-12-15/runtime.json",
+        "sha256": "18c44457c558e13c600b8c1823673ae2d9aed6e1c94332e1d06336140cabdb4d",
+        "uid": 0,
+        "gid": 0,
+        "mode": "0o600",
+        "nlink": 1,
+        "canonical": true
+      },
+      {
+        "path": "/usr/local/libexec/dg-milo-deploy-helper",
+        "sha256": "4ee049406a8014bb5fa7eb2fca5645635b128c32dec95741f4db6f7a214f747a",
+        "uid": 0,
+        "gid": 0,
+        "mode": "0o755",
+        "nlink": 1,
+        "canonical": true
+      },
+      {
+        "path": "/usr/local/bin/dg-milo-deploy",
+        "sha256": "8bd8fe1f99bad0e9f08f54db0c3f986eb9e37e8e4c538d3d93efe574169bd9ae",
+        "uid": 0,
+        "gid": 0,
+        "mode": "0o755",
+        "nlink": 1,
+        "canonical": true
+      },
+      {
+        "path": "/etc/sudoers.d/milobingo-protected-deploy",
+        "sha256": "ea87ebc57d4c42402b24acb3ccf8c424bbdf762297b900b7d520578ac43ef2f3",
+        "uid": 0,
+        "gid": 0,
+        "mode": "0o440",
+        "nlink": 1,
+        "canonical": true
+      }
+    ],
+    "current": "releases/fd56eb04b2b8-49662940351-3"
+  },
+  "independentAfter": {
+    "at": 1797375615944,
+    "files": [
+      {
+        "path": "/etc/dg-sites/milobingo-staging/protected-deploy.json",
+        "sha256": "c3d5acdc959dffb02399898e340a7c48731821b6e4d0a54851e5da2136379988",
+        "uid": 0,
+        "gid": 0,
+        "mode": "0o600",
+        "nlink": 1,
+        "canonical": true
+      },
+      {
+        "path": "/etc/dg-sites/milobingo-staging/configs/staging-2026-11-11-v2/runtime.json",
+        "sha256": "9a0606852a71352926c9635fb25413f0ff6026c0da9e0b750c85385fc6e3c6d5",
+        "uid": 0,
+        "gid": 0,
+        "mode": "0o600",
+        "nlink": 1,
+        "canonical": true
+      },
+      {
+        "path": "/etc/dg-sites/milobingo-staging/configs/staging-vlampie-v5-2026-12-15/runtime.json",
+        "sha256": "78b6c0b29ef67a6473b86b75fe307acb064a613ea74c9a8bfb1f14ca4a633732",
+        "uid": 0,
+        "gid": 0,
+        "mode": "0o600",
+        "nlink": 1,
+        "canonical": true
+      },
+      {
+        "path": "/etc/dg-sites/milobingo-staging/configs/staging-vlampie-v5-broadcast-2026-12-15/runtime.json",
+        "sha256": "f113ab24be290e04279f302d9a94e88fdb7a06c90008e28275d4996d4c4d2e71",
+        "uid": 0,
+        "gid": 0,
+        "mode": "0o600",
+        "nlink": 1,
+        "canonical": true
+      },
+      {
+        "path": "/etc/dg-sites/milobingo-staging/configs/staging-vlampie-v5-broadcast-r2-2026-12-15/runtime.json",
+        "sha256": "21da063bd77810dca9a5331428243fd6788e56d5ebfe5f6eeeec65ac9db2ac38",
+        "uid": 0,
+        "gid": 0,
+        "mode": "0o600",
+        "nlink": 1,
+        "canonical": true
+      },
+      {
+        "path": "/etc/dg-sites/milobingo-staging/configs/staging-vlampie-v5-broadcast-r3-2026-12-15/runtime.json",
+        "sha256": "18c44457c558e13c600b8c1823673ae2d9aed6e1c94332e1d06336140cabdb4d",
+        "uid": 0,
+        "gid": 0,
+        "mode": "0o600",
+        "nlink": 1,
+        "canonical": true
+      },
+      {
+        "path": "/usr/local/libexec/dg-milo-deploy-helper",
+        "sha256": "f42be21a9334b0a991296a8c3388101e4f85122a8a0a844bf42ca216d4c7078f",
+        "uid": 0,
+        "gid": 0,
+        "mode": "0o755",
+        "nlink": 1,
+        "canonical": true
+      },
+      {
+        "path": "/usr/local/bin/dg-milo-deploy",
+        "sha256": "85d07634085d5582fafefe1c1bfba2db9c481250298844876d84492b6bbf471f",
+        "uid": 0,
+        "gid": 0,
+        "mode": "0o755",
+        "nlink": 1,
+        "canonical": true
+      },
+      {
+        "path": "/etc/sudoers.d/milobingo-protected-deploy",
+        "sha256": "890e2455d6d2545d4b46b9c359e14f99af2d124050c85a5e5c1cb90f46d80fa6",
+        "uid": 0,
+        "gid": 0,
+        "mode": "0o440",
+        "nlink": 1,
+        "canonical": true
+      }
+    ],
+    "current": "releases/fd56eb04b2b8-49662940351-3"
+  },
+  "changedFiles": [
+    "/usr/local/libexec/dg-milo-deploy-helper",
+    "/usr/local/bin/dg-milo-deploy",
+    "/etc/sudoers.d/milobingo-protected-deploy"
+  ],
+  "policyAndAllFiveBundlesUnchanged": true,
+  "currentUnchanged": true,
+  "productionChanged": false,
+  "runtimeCredentialsPrinted": false
+}

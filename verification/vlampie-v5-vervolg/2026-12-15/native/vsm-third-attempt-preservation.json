@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "verifiedAt": 1797368048779,
+  "path": "/tmp/vlampie-v5-vsm-ab-preservation-20261215/third-attempt-tree-preservation.json",
+  "manifestSha256": "6be2c056b6d3ac9e16d967a845af1e96cc41ea635cde5d27d78575b4950c3d70",
+  "roots": {
+    "/tmp/vlampie-v5-vsm-ab-baseline1-20261215": {
+      "treeSha256": "7f68c023cbcf71d82a028a8f0d9b4a2f184812de9608e0948cd62ea4d0d2558a",
+      "files": 1899,
+      "bytes": 265358258
+    },
+    "/tmp/vlampie-v5-vsm-ab-tools-20261215": {
+      "treeSha256": "81f08c4cc3728a1989b615b7a8fd8f27446b983acc9754d8603d4f8fc9278708",
+      "files": 1867,
+      "bytes": 243072004
+    }
+  },
+  "unchangedAcrossReadOnlyChecks": true,
+  "candidateApplied": false,
+  "r3SessionStarted": false
+}

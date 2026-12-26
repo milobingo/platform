@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "at": 1797374244890,
+  "gameId": "02704d1c-297c-473c-8765-0315e8a56f3d",
+  "expectedReleaseSha": "fd56eb04b2b88e3694cbd4b8ec5036c8eebe8f75",
+  "workflowRunId": "49662940351",
+  "workflowAttempt": 2,
+  "expectedReleaseId": "49662940351-2",
+  "workflowConclusion": "failure",
+  "observerExecuted": false,
+  "navigationAttempted": false,
+  "ownerReload": false,
+  "gameOrProgrammeWrites": 0,
+  "launchIntentExists": false,
+  "reason": "Second protected deploy attempt failed before required full-success gate; exact host cause assessed separately.",
+  "automaticRetry": false,
+  "publicHealthAfterFailure": {
+    "at": 1797374245111,
+    "status": "ok",
+    "revision": "b20c23a785c144cc70b06c87796078d62de621ab",
+    "releaseId": "49647614532-1",
+    "configVersion": "staging-vlampie-v5-broadcast-r3-2026-12-15"
+  }
+}
