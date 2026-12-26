@@ -21,7 +21,7 @@ export function Topbar({tab,go,account,modal,connection,live,demo,help}){
    <div className="vs-utilities">
     <span className="vs-demo-tag">{connection==='offline'?'Offline':demo?'Demo':connection!=='online'?'Verbinden…':live?'Live':'Verbonden'}</span>
     <button className="vl-help" aria-label="Hulp en rondleiding met Vlampie" onClick={help}>?</button>
-    <button className="vs-chat-btn" onClick={()=>modal('chat')} aria-label="Showchat openen"><MessageCircle size={20}/><span>Chat</span></button>
+    <button className="vs-chat-btn" onClick={()=>modal('chat')} aria-label="Showchat openen"><MessageCircle size={20}/><span>Showchat</span></button>
     <button className="vs-account-btn" onClick={()=>modal('account')} aria-label="Account en instellingen"><span>{name.split(' ').map(w=>w[0]).slice(0,2).join('')}</span><strong>{name}</strong><ChevronDown size={16}/></button>
    </div>
  </header>

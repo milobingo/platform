@@ -14,7 +14,9 @@ const steps=[
  ['family','Wie spelen er mee?','Ga naar Gezin om roepnamen en hele leeftijden in te vullen of bij te werken. Een verjaardag gehad? Geef er zelf een jaartje bij! Een speler met een boekje blijft bij het gezin.','Bewerk Noor','Hoera! Noor is nu 9 jaar. Jullie leeftijden blijven privé.'],
  ['cards','Leg je boekjes klaar','Kies in Boekjes de juiste show en ronde. Bij de Oudejaarsbingo koop je papieren boekjes bij de container op het strand. Koppel ze vóór de show, één per keer.','Boekje koppelen','Pak het boekje van de juiste speler erbij.'],
  ['link','Van wie is dit boekje?','Scan de QR-code of typ de boekjescode. Kies de speler, controleer alles en bevestig. Toch de verkeerde scan? Annuleer hem. Probeer het hier met mijn voorbeeld!'],
+ ['scanner','In beeld!','Zet de camera aan en houd de QR-code in het kader. Lukt het niet? Kies een foto van de code of typ hem zelf in. Hier blijft je camera uit.','Voorbeeldcode scannen','De oefencode staat klaar. Controleer altijd de gekozen speler.'],
  ['orders','Mijn bestellingen','Bij shows met online verkoop kun je bladen bestellen, betalen en de status bekijken. Haal de originele pdf in kleur of zwart-wit op en koppel je bladen. Een extra afdruk is hetzelfde lot.','Mijn bestellingen','Voorbeeld van een betaalde bestelling • 2 bladen'],
+ ['payment','Je bestelling volgen','Een betaalverzoek zie je bij je bestelling of in je mail. Je kunt een open aanvraag annuleren. Toch betaald? Meld het bij de organisatie. Wacht bij een betaalmelding op bevestiging.','Bestelling bekijken','Na bevestiging worden de bladen klaargezet. Kies per blad wie meespeelt.'],
  ['show','Schuif gezellig aan!','Bij Spelen zie je wanneer de show begint. Zodra er beeld is, zet je het geluid aan in de speler. Zie je een pauzebericht? Ik wacht ook tot de regie weer verdergaat.','Naar de uitzending','Welkom in de oefenstudio! We spelen voor de vier hoeken.'],
  ['tv','Op het grote scherm','Kies het tv-symbool voor een apart venster of maak de uitzending schermvullend. Gebruik je telefoon voor de kaart. In de app kun je de kleine speler verbergen en via Spelen terugkeren.','Kijken op televisie','Het tv-venster toont de uitzending en de nummers.'],
  ['lots','Wissel van boekje','Dit zijn jullie lotnummers. Veeg opzij voor meer boekjes. Tik eens op 002, dan pakken we Sams kaart erbij!'],
@@ -39,7 +41,7 @@ const short=['link','show','lots','ball','bingo','rood','bellen','prizes'];
 const games=oefenSpellen.map(s=>s.id);
 const routes={
  quick:short,all:steps.map(s=>s.id),show:['show','lots','ball','balls','rules','bingo','tv','offline'],
- cards:['cards','link','lots','orders'],link:['link','cards'],orders:['orders','link'],new:['orders','link'],
+ cards:['cards','link','scanner','lots','orders','payment'],link:['link','scanner','cards'],scanner:['scanner','link'],orders:['orders','payment','link'],new:['orders','payment','link'],
  family:['family','link','account','login'],profile:['family'],participate:['participate','mic','bellen','rood','memory'],
  prizes:['prizes','draw','tie',...games,'memory'],games:['tie',...games,'draw','rood'],chat:['chat','participate'],
  account:['account','login','offline'],logout:['login'],tv:['tv','show'],balls:['balls','ball'],rules:['rules','bingo','tie'],bingo:['bingo','rules']
@@ -47,17 +49,27 @@ const routes={
 const labels={show:'Spelen',cards:'Boekjes',family:'Mijn gezin',participate:'Meedoen',prizes:'Prijzen',orders:'Mijn bestellingen',new:'Bestellen'};
 const card=[4,17,31,53,63,5,21,32,55,64,7,23,0,57,67,8,24,39,58,70,9,29,44,59,72];
 const corners=[0,4,20,24];
+// Rotate numbers inside their own B-I-N-G-O columns. The second card is Sam’s.
+const practiceCards=books.map((_,i)=>card.map(n=>n?Math.floor((n-1)/15)*15+((n+13+i)%15)+1:0));
 
 function Oefenkaart({id,done,onDone,reducedMotion}){
  const [active,select]=useState(books[0].id);
  const [checked,mark]=useState([]);
+ const [marks,setMarks]=useState({});
  const [phase,setPhase]=useState(0);
  const [choice,choose]=useState('002');
  const step=steps.find(s=>s.id===id);
  if(games.includes(id)||id==='rood'||id==='bellen')return <OefenSpellen {...{id,onDone,reducedMotion}}/>;
  if(id==='lots')return <>
   <LotTabs books={books} active={active} choose={key=>{select(key);onDone(key===books[1].id)}}/>
-  <strong>Boekje van {books.find(b=>b.id===active).name}</strong>
+  <strong aria-live="polite">Boekje van {books.find(b=>b.id===active).name}</strong>
+  <div className="vl-practice-card">
+   <Speelkaart bookId={active} cells={practiceCards[books.findIndex(b=>b.id===active)]} checked={marks[active]||[]} pattern={corners}
+    toggle={(key,i)=>setMarks(old=>{
+     const prior=old[key]||[];
+     return {...old,[key]:prior.includes(i)?prior.filter(n=>n!==i):[...prior,i]};
+    })}/>
+  </div>
  </>;
  if(id==='ball')return <div className="vl-practice-card">
    <div className="vl-number">Laatste bal <b>31</b></div>
@@ -97,7 +109,7 @@ function readProgress(key){
 export default function SpelerTour({accountId,screen,start,onClose,interrupted,reducedMotion,guest=false,onRegister}){
  const key='vl-oefenen:1:'+accountId;
  const [saved,save]=useState(()=>readProgress(key));
- const [mode,change]=useState(start==='screen'?screen:start);
+ const [mode,change]=useState(start==='screen'?(routes[screen]?screen:'show'):start);
  const [index,move]=useState(0),[done,complete]=useState(false);
  const ref=useRef(null),title=useRef(null);
  const list=routes[mode],step=steps.find(s=>s.id===list?.[index]);
