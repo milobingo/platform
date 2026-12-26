@@ -87,7 +87,7 @@ async function checkFamilyCompletion(){
   assert(persistentBroadcast);
   assert.deepEqual([...h.document.querySelectorAll('.vs-play > section')].map(e=>Array.from(e.classList)[0]),['vs-monitor','vs-draws','vs-ticket'],'Broadcast, official numbers and playable card must stay together');
   const bingo=h.document.querySelector('button.vs-call');assert(bingo,'The show must provide the BINGO action');assert.equal(bingo.disabled,false);
-  h.click('Chat');await wait(150);
+  h.click('Showchat');await wait(150);
   assert(h.document.querySelector('[role=dialog] .fam-chat .lc-composer'),'Chat must open on the same screen');
   assert(h.requests.some(r=>r.url.startsWith('/api/bingo/games/'+full.id+'/chat')));
   h.event(h.document.querySelector('[role=dialog] button[aria-label="Sluiten"]'),'click');await wait(350);
