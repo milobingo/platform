@@ -126,7 +126,7 @@ test('the Vlampie B proposal is not production acceptance, even for its exact he
 });
 // The decision and profile are public. All provider responses, the clock and
 // both protected file reads are local fixtures, including after the expiry date.
-const decision=JSON.parse(readFileSync(new URL('../infra/production/decisions/vlampie-boekjes-88dc0ec-2026-12-26.json',import.meta.url)));
+const decision=JSON.parse(readFileSync(new URL('../infra/production/decisions/vlampie-gezinnen-f30b3ea-2026-12-26.json',import.meta.url)));
 const deploymentReview={state:'approved',user:{id:decision.reviewerId},environments:[{id:decision.environmentId,name:'production'}]};
 const productionProfile=JSON.parse(readFileSync(new URL('../infra/production/profile.json',import.meta.url)));
 const approved=Date.parse(decision.approvedAt);
@@ -166,7 +166,8 @@ test('the archived Vlampie B decision matches its proposal',()=>{
  for(const key of ['siteId','releaseSha','ciRunId','stagingRunId','stagingReleaseId','stagingConfig','productionConfig','observations'])assert.deepEqual(decision[key],proposal[key]);
 });
 
-test('the booklet decision is restricted to the approved application and does not attest to any field tests',async()=>{
+test('the archived booklet decision is restricted to the approved application and does not attest to any field tests',()=>{
+ const decision=JSON.parse(readFileSync(new URL('../infra/production/decisions/vlampie-boekjes-88dc0ec-2026-12-26.json',import.meta.url)));
  assert.equal(decision.releaseSha,'88dc0ec18f138fe9b9d9a51dcf65bafe4d97b3ff');
  assert.equal(decision.ciRunId,51958056800);
  assert.equal(decision.ciAttempt,1);
@@ -178,6 +179,21 @@ test('the booklet decision is restricted to the approved application and does no
  assert.equal(decision.reviewerId,212954104);
  assert.equal(decision.environmentId,26371862322);
  assert.equal(decision.expiresAt,'2026-12-26T17:30:00Z');
+ assert.deepEqual(decision.observations,Object.fromEntries(PROTECTED_PRODUCTION_ACCEPTANCE_CHECKS.map(key=>[key,'unconfirmed'])));
+});
+
+test('the family and practice release decision is restricted to the approved application and does not attest to any field tests',async()=>{
+ assert.equal(decision.releaseSha,'f30b3ea185b9bfbb1a090bcdc29dee9a0948d4a9');
+ assert.equal(decision.ciRunId,51981781698);
+ assert.equal(decision.ciAttempt,1);
+ assert.equal(decision.stagingRunId,51983971319);
+ assert.equal(decision.stagingReleaseId,'51983971319-1');
+ assert.equal(decision.stagingConfig,'staging-vlampie-v5-2026-12-15');
+ assert.equal(decision.productionConfig,'production-2026-11-15-v1');
+ assert.equal(decision.siteId,'milobingo-production');
+ assert.equal(decision.reviewerId,212954104);
+ assert.equal(decision.environmentId,26371862322);
+ assert.equal(decision.expiresAt,'2026-12-26T20:00:00Z');
  assert.deepEqual(decision.observations,Object.fromEntries(PROTECTED_PRODUCTION_ACCEPTANCE_CHECKS.map(key=>[key,'unconfirmed'])));
  const proof=await checkReleaseException();
  assert.equal(proof.sha,decision.releaseSha);
@@ -194,7 +210,7 @@ test('the booklet decision is restricted to the approved application and does no
  assert(!JSON.stringify(proof).includes(input().githubToken));
 });
 
-test('The booklet release requires personal GitHub approval on the exact production run and environment',async()=>{
+test('The family and practice release requires personal GitHub approval on the exact production run and environment',async()=>{
  for(const approvals of [
   [],{},[null],[deploymentReview,deploymentReview],
   [{...deploymentReview,state:'rejected'}],[{...deploymentReview,state:'pending'}],
@@ -205,7 +221,7 @@ test('The booklet release requires personal GitHub approval on the exact product
  ])await assert.rejects(checkReleaseException({approvals}),/Explicit approval/);
 });
 
-test('The booklet release still requires the approved green CI run, main ancestry and the exact healthy staging release',async()=>{
+test('The family and practice release still requires the approved green CI run, main ancestry and the exact healthy staging release',async()=>{
  for(const change of [
   {ciId:decision.ciRunId+1},{production:{id:51960622653}},
   {ciJob:{conclusion:'failure'}},{ancestry:'behind'},{stage:{conclusion:'failure'}},{stageJobs:[]},
@@ -218,7 +234,7 @@ test('The booklet release still requires the approved green CI run, main ancestr
  ])await assert.rejects(checkReleaseException(change),JSON.stringify(change));
 });
 
-test('The booklet release exception is time bounded and locked to one workflow control source, run and attempt',async()=>{
+test('The family and practice release exception is time bounded and locked to one workflow control source, run and attempt',async()=>{
  const expires=Date.parse(decision.expiresAt);
  await checkReleaseException({now:approved,stage:{updated_at:relativeTime(0)},production:{created_at:relativeTime(0)}});
  await checkReleaseException({now:expires-1});
