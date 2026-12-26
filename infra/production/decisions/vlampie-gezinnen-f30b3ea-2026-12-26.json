@@ -1,0 +1,26 @@
+{
+  "decisionId": "vlampie-gezinnen-f30b3ea-2026-12-26",
+  "type": "one-production-dispatch",
+  "pullRequest": 58,
+  "siteId": "milobingo-production",
+  "releaseSha": "f30b3ea185b9bfbb1a090bcdc29dee9a0948d4a9",
+  "ciRunId": 51981781698,
+  "ciAttempt": 1,
+  "stagingRunId": 51983971319,
+  "stagingReleaseId": "51983971319-1",
+  "stagingConfig": "staging-vlampie-v5-2026-12-15",
+  "productionConfig": "production-2026-11-15-v1",
+  "environmentId": 26371862322,
+  "reviewerId": 212954104,
+  "approvedAt": "2026-12-26T17:44:13Z",
+  "expiresAt": "2026-12-26T20:00:00Z",
+  "authorization": "De opdrachtgever heeft één vrijgavevoorstel met het resterende risico toegestaan voor gezinsbeheer, lotnummers en de oefenplek uit #55, #56, #57 en #58. Het tijdvak begint na controle van staging. De beheerder moet deze specifieke productiepoging nog persoonlijk in GitHub goedkeuren. De oorspronkelijke productiecontrole wordt na de poging hersteld.",
+  "risk": "De vijf praktijkproeven zijn onbevestigd. Problemen met inloggen, regietoegang, bestellen, afdrukken, mail, audio en bellen blijven mogelijk. De oefenoproep bewijst geen liveverbinding. Deze toestemming geldt niet voor het starten van de show of het wijzigen van boekjes en spelregels.",
+  "observations": {
+    "familyAuth": "unconfirmed",
+    "regieAuthorization": "unconfirmed",
+    "ordersAndPdf": "unconfirmed",
+    "mailGateway": "unconfirmed",
+    "showAudioAndLiveCall": "unconfirmed"
+  }
+}
