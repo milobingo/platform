@@ -59,6 +59,14 @@ test('Snelle en volledige rondleiding, hervatten, hulp per scherm en uitsluitend
  await help(page);await click(/Snelle rondleiding/);
  await click('Oefen met een QR-code');await click('Koppel dit boekje');
  await next();await next();
+ const firstCell=tour.locator('.vs-cells button').first();
+ const original=await firstCell.innerText();
+ await firstCell.click();
+ await tour.getByRole('tab',{name:'002'}).click();
+ await expect(firstCell).not.toHaveText(original);
+ await expect(firstCell).toHaveAttribute('aria-pressed','false');
+ await tour.getByRole('tab',{name:'001'}).click();
+ await expect(firstCell).toHaveAttribute('aria-pressed','true');
  await tour.getByRole('tab',{name:'002'}).click();
  await expect(tour.getByText('Boekje van Sam')).toBeVisible();
  await next();await click('Pauzeren');await page.reload();
