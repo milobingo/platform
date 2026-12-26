@@ -48,7 +48,10 @@ for(const failSession of [false,true])test(`hosted family ignores demo flag and 
  expect(new URL(page.url()).hash).toBe('#/books');
  await expect(page.locator('.vs-demo-tag,.vs-monitor')).toHaveCount(0);
  await expect(page.getByRole('navigation',{name:'Familie-app'})).toHaveCount(0);
- await expect(page.getByRole('link',{name:/demo|oefen/i})).toHaveCount(0);
+ const practice=page.getByRole('link',{name:'? Oefen met Vlampie',exact:true});
+ await expect(practice).toHaveAttribute('href','/spelen?oefenen=1');
+ await expect(page.getByRole('link',{name:/demo|oefen/i})).toHaveCount(1);
+ await expect(page.locator('a[href*="demo="],a[href="/auth/local"],a[href="/login?next=%2Fspelen"]')).toHaveCount(0);
  expect(await page.evaluate(()=>window.__MILO_LOCAL_PREVIEW_AVAILABLE__)).toBe(false);
  clean(proof);
 });

@@ -168,7 +168,7 @@ test('Eén speler houdt zijn gegevens bij een verbroken verbinding tijdens regis
   await enterPlayer(page,'Zoë',18);
   const save=button(page,'Verder naar de bingo');
   await save.click();
-  await expect(page.getByRole('alert')).toContainText('verbinding is onderbroken');
+  await expect(page.locator('main.vg-welcome').getByRole('alert')).toContainText('verbinding is onderbroken');
   await expect(page.getByLabel('Voornaam of roepnaam')).toHaveValue('Zoë');
   await expect(page.getByLabel('Leeftijd')).toHaveValue('18');
   await fit(page);
