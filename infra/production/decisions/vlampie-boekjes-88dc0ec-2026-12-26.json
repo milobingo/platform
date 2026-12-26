@@ -1,0 +1,26 @@
+{
+  "decisionId": "vlampie-boekjes-88dc0ec-2026-12-26",
+  "type": "one-production-dispatch",
+  "pullRequest": 53,
+  "siteId": "milobingo-production",
+  "releaseSha": "88dc0ec18f138fe9b9d9a51dcf65bafe4d97b3ff",
+  "ciRunId": 51958056800,
+  "ciAttempt": 1,
+  "stagingRunId": 51960027461,
+  "stagingReleaseId": "51960027461-1",
+  "stagingConfig": "staging-vlampie-v5-2026-12-15",
+  "productionConfig": "production-2026-11-15-v1",
+  "environmentId": 26371862322,
+  "reviewerId": 212954104,
+  "approvedAt": "2026-12-26T14:44:00Z",
+  "expiresAt": "2026-12-26T17:30:00Z",
+  "authorization": "De opdrachtgever heeft één nieuwe productiepoging voor de versie met verkoopinstellingen en kaartraster toegestaan. De beheerder moet deze poging persoonlijk in GitHub goedkeuren. Na de poging wordt de oorspronkelijke productiecontrole hersteld.",
+  "risk": "De vijf praktijkproeven zijn onbevestigd. Problemen met inloggen, regietoegang, bestellen, afdrukken, mail, audio en bellen blijven mogelijk. Deze vrijgave geeft geen toestemming om een uitzending te starten of verkoopinstellingen te wijzigen.",
+  "observations": {
+    "familyAuth": "unconfirmed",
+    "regieAuthorization": "unconfirmed",
+    "ordersAndPdf": "unconfirmed",
+    "mailGateway": "unconfirmed",
+    "showAudioAndLiveCall": "unconfirmed"
+  }
+}
