@@ -598,12 +598,14 @@ export class StudioEngine{
    if(this.voicePhase!=='idle'||this.director.flow?.kind==='draw'||this.showCues?.holding||this.showRuntime?.holding)throw Error('Wacht tot de huidige uitspraak, trekking of animatie klaar is.');
    if(this.liveCalls?.onAir)throw Error('De presentator voert nu een gesprek. Rond dit eerst af.');
    if(!manualCuePlaybackHeld(this.game))throw Error('Pauzeer eerst de show. De spreekkaart geeft de trekking niet automatisch vrij.');
-   if(!this.demo)await this.preparedAudio.ensure({restoreCached:this.game.status==='running'});current();
+   const preparedOnly=!this.demo&&this.audioPreparationContext().enabled;
+   if(!this.demo&&(this.production==='milo'||this.vlampieV51Presenter)&&!preparedOnly)throw Error('De vaste showaudio is nog niet beschikbaar. Wacht tot de instellingen en de audiovoorbereiding geladen zijn.');
+   if(preparedOnly)await this.preparedAudio.ensure({restoreCached:this.game.status==='running'});current();
    const checked=manualCueAvailability(cue,this.game,this.serverNow());if(!checked.allowed)throw Error(checked.reason);
    await this.audio.unlock();current();
    const finalAvailability=manualCueAvailability(cue,this.game,this.serverNow());if(!finalAvailability.allowed)throw Error(finalAvailability.reason);
    if(!manualCuePlaybackHeld(this.game)||this.voicePhase!=='idle'||this.director.flow?.kind==='draw'||this.showCues?.holding||this.showRuntime?.holding||this.liveCalls?.onAir)throw Error('De showstand is gewijzigd. Pauzeer en controleer deze spreekkaart opnieuw.');
-   this.speak(cue.text,cue.speakerId||this.game.plan.leadId||this.hostId,this.voiceMode,false,{preparedOnly:!this.demo});
+   this.speak(cue.text,cue.speakerId||this.game.plan.leadId||this.hostId,this.voiceMode,false,{preparedOnly});
    return true;
   })();this.manualCueRequest=operation;
   try{return await operation;}finally{if(this.manualCueRequest===operation)this.manualCueRequest=null;}
