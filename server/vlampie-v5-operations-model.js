@@ -40,7 +40,7 @@ export function updateV5Operations(game,body,{sourceKey,actor,release},now=Date.
    const shot={id:body.shotId,name:body.name.trim(),camera:body.camera,framing:{offset:{x:f.offset.x,y:f.offset.y,z:f.offset.z},fov:f.fov},updatedAt:now};if(index<0)document.shots.push(shot);else document.shots[index]=shot;
   }
  }else if(body.action==='archive'||body.action==='restore'){
-  if(game.status==='running'||game.state.pending||game.state.window?.status==='open'||game.state.resultId||game.state.callId||game.state.drawHold)throw v5OperationsProblem('Rond de show en open spelhandelingen af voordat je archiveert of herstelt.','archive_active');
+  if(game.status==='running'||game.state.callId||game.state.drawHold||game.status!=='finished'&&(game.state.pending||game.state.window?.status==='open'||game.state.resultId))throw v5OperationsProblem('Rond de show en open spelhandelingen af voordat je archiveert of herstelt.','archive_active');
   if(body.confirm!==true||body.expectedTitle!==game.title)throw v5OperationsProblem('Bevestig het archiveren of herstellen van deze show.','archive_confirmation',400);
   if(body.action==='archive')document.archive??={at:now,by:actor};else document.archive=null;
  }else throw v5OperationsProblem('Deze beheerhandeling bestaat niet.','operations_action',400);

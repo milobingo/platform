@@ -13,6 +13,7 @@ export function vlampieCallMoment(game){
   if(loting&&round===4)return null;
   return {
     id:block.id,kind,round,
+    ...(typeof block.presenterNote==='string'&&block.presenterNote.trim()&&block.presenterNote.length<=300?{presenterNote:block.presenterNote.trim()}:{}),
     title:loting?'Beller voor loting '+round:round===4?'Winnaar van de finale':'Vollekaartwinnaar van ronde '+round,
     lotingHref:loting?'#/showmomenten/loting/'+round:null,
   };
@@ -104,7 +105,7 @@ export function vlampieCallContext(plan,name){
     callName:name,pronunciation:'',
     reason:plan.kind==='loting'?'Samen de rode knop gebruiken voor loting '+plan.round:
       final?'De winnaar van de finale feliciteren':'De vollekaartwinnaar van ronde '+plan.round+' feliciteren',
-    note:plan.kind==='loting'
+    note:plan.presenterNote|| (plan.kind==='loting'
       ?[
         'Vraag of je het tromgeroffel thuis mag horen.',
         'Vraag de gast om het geluid van een geluksmachine na te doen.',
@@ -115,6 +116,6 @@ export function vlampieCallContext(plan,name){
         'Vraag wie de volle kaart als eerste ontdekte.',
         'Vraag welk moment uit deze ronde de winnaar nog eens zou willen beleven.',
         'Vraag wat de winnaar de andere kinderen voor het nieuwe jaar wenst. Bedank het gezin.',
-      ][plan.round-1],
+      ][plan.round-1]),
   };
 }

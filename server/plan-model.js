@@ -115,7 +115,10 @@ export function normalizePlan(input,{studioProfile=null}={}){
    if(!ALL_CHARACTER_IDS.includes(b.guestId))throw new Error('Kies een bestaand gastpersonage.');out.guestId=b.guestId;
    out.dialogue=list(b.dialogue||[],12,'Dialoogbeurten').map(turn=>{if(!turn||!ALL_CHARACTER_IDS.includes(turn.speakerId))throw new Error('Kies voor elke dialoogbeurt een spreker.');if(turn.animation!==undefined&&!ANIMATIONS.includes(turn.animation))throw new Error('Kies een beschikbare dialoogbeweging.');return {speakerId:turn.speakerId,text:speechText(turn.text,'Dialoogtekst'),...(turn.animation?{animation:turn.animation}:{})};});
   }
-  if(b.type==='call')out.advance=b.advance==='auto'?'auto':'manual';
+  if(b.type==='call'){
+   out.advance=b.advance==='auto'?'auto':'manual';
+   if(b.presenterNote!==undefined)out.presenterNote=text(b.presenterNote,300,'Gespreksleidraad');
+  }
   if(b.type==='round'){
    if(b.callFullCardWinner!==undefined){if(typeof b.callFullCardWinner!=='boolean')throw new Error('Kies of de vollekaartwinnaar gebeld mag worden.');out.callFullCardWinner=b.callFullCardWinner;}
    if(typeof b.newBoard!=='boolean')throw new Error('Kies of de ronde een nieuw bingobord krijgt.');
