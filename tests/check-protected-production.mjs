@@ -126,7 +126,7 @@ test('the Vlampie B proposal is not production acceptance, even for its exact he
 });
 // The decision and profile are public. All provider responses, the clock and
 // both protected file reads are local fixtures, including after the expiry date.
-const decision=JSON.parse(readFileSync(new URL('../infra/production/decisions/vlampie-archief-spreekteksten-0b01e0d-2026-12-27.json',import.meta.url)));
+const decision=JSON.parse(readFileSync(new URL('../infra/production/decisions/vlampie-archief-spreekteksten-0b01e0d-herstel-2026-12-27.json',import.meta.url)));
 const deploymentReview={state:'approved',user:{id:decision.reviewerId},environments:[{id:decision.environmentId,name:'production'}]};
 const productionProfile=JSON.parse(readFileSync(new URL('../infra/production/profile.json',import.meta.url)));
 const approved=Date.parse(decision.approvedAt);
@@ -198,6 +198,13 @@ test('the archived family and practice release decision is restricted to the app
  assert.deepEqual(decision.observations,Object.fromEntries(PROTECTED_PRODUCTION_ACCEPTANCE_CHECKS.map(key=>[key,'unconfirmed'])));
 });
 
+test('the expired archive and speech decision remains unchanged after its rejected deployment',()=>{
+ const expired=JSON.parse(readFileSync(new URL('../infra/production/decisions/vlampie-archief-spreekteksten-0b01e0d-2026-12-27.json',import.meta.url)));
+ assert.equal(expired.releaseSha,'0b01e0d8d4bef4bb9f3e2c64da2200ab09a122f8');
+ assert.equal(expired.expiresAt,'2026-12-27T17:00:00Z');
+ assert.deepEqual(expired.observations,Object.fromEntries(PROTECTED_PRODUCTION_ACCEPTANCE_CHECKS.map(key=>[key,'unconfirmed'])));
+});
+
 test('the archive and speech release decision is restricted to the approved application and does not attest to any field tests',async()=>{
  assert.equal(decision.releaseSha,'0b01e0d8d4bef4bb9f3e2c64da2200ab09a122f8');
  assert.equal(decision.ciRunId,52113391025);
@@ -209,7 +216,7 @@ test('the archive and speech release decision is restricted to the approved appl
  assert.equal(decision.siteId,'milobingo-production');
  assert.equal(decision.reviewerId,212954104);
  assert.equal(decision.environmentId,26371862322);
- assert.equal(decision.expiresAt,'2026-12-27T17:00:00Z');
+ assert.equal(decision.expiresAt,'2026-12-28T17:25:24Z');
  assert.deepEqual(decision.observations,Object.fromEntries(PROTECTED_PRODUCTION_ACCEPTANCE_CHECKS.map(key=>[key,'unconfirmed'])));
  const proof=await checkReleaseException();
  assert.equal(proof.sha,decision.releaseSha);
