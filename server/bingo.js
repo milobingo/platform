@@ -40,9 +40,11 @@ import {takeOverShowControl} from './control-takeover.js';
 import {rundownAdvanceError} from '../momenten/rundown.js';
 import {fresh as freshMoments} from '../momenten/model.js';
 import {showMoments,savePrizePng} from './show-moments.js';
+import {showArchiveMetadata,showVisibleToFamily,inactiveArchiveOutput} from './show-archive.js';
+import {updateV5Operations} from './vlampie-v5-operations-model.js';
 const headers={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'};
 const json=(data,status=200)=>Response.json(data,{status,headers});
-const hostGame=game=>{const copy=structuredClone(game);copy.plan=repairLegacyPlanBrand(copy.plan,copy);copy.production=productionSettings(copy.production,copy);copy.capacity=gameCapacity(game);copy.preparationRevision=game.preparationRevision||0;copy.broadcastRevision=broadcastSettings(game).revision;copy.serverTime=Date.now();delete copy.state.deck;delete copy.chat;delete copy.showMoments;return copy;};
+const hostGame=game=>{const copy=structuredClone(game);Object.assign(copy,showArchiveMetadata(game));copy.plan=repairLegacyPlanBrand(copy.plan,copy);copy.production=productionSettings(copy.production,copy);copy.capacity=gameCapacity(game);copy.preparationRevision=game.preparationRevision||0;copy.broadcastRevision=broadcastSettings(game).revision;copy.serverTime=Date.now();delete copy.state.deck;delete copy.chat;delete copy.showMoments;return copy;};
 async function hostGameWithCleanup(game,env){
  const copy=hostGame(game);if(!copy.cancellation)return copy;
  let pending=!!(game.state.callId||game.state.drawHold);
@@ -80,7 +82,7 @@ export async function handleBingo(request,env={}){
    const saved=await editProfile(store,{user,email},body,requestId);
    return json(saved,body.operation==='update'||body.operation==='delete'?200:201);
   }
-  if(path==='/games'&&request.method==='GET'){const rows=await store.games();return json({games:rows.filter(r=>!isProgrammeTestFixture(r.data)&&(!isPrivateVlampieV5Record(r.data)||canAccessVlampieV5Fixture(env,r.data,{user,admin}))&&(!admin||r.owner_id===user)).map(r=>({...orderShow(r.data,now),bookCount:r.data.books.length,linked:r.data.books.filter(b=>b.accountId).length,createdAt:r.data.createdAt})),serverTime:Date.now()});}
+  if(path==='/games'&&request.method==='GET'){const rows=await store.games(),hostView=admin&&request.headers.get('x-vlampie-player')!=='1'&&url.searchParams.get('player')!=='1';return json({games:rows.filter(r=>!isProgrammeTestFixture(r.data)&&(!isPrivateVlampieV5Record(r.data)||canAccessVlampieV5Fixture(env,r.data,{user,admin}))&&(!admin||r.owner_id===user)&&(hostView||showVisibleToFamily(r.data,user))).map(r=>({...orderShow(r.data,now),bookCount:r.data.books.length,linked:r.data.books.filter(b=>b.accountId).length,createdAt:r.data.createdAt})),serverTime:Date.now()});}
   if(path==='/games'&&request.method==='POST'){
    requireHost();const id=await creationId(user,requestId);
    // Keep retries of shows created before stable IDs working as well.
@@ -122,6 +124,15 @@ export async function handleBingo(request,env={}){
     requireHost();if(!/^application\/json(?:;|$)/i.test(request.headers.get('content-type')||''))throw new BingoError('Verstuur de nieuwe showgegevens als JSON.',415,'content_type');
     const duplicated=await duplicateShowDraft({store,source:row.data,ownerId:user,origin:url.origin,now,body,id:await creationId(user,body.requestId)});
     return json({...duplicated,game:hostGame(duplicated.game)},duplicated.replayed?200:201);
+   }
+   if(['archive','restore'].includes(action)){
+    requireHost();if(request.method!=='POST')throw new BingoError('Deze methode is niet beschikbaar.',405,'method');
+    if(!/^application\/json(?:;|$)/i.test(request.headers.get('content-type')||''))throw new BingoError('Verstuur de archiefhandeling als JSON.',415,'content_type');
+    if(!Number.isSafeInteger(body.expectedRevision)||body.expectedRevision<0)throw new BingoError('Vernieuw de shows voordat je het archief wijzigt.',400,'archive_revision');
+    if(typeof body.requestId!=='string'||!/^[a-zA-Z0-9_-]{8,100}$/.test(body.requestId))throw new BingoError('Bevestig de archiefhandeling opnieuw.',400,'request_id');
+    const binding=await operationDigest(JSON.stringify([action,body.expectedRevision,body.expectedTitle,body.confirm]));
+    const saved=await store.mutate(id,{requestId:scopedId,binding,outputGuard:g=>inactiveArchiveOutput(env.DB,user,g),authorize:g=>{if(g.ownerId!==user)throw new BingoError('Deze show hoort bij een andere host.',403);assertVlampieV5FixtureAccess(env,g,{user,admin});}},(g,_family,at)=>updateV5Operations(g,{...body,action},{actor:user,sourceKey:null,release:null},at));
+    return json({game:hostGame(saved.game),...(saved.replayed?{replayed:true}:{})});
    }
    if(!action&&request.method==='GET'){
     let game=row.data;if(game.status!=='finished'&&game.state.window?.status==='open'&&Date.now()>=game.state.window.endsAt)game=(await store.mutate(id,{},(g,_family,now)=>settleWindow(g,now))).game;

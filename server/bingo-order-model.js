@@ -5,6 +5,7 @@ import {normalizeShowTime} from './show-time.js';
 import {recordOrderMailEvent} from './order-events.js';
 import {prepareAutomaticRules} from './game-rules.js';
 import {normalizeBunqPaymentLink} from '../public/bunq-payment.js';
+import {showArchiveMetadata} from './show-archive.js';
 
 const text=(value,max,label)=>value==null||value===''?'':cleanText(value,max,label);
 const MAX_PAYMENT_VERSIONS=20;
@@ -55,7 +56,8 @@ export function orderingAvailable(game,now=Date.now()){
 }
 export function orderShow(game,now=Date.now()){
  const config=orderingConfig(game.ordering);
- return {id:game.id,revision:game.revision,title:game.title,date:game.date,timeZone:game.timeZone||null,status:game.status,...(game.v5Operations?.archive?.at?{archivedAt:game.v5Operations.archive.at}:{}),cancelledAt:game.cancelledAt||null,brandId:brandId(game),roundCount:game.plan.blocks.filter(b=>b.type==='round').length,ordering:config,config,available:orderingAvailable(game,now)};
+ const {archivedAt,archiveRevision}=showArchiveMetadata(game);
+ return {id:game.id,revision:game.revision,archiveRevision,title:game.title,date:game.date,timeZone:game.timeZone||null,status:game.status,...(archivedAt?{archivedAt}:{}),cancelledAt:game.cancelledAt||null,brandId:brandId(game),roundCount:game.plan.blocks.filter(b=>b.type==='round').length,ordering:config,config,available:orderingAvailable(game,now)};
 }
 export function activeOrders(game){return (game.orders||[]).some(o=>!['cancelled','rejected'].includes(o.status));}
 export function assertOrderBookIntegrity(game,book,{accountId=null,download=false}={}){

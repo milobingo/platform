@@ -20,6 +20,7 @@ import {activeGoal} from '../server/bingo-model.js'
 import {BLOCK_TYPES,formatDuration} from '../server/plan-model.js'
 import {studio3DBinding,studio3DRequest} from './studio-3d-client.js'
 import './regie-next.css'
+import ManualCueBank from './ManualCueBank.jsx'
 
 const shots = [
   ['wide','Totaal',1,50,50],['desk','Desk',1.45,50,41],
@@ -31,7 +32,7 @@ const shot=id=>shots.find(row=>row[0]===(aliases[id]||id))||shots[0]
 const moves={'grand-intro':'Intro','grand-opening':'Studiotour','grand-finale':'Finale'}
 const lights={warm:['Warm wit','#ffdfb4',''],ocean:['IJsblauw','#72dfff','hue-rotate(-18deg) saturate(.9)'],party:['Feest','#fb83d8','saturate(1.7) hue-rotate(27deg)'],gold:['Goud','#ffc44a','sepia(.53) saturate(1.5)']}
 const pads=[['applaus','Applaus'],['bingo','Bingo!'],['bel','Bel'],['gong','Gong'],['draai','Trekking'],['overgang','Overgang'],['prijs','Prijs'],['finale','Finale']]
-const tabs=[['host','Presentator',Mic],['mix','Audio',AudioLines],['media','Media',Film],['lights','Licht',Lightbulb],['unreal','Unreal Engine',PlugZap]]
+const tabs=[['host','Presentator',Mic],['speech','Spreekkaarten',ListVideo],['mix','Audio',AudioLines],['media','Media',Film],['lights','Licht',Lightbulb],['unreal','Unreal Engine',PlugZap]]
 const digits=n=>String(n).padStart(2,'0')
 const timeCode=ms=>[ms/3600000,ms/60000%60,ms/1000%60].map(n=>digits(Math.max(0,Math.floor(n)))).join(':')
 const cls=(...items)=>items.filter(Boolean).join(' ')
@@ -215,6 +216,7 @@ function StudioTools({s,run,go,engine,rig,command,send,tab,setTab,audio,pad,setP
           }}>{asCaption?(script.trim()||!rig?.caption?'Toon':'Wis'):'Spreek'}</Btn>
         </div>
       </div>}
+      {tab==='speech'&&<ManualCueBank s={s} operator={engine} run={run} live/>}
       {tab==='mix'&&<Mixer {...{engine,s,run}}/>}
       {tab==='media'&&<div className="rn-pads">{pads.map(([id,label])=><Btn key={id} aria-pressed={id===pad} icon={id===pad?Square:Music2} onClick={()=>play(id)}>{label}</Btn>)}<Btn icon={Film} onClick={()=>{engine.regieNextTab='media';go('vlampie-v5')}}>Mediabank</Btn></div>}
       {tab==='lights'&&<div className="rn-light">
@@ -418,18 +420,19 @@ function LiveMonitor({slot,state,expand,expanded}){
 }
 
 function LiveTools({engine,s,run,go,readOnly}){
-  const [mix,setMix]=useState(false),[script,setScript]=useState('')
+  const [tab,setTab]=useState('host'),[script,setScript]=useState('')
   const speaking=s.voicePhase!=='idle'
   const blocked=readOnly||!!cueBlockReason(s,engine)
   return <div className="rn-tools rn-panel">
     <div className="rn-tabs" role="group" aria-label="Regietools">
-      <Btn icon={Mic} aria-pressed={!mix} onClick={()=>setMix(false)}>Presentator</Btn>
-      <Btn icon={AudioLines} aria-pressed={mix} onClick={()=>setMix(true)}>Audio</Btn>
+      <Btn icon={Mic} aria-pressed={tab==='host'} onClick={()=>setTab('host')}>Presentator</Btn>
+      <Btn icon={AudioLines} aria-pressed={tab==='mix'} onClick={()=>setTab('mix')}>Audio</Btn>
+      <Btn icon={ListVideo} aria-pressed={tab==='speech'} onClick={()=>setTab('speech')}>Spreekkaarten</Btn>
       <Btn icon={UsersRound} onClick={()=>go('audience')}>Publiek & bellen</Btn>
       <Btn icon={ExternalLink} className="rn-more" onClick={()=>go('live/'+s.game.id+'/uitgebreid')}>Alle functies</Btn>
     </div>
     <div className="rn-toolbody">
-      {mix?<fieldset disabled={readOnly}><Mixer {...{engine,s,run}}/></fieldset>:<div className="rn-presenter">
+      {tab==='speech'?<fieldset disabled={readOnly}><ManualCueBank s={s} operator={engine} run={run} live/></fieldset>:tab==='mix'?<fieldset disabled={readOnly}><Mixer {...{engine,s,run}}/></fieldset>:<div className="rn-presenter">
         <div className="rn-person">
           <div className="rn-hosticon"><img alt="" src="/assets/brand/vlampie.webp"/></div>
           <div><strong>Vlampie</strong><small>{speaking?'Stem actief':s.stage.movement?'In beweging':'Stand-by'}</small></div>

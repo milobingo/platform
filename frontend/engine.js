@@ -404,6 +404,25 @@ export class StudioEngine{
    this.games=preview?preview.localShowList():[{...game,bookCount:game.books?.length||0,roundCount},...this.games.filter(item=>item.id!==game.id)];this.emit();return game;
   })();intent.pending=operation;operation.finally(()=>{if(intent.pending===operation)intent.pending=null;}).catch(()=>{});return operation;
  }
+ setShowArchived(source,archived,{requestId}={}){
+  if(!source?.id||!this.games.some(game=>game.id===source.id))return Promise.reject(Error('Kies een opgeslagen show om te archiveren of te herstellen.'));
+  if(archived&&(source.status==='running'||source.id===this.game.id&&this.runner?.active))return Promise.reject(Error('Rond eerst de lopende show af voordat je hem archiveert.'));
+  const expectedRevision=source.archiveRevision??source.v5Operations?.revision??0,key=JSON.stringify([source.id,archived,expectedRevision,source.title]);
+  this.archiveIntents??=new Map();let intent=this.archiveIntents.get(key);
+  if(intent?.pending)return intent.pending;
+  if(this.working)return Promise.reject(Error('Wacht tot de huidige actie is afgerond.'));
+  if(!intent||requestId&&requestId!==intent.requestId){intent={requestId:requestId||crypto.randomUUID()};this.archiveIntents.set(key,intent);}
+  const operation=this.task(async()=>{
+   // Archiving only changes visibility. It does not select, stop or restart a
+   // director, and a response for another show cannot replace the open show.
+   const response=await bingoApi('/games/'+encodeURIComponent(source.id)+(archived?'/archive':'/restore'),{method:'POST',body:{requestId:intent.requestId,expectedRevision,expectedTitle:source.title,confirm:true}}),game=response.game;
+   if(game?.id!==source.id||!!game.archivedAt!==archived||!Number.isSafeInteger(game.archiveRevision))throw Error('De server heeft deze wijziging nog niet bevestigd. Probeer dezelfde actie opnieuw.');
+   this.games=this.games.map(item=>item.id===source.id?{...item,...game,bookCount:game.books?.length??item.bookCount,roundCount:game.plan?.blocks.filter(block=>block.type==='round').length??item.roundCount}:item);
+   if(this.game.id===source.id){this.acceptGame(game);this.syncGame();}
+   this.archiveIntents.delete(key);return game;
+  },archived?'Show gearchiveerd. Boekjes en QR-codes blijven bewaard.':'Show hersteld en weer zichtbaar in de actieve lijst.');
+  intent.pending=operation;operation.finally(()=>{if(intent.pending===operation)intent.pending=null;}).catch(()=>{});return operation;
+ }
  async savePremiere(){return this.createShow(this.game.title,this.game.date,this.production,{plan:structuredClone(this.game.plan),settings:structuredClone(this.game.settings)});}
  async createPremiereShow(){
   if(this.production!=='milo'||this.game.status==='running')throw Error('Open eerst een Milo-concept om een nieuw première-draaiboek te maken.');

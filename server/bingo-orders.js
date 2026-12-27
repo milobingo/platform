@@ -9,6 +9,7 @@ import {prepareAutomaticRules} from './game-rules.js';
 import {isProgrammeTestFixture} from './programme-test-fixture.js';
 import {canAccessVlampieV5Fixture,isPrivateVlampieV5Record,assertVlampieV5FixtureAccess} from './vlampie-v5-fixture.js';
 import {isVlampieV5Show} from './vlampie-v5-policy.js';
+import {showVisibleToFamily} from './show-archive.js';
 
 const snapshots=(game,user,admin,now)=>({orders:(game.orders||[]).filter(o=>admin||o.accountId===user).map(o=>projectOrder(o,game,{admin})),config:orderingConfig(game.ordering),available:orderingAvailable(game,now),serverTime:now});
 const emailKind=kind=>{if(!['payment','ready'].includes(kind))throw new BingoError('Kies de betaalmail of de boekjesmail.');return kind;};
@@ -20,7 +21,7 @@ export async function handleBingoOrders({path,request,url,body,requestId,user,em
   const rows=(await store.games()).filter(r=>!isProgrammeTestFixture(r.data)&&(!isPrivateVlampieV5Record(r.data)||canAccessVlampieV5Fixture(env,r.data,{user,admin}))&&(!admin||r.owner_id===user)),orders=[];
   for(const row of rows)for(const order of row.data.orders||[])if(admin||order.accountId===user)orders.push(projectOrder(order,row.data,{admin}));
   orders.sort((a,b)=>b.createdAt-a.createdAt);
-  return json({orders,shows:rows.map(r=>orderShow(r.data,now)),serverTime:now});
+  return json({orders,shows:rows.filter(r=>admin||showVisibleToFamily(r.data,user)).map(r=>orderShow(r.data,now)),serverTime:now});
  }
  const match=path.match(/^\/games\/([a-f0-9-]{36})\/orders(?:\/(config|show-change|[a-f0-9-]{36})(?:\/(payment-link|paid|approve|assign|cancel|reject|mail|pdf|reconcile))?)?$/);
  if(!match)return null;
