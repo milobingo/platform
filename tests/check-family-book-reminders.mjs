@@ -2,21 +2,32 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync,readdirSync} from 'node:fs';
+import {readFile,readdir} from 'node:fs/promises';
+import {Pool} from 'pg';
+import {createPostgresDatabase} from '../server/node-storage.js';
 import {MailStore} from '../server/mail-store.js';
 import {BingoStore} from '../server/bingo-store.js';
 import {makeGame,generateBooks} from '../server/bingo-model.js';
 import {sendOutbox,saveMailSettings} from '../server/mail-service.js';
 import {initializeBookReminderScheduler,runBookReminders,bookReminderState,setBookReminderShow} from '../server/mail-book-reminders.js';
-import {reminderRecipient,reminderLocalParts,nextReminderAt,BOOK_REMINDER_SCHEDULER} from '../server/mail-book-reminder-policy.js';
+import {reminderRecipient,reminderLocalParts,nextReminderAt,BOOK_REMINDER_SCHEDULER,reminderPreferenceId} from '../server/mail-book-reminder-policy.js';
 import {activeReminderAuthUser,createReminderAccountCheck} from '../server/node-mail-reminder-accounts.js';
 import {handleMailAPI} from '../server/mail-api.js';
 import {verifiedTestEnvironment} from '../scripts/verified-test-identity.mjs';
 const originalClock=Date.now;
 const origin='https://studio.example',before=Date.parse('2026-12-28T07:30:00+01:00'),due=Date.parse('2026-12-28T08:00:00+01:00');
+async function postgresFixture(t){
+ if(!process.env.MILO_TEST_DATABASE_URL)return null;
+ const source=new URL(process.env.MILO_TEST_DATABASE_URL);assert(['127.0.0.1','localhost','[::1]'].includes(source.hostname)&&/test/i.test(source.pathname),'local fictional test DB only');
+ const admin=new Pool({connectionString:source.toString()}),schema='mailreminders_'+crypto.randomUUID().replaceAll('-','');let db;
+ await admin.query('CREATE SCHEMA '+schema);t.after(async()=>{try{await db?.close();await admin.query('DROP SCHEMA '+schema+' CASCADE');}finally{await admin.end();}});
+ const client=await admin.connect();try{await client.query('SET search_path TO '+schema);const dir=new URL('../supabase/migrations/',import.meta.url);for(const name of (await readdir(dir)).filter(value=>value.endsWith('.sql')).sort())await client.query((await readFile(new URL(name,dir),'utf8')).replaceAll('public.',schema+'.').replaceAll('SCHEMA public','SCHEMA '+schema));}finally{client.release();}
+ source.searchParams.set('options','-c search_path='+schema);db=await createPostgresDatabase(source.toString(),{allowLoopback:true});return db;
+}
 async function fixture(t){
- const db=new DatabaseSync(':memory:');t.after(()=>db.close());for(const file of readdirSync(new URL('../drizzle/',import.meta.url)).filter(x=>x.endsWith('.sql')).sort())db.exec(readFileSync(new URL('../drizzle/'+file,import.meta.url),'utf8'));
+ const postgres=await postgresFixture(t),db=postgres?null:new DatabaseSync(':memory:');if(db){t.after(()=>db.close());for(const file of readdirSync(new URL('../drizzle/',import.meta.url)).filter(x=>x.endsWith('.sql')).sort())db.exec(readFileSync(new URL('../drizzle/'+file,import.meta.url),'utf8'));}
  const statement=(sql,args=[])=>({sql,args,bind:(...next)=>statement(sql,next),first:async()=>db.prepare(sql).get(...args)||null,all:async()=>({results:db.prepare(sql).all(...args)}),run:async()=>({meta:db.prepare(sql).run(...args)})});
- const objects=new Map(),env={FAMILY_REMINDER_ACCOUNT_CHECK:async()=>true,APP_URL:origin,MAIL_ENVIRONMENT:'production',VLAMPIE_ADMIN_EMAIL:'host@example.org',VLAMPIE_SETTINGS_KEY:'07'.repeat(32),MAIL_FROM:'studio@example.org',DB:{prepare:sql=>statement(sql),batch:async rows=>{db.exec('BEGIN');try{const output=rows.map(r=>/RETURNING|^SELECT/i.test(r.sql)?{results:db.prepare(r.sql).all(...r.args)}:{results:[],meta:db.prepare(r.sql).run(...r.args)});db.exec('COMMIT');return output;}catch(e){db.exec('ROLLBACK');throw e;}}},SETTINGS:{get:async key=>{const value=objects.get(key);return value?{etag:value.etag,json:async()=>JSON.parse(value.data)}:null;},put:async(key,data,options={})=>{const prior=objects.get(key),condition=options.onlyIf;if(condition?.etagDoesNotMatch==='*'&&prior||condition?.etagMatches&&condition.etagMatches!==prior?.etag)return null;const result={etag:crypto.randomUUID(),data};objects.set(key,result);return result;}}};
+ const objects=new Map(),env={FAMILY_REMINDER_ACCOUNT_CHECK:async()=>true,APP_URL:origin,MAIL_ENVIRONMENT:'production',VLAMPIE_ADMIN_EMAIL:'host@example.org',VLAMPIE_SETTINGS_KEY:'07'.repeat(32),MAIL_FROM:'studio@example.org',DB:postgres||{prepare:sql=>statement(sql),batch:async rows=>{db.exec('BEGIN');try{const output=rows.map(r=>/RETURNING|^SELECT/i.test(r.sql)?{results:db.prepare(r.sql).all(...r.args)}:{results:[],meta:db.prepare(r.sql).run(...r.args)});db.exec('COMMIT');return output;}catch(e){db.exec('ROLLBACK');throw e;}}},SETTINGS:{get:async key=>{const value=objects.get(key);return value?{etag:value.etag,json:async()=>JSON.parse(value.data)}:null;},put:async(key,data,options={})=>{const prior=objects.get(key),condition=options.onlyIf;if(condition?.etagDoesNotMatch==='*'&&prior||condition?.etagMatches&&condition.etagMatches!==prior?.etag)return null;const result={etag:crypto.randomUUID(),data};objects.set(key,result);return result;}}};
  const sent=[],providerKeys=[];let provider='accepted';env.ORDER_MAIL_DELIVERY={id:'fixture-only',send:async input=>{providerKeys.push(input.idempotencyKey);sent.push(structuredClone(input.message));if(provider==='timeout')throw Error('fixture timeout');if(provider==='rejected')return {accepted:false,uncertain:false};return {accepted:true,messageId:'fixture-'+sent.length};}};
  const store=new BingoStore(env.DB),mail=new MailStore(env.DB),game=makeGame({title:'Oudejaarsbingo',date:'2026-12-31T10:00:00Z',brandId:'vlampie'},'host',origin);generateBooks(game,50,'fixture-books');game.production={calls:{enabled:true}};
  for(const [index,account] of ['parent1','parent2'].entries()){const family={email:account+'@example.org',ownerName:'Volwassene',accountProfileId:'adult',onboardingComplete:true,profiles:[{id:'adult',name:'Ouder',age:40},{id:'child',name:'Kind',age:9}],blocked:false};await env.DB.prepare('INSERT INTO bingo_families(account_id,revision,document) VALUES(?,1,?)').bind(account,JSON.stringify(family)).run();for(const book of game.books.slice(index*20,index*20+20))book.accountId=account;}
@@ -46,7 +57,7 @@ test('started, cancelled, archived, past, duplicated and rehearsal shows never p
  for(const patch of [{status:'running'},{cancelledAt:due},{v5Operations:{archive:{at:due}}},{date:'2026-12-27T10:00:00Z'},{duplication:{sourceId:'original'}},{technicalFixture:{tag:'test'}},{testOnly:true}]){const h=await fixture(t);await h.change(g=>Object.assign(g,patch));assert.equal((await runBookReminders({env:h.env,now:due})).eligible,0);assert.equal(h.sent.length,0);}
 });
 test('unknown, blocked, unverified-onboarding, child-owned and test families do not receive mail',async t=>{
- for(const patch of [{blocked:true},{deleted:true},{inactive:true},{disabledAt:due},{revokedAt:due},{onboardingComplete:false},{profiles:[{id:'adult',age:12}]},{testOnly:true},{email:'fiction@example.test'},{deletedAt:due}]){const h=await fixture(t);await h.family('parent1',f=>Object.assign(f,patch));assert.equal((await runBookReminders({env:h.env,now:due})).accepted,1);assert(h.sent.every(message=>message.to[0]==='parent2@example.org'));}
+ for(const patch of [{blocked:true},{deleted:true},{inactive:true},{disabledAt:due},{revokedAt:due},{onboardingComplete:false},{profiles:[{id:'adult',age:12}]},...['deleted','inactive','disabledAt','revokedAt'].map(flag=>({profiles:[{id:'adult',age:40,[flag]:true}]})),{testOnly:true},{email:'fiction@example.test'},{deletedAt:due}]){const h=await fixture(t);await h.family('parent1',f=>Object.assign(f,patch));assert.equal((await runBookReminders({env:h.env,now:due})).accepted,1);assert(h.sent.every(message=>message.to[0]==='parent2@example.org'));}
 });
 test('per-family reminder objection, per-show toggle and scheduler kill switch are independent of essential mail',async t=>{
  const h=await fixture(t);const pref=await h.api('/api/mail/reminder-preferences',{brandId:'vlampie',enabled:false},'parent1');assert.equal(pref.status,200);assert.equal(pref.data.enabled,false);assert.equal((await runBookReminders({env:h.env,now:due})).accepted,1);assert.equal(h.sent[0].to[0],'parent2@example.org');await h.mail.mutate(BOOK_REMINDER_SCHEDULER,r=>{r.enabled=false;r.nextAt=due;});assert.equal((await runBookReminders({env:h.env,now:due})).status,'not_due');
@@ -90,4 +101,28 @@ test('Auth lookup transport permits only read-only single-account requests to th
 test('blocked show accounts and mismatched stored show owners cannot receive reminders',async t=>{
  const blocked=await fixture(t);await blocked.change(g=>{g.blockedAccounts=['parent1'];});assert.equal((await runBookReminders({env:blocked.env,now:due})).accepted,1);assert(blocked.sent.every(message=>message.to[0]==='parent2@example.org'));
  const mismatched=await fixture(t);await mismatched.change(g=>{g.ownerId='another-owner';});assert.equal((await runBookReminders({env:mismatched.env,now:due})).eligible,0);assert.equal(mismatched.sent.length,0);
+});
+
+
+test('a completed assignment, changed adult address or reminder objection during the final Auth lookup prevents provider contact',async t=>{
+ for(const change of ['assigned','email','preference']){
+  const h=await fixture(t);h.provider('rejected');await runBookReminders({env:h.env,now:due});
+  const record=(await h.mail.list('delivery','vlampie')).find(item=>item.accountId==='parent1'),originalPut=h.env.SETTINGS.put;let armed=false,changed=false;
+  h.env.SETTINGS.put=async(key,...args)=>{const saved=await originalPut(key,...args);if(key==='private/mail-message-'+record.id+'.v1')armed=true;return saved;};
+  h.env.FAMILY_REMINDER_ACCOUNT_CHECK=async accountId=>{
+   if(accountId==='parent1'&&armed&&!changed){changed=true;
+    if(change==='assigned')await h.change(game=>{game.books.filter(book=>book.accountId==='parent1').forEach(book=>book.profileId='adult');});
+    if(change==='email')await h.family('parent1',family=>{family.email='new-adult@example.org';});
+    if(change==='preference')await h.mail.create({id:reminderPreferenceId('parent1'),kind:'reminder-preference',brandId:'vlampie',ownerId:'parent1',enabled:false,createdAt:due,updatedAt:due});
+   }
+   return true;
+  };
+  const contacts=h.sent.length;h.provider('accepted');assert.equal((await sendOutbox({env:h.env,id:record.id,retry:true})).status,'blocked');assert.equal(changed,true);assert.equal(h.sent.length,contacts);assert.equal((await h.mail.get(record.id)).status,'blocked');
+ }
+});
+test('a partial distribution and withdrawn call choice during Auth lookup use only the fresh count and flags',async t=>{
+ const h=await fixture(t);await h.change(game=>{game.books.filter(book=>book.accountId==='parent2').forEach(book=>book.profileId='adult');});let changed=false;
+ h.env.FAMILY_REMINDER_ACCOUNT_CHECK=async accountId=>{if(accountId==='parent1'&&!changed){changed=true;await h.change(game=>{game.books.filter(book=>book.accountId==='parent1').slice(0,19).forEach(book=>book.profileId='adult');game.participation=[{accountId:'parent1',profileId:'adult',callStatus:'withdrawn'}];});}return true;};
+ const selected=await reminderRecipient(h.env,{gameId:h.game.id,accountId:'parent1',now:due});assert.equal(selected.count,1);assert.equal(selected.callInfo,false);
+ const result=await runBookReminders({env:h.env,now:due});assert.equal(result.accepted,1);assert.equal(h.sent.length,1);assert.deepEqual(h.sent[0].to,['parent1@example.org']);assert(h.sent[0].text.includes('1 bingoboekjes'));assert(!h.sent[0].text.includes('20 bingoboekjes'));assert(!h.sent[0].text.includes('mogelijk belt'));
 });

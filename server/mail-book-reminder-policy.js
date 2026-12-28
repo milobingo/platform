@@ -23,7 +23,7 @@ export function reminderShowOpen(game,now=Date.now()){
 export function validReminderFamily(family,game){
  if(!family||family.onboardingComplete!==true||family.blocked||family.blockedGames?.[game.id]||family.deleted===true||family.inactive===true||family.deletedAt||family.inactiveAt||family.disabledAt||family.disabled||family.revokedAt||family.active===false||['deleted','inactive'].includes(family.status)||family.testOnly||family.testAccount||family.demo||family.rehearsal)return false;
  const adult=family.profiles?.find(p=>p.id===family.accountProfileId);
- if(!adult||adult.blocked||adult.deletedAt||adult.inactiveAt||adult.active===false||['deleted','inactive'].includes(adult.status))return false;
+ if(!adult||adult.blocked||adult.deleted===true||adult.inactive===true||adult.disabledAt||adult.revokedAt||adult.deletedAt||adult.inactiveAt||adult.active===false||['deleted','inactive'].includes(adult.status))return false;
  let age=adult?.age;try{if(adult?.dateOfBirth)age=birthAge(adult.dateOfBirth);}catch{return false;}
  return Number.isInteger(age)&&age>=18&&age<=120&&typeof family.email==='string'&&/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(family.email)&&!/@(?:[^@]+\.)?(?:invalid|test|localhost)$/.test(family.email.toLowerCase());
 }
@@ -40,15 +40,22 @@ export function reminderContext(game,count,origin,showCallInfo){
  const participate=new URL('/spelen',origin);participate.searchParams.set('spel',game.id);participate.searchParams.set('tab','participate');
  return {show_naam:game.title,show_datum:when.date,show_tijd:when.time,aantal_te_verdelen:String(count),account_link:account.href,belmomenten_link:participate.href,reminder_preferences_link:new URL('/spelen?tab=account',origin).href,reminder_call_info:showCallInfo};
 }
-export async function reminderRecipient(env,{gameId,accountId,now=Date.now(),requireEnabled=true}){
+async function selectReminderRecipient(env,{gameId,accountId,now=Date.now(),requireEnabled=true}){
  const store=new MailStore(env.DB),row=await env.DB.prepare('SELECT owner_id,document FROM bingo_games WHERE id = ?').bind(gameId).first();
  if(!row)return null;const game=JSON.parse(row.document);
  if(game.ownerId!==row.owner_id||game.rehearsalAccounts?.includes(accountId)||game.blockedAccounts?.includes(accountId)||!reminderShowOpen(game,now)||requireEnabled&&(await store.get(reminderSettingId(gameId)))?.enabled!==true)return null;
  const familyRow=await env.DB.prepare('SELECT document FROM bingo_families WHERE account_id = ?').bind(accountId).first();if(!familyRow)return null;
  const family=JSON.parse(familyRow.document);if(!validReminderFamily(family,game)||(await store.get(reminderPreferenceId(accountId)))?.enabled===false)return null;
  const books=unassignedReminderBooks(game,accountId,family);if(!books.length)return null;
- if(!await reminderAccountActive(env,accountId,family.email))return null;
  return {game,count:books.length,recipient:{accountId,email:family.email.trim().toLowerCase(),name:'Volwassen accountbeheerder'},callInfo:reminderCallInfo(game,accountId)};
+}
+// Auth may take several seconds. Re-read only local state after its reply,
+// binding the fresh count and flags to the email that was actually verified.
+export async function reminderRecipient(env,options){
+ const selected=await selectReminderRecipient(env,options);
+ if(!selected||!await reminderAccountActive(env,options.accountId,selected.recipient.email))return null;
+ const current=await selectReminderRecipient(env,{...options,now:Math.max(options.now??Date.now(),Date.now())});
+ return current?.recipient.email===selected.recipient.email?current:null;
 }
 export async function reminderDeliveryPolicy(env,record,now=Date.now()){
  if(record.templateId!==BOOK_REMINDER_TEMPLATE||record.test)return {reason:''};
