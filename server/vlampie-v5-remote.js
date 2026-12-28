@@ -1,3 +1,4 @@
+import {bookDigitallyEligible} from './book-eligibility.js';
 import {platformIdentity,digest} from './player-identity.js';
 import {BingoStore} from './bingo-store.js';
 import {ChatStore} from './chat-store.js';
@@ -33,7 +34,7 @@ export async function handleVlampieV5Remote(request,env={}){
   if(!found||found.owner_id!==identity.user)throw remoteProblem('Deze werkruimte bestaat niet.','not_found',404);
   const game=found.data;assertVlampieV5ProfileAccess(env,game,identity);const role=url.searchParams.get('role')||'mobile';
   if(!write){
-   const state=screenProjection(game,role,Date.now());state.stateVersion=await digest(remoteStateKey(game));if(role==='participants'){const families=await store.families(),lookup=new Map(families.map(row=>[row.account_id,row.data]));state.participants=game.books.filter(book=>bookCanParticipate(game,book)).map(book=>{const family=lookup.get(book.accountId),until=family?.cooldowns?.[game.id]||0;return {id:book.id,name:book.name||'Nog niet gekoppeld',ticket:book.ticket,blocked:!!(family?.blocked||family?.blockedGames?.[game.id]),cooldownUntil:until};});}
+   const state=screenProjection(game,role,Date.now());state.stateVersion=await digest(remoteStateKey(game));if(role==='participants'){const families=await store.families(),lookup=new Map(families.map(row=>[row.account_id,row.data]));state.participants=game.books.filter(book=>bookDigitallyEligible(game,book,lookup.get(book.accountId))).map(book=>{const family=lookup.get(book.accountId),until=family?.cooldowns?.[game.id]||0;return {id:book.id,name:book.name||'Nog niet gekoppeld',ticket:book.ticket,blocked:!!(family?.blocked||family?.blockedGames?.[game.id]),cooldownUntil:until};});state.total=state.participants.length;}
    if(role==='messages'){
     // Read the existing chat history without opening a room or joining a
     // member. Moderated deletions and the canonical last-100 history apply.

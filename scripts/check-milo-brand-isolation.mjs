@@ -19,7 +19,7 @@ test('legacy Milo stock cues migrate without changing cue IDs/order, rounds, boo
  g.plan.blocks.push({id:'guest-says-hello',type:'welcome',title:'Welkom bij Vlampie',text:'Hallo allemaal! Welkom bij Vlampie’s Bingo. Pak je kaart erbij, we maken er een gezellige show van!',speakerId:'vlampie',hold:2});
  g.plan.blocks.push({id:'custom-welcome',type:'welcome',title:'Welkom bij Vlampie',text:'Milo maakt vandaag een uitstapje naar Vlampie. Dat is speciaal voor hem bedacht.',speakerId:'milo',hold:2});
  const before=structuredClone(g),row={id:g.id,owner_id:'host',revision:3,document:JSON.stringify(g)};
- const env={VLAMPIE_ADMIN_EMAIL:'host@example.test',DB:{prepare:()=>({bind:()=>({first:async()=>row})})}};
+ const env={VLAMPIE_ADMIN_EMAIL:'host@example.test',DB:{prepare:sql=>({all:async()=>({results:[]}),bind:()=>({first:async()=>row})})}};
  const response=await handleBingo(new Request('https://studio.example/api/bingo/games/'+g.id,{headers:{'oai-authenticated-user-id':'host','oai-authenticated-user-email':'host@example.test'}}),env);
  assert.equal(response.status,200);const {game}=await response.json();
  assert.equal(game.plan.blocks.find(b=>b.id==='blok-welkom').title,'Welkom bij Milo & Friends');

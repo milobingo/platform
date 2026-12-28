@@ -399,7 +399,7 @@ test('paid sheets can only be assigned to their owner’s children, including vi
   await h.call(`${f.route}/orders/${f.order.id}/assign`,post({bookId:ids[1],profileId:other.id},'family'),403);
   await h.call(`${f.route}/orders/${f.order.id}/assign`,post({bookId:ids[1],profileId:other.id},'stranger'),403);
   const assigned=await h.call(`${f.route}/orders/${f.order.id}/assign`,post({bookId:ids[1],profileId:f.second.id},'family'));assert(assigned.order.books.find(b=>b.id===ids[1]).admitted);
-  await h.call(`${f.route}/orders/${f.order.id}/assign`,post({bookId:ids[1],profileId:f.profile.id},'family'));
+  await h.call(`${f.route}/orders/${f.order.id}/assign`,post({bookId:ids[1],profileId:f.profile.id,confirmReassignment:true,expectedRevision:(await h.store.game(f.game.id)).data.bookAssignmentRevisions.family},'family'));
   const stored=(await h.store.game(f.game.id)).data,free=stored.books.find(b=>b.id===ids[2]);
   await h.call(f.route+'/register',post({profileId:other.id,code:free.code},'stranger'),409);
   const registered=await h.call(f.route+'/register',post({profileId:f.second.id,code:free.code},'family'));assert(registered.game.books.find(b=>b.id===free.id).admitted);

@@ -1,3 +1,4 @@
+import {bookDigitallyEligible} from './book-eligibility.js';
 import {playerIdentity} from './player-identity.js';
 import {ChatStore} from './chat-store.js';
 import {BingoStore} from './bingo-store.js';
@@ -23,7 +24,7 @@ function selfOf(context,identity,now) {
  if(context.game.status==='finished')reason='De show is afgelopen. Je kunt de chat nog teruglezen.';
  else if(!host&&(context.family.blocked||context.family.blockedGames?.[context.game.id]))reason='Dit account is voor deze show geblokkeerd.';
  else if(mutedUntil>now)reason='Je account is tijdelijk gedempt door de moderatie.';
- const profiles=host?[]:(context.family.profiles||[]).map(p=>({id:p.id,name:p.name}));
+ const profiles=host?[]:(context.family.profiles||[]).filter(profile=>context.game.books.some(book=>book.profileId===profile.id&&bookDigitallyEligible(context.game,book,context.family))).map(p=>({id:p.id,name:p.name}));
  if(!reason&&!host&&!profiles.length)reason='Voeg eerst een speler toe aan je account.';
  return {memberId:context.member_id,role,mutedUntil,canSend:!reason,reason,profiles};
 }
@@ -127,7 +128,7 @@ export async function handleChat(request,env={}) {
    if(!action) {
     if(!self.canSend)fail(self.reason,403,context.game.status==='finished'?'finished':self.mutedUntil>now?'muted':'blocked');
     if(context.last_sent_at&&now-context.last_sent_at<2000)fail('Wacht even voordat je opnieuw een bericht stuurt.',429,'rate_limit');
-    const text=chatText(body.text),profile=isHost?null:(context.family.profiles||[]).find(p=>p.id===body.profileId);
+    const text=chatText(body.text),profile=isHost?null:(context.family.profiles||[]).find(p=>p.id===body.profileId&&context.game.books.some(book=>book.profileId===p.id&&bookDigitallyEligible(context.game,book,context.family)));
     if(!isHost&&!profile)fail('Kies een speler uit je eigen account.',400,'profile_invalid');
     message={id:crypto.randomUUID(),profileId:profile?.id||null,name:isHost?'Host':profile.name,role:self.role,text:moderated?encodeV5ChatBody(text,self.role==='player'?'pending':'approved'):text};resultId=message.id;
    }else {

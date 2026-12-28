@@ -26,6 +26,7 @@ async function fixture(t,{window=true}={}){
  generateBooks(game,1,'queued-time-fixture',clock.now);Object.assign(game.books[0],{accountId:'family',profileId:'child',name:'Voorbeeld',admitted:true});
  game.status='running';activateBlock(game,game.plan.blocks.findIndex(block=>block.type==='round'),0,clock.now);
  activeGoal(game).pattern.cells=[0];game.books[0].cards[0][0]=2;game.state.drawn=[1];
+ await store.editFamily('family','family@example.test',family=>{family.profiles=[{id:'child',name:'Voorbeeld',age:9}];});
  const family=await store.family('family');
  if(window)beginBingo(game,family.data,'family','initial-announcement',clock.now-1000);
  await store.create(game);

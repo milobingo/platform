@@ -12,6 +12,7 @@ await cp('server/call-rundown.js','public/call-rundown.js');
 await cp('server/manual-cues.js','public/manual-cues.js');
 await cp('server/presentation-model.js','public/presentation-model.js');
 await cp('server/bingo-model.js','public/bingo-model.js');
+await cp('server/book-eligibility.js','public/book-eligibility.js');
 await cp('server/vlampie-v5-minigames.js','public/vlampie-v5-minigames.js');
 await cp('server/vlampie-v5-media-state.js','public/vlampie-v5-media-state.js');
 await cp('server/vlampie-v5-program-media.js','public/vlampie-v5-program-media.js');

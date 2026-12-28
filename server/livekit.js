@@ -1,3 +1,4 @@
+import {bookDigitallyEligible} from './book-eligibility.js';
 import {isOudejaarsShow} from './vlampie-v5-minigames.js';
 import {bookCanParticipate} from './bingo-model.js';
 import {playerIdentity} from './player-identity.js';
@@ -193,7 +194,7 @@ export async function handleLiveKit(request,env,fetcher=fetch){
   if(isPrivateVlampieV5Record(row.data)&&!privateBroadcast)throw livekitError('Deze besloten technische fixture opent geen externe verbindingsproef.',403);
   if(privateBroadcast&&!row.data.rehearsalAccounts.includes(identity.user))throw livekitError('Deze verbindingsproef is uitsluitend voor de toegelaten fictieve gezinnen.',403);
   const family=await store.family(identity.user,identity.email),profile=family.data.profiles.find(p=>p.id===body.profileId);
-  if(!profile||!row.data.books.some(b=>b.accountId===identity.user&&b.profileId===profile.id&&bookCanParticipate(row.data,b)))throw livekitError('Koppel eerst een geldig boekje aan deze speler.',403);
+  if(!profile||!row.data.books.some(b=>b.profileId===profile.id&&bookDigitallyEligible(row.data,b,family.data,identity.user)))throw livekitError('Koppel eerst een geldig boekje aan deze speler.',403);
   let settings;if(privateBroadcast){
    // Read only the protected existing broadcast server. This in-process
    // exception never persists or weakens the ordinary Cloud settings.

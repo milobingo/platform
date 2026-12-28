@@ -147,7 +147,7 @@ async function chatContract(DB) {
   const bingo = new BingoStore(DB), chat = new ChatStore(DB), show = game();
   for (const account of ['chat-a', 'chat-b']) {
     await bingo.editFamily(account, `${account}@example.test`, family => { family.profiles = [{ id: account, name: account }]; });
-    show.books.push({ code: randomUUID(), admitted: true, accountId: account });
+    show.books.push({ id: randomUUID(),code: randomUUID(), admitted: true, accountId: account,profileId:account });
   }
   await bingo.create(show); await chat.open(show.id);
   const ownerContext = await chat.read(show.id, 'chat-a', { books: true });

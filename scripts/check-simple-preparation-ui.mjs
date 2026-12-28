@@ -21,8 +21,9 @@ async function ui(t){
 }
 function snapshot({ready=true,roundCount=4}={}){
  const game=makeGame({brandId:'milo',title:'Eenvoudig voorbereiden',date:'2027-01-01T18:00:00Z',roundCount},'host','https://studio.example');
- if(ready){generateBooks(game,1,'ui-preparation-books');game.books[0].accountId='family';game.books[0].name='Noor';}
- return {game,production:'milo',demo:false,dirty:false,preparation:{status:'saved',error:'',conflict:false},working:false,loading:false,serverStatusVerified:true,runner:{active:false},apiStatus:{configured:true},voiceMode:'ai',outputConnected:false};
+ const profile={id:'preparation-ui-player',name:'Noor',age:35},family={accountId:'family',email:'family@example.invalid',ownerName:profile.name,onboardingComplete:true,accountProfileId:profile.id,profiles:[profile]};
+ if(ready){generateBooks(game,1,'ui-preparation-books');Object.assign(game.books[0],{accountId:family.accountId,profileId:profile.id,name:profile.name,age:profile.age});}
+ return {game,families:ready?[family]:[],production:'milo',demo:false,dirty:false,preparation:{status:'saved',error:'',conflict:false},working:false,loading:false,serverStatusVerified:true,runner:{active:false},apiStatus:{configured:true},voiceMode:'ai',outputConnected:false};
 }
 function operatorFor(s){return {game:s.game,runner:{active:false},bridge:{preparationStatus:{gameId:s.game.id,connected:false,audioActivated:false},connect:async()=>{},testSound:async()=>{}},flushPreparation:async()=>{},emit(){},start:async()=>{},resumeRegie:async()=>{},loadStandardRules:async()=>{}};}
 

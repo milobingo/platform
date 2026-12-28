@@ -1,3 +1,4 @@
+import {bookDigitallyEligible} from './book-eligibility.js';
 import {projectV5ChatMessage,decodeV5ChatBody} from './vlampie-v5-chat-body.js';
 // D1-only chat persistence. Each atomic batch increments the room cursor in SQL.
 // Actor/target state and game/family revisions guard authorization, while unrelated
@@ -15,11 +16,12 @@ export class ChatStore {
   const history=content&&after===null?`(SELECT coalesce(json_group_array(json(entry)),'[]') FROM (SELECT ${messageJson(moderated)} AS entry FROM bingo_chat_messages m LEFT JOIN bingo_chat_members cm ON cm.id=m.member_id WHERE m.game_id=g.id ORDER BY m.seq DESC LIMIT 100))`:`'[]'`;
   const events=content&&after!==null?`(SELECT coalesce(json_group_array(json(entry)),'[]') FROM (SELECT ${eventJson(moderated)} AS entry FROM bingo_chat_events e LEFT JOIN bingo_chat_messages m ON m.id=e.message_id LEFT JOIN bingo_chat_members cm ON cm.id=m.member_id LEFT JOIN bingo_chat_members em ON em.id=e.member_id WHERE e.game_id=g.id AND e.seq>? ORDER BY e.seq LIMIT 101))`:`'[]'`;
   const roster=members?`(SELECT coalesce(json_group_array(json_object('id',rm.id,'accountId',rm.account_id,'role',rm.role,'mutedUntil',rm.muted_until,'family',json(coalesce(rf.document,'{}')))),'[]') FROM bingo_chat_members rm LEFT JOIN bingo_families rf ON rf.account_id=rm.account_id WHERE rm.game_id=g.id)`:`'[]'`;
-  const gameView=books?`json_object('id',g.id,'status',json_extract(g.document,'$.status'),'books',json(json_extract(g.document,'$.books')))`:`json_object('id',g.id,'status',json_extract(g.document,'$.status'))`;
+  const gameView=`json_object('id',g.id,'brandId',json_extract(g.document,'$.brandId'),'status',json_extract(g.document,'$.status'),'books',json(json_extract(g.document,'$.books')),'batches',json(COALESCE(json_extract(g.document,'$.batches'),'[]')),'orders',json(COALESCE(json_extract(g.document,'$.orders'),'[]')),'blockedAccounts',json(COALESCE(json_extract(g.document,'$.blockedAccounts'),'[]')))`;
   const args=content&&after!==null?[after,accountId,accountId,gameId]:[accountId,accountId,gameId];
   const row=await this.db.prepare(`SELECT g.owner_id,g.revision AS game_revision,${gameView} AS game_document,EXISTS (SELECT 1 FROM json_each(g.document,'$.books') b WHERE json_extract(b.value,'$.accountId')=f.account_id AND json_extract(b.value,'$.admitted')=1) AS linked,r.revision AS cursor,f.revision AS family_revision,f.document AS family_document,member.id AS member_id,member.role AS member_role,member.muted_until,member.last_sent_at,${history} AS messages,${events} AS events,${roster} AS members FROM bingo_games g JOIN bingo_chat_rooms r ON r.game_id=g.id LEFT JOIN bingo_families f ON f.account_id=? LEFT JOIN bingo_chat_members member ON member.game_id=g.id AND member.account_id=? WHERE g.id=?`).bind(...args).first();
   if(!row)return null;
   const context={...row,game:decode(row.game_document),family:decode(row.family_document||'{}'),messages:decode(row.messages).reverse(),events:decode(row.events),members:decode(row.members)};
+  context.linked=context.game.books.some(book=>bookDigitallyEligible(context.game,book,context.family,accountId));
   if(moderated){
    const canModerate=row.owner_id===accountId||row.member_role==='moderator',visible=message=>message.moderationState==='approved'||canModerate||message.memberId===row.member_id;
    context.messages=context.messages.map(projectV5ChatMessage).filter(visible);
@@ -32,7 +34,7 @@ export class ChatStore {
   await this.db.prepare("INSERT INTO bingo_chat_members (id,game_id,account_id,role,muted_until,last_sent_at) SELECT ?,id,?,'player',0,0 FROM bingo_games WHERE id=? AND revision=? ON CONFLICT(game_id,account_id) DO NOTHING").bind(crypto.randomUUID(),accountId,context.game.id,context.game_revision).run();
  }
  async joinParticipants(context) {
-  const accounts=[...new Set(context.game.books.filter(b=>b.accountId&&b.admitted).map(b=>b.accountId))];
+  const families=new Map((await this.db.prepare('SELECT account_id,document FROM bingo_families').all()).results.map(row=>[row.account_id,decode(row.document)])),accounts=[...new Set(context.game.books.filter(book=>bookDigitallyEligible(context.game,book,families.get(book.accountId))).map(book=>book.accountId))];
   if(!accounts.length)return;
   const candidates=JSON.stringify(accounts.map(accountId=>({id:crypto.randomUUID(),accountId})));
   await this.db.prepare("INSERT INTO bingo_chat_members (id,game_id,account_id,role,muted_until,last_sent_at) SELECT json_extract(j.value,'$.id'),g.id,json_extract(j.value,'$.accountId'),'player',0,0 FROM bingo_games g,json_each(?) j WHERE g.id=? AND g.revision=? ON CONFLICT(game_id,account_id) DO NOTHING").bind(candidates,context.game.id,context.game_revision).run();

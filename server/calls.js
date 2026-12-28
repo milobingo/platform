@@ -1,3 +1,9 @@
+async function currentCallBook(db,game,entry){
+ if(!entry)return false;
+ const row=await db.prepare('SELECT document FROM bingo_families WHERE account_id = ?').bind(entry.accountId).first(),family=row?JSON.parse(row.document):null;
+ return game.books.some(book=>book.profileId===entry.profileId&&bookDigitallyEligible(game,book,family,entry.accountId));
+}
+import {bookDigitallyEligible} from './book-eligibility.js';
 import {showBrand,brandId} from './show-brands.js';
 import {playerIdentity} from './player-identity.js';
 import {BingoStore} from './bingo-store.js';
@@ -119,7 +125,7 @@ export async function handleCalls(request,env,fetcher=fetch){
   const now=Date.now(),output=await outputState(env,owner);
   if(role==='output'&&(output?.output?.id!==clientId||output.output.until<=now||!output.output.audioReady))throw callError('Activeer eerst het juiste uitzendvenster.',409);
   if(c&&callActive(c)){
-   const entry=callGameRow?.data.participation?.find(e=>e.id===c.entryId),allowed=!!entry&&!['withdrawn','declined'].includes(entry.callStatus)&&callGameRow.data.status!=='finished'&&callGameRow.data.production?.calls?.enabled===true&&!(callGameRow.data.state.window?.status==='open'&&CALL_ON_AIR.includes(c.phase));
+   const entry=callGameRow?.data.participation?.find(e=>e.id===c.entryId),allowed=await currentCallBook(env.DB,callGameRow.data,entry)&&!['withdrawn','declined'].includes(entry.callStatus)&&callGameRow.data.status!=='finished'&&callGameRow.data.production?.calls?.enabled===true&&!(callGameRow.data.state.window?.status==='open'&&CALL_ON_AIR.includes(c.phase));
    const expired=structuredClone(c);if(expireCall(expired,{now,allowed,outputAlive:output?.output?.id===c.outputId&&output.output.until>now&&output.output.audioReady&&output.routing,hostAlive:output?.producer?.id===c.hostId&&output.producer.until>now}))c=await store.mutate(owner,current=>{if(current.id===c.id)expireCall(current,{now,allowed,outputAlive:output?.output?.id===current.outputId&&output.output.until>now&&output.output.audioReady&&output.routing,hostAlive:output?.producer?.id===current.hostId&&output.producer.until>now});return current;});
   }
   if(c&&!callActive(c))await finishResources(env,store,bingo,owner,c,fetcher);
@@ -130,6 +136,7 @@ export async function handleCalls(request,env,fetcher=fetch){
    if(role!=='host'||!gameRow||gameRow.owner_id!==user)throw callError('Kies eerst jouw spel.',403);
    if(!output?.routing||!output.output?.audioReady||output.output.until<=now||output.producer?.id!==clientId||output.producer.until<=now)throw callError('Open het uitzendvenster, activeer geluid en kies Geluid via uitzendvenster.');
    const g=gameRow.data,e=g.participation?.find(e=>e.id===body.entryId);
+   if(!await currentCallBook(env.DB,g,e))throw callError('Deze speler heeft geen actueel geldig toegewezen boekje.');
    if(!g.production?.calls?.enabled||g.status==='finished'||!e||!['accepted','checked','released'].includes(e.callStatus)||!e.callConsentAt||e.child&&!e.parentConsent||!e.micChecked||!e.headphones)throw callError('Laat de speler eerst de uitnodiging en geluidscheck bevestigen.');
    const settings=await turnSettings(env);if(settings.value.mode!=='direct'&&(!settings.value.keyId||!settings.value.token))throw callError('Stel eerst de Belverbinding in.');if(!(await readSecret(env)).key)throw callError('Stel eerst je OpenAI-koppeling in.');
    const maxSeconds=Number(body.maxSeconds||90);if(!Number.isInteger(maxSeconds)||maxSeconds<30||maxSeconds>180)throw callError('Kies een gespreksduur van 30 tot 180 seconden.',400);
@@ -140,7 +147,7 @@ export async function handleCalls(request,env,fetcher=fetch){
     try{const profile=await savedCharacter(env,owner,selected);presenter=Object.fromEntries(['id','name','voice','speed','style','persona','pronunciation','revision'].map(k=>[k,profile[k]]));}catch{throw callError('De personage-instellingen kunnen niet worden geladen. Er is geen oproep gestart.',503);}
    }
    const character=presenter?{presenter,characterId:presenter.id,characterName:presenter.name,characterRevision:presenter.revision,realtimeVoice:realtimeCharacterVoice(presenter.voice)}:{};
-   c=await store.create(owner,g.id,{id:crypto.randomUUID(),gameId:g.id,brandId:brandId(g),...character,entryId:e.id,accountId:e.accountId,profileId:e.profileId,name:e.name,hostId:clientId,outputId:output.output.id,phase:'checking',createdAt:now,updatedAt:now,maxSeconds,muted:false,stopVoice:0,ops:[]},{requireConfirmedCleanup:!!env.NATIVE_PROVIDER_SETTINGS});await bingo.mutate(g.id,{},game=>{if(terminalCallGame(game))throw callError('Deze show is beëindigd.');const entry=game.participation?.find(x=>x.id===e.id);if(!entry||['withdrawn','declined'].includes(entry.callStatus))throw callError('De speler heeft zich afgemeld.');entry.callId=c.id;});await assertCallGameActive(env.DB,owner,g.id);return json({call:publicCall(c,role),serverTime:now});
+   c=await store.create(owner,g.id,{id:crypto.randomUUID(),gameId:g.id,brandId:brandId(g),...character,entryId:e.id,accountId:e.accountId,profileId:e.profileId,name:e.name,hostId:clientId,outputId:output.output.id,phase:'checking',createdAt:now,updatedAt:now,maxSeconds,muted:false,stopVoice:0,ops:[]},{requireConfirmedCleanup:!!env.NATIVE_PROVIDER_SETTINGS});await bingo.mutate(g.id,{},async game=>{if(terminalCallGame(game))throw callError('Deze show is beëindigd.');const entry=game.participation?.find(x=>x.id===e.id);if(!entry||!await currentCallBook(env.DB,game,entry)||['withdrawn','declined'].includes(entry.callStatus))throw callError('De speler heeft zich afgemeld.');entry.callId=c.id;});await assertCallGameActive(env.DB,owner,g.id);return json({call:publicCall(c,role),serverTime:now});
   }
   if(!c||body.callId!==c.id)throw callError('Deze actie hoort bij een eerdere oproep.');
   if(gameId&&gameId!==c.gameId)throw callError('Open de show die bij dit belmoment hoort.');
