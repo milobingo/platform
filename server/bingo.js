@@ -1,6 +1,5 @@
 import {bookPhysicallyValid,bookDigitallyEligible,assignedBookProfile} from './book-eligibility.js';
-const familyBooksWizardEnabled=()=>false;
-function assertFamilyBooksOpen(game){if(game.status!=='draft'||game.startedAt||game.cancellation||game.cancelledAt)throw new BingoError('Deze show is gestart of afgelopen. Nieuwe boekjes koppelen is gesloten.',409,'book_registration_closed');}
+import {familyBooksWizardEnabled,assertFamilyBooksOpen,registerFamilyBook,assignFamilyBooks} from './family-books.js';
 import {isVlampieV51Fixture} from './vlampie-v51-fixture.js';
 import {startV51NativeResult,assertV51ResultProducer} from './vlampie-v51-result.js';
 import {assertRemoteGameMutation} from './vlampie-v5-remote-model.js';
@@ -225,6 +224,25 @@ export async function handleBingo(request,env={}){
     if(!book)throw new BingoError('Dit boekje hoort niet bij jouw account.',403);
     const batch=game.batches.find(b=>b.id===book.batchId);
     return await downloadBookPdf({game,bookIds:[book.id],batch,fileId:`boek-${book.id}`,accountId:host?book.accountId:user,params,env});
+   }
+   if(action==='family-book-settings'){
+    requireHost();if(request.method!=='POST')throw new BingoError('Deze methode is niet beschikbaar.',405,'method');
+    if(typeof body.wizardEnabled!=='boolean'||!Number.isSafeInteger(body.expectedRevision)||body.expectedRevision<0)throw new BingoError('Vernieuw de instellingen en kies of de boekjeswizard aan of uit staat.',400,'book_settings');
+    if(typeof body.requestId!=='string'||!/^[a-zA-Z0-9_-]{8,100}$/.test(body.requestId))throw new BingoError('Bevestig deze instelling opnieuw.',400,'request_id');
+    const binding=await operationDigest(JSON.stringify([body.wizardEnabled,body.expectedRevision]));
+    const saved=await store.mutate(id,{...options,binding},(g,_f,at)=>{
+     if(body.expectedRevision!==(g.familyBookSettings?.revision||0))throw new BingoError('De boekjesinstellingen zijn gewijzigd. Herlaad de actuele instelling.',409,'book_settings_conflict');
+     g.familyBookSettings={version:1,wizardEnabled:body.wizardEnabled,revision:body.expectedRevision+1,updatedAt:at};
+     g.events.push({type:'family-book-settings',wizardEnabled:body.wizardEnabled,by:user,at});
+    });return json({game:hostGame(saved.game),replayed:!!saved.replayed});
+   }
+   if(['register-family','assign-books'].includes(action)){
+    if(request.method!=='POST')throw new BingoError('Deze methode is niet beschikbaar.',405,'method');
+    if(typeof body.requestId!=='string'||!/^[a-zA-Z0-9_-]{8,100}$/.test(body.requestId))throw new BingoError('Een unieke aanvraagcode is verplicht.',400,'request_id');
+    const binding=await operationDigest(JSON.stringify(action==='register-family'?[action,body.token??null,body.code??null]:[action,body.bookIds,body.profileId,body.expectedRevision,body.confirmReassignment===true]));
+    const saved=await store.mutate(id,{...ownOptions,binding,serializeLocal:true,authorize:g=>{if(!familyBooksWizardEnabled(env,g))throw new BingoError('Meerdere boekjes toevoegen staat voor deze show nog niet aan. Gebruik de bestaande boekjeskoppeling.',409,'book_wizard_disabled');}},(g,f,at)=>action==='register-family'?registerFamilyBook(g,f,user,body,at):assignFamilyBooks(g,f,user,body,at));
+    if(saved.result?.error){const e=saved.result.error;throw new BingoError(e.message,e.status,e.code);}
+    return json({...saved.result,...(action==='register-family'?{added:saved.replayed?false:saved.result?.added===true,addedByRequest:saved.result?.added===true}:{}),replayed:!!saved.replayed||action==='register-family'&&saved.result?.added===false,game:playerGame(saved.game,user,saved.family,{familyBooksEnabled:familyBooksWizardEnabled(env,saved.game)}),family:refreshAges(saved.family)});
    }
    if(action==='register'&&request.method==='POST'){
     const result=await store.mutate(id,ownOptions,(g,f,now)=>{prepareAutomaticRules(g,now);checkAccount(f,g,now);assertFamilyBooksOpen(g);if(g.status!=='draft')throw new BingoError('Deze show is gestart of afgelopen. Nieuwe boekjes koppelen is gesloten.',409);const profile=assignedBookProfile({accountId:user,profileId:body.profileId},f);if(!profile)throw new BingoError('Kies eerst een persoon binnen jouw account.');f.codeAttempts=f.codeAttempts?.until>now?f.codeAttempts:{count:0,until:now+600000};const code=String(body.code||'').toUpperCase().replace(/[^A-Z0-9]/g,''),book=g.books.find(b=>body.token?b.token===body.token:b.code===code);if(!book){if(f.codeAttempts.count>=10)return {error:'Te veel onjuiste codes. Probeer over tien minuten opnieuw.',status:429};f.codeAttempts.count++;return {error:'Deze code hoort niet bij dit spel.'};}if(book.revokedAt)throw new BingoError('Dit boekje is ingetrokken. Vraag de host om hulp.',409);assertOrderBookIntegrity(g,book);if(book.accountId&&(book.accountId!==user||book.profileId&&book.profileId!==profile.id))throw new BingoError('Dit boekje is al aan een persoon gekoppeld.',409);assertBookAccountLimit(g,user,book.id);book.accountId=user;book.profileId=profile.id;book.name=profile.name;book.age=profile.dateOfBirth?birthAge(profile.dateOfBirth):profile.age;if(book.issueStatus==='paid-ready'){book.admitted=true;book.issueStatus='assigned';}f.codeAttempts.count=0;return {bookId:book.id};});if(result.result?.error)throw new BingoError(result.result.error,result.result.status||400);return json({game:playerGame(result.game,user,result.family,{familyBooksEnabled:familyBooksWizardEnabled(env,result.game)}),family:refreshAges(result.family)});

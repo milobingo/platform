@@ -1,0 +1,32 @@
+[Unit]
+Description=Vlampie herinnering voor nog te verdelen boekjes
+Wants=network-online.target
+After=network-online.target
+# Bij terugval naar een release zonder worker wordt deze taak overgeslagen.
+ConditionPathExists=/srv/sites/milobingo-production/current/.next/standalone/.milo/family-book-reminders.mjs
+
+[Service]
+Type=oneshot
+User=app-mil-prd
+Group=app-mil-prd
+WorkingDirectory=/srv/sites/milobingo-production/current/.next/standalone
+Environment=NODE_ENV=production NEXT_TELEMETRY_DISABLED=1
+# De systeemmanager leest de afgeschermde configuratie van de huidige release.
+EnvironmentFile=/srv/sites/milobingo-production/current/.runtime.env
+ExecStart=/opt/node-v24.18.0-linux-x64/bin/node .milo/family-book-reminders.mjs --production
+Restart=no
+TimeoutStartSec=10min
+TimeoutStopSec=30s
+KillMode=control-group
+MemoryMax=512M
+TasksMax=64
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+CapabilityBoundingSet=
+AmbientCapabilities=
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=family-book-reminders

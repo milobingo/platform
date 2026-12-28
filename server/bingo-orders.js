@@ -1,4 +1,4 @@
-const familyBooksWizardEnabled=()=>false;
+import {familyBooksWizardEnabled} from './family-books.js';
 import {refreshAges} from './player-identity.js';
 import {BingoError,playerGame} from './bingo-model.js';
 import {salesChange,assertPrintAccess,orderingConfig,orderingAvailable,orderShow,orderById,createOrder,setPaymentLink,reportOrderPaid,closeOrder,confirmOrderPayment,fulfillOrder,failOrderIssuance,assignOrderBook,projectOrder,reconcileOrderPayment,paymentReceiptHash,changeOrderedShow,orderPaymentVerified} from './bingo-order-model.js';

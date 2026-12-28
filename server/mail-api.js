@@ -1,3 +1,5 @@
+import {bookReminderState,setBookReminderShow} from './mail-book-reminders.js';
+import {reminderPreferenceId} from './mail-book-reminder-policy.js';
 import {platformIdentity,playerIdentity} from './player-identity.js';
 import {BingoStore} from './bingo-store.js';
 import {MailStore,MailError} from './mail-store.js';
@@ -38,9 +40,16 @@ export async function handleMailAPI(request,env,fetcher=fetch){
  try{
   if(url.pathname==='/mail/afmelden')return await unsubscribePage(request,env,url);
   if(!url.pathname.startsWith('/api/mail/'))throw new MailError('Deze mailfunctie bestaat niet.',404);
-  const path=url.pathname.slice('/api/mail'.length),write=!['GET','HEAD'].includes(request.method);if(write)safeWrite(request,url,path==='/preferences');
+  const path=url.pathname.slice('/api/mail'.length),write=!['GET','HEAD'].includes(request.method);if(write)safeWrite(request,url,['/preferences','/reminder-preferences'].includes(path));
   if(request.headers.get('sec-fetch-site')==='cross-site'||request.headers.get('origin')&&request.headers.get('origin')!==url.origin)throw new MailError('Open deze functie vanuit de showstudio of familie-app.',403);
   const body=write?await readBody(request):{},brandId=mailBrand(body.brandId||url.searchParams.get('brand')||url.searchParams.get('brandId')||'milo');
+  if(path==='/reminder-preferences'){
+   const identity=await playerIdentity(request,env);if(!identity.user||!identity.email)throw new MailError('Log eerst in om jullie herinneringen te beheren.',401);
+   const store=new MailStore(env.DB),id=reminderPreferenceId(identity.user,brandId);let pref=await store.get(id);
+   if(request.method==='POST'){if(typeof body.enabled!=='boolean')throw new MailError('Kies of jullie verdelingsherinneringen willen ontvangen.');if(pref)pref=(await store.mutate(id,r=>{r.enabled=body.enabled;})).record;else pref=await store.create({id,kind:'reminder-preference',brandId,ownerId:identity.user,enabled:body.enabled,createdAt:Date.now(),updatedAt:Date.now()});}
+   else if(request.method!=='GET')throw new MailError('Deze methode is niet beschikbaar.',405);
+   return json({brandId,enabled:pref?.enabled!==false,updatedAt:pref?.updatedAt||null});
+  }
   if(path==='/preferences'){
    const identity=await playerIdentity(request,env);if(!identity.user||!identity.email)throw new MailError('Log eerst in om jullie nieuwsbriefkeuze te beheren.',401);
    const store=new MailStore(env.DB),settings=await readMailSettings(env,brandId);let pref;
@@ -52,6 +61,8 @@ export async function handleMailAPI(request,env,fetcher=fetch){
    return json({brandId,subscribed:!!pref.subscribed,newsletterEnabled:settings.value.newsletterEnabled!==false,subscribedAt:pref.consent_at||null,consentVersion:pref.consent_version||null,updatedAt:pref.updated_at||null});
   }
   const identity=platformIdentity(request,env);if(!identity.admin||request.headers.get('x-vlampie-player')==='1'||url.searchParams.get('player')==='1')throw new MailError('Alleen de organisatie kan mailtemplates en nieuwsbrieven beheren.',403);
+  if(path==='/book-reminders'&&request.method==='GET')return json(await bookReminderState(env,{ownerId:identity.user}));
+  if(path==='/book-reminders'&&request.method==='POST')return json(await setBookReminderShow(env,{ownerId:identity.user,gameId:body.gameId,enabled:body.enabled,revision:body.revision}));
   if(path==='/state'&&request.method==='GET')return json(await mailState(env,brandId));
   if(path==='/recover'&&request.method==='POST'){
    if(body.confirm!==true)throw new MailError('Bevestig de gecontroleerde verwerking van ontbrekende servicemails.');
@@ -71,6 +82,10 @@ export async function handleMailAPI(request,env,fetcher=fetch){
    const store=new MailStore(env.DB),bucket='test-rate/'+identity.user+'/'+Math.floor(Date.now()/60000);await store.create({id:bucket,kind:'rate',brandId,ownerId:identity.user,count:0,createdAt:Date.now(),updatedAt:Date.now()});await store.mutate(bucket,r=>{if(r.count>=5)throw new MailError('Je hebt zojuist vijf testmails aangevraagd. Wacht een minuut.',429);r.count++;});
    // Preview context is intentionally fictional; the only real address is the
    // authenticated organizer. An API body cannot nominate another recipient.
+   if(body.templateId==='books-unassigned'){
+    const owned=(await env.DB.prepare('SELECT document FROM bingo_games WHERE owner_id = ?').bind(identity.user).all()).results;
+    if(brandId!=='vlampie'||!identity.email||!owned.some(row=>{const game=JSON.parse(row.document);return (game.brandId||'vlampie')==='vlampie'&&!game.testOnly&&!game.technicalFixture;}))throw new MailError('Deze testmail mag uitsluitend naar het geverifieerde beheeradres van de eigenaar van een Vlampie-show.',403);
+   }
    const context=sampleMailContext(body.templateId,brandId,url.origin);const result=await dispatchMailEvent({env,eventId:'test/'+crypto.randomUUID(),templateId:body.templateId,brandId,template:body.template,context,recipient:{accountId:identity.user,email:identity.email,name:'Organisatie · testmail'},ownerId:identity.user,origin:url.origin,fetcher,test:true});return json({...result,test:true,recipient:identity.email});
   }
   if(path==='/campaigns'&&request.method==='POST')return json({campaign:await saveCampaign(env,identity.user,{...body,brandId})});

@@ -208,7 +208,7 @@ test('Supabase missing-object envelopes allow first-open mail templates and cond
     const response = await handleMailAPI(new Request('https://studio.example/api/mail/state?brand='+brand), env, () => { throw Error('No mail providers allowed'); });
     assert.equal(response.status, 200);
     const state = await response.json();
-    assert.equal(state.templates.length, 17); assert.equal(state.provider.configured, false);
+    assert.equal(state.templates.length, brand==='vlampie'?18:17); assert.equal(state.provider.configured, false);
     assert.equal(state.templates.find(item => item.id === 'auth-code').editable, false);
     assert.equal(state.brandId, brand);
   }

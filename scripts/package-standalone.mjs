@@ -1,5 +1,6 @@
 import {cp, readdir, access, rm, realpath, mkdir, writeFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
+import {spawnSync} from 'node:child_process';
 import {resolve, relative, isAbsolute, sep} from 'node:path';
 import {build} from 'esbuild';
 import {loadManifest} from './deploy/database.mjs';
@@ -31,6 +32,13 @@ for (const dependency of ['pg', 'ws']) {
 // before activation. Runtime credentials never enter this build environment.
 await mkdir(`${root}/.milo`, {recursive:true});
 await build({entryPoints:['scripts/deploy/runtime-audit.mjs'],outfile:`${root}/.milo/runtime-audit.mjs`,bundle:true,platform:'node',format:'esm',target:'node24',packages:'external',logLevel:'warning'});
+// The reminder worker runs outside Next's bundled chunks. Include its SDK
+// dependencies while retaining the two separately packaged native transports.
+await build({entryPoints:['scripts/run-family-book-reminders.mjs'],outfile:`${root}/.milo/family-book-reminders.mjs`,bundle:true,platform:'node',format:'esm',target:'node24',external:['pg','ws'],logLevel:'warning'});
+// Load the worker with no runtime credentials or arguments. Its known CLI
+// refusal proves imports are self-contained without opening storage or mail.
+const workerSmoke=spawnSync(process.execPath,[`${root}/.milo/family-book-reminders.mjs`],{cwd:root,env:{NODE_ENV:'production'},encoding:'utf8',timeout:10000,maxBuffer:64000});
+if(workerSmoke.error||workerSmoke.signal||workerSmoke.status!==1||workerSmoke.stdout||!/^Error: Use the protected production runtime and explicit --production\.$/m.test(workerSmoke.stderr||''))throw new Error('De verpakte herinneringsworker kan niet zelfstandig worden geladen.');
 await writeFile(`${root}/.milo/schema-tables.json`,JSON.stringify([...(await loadManifest()).tables.keys()].sort())+'\n');
 // The protected VPS build is ephemeral: its compiler cache is never reused.
 // Release it after packaging so the sealer can keep its 4 GiB free-space floor.

@@ -1,6 +1,5 @@
 import {bookDigitallyEligible,assignedBookProfile} from './book-eligibility.js';
-const familyBooksWizardEnabled=()=>false;
-function assertFamilyBooksOpen(game){if(game.status!=='draft'||game.startedAt||game.cancellation||game.cancelledAt)throw new BingoError('Deze show is gestart of afgelopen. Nieuwe boekjes koppelen is gesloten.',409,'book_registration_closed');}
+import {assertFamilyBooksOpen} from './family-books.js';
 import {isVlampieV5Show} from './vlampie-v5-policy.js';
 import {withdrawLiveCallConsent} from './live-calls.js';
 import {brandId,showBrand} from './show-brands.js';

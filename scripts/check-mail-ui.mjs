@@ -98,14 +98,14 @@ try{
  const states={};
  for(const brand of ['milo','vlampie']){
   const request=new Request('https://handoff.invalid/api/mail/state?brand='+brand,{headers:{Origin:'https://handoff.invalid','oai-authenticated-user-id':'host','oai-authenticated-user-email':'host@example.test'}});
-  const response=await handleMailAPI(request,verifiedTestEnvironment(request,backend));assert.equal(response.status,200);states[brand]=await response.json();assert.equal(states[brand].templates.length,17);
+  const response=await handleMailAPI(request,verifiedTestEnvironment(request,backend));assert.equal(response.status,200);states[brand]=await response.json();assert.equal(states[brand].templates.length,brand==='vlampie'?18:17);
  }
  const defer=()=>{let resolve,reject;const promise=new Promise((done,fail)=>{resolve=done;reject=fail;});return {promise,resolve,reject};};
  const loadAlert=()=>[...document.querySelectorAll('[role="alert"]')].find(node=>node.querySelector('h2')?.textContent==='Je mailtemplates konden niet worden geladen');
  const assertLoadFailure=label=>{assert(loadAlert(),label+': a persistent load-error heading must explain the failure');assert(button('Opnieuw laden'),label+': explicit retry must be available');assert(!document.querySelector('.cm-library'),label+': a failed load must not display a template count');assert(!document.querySelector('.cm-editor'),label+': a failed load must not display an editable template');assert(!text().includes('Geen mail bij deze zoekopdracht'),label+': a transport failure is not a search result');};
  const assertLoaded=async brand=>{
   assert.equal(document.querySelector('.cm-workspace')?.getAttribute('data-mail-brand'),brand);
-  assert.equal(document.querySelectorAll('.cm-template-list>button').length,17);
+  assert.equal(document.querySelectorAll('.cm-template-list>button').length,brand==='vlampie'?18:17);
   assert(!loadAlert(),'Successful loading must clear the load error');
   assert(!document.querySelector('.cm-feedback.error'),'Successful loading must clear the old transport message');
   const login=templateButton('Veilig inloggen');
@@ -144,5 +144,5 @@ try{
  }
  stateTransport=null;assert.equal(backendSends,0,'Load failures, retries and stale responses must not contact a mail provider');
  assert.equal(errors.filter(e=>!e.includes('act(')).length,0,errors.join('\n'));
- console.log('✓ Mail UI:17 templates, protected Auth/CTA, strict preview sandbox, dirty clearing, campaign confirmation/pause/no restart, four actual UI→API save contracts, both brands failing 401/503/offline/invalid or empty 200 with explicit retry, refresh loading, and late-production response isolation. No mail provider was called.');
+ console.log('✓ Mail UI: 17 Milo / 18 Vlampie templates, protected Auth/CTA, strict preview sandbox, dirty clearing, campaign confirmation/pause/no restart, four actual UI→API save contracts, both brands failing 401/503/offline/invalid or empty 200 with explicit retry, refresh loading, and late-production response isolation. No mail provider was called.');
 }finally{try{window.qaClose();}catch{}for(const timer of timers)clearTimeout(timer);db?.close();}

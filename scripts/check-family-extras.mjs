@@ -163,6 +163,30 @@ async function checkCallAvailability(){
   const available=[...calling.querySelectorAll('button')].find(e=>e.textContent.includes('Beschikbaar om'));assert(available.disabled,'Consents are insufficient without a real preflight');h.click('Test microfoon & verbinding');await wait(40);assert.deepEqual(Array.from(h.window.qaChecks),['lio']);assert.equal(available.disabled,false);h.click('Beschikbaar om gebeld te worden');await wait(50);const request=h.requests.find(r=>r.url.endsWith('/participation'));assert.equal(request.body.profileId,'lio');for(const field of ['enabled','consent','parentConsent','micChecked','connectionChecked','headphones'])assert.equal(request.body[field],true,field);assert(h.body().includes('Houd deze app geopend.'));h.window.qaClose();assert.deepEqual(h.errors,[]);console.log('✓ Availability: explicit child, no automatic preflight, consent/headphone/test gate and checked availability payload (fixture media only)');
  }finally{h.close();}
 }
+async function checkPostCloseBookActions(){
+ const game={id:'post-close-fixture',status:'draft',books:[{id:'pending-book',ticket:'0001',pendingAssignment:true,admitted:false,validForFamily:true}],production:{participation:[]},familyBooks:{version:1,wizardEnabled:true,canRegister:true,canAssign:true,assignmentRevision:0}},h=harness(()=>Response.json({game,book:{id:'fixture-book',ticket:'0001'},added:true}));
+ let opens=0,photos=0;
+ try{
+  h.context.navigator.mediaDevices={getUserMedia:async()=>{opens++;return {getTracks:()=>[{stop(){}}]};}};
+  h.context.createImageBitmap=async()=>{photos++;return {width:10,height:10,close(){}};};
+  h.window.HTMLElement.prototype.play=async()=>{};h.window.HTMLElement.prototype.pause=()=>{};
+  h.run(await bundle({stdin:{contents:`import React from 'react';import {createRoot} from 'react-dom/client';import {flushSync} from 'react-dom';import {QrScanner} from './frontend/FamilyExtras.jsx';import {BookScanWizard} from './frontend/FamilyBooks.jsx';const root=createRoot(document.getElementById('root'));window.qaRender=kind=>flushSync(()=>root.render(kind==='scanner'?React.createElement(QrScanner,{onDetected:()=>{},onManual:()=>{}}):React.createElement(BookScanWizard,{game:${JSON.stringify(game)},profiles:[{id:'fixture-player',name:'Test',age:30}],onApply:()=>{},onClose:()=>{},onCalls:()=>{}})));window.qaClose=()=>flushSync(()=>root.unmount());window.qaRender('scanner');`,resolveDir:root,loader:'jsx'}}));await wait(60);
+  h.window.dispatchEvent(new h.window.Event('vlampie:close-book-workflow'));
+  h.click('Camera openen');const file=h.document.querySelector('input[type=file]');Object.defineProperty(file,'files',{value:[{type:'image/png',size:10}],configurable:true});h.event(file,'change');await wait(60);
+  h.window.qaRender('wizard');await wait(60);h.click('Ik vul de acht tekens zelf in');await wait(40);
+  h.window.dispatchEvent(new h.window.Event('vlampie:close-book-workflow'));h.event(h.document.querySelector('.vb-wizard form'),'submit');await wait(60);
+  const writes=h.requests.filter(request=>request.method==='POST').length;
+  h.window.qaRender('scanner');await wait(40);h.window.qaRender('wizard');await wait(40);h.click('Klaar met scannen');await wait(40);const select=h.document.querySelector('.vb-allocation select');Object.defineProperty(select,'value',{value:'fixture-player',writable:true,configurable:true});h.event(select,'change');await wait(40);h.window.dispatchEvent(new h.window.Event('vlampie:close-book-workflow'));h.event(h.document.querySelector('form.vb-allocation'),'submit');await wait(60);
+  const assignments=h.requests.filter(request=>request.url.endsWith('/assign-books')).length;h.click('Later verder verdelen');await wait(40);assert.equal(h.document.querySelector('.vb-wizard h3')?.textContent,'Voor wie zijn de boekjes?','A closed wizard must not advance or focus a new completion step');h.window.qaClose();
+  assert.equal(opens,0,'A closed scanner must not reopen its camera during its exit animation');
+  assert.equal(photos,0,'A closed scanner must ignore late file-change callbacks');
+  assert.equal(writes,0,'A closed wizard must ignore a late manual form submission');
+  assert.equal(assignments,0,'A closed wizard must ignore a late allocation form submission');
+  assert.deepEqual(h.errors,[]);
+  console.log('✓ QR closure: retained exit DOM cannot restart camera/photo decoding, write book changes or advance steps');
+ }finally{h.close();}
+}
+
 async function checkQrParser(){
  const h=harness();try{h.run(await bundle({stdin:{contents:`import {parseBookQr} from './frontend/FamilyExtras.jsx';window.qaParse=parseBookQr;`,resolveDir:root,loader:'jsx'}}));
   const parse=h.window.qaParse;assert.equal(parse('ABCD-1234').code,'ABCD-1234');assert.equal(parse('https://bingo.example/spelen?spel=game-1&boek='+'a'.repeat(72)).gameId,'game-1');assert.throws(()=>parse('https://bad.example/other?spel=g&boek='+'a'.repeat(72)));assert.throws(()=>parse('javascript:alert(1)'));assert.throws(()=>parse('https://bingo.example/spelen?spel=game-1'));console.log('✓ QR parser: manual code, valid book URL and invalid/non-book URLs');
@@ -196,4 +220,4 @@ async function checkMiloPersistentCallPermission(){
  }finally{h.close();}
 }
 
-await checkMiloPersistentCallPermission();await checkFamilyCompletion();await checkExplicitVlampieEntrance();await checkExplicitBookEntrance();await checkCallAvailability();await checkQrParser();await checkCallLifecycle();
+await checkMiloPersistentCallPermission();await checkFamilyCompletion();await checkExplicitVlampieEntrance();await checkExplicitBookEntrance();await checkCallAvailability();await checkPostCloseBookActions();await checkQrParser();await checkCallLifecycle();

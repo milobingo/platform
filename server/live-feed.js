@@ -1,4 +1,4 @@
-const familyBooksWizardEnabled=()=>false;
+import {familyBooksWizardEnabled} from './family-books.js';
 import {BingoStore} from './bingo-store.js';
 import {playerGame,settleWindow} from './bingo-model.js';
 import {playerIdentity,digest,refreshAges} from './player-identity.js';

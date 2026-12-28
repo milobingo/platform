@@ -17,7 +17,7 @@ async function fixture(t){
 test('read-only workspace preflight opens both mail catalogues and redacted native settings',async t=>{
  const env=await fixture(t),before=await readdir(join(env.directory,'objects'));
  const result=await inspectWorkspace(env);
- assert.equal(result.status,'passed');assert.deepEqual(result.templates.map(row=>[row.brand,row.templateCount]),[['milo',17],['vlampie',17]]);
+ assert.equal(result.status,'passed');assert.deepEqual(result.templates.map(row=>[row.brand,row.templateCount]),[['milo',17],['vlampie',18]]);
  assert.equal(result.providerSettingsEditable,true);assert.equal(result.storedCredentialsReturned,false);
  assert.deepEqual(result.readableProviders,['openai','livekit','resend']);
  assert.equal(result.databaseWrites,0);assert.equal(result.objectWrites,0);assert.equal(result.providerRequests,0);assert.equal(result.realAccountLoginVerified,false);

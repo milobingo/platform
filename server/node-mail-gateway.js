@@ -30,7 +30,7 @@ export function createOrderMailDelivery(env,{fetcher=fetch,now=Date.now,randomId
   async send({message,context,idempotencyKey,signal}){
    const recipient=message?.to?.length===1?String(message.to[0]).trim().toLowerCase():'';
    if(!validEmail(recipient)||mode==='allowlist'&&!allowed.has(recipient))return {accepted:false,uncertain:false};
-   const studio=context?.kind==='studio'&&['welcome','order-received','org-order-new','payment-reported','order-cancelled','order-rejected','show-changed','show-rescheduled','show-cancelled','refund-confirmed','prize-confirmed','payment-link','books-ready','auth-code'].includes(context.templateId);
+   const studio=context?.kind==='studio'&&['books-unassigned','welcome','order-received','org-order-new','payment-reported','order-cancelled','order-rejected','show-changed','show-rescheduled','show-cancelled','refund-confirmed','prize-confirmed','payment-link','books-ready','auth-code'].includes(context.templateId);
    if(!['payment','ready'].includes(context?.kind)&&!studio||context?.marketing||typeof idempotencyKey!=='string'||!idempotencyKey||idempotencyKey.length>200)return {accepted:false,uncertain:false};
    if(typeof message.subject!=='string'||!message.subject||message.subject.length>200||typeof message.text!=='string'||!message.text||typeof message.html!=='string'||!message.html)return {accepted:false,uncertain:false};
    // Stable correlation stays under the gateway's 100-character bound.

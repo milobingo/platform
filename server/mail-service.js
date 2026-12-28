@@ -1,3 +1,4 @@
+import {BOOK_REMINDER_TEMPLATE,reminderDeliveryPolicy} from './mail-book-reminder-policy.js';
 import {MailStore,MailError} from './mail-store.js';
 import {mailConfig} from './mail-config.js';
 import {readPrivateSetting,writePrivateSetting,settingsReady} from './secrets.js';
@@ -32,6 +33,7 @@ export async function mailState(env,brandId){
 async function frozenPayload(env,id){return (await readPrivateSetting(env,'mail-message-'+id)).value;}
 async function persistPayload(env,id,payload){if(!settingsReady(env))return false;const prior=await readPrivateSetting(env,'mail-message-'+id);if(prior.value)return true;const saved=await writePrivateSetting(env,'mail-message-'+id,payload,null);return !!saved||!!(await readPrivateSetting(env,'mail-message-'+id)).value;}
 async function deliveryPolicy(env,record,store,adapter=env.ORDER_MAIL_DELIVERY){
+ const reminderPolicy=await reminderDeliveryPolicy(env,record);if(reminderPolicy.reason)return reminderPolicy.reason;
  if(!record.test&&(await readEffectiveMailTemplate(env,record.brandId,record.templateId)).enabled===false)return 'Dit mailtemplate is uitgeschakeld.';
  if(record.marketing&&!record.test){
   if((await readMailSettings(env,record.brandId)).value.newsletterEnabled===false)return 'De nieuwsbriefmodule is uitgeschakeld.';
@@ -71,18 +73,26 @@ export async function sendOutbox({env,id,fetcher=fetch,retry=false}){
  }
  const attemptId=crypto.randomUUID(),claim=await store.mutate(id,r=>{
   if(!['pending',...(retry?['failed']:[]),'claimed'].includes(r.status)||r.status==='claimed'&&r.leaseUntil>now||r.uncertain)return false;
-  r.status='claimed';r.attemptId=attemptId;r.leaseUntil=now+30000;r.error=null;return true;
+  r.status='claimed';r.attemptId=attemptId;r.leaseUntil=now+(before.templateId===BOOK_REMINDER_TEMPLATE&&!before.test?120000:30000);r.error=null;return true;
  });
  if(!claim.result)return {id,status:claim.record.status,message:'Een andere verzendpoging is bezig.'};
  // A claimed lease can be recovered before contact. Offering is durably marked
  // before the only outbound call; an interrupted offering is always uncertain.
  const current=await store.get(id),latePolicy=await deliveryPolicy(env,current,store,adapter);
  if(latePolicy){await store.mutate(id,r=>{if(r.attemptId===attemptId){r.status='blocked';r.leaseUntil=0;r.error=latePolicy;}});return {id,status:'blocked',message:latePolicy};}
+ if(current.templateId===BOOK_REMINDER_TEMPLATE&&!current.test){
+  const latest=await reminderDeliveryPolicy(env,current);if(latest.reason){await store.mutate(id,r=>{if(r.attemptId===attemptId){r.status='blocked';r.leaseUntil=0;r.error=latest.reason;}});return {id,status:'blocked',message:latest.reason};}
+  const setting=await readPrivateSetting(env,'mail-message-'+id),template=await readEffectiveMailTemplate(env,current.brandId,current.templateId);
+  payload=renderMailTemplate(current.templateId,{brandId:current.brandId,template,context:{...latest.context,organisatie_email:config.contactEmail},origin:env.APP_URL,assetBaseUrl:env.MAIL_ASSET_BASE_URL,from:config.from,to:current.recipientEmail});
+  if(!await writePrivateSetting(env,'mail-message-'+id,payload,setting.revision))return {id,status:'claimed',message:'Een andere voorbereiding heeft dit bericht gewijzigd.'};
+  const finalCheck=await reminderDeliveryPolicy(env,current),changed=JSON.stringify(finalCheck.context)!==JSON.stringify(latest.context);
+  if(finalCheck.reason||changed){const reason=finalCheck.reason||'De actuele verdeling of belkeuze is gewijzigd. Er wordt nu geen herinnering aangeboden.';await store.mutate(id,r=>{if(r.attemptId===attemptId){r.status='blocked';r.leaseUntil=0;r.error=reason;}});return {id,status:'blocked',message:reason};}
+ }
  const offered=await store.mutate(id,r=>{if(r.attemptId!==attemptId||r.status!=='claimed'||r.leaseUntil<Date.now())return false;r.status='offering';r.attempts=(r.attempts||0)+1;r.offeredAt=Date.now();return true;});
  if(!offered.result)return {id,status:offered.record.status,message:'De verzendlease is verlopen.'};
  let status='uncertain',providerId=null,message='De gateway heeft de ontvangst niet bevestigd. Controleer de provider voordat je opnieuw aanbiedt.';
  try{
-  const receipt=await adapter.send({message:structuredClone(payload),context:{kind:'studio',templateId:before.templateId,brandId:before.brandId,marketing:!!before.marketing,test:!!before.test},idempotencyKey:'studio-mail/'+id,signal:AbortSignal.timeout(6000)});
+  const receipt=await adapter.send({message:structuredClone(payload),context:{kind:'studio',templateId:before.templateId,brandId:before.brandId,marketing:!!before.marketing,test:!!before.test},idempotencyKey:'studio-mail/'+id+(before.templateId===BOOK_REMINDER_TEMPLATE&&!before.test?'/attempt-'+offered.record.attempts:''),signal:AbortSignal.timeout(6000)});
   if(receipt?.accepted===true&&typeof receipt.messageId==='string'&&receipt.messageId.length>0&&receipt.messageId.length<=200&&!/[\x00-\x1f\x7f]/.test(receipt.messageId)){status='accepted';providerId=receipt.messageId;message='Door de mailgateway aangenomen; aflevering is niet bewezen.';}
   else if(receipt?.accepted===false&&receipt.uncertain===false){status='failed';message='De mailgateway heeft deze aanbieding aantoonbaar niet geaccepteerd.';}
  }catch{}
@@ -96,12 +106,12 @@ export async function processOutboxBatch({env,ownerId,brandId,limit=5}){
 }
 /** Stable domain event + adult recipient + brand deduplication. Never make an
  * existing game/account mutation fail because a mail provider is unavailable. */
-export async function dispatchMailEvent({env,eventId,templateId,brandId,context,recipient,origin,fetcher=fetch,ownerId='system',campaignId=null,template:override=null,test=false,repairPreparation=false}){
+export async function dispatchMailEvent({env,eventId,templateId,brandId,context,recipient,origin,fetcher=fetch,ownerId='system',campaignId=null,template:override=null,test=false,repairPreparation=false,reminder=null}){
  let id,store;try{
-  mailBrand(brandId);const to=email(recipient.email);if(typeof eventId!=='string'||!eventId||eventId.length>300)throw new MailError('Ongeldige mailgebeurtenis.');id=await digest([brandId,templateId,eventId,to].join('|'));store=new MailStore(env.DB);const binding={id,eventId,brandId,ownerId,templateId,recipientEmail:to,campaignId,accountId:recipient.accountId||null,test},prior=await store.get(id);if(prior&&(!repairPreparation||!canRepairMailPreparation(prior)||!sameEventBinding(prior,binding)))return {id,status:projectOutbox(prior).status,message:'Dit bericht is al geregistreerd.'};
+  mailBrand(brandId);const to=email(recipient.email);if(typeof eventId!=='string'||!eventId||eventId.length>300)throw new MailError('Ongeldige mailgebeurtenis.');id=await digest([brandId,templateId,eventId,...(templateId===BOOK_REMINDER_TEMPLATE&&!test?[]:[to])].join('|'));store=new MailStore(env.DB);const binding={id,eventId,brandId,ownerId,templateId,recipientEmail:to,campaignId,accountId:recipient.accountId||null,test},prior=await store.get(id);if(prior&&(!repairPreparation||!canRepairMailPreparation(prior)||!sameEventBinding(prior,binding)))return {id,status:projectOutbox(prior).status,message:'Dit bericht is al geregistreerd.'};
   const effective=await readEffectiveMailTemplate(env,brandId,templateId),template=override?validateMailTemplate(templateId,override):effective,config=(await mailConfig(env)).value,enabled=test||effective.enabled!==false&&template.enabled!==false;
-  if(!enabled){if(prior)return {id,status:prior.status,message:'Dit mailtemplate is uitgeschakeld.'};const now=Date.now();await store.create({...binding,kind:'delivery',recipientName:String(recipient.name||'').slice(0,100),subject:MAIL_TEMPLATES.find(t=>t.id===templateId)?.name||'Uitgeschakelde mail',status:'skipped',payloadReady:false,createdAt:now,updatedAt:now});return {id,status:'skipped',message:'Dit mailtemplate is uitgeschakeld.'};}
-  const data={...context};if(templateId==='newsletter'||campaignId){if(!(await readMailSettings(env,brandId)).value.newsletterEnabled)throw new MailError('De nieuwsbriefmodule is uitgeschakeld.',409);data.afmeldlink=await store.unsubscribeLink(to,brandId,origin);}
+  if(!enabled){if(prior)return {id,status:prior.status,message:'Dit mailtemplate is uitgeschakeld.'};const now=Date.now();await store.create({...binding,...(reminder?{reminder}:{}),kind:'delivery',recipientName:String(recipient.name||'').slice(0,100),subject:MAIL_TEMPLATES.find(t=>t.id===templateId)?.name||'Uitgeschakelde mail',status:'skipped',payloadReady:false,createdAt:now,updatedAt:now});return {id,status:'skipped',message:'Dit mailtemplate is uitgeschakeld.'};}
+  const data={...context};if(templateId===BOOK_REMINDER_TEMPLATE&&!test){if(!reminder||!recipient.accountId)throw new MailError('Deze herinnering vereist een geplande gezinsgebeurtenis.',409);const check=await reminderDeliveryPolicy(env,{...binding,reminder});if(check.reason)throw new MailError(check.reason,409);Object.assign(data,check.context);}if(templateId==='newsletter'||campaignId){if(!(await readMailSettings(env,brandId)).value.newsletterEnabled)throw new MailError('De nieuwsbriefmodule is uitgeschakeld.',409);data.afmeldlink=await store.unsubscribeLink(to,brandId,origin);}
   const payload=renderMailTemplate(templateId,{brandId,template,context:data,origin,assetBaseUrl:env.MAIL_ASSET_BASE_URL,unsubscribeUrl:campaignId?data.afmeldlink:undefined,from:config.from||'nog-instellen@voorbeeld.invalid',to});
   if(!config.contactReady)payload.__pendingContact={templateId,brandId,template,context:data,origin,assetBaseUrl:env.MAIL_ASSET_BASE_URL,unsubscribeUrl:campaignId?data.afmeldlink:undefined,to};
   if(test){payload.subject='[TEST · VOORBEELD] '+payload.subject;payload.text='TESTMAIL · ALLE GEGEVENS ZIJN FICTIEF. Dit is geen echte prijs, bestelling of geldige inlogcode.\n\n'+payload.text;payload.html=payload.html.replace(/(<body[^>]*>)/i,'$1<div style="padding:15px;background:#fff1c8;color:#664b17;font:700 13px/1.6 Arial,sans-serif;text-align:center">TESTMAIL · FICTIEVE VOORBEELDGEGEVENS<br>Geen echte prijs, bestelling of geldige inlogcode.</div>');}
@@ -111,10 +121,10 @@ export async function dispatchMailEvent({env,eventId,templateId,brandId,context,
    if(!stored)return {id,status:'failed',message:'Beveiligde berichtopslag is nog niet ingesteld.'};
    const frozen=await frozenPayload(env,id),repaired=await store.mutate(id,r=>{if(!canRepairMailPreparation(r)||!sameEventBinding(r,binding))return false;r.eventId=eventId;r.subject=frozen.subject;r.status='pending';r.payloadReady=true;r.error=null;r.leaseUntil=0;return true;});
    if(!repaired.result)return {id,status:projectOutbox(repaired.record).status,message:'Dit bericht is al geregistreerd.'};created=repaired.record;
-  }else created=await store.create({...binding,kind:'delivery',recipientName:String(recipient.name||'').slice(0,100),subject:payload.subject,marketing:templateId==='newsletter'||!!campaignId,consentAt:campaignId?recipient.consentAt||null:null,consentVersion:campaignId?recipient.consentVersion||null:null,status:stored?'pending':'failed',payloadReady:!!stored,error:stored?null:'Beveiligde berichtopslag is nog niet ingesteld.',createdAt:Date.now(),updatedAt:Date.now(),uncertain:false});
+  }else created=await store.create({...binding,...(reminder?{reminder}:{}),kind:'delivery',recipientName:String(recipient.name||'').slice(0,100),subject:payload.subject,marketing:templateId==='newsletter'||!!campaignId,consentAt:campaignId?recipient.consentAt||null:null,consentVersion:campaignId?recipient.consentVersion||null:null,status:stored?'pending':'failed',payloadReady:!!stored,error:stored?null:'Beveiligde berichtopslag is nog niet ingesteld.',createdAt:Date.now(),updatedAt:Date.now(),uncertain:false});
   if(created.status!=='pending')return {id,status:created.status,message:created.error||'Dit mailsjabloon is uitgeschakeld.'};return sendOutbox({env,id,fetcher});
  }catch(error){
-  if(id&&store){try{await store.create({id,eventId,kind:'delivery',brandId,ownerId,templateId,campaignId,accountId:recipient?.accountId||null,recipientEmail:String(recipient?.email||'').trim().toLowerCase().slice(0,254),recipientName:String(recipient?.name||'').slice(0,100),subject:'',status:'failed',payloadReady:false,error:error.status?error.message:'Het mailbericht kon niet veilig worden voorbereid.',createdAt:Date.now(),updatedAt:Date.now(),uncertain:false,test});}catch{}}
+  if(id&&store){try{await store.create({id,eventId,kind:'delivery',brandId,ownerId,templateId,...(reminder?{reminder}:{}),campaignId,accountId:recipient?.accountId||null,recipientEmail:String(recipient?.email||'').trim().toLowerCase().slice(0,254),recipientName:String(recipient?.name||'').slice(0,100),subject:'',status:'failed',payloadReady:false,error:error.status?error.message:'Het mailbericht kon niet veilig worden voorbereid.',createdAt:Date.now(),updatedAt:Date.now(),uncertain:false,test});}catch{}}
   return {id:id||null,status:'failed',message:error.status?error.message:'Het mailbericht kon niet veilig worden voorbereid.'};
  }
 }
