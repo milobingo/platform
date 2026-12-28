@@ -65,3 +65,8 @@ test('compatible order responses project the current family and never mark a dan
  const h=await fixture(t,2),orderId=uuid();await h.store.mutate(h.game.id,{},g=>{g.familyBookSettings.wizardEnabled=false;Object.assign(g.books[0],{accountId:h.user,profileId:uuid()});Object.assign(g.books[1],{accountId:h.user,profileId:h.child.id});g.orders=[{id:orderId,accountId:h.user,status:'requested',quantity:1,bookIds:[],show:{id:g.id,title:g.title,date:g.date}}];});
  const value=await h.call('orders/'+orderId);assert.equal(value.game.books[0].pendingAssignment,true);assert.equal(value.game.books[0].digitalEligible,false);assert.equal(value.game.books[1].pendingAssignment,false);assert.equal(value.game.books[1].digitalEligible,true);assert.equal(value.game.familyBooks.wizardEnabled,false);
 });
+
+test('legacy QR registration rejects an inactive own profile without changing booklet ownership',async t=>{
+ const h=await fixture(t,1),before=(await h.read()).books;
+ for(const patch of [{blocked:true},{deletedAt:Date.now()},{active:false}]){await h.store.editFamily(h.user,'',f=>{f.profiles=[h.profile,{...h.child,...patch}];});await h.call('register',{token:h.game.books[0].token,profileId:h.child.id},{expected:400});assert.deepEqual((await h.read()).books,before);}
+});
