@@ -126,7 +126,7 @@ test('the Vlampie B proposal is not production acceptance, even for its exact he
 });
 // The decision and profile are public. All provider responses, the clock and
 // both protected file reads are local fixtures, including after the expiry date.
-const decision=JSON.parse(readFileSync(new URL('../infra/production/decisions/vlampie-gezinsboekjes-compat-40a313f-2026-12-28.json',import.meta.url)));
+const decision=JSON.parse(readFileSync(new URL('../infra/production/decisions/vlampie-gezinsboekjes-upgrade-86f6321-2026-12-28.json',import.meta.url)));
 const deploymentReview={state:'approved',user:{id:decision.reviewerId},environments:[{id:decision.environmentId,name:'production'}]};
 const productionProfile=JSON.parse(readFileSync(new URL('../infra/production/profile.json',import.meta.url)));
 const approved=Date.parse(decision.approvedAt);
@@ -211,8 +211,14 @@ test('the consumed vlampie-archief-spreekteksten-0b01e0d-herstel-2026-12-27 deci
  assert.deepEqual(archived.observations,Object.fromEntries(PROTECTED_PRODUCTION_ACCEPTANCE_CHECKS.map(key=>[key,'unconfirmed'])));
 });
 
+test('the consumed vlampie-gezinsboekjes-compat-40a313f-2026-12-28 decision remains unchanged',()=>{
+ const archived=JSON.parse(readFileSync(new URL('../infra/production/decisions/vlampie-gezinsboekjes-compat-40a313f-2026-12-28.json',import.meta.url)));
+ assert.equal(sha256(JSON.stringify(archived)),'ef28d5ecc5a368fecc0ea0d963f3438c2ade80f7695c637e40de59d99e53a655');
+ assert.deepEqual(archived.observations,Object.fromEntries(PROTECTED_PRODUCTION_ACCEPTANCE_CHECKS.map(key=>[key,'unconfirmed'])));
+});
+
 test('the current release decision is restricted to the approved application and does not attest to any field tests',async()=>{
- const expected={"releaseSha":"40a313f2b80a905fb2d911eb5d8ab92bb3ca55f1","ciRunId":52345569352,"ciAttempt":1,"stagingRunId":52351847447,"stagingReleaseId":"52351847447-1","stagingConfig":"staging-vlampie-v5-2026-12-15","productionConfig":"production-2026-11-15-v1","siteId":"milobingo-production","reviewerId":212954104,"environmentId":26371862322,"expiresAt":"2026-12-29T17:56:17Z"};
+ const expected={"releaseSha":"86f632140b2f3e635dd88eefab1ffa385f5decd3","ciRunId":52353077897,"ciAttempt":1,"stagingRunId":52359632614,"stagingReleaseId":"52359632614-1","stagingConfig":"staging-vlampie-v5-2026-12-15","productionConfig":"production-2026-11-15-v1","siteId":"milobingo-production","reviewerId":212954104,"environmentId":26371862322,"expiresAt":"2026-12-29T18:40:55Z"};
  for(const [key,value] of Object.entries(expected))assert.equal(decision[key],value);
  assert.equal(decision.type,'one-production-dispatch');
  assert.deepEqual(decision.observations,Object.fromEntries(PROTECTED_PRODUCTION_ACCEPTANCE_CHECKS.map(key=>[key,'unconfirmed'])));
