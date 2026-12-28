@@ -126,7 +126,7 @@ test('the Vlampie B proposal is not production acceptance, even for its exact he
 });
 // The decision and profile are public. All provider responses, the clock and
 // both protected file reads are local fixtures, including after the expiry date.
-const decision=JSON.parse(readFileSync(new URL('../infra/production/decisions/vlampie-archief-spreekteksten-0b01e0d-herstel-2026-12-27.json',import.meta.url)));
+const decision=JSON.parse(readFileSync(new URL('../infra/production/decisions/vlampie-gezinsboekjes-compat-40a313f-2026-12-28.json',import.meta.url)));
 const deploymentReview={state:'approved',user:{id:decision.reviewerId},environments:[{id:decision.environmentId,name:'production'}]};
 const productionProfile=JSON.parse(readFileSync(new URL('../infra/production/profile.json',import.meta.url)));
 const approved=Date.parse(decision.approvedAt);
@@ -205,18 +205,16 @@ test('the expired archive and speech decision remains unchanged after its reject
  assert.deepEqual(expired.observations,Object.fromEntries(PROTECTED_PRODUCTION_ACCEPTANCE_CHECKS.map(key=>[key,'unconfirmed'])));
 });
 
-test('the archive and speech release decision is restricted to the approved application and does not attest to any field tests',async()=>{
- assert.equal(decision.releaseSha,'0b01e0d8d4bef4bb9f3e2c64da2200ab09a122f8');
- assert.equal(decision.ciRunId,52113391025);
- assert.equal(decision.ciAttempt,1);
- assert.equal(decision.stagingRunId,52115627131);
- assert.equal(decision.stagingReleaseId,'52115627131-1');
- assert.equal(decision.stagingConfig,'staging-vlampie-v5-2026-12-15');
- assert.equal(decision.productionConfig,'production-2026-11-15-v1');
- assert.equal(decision.siteId,'milobingo-production');
- assert.equal(decision.reviewerId,212954104);
- assert.equal(decision.environmentId,26371862322);
- assert.equal(decision.expiresAt,'2026-12-28T17:25:24Z');
+test('the consumed vlampie-archief-spreekteksten-0b01e0d-herstel-2026-12-27 decision remains unchanged',()=>{
+ const archived=JSON.parse(readFileSync(new URL('../infra/production/decisions/vlampie-archief-spreekteksten-0b01e0d-herstel-2026-12-27.json',import.meta.url)));
+ assert.equal(sha256(JSON.stringify(archived)),'1320c4582bff588fdea394091ad6fcff6d01f9587b377c54ef6753a04fdccd07');
+ assert.deepEqual(archived.observations,Object.fromEntries(PROTECTED_PRODUCTION_ACCEPTANCE_CHECKS.map(key=>[key,'unconfirmed'])));
+});
+
+test('the current release decision is restricted to the approved application and does not attest to any field tests',async()=>{
+ const expected={"releaseSha":"40a313f2b80a905fb2d911eb5d8ab92bb3ca55f1","ciRunId":52345569352,"ciAttempt":1,"stagingRunId":52351847447,"stagingReleaseId":"52351847447-1","stagingConfig":"staging-vlampie-v5-2026-12-15","productionConfig":"production-2026-11-15-v1","siteId":"milobingo-production","reviewerId":212954104,"environmentId":26371862322,"expiresAt":"2026-12-29T17:56:17Z"};
+ for(const [key,value] of Object.entries(expected))assert.equal(decision[key],value);
+ assert.equal(decision.type,'one-production-dispatch');
  assert.deepEqual(decision.observations,Object.fromEntries(PROTECTED_PRODUCTION_ACCEPTANCE_CHECKS.map(key=>[key,'unconfirmed'])));
  const proof=await checkReleaseException();
  assert.equal(proof.sha,decision.releaseSha);
@@ -233,7 +231,7 @@ test('the archive and speech release decision is restricted to the approved appl
  assert(!JSON.stringify(proof).includes(input().githubToken));
 });
 
-test('The archive and speech release requires personal GitHub approval on the exact production run and environment',async()=>{
+test('The one-time release requires personal GitHub approval on the exact production run and environment',async()=>{
  for(const approvals of [
   [],{},[null],[deploymentReview,deploymentReview],
   [{...deploymentReview,state:'rejected'}],[{...deploymentReview,state:'pending'}],
@@ -244,7 +242,7 @@ test('The archive and speech release requires personal GitHub approval on the ex
  ])await assert.rejects(checkReleaseException({approvals}),/Explicit approval/);
 });
 
-test('The archive and speech release still requires the approved green CI run, main ancestry and the exact healthy staging release',async()=>{
+test('The one-time release still requires the approved green CI run, main ancestry and the exact healthy staging release',async()=>{
  for(const change of [
   {ciId:decision.ciRunId+1},{production:{id:51960622653}},
   {ciJob:{conclusion:'failure'}},{ancestry:'behind'},{stage:{conclusion:'failure'}},{stageJobs:[]},
@@ -257,7 +255,7 @@ test('The archive and speech release still requires the approved green CI run, m
  ])await assert.rejects(checkReleaseException(change),JSON.stringify(change));
 });
 
-test('The archive and speech release exception is time bounded and locked to one workflow control source, run and attempt',async()=>{
+test('The one-time release exception is time bounded and locked to one workflow control source, run and attempt',async()=>{
  const expires=Date.parse(decision.expiresAt);
  await checkReleaseException({now:approved,stage:{updated_at:relativeTime(0)},production:{created_at:relativeTime(0)}});
  await checkReleaseException({now:expires-1});
