@@ -18,7 +18,8 @@ const output=process.env.SIMPLE_PREPARATION_EVIDENCE_ROOT||'verification/simple-
 async function savedShow(page,testInfo){
  const origin=new URL(testInfo.project.use.baseURL).origin,owner='qa-preparation-regie',db=createSqliteDatabase(':memory:'),store=new BingoStore(db);
  const game=makeGame({brandId:'milo',title:'QA eenvoudig voorbereiden en starten',date:'2027-11-18T13:30',timeZone:'Europe/Amsterdam'},owner,origin);
- prepareAutomaticRules(game);generateBooks(game,1,'qa-preparation-book');Object.assign(game.books[0],{accountId:'qa-family',profileId:'qa-child',name:'Sam'});await store.create(game);
+ prepareAutomaticRules(game);generateBooks(game,1,'qa-preparation-book');Object.assign(game.books[0],{accountId:'qa-family',profileId:'qa-child',name:'Sam',age:9});
+ await store.editFamily('qa-family','qa-parent@example.test',family=>Object.assign(family,{accountProfileId:'qa-adult',onboardingComplete:true,profiles:[{id:'qa-adult',name:'Fictieve ouder',age:40},{id:'qa-child',name:'Sam',age:9}]}));await store.create(game);
  const gamePath='/api/bingo/games/'+game.id,initial=JSON.stringify((await store.game(game.id)).data);
  const evidence={origin,gameId:game.id,gets:{},bingoRequests:[],puts:[],starts:[],publishCalls:[],blockedWrites:[],external:[],unexpected:[],errors:[],expectedStorageConsoleErrors:[],audioTransport:[]},state={failSaves:true};
  const audioFixture=createBrowserAudioFixture({owner,getGame:async()=>(await store.game(game.id)).data});evidence.audioPreparationRequests=audioFixture.requests;
