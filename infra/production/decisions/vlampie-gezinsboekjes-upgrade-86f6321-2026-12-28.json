@@ -1,0 +1,26 @@
+{
+  "decisionId": "vlampie-gezinsboekjes-upgrade-86f6321-2026-12-28",
+  "type": "one-production-dispatch",
+  "pullRequest": 66,
+  "siteId": "milobingo-production",
+  "releaseSha": "86f632140b2f3e635dd88eefab1ffa385f5decd3",
+  "ciRunId": 52353077897,
+  "ciAttempt": 1,
+  "stagingRunId": 52359632614,
+  "stagingReleaseId": "52359632614-1",
+  "stagingConfig": "staging-vlampie-v5-2026-12-15",
+  "productionConfig": "production-2026-11-15-v1",
+  "environmentId": 26371862322,
+  "reviewerId": 212954104,
+  "approvedAt": "2026-12-28T18:40:55Z",
+  "expiresAt": "2026-12-29T18:40:55Z",
+  "authorization": "De opdrachtgever heeft uitdrukkelijk toegestaan de onbewezen praktijkproeven over te slaan en de productie-uitrol opgedragen. Dit besluit geldt uitsluitend voor de geteste upgrade voor achtereenvolgens scannen, verdelen en gerichte herinneringen. De automatische CI, de exacte gezonde stagingbron en de persoonlijke GitHub-goedkeuring voor deze productie-uitrol blijven vereist. De oorspronkelijke productiecontrole wordt na de poging of het vrijgavevenster hersteld.",
+  "risk": "De vijf echte praktijkproeven zijn niet allemaal uitgevoerd en geslaagd. Werkelijke gezinslogin, regierechten, bestellen met PDF, mailontvangst en showaudio met live bellen blijven onbevestigd. Cameratoegang op echte Android- en iPhone-toestellen is onbewezen. Fictieve browser- en databaseproeven geven daarvoor geen praktijkbewijs. Deze vrijgave start geen show en wijzigt geen boekjes, kaarten, QR-codes of spelregels.",
+  "observations": {
+    "familyAuth": "unconfirmed",
+    "regieAuthorization": "unconfirmed",
+    "ordersAndPdf": "unconfirmed",
+    "mailGateway": "unconfirmed",
+    "showAudioAndLiveCall": "unconfirmed"
+  }
+}
