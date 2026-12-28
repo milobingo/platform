@@ -21,7 +21,7 @@ async function fixture(t,{postgres=false,game=show()}={}){
   const client=await admin.connect();try{await client.query('SET search_path TO '+schema);for(const name of (await readdir(new URL('../supabase/migrations/',import.meta.url))).filter(name=>name.endsWith('.sql')).sort())await client.query((await readFile(new URL('../supabase/migrations/'+name,import.meta.url),'utf8')).replaceAll('public.',schema+'.').replaceAll('SCHEMA public','SCHEMA '+schema));}finally{client.release();}
   source.searchParams.set('options','-c search_path='+schema);db=await createPostgresDatabase(source.toString(),{allowLoopback:true});
  }else db=createSqliteDatabase(':memory:');
- const store=new BingoStore(db);await store.create(game);
+ const store=new BingoStore(db);await store.create(game);await store.editFamily('family','family@example.test',family=>{family.profiles=[{id:'child',name:'Sam',age:9}];});
  t.after(async()=>{await db.close();if(admin){await admin.query('DROP SCHEMA '+schema+' CASCADE');await admin.end();}});
  const request=async(action='',body,options={})=>{
   const method=options.method||(body===undefined?'GET':'POST'),path=options.path||`/api/bingo/games/${game.id}${action?'/'+action:''}`;
@@ -60,7 +60,7 @@ test('each new round selects its own card and resets the board; price steps reta
 });
 
 test('the server rejects a single row at the second price step through the real claim path',()=>{
- const game=admitted(show()),family=familyDefault();game.status='running';activateBlock(game,game.plan.blocks.findIndex(block=>block.type==='round'),1,100000);
+ const game=admitted(show()),family={...familyDefault(),profiles:[{id:'child',name:'Sam',age:9}]};game.status='running';activateBlock(game,game.plan.blocks.findIndex(block=>block.type==='round'),1,100000);
  game.state.drawn=game.books[0].cards[0].slice(0,5);beginBingo(game,family,'family','one-row',120000);
  assert.equal(claimBook(game,family,'family',game.books[0].id,120001).status,'false');
 });
@@ -76,7 +76,7 @@ test('15-second official cadence survives reload and retries, blocks every hold 
 });
 
 test('an empty bingo window restarts a fresh 15 seconds while preserving official balls and claims',()=>{
- const game=admitted(show()),family=familyDefault();game.status='running';activateBlock(game,game.plan.blocks.findIndex(block=>block.type==='round'),0,100000);game.state.drawn=[1,2];
+ const game=admitted(show()),family={...familyDefault(),profiles:[{id:'child',name:'Sam',age:9}]};game.status='running';activateBlock(game,game.plan.blocks.findIndex(block=>block.type==='round'),0,100000);game.state.drawn=[1,2];
  beginBingo(game,family,'family','empty-window',120000);assert.throws(()=>reserveBall(game,190000));settleWindow(game,150000);assert.deepEqual(game.state.drawn,[1,2]);assert.equal(drawDueAt(game),165000);assert.equal(game.state.window.status,'closed');assert.equal(game.events.filter(event=>event.type==='window-closed').length,1);
 });
 
@@ -138,7 +138,7 @@ test('pause, resume and regie reload preserve the exact show and claims while re
  const pending=(await at(220700,()=>h.request('reserve',{}))).data.pending;assert.equal((await at(225000,()=>h.request('commit',{token:pending.token}))).status,200);
  await at(226000,()=>h.request('pause',{paused:true}));assert.equal((await at(900000,()=>h.request('reserve',{}))).status,409);await at(900001,()=>h.request('pause',{paused:false}));let saved=await h.read();assert.equal(drawDueAt(saved),915001);assert.equal(saved.state.drawn.length,1);
  await at(905000,()=>h.request('pause',{paused:false,restartClock:true,requestId:'resume-clock-once'}));saved=await h.read();assert.equal(drawDueAt(saved),920000);await at(906000,()=>h.request('pause',{paused:false,restartClock:true,requestId:'resume-clock-once'}));assert.equal(drawDueAt(await h.read()),920000,'The same resume request cannot keep postponing the next ball');
- const family=familyDefault();await h.store.mutate(h.game.id,{},game=>beginBingo(game,family,'family','open-window',920000));saved=await h.read();const window=structuredClone(saved.state.window),epoch=saved.state.epoch,drawn=[...saved.state.drawn];
+ const family={...familyDefault(),profiles:[{id:'child',name:'Sam',age:9}]};await h.store.mutate(h.game.id,{},game=>beginBingo(game,family,'family','open-window',920000));saved=await h.read();const window=structuredClone(saved.state.window),epoch=saved.state.epoch,drawn=[...saved.state.drawn];
  const heldClock=drawDueAt(saved);await at(930000,()=>h.request());await at(930000,()=>h.request('heartbeat',{}));saved=await h.read();assert.deepEqual(saved.state.window,window);assert.equal(saved.state.epoch,epoch);assert.deepEqual(saved.state.drawn,drawn);assert.equal(saved.state.phase,'window');assert.equal(drawDueAt(saved),heldClock,'Opening regie never resets or releases an existing claim window');assert.equal((await h.request('reserve',{})).status,409);
  await h.store.mutate(h.game.id,{},game=>{game.state.drawHold={id:'active-call'};game.state.resultId='saved-minigame';game.state.phase='result';});assert.equal((await h.request('heartbeat',{})).status,200);saved=await h.read();assert.equal(saved.state.drawHold.id,'active-call');assert.equal(saved.state.resultId,'saved-minigame');assert.deepEqual(saved.state.drawn,drawn);assert.equal(saved.events.filter(event=>event.type==='show-started').length,1);
 });

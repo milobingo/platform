@@ -29,7 +29,7 @@ function setup(round,kind){
   b.cards[round-1]=[...a.cards[round-1]];
   game.state.drawn=a.cards[round-1].filter(Boolean);
   for(const book of [a,b]){
-    const family=familyDefault();
+    const family=familyDefault();family.profiles=[{id:book.profileId,name:book.name,age:9}];
     beginBingo(game,family,book.accountId,'claim-'+book.id,110000);
     assert.equal(claimBook(game,family,book.accountId,book.id,111000).status,'valid');
   }

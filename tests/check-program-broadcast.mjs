@@ -18,7 +18,7 @@ async function fixture(t){
  const db=createSqliteDatabase(':memory:');t.after(()=>db.close());
  const store=new BingoStore(db),game=makeGame({brandId:'milo',title:'Eigen uitzending',date:'2027-12-05T19:00:00Z'},'host',origin);
  game.books=[{id:'test-book',accountId:'family',profileId:'child',admitted:true,name:'Fictieve speler',cards:[]}];
- await store.create(game);
+ await store.create(game);await store.editFamily('family','family@example.test',family=>{family.profiles=[{id:'child',name:'Fictieve speler',age:9}];});
  const root=await mkdtemp(join(tmpdir(),'milo-programme-'));
  const configuration={version:1,enabled:true,url:'wss://media.example.test',apiKey:'PROGRAMME_API_KEY',apiSecret:'private-programme-secret-only-for-test-12345',hls:{root,egressRoot:'/out',signingSecret:'01'.repeat(32),tokenSeconds:14400}};
  const env={DB:db,PROGRAM_BROADCAST_CONFIGURATION:configuration},upstream=[],ingresses=[],egresses=[];let participants=[],delay=null,fail=null;

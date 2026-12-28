@@ -1,4 +1,4 @@
-import {normalizeBingoPlan,assertBookAccountsReady} from '../server/bingo-model.js';
+import {normalizeBingoPlan,assertBookAccountsReady,bookCanParticipate} from '../server/bingo-model.js';
 import {assertRulesCurrent} from '../server/game-rules.js';
 import {assertOrderStartReady} from '../server/bingo-order-model.js';
 import {gameCapacity} from '../server/game-capacity.js';
@@ -27,7 +27,8 @@ export function startReadiness(s,live={}){
    else rules.detail=`De voorbereiding wijkt af van de gepubliceerde regelsversie ${game.rulesPublication.version}. Controleer de gewijzigde regels hieronder.`;}
    rows.push(rules);
    rows.push(checked('schedule','Showtijd',()=>normalizeShowTime(game.date,{timeZone:game.timeZone}),'De showtijd heeft een vastgelegde tijdzone.'));
-   rows.push(checked('accounts','Boekjes en deelname',()=>{assertBookAccountsReady(game);if(!game.books.some(book=>book.accountId&&book.admitted&&!book.revokedAt))throw new Error('Koppel minstens één toegelaten boekje voordat de show begint.');},`${game.books.filter(book=>book.accountId&&book.admitted&&!book.revokedAt).length} toegelaten boekjes; maximaal 150 per gezin.`));
+   const reported=game.familyBookStats?.digitalEligible,digitalCount=Number.isSafeInteger(reported)&&reported>=0?reported:game.books.filter(book=>book.accountId&&book.profileId&&bookCanParticipate(game,book)).length;
+   rows.push(checked('accounts','Boekjes en deelname',()=>{assertBookAccountsReady(game);if(!digitalCount)throw new Error('Wijs minstens één geldig boekje aan een speler toe voordat de show begint.');},`${digitalCount} digitaal speelklare boekjes; maximaal 150 per gezin.`));
   }
   const orders=game.orders||[],reported=orders.filter(order=>order.status==='payment_reported').length,unissued=orders.filter(order=>order.payment?.state==='verified'&&order.status!=='fulfilled'&&order.refund?.state!=='verified').length,reconciliation=orders.filter(order=>['required','processing'].includes(order.reconciliation?.state)).length,refunds=orders.filter(order=>['required','processing','failed'].includes(order.refund?.state)).length;
   const orderRow=checked('orders','Betaling, terugbetaling en uitgifte',()=>assertOrderStartReady(game),`${orders.filter(order=>order.status==='fulfilled').length} bestellingen compleet uitgegeven. Onbetaalde aanvragen blokkeren de start niet.`);

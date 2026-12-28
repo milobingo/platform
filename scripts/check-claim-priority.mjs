@@ -22,9 +22,12 @@ function consolationFixture(enabled=true){
  generateBooks(g,10,'consolation-fixture');g.status='running';activateBlock(g,g.plan.blocks.findIndex(b=>b.type==='round'));
  const goal=activeGoal(g);goal.pattern.cells=[0];goal.pattern.variant='fixed';g.state.drawn=[1,2,3,4,5,6];
  const values=[3,3,4,5,6,2,7,4,5,6],persons=['early-a','early-b','later','later','early-a','too-old','false','later',null,null],families={a:familyDefault(),b:familyDefault()};
- for(const [i,book] of g.books.entries()){book.cards[0][0]=values[i];book.accountId=i===7?'b':'a';book.profileId=persons[i];book.name='Kind '+i;}
+ for(const [i,book] of g.books.entries()){book.cards[0][0]=values[i];book.accountId=i===7?'b':'a';book.profileId=persons[i]||'legacy-fixture-'+book.accountId;book.name='Kind '+i;families[book.accountId].profiles.push({id:book.profileId,name:book.name,age:9});}
  beginBingo(g,families.a,'a','announce-a',100);beginBingo(g,families.b,'b','announce-b',101);
  for(const [i,book] of g.books.entries())claimBook(g,families[book.accountId],book.accountId,book.id,102+i);
+ // Existing historical claims without profile IDs remain settlement input.
+ // Current family-owned unassigned books cannot create such a claim.
+ for(const [i,book] of g.books.entries())if(persons[i]===null){book.profileId=null;g.state.window.claims.find(claim=>claim.bookId===book.id).profileId=null;}
  return {g,families};
 }
 

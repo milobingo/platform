@@ -45,7 +45,7 @@ async function fixture(t,{postgres=false}={}){
 }
 async function liveCall(h){
  const entry={id:crypto.randomUUID(),accountId:crypto.randomUUID(),profileId:crypto.randomUUID(),name:'Sophie',child:true,parentConsent:true,callConsentEnabled:true,callConsentAt:Date.now(),callPresenceAt:Date.now(),technicalReadyAt:Date.now(),micChecked:true,headphones:true,connectionChecked:true,callStatus:'accepted'};
- h.game.status='running';h.game.participation=[entry];h.game.books=[{id:crypto.randomUUID(),accountId:entry.accountId,profileId:entry.profileId,admitted:true,cards:[]}];
+ await new BingoStore(h.DB).editFamily(entry.accountId,'fixture@example.invalid',family=>{family.profiles=[{id:entry.profileId,name:entry.name,age:9}];});h.game.status='running';h.game.participation=[entry];h.game.books=[{id:crypto.randomUUID(),accountId:entry.accountId,profileId:entry.profileId,admitted:true,cards:[]}];
  const call=makeLiveCall(h.game,entry,{clientId:h.ids.host,outputId:h.ids.output,character:{id:'milo',name:'Milo',realtimeVoice:'marin'},presenter:CHARACTERS.milo,context:{callName:'Sofietje',reason:'PRIVATE_REASON',pronunciation:'PRIVATE_PRONUNCIATION',note:'PRIVATE_NOTE'}});
  Object.assign(call,{mode:'ai',liveAgreement:{agreedAt:Date.now(),profileId:entry.profileId},phase:'live',holdConfirmed:true,speechEngine:'gpt-live',liveAt:Date.now(),liveUntil:Date.now()+90000,resourcesClosed:false});call.seen.player=Date.now();call.media.player={connected:true,micReady:true,audioReady:true};call.activeContext=structuredClone(call.context);h.game.state.drawHold={callId:call.id};
  await h.DB.prepare('UPDATE bingo_games SET document = ? WHERE id = ?').bind(JSON.stringify(h.game),h.game.id).run();

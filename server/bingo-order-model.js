@@ -1,4 +1,5 @@
-import {BingoError,integer,cleanText,generateBooks,batchPrint,assertBookAccountLimit} from './bingo-model.js';
+import {assignedBookProfile,familyBookRevision} from './book-eligibility.js';
+import {BingoError,integer,cleanText,generateBooks,batchPrint,assertBookAccountLimit,assertBookAssignmentCallSafe} from './bingo-model.js';
 import {brandId} from './show-brands.js';
 import {birthAge} from './player-identity.js';
 import {normalizeShowTime} from './show-time.js';
@@ -285,16 +286,21 @@ export function failOrderIssuance(order,error,now=Date.now()){
  const message=error instanceof BingoError?error.message:'Het aanmaken van de bladen is mislukt. De betaling blijft bevestigd; probeer de generatie opnieuw.';
  order.issuance={...order.issuance,state:'failed',failedAt:now,error:message};order.updatedAt=now;return order;
 }
-export function assignOrderBook(game,family,order,{bookId,profileId},now=Date.now()){
- draft(game);if(order.status!=='fulfilled')throw new BingoError('De organisatie moet deze bestelling eerst goedkeuren.',409);
- const profile=family.profiles.find(p=>p.id===profileId),book=game.books.find(b=>b.id===bookId&&order.bookIds.includes(b.id)&&b.accountId===order.accountId);
+export function assignOrderBook(game,family,order,{bookId,profileId,confirmReassignment,expectedRevision},now=Date.now()){
+ draft(game);if(game.startedAt)throw new BingoError('Deze show is al gestart. Vraag de organisatie om hulp.',409,'order_show_closed');if(order.status!=='fulfilled')throw new BingoError('De organisatie moet deze bestelling eerst goedkeuren.',409);
+ const profile=assignedBookProfile({accountId:order.accountId,profileId},family),book=game.books.find(b=>b.id===bookId&&order.bookIds.includes(b.id)&&b.accountId===order.accountId);
  if(!profile||!book)throw new BingoError('Kies een eigen bingoblad en een speler uit jouw gezin.',403,'order_ownership');
  assertOrderBookIntegrity(game,book,{accountId:order.accountId});
  if(book.revokedAt)throw new BingoError('Dit bingoblad is ingetrokken. Vraag de organisatie om hulp.',409);
  // Reassigning within the same family is a profile correction, not ownership
  // transfer. It is deliberately closed once the admission snapshot is frozen.
+ assertBookAssignmentCallSafe(game,book,order.accountId,profile.id);
+ if(book.profileId&&book.profileId!==profile.id&&(confirmReassignment!==true||expectedRevision!==familyBookRevision(game,order.accountId)))throw new BingoError('Bevestig de persoonswissel opnieuw met de actuele verdeling.',409,'book_reassignment_confirmation');
  if(book.profileId!==profile.id){order.assignmentHistory??=[];if(order.assignmentHistory.length>=100)throw new BingoError('De koppelhistorie vraagt beheercontrole.',409);order.assignmentHistory.push({bookId:book.id,fromProfileId:book.profileId||null,toProfileId:profile.id,at:now});}
- Object.assign(book,{profileId:profile.id,name:profile.name,age:profile.dateOfBirth?birthAge(profile.dateOfBirth):profile.age,admitted:true,issueStatus:'assigned'});order.updatedAt=now;return order;
+ const firstAssignment=!assignedBookProfile(book,family);
+ Object.assign(book,{profileId:profile.id,name:profile.name,age:profile.dateOfBirth?birthAge(profile.dateOfBirth):profile.age});
+ if(firstAssignment&&book.issueStatus==='paid-ready'){book.admitted=true;book.issueStatus='assigned';}
+ order.updatedAt=now;return order;
 }
 const paymentMailReconciliation=order=>{
  const versions=(order.paymentMailHistory||[]).filter(entry=>entry.mail?.uncertain===true||['sending','offering'].includes(entry.mail?.status)).map(entry=>entry.version);
