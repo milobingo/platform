@@ -1,3 +1,4 @@
+import {familyBooksWizardEnabled} from './family-books.js';
 import {BingoStore} from './bingo-store.js';
 import {playerGame,settleWindow} from './bingo-model.js';
 import {playerIdentity,digest,refreshAges} from './player-identity.js';
@@ -29,11 +30,11 @@ export async function handleLiveFeed(request,env){
   const familyMeta=await env.DB.prepare('SELECT revision FROM bingo_families WHERE account_id = ?').bind(identity.user).first();
   const familyRevision=familyMeta?.revision||0;
   if(url.searchParams.get('scope')===scope&&url.searchParams.get('snapshot')!=='1'&&Number(url.searchParams.get('since'))===meta.revision&&Number(url.searchParams.get('familySince'))===familyRevision)return json({unchanged:true,scope,gameId:id,revision:meta.revision,familyRevision,serverTime:Date.now()});
-  const key=JSON.stringify([id,meta.revision,identity.user,familyRevision,'family-v1']);
+  const key=JSON.stringify([id,meta.revision,identity.user,familyRevision,'family-v2']);
   let entry=cache.get(key);
   if(!entry||entry.until<Date.now()){
-   const row=await store.game(id);if(brandId(row.data)!==expectedBrand)return json({error:{code:'brand',message:'De showwereld is veranderd.'}},403);const family=await store.family(identity.user,identity.email),view=playerGame(row.data,identity.user);
-   entry={until:Date.now()+15000,view,family:refreshAges(family.data),familyRevision:family.revision,booksVersion:await digest(JSON.stringify(view.books)),configVersion:await digest(JSON.stringify([view.brandId,view.title,view.date,view.settings,view.rounds,view.physicalOnly,view.rulesPublication,view.showRules,view.programBroadcast]))};
+   const row=await store.game(id);if(brandId(row.data)!==expectedBrand)return json({error:{code:'brand',message:'De showwereld is veranderd.'}},403);const family=await store.family(identity.user,identity.email),view=playerGame(row.data,identity.user,family.data,{familyBooksEnabled:familyBooksWizardEnabled(env,row.data)});
+   entry={until:Date.now()+15000,view,family:refreshAges(family.data),familyRevision:family.revision,booksVersion:await digest(JSON.stringify(view.books)),configVersion:await digest(JSON.stringify([view.brandId,view.title,view.date,view.settings,view.rounds,view.physicalOnly,view.familyBooks,view.rulesPublication,view.showRules,view.programBroadcast]))};
    cache.set(key,entry);while(cache.size>8)cache.delete(cache.keys().next().value);
   }
   const full=url.searchParams.get('scope')!==scope||url.searchParams.get('snapshot')==='1'||url.searchParams.get('booksVersion')!==entry.booksVersion||url.searchParams.get('configVersion')!==entry.configVersion;

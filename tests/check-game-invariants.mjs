@@ -10,12 +10,12 @@ function fixture(brandId='milo'){
  model.generateBooks(game,3,'fixture-books');game.books.forEach((book,i)=>Object.assign(book,{accountId:i===2?'b':'a',profileId:'child-'+i,name:'Kind '+i}));
  game.status='running';const blockIndex=game.plan.blocks.findIndex(b=>b.type==='round');model.activateBlock(game,blockIndex);
  model.activeGoal(game).pattern.cells=[0];game.books.forEach(book=>book.cards[0][0]=1);game.state.drawn=[1];
- return {game,blockIndex,a:model.familyDefault(),b:model.familyDefault()};
+ const family=accountId=>({...model.familyDefault(),profiles:game.books.filter(book=>book.accountId===accountId).map(book=>({id:book.profileId,name:book.name,age:9}))});return {game,blockIndex,a:family('a'),b:family('b')};
 }
 function winner(h){model.beginBingo(h.game,h.a,'a','announce',100);model.claimBook(h.game,h.a,'a',h.game.books[0].id,101);return model.settleWindow(h.game,h.game.state.window.endsAt);}
 async function api(t,h=fixture()){
- const db=createSqliteDatabase(':memory:'),store=new BingoStore(db);t.after(()=>db.close());await store.create(h.game);
- const call=async(action,body,user='a',method=body===undefined?'GET':'POST')=>{const response=await handleBingo(new Request(`https://studio.example/api/bingo/games/${h.game.id}${action?'/' + action:''}`,{method,headers:{Origin:'https://studio.example','X-Vlampie-Bingo':'1','Content-Type':'application/json'},...(body===undefined?{}:{body:JSON.stringify({regieId:'regie-main',requestId:crypto.randomUUID(),...body})})}),{DB:db,AUTH_IDENTITY:{user,email:user+'@example.test',admin:user==='host'}});return {status:response.status,data:await response.json()};};
+ const db=createSqliteDatabase(':memory:'),store=new BingoStore(db);t.after(()=>db.close());await store.create(h.game);await store.editFamily('a','',family=>Object.assign(family,h.a));
+ const call=async(action,body,user='a',method=body===undefined?'GET':'POST')=>{if(user==='b'&&!await db.prepare('SELECT account_id FROM bingo_families WHERE account_id = ?').bind('b').first())await store.editFamily('b','',family=>Object.assign(family,h.b));const response=await handleBingo(new Request(`https://studio.example/api/bingo/games/${h.game.id}${action?'/' + action:''}`,{method,headers:{Origin:'https://studio.example','X-Vlampie-Bingo':'1','Content-Type':'application/json'},...(body===undefined?{}:{body:JSON.stringify({regieId:'regie-main',requestId:crypto.randomUUID(),...body})})}),{DB:db,AUTH_IDENTITY:{user,email:user+'@example.test',admin:user==='host'}});return {status:response.status,data:await response.json()};};
  return {...h,store,call};
 }
 const context=game=>model.claimContext(game);

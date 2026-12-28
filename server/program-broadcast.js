@@ -1,3 +1,4 @@
+import {bookDigitallyEligible} from './book-eligibility.js';
 import {bookCanParticipate} from './bingo-model.js';
 import {createHmac,randomBytes,timingSafeEqual} from 'node:crypto';
 import {lstat,open,realpath} from 'node:fs/promises';
@@ -75,8 +76,8 @@ async function authorizedShow(request,env,id,{host=false}={}){
  if(!env.DB?.prepare)throw problem('De showadministratie is tijdelijk niet beschikbaar.',503,'broadcast_storage');
  const store=new BingoStore(env.DB),row=await store.game(id);if(!row)throw problem('Deze show bestaat niet.',404,'show_missing');
  assertVlampieV5FixtureAccess(env,row.data,identity);
- const ownHost=identity.admin===true&&row.owner_id===identity.user;
- if(host&&!ownHost||!ownHost&&!row.data.books.some(book=>book.accountId===identity.user&&bookCanParticipate(row.data,book)))throw problem('Deze uitzending hoort bij een geldig boekje voor deze show.',403,'broadcast_forbidden');
+ const ownHost=identity.admin===true&&row.owner_id===identity.user,familyRow=ownHost?null:await env.DB.prepare('SELECT document FROM bingo_families WHERE account_id = ?').bind(identity.user).first(),family=familyRow?JSON.parse(familyRow.document):null;
+ if(host&&!ownHost||!ownHost&&!row.data.books.some(book=>bookDigitallyEligible(row.data,book,family,identity.user)))throw problem('Deze uitzending hoort bij een geldig boekje voor deze show.',403,'broadcast_forbidden');
  if(!ownHost){const family=await env.DB.prepare('SELECT document FROM bingo_families WHERE account_id = ?').bind(identity.user).first();let data;try{data=JSON.parse(family?.document||'{}');}catch{throw problem('De toegang tot deze show kan niet worden bevestigd.',503,'broadcast_access');}if(data.blocked||data.blockedGames?.[id])throw problem('De toegang tot deze show is niet beschikbaar.',403,'broadcast_forbidden');}
  return {store,game:row.data,identity,ownHost};
 }
@@ -185,7 +186,7 @@ async function privateReceiverAllowed(env,game,claims){
  if(claims.a===game.ownerId)return true;
  if(!game.rehearsalAccounts.includes(claims.a)||!game.books.some(book=>book.accountId===claims.a&&bookCanParticipate(game,book)))return false;
  const row=await env.DB.prepare('SELECT document FROM bingo_families WHERE account_id = ?').bind(claims.a).first();let family;try{family=JSON.parse(row?.document||'{}');}catch{return false;}
- return !family.blocked&&!family.blockedGames?.[game.id];
+ return game.books.some(book=>bookDigitallyEligible(game,book,family,claims.a));
 }
 async function privateReceiverCapability(store,env,game,identity,settings,body){
  const now=Date.now(),config=vlampieV5Configuration(env,game.id),expiresAt=Math.min(now+300000,config.expiresAt),receiverId=body.receiverId||crypto.randomUUID();

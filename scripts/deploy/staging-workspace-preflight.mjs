@@ -21,7 +21,7 @@ export async function inspectWorkspace(environment){
  const templates=[];
  for(const brand of ['milo','vlampie']){
   let state;try{state=await mailState(env,brand);}catch{throw fail('mail_state_'+brand);}
-  if(state.brandId!==brand||state.templates.length!==17||new Set(state.templates.map(t=>t.id)).size!==17||state.templates.find(t=>t.id==='auth-code')?.editable!==false)throw fail('mail_templates_'+brand);
+  if(state.brandId!==brand||state.templates.length!==(brand==='vlampie'?18:17)||new Set(state.templates.map(t=>t.id)).size!==(brand==='vlampie'?18:17)||state.templates.find(t=>t.id==='auth-code')?.editable!==false)throw fail('mail_templates_'+brand);
   templates.push({brand,templateCount:state.templates.length,authTemplateReadOnly:true});
  }
  let openai,livekit,resend;

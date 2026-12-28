@@ -28,7 +28,7 @@ async function simulatedSavedShow(page,testInfo){
  game.revision=1;
  const archived=makeGame({brandId:'milo',title:'QA historische show',date:'2027-11-17T13:30',timeZone:'Europe/Amsterdam',roundCount:1},'qa-browser-regie',origin);
  const templates=listMailTemplates('vlampie').map(template=>({...template,...(template.id==='auth-code'?{editable:false}:{})}));
- expect(templates).toHaveLength(17);
+ expect(templates).toHaveLength(18);
  const mail={brandId:game.brandId,revision:'qa-mail-1',settings:{newsletterEnabled:true},templates,campaigns:[],outbox:[],audience:{subscribed:0,total:0},provider:{configured:false,from:'organisatie@example.invalid',canManage:false,marketingAvailable:false}};
  const openai={configured:true,canManage:true,source:'environment',environmentConfigured:true,revision:'qa-openai-1',connectionTest:null,liveVerified:false};
  const livekit={configured:true,canManage:true,source:'environment',environmentConfigured:true,url:providerUrl,apiKeyConfigured:true,secretConfigured:true,revision:'qa-livekit-1',connectionTest:null};
@@ -189,7 +189,7 @@ for(const width of [390,1366]){
    await expect(workspace.getByRole('heading',{name:loadError,exact:true})).toBeVisible();
    expect(proof.requestedMailState).toBe(1);
    await workspace.getByRole('button',{name:'Opnieuw laden',exact:true}).click();
-   await expect(workspace.locator('.cm-template-list>button')).toHaveCount(17);
+   await expect(workspace.locator('.cm-template-list>button')).toHaveCount(18);
    await expect(workspace.getByRole('heading',{name:loadError,exact:true})).toHaveCount(0);
    expect(proof.requestedMailState).toBe(2);expect(proof.mailResponses).toEqual([503,200]);
    await expect(workspace.locator('.cm-editor>header h2')).toHaveText(templatesName('books-ready'));

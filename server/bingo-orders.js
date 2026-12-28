@@ -1,3 +1,4 @@
+import {familyBooksWizardEnabled} from './family-books.js';
 import {refreshAges} from './player-identity.js';
 import {BingoError,playerGame} from './bingo-model.js';
 import {salesChange,assertPrintAccess,orderingConfig,orderingAvailable,orderShow,orderById,createOrder,setPaymentLink,reportOrderPaid,closeOrder,confirmOrderPayment,fulfillOrder,failOrderIssuance,assignOrderBook,projectOrder,reconcileOrderPayment,paymentReceiptHash,changeOrderedShow,orderPaymentVerified} from './bingo-order-model.js';
@@ -35,8 +36,8 @@ export async function handleBingoOrders({path,request,url,body,requestId,user,em
  // Time-sensitive model checks use the fresh clock supplied for each CAS attempt.
  const receiptClaim=(_game,result)=>result?.payment?.state==='verified'&&result.payment.receiptHash?{receiptHash:result.payment.receiptHash,orderId:result.id}:null;
  const response=async(orderId,status=200,family=null)=>{
-  const game=(await store.game(gameId)).data,order=orderId?orderById(game,orderId):null;
-  return json({...snapshots(game,user,admin,Date.now()),...(order?{order:projectOrder(order,game,{admin})}:{}),game:admin?hostGame(game):playerGame(game,user),...(family?{family:refreshAges(family)}:{})},status);
+  const game=(await store.game(gameId)).data,order=orderId?orderById(game,orderId):null,currentFamily=admin?null:(await store.family(user,email)).data;
+  return json({...snapshots(game,user,admin,Date.now()),...(order?{order:projectOrder(order,game,{admin})}:{}),game:admin?hostGame(game):playerGame(game,user,currentFamily,{familyBooksEnabled:familyBooksWizardEnabled(env,game)}),...(family?{family:refreshAges(family)}:{})},status);
  };
  const issue=async order=>{
   try{

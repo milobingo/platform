@@ -52,7 +52,9 @@ function engineFor(game){
 }
 async function apiHarness(t){
  const db=createSqliteDatabase(':memory:'),store=new BingoStore(db),game=makeGame({brandId:'milo',title:'Automatische voorbereiding',date:'2027-01-01T18:00:00Z'},'host','https://studio.example');
- generateBooks(game,1,'auto-prepare-books');game.books[0].accountId='family';game.books[0].name='Deelnemer';await store.create(game);
+ const profile={id:'preparation-player',name:'Deelnemer',age:35};
+ await store.editFamily('family','family@example.invalid',family=>Object.assign(family,{ownerName:profile.name,onboardingComplete:true,accountProfileId:profile.id,profiles:[profile]}));
+ generateBooks(game,1,'auto-prepare-books');Object.assign(game.books[0],{accountId:'family',profileId:profile.id,name:profile.name,age:profile.age});await store.create(game);
  const originalFetch=globalThis.fetch,originalStorage=globalThis.sessionStorage,backup=new Map(),requests=[];
  globalThis.sessionStorage={setItem:(key,value)=>backup.set(key,value),getItem:key=>backup.get(key)||null,removeItem:key=>backup.delete(key)};
  let failWrites=false,delay=null;

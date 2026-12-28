@@ -272,7 +272,7 @@ test('a second tab keeps its unsaved input when the show starts elsewhere and ad
  for(const held of ['bingo-window','call-hold'])await t.test(held,async()=>{
   const {e}=await rig({live:true}),db=createSqliteDatabase(':memory:'),store=new BingoStore(db),requests=[];
   try{
-   const game=makeGame({brandId:'milo',title:'Twee regievensters',date:'2027-01-01T18:00:00Z'},'two-tab-host',location.origin);generateBooks(game,1,'second-tab-book');game.books[0].accountId='family';game.books[0].name='Noor';await store.create(game);e.acceptGame(hostCopy(game),true);
+   const game=makeGame({brandId:'milo',title:'Twee regievensters',date:'2027-01-01T18:00:00Z'},'two-tab-host',location.origin);generateBooks(game,1,'second-tab-book');game.books[0].accountId='family';game.books[0].profileId='fictieve-noor';game.books[0].name='Noor';await store.create(game);await store.editFamily('family','family@example.test',family=>{family.profiles=[{id:'fictieve-noor',name:'Noor',age:9}];});e.acceptGame(hostCopy(game),true);
    const request=async(path,options={})=>handleBingo(new Request(location.origin+path,{...options,headers:{...options.headers,Origin:location.origin}}),{DB:db,AUTH_IDENTITY:{user:'two-tab-host',email:'host@example.test',admin:true}});
    const post=async(action,body={})=>{const response=await request('/api/bingo/games/'+game.id+'/'+action,{method:'POST',headers:{'Content-Type':'application/json','X-Vlampie-Bingo':'1'},body:JSON.stringify({...body,regieId:'other-tab',requestId:crypto.randomUUID()})});assert.equal(response.status,200);};
    await post('start');await post('activate',{blockIndex:game.plan.blocks.findIndex(block=>block.type==='round'),goalIndex:0});

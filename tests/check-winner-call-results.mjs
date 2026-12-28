@@ -12,7 +12,7 @@ for(const roundIndex of [0,1,2,3])for(const tied of [false,true])test(`round ${r
  const card=[...g.books[0].cards[roundIndex]],numbers=card.filter(Boolean),replacement=Array.from({length:15},(_,i)=>i+1).find(n=>!numbers.includes(n));
  g.books[1].cards[roundIndex]=[...card];g.books[2].cards[roundIndex]=[...card];g.books[2].cards[roundIndex][0]=replacement;
  g.books.forEach((b,i)=>Object.assign(b,{accountId:'fictional-family-'+i,profileId:'fictional-child-'+i,name:['Noor','Sam','Mila'][i],admitted:true}));
- g.state.drawn=[...numbers,replacement];const families=g.books.map(()=>familyDefault());
+ g.state.drawn=[...numbers,replacement];const families=g.books.map(book=>({...familyDefault(),profiles:[{id:book.profileId,name:book.name,age:9}]}));
  for(const [i,b]of g.books.entries())beginBingo(g,families[i],b.accountId,'claim-'+i,200000+i);
  assert.equal(claimBook(g,families[2],g.books[2].accountId,g.books[2].id,200010).status,'valid');
  assert.equal(claimBook(g,families[0],g.books[0].accountId,g.books[0].id,g.state.window.endsAt-2).status,'valid');

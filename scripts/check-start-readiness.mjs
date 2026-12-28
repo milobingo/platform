@@ -15,12 +15,12 @@ import {STANDARD_MILO_PROFILE} from '../server/standard-show.js';
 
 function snapshot({brand='milo'}={}){
  const game=makeGame({brandId:brand,title:'Startcontrole',date:'2027-01-01T18:00:00Z',roundCount:1},'host','https://studio.example');
- generateBooks(game,1,'startcheck-books');game.books[0].accountId='family';game.books[0].name='Deelnemer';publishGameRules(game);
+ generateBooks(game,1,'startcheck-books');game.books[0].accountId='family';game.books[0].profileId='startcheck-speler';game.books[0].name='Deelnemer';publishGameRules(game);
  return {game,production:brand,demo:false,dirty:false,working:false,runner:{active:false,index:0,phase:'idle'},apiStatus:{configured:true},voiceMode:'ai',outputConnected:false,stage:{production:'milo',hostId:'milo',camera:'wide',paused:false},characters:[{id:'milo',name:'Milo'}],voicePhase:'idle',voiceText:'',previewCamera:'wide',showRuntime:{},now:Date.now()};
 }
 const row=(s,id,live)=>startReadiness(s,live).rows.find(item=>item.id===id);
 async function actualStart(t,s){
- const db=createSqliteDatabase(':memory:'),store=new BingoStore(db);t.after(()=>db.close());await store.create(s.game);
+ const db=createSqliteDatabase(':memory:'),store=new BingoStore(db);t.after(()=>db.close());await store.create(s.game);await store.editFamily('family','family@example.test',family=>{family.profiles=[{id:'startcheck-speler',name:'Deelnemer',age:9}];});
  const before=JSON.stringify((await store.game(s.game.id)).data);
  const response=await handleBingo(new Request(`https://studio.example/api/bingo/games/${s.game.id}/start`,{method:'POST',headers:{Origin:'https://studio.example','X-Vlampie-Bingo':'1','Content-Type':'application/json'},body:JSON.stringify({requestId:crypto.randomUUID(),regieId:'startcheck-regie'})}),{DB:db,AUTH_IDENTITY:{user:'host',email:'host@example.test',admin:true}});
  const data=await response.json(),after=JSON.stringify((await store.game(s.game.id)).data);
@@ -235,4 +235,21 @@ test('Milo distinguishes a connected output from the selected audio route before
   assert.deepEqual(s.game,before);assert.deepEqual(h.errors,[]);
   const vlampie=snapshot({brand:'vlampie'});vlampie.outputConnected=true;vlampie.outputRouting=false;h.window.renderTest('regie',vlampie,operator);await tick();assert.equal(h.document.querySelector('.rd-console-status>.rd-output-ready').textContent,'Uitvoer verbonden');
  }finally{h.close();}
+});
+
+
+test('Gezinsboekjes: onverdeeld eigendom geldt niet als digitaal startbewijs',async t=>{
+ const s=snapshot();delete s.game.books[0].profileId;
+ assert.equal(row(s,'accounts').status,'blocked');
+ assert.match(row(s,'accounts').detail,/speler/);
+ const api=await actualStart(t,s);assert(api.response.status>=400);assert.equal(api.after,api.before);
+});
+
+test('Gezinsboekjes: actuele hoststatistiek blokkeert een ongeldig oud profiel',()=>{
+ const s=snapshot();s.game.familyBookStats={owned:1,assigned:0,pendingAssignment:1,digitalEligible:0};
+ assert.equal(row(s,'accounts').status,'blocked');
+ s.game.familyBookStats={owned:1,assigned:1,pendingAssignment:0,digitalEligible:1};
+ assert.equal(row(s,'accounts').status,'ready');
+ assert.match(row(s,'accounts').detail,/1 digitaal speelklare boekjes/);
+ delete s.game.familyBookStats;assert.equal(row(s,'accounts').status,'ready');
 });

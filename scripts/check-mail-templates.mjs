@@ -6,8 +6,8 @@ const origin='https://bingo.test';
 const render=(id='newsletter',options={})=>renderMailTemplate(id,{brandId:'milo',origin,from:'organisatie@voorbeeld.invalid',to:'ouder@voorbeeld.invalid',context:sampleMailContext(id,'milo',origin),...options});
 const bad=fn=>assert.throws(fn,e=>e.status===400&&e.code==='mail_template');
 
-test('the14 source messages plus3 operational messages have a complete email frame, plain alternative and the correct production identity',()=>{
- assert.equal(MAIL_TEMPLATES.length,17);assert.equal(new Set(MAIL_TEMPLATES.map(x=>x.id)).size,17);
+test('the 14 source messages plus 3 operational messages and the targeted distribution reminder have a complete email frame, plain alternative and the correct production identity',()=>{
+ assert.equal(MAIL_TEMPLATES.length,18);assert.equal(new Set(MAIL_TEMPLATES.map(x=>x.id)).size,18);
  for(const brandId of ['milo','vlampie'])for(const t of listMailTemplates(brandId)){
   const payload=render(t.id,{brandId,context:sampleMailContext(t.id,brandId,origin)});
   assert.deepEqual(payload.to,['ouder@voorbeeld.invalid']);assert(payload.text.length>120);assert(payload.html.includes('<table role="presentation"'));

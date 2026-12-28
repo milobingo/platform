@@ -31,6 +31,9 @@ for (const dependency of ['pg', 'ws']) {
 // before activation. Runtime credentials never enter this build environment.
 await mkdir(`${root}/.milo`, {recursive:true});
 await build({entryPoints:['scripts/deploy/runtime-audit.mjs'],outfile:`${root}/.milo/runtime-audit.mjs`,bundle:true,platform:'node',format:'esm',target:'node24',packages:'external',logLevel:'warning'});
+// The reminder worker runs outside Next's bundled chunks. Include its SDK
+// dependencies while retaining the two separately packaged native transports.
+await build({entryPoints:['scripts/run-family-book-reminders.mjs'],outfile:`${root}/.milo/family-book-reminders.mjs`,bundle:true,platform:'node',format:'esm',target:'node24',external:['pg','ws'],logLevel:'warning'});
 await writeFile(`${root}/.milo/schema-tables.json`,JSON.stringify([...(await loadManifest()).tables.keys()].sort())+'\n');
 // The protected VPS build is ephemeral: its compiler cache is never reused.
 // Release it after packaging so the sealer can keep its 4 GiB free-space floor.

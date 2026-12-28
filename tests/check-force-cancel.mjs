@@ -12,7 +12,7 @@ async function fixture(t,{window=false,result=false,hold=false,status='running'}
  generateBooks(game,2,'cancel-fixture-books');game.books.forEach((b,i)=>Object.assign(b,{accountId:'family',profileId:'child-'+i,name:'Kind '+i}));game.status='running';
  activateBlock(game,game.plan.blocks.findIndex(b=>b.type==='round'));activeGoal(game).pattern.cells=[0];game.books.forEach(b=>b.cards[0][0]=1);game.state.drawn=[1];game.state.deck=[1,2,...Array.from({length:73},(_,i)=>i+3)];game.state.history=[{roundIndex:0,drawn:[4,5],closedAt:123}];
  game.orders=[{id:'preserved-order',status:'fulfilled',amountCents:500,serviceEvents:[{eventId:'prior-service-event'}]}];game.mailDomainEvents=[{eventId:'prior-prize-mail-event'}];
- if(window){const family=familyDefault();beginBingo(game,family,'family','initial-announcement',Date.now()-40000);claimBook(game,family,'family',game.books[0].id,game.state.window.startedAt+1);}
+ if(window){const family={...familyDefault(),profiles:game.books.map(book=>({id:book.profileId,name:book.name,age:9}))};beginBingo(game,family,'family','initial-announcement',Date.now()-40000);claimBook(game,family,'family',game.books[0].id,game.state.window.startedAt+1);}
  if(result){game.results=[{id:'unpublished-result',type:'bingo',winner:{accountId:'family',profileId:'child-0',bookId:game.books[0].id,name:'Kind 0',ticket:'0001'},entrants:[{bookId:game.books[0].id,name:'Kind 0',ticket:'0001'}],prize:{title:'Voorbeeldprijs'},acknowledged:false,createdAt:123,roundIndex:0,goalIndex:0}];game.state.phase='result';game.state.resultId='unpublished-result';}
  if(hold){game.state.callId='unclosed-call';game.state.drawHold={id:'unclosed-call',callId:'unclosed-call',checkpoint:{drawn:[1],lastNumber:1}};}
  game.status=status;await store.create(game);

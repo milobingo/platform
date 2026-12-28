@@ -1,3 +1,4 @@
+import {bookDigitallyEligible} from './book-eligibility.js';
 import {bookCanParticipate} from './bingo-model.js';
 import {LIVE_CALL_LINES} from '../public/live-call-script.js';
 import {FIXED_SHOW_SPEECH} from '../public/bingo-speech.js';
@@ -36,17 +37,17 @@ export function ensureWinnerCallCue(game,result,now=Date.now()){
  return cue;
 }
 export function assertCallCueProgress(game){if(game.brandId==='milo'&&(game.callCues||[]).some(c=>c.source!=='manual'&&!(c.source==='random'&&c.status==='deferred')&&openCallCue(c)))failure('Rond eerst de geplande belkaart af of sla dit belmoment bewust over.','call_cue_open');}
-export function callEntryAvailability(game,entry,now=Date.now(),{blockedAccounts=new Set()}={}){
+export function callEntryAvailability(game,entry,now=Date.now(),{blockedAccounts=new Set(),families=null}={}){
  if(!entry||!entry.child)return {available:false,reason:'Geen deelnemend kind.'};
- if(blockedAccounts.has(entry.accountId)||!game.books.some(b=>b.accountId===entry.accountId&&b.profileId===entry.profileId&&bookCanParticipate(game,b)))return {available:false,reason:'Geen geldig deelnemend boekje.'};
+ if(blockedAccounts.has(entry.accountId)||!game.books.some(b=>b.accountId===entry.accountId&&b.profileId===entry.profileId&&(families?bookDigitallyEligible(game,b,families.get(entry.accountId),entry.accountId):bookCanParticipate(game,b))))return {available:false,reason:'Geen geldig deelnemend boekje.'};
  if(!game.production?.calls?.enabled||entry.callConsentEnabled!==true||!entry.callConsentAt||entry.parentConsent!==true)return {available:false,reason:'Geen actuele beltoestemming voor dit kind en deze show.'};
  if(!entry.callPresenceAt||entry.callPresenceAt>now+5000||now-entry.callPresenceAt>CALL_PRESENCE_MS)return {available:false,reason:'De familieapp van dit kind is niet bereikbaar.'};
  if(entry.micChecked!==true||entry.headphones!==true||entry.connectionChecked!==true||!entry.technicalReadyAt||entry.technicalGameId&&entry.technicalGameId!==game.id||entry.technicalContext&&entry.technicalContext!==entry.callPresenceContext)return {available:false,reason:'Microfoon, koptelefoon of verbinding moeten opnieuw worden gecontroleerd.'};
  return {available:true,reason:'Toestemming, app en apparatuur zijn klaar.'};
 }
-export function eligibleCallEntries(game,now=Date.now(),{random=false,blockedAccounts=new Set()}={}){
+export function eligibleCallEntries(game,now=Date.now(),{random=false,blockedAccounts=new Set(),families=null}={}){
  const prior=new Set((game.callHistory||[]).filter(h=>h.invitedAt).map(h=>JSON.stringify([h.accountId,h.profileId]))),seen=new Set();
- return (game.participation||[]).filter(e=>{const key=JSON.stringify([e.accountId,e.profileId]);if(seen.has(key)||random&&prior.has(key)||!callEntryAvailability(game,e,now,{blockedAccounts}).available)return false;seen.add(key);return true;});
+ return (game.participation||[]).filter(e=>{const key=JSON.stringify([e.accountId,e.profileId]);if(seen.has(key)||random&&prior.has(key)||!callEntryAvailability(game,e,now,{blockedAccounts,families}).available)return false;seen.add(key);return true;});
 }
 export function scheduleCallCue(game,body,now=Date.now()){
  if(game.brandId!=='milo')failure('Deze belkaart hoort bij Milo.');
@@ -67,7 +68,7 @@ export function skipCallCue(game,cueId,reason,now=Date.now()){
  const cue=game.callCues?.find(c=>c.id===cueId);if(!cue)failure('Deze belkaart bestaat niet.');if(!openCallCue(cue))return cue;if(cue.callId)failure('Sluit eerst het bestaande gesprek en de terugkeer af.');cue.status='skipped';cue.reason=String(reason||'Overgeslagen door de regie.').slice(0,200);cue.completedAt=now;return cue;
 }
 function fairIndex(n){const limit=Math.floor(4294967296/n)*n;let value;do{value=crypto.getRandomValues(new Uint32Array(1))[0];}while(value>=limit);return value%n;}
-export function reserveCallCue(game,cueId,now=Date.now(),{blockedAccounts=new Set(),randomIndex=fairIndex}={}){
+export function reserveCallCue(game,cueId,now=Date.now(),{blockedAccounts=new Set(),families=null,randomIndex=fairIndex}={}){
  const cue=game.callCues?.find(c=>c.id===cueId);if(!cue)failure('Deze belkaart bestaat niet.');if(!openCallCue(cue)||cue.callId)return {cue,entry:null,replayed:true};
  if(cue.status==='waiting-announcement')failure('Laat eerst de officiële winnaar volledig in beeld en geluid bekendmaken.');
  const higher=game.callCues.find(c=>c.source==='winner'&&c.id!==cue.id&&openCallCue(c));if(cue.source!=='winner'&&higher){cue.status='deferred';cue.reason='De officiële rondewinnaar gaat eerst.';return {cue,entry:null};}
@@ -79,8 +80,8 @@ export function reserveCallCue(game,cueId,now=Date.now(),{blockedAccounts=new Se
  if(cue.source==='winner')entry=game.participation?.find(e=>e.accountId===cue.winner.accountId&&e.profileId===cue.winner.profileId);
  else if(cue.source==='manual')entry=game.participation?.find(e=>e.id===cue.entryId);
  else if(cue.selectedAt){entry=game.participation?.find(e=>e.id===cue.entryId);if(entry&&(game.callHistory||[]).some(h=>h.invitedAt&&h.accountId===entry.accountId&&h.profileId===entry.profileId)){cue.status='skipped';cue.reason='Dit gekozen kind is intussen al uitgenodigd; er wordt niet opnieuw geloot.';cue.completedAt=now;return {cue,entry:null};}}
- else {const eligible=eligibleCallEntries(game,now,{random:true,blockedAccounts});entry=eligible.length?eligible[randomIndex(eligible.length)]:null;}
- const availability=callEntryAvailability(game,entry,now,{blockedAccounts});if(!availability.available){cue.status='skipped';cue.reason=availability.reason;cue.completedAt=now;return {cue,entry:null};}
+ else {const eligible=eligibleCallEntries(game,now,{random:true,blockedAccounts,families});entry=eligible.length?eligible[randomIndex(eligible.length)]:null;}
+ const availability=callEntryAvailability(game,entry,now,{blockedAccounts,families});if(!availability.available){cue.status='skipped';cue.reason=availability.reason;cue.completedAt=now;return {cue,entry:null};}
  cue.selectedAt??=now;cue.entryId=entry.id;cue.profileId=entry.profileId;cue.accountId=entry.accountId;cue.name=entry.name;return {cue,entry};
 }
 export function completeCallCue(game,call,now=Date.now()){

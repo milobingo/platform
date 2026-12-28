@@ -1,3 +1,4 @@
+import {bookDigitallyEligible} from './book-eligibility.js';
 import {BingoError,assertShowNotCancelled,assertDrawAvailable,bookCanParticipate} from './bingo-model.js';
 import {assertVlampieV5FixtureAccess,assertVlampieV5ProfileAccess,isPrivateVlampieV5Record} from './vlampie-v5-fixture.js';
 import {isProgrammeTestFixture} from './programme-test-fixture.js';
@@ -70,11 +71,8 @@ async function families(db,ids){
  }
  return rows;
 }
-function linked(game,book,family){
- return family&&!family.blocked&&!family.blockedGames?.[game.id]&&!game.blockedAccounts?.includes(book.accountId)&&
-  !!book.profileId&&!!book.accountId&&!book.blocked&&!book.blockedForShow&&bookCanParticipate(game,book)&&
-  family.profiles?.some(p=>p.id===book.profileId&&!p.blocked&&!p.revokedAt);
-}
+function linked(game,book,family){return bookDigitallyEligible(game,book,family);}
+
 async function allowFamily(db,game,user){
  const family=(await families(db,[user])).get(user);
  if(!game.books.some(b=>b.accountId===user&&linked(game,b,family)))forbidden();
