@@ -1,3 +1,5 @@
+import {StudioEngine} from '../frontend/engine.js';
+import {handleBingo} from '../server/bingo.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {handleVlampieV5Remote} from '../server/vlampie-v5-remote.js';
@@ -62,4 +64,21 @@ test('native source TAKE binds the shot shown on the tablet and rejects missing 
  assert.throws(()=>validateRegiedeckCommand(h.game,output,'source.take',{source:'3d',camera:'desk'},false,now),/preview/);
  assert.deepEqual(validateRegiedeckCommand(h.game,output,'source.take',{source:'3d',camera:'wide'},false,now),{source:'3d',camera:'wide'});
  show.preview.camera='desk';assert.throws(()=>validateRegiedeckCommand(h.game,output,'source.take',{source:'3d',camera:'wide'},false,now),/preview/);
+});
+
+test('manual Windows pause stays independent of a waiting tablet command and expired tablet heartbeat',async t=>{
+ const original=globalThis.fetch;t.after(()=>{globalThis.fetch=original;});
+ for(const action of ['camera.prepare','draw']){
+  const h=await deckFixture(t);await h.pair();const queued=await h.command(action,action==='camera.prepare'?{camera:'wide'}:{}),command=queued.result.command;await h.remote({action:'claim',commandId:command.id});
+  await h.store.mutate(h.game.id,{},g=>{g.v5Remote.grant.lastSeenAt=Date.now()-8000;});
+  const writes=[],engine=Object.assign(Object.create(StudioEngine.prototype),{game:await h.read(),clientId:h.clientId,demo:false,production:'vlampie',vlampieV5Active:false,regieDeckExecution:{...command,gameId:h.game.id},acceptGame(game){this.game=game;}});
+  globalThis.fetch=async(path,init)=>{const body=JSON.parse(init.body);writes.push(body);return handleBingo(h.req(path,body,'X-Vlampie-Bingo'),h.env);};
+  await engine.post('pause',{paused:true});assert.equal((await h.read()).state.paused,true);assert.equal(writes[0].remoteCommandId,undefined);assert.notEqual(writes[0].requestId,command.id+'-'+action);
+ }
+});
+test('a completed tablet draw cannot lend its identity to the next Windows draw',async t=>{
+ const h=await deckFixture(t),writes=[],engine=Object.assign(Object.create(StudioEngine.prototype),{game:structuredClone(h.game),clientId:h.clientId,demo:false,production:'vlampie',vlampieV5Active:false,acceptGame(){}}),command={id:crypto.randomUUID(),gameId:h.game.id,action:'draw',epoch:h.game.state.epoch,drawnCount:0};engine.regieDeckExecution=command;
+ const original=globalThis.fetch;t.after(()=>{globalThis.fetch=original;});globalThis.fetch=async(_path,init)=>{writes.push(JSON.parse(init.body));return Response.json({});};
+ await engine.post('reserve');await engine.post('commit',{token:'reserved'});engine.game.state.drawn.push(1);await engine.post('reserve');
+ assert.equal(writes[0].requestId,command.id+'-reserve');assert.equal(writes[1].requestId,command.id+'-commit');assert.equal(writes[0].remoteCommandId,command.id);assert.equal(writes[1].remoteCommandId,command.id);assert.equal(writes[2].remoteCommandId,undefined);assert.notEqual(writes[2].requestId,command.id+'-reserve');
 });

@@ -3,10 +3,10 @@ import {deckSystemRequest} from './regiedeck-client.js';
 export async function executeDeckCommand(command,{engine,gameId,binding,ensure,request=deckSystemRequest}){
  ensure();const name=command.action,payload=command.payload||{},id=command.id;
  if(['pause','resume','emergency'].includes(name)){
-  const paused=name!=='resume';
-  if(name==='emergency'){await engine.post('pause',{paused:true});engine.director?.pause();}
-  else if(await engine.pause(paused)===false)throw Error('De bestaande regie heeft de pauze of hervatting geweigerd.');
-  ensure();if(engine.game.state.paused!==paused)await engine.post('pause',{paused});
+  const paused=name!=='resume',receipt={requestId:id+'-'+name,remoteCommandId:id};
+  if(name==='emergency'){await engine.post('pause',{paused:true,...receipt});engine.director?.pause();}
+  else if(await engine.pause(paused,receipt)===false)throw Error('De bestaande regie heeft de pauze of hervatting geweigerd.');
+  ensure();await engine.post('pause',{paused,...receipt});
   if(name==='emergency'){engine.stopSpeech();engine.audio?.pause();if(payload.fallback)await request('/api/studio-3d?game='+gameId,{...binding,action:'source-take',source:'2d',transition:'cut',durationMs:0,requestId:id},'X-Milo-Studio-3D');}
  }else if(name==='camera.prepare'){engine.previewCamera=payload.camera;engine.emit();}
  else if(name==='camera.take'){if(engine.previewCamera!==payload.camera)throw Error('De preview op de regietafel is gewijzigd.');await engine.takeScene();}

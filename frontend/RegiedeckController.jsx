@@ -27,7 +27,7 @@ export function useRegiedeckController({s,engine}){
     try{
      const claim=await deckRequest(gameId,{...binding,action:'claim',commandId:command.id,requestId:crypto.randomUUID()},{signal:abort.signal});
      if(claim.result?.command?.status!=='applying')return;
-     await engine.refresh();ensure();engine.regieDeckExecution={...command,gameId};
+     await engine.refresh();ensure();engine.regieDeckExecution=['draw','start','cue.next'].includes(command.action)?{...command,gameId,epoch:engine.game.state.epoch,drawnCount:engine.game.state.drawn.length}:null;
      await executeDeckCommand(command,{engine,gameId,binding,ensure});
      const end=Date.now()+16500;
      for(;;){

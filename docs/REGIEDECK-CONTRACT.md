@@ -12,6 +12,8 @@ Toegelaten opdrachten: hold/hervat, officiële bal, voorfase, officiële start, 
 
 De uitbreiding maakt de voorfase nu ook als gedelegeerde opdracht beschikbaar. De Windows-tab voert haar via de bestaande `moments`-route uit. Dat verandert de scheiding tussen `draft`, intro-intentie en officiële bingostart niet. Programmacues blijven op de bestaande media-/outputbinding werken; het tablet kan `playing` of `ended` niet zelf bevestigen.
 
+De tabletidentiteit wordt uitsluitend aan de bijbehorende engineactie gekoppeld. Hold/hervat gebruikt een expliciete requestidentiteit; een handmatige Windows-pauze leent geen actieve tablet-ID, ook niet tijdens wachten op native/media-ACK of na tabletuitval. Een afgeronde tabletopdracht kan geen identiteit doorgeven aan de volgende Windows-trekking.
+
 Een succesvolle ACK wordt opnieuw op de server gecontroleerd: officiële commit en requestreceipt, opgeslagen voorfase/showmoment, toegepaste native opdracht met dezelfde generatie, bevestigde brontransitie of werkelijke mediareadiness/afspeelmelding. Een 2D-TAKE vereist de terugmelding van het huidige uitzendvenster voor het gepubliceerde shot. Een 2D-preview is expliciet een ACK van de regietafel en geen OBS-bewijs. Geen status wordt afgeleid uit de aanwezigheid van een knop, timer of demoasset.
 
 De tabletrespons bevat alleen de bevestigde publieke balstand, actuele cue, echte events, beperkte systeemstatus, eigen programmacues en afgeronde officiële uitslagen. Reserveringsnummer/token, koppelhash, native grants, familiesleutels en een verborgen lotingswinnaar ontbreken. Buffer of online aanwezigheid wordt niet verzonnen als het bestaande systeem die niet meldt.
