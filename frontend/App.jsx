@@ -1,3 +1,4 @@
+import {useRegiedeckController,RegiedeckConnect} from './RegiedeckController.jsx';
 import ShowDesk,{MomentDriver,LiveDriver,CueLink,PrizeArt,Png} from '../momenten/ShowDesk.jsx'
 import {Signal,ObsSignal,useMoment} from '../momenten/Beeld.jsx'
 import {send as sendMoment} from '../momenten/store.js'
@@ -72,6 +73,7 @@ function castImage(c){return c.asset||CHARACTERS[c.id]?.asset;}
 function Avatar({c,size='normal'}){return <span className={'mf-avatar '+size} style={{'--actor-color':c?.color||'#8954d6'}}><img src={castImage(c||CHARACTERS.vlampie)} alt="" loading="lazy"/></span>;}
 function BusyButton({s,children,...props}){return <Button {...props} disabled={s.working||props.disabled}>{s.working?'Even bezig…':children}</Button>;}
 export default function App(){const s=useSyncExternalStore(engine.subscribe,engine.getSnapshot);useEffect(()=>{engine.enableWorkspace();return()=>engine.dispose();},[]);useEffect(()=>{document.body.dataset.brand=s.production;},[s.production]);const route=useRoute();const [menu,setMenu]=useState(false),[modal,setModal]=useState(null),[scriptTab,setScriptTab]=useState('timeline'),[search,setSearch]=useState(''),[v5Profile,setV5Profile]=useState(null);const section=route.split('/')[0],charId=route.split('/')[1],menuTrigger=useRef(null),sidebar=useRef(null);
+ const regiedeck=useRegiedeckController({s,engine});
  const run=async fn=>{try{await fn();}catch(e){engine.fail(e.message);}};
  useEffect(()=>{if(!menu)return;const previous=document.activeElement,root=sidebar.current,prior=document.body.style.overflow;document.body.style.overflow='hidden';const items=()=>[...root.querySelectorAll('a[href],button:not([disabled]),select')].filter(el=>!el.hidden&&(!el.getClientRects||el.getClientRects().length));items()[0]?.focus();const key=e=>{if(e.key==='Escape'){e.preventDefault();setMenu(false);}if(e.key==='Tab'){const list=items();if(!list.length)return;if(e.shiftKey&&document.activeElement===list[0]){e.preventDefault();list.at(-1).focus();}else if(!e.shiftKey&&document.activeElement===list.at(-1)){e.preventDefault();list[0].focus();}}};document.addEventListener('keydown',key);return()=>{document.removeEventListener('keydown',key);document.body.style.overflow=prior;(menuTrigger.current||previous)?.focus?.();};},[menu]);
  useEffect(()=>{const screen=matchMedia('(min-width:981px)'),close=()=>{if(screen.matches)setMenu(false);};screen.addEventListener?.('change',close);return()=>screen.removeEventListener?.('change',close);},[]);
@@ -117,6 +119,7 @@ export default function App(){const s=useSyncExternalStore(engine.subscribe,engi
   media:<ShowElements s={s} engine={engine} run={run}/>,show:<section className="v5-panel"><header><h2>{s.game.title}</h2><Badge tone={showMood(s.game)[1]}>{showMood(s.game)[0]}</Badge></header><p>{formatDate(s.game.date)} · {s.game.plan.blocks.filter(block=>block.type==='round').length} rondes · {s.game.plan.blocks.length} showmomenten · {s.game.books.length} boekjes</p><div className="v5-inline"><a href="#/shows" className="mf-btn secondary">Shows</a><Button icon={Copy} onClick={()=>choose('duplicate',{source:s.game})}>Show dupliceren</Button><Button icon={Plus} onClick={()=>choose('new')}>Nieuwe show</Button><a href="#/settings" className="mf-btn secondary">Showinstellingen openen</a></div><p>Dit dossier deelt dezelfde deelnemers, spelregels en officiële spelstand met de bestaande regie. Een andere werkruimte openen verandert de programmabron niet.</p></section>,
   calls:<VlampieV5CallPanel s={s} engine={engine} profile={v5Profile} run={run}/>
  }}/>}
+ {!s.demo&&['live','vlampie-v5'].includes(section)&&<RegiedeckConnect controller={regiedeck} gameId={s.game.id}/>}
  {section==='live'&&(differentShow
    ? <div className="app-loading" role="status"><div><p>{s.error||(/^[a-f0-9-]{36}$/.test(charId)?'De gekozen show wordt geladen…':'Kies een geldige show om de regie te openen.')}</p><Button onClick={()=>go('shows')}>Naar de shows</Button></div></div>
    : compactLive

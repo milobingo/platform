@@ -364,6 +364,7 @@ export class StudioEngine{
   // after an exhausted retry too, without exposing a reservation in snapshots.
   const key=v5?JSON.stringify([id,this.game.state.epoch,this.game.state.drawn.length,action,body.token||null]):null;
   if(v5){this.vlampieV5Intents??=new Map();if(!this.vlampieV5Intents.has(key))this.vlampieV5Intents.set(key,crypto.randomUUID());body={...body,requestId:this.vlampieV5Intents.get(key)};}
+  const deck=this.regieDeckExecution;if(deck&&deck.gameId===id&&['start','activate','reserve','commit','pause'].includes(action))body={...body,requestId:deck.id+'-'+(action==='pause'?deck.action:action),...(['reserve','commit','pause'].includes(action)?{remoteCommandId:deck.id}:{})};
   const remote=this.v5RemoteExecution;if(remote&&remote.gameId===id&&['reserve','commit','pause'].includes(action))body={...body,requestId:remote.id+'-'+(action==='pause'?remote.action:action),remoteCommandId:remote.id};
   const r=await bingoApi('/games/'+id+(action?'/'+action:''),{method:'POST',body:{...body,regieId:this.clientId}});
   if(v5)this.vlampieV5Intents.delete(key);if(r.game&&id===this.game.id)this.acceptGame(r.game);return r;

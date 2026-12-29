@@ -151,7 +151,7 @@ export async function dispatchNodeRequest(request,{env,authClientFactory,provide
   else if(path==='/api/vlampie-v5/operations')response=await handleVlampieV5Operations(cleanRequest,verifiedEnv);
   else if(path==='/api/vlampie-v5/bank')response=await handleVlampieV5Bank(cleanRequest,verifiedEnv);
   else if(path==='/api/vlampie-v5/presenter')response=await handleVlampieV5Presenter(cleanRequest,verifiedEnv);
-  else if(path==='/api/vlampie-v5/remote'||path==='/api/vlampie-v5/screens')response=await handleVlampieV5Remote(cleanRequest,verifiedEnv);
+  else if(path==='/api/regiedeck'||path==='/api/vlampie-v5/remote'||path==='/api/vlampie-v5/screens')response=await handleVlampieV5Remote(cleanRequest,verifiedEnv);
   else if(path==='/api/vlampie-v5/media'||path.startsWith('/api/vlampie-v5/media/'))response=await handleVlampieV5Media(cleanRequest,verifiedEnv);
   else if(path==='/api/vlampie-v5/prizes')response=await handleVlampieV5Prizes(cleanRequest,verifiedEnv);
   else if(path.startsWith('/api/broadcast/'))response=cleanRequest.method==='POST'&&path.endsWith('/control')?await providerOperation((locked,guardedFetch)=>handleProgramBroadcast(cleanRequest,locked,guardedFetch)):await handleProgramBroadcast(cleanRequest,verifiedEnv,providerFetch);
