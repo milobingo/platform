@@ -1,12 +1,13 @@
+import {assertRegiedeckAccess} from './regiedeck-contract.js';
 import {BingoError} from './bingo-model.js';
 import {assertVlampieV5ProfileAccess} from './vlampie-v5-fixture.js';
 
 export const V5_REMOTE_ACTIONS=Object.freeze(['pause','resume','draw','repeat','camera.prepare','camera.take','applause','confetti']);
-export const remoteStateKey=game=>JSON.stringify([game.status,game.cancelledAt||null,game.state.epoch,game.state.blockIndex,game.state.roundIndex,game.state.goalIndex,game.state.phase,game.state.paused,game.state.drawn,game.state.pending?.token||null,game.state.window?.id||null,game.state.window?.status||null,game.state.resultId||null,game.state.callId||null,game.state.drawHold||null]);
+export const remoteStateKey=game=>JSON.stringify([game.status,game.cancelledAt||null,game.state.epoch,game.state.blockIndex,game.state.roundIndex,game.state.goalIndex,game.state.phase,game.state.paused,game.state.drawn,game.state.pending?.token||null,game.state.window?.id||null,game.state.window?.status||null,game.state.resultId||null,game.state.callId||null,game.state.drawHold||null,game.showMoments?.preShow?.revision||0,game.preparationRevision||0]);
 export const remoteProblem=(message,code='remote_unavailable',status=409)=>new BingoError(message,status,code);
 export function remoteProducer(game,output,binding,now=Date.now()){
  const p=output?.producer,c=game.state.control;
- if(game.status!=='running'||game.cancelledAt||p?.gameId!==game.id||p.id!==binding.clientId||p.instanceId!==binding.instanceId||p.generation!==binding.generation||p.until<=now||c?.id!==p.id||c.until<=now)throw remoteProblem('De actieve regietafel moet deze show bedienen. Verbind de regie opnieuw.','remote_producer');
+ if(!(game.status==='running'||game.status==='draft'&&binding.deck===1)||game.cancelledAt||p?.gameId!==game.id||p.id!==binding.clientId||p.instanceId!==binding.instanceId||p.generation!==binding.generation||p.until<=now||c?.id!==p.id||c.until<=now)throw remoteProblem('De actieve regietafel moet deze show bedienen. Verbind de regie opnieuw.','remote_producer');
  return p;
 }
 export function remoteGrant(game,output,now=Date.now()){
@@ -16,12 +17,12 @@ export function remoteGrant(game,output,now=Date.now()){
 }
 export async function assertRemoteGameMutation(game,{env,body,action,requestId,now=Date.now(),replay=false}={}){
  if(!body.remoteCommandId)return null;
- assertVlampieV5ProfileAccess(env,game,{user:game.ownerId,admin:true});
+ if(game.v5Remote?.grant?.deck===1)assertRegiedeckAccess(env,game,{user:game.ownerId,admin:true});else assertVlampieV5ProfileAccess(env,game,{user:game.ownerId,admin:true});
  const row=await env.DB.prepare('SELECT revision,document FROM studio_outputs WHERE owner_id = ?').bind(game.ownerId).first(),output=row?JSON.parse(row.document):null,grant=remoteGrant(game,output,now),command=(game.v5Remote?.commands||[]).find(entry=>entry.id===body.remoteCommandId);
  if(!command||command.grantId!==grant.id||command.status!=='applying'||command.until<=now||command.generation!==grant.generation||command.clientId!==body.regieId)throw remoteProblem('Deze mobiele opdracht is niet meer actief. Vernieuw eerst de bevestigde stand.','remote_command');
  const suffix=action==='pause'?command.action:action;
  if(requestId!==command.id+'-'+suffix)throw remoteProblem('De mobiele opdracht heeft geen stabiele identiteit.','remote_request');
- const permitted=command.action==='draw'?['reserve','commit'].includes(action):command.action==='pause'?action==='pause'&&body.paused===true:command.action==='resume'?action==='pause'&&body.paused===false:false;
+ const permitted=command.action==='draw'?['reserve','commit'].includes(action):['pause','emergency'].includes(command.action)?action==='pause'&&body.paused===true:command.action==='resume'?action==='pause'&&body.paused===false:false;
  if(!permitted)throw remoteProblem('Deze handeling is niet aan de mobiele regie overgedragen.','remote_action',403);
  if(!replay){
   if(action==='commit'){

@@ -1,0 +1,1 @@
+.regiedeck-connect{display:flex;gap:12px;align-items:center;justify-content:flex-end;margin:8px 0;font-size:14px}.regiedeck-connect>button{min-height:44px;padding:8px 16px;border:1px solid #64748b;border-radius:8px;background:#1b2d49;color:#fff;cursor:pointer}.regiedeck-connect>button:disabled{opacity:.5}.regiedeck-connect input{max-width:100%}
