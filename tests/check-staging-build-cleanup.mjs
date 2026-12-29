@@ -140,9 +140,15 @@ test('packaging calls cleanup only after worker and manifest checks, with the bu
   assert.ok(text.indexOf('const cleanup = await cleanupStagingBuild()')>text.indexOf('stop();'));
 });
 
+// The native broker starts with env -i. CI's PNPM_HOME and config variables
+// must not select a shared store for this separate source-only fixture.
+function lifecycleEnvironment(context,pnpm) {
+  return {PATH:[dirname(process.execPath),...(pnpm?[dirname(pnpm)]:[]),'/usr/bin','/bin'].join(':'),HOME:context.home,TMPDIR:context.tmp,LANG:'C.UTF-8',CI:'true',NEXT_TELEMETRY_DISABLED:'1',COREPACK_ENABLE_NETWORK:'0'};
+}
+
 // Exercise the real pinned runner's exit path after its child removes the
 // completed install. It must not need either deleted tree to finish the build.
-test('pnpm 11.25 lifecycle finishes after the child removes its own install and store',async()=>{
+async function checkPnpmLifecycle() {
   const f=await fixture();
   try {
     await f.file(join(f.source,'scripts/prepare-next.mjs'),'// no preparation in this lifecycle fixture\n');
@@ -154,13 +160,35 @@ test('pnpm 11.25 lifecycle finishes after the child removes its own install and 
     await f.file(join(f.source,'fixture-next/next.cjs'),'#!/usr/bin/env node\nprocess.exit(0);\n');
     await f.file(join(f.source,'package.json'),JSON.stringify({name:'staging-cleanup-fixture',private:true,packageManager:'pnpm@11.25.0',scripts:{build:BUILD},dependencies:{'fixture-next':'file:./fixture-next'}}));
     const pnpm=process.env.STAGING_CLEANUP_TEST_PNPM||process.env.npm_execpath;
-    const executable=pnpm?process.execPath:'pnpm',prefix=pnpm?[pnpm]:[];
-    const options={cwd:f.source,env:{...process.env,HOME:f.context.home,TMPDIR:f.context.tmp,CI:'true',COREPACK_ENABLE_NETWORK:'0',COREPACK_HOME:process.env.COREPACK_HOME||join(userInfo().homedir,'.cache/node/corepack'),PATH:`${dirname(process.execPath)}:${process.env.PATH}`},encoding:'utf8',timeout:15000,maxBuffer:64000};
+    assert.ok(pnpm,'Run this lifecycle check through the pinned pnpm runner or provide STAGING_CLEANUP_TEST_PNPM.');
+    const executable=process.execPath,prefix=[pnpm];
+    const options={cwd:f.source,env:lifecycleEnvironment(f.context,pnpm),encoding:'utf8',timeout:15000,maxBuffer:64000};
     const install=spawnSync(executable,[...prefix,'install','--offline','--ignore-scripts','--force'],options);
     assert.equal(install.error,undefined);assert.equal(install.status,0,install.stderr+install.stdout);
+    const layout=JSON.parse(await readFile(join(f.modules,'.modules.yaml'),'utf8'));
+    assert.equal(layout.storeDir,f.store,'the real install must use only this fixture home');
     const result=spawnSync(executable,[...prefix,'run','build'],options);
     assert.equal(result.error,undefined);assert.equal(result.signal,null);assert.equal(result.status,0,result.stderr+result.stdout);
     assert.equal(await exists(f.modules),false);assert.equal(await exists(f.store),false);
     assert.equal(await exists(join(f.context.home,'keep')),true);assert.equal(await exists(join(f.context.tmp,'keep')),true);
   } finally {await f.close();}
+}
+
+test('pnpm 11.25 lifecycle finishes after the child removes its own install and store',checkPnpmLifecycle);
+
+test('inherited CI pnpm home and store configuration cannot redirect the isolated fixture install',async()=>{
+  const foreign=await mkdtemp('/dev/shm/staging-cleanup-foreign-config-');
+  const overrides={PNPM_HOME:join(foreign,'pnpm-bin'),XDG_DATA_HOME:join(foreign,'xdg-data'),pnpm_config_store_dir:join(foreign,'pnpm-store'),npm_config_store_dir:join(foreign,'npm-store'),npm_config_userconfig:join(foreign,'redirect.npmrc')};
+  const original=Object.fromEntries(Object.keys(overrides).map(key=>[key,process.env[key]]));
+  try {
+    await writeFile(overrides.npm_config_userconfig,`store-dir=${join(foreign,'configured-store')}\n`,{mode:0o600});
+    Object.assign(process.env,overrides);
+    const env=lifecycleEnvironment({home:'/fixture/home',tmp:'/fixture/tmp'},'/fixed/pnpm.mjs');
+    for(const key of Object.keys(overrides))assert.equal(Object.hasOwn(env,key),false);
+    await checkPnpmLifecycle();
+    assert.deepEqual(await readdir(foreign),['redirect.npmrc'],'none of the inherited destinations may be created or used');
+  } finally {
+    for(const [key,value] of Object.entries(original)) {if(value===undefined)delete process.env[key];else process.env[key]=value;}
+    await rm(foreign,{recursive:true,force:true});
+  }
 });
