@@ -11,10 +11,11 @@ export class VlampieV5ProgramOutput {
  constructor(bridge,{fetcher,document=globalThis.document,URL=globalThis.URL,frame=globalThis.requestAnimationFrame?.bind(globalThis)}={}){
   Object.assign(this,{bridge,document,URL,frame});this.fetcher=(...args)=>fetcher(...args);this.ids=new Map();this.seen=new Set();this.epoch=0;
  }
- binding(){
+ binding({allowInactiveNative=false}={}){
   const b=this.bridge,s=b.latest,now=Date.now()+(b.offset||0),p=s?.producer,o=s?.output,mark=s?.snapshot?.vlampieV5,preShow=s?.snapshot?.preShowMedia;
-  const mediaAllowed=mark?.version===1&&mark.profile==='duindorp-v22'&&mark.media===true||preShow?.version===1&&preShow.gameId===p?.gameId&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(preShow.intentId||'');
-  if(!b.isOutput||!b.active||!b.audioReady||b.context?.state!=='running'||!s?.routing||!mediaAllowed||p?.gameId!==b.targetGameId||o?.id!==b.id||o.generation!==p.generation||p.until<=now||o.until<=now||!o.seq||now-s.publishedAt>8000)return null;
+  const nativeMedia=mark?.version===1&&mark.profile==='duindorp-v22'&&mark.media===true;
+  const mediaAllowed=nativeMedia||preShow?.version===1&&preShow.gameId===p?.gameId&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(preShow.intentId||'');
+  if(!b.isOutput||!b.active&&!(allowInactiveNative&&nativeMedia)||!b.audioReady||b.context?.state!=='running'||!s?.routing||!mediaAllowed||p?.gameId!==b.targetGameId||o?.id!==b.id||o.generation!==p.generation||p.until<=now||o.until<=now||!o.seq||now-s.publishedAt>8000)return null;
   return {gameId:p.gameId,outputId:b.id,generation:p.generation};
  }
  async api(binding,body){
@@ -26,7 +27,12 @@ export class VlampieV5ProgramOutput {
  }
  async tick(){
   if(this.disposed)return;const binding=this.binding();
-  if(!binding){this.announcement=renderV5Announcement(this.document,this.announcement,null);this.reset();return;}
+  if(!binding){
+   this.announcement=renderV5Announcement(this.document,this.announcement,null);
+   const recoverable=this.binding({allowInactiveNative:true});
+   if(recoverable&&JSON.stringify(recoverable)===this.key)this.stop('Uitvoer niet actief',false);else this.reset();
+   return;
+  }
   const key=JSON.stringify(binding);if(this.announcement)this.announcement=renderV5Announcement(this.document,this.announcement,this.key===key?this.state?.announcement:null,Date.now()+(this.bridge.offset||0));if(this.busy)return;if(this.key&&this.key!==key)this.reset();this.key=key;this.busy=true;
   try{
    const data=await this.api(binding,{action:'program-poll'});if(this.disposed||JSON.stringify(this.binding())!==key)return;
