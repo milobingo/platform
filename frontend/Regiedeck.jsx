@@ -16,10 +16,10 @@ function MonitorView({kind,studio,camera,source}){
  return <div className={'deck-monitor '+kind}><span>{kind==='preview'?'PREVIEW':'PROGRAM'} · {source?.toUpperCase()||'2D'}</span>{url&&studio?.engine?.connected?(feed.kind==='video'?<video src={url} autoPlay muted playsInline aria-label="Stille Windows-monitor"/>:<img src={url} alt="Laatste Windows-monitorbeeld"/>):<div><Monitor aria-hidden="true"/><small>Geen videofeed gemeld</small></div>}<strong>{camera||'Nog geen shot bevestigd'}</strong></div>;
 }
 function useDeck(gameId){
- const [view,setView]=useState(null),[error,setError]=useState(''),[connectionError,setConnectionError]=useState(''),[now,setNow]=useState(Date.now()),[receivedAt,setReceivedAt]=useState(0),[latency,setLatency]=useState(null),[busy,setBusy]=useState(false),[uncertain,setUncertain]=useState(null),[online,setOnline]=useState(true),[visible,setVisible]=useState(true);
+ const [view,setView]=useState(null),[error,setError]=useState(''),[connectionError,setConnectionError]=useState(''),[now,setNow]=useState(0),[receivedAt,setReceivedAt]=useState(0),[latency,setLatency]=useState(null),[busy,setBusy]=useState(false),[uncertain,setUncertain]=useState(null),[online,setOnline]=useState(true),[visible,setVisible]=useState(true);
  const device=useRef(''),token=useRef(''),latest=useRef(null),lastAt=useRef(0),generation=useRef(0),lock=useRef(false),pending=useRef(null),refreshRef=useRef(null),pollAgain=useRef(false);
  useEffect(()=>{
-  const scope=++generation.current;let polling=false;const abort=new AbortController();device.current=sessionStorage.getItem('vlampie-deck-device')||crypto.randomUUID();sessionStorage.setItem('vlampie-deck-device',device.current);
+  const scope=++generation.current;setNow(Date.now());let polling=false;const abort=new AbortController();device.current=sessionStorage.getItem('vlampie-deck-device')||crypto.randomUUID();sessionStorage.setItem('vlampie-deck-device',device.current);
   token.current=sessionStorage.getItem('vlampie-deck-token:'+gameId)||'';try{pending.current=JSON.parse(sessionStorage.getItem('vlampie-deck-pending:'+gameId)||'null');}catch{pending.current=null;}
   setUncertain(pending.current);setView(null);latest.current=null;lastAt.current=0;setReceivedAt(0);setError('');lock.current=false;setBusy(false);
   const refresh=async()=>{
