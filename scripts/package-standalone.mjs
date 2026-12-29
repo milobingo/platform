@@ -2,7 +2,8 @@ import {cp, readdir, access, rm, realpath, mkdir, writeFile} from 'node:fs/promi
 import {createRequire} from 'node:module';
 import {spawnSync} from 'node:child_process';
 import {resolve, relative, isAbsolute, sep} from 'node:path';
-import {build} from 'esbuild';
+import {build, stop} from 'esbuild';
+import {cleanupStagingBuild} from './deploy/cleanup-staging-build.mjs';
 import {loadManifest} from './deploy/database.mjs';
 
 // Next's standalone server omits public/static assets by design. Include them
@@ -54,4 +55,8 @@ if (process.env.CI === 'true') {
     if (error.code !== 'ENOENT') throw error;
   }
 }
+// Stop the completed bundler before disposing this isolated staging install.
+await stop();
+const cleanup = await cleanupStagingBuild();
+if (cleanup.status !== 'skipped') console.log(JSON.stringify({stagingBuildCleanup:cleanup}));
 console.log('Native standalone-release compleet: server, pg/ws, public, static, SQLite-migraties en read-only runtimecontrole.');
