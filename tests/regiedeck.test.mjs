@@ -53,3 +53,13 @@ test('client freshness rejects wrong show, regressing responses, stale backgroun
  const id=crypto.randomUUID(),deviceId=crypto.randomUUID(),now=Date.now(),view={version:1,gameId:id,revision:4,serverTime:now,connected:true,grant:{deck:true,deviceId,expiresAt:now+10000},commands:[]};
  assert(acceptDeckView(null,view,id));assert(!acceptDeckView(view,{...view,revision:3},id));assert(!acceptDeckView(view,{...view,gameId:'wrong'},id));assert(deckAccess(view,{gameId:id,deviceId,receivedAt:now,now}).active);for(const options of [{now:now+5001},{online:false},{visible:false},{gameId:'wrong'},{now:now+11000}])assert(!deckAccess(view,{gameId:id,deviceId,receivedAt:now,now,...options}).active);
 });
+
+test('native source TAKE binds the shot shown on the tablet and rejects missing or changed preview',async t=>{
+ const h=await deckFixture(t),now=Date.now(),show=initialStudioShow();h.game.technicalFixture={tag:'vlampie-v5-rehearsal-v1'};
+ show.preview.camera='wide';show.engine={lastSeen:now};show.compositor={lastSeen:now};show.grants={engine:{generation:2,expiresAt:now+60000},compositor:{generation:2,expiresAt:now+60000}};
+ const output={producer:{generation:2},studio3d:{shows:{[h.game.id]:show}}};
+ assert.throws(()=>validateRegiedeckCommand(h.game,output,'source.take',{source:'3d'},false,now),/preview/);
+ assert.throws(()=>validateRegiedeckCommand(h.game,output,'source.take',{source:'3d',camera:'desk'},false,now),/preview/);
+ assert.deepEqual(validateRegiedeckCommand(h.game,output,'source.take',{source:'3d',camera:'wide'},false,now),{source:'3d',camera:'wide'});
+ show.preview.camera='desk';assert.throws(()=>validateRegiedeckCommand(h.game,output,'source.take',{source:'3d',camera:'wide'},false,now),/preview/);
+});

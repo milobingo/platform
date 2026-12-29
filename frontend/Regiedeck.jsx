@@ -61,7 +61,7 @@ export default function Regiedeck(){
  const selectShow=id=>{history.replaceState(null,'','/regiedeck?game='+encodeURIComponent(id));setGameId(id);setTab('home');setConfirm(null);};
  const ask=(name,payload={},title=deckLabels[name])=>{if(disabled||confirmLock.current)return;confirmLock.current=true;setConfirm({name,payload,title,gameId,revision:v.revision,stateVersion:v.stateVersion,epoch:state.epoch});};
  const perform=(name,payload={})=>deck.action(name,payload);
- const take=()=>previewSource==='3d'?perform(p?.source==='3d'?'studio.command':'source.take',p?.source==='3d'?{type:'camera.take',payload:{camera:preview,transition:'cut',durationMs:0}}:{source:'3d'}):perform('camera.take',{camera:preview});
+ const take=()=>previewSource==='3d'?perform(p?.source==='3d'?'studio.command':'source.take',p?.source==='3d'?{type:'camera.take',payload:{camera:preview,transition:'cut',durationMs:0}}:{source:'3d',camera:preview}):perform('camera.take',{camera:preview});
  useEffect(()=>{if(!confirm){confirmLock.current=false;return;}lastFocus.current=document.activeElement;dialog.current?.showModal();return()=>{dialog.current?.close();lastFocus.current?.focus?.();};},[confirm]);
  useEffect(()=>{setConfirm(null);},[gameId]);
  const native=(type,payload)=>perform('studio.command',{type,payload});
