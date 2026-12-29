@@ -9,10 +9,11 @@ const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 export function useRegiedeckController({s,engine}){
  const [open,setOpen]=useState(false),[token,setToken]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false);
  const current=useRef({s}),last=useRef(null),locked=useRef(false);current.current={s};
+ const producer=engine.bridge?.latest?.producer,ownsProducer=producer?.id===engine.clientId&&producer?.instanceId===engine.bridge?.id&&producer?.gameId===s.game.id;
  useEffect(()=>{
-  setToken('');setError('');last.current=null;if(s.demo||s.production!=='vlampie'||!s.outputConnected)return;
+  setToken('');setError('');last.current=null;if(s.demo||s.production!=='vlampie'||!ownsProducer)return;
   const gameId=s.game.id,abort=new AbortController();let disposed=false,polling=false;
-  const owned=data=>{const p=data?.deck?.primary,c=data?.control;return p?.id===engine.clientId&&p.instanceId===engine.bridge?.id&&p.until>Date.now()&&c?.id===engine.clientId&&c.until>Date.now();};
+  const owned=data=>{const p=data?.deck?.primary,c=data?.control;return p?.id===engine.clientId&&p.instanceId===engine.bridge?.id&&p.until>data.serverTime&&c?.id===engine.clientId&&c.until>data.serverTime;};
   const poll=async()=>{
    if(polling||disposed)return;polling=true;
    try{
@@ -38,7 +39,7 @@ export function useRegiedeckController({s,engine}){
   };
   void poll();const timer=setInterval(()=>void poll(),1200);
   return()=>{disposed=true;abort.abort();clearInterval(timer);};
- },[s.game.id,s.demo,s.production,s.outputConnected,engine]);
+ },[s.game.id,s.demo,s.production,ownsProducer,engine]);
  const grant=async()=>{
   if(locked.current||busy)return;setBusy(true);setError('');
   try{
