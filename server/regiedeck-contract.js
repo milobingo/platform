@@ -56,6 +56,7 @@ export function validateRegiedeckCommand(game,output,name,input={},confirmed=fal
   if(!isPrivateVlampieV5Record(game)||(name!=='source.take'||input.source!=='2d')&&!status.engine?.connected)fail('Er is geen toegelaten, verbonden Windows-studio.','deck_native');
   if(name==='source.take'){
    if(!['2d','3d'].includes(input.source)||!status.compositor?.connected)fail('De uitzendbrug is niet verbonden.');
+   if(input.source==='3d'&&input.camera!==undefined&&input.camera!==(show.preview?.camera||show.nativeCamera||null))fail('De native preview is gewijzigd. Bereid het shot opnieuw voor.','deck_preview');
    return {source:input.source,camera:show.preview?.camera||show.nativeCamera||null};
   }
   if(!['camera.prepare','camera.take','light.preset','decor.visibility','effect.play','scene.cue','actor.stop'].includes(input.type))fail('Deze native opdracht is niet vrijgegeven.','remote_action',403);
