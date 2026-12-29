@@ -1,4 +1,5 @@
 import {createHash} from 'node:crypto';
+import {ordinaryPreShowMedia,assertPreShowMediaAction} from './preshow-media-scope.js';
 import {BingoStore} from './bingo-store.js';
 import {platformIdentity} from './player-identity.js';
 import {assertVlampieV5Show,vlampieV5Configuration} from './vlampie-v5-policy.js';
@@ -37,6 +38,14 @@ async function readBytes(request,max){
 }
 const cleanName=value=>String(value||'Mediabestand').replace(/[\p{Cc}]/gu,' ').trim().slice(0,100)||'Mediabestand';
 const key=(owner,game,id)=>`vlampie-v5/media/${encodeURIComponent(owner)}/${game}/${id}`;
+function assertMediaAccess(env,game,owner,url,config=vlampieV5Configuration(env,game.id)){
+ if(ordinaryPreShowMedia(game,owner)){
+  if(game.origin!==url.origin)throw problem('Open de intro vanuit de eigen showstudio.',403,'origin');
+  return;
+ }
+ if(!config||owner!==config.ownerId||game.id!==config.gameId||url.origin!==config.environment)throw problem('Deze proefshow is niet beschikbaar.',404,'vlampie_v5_unavailable');
+ assertVlampieV5Show(env,game,owner);
+}
 const programAsset=(game,id,output)=>game.vlampieV5Media?.queue?.some(c=>c.target==='program'&&c.assetId===id&&(game.vlampieV5Media.programme?.previewCueId===c.id||game.vlampieV5Media.programme?.activeCueId===c.id)&&c.preparation?.outputId===output.id&&c.preparation?.generation===output.generation);
 function mediaState(game){return game.vlampieV5Media??={version:1,assets:[],queue:[]};}
 function view(game){
@@ -94,10 +103,9 @@ export async function handleVlampieV5Media(request,env={}){
  try{
   const url=new URL(request.url),access=env.OBS_ACCESS,identity=access?{user:access.ownerId,admin:false}:platformIdentity(request,env),origin=request.headers.get('origin'),write=!['GET','HEAD'].includes(request.method),config=vlampieV5Configuration(env,url.searchParams.get('game')),gameId=url.searchParams.get('game');
   if(!identity.user)throw problem('Log in bij de showstudio.',401,'sign_in');if(!identity.admin&&!access)throw problem('Alleen de bevoegde regie kan deze media openen.',403,'owner_only');
-  if(!config||identity.user!==config.ownerId||gameId!==config.gameId||url.origin!==config.environment)throw problem('Deze proefshow is niet beschikbaar.',404,'vlampie_v5_unavailable');
   if(request.headers.get('sec-fetch-site')==='cross-site'||origin&&origin!==url.origin||write&&(origin!==url.origin||request.headers.get('x-vlampie-v5')!=='1'))throw problem('Gebruik media vanuit de eigen showstudio.',403,'origin');
   if(!env.DB?.prepare||!env.SETTINGS?.get||!env.SETTINGS?.put)throw problem('De private mediaopslag is niet beschikbaar.',503,'media_storage');
-  const store=new BingoStore(env.DB),row=await store.game(gameId);if(!row)throw problem('Deze show bestaat niet.',404,'game_missing');const game=row.data;game.revision=row.revision;assertVlampieV5Show(env,game,identity.user);
+  const store=new BingoStore(env.DB),row=await store.game(gameId);if(!row)throw problem('Deze show bestaat niet.',404,'game_missing');const game=row.data;game.revision=row.revision;assertMediaAccess(env,game,identity.user,url,config);
   const path=url.pathname.slice('/api/vlampie-v5/media'.length),assetMatch=path.match(/^\/assets\/([a-f0-9]{64})$/);
   if(access&&(!assetMatch||!['GET','HEAD'].includes(request.method)))throw problem('Deze uitvoermachtiging kan uitsluitend de gebonden programmamedia lezen.',403,'media_program_access');
   if(assetMatch&&['GET','HEAD'].includes(request.method)){
@@ -107,7 +115,7 @@ export async function handleVlampieV5Media(request,env={}){
    const stored=new Uint8Array(await object.arrayBuffer());if(stored.length!==asset.size||createHash('sha256').update(stored).digest('hex')!==asset.id)throw problem('Het opgeslagen bestand wijkt af van de gecontroleerde inhoud. Upload het bestand opnieuw.',503,'media_integrity');
    // Blob I/O can outlive a producer/output replacement. Recheck the private
    // show and lease immediately before releasing bytes to this output.
-   const current=await store.game(gameId);if(!current)throw problem('Deze show bestaat niet.',404,'game_missing');assertVlampieV5Show(env,current.data,identity.user);
+   const current=await store.game(gameId);if(!current)throw problem('Deze show bestaat niet.',404,'game_missing');assertMediaAccess(env,current.data,identity.user,url);
    if(access||url.searchParams.has('outputId')){const output=await requireProgramMediaOutput(env,current.data,{outputId:url.searchParams.get('outputId'),generation:Number(url.searchParams.get('generation'))});if(!programAsset(current.data,assetMatch[1],output))throw problem('De programmavoorbereiding is tijdens het laden gewijzigd.',409,'media_program_asset');}
    const headers={...HEADER,'Content-Type':asset.mime,'Content-Length':String(asset.size),'Accept-Ranges':'bytes','Content-Security-Policy':"default-src 'none'; sandbox",ETag:'"'+asset.id+'"'};let start=0,end=asset.size-1,status=200;
    if(request.headers.has('range')){const match=/^bytes=(\d*)-(\d*)$/.exec(request.headers.get('range'));if(!match||!match[1]&&!match[2])return new Response(null,{status:416,headers:{...headers,'Content-Range':'bytes */'+asset.size,'Content-Length':'0'}});if(match[1]){start=Number(match[1]);end=match[2]?Math.min(Number(match[2]),end):end;}else start=Math.max(0,asset.size-Number(match[2]));if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start>end||start>=asset.size)return new Response(null,{status:416,headers:{...headers,'Content-Range':'bytes */'+asset.size,'Content-Length':'0'}});status=206;headers['Content-Range']=`bytes ${start}-${end}/${asset.size}`;headers['Content-Length']=String(end-start+1);}
@@ -116,20 +124,20 @@ export async function handleVlampieV5Media(request,env={}){
   if(path===''&&request.method==='GET')return json(view(game));
   let body;
   if(path==='/assets'&&request.method==='PUT'){
-   try{body=JSON.parse(request.headers.get('x-vlampie-v5-control')||'');}catch{throw problem('De upload heeft geen geldige regiebinding.',400,'media_binding');}validateBinding(body);await requireProducer(env,game,body);
-   const mime=(request.headers.get('content-type')||'').toLowerCase();if(!Object.hasOwn(MIME,mime))throw problem('Kies PNG, JPG, WebP, WAV, MP3, OGG, MP4 of WebM.',400,'media_type');
+   try{body=JSON.parse(request.headers.get('x-vlampie-v5-control')||'');}catch{throw problem('De upload heeft geen geldige regiebinding.',400,'media_binding');}validateBinding(body);await requireProducer(env,game,body);assertPreShowMediaAction(game,{action:'upload'});
+   const mime=(request.headers.get('content-type')||'').toLowerCase();if(ordinaryPreShowMedia(game)&&MIME[mime]!=='video')throw problem('Kies voor de intro een MP4- of WebM-video.',400,'preshow_media_video');if(!Object.hasOwn(MIME,mime))throw problem('Kies PNG, JPG, WebP, WAV, MP3, OGG, MP4 of WebM.',400,'media_type');
    const bytes=await readBytes(request,MIME[mime]==='image'?MAX_IMAGE_BYTES:MAX_MEDIA_BYTES);if(!validVlampieMedia(bytes,mime))throw problem('Bestandsinhoud en bestandstype komen niet overeen.',400,'media_magic');
    const id=createHash('sha256').update(bytes).digest('hex');let name;try{name=decodeURIComponent(request.headers.get('x-vlampie-media-name')||'Mediabestand');}catch{throw problem('De bestandsnaam is niet geldig.',400,'media_name');}name=cleanName(name);
    const objectKey=key(identity.user,gameId,id),saved=await env.SETTINGS.put(objectKey,bytes,{onlyIf:{etagDoesNotMatch:'*'},httpMetadata:{contentType:mime,cacheControl:'private, no-store'},customMetadata:{sha256:id}});
    if(!saved){const existing=await env.SETTINGS.head?.(objectKey)||await env.SETTINGS.get(objectKey);if(!existing||existing.size!==bytes.length||existing.httpMetadata?.contentType!==mime)throw problem('Een bestaand bestand wijkt af. De upload is niet vervangen.',409,'media_immutable');}
-   const result=await store.mutate(gameId,{requestId:body.requestId,binding:JSON.stringify({media:'upload',id,mime,name}),outputGuard:g=>requireProducer(env,g,body),authorize:async g=>{assertVlampieV5Show(env,g,identity.user);await requireProducer(env,g,body);}},(g,_f,now)=>{const media=mediaState(g),existing=media.assets.find(x=>x.id===id);if(!existing){if(media.assets.length>=50)throw problem('Gebruik maximaal 50 bestanden per proefshow.',409,'media_capacity');media.assets.push({id,name,mime,size:bytes.length,kind:MIME[mime],createdAt:now});}return {assetId:id};});
+   const result=await store.mutate(gameId,{requestId:body.requestId,binding:JSON.stringify({media:'upload',id,mime,name}),outputGuard:g=>requireProducer(env,g,body),authorize:async g=>{assertMediaAccess(env,g,identity.user,url);assertPreShowMediaAction(g,{action:'upload'});await requireProducer(env,g,body);}},(g,_f,now)=>{const media=mediaState(g),existing=media.assets.find(x=>x.id===id);if(!existing){if(media.assets.length>=50)throw problem('Gebruik maximaal 50 bestanden per proefshow.',409,'media_capacity');media.assets.push({id,name,mime,size:bytes.length,kind:MIME[mime],createdAt:now});}return {assetId:id};});
    return json({...view(result.game),result:result.result},201);
   }
   if(path===''&&request.method==='POST'){
    if(!/^application\/json(?:;|$)/i.test(request.headers.get('content-type')||''))throw problem('Gebruik een geldige media-aanvraag.',415,'media_body');try{body=JSON.parse(new TextDecoder().decode(await readBytes(request,16000)));}catch(e){if(e.status)throw e;throw problem('De media-aanvraag kon niet worden gelezen.',400,'media_body');}validateBinding(body);
    if(!['queue','play','pause','skip','abort','ack','prepare','take','schedule'].includes(body.action)||body.url!==undefined||body.broadcast!==undefined||body.target!==undefined&&!['preview','program'].includes(body.target))throw problem('Alleen opgeslagen media en lokale proefbediening zijn beschikbaar.',400,'media_action');
    const operation=JSON.stringify({media:'queue',action:body.action,cueId:body.cueId,assetId:body.assetId,playbackId:body.playbackId,observed:body.observed,target:body.target,preparationId:body.preparationId,atMs:body.atMs});
-   const result=await store.mutate(gameId,{requestId:body.requestId,binding:operation,outputGuard:g=>requireProducer(env,g,body),authorize:async g=>{assertVlampieV5Show(env,g,identity.user);await requireProducer(env,g,body);}},async(g,_f,now)=>{if(['play','prepare','take','schedule'].includes(body.action)||body.action==='ack'&&body.observed?.state==='playing')await assertV5PresenterMedia(g,g.vlampieV5Media?.queue?.find(cue=>cue.cueId===body.cueId));if(body.target==='program'||['prepare','take','schedule'].includes(body.action))assertProgramMediaGame(env,g,identity.user);if(['prepare','take','schedule'].includes(body.action)){const outputRow=await env.DB.prepare('SELECT document FROM studio_outputs WHERE owner_id = ?').bind(g.ownerId).first(),state=outputRow?JSON.parse(outputRow.document):null,output=await requireProgramMediaOutput(env,g,{outputId:state?.output?.id,generation:body.generation},now);return body.action==='prepare'?prepareProgramMedia(g,body,output,now):controlProgramMedia(g,body,output,now);}return applyQueue(g,body,now);});return json({...view(result.game),result:result.result});
+   const result=await store.mutate(gameId,{requestId:body.requestId,binding:operation,outputGuard:g=>requireProducer(env,g,body),authorize:async g=>{assertMediaAccess(env,g,identity.user,url);assertPreShowMediaAction(g,body);await requireProducer(env,g,body);}},async(g,_f,now)=>{if(['play','prepare','take','schedule'].includes(body.action)||body.action==='ack'&&body.observed?.state==='playing')await assertV5PresenterMedia(g,g.vlampieV5Media?.queue?.find(cue=>cue.cueId===body.cueId));if(body.target==='program'||['prepare','take','schedule'].includes(body.action))assertProgramMediaGame(env,g,identity.user);if(['prepare','take','schedule'].includes(body.action)){const outputRow=await env.DB.prepare('SELECT document FROM studio_outputs WHERE owner_id = ?').bind(g.ownerId).first(),state=outputRow?JSON.parse(outputRow.document):null,output=await requireProgramMediaOutput(env,g,{outputId:state?.output?.id,generation:body.generation},now);return body.action==='prepare'?prepareProgramMedia(g,body,output,now):controlProgramMedia(g,body,output,now);}return applyQueue(g,body,now);});return json({...view(result.game),result:result.result});
   }
   throw problem('Deze media-aanvraag bestaat niet.',404,'not_found');
  }catch(error){return json({error:{code:error.code||'media_unavailable',message:error.status?error.message:'Media opslaan of afspelen is niet bevestigd. De show blijft behouden.'}},error.status||503);}

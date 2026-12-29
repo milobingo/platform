@@ -7,6 +7,8 @@ import {lotteryActionError,plannedLottery,plannedPrizeId,rundownStop} from './ru
 import {connect} from './live.js'
 import {decodePrize} from './png.js'
 import './desk.css'
+import PreShowControls from '../frontend/PreShowControls.jsx'
+import {startReadiness} from '../frontend/start-readiness.js'
 const tabs=[['loting','Lotingen',Ticket],['chat','Chat op LED',MessagesSquare],['schermen','Schermen',Monitor],['prijzen','Prijzen',Gift]]
 const screenTypes={start:'Startscherm',pauze:'Pauzescherm',einde:'Eindscherm'}
 const href=(t,r)=>'#/showmomenten/'+t+(r?'/'+r:'')
@@ -188,7 +190,7 @@ function MomentControls({s,route,engine,choose}){
  {scripted&&<a className="vx-text" href="#/live"><Play/>Terug naar de regiestudio</a>}
  <a className="vx-text" href="#/script"><Clapperboard/>Draaiboek bekijken</a>
  </>}
- {tab==='schermen'&&<ScreenEdit key={screen} {...{m,selected:screen,setScreen,setDraft,draft,act,end,setEnd,game}}/>}
+ {tab==='schermen'&&<><PreShowControls s={s} engine={engine} readOnly={s.working||!s.serverStatusVerified} startBlocked={!startReadiness(s,engine.liveCalls?.getSnapshot?.()||{}).canStart} onStart={()=>engine.start().catch(error=>setErr(error.message))}/><ScreenEdit key={screen} {...{m,selected:screen,setScreen,setDraft,draft,act,end,setEnd,game}}/></>}
  {tab==='chat'&&<><h2>Chat op de LED-wand</h2><p>Keur maximaal drie korte berichten goed. Nieuwe chat komt eerst hier binnen.</p>
  <label>In beeld<select value={secs} onChange={e=>setSecs(+e.target.value)}>{[10,20,30,60,120].map(v=><option value={v} key={v}>{v} seconden</option>)}</select></label>
  <button className="vx-cta" disabled={disableDisplay||!approved.length} onClick={()=>take({type:'chat',ids:approved.map(x=>x.id),until:Date.now()+secs*1000})}><Radio/>Toon {approved.length||''} op LED</button>

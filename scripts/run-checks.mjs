@@ -59,6 +59,7 @@ checks.unshift('tests/private-publication-hold.test.mjs','tests/vlampie-v51-r4-a
 checks.unshift('tests/bingo-v3-print.test.mjs','tests/bingo-v3-downloads.test.mjs','tests/bingo-v3-patterns.test.mjs');
 checks.unshift('tests/repetitie-bellen.test.mjs','tests/repetitie-kopie.test.mjs','tests/repetitie-studio.test.mjs');
 checks.unshift('tests/family-chat-follow.test.mjs','tests/family-entry.test.mjs','tests/showmomenten-development.test.mjs','tests/show-moments-server.test.mjs');
+checks.unshift('tests/preshow-public-modules.test.mjs','tests/preshow-server.test.mjs','tests/preshow-program-media.test.mjs','tests/show-critical-rundown.test.mjs');
 await mkdir('verification/local-testlogs',{recursive:true});
 const results=[];
 for(const path of checks){

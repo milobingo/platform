@@ -212,6 +212,27 @@ test('unconfigured remote auth gives a configuration error and websocket upgrade
  await local.call('/api/bingo/games',undefined,501,{Upgrade:'websocket'});
 });
 
+test('family OTP rejects absent, replaced and expired challenges before provider verification',async t=>{
+ const h=await fixture(t,{MILO_LOCAL_AUTH:'false',APP_URL:'https://studio.example',SUPABASE_URL:'https://example.supabase.co',SUPABASE_PUBLISHABLE_KEY:'sb_publishable_test'});
+ const provider=fakeProvider(null),call=request=>dispatchNodeRequest(request,{env:h.env,authClientFactory:provider.factory});
+ const request=body=>call(req('/api/player/request-code',body,{},'https://studio.example'));
+ const verify=(body,cookie='')=>call(req('/api/player/verify-code',body,{Cookie:cookie},'https://studio.example'));
+ const first=await request({email:'parent@example.test'}),firstChallenge=await first.json(),firstCookie=first.headers.getSetCookie()[0].split(';')[0];
+ for(const [body,cookie] of [[{challengeId:firstChallenge.challengeId,code:'123456'},''],[{challengeId:'wrong-challenge',code:'123456'},firstCookie],[{challengeId:firstChallenge.challengeId,code:'12345'},firstCookie]])assert.equal((await verify(body,cookie)).status,400);
+ assert.equal(provider.calls.filter(([kind])=>kind==='verify').length,0);
+ const second=await request({email:'parent@example.test'}),secondChallenge=await second.json(),secondCookie=second.headers.getSetCookie()[0].split(';')[0];
+ assert.notEqual(secondChallenge.challengeId,firstChallenge.challengeId);
+ assert.equal((await verify({challengeId:firstChallenge.challengeId,code:'123456'},secondCookie)).status,400);
+ t.mock.method(Date,'now',()=>secondChallenge.expiresAt);
+ assert.equal((await verify({challengeId:secondChallenge.challengeId,code:'123456'},secondCookie)).status,400,'The challenge is expired at its stated expiry time');
+ assert.equal(provider.calls.filter(([kind])=>kind==='verify').length,0);
+ t.mock.restoreAll();
+ const accepted=await verify({challengeId:secondChallenge.challengeId,code:'123456',email:'other@example.test'},secondCookie);
+ assert.equal(accepted.status,200);
+ assert.deepEqual(provider.calls.at(-1),['verify',{email:'parent@example.test',token:'123456',type:'email'}]);
+ assert.match(accepted.headers.getSetCookie().join(';'),/sb-auth-token=provider-session/);
+});
+
 test('configured provider handlers use the Node fetch adapter while live verification stays explicit',async t=>{
  const h=await fixture(t,{MILO_LOCAL_AUTH:'false',APP_URL:'https://studio.example',SUPABASE_URL:'https://example.supabase.co',SUPABASE_PUBLISHABLE_KEY:'sb_publishable_test',OPENAI_API_KEY:'test-only-not-real',VLAMPIE_SETTINGS_KEY:'01'.repeat(32)});
  await saveSecret(h.env,'legacy-key-must-never-override-environment',null);

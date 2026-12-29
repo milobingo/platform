@@ -8,6 +8,7 @@ import {keyFor,read,themes,duration,approvedChat} from './model.js'
 import {send,activeKey,rehearsal,inactive,chatKey} from './store.js'
 import Onthulling from './Onthulling.jsx'
 import './beeld.css'
+import {preShowClock} from '../frontend/preshow-view.js'
 
 const listen=notify=>{
  if(!rehearsal)return ()=>{}
@@ -48,7 +49,7 @@ export function Countdown({end}){
 }
 export function LED({m,d=m.display}){
  const messages=useMessages(m.showId)
- const now=useClock(!!d?.until)
+ const now=useClock(!!d?.until||d?.preShow?.countdown?.status==='running')+(m.serverTimeOffset||0)
  const [failedPicture,setFailedPicture]=useState(null)
  if(!d||d.until&&now>=d.until)return null
  const chat=approvedChat(m,m.messages||messages,d,now)
@@ -62,7 +63,7 @@ export function LED({m,d=m.display}){
  <div className="vx-stars" style={{backgroundImage:"url(/assets/brand/gala.webp)"}}/><img className="vx-watermark" src="/assets/brand/logo.webp" alt="Vlampie’s Oudejaarsbingo"/>
  {d.type==='screen'&&<div className={'vx-slate vx-'+d.screen}>
  <div><small>{({start:'De show begint zo',pauze:'We zijn zo terug',einde:'Tot volgend jaar'})[d.screen]}</small>
- <strong className={d.title.length>24?'vx-long':''}>{d.title}</strong><p>{d.line}</p>{d.end&&<Countdown end={d.end}/>}</div>
+ <strong className={d.title.length>24?'vx-long':''}>{d.title}</strong><p>{d.line}</p>{d.preShow?.mode==='countdown'?<b>{preShowClock(d.preShow,now)}</b>:d.end&&<Countdown end={d.end}/>}</div>
  <img src="/assets/brand/vlampie.webp" alt=""/></div>}
  {d.type==='call'&&<div className="vx-slate"><div><small>Na ronde {call.round} · {themes[m.cues[call.round-1].theme]}</small>
  <strong>{call.status==='ringing'?'Wie neemt er op?':call.status==='closing'?'Daar gaan we!':call.status==='waiting'?'Even geduld…':call.status==='armed'?'Druk maar!':'Hoi, '+call.name+'!'}</strong>

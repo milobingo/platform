@@ -50,3 +50,19 @@ test('a late failed playing receipt cannot stop a newer programme cue',async()=>
 test('an announcement expires and disappears on binding loss even while the next programme request is still in flight',async()=>{
  const h=fixture(),{document}=parseHTML('<html><body></body></html>');h.module.document=document;const announcement={id:crypto.randomUUID(),name:'Fictieve regie',text:'Kort bericht',target:'program',expiresAt:Date.now()+10000};h.module.state={announcement};h.module.key=JSON.stringify(h.module.binding());h.module.announcement=renderV5Announcement(document,null,announcement);h.module.busy=true;assert.equal(document.querySelectorAll('aside').length,1);announcement.expiresAt=Date.now()-1;await h.module.tick();assert.equal(document.querySelectorAll('aside').length,0);announcement.expiresAt=Date.now()+10000;h.module.announcement=renderV5Announcement(document,null,announcement);h.bridge.active=false;await h.module.tick();assert.equal(document.querySelectorAll('aside').length,0);h.module.dispose();
 });
+
+test('server-bound ordinary pre-show marker admits the same programme renderer without a native V5 grant',async()=>{
+ const h=fixture();delete h.bridge.latest.snapshot.vlampieV5;
+ h.bridge.latest.snapshot.preShowMedia={version:1,gameId:h.bridge.targetGameId,intentId:crypto.randomUUID()};
+ await h.module.tick();await wait();assert.equal(h.connections.length,1);assert.equal(h.connections[0].gain,h.bridge.gain);assert(h.requests.some(request=>request.observed?.state==='ready'));
+ h.state.program={...h.item,playbackId:h.playbackId,status:'queued',requestedStatus:'playing'};await h.module.tick();await wait();assert.equal(h.elements[0].paused,false);
+ const preparedURL=h.module.prepared.objectURL,revoked=[];h.module.URL={revokeObjectURL(url){revoked.push(url);URL.revokeObjectURL(url);}};
+ delete h.bridge.latest.snapshot.preShowMedia;const before=h.requests.length;await h.module.tick();assert.equal(h.elements[0].paused,true);assert.equal(h.requests.length,before);assert.equal(h.module.prepared,null);assert.deepEqual(revoked,[preparedURL]);h.module.dispose();
+});
+test('ordinary pre-show marker cannot cross show, use an invalid intent or survive an expired producer',async()=>{
+ for(const mismatch of ['show','intent','producer']){
+  const h=fixture();delete h.bridge.latest.snapshot.vlampieV5;h.bridge.latest.snapshot.preShowMedia={version:1,gameId:mismatch==='show'?crypto.randomUUID():h.bridge.targetGameId,intentId:mismatch==='intent'?'not-an-intent':crypto.randomUUID()};
+  if(mismatch==='producer')h.bridge.latest.producer.until=Date.now()-1;
+  await h.module.tick();assert.deepEqual(h.requests,[]);assert.equal(h.connections.length,0);h.module.dispose();
+ }
+});

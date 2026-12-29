@@ -1,4 +1,5 @@
 import {preview} from './studio-environment.js';
+import {preShowStartIndex} from './preshow-view.js';
 import {snapshot as liveMoment} from '../momenten/live.js';
 import {current as rehearsalMoment} from '../momenten/store.js';
 import {rundownStop,rundownAdvanceError,plannedPrizeId} from '../momenten/rundown.js';
@@ -487,6 +488,8 @@ export class StudioEngine{
   if(!this.demo){const fresh=await bingoApi('/games/'+id);assertCurrent();this.acceptGame(fresh.game);this.syncGame();assertCurrent();}
   if(!this.demo&&this.game.status==='running')return this.restoreRegie();
   const rehearsalResume=this.demo&&this.game.status==='running';this.assertTimelineAvailable();
+  let preShow=null;
+  if(!this.demo&&this.production==='vlampie'){const moments=await bingoApi('/games/'+id+'/moments');assertCurrent();preShow=moments.moment?.preShow||null;}
   if(!this.demo&&(this.voiceMode!=='ai'||!this.apiStatus?.configured))throw Error('Stel eerst de centrale personagestem in bij Instellingen → AI & stemmen.');
   if(!this.demo&&this.game.status==='finished')throw Error('Deze show is afgelopen. Maak een nieuwe show om opnieuw te spelen.');
   if(this.game.state.window?.status==='open'||this.game.state.resultId)throw Error('Rond eerst de bestaande bingocontrole of uitslag af.');
@@ -495,7 +498,7 @@ export class StudioEngine{
   if(this.demo){if(this.game.status==='finished')throw Error('Deze oefenshow is afgelopen. Dupliceer het draaiboek of open een nieuwe oefenstudio.');this.game.status='running';this.game.state.paused=false;this.director.paused=false;}
   else {await this.flushPreparation();assertCurrent();await this.post('start',{expectedPreparationRevision:this.preparationAutosave.revision});}
   assertCurrent();if(this.game.status!=='running')throw Error('De server heeft de start van deze show niet bevestigd. Controleer de showstatus.');
-  const index=Number.isInteger(options.blockIndex)?options.blockIndex:rehearsalResume?Math.max(0,this.game.state.blockIndex):0,goal=Number.isInteger(options.goalIndex)?options.goalIndex:rehearsalResume?this.game.state.goalIndex||0:0;
+  const index=Number.isInteger(options.blockIndex)?options.blockIndex:rehearsalResume?Math.max(0,this.game.state.blockIndex):preShowStartIndex(this.game,preShow),goal=Number.isInteger(options.goalIndex)?options.goalIndex:rehearsalResume?this.game.state.goalIndex||0:0;
   this.autoDrawBlocked=true;this.localDrawNextAt=0;
   this.hostId=this.game.plan.leadId||(this.production==='vlampie'?'vlampie':'milo');this.speakerId=this.hostId;this.cohostId=this.game.plan.cohostId||null;this.guestId=null;this.magic=null;
   this.runner.start(this.game.plan,{blockIndex:index,goalIndex:goal,studioProfile:vlampieV22Profile(this.game)});

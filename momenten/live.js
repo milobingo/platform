@@ -18,7 +18,7 @@ function publish(session,data){
  const raw=JSON.stringify(data.moment);
  if(raw===session.raw)return;
  session.raw=raw;
- session.value={...fresh(),messages:[],...data.moment,showId:session.id,ready:true};
+ session.value={...fresh(),messages:[],...data.moment,showId:session.id,serverTimeOffset:data.serverTime-Date.now(),ready:true};
  notify();
 }
 export function connect(id,regieId){
@@ -74,6 +74,7 @@ export async function execute(id,input){
  const result=await bingoApi(path(id),{method:'POST',body:{regieId:session.regieId,action}});
  session.version++;
  publish(session,result);
+ return result;
 }
 export const readButton=(id,clientId)=>bingoApi(path(id)+'?clientId='+encodeURIComponent(clientId));
 export const pressButton=(id,clientId,{nonce,round,sequence})=>bingoApi(path(id),{

@@ -1,4 +1,6 @@
 import {BingoStore} from './bingo-store.js';
+import {ordinaryPreShowMedia,preShowIntroCueId} from './preshow-media-scope.js';
+import {confirmPreShowIntro} from './preshow.js';
 import {platformIdentity} from './player-identity.js';
 import {vlampieV5Configuration,assertVlampieV5Show} from './vlampie-v5-policy.js';
 import {isVlampieV5Fixture,assertVlampieV5FixtureAccess} from './vlampie-v5-fixture.js';
@@ -16,7 +18,7 @@ async function bodyOf(request){
  try{for(;;){const part=await Promise.race([reader.read(),timeout]);if(part.done)break;size+=part.value.length;if(size>12000){void reader.cancel().catch(()=>{});fail('De mediaterugmelding is te groot.',413,'body_size');}chunks.push(part.value);}}finally{clearTimeout(timer);reader.releaseLock();}
  const bytes=new Uint8Array(size);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length;}let body;try{body=JSON.parse(new TextDecoder().decode(bytes));}catch{fail('De mediaterugmelding is ongeldig.',400,'body_invalid');}if(!body||typeof body!=='object'||Array.isArray(body))fail('De mediaterugmelding is ongeldig.',400,'body_invalid');return body;
 }
-export function assertProgramMediaGame(env,game,owner){assertVlampieV5Show(env,game,owner);assertVlampieV5FixtureAccess(env,game,{user:owner,admin:true});if(!isVlampieV5Fixture(game)||vlampieV22Profile(game)!=='duindorp-v22')fail('Deze besloten mediaproef is niet beschikbaar.',404,'vlampie_v5_unavailable');}
+export function assertProgramMediaGame(env,game,owner){if(ordinaryPreShowMedia(game,owner))return;assertVlampieV5Show(env,game,owner);assertVlampieV5FixtureAccess(env,game,{user:owner,admin:true});if(!isVlampieV5Fixture(game)||vlampieV22Profile(game)!=='duindorp-v22')fail('Deze besloten mediaproef is niet beschikbaar.',404,'vlampie_v5_unavailable');}
 export async function requireProgramMediaOutput(env,game,body,now=Date.now()){
  assertProgramMediaGame(env,game,game.ownerId);
  if(!UUID.test(body.outputId||'')||!Number.isSafeInteger(body.generation)||body.generation<1)fail('De mediabrug mist haar huidige uitvoerbinding.',400,'media_program_binding');
@@ -53,18 +55,20 @@ export async function handleVlampieV5ProgramMedia(request,env={}){
  try{
   const url=new URL(request.url),access=env.OBS_ACCESS,identity=access?{user:access.ownerId,admin:false}:platformIdentity(request,env),config=vlampieV5Configuration(env,url.searchParams.get('game')),gameId=url.searchParams.get('game'),origin=request.headers.get('origin');
   if(!identity.user)fail('Log in bij deze show.',401,'sign_in');if(!identity.admin&&!access)fail('Alleen de bestaande uitvoer of regie kan deze mediabrug gebruiken.',403,'owner_only');
-  if(!config||identity.user!==config.ownerId||gameId!==config.gameId||url.origin!==config.environment||access&&access.gameId!==gameId)fail('Deze mediaproef is niet beschikbaar.',404,'vlampie_v5_unavailable');
+  if(access&&access.gameId!==gameId)fail('Deze mediaproef is niet beschikbaar.',404,'vlampie_v5_unavailable');
   if(request.method!=='POST')fail('Gebruik de gebonden uitvoerpoll.',405,'method');if(request.headers.get('sec-fetch-site')==='cross-site'||origin!==url.origin||request.headers.get('x-vlampie-v5')!=='1')fail('Open de mediabrug vanuit deze show.',403,'origin');
   const body=await bodyOf(request);
   if(!['program-poll','program-ack'].includes(body.action)||!UUID.test(body.requestId||''))fail('Deze uitvoer kan uitsluitend poll of afspeelbewijs versturen.',400,'media_program_action');
-  const store=new BingoStore(env.DB),authorize=async game=>{assertProgramMediaGame(env,game,identity.user);await requireProgramMediaOutput(env,game,body);},outputGuard=async game=>{const output=await requireProgramMediaOutput(env,game,body);return {ownerId:output.ownerId,revision:output.revision};};
+  const store=new BingoStore(env.DB),authorize=async game=>{assertProgramMediaGame(env,game,identity.user);if(ordinaryPreShowMedia(game,identity.user)?game.origin!==url.origin:!config||identity.user!==config.ownerId||gameId!==config.gameId||url.origin!==config.environment)fail('Deze mediaproef is niet beschikbaar.',404,'vlampie_v5_unavailable');await requireProgramMediaOutput(env,game,body);},outputGuard=async game=>{const output=await requireProgramMediaOutput(env,game,body);return {ownerId:output.ownerId,revision:output.revision};};
   if(body.action==='program-poll'){
    const row=await store.game(gameId);if(!row)fail('Deze show bestaat niet.',404,'game_missing');await authorize(row.data);const output=await requireProgramMediaOutput(env,row.data,body),next=structuredClone(row.data);await settleApprovedProgramMedia(next,output);
    // The clock is projected from the last real transition. Stable polling must
    // not invalidate every family feed or consume operation receipts.
    if(JSON.stringify(next.vlampieV5Media)===JSON.stringify(row.data.vlampieV5Media))return Response.json({...projectProgramMedia(row.data,output),revision:row.revision,announcement:activeV5Announcement(row.data,'program'),result:null},{headers});
   }
-  const result=await store.mutate(gameId,{requestId:body.requestId,binding:JSON.stringify({media:'program',...body}),authorize,outputGuard},async(game,_family,now)=>{const output=await requireProgramMediaOutput(env,game,body,now);await settleApprovedProgramMedia(game,output,now);if(body.action==='program-ack'){if(body.preparationId||body.observed?.state==='playing')await assertV5PresenterMedia(game,game.vlampieV5Media?.queue?.find(cue=>cue.cueId===body.cueId));return acknowledgeProgramMedia(game,body,output,now);}return null;});
+  const result=await store.mutate(gameId,{requestId:body.requestId,binding:JSON.stringify({media:'program',...body}),authorize,outputGuard},async(game,_family,now)=>{const output=await requireProgramMediaOutput(env,game,body,now);await settleApprovedProgramMedia(game,output,now);if(body.action==='program-ack'){if(body.preparationId||body.observed?.state==='playing')await assertV5PresenterMedia(game,game.vlampieV5Media?.queue?.find(cue=>cue.cueId===body.cueId));const receipt=acknowledgeProgramMedia(game,body,output,now);
+    if(body.cueId===preShowIntroCueId(game)&&!body.preparationId)confirmPreShowIntro(game,{intentId:game.showMoments.preShow.intro?.intentId,cueId:body.cueId,playbackId:body.playbackId,outputId:output.id,generation:output.generation,state:body.observed?.state},now);
+    return receipt;}return null;});
   const output=await requireProgramMediaOutput(env,result.game,body);return Response.json({...projectProgramMedia(result.game,output),revision:result.game.revision,announcement:activeV5Announcement(result.game,'program'),result:result.result},{headers});
  }catch(error){return Response.json({error:{code:error.code||'media_program_unavailable',message:error.status?error.message:'Het programmamoment is niet bevestigd. De eigen mediablokkade blijft bewaard.'}},{status:Number(error.status)||503,headers});}
 }
