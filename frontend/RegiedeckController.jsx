@@ -9,9 +9,11 @@ const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 export function useRegiedeckController({s,engine}){
  const [open,setOpen]=useState(false),[token,setToken]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false);
  const current=useRef({s}),last=useRef(null),locked=useRef(false);current.current={s};
+ const tabletEnabled=open||s.game.v5Remote?.grant?.deck===1;
  const producer=engine.bridge?.latest?.producer,ownsProducer=producer?.id===engine.clientId&&producer?.instanceId===engine.bridge?.id&&producer?.gameId===s.game.id;
+ useEffect(()=>{setToken('');setError('');last.current=null;},[s.game.id]);
  useEffect(()=>{
-  setToken('');setError('');last.current=null;if(s.demo||s.production!=='vlampie'||!ownsProducer)return;
+  last.current=null;if(s.demo||s.production!=='vlampie'||!ownsProducer||!tabletEnabled)return;
   const gameId=s.game.id,abort=new AbortController();let disposed=false,polling=false;
   const owned=data=>{const p=data?.deck?.primary,c=data?.control;return p?.id===engine.clientId&&p.instanceId===engine.bridge?.id&&p.until>data.serverTime&&c?.id===engine.clientId&&c.until>data.serverTime;};
   const poll=async()=>{
@@ -39,7 +41,7 @@ export function useRegiedeckController({s,engine}){
   };
   void poll();const timer=setInterval(()=>void poll(),1200);
   return()=>{disposed=true;abort.abort();clearInterval(timer);};
- },[s.game.id,s.demo,s.production,ownsProducer,engine]);
+ },[s.game.id,s.demo,s.production,ownsProducer,tabletEnabled,engine]);
  const grant=async()=>{
   if(locked.current||busy)return;setBusy(true);setError('');
   try{
@@ -52,5 +54,5 @@ export function useRegiedeckController({s,engine}){
  return {open,setOpen,token,error,busy,grant,revoke};
 }
 export function RegiedeckConnect({controller,gameId}){
- return <div className="regiedeck-connect"><a href={'/regiedeck?game='+gameId} target="_blank" rel="noopener noreferrer">Tabletregiedeck</a><button type="button" disabled={controller.busy} onClick={controller.grant}>Geef tablet bediening</button>{controller.open&&<Modal title="Tablet koppelen aan deze regietafel" onClose={()=>controller.setOpen(false)}><p>Open het tabletregiedeck, meld dezelfde bevoegde eigenaar aan en vul deze eenmalige code in. De tabletoverdracht duurt maximaal twee uur. Houd deze regietab open; zij blijft de hoofdregie.</p>{controller.token&&<label>Eenmalige tabletcode<input type="password" readOnly value={controller.token} autoComplete="off"/><button type="button" onClick={()=>navigator.clipboard.writeText(controller.token).catch(()=>{})}>Kopieer code</button></label>}{controller.error&&<p role="alert">{controller.error}</p>}<button type="button" disabled={controller.busy} onClick={controller.revoke}>Neem tabletbediening terug</button></Modal>}</div>;
+ return <div className="regiedeck-connect"><a href={'/regiedeck?game='+gameId} target="_blank" rel="noopener noreferrer">Tabletregiedeck</a><button type="button" disabled={controller.busy} onClick={controller.grant}>Geef tablet bediening</button>{controller.open&&<Modal title="Tablet koppelen aan deze regietafel" onClose={()=>controller.setOpen(false)}><p>Open het tabletregiedeck, meld dezelfde bevoegde eigenaar aan en vul deze eenmalige code in. De tabletoverdracht duurt maximaal twee uur. Houd deze regietab open; zij blijft de hoofdregie.</p>{controller.token&&<label>Eenmalige tabletcode<input aria-label="Eenmalige tabletcode" type="password" readOnly value={controller.token} autoComplete="off"/><button type="button" onClick={()=>navigator.clipboard.writeText(controller.token).catch(()=>{})}>Kopieer code</button></label>}{controller.error&&<p role="alert">{controller.error}</p>}<button type="button" disabled={controller.busy} onClick={controller.revoke}>Neem tabletbediening terug</button></Modal>}</div>;
 }
