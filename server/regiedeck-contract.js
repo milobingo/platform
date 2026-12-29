@@ -30,7 +30,7 @@ export function validateRegiedeckCommand(game,output,name,input={},confirmed=fal
  if(!REGIEDECK_ACTIONS.includes(name))fail('Deze opdracht is niet aan het tablet overgedragen.','remote_action',403);
  if(game.cancelledAt||!['draft','running'].includes(game.status))fail('Deze show is afgesloten of geannuleerd.');
  if(['pause','resume','draw','cue.next','emergency'].includes(name)&&game.status!=='running')fail('Start eerst de officiële show.');
- const hold=game.state.drawHold||game.state.callId||game.state.window?.status==='open'||game.state.resultId;
+ const hold=game.state.drawHold||game.state.callId||game.state.window?.status==='open'||game.state.resultId||game.vlampieV5Media?.queue?.some(c=>c.target==='program'&&(c.status==='playing'||c.requestedStatus==='playing'));
  if(['draw','start','cue.next'].includes(name)&&confirmed!==true)fail('Bevestig deze onomkeerbare spelactie.','deck_confirmation');
  if(['draw','cue.next'].includes(name)&&(hold||game.state.pending||game.state.paused))fail('De officiële spelblokkade houdt deze actie tegen.','deck_hold');
  if(name==='start'){if(game.status!=='draft')fail('De officiële show is al gestart.');assertPreShowStartReady(game);return {};}
@@ -99,7 +99,10 @@ export function regiedeckEvidence(game,output,command,now=Date.now()){
  if(name.startsWith('media.')){
   const cue=game.vlampieV5Media?.queue?.find(c=>c.cueId===command.payload.cueId),state=name==='media.prepare'?cue?.preparation?.status:cue?.observed?.state;
   const expected={'media.prepare':'ready','media.take':'playing','media.pause':'paused','media.abort':'paused'}[name];
-  if(state!==expected||name==='media.take'&&cue?.preparation?.id!==command.payload.preparationId)fail('Het uitzendvenster heeft de media nog niet bevestigd.','deck_pending');
+  const current=output?.output,validOutput=current&&current.until>now&&current.generation===command.generation;
+  const preparationMatches=cue?.preparation?.outputId===current?.id&&cue?.preparation?.generation===command.generation;
+  const observedMatches=cue?.confirmed===true&&cue.observed?.source==='programme-output-media-event'&&cue.observed.outputId===current?.id&&cue.observed.generation===command.generation&&cue.observed.at>=command.at;
+  if(!validOutput||!preparationMatches||state!==expected||name!=='media.prepare'&&!observedMatches||name==='media.take'&&(cue?.preparation?.id!==command.payload.preparationId||cue.status!=='playing'))fail('Het uitzendvenster heeft de media nog niet bevestigd.','deck_pending');
   return {system:'uitzendvenster',id:cue.playbackId||cue.preparation?.id||command.id,status:state,at:now};
  }
  if(name==='moment'&&!bingoReceipt('moments'))fail('Het showmoment is nog niet op de spelserver opgeslagen.','deck_pending');

@@ -57,7 +57,7 @@ export default function Regiedeck(){
  const dialog=useRef(null),lastFocus=useRef(null),confirmLock=useRef(false);
  useEffect(()=>{const id=new URLSearchParams(location.search).get('game');if(id&&/^[a-f0-9-]{36}$/i.test(id))setGameId(id);else{const abort=new AbortController();fetch('/api/bingo/games',{credentials:'same-origin',cache:'no-store',signal:abort.signal}).then(async r=>{const data=await r.json();if(!r.ok)throw Error(data.error?.message||'Meld je als regie aan.');setShows((data.games||[]).filter(g=>g.brandId==='vlampie'));}).catch(e=>{if(!abort.signal.aborted)setSelectionError(e.message);});return()=>abort.abort();}},[]);
  const deck=useDeck(gameId),v=deck.view,d=v?.deck,state=v?.state||{},studio=d?.studio,p=studio?.programme,pre=d?.preShow,cap=studio?.engine?.capabilities||{},disabled=!deck.active||deck.busy||deck.pending||!!deck.uncertain;
- const held=!!state.hold||state.pending,live=d?.showStatus==='running',draft=d?.showStatus==='draft',preview=previewSource==='3d'?studio?.preview?.camera:d?.preview2d?.camera;
+ const held=!!state.hold||state.pending||d?.media?.some(m=>m.status==='playing'||m.requestedStatus==='playing'),live=d?.showStatus==='running',draft=d?.showStatus==='draft',preview=previewSource==='3d'?studio?.preview?.camera:d?.preview2d?.camera;
  const selectShow=id=>{history.replaceState(null,'','/regiedeck?game='+encodeURIComponent(id));setGameId(id);setTab('home');setConfirm(null);};
  const ask=(name,payload={},title=deckLabels[name])=>{if(disabled||confirmLock.current)return;confirmLock.current=true;setConfirm({name,payload,title,gameId,revision:v.revision,stateVersion:v.stateVersion,epoch:state.epoch});};
  const perform=(name,payload={})=>deck.action(name,payload);
