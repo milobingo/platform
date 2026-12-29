@@ -20,7 +20,7 @@ async function snapshot(path,root=path,items=[]) {
   return items;
 }
 async function fixture() {
-  const work=await mkdtemp('/dev/shm/staging-cleanup-fixture-'),{uid,gid}=userInfo();
+  const work=await mkdtemp('/dev/shm/staging-cleanup-fixture-'),originalProof=await mkdtemp('/dev/shm/staging-cleanup-original-proof-'),{uid,gid}=userInfo();
   const context={work,source:join(work,'source'),home:join(work,'home'),tmp:join(work,'tmp'),uid,gid,pnpm:'/usr/bin/true'};
   const source=context.source,modules=join(source,'node_modules'),store=join(context.home,'.local/share/pnpm/store/v11'),standalone=join(source,'.next/standalone');
   async function file(path,value) {await mkdir(join(path,'..'),{recursive:true,mode:0o700});await writeFile(path,value,{mode:0o600});}
@@ -43,21 +43,27 @@ async function fixture() {
   await file(join(standalone,'.next/static/chunk.js'),'// static fixture');
   await file(join(standalone,'drizzle/0000.sql'),'-- migration fixture');
   await file(join(source,'public/assets/example.png'),'synthetic public image');
+  await file(join(source,'verification/screenshots/example.png'),'synthetic verification image');
+  await file(join(source,'verification/toolchain.json'),'{\"synthetic\":true}');
+  await symlink('../toolchain.json',join(source,'verification/screenshots/toolchain-link'));
+  await file(join(originalProof,'verification/original.json'),'original external proof remains');
+  await file(join(standalone,'verification/retained.json'),'packaged proof remains');
   await cp(join(source,'public'),join(standalone,'public'),{recursive:true});
   await file(join(context.home,'.cache/pnpm/keep'),'not the selected store');
   await file(join(context.home,'keep'),'home remains');
   await file(join(context.tmp,'keep'),'tmp remains');
   await file(join(source,'.next/static/keep'),'compiler output remains');
   await file(join(source,'.next/cache/keep'),'independent compiler cache remains');
-  return {context,source,modules,store,standalone,file,async close(){await rm(work,{recursive:true,force:true});}};
+  return {context,source,modules,store,standalone,originalProof,file,async close(){await rm(work,{recursive:true,force:true});await rm(originalProof,{recursive:true,force:true});}};
 }
 async function refusing(change,pattern) {
   const fixtureData=await fixture();
   try {
     await change(fixtureData);
-    const before=await snapshot(fixtureData.context.work);
+    const before=await snapshot(fixtureData.context.work),originalBefore=await snapshot(fixtureData.originalProof);
     await assert.rejects(removePackagedBuildInputs(fixtureData.context),pattern);
     assert.deepEqual(await snapshot(fixtureData.context.work),before,'refusal must precede every unlink');
+    assert.deepEqual(await snapshot(fixtureData.originalProof),originalBefore,'original proofs outside work stay intact');
   } finally {await fixtureData.close();}
 }
 
@@ -83,18 +89,28 @@ for(const [name,mutate] of [
   ['temporary pnpm executable',f=>{f.env.npm_execpath=`${work}/home/pnpm.mjs`;}],
 ])test(`${name} refuses protected cleanup`,()=>{const value=facts();mutate(value);assert.throws(()=>protectedStagingContext(value),/geweigerd/);});
 
-test('removes own deps, their hardlinked store and proven public duplicate while artifact and unrelated paths stay byte-identical',async()=>{
+test('removes own deps, store, proven public duplicate and temporary verification while artifact and original proofs stay byte-identical',async()=>{
   const f=await fixture();
   try {
-    const before=await snapshot(f.standalone),remaining=await readFile(join(f.context.home,'keep'),'utf8');
+    const before=await snapshot(f.standalone),originalBefore=await snapshot(f.originalProof),remaining=await readFile(join(f.context.home,'keep'),'utf8');
     const result=await removePackagedBuildInputs(f.context);
-    assert.equal(result.status,'cleaned');assert.equal(result.targets,3);
-    assert.equal(await exists(f.modules),false);assert.equal(await exists(f.store),false);assert.equal(await exists(join(f.source,'public')),false);
+    assert.equal(result.status,'cleaned');assert.equal(result.targets,4);
+    assert.equal(await exists(f.modules),false);assert.equal(await exists(f.store),false);assert.equal(await exists(join(f.source,'public')),false);assert.equal(await exists(join(f.source,'verification')),false);
     assert.deepEqual(await snapshot(f.standalone),before);
+    assert.deepEqual(await snapshot(f.originalProof),originalBefore);
     assert.equal(await readFile(join(f.context.home,'keep'),'utf8'),remaining);
     for(const path of [join(f.context.tmp,'keep'),join(f.context.home,'.cache/pnpm/keep'),join(f.source,'.next/static/keep'),join(f.source,'.next/cache/keep')])assert.equal(await exists(path),true);
   } finally {await f.close();}
 });
+test('verification symlink escape refuses every input unlink and preserves original proof',()=>refusing(async f=>{
+  await symlink(f.originalProof,join(f.source,'verification/external-proof'));
+},/verlaat/));
+test('verification root symlink cannot redirect cleanup to original proof',()=>refusing(async f=>{
+  await rm(join(f.source,'verification'),{recursive:true});await symlink(f.originalProof,join(f.source,'verification'));
+},/bouwdirectory/));
+test('hardlinked verification original prevents every input unlink',()=>refusing(async f=>{
+  await link(join(f.originalProof,'verification/original.json'),join(f.source,'verification/external-hardlink.json'));
+},/zelfstandig/));
 test('actual local invocation preserves the shared install',async()=>{
   const before=await lstat(new URL('../node_modules',import.meta.url));
   assert.equal((await cleanupStagingBuild()).status,'skipped');

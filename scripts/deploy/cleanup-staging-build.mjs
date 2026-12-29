@@ -134,7 +134,11 @@ export async function removePackagedBuildInputs(context) {
   const publicSource=await inspectTree(join(source,'public'),{uid,gid,hashes:true});
   const publicTarget=await inspectTree(join(standalone,'public'),{uid,gid,independent:true,hashes:true});
   requireSafe(JSON.stringify(manifest(publicSource))===JSON.stringify(manifest(publicTarget)),'Publieke bronkopie wijkt af van standalone.');
-  const trees=[await inspectTree(modules,{uid,gid,allowedLinks:[modules,store]}),await inspectTree(store,{uid,gid,allowedLinks:[modules,store],allowedExactLinks:[source]}),publicSource];
+  // These committed proofs are disposable copies from the protected source
+  // archive. Original Git/workspace proofs and the sealed artifact stay intact.
+  const verification=join(source,'verification');
+  await directory(verification,uid,gid);
+  const trees=[await inspectTree(modules,{uid,gid,allowedLinks:[modules,store]}),await inspectTree(store,{uid,gid,allowedLinks:[modules,store],allowedExactLinks:[source]}),publicSource,await inspectTree(verification,{uid,gid,allowedLinks:[verification],independent:true})];
   // Keep the inspected artifact descriptor alive throughout disposal. No runtime
   // path is a removal target, including .next/static and the standalone cache.
   const artifactHandle=await open(standalone,DIRECTORY),parents=[];
@@ -146,7 +150,7 @@ export async function removePackagedBuildInputs(context) {
     const after=await statfs(work,{bigint:true});
     const current=await lstat(standalone);
     requireSafe(current.dev===runtime.info.dev&&current.ino===runtime.info.ino,'Standalone is vervangen tijdens opruimen.');
-    return {status:'cleaned',targets:3,freedBytes:String((after.bavail-before.bavail)*after.bsize)};
+    return {status:'cleaned',targets:4,freedBytes:String((after.bavail-before.bavail)*after.bsize)};
   } finally {await artifactHandle.close();for(const handle of parents)await handle.close();}
 }
 
