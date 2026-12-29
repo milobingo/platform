@@ -97,7 +97,7 @@ test('default-off V5 route has no programme or game mutation and keeps the curre
 test('explicit V5 producer connection and 2D camera preparation never fabricate OBS or change the ball',async({page},testInfo)=>{
  test.setTimeout(90000);const h=await fixture(page,testInfo,{active:true});try{await page.goto('/__vlampie-v5-app#/vlampie-v5/'+h.game.id);await page.getByRole('button',{name:'Regie verbinden',exact:true}).click();await expect(page.getByText('Jij hebt de regie',{exact:true})).toBeVisible();await page.getByRole('button',{name:'Bingomolen',exact:false}).click();await expect(page.getByRole('region',{name:'Preview',exact:true})).toContainText('Bingomolen');await expect(page.getByRole('region',{name:'Programma',exact:true})).toContainText('Uitzendcontrole open');await expect(page.locator('.v5-orb strong')).toHaveText('31');await page.getByRole('button',{name:'TAKE',exact:true}).click();await expect(page.getByText('2D-shot aangeboden. Controleer het echte programmabeeld; dit is geen OBS-bevestiging.',{exact:true})).toBeVisible();await expect(page.getByRole('region',{name:'Programma',exact:true})).toContainText('Vlampie · 2D');expect(h.proof.writes.filter(write=>/\/(reserve|commit)$/.test(write.path))).toEqual([]);const after=await h.read();expect(after.state.drawn).toEqual([1,15,16,31]);expect(after.state.paused).toBe(true);expect(h.proof.errors).toEqual([]);expect(h.proof.external).toEqual([]);expect(h.proof.unexpected).toEqual([]);}finally{await mkdir(evidence,{recursive:true});await writeFile(evidence+'/explicit-control.json',JSON.stringify(h.proof,null,2));h.close();}
 });
-test('tablet handover starts deliberately, preserves its one-time code and survives closing the dialog',async({page},testInfo)=>{
+test('tablet handover preserves its code and executes resume/hold through the real Windows engine after closing',async({page},testInfo)=>{
  const h=await fixture(page,testInfo,{active:true,tablet:true});
  try{
   await page.goto('/__vlampie-v5-app#/vlampie-v5/'+h.game.id);await page.getByRole('button',{name:'Regie verbinden',exact:true}).click();await expect(page.getByText('Jij hebt de regie',{exact:true})).toBeVisible();
@@ -106,9 +106,17 @@ test('tablet handover starts deliberately, preserves its one-time code and survi
   const code=page.getByLabel('Eenmalige tabletcode',{exact:true});await expect(code).toBeVisible();await expect.poll(async()=>(await code.inputValue()).length).toBe(73);
   await expect.poll(async()=>(await h.read()).v5Remote?.grant?.deck).toBe(1);
   await expect.poll(()=>h.proof.requests.filter(r=>r.path.startsWith('/api/regiedeck')&&r.method==='GET').length).toBeGreaterThan(2);await expect.poll(async()=>(await code.inputValue()).length).toBe(73);
-  await page.getByRole('button',{name:'Sluiten',exact:true}).click();await expect(code).toHaveCount(0);
+  const token=await code.inputValue();await page.getByRole('button',{name:'Sluiten',exact:true}).click();await expect(code).toHaveCount(0);
   const before=h.proof.requests.filter(r=>r.path.startsWith('/api/regiedeck')&&r.method==='GET').length;
   await expect.poll(()=>h.proof.requests.filter(r=>r.path.startsWith('/api/regiedeck')&&r.method==='GET').length).toBeGreaterThan(before);
+  const control=body=>page.evaluate(async({body,gameId})=>{const response=await fetch('/api/regiedeck?game='+gameId,{credentials:'same-origin',...(body?{method:'POST',headers:{'Content-Type':'application/json','X-Vlampie-V5':'1'},body:JSON.stringify(body)}:{})});const data=await response.json();if(!response.ok)throw Error(data.error?.message||'Tablet control refused');return data;},{body,gameId:h.game.id});
+  const tablet={deviceId:crypto.randomUUID(),token};await control({...tablet,action:'redeem',requestId:crypto.randomUUID()});
+  for(const [command,paused] of [['resume',false],['pause',true]]){
+   const view=await control(),requestId=crypto.randomUUID();await control({...tablet,action:'command',requestId,command,payload:{},confirmed:true,expectedRevision:view.revision,expectedStateVersion:view.stateVersion});
+   await expect.poll(async()=>(await h.read()).v5Remote.commands.find(c=>c.id===requestId)?.status,{timeout:10000}).toBe('applied');
+   expect((await h.read()).state.paused).toBe(paused);expect((await h.read()).v5Remote.commands.find(c=>c.id===requestId).evidence.system).toBe('spelserver');
+  }
+  expect((await h.read()).state.drawn).toEqual([1,15,16,31]);expect(h.proof.writes.filter(write=>/\/(reserve|commit)$/.test(write.path))).toEqual([]);
   expect(h.proof.errors).toEqual([]);expect(h.proof.unexpected).toEqual([]);expect(h.proof.external).toEqual([]);
  }finally{h.close();}
 });
