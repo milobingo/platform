@@ -285,7 +285,7 @@ function Gezinsapp(){
    ['returning','returned'].includes(callPhase)?'Bevestig je terugkeer naar de uitzending.':'Je belmoment wordt voorbereid.';
  const upcoming=games.find(g=>familyBrandId(g)===brand&&g.status==='draft');
  const switchToLive=()=>{const v=games.find(g=>g.status==='running');if(demoMode&&v&&v.id!==selected&&!bookToken)changeGame(v.id);setTab('show')};
- const go=key=>{if(key==='show'&&game?.status!=='running'){switchToLive();return}setTab(key);setError('');setNotice('')};
+ const go=key=>{if(key==='show'&&!game){switchToLive();return}setTab(key);setError('');setNotice('')};
  const practiceNow=()=>{setPractice(true);setClaimBookId(admitted[0]?.id||'');setClaimMessage('');setModal('bingo')};
  const resetNow=()=>run(async()=>{if(!demoMode||!window.confirm('Herstel de voorbeeldfamilie en alle gedeelde testbestellingen?'))return;
    resetFamilyDemo();feed.current.clear();setGame(null);setBookSection('cards');history.replaceState({},'', '/spelen?demo=1&brand=vlampie');putStored(localStorage,'mf-player-marks:'+session.accountId,null);setMarks({});setModal('');setViewedRound(null);setTab('show');selectedRef.current='';setSelected('');await initializeRef.current();});
@@ -297,7 +297,7 @@ function Gezinsapp(){
       </div>);
  const stream=programEnabled
    ? <ProgramBroadcast controller={programme} gameId={game.id} title={brandName+' live-uitzending'} config={programConfig?.gameId===game.id?programConfig:{enabled:true,state:game.status==='finished'?'ended':'waiting',hls:{available:false}}}/>
-   : !demoMode&&live&&/^[a-zA-Z0-9_-]{11}$/.test(game?.settings?.youtubeId||'')
+   : !demoMode&&game&&!game.cancelledAt&&!game.archivedAt&&(game.status==='running'||familyBrandId(game)==='vlampie'&&game.status==='draft')&&/^[a-zA-Z0-9_-]{11}$/.test(game.settings?.youtubeId||'')
      ? <YouTubeBroadcast controller={broadcast} captions={viewingPreferences.captions} videoId={game.settings.youtubeId} title={brandName+' live-uitzending'}/>
      : null;
  if(stage!=='ready')return <div className="family-app vs-auth"  data-brand="vlampie"><AuthScreen {...{stage,challenge,setChallenge,session,setStage,run,busy,error,notice,brand,selected}} onReady={async registered=>{await initialize();if(registered===true)setHelp('welcome');}}/></div>;

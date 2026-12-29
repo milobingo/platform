@@ -21,6 +21,8 @@ import {BLOCK_TYPES,formatDuration} from '../server/plan-model.js'
 import {studio3DBinding,studio3DRequest} from './studio-3d-client.js'
 import './regie-next.css'
 import ManualCueBank from './ManualCueBank.jsx'
+import PreShowControls from './PreShowControls.jsx'
+import {preShowBlocksStart} from './preshow-view.js'
 
 const shots = [
   ['wide','Totaal',1,50,50],['desk','Desk',1.45,50,41],
@@ -389,7 +391,7 @@ function RehearsalDesk({s,engine,run,go}){
     <div className="rn-transport">
       <Btn className="rn-open" icon={ListVideo} aria-label="Draaiboek" onClick={()=>setDrawer(true)}/>
       <div className="rn-time"><Clock3 size={17}/><div><strong>{timeCode(elapsed+(time.current?s.now-time.current:0))}</strong><small>{active?(paused?'Gepauzeerd':blocks[index]?.title):game.status==='running'?'Gestopt':'Stand-by'}</small></div></div>
-      <Btn className="rn-blue" icon={active&&!paused?Pause:Play} title="Spatiebalk" disabled={s.working||game.status==='finished'||(!active&&locked)} onClick={startPause}>{active?(paused?'Hervat':'Pauze'):game.status==='finished'?'Afgelopen':game.status==='running'?'Hervat show':'Start show'}</Btn>
+      <Btn className="rn-blue" icon={active&&!paused?Pause:Play} title="Spatiebalk" disabled={s.working||game.status==='finished'||(!active&&locked)} onClick={startPause}>{active?(paused?'Hervat':'Pauze'):game.status==='finished'?'Afgelopen':game.status==='running'?'Hervat show':'START BINGO'}</Btn>
       <Btn icon={SkipForward} aria-label="Volgende cue" disabled={locked||!active||paused} onClick={()=>run(()=>engine.nextCue())}>Volgende cue</Btn>
       <button type="button" className="rn-status" onClick={()=>{setTab('unreal');toolRef.current?.querySelector('.rn-tools')?.scrollIntoView({block:'nearest'})}} aria-label="Verbindingen met Unreal Engine en OBS">
         <span><i className={tech?'rn-on':''}/>Unreal Engine</span><span><i className={obs?'rn-on':''}/>OBS</span><small>Simulatie</small>
@@ -468,7 +470,8 @@ function ConnectedDesk({s,engine,run,go}){
     control.mediaHeld||control.drawHeld||s.presentationReplay||s.showRuntime?.manual||stage.movement||stage.showCue||stage.magic||engine.director?.flow?.kind==='draw')
   const locked=readOnly||held||!active
   const readiness=!active&&!running?startReadiness(s,engine.liveCalls?.getSnapshot?.()||{}):null
-  const startBlocked=!!(busy||s.working||other||finished||(!recover&&(!active?!readiness?.canStart:engine.calls?.held||paused&&held)))
+  const preShowMoment=useMoment(game.id),preShowHeld=!active&&!running&&preShowBlocksStart(preShowMoment.preShow)
+  const startBlocked=!!(busy||s.working||other||finished||preShowHeld||(!recover&&(!active?!readiness?.canStart:engine.calls?.held||paused&&held)))
   const preview=engine.previewStage(), previewId=aliases[preview.camera]||preview.camera
   const invoke=fn=>{
     if(pending.current||engine.game.id!==game.id||engine.demo)return
@@ -503,7 +506,7 @@ function ConnectedDesk({s,engine,run,go}){
   })
   const monitor=slot=><LiveMonitor {...{slot,expanded}} state={slot==='program'?stage:preview} expand={()=>setExpanded(expanded?'':slot)}/>
   const rundown={game,blocks,index,select,selected,jump,locked,go}
-  const status=other||recover?reason:readiness?.blockers[0]?.detail||((control.drawHeld||control.mediaHeld)&&control.reason)
+  const status=other||recover?reason:preShowHeld?'Rond de introfilm af of kies bewust WACHTBEELD voordat je START BINGO gebruikt.':readiness?.blockers[0]?.detail||((control.drawHeld||control.mediaHeld)&&control.reason)
   return <div className="rn rn-connected">
     <div className="rn-main">
       <Rundown {...rundown}/>
@@ -523,14 +526,14 @@ function ConnectedDesk({s,engine,run,go}){
           </button>)}</div>
         </div>
         {status&&<div className="rn-live-status" role="status">{status}{readiness?.blockers.length>0&&<Btn onClick={()=>go('script/check')}>Startcheck</Btn>}</div>}
-        <LiveTools {...{s,engine,run,go,readOnly}}/>
+        <PreShowControls {...{s,engine,readOnly,startBlocked}} onStart={toggle}/><LiveTools {...{s,engine,run,go,readOnly}}/>
       </div>
       <BingoDesk {...{s,engine,run,go,jump,locked,reduced}} control={{...control,reason,canDraw:drawReady,readOnly:readOnly||!active}}/>
     </div>
     <div className="rn-transport">
       <Btn className="rn-open" icon={ListVideo} aria-label="Draaiboek" onClick={()=>setDrawer(true)}/>
       <div className="rn-time"><Clock3 size={17}/><div><strong>{new Date(now).toLocaleTimeString('nl-NL',{timeZone:'Europe/Amsterdam'})}</strong><small>{active?blocks[index]?.title:game.title}</small></div></div>
-      <Btn className="rn-blue" icon={active&&!paused&&!recover?Pause:Play} disabled={startBlocked} onClick={toggle}>{finished?'Afgelopen':recover?'Hervat regie':active?(paused?'Hervat':'Pauze'):'Start show'}</Btn>
+      <Btn className="rn-blue" icon={active&&!paused&&!recover?Pause:Play} disabled={startBlocked} onClick={toggle}>{finished?'Afgelopen':recover?'Hervat regie':active?(paused?'Hervat':'Pauze'):'START BINGO'}</Btn>
       <Btn icon={SkipForward} aria-label="Volgende cue" disabled={locked||paused} onClick={()=>invoke(()=>engine.nextCue())}>Volgende cue</Btn>
       <button type="button" className="rn-status" onClick={()=>go('live/'+s.game.id+'/uitgebreid')}><span><i className={s.outputConnected?'rn-on':''}/>Uitgebreide regie</span></button>
       <Btn icon={CircleStop} className="rn-stop" onClick={stop} aria-label="Noodstop">Noodstop</Btn>

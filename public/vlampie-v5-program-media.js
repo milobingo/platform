@@ -1,3 +1,4 @@
+import {ordinaryPreShowMedia,preShowIntroCue,preShowMediaActive} from './preshow-media-scope.js';
 import {v51ResultClockRunning} from './vlampie-v51-result-timeline.js';
 import {vlampieV5MediaHold} from './vlampie-v5-media-state.js';
 import {vlampieV22Profile} from './vlampie-v5-minigames.js';
@@ -26,11 +27,12 @@ const find=(game,cueId)=>{const c=mediaOf(game)?.queue?.find(c=>c.cueId===cueId&
 const sameOutput=(binding,output)=>binding?.outputId===output.id&&binding?.generation===output.generation;
 const assetOf=(game,c)=>mediaOf(game).assets.find(a=>a.id===c.assetId);
 function safeToTake(game,output){
- if(game.status!=='running'||vlampieV5MediaHold(game)||game.state.pending)fail('Rond eerst de officiële trekking of spelblokkade af. De mediacue blijft klaargezet.','media_program_hold');
+ if((game.status!=='running'&&!preShowMediaActive(game))||vlampieV5MediaHold(game)||game.state.pending)fail('Rond eerst de officiële trekking of spelblokkade af. De mediacue blijft klaargezet.','media_program_hold');
  if(output.voiceActive)fail('Laat de officiële uitspraak eerst eindigen voordat je media neemt.','media_program_voice');
 }
 function take(game,c,output,now){
- safeToTake(game,output);const media=mediaOf(game);
+ safeToTake(game,output);if((ordinaryPreShowMedia(game)||game.status==='draft')&&!preShowIntroCue(game,c))fail('De intro hoort niet bij deze voorfase.','preshow_media_scope');const media=mediaOf(game);
+ if((ordinaryPreShowMedia(game)||game.status==='draft')&&game.showMoments?.preShow?.intro?.receipt&&c.requestedStatus!=='playing')fail('Bereid de intro bewust opnieuw voor na onderbreking. Een oude afspeelbevestiging wordt niet opnieuw gebruikt.','preshow_intro_reprepare');
  if(terminal(c))fail('Dit programmamoment is afgerond. Maak voor een bewuste herhaling een nieuwe cue.','media_terminal');
  if(media.programme?.previewCueId!==c.id)fail('Neem alleen het huidige voorbereide mediaslot. Bereid dit moment opnieuw voor.','media_program_slot');
  if(c.preparation?.status!=='ready'||!sameOutput(c.preparation,output))fail('Het huidige uitzendvenster moet dit bestand eerst werkelijk inladen.','media_program_unprepared');
@@ -86,7 +88,7 @@ export function acknowledgeProgramMedia(game,body,output,now=Date.now()){
  }
  if(!body.playbackId||body.playbackId!==c.playbackId||!sameOutput(c.outputBinding,output)||!o||!['playing','paused','ended','failed'].includes(o.state)||!Number.isFinite(o.currentTime)||o.currentTime<0||o.currentTime>86400||o.duration!==null&&(!Number.isFinite(o.duration)||o.duration<0||o.duration>86400))fail('Deze afspeelmelding hoort niet bij het actieve programma.','media_program_ack');
  if(o.state==='playing'){
-  safeToTake(game,output);if(terminal(c)||c.requestedStatus!=='playing')fail('Deze mediacue is niet voor afspelen vrijgegeven.','media_program_hold');if(asset.kind==='image'&&(o.painted!==true||!Number.isInteger(o.width)||o.width<1||!Number.isInteger(o.height)||o.height<1))fail('Bevestig het werkelijk getoonde mediabeeld.','media_program_ack');c.status='playing';
+  safeToTake(game,output);if((ordinaryPreShowMedia(game)||game.status==='draft')&&!preShowIntroCue(game,c))fail('De intro hoort niet bij deze voorfase.','preshow_media_scope');if(terminal(c)||c.requestedStatus!=='playing')fail('Deze mediacue is niet voor afspelen vrijgegeven.','media_program_hold');if(asset.kind==='image'&&(o.painted!==true||!Number.isInteger(o.width)||o.width<1||!Number.isInteger(o.height)||o.height<1))fail('Bevestig het werkelijk getoonde mediabeeld.','media_program_ack');c.status='playing';
  }else if(o.state==='ended'){
   if(c.status!=='playing'||c.requestedStatus!=='playing')fail('Een eindmelding vereist eerst bevestigd afspelen.','media_program_ack');c.status='ended';c.requestedStatus=null;
  }else{c.status=o.state==='failed'?'aborted':'paused';c.requestedStatus='paused';}

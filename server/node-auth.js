@@ -203,7 +203,7 @@ export async function handleNodeAuth(request,env,context){
    let email=body.email?emailOf(body.email):null;
    if(path==='/api/player/verify-code'){
     let pending;try{pending=JSON.parse(Buffer.from(decodeURIComponent(readCookie(request,OTP_COOKIE)),'base64url').toString('utf8'));}catch{}
-    if(!pending||pending.id!==body.challengeId||pending.expires<Date.now())fail('Vraag op dit apparaat een nieuwe code aan.');
+    if(!pending||pending.id!==body.challengeId||pending.expires<=Date.now())fail('Vraag op dit apparaat een nieuwe code aan.');
     email=emailOf(pending.email);
    }
    if(!email||!/^\d{6,10}$/.test(String(body.token||body.code||'')))fail('Vul de code uit je e-mail in.');

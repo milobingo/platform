@@ -21,6 +21,17 @@ test('ready is confirmed after loading; TAKE plays once through the existing pro
 test('holds and a lost output stop media; restored polling cannot repeat an old playback',async()=>{
  const h=fixture();await h.module.tick();await wait();h.state.program={...h.item,playbackId:h.playbackId,status:'queued',requestedStatus:'playing',startOffset:0};await h.module.tick();await wait();h.state.hold='call';await h.module.tick();await wait();assert(h.elements[0].paused);assert(h.requests.some(r=>r.observed?.state==='paused'));h.state.hold=null;await h.module.tick();await wait();assert.equal(h.requests.filter(r=>r.observed?.state==='playing').length,1);h.bridge.latest.output.id=crypto.randomUUID();await h.module.tick();assert(h.elements[0].paused);h.module.dispose();
 });
+test('temporary native inactivity preserves the same decoded scope for a fresh deliberate playback without replay',async()=>{
+ const h=fixture();await h.module.tick();await wait();const prepared=h.module.prepared;
+ h.state.program={...h.item,playbackId:h.playbackId,status:'queued',requestedStatus:'playing'};await h.module.tick();await wait();
+ assert.equal(h.requests.filter(request=>request.observed?.state==='playing').length,1);
+ h.bridge.active=false;await h.module.tick();assert.equal(h.module.prepared,prepared);assert.equal(prepared.element.paused,true);assert.equal(h.module.binding(),null);
+ h.bridge.active=true;await h.module.tick();await wait();assert.equal(h.module.prepared,prepared);assert.equal(h.requests.filter(request=>request.observed?.state==='playing').length,1);assert.equal(prepared.element.paused,true);
+ h.state.program={...h.state.program,status:'paused',requestedStatus:'paused'};await h.module.tick();
+ h.state.program={...h.state.program,playbackId:crypto.randomUUID(),status:'queued',requestedStatus:'playing'};await h.module.tick();await wait();
+ assert.equal(h.requests.filter(request=>request.observed?.state==='playing').length,2);assert.equal(h.module.playing.playbackId,h.state.program.playbackId);assert.equal(prepared.element.paused,false);assert.equal(h.connections.length,1);
+ h.bridge.active=false;h.bridge.latest.output.id=crypto.randomUUID();await h.module.tick();assert.equal(h.module.prepared,null);assert.equal(prepared.element.paused,true);h.module.dispose();
+});
 test('uncertain polls retry the same request identity and reject asset URLs outside the exact show/output scope',async()=>{
  const h=fixture();h.failNext();await h.module.tick();await h.module.tick();await wait();assert.equal(h.requests[0].requestId,h.requests[1].requestId);h.module.dispose();
  const bad=fixture();bad.item.asset.url='https://not-owned.example/private.wav';await bad.module.tick();await wait();assert(!bad.requests.some(r=>r.asset));assert.equal(bad.connections.length,0);assert(bad.requests.some(r=>r.observed?.state==='failed'));bad.module.dispose();
@@ -49,4 +60,27 @@ test('a late failed playing receipt cannot stop a newer programme cue',async()=>
 
 test('an announcement expires and disappears on binding loss even while the next programme request is still in flight',async()=>{
  const h=fixture(),{document}=parseHTML('<html><body></body></html>');h.module.document=document;const announcement={id:crypto.randomUUID(),name:'Fictieve regie',text:'Kort bericht',target:'program',expiresAt:Date.now()+10000};h.module.state={announcement};h.module.key=JSON.stringify(h.module.binding());h.module.announcement=renderV5Announcement(document,null,announcement);h.module.busy=true;assert.equal(document.querySelectorAll('aside').length,1);announcement.expiresAt=Date.now()-1;await h.module.tick();assert.equal(document.querySelectorAll('aside').length,0);announcement.expiresAt=Date.now()+10000;h.module.announcement=renderV5Announcement(document,null,announcement);h.bridge.active=false;await h.module.tick();assert.equal(document.querySelectorAll('aside').length,0);h.module.dispose();
+});
+
+test('server-bound ordinary pre-show marker admits the same programme renderer without a native V5 grant',async()=>{
+ const h=fixture();delete h.bridge.latest.snapshot.vlampieV5;
+ h.bridge.latest.snapshot.preShowMedia={version:1,gameId:h.bridge.targetGameId,intentId:crypto.randomUUID()};
+ await h.module.tick();await wait();assert.equal(h.connections.length,1);assert.equal(h.connections[0].gain,h.bridge.gain);assert(h.requests.some(request=>request.observed?.state==='ready'));
+ h.state.program={...h.item,playbackId:h.playbackId,status:'queued',requestedStatus:'playing'};await h.module.tick();await wait();assert.equal(h.elements[0].paused,false);
+ const preparedURL=h.module.prepared.objectURL,revoked=[];h.module.URL={revokeObjectURL(url){revoked.push(url);URL.revokeObjectURL(url);}};
+ delete h.bridge.latest.snapshot.preShowMedia;const before=h.requests.length;await h.module.tick();assert.equal(h.elements[0].paused,true);assert.equal(h.requests.length,before);assert.equal(h.module.prepared,null);assert.deepEqual(revoked,[preparedURL]);h.module.dispose();
+});
+test('ordinary pre-show marker cannot cross show, use an invalid intent or survive an expired producer',async()=>{
+ for(const mismatch of ['show','intent','producer']){
+  const h=fixture();delete h.bridge.latest.snapshot.vlampieV5;h.bridge.latest.snapshot.preShowMedia={version:1,gameId:mismatch==='show'?crypto.randomUUID():h.bridge.targetGameId,intentId:mismatch==='intent'?'not-an-intent':crypto.randomUUID()};
+  if(mismatch==='producer')h.bridge.latest.producer.until=Date.now()-1;
+  await h.module.tick();assert.deepEqual(h.requests,[]);assert.equal(h.connections.length,0);h.module.dispose();
+ }
+});
+test('withdrawing an ordinary pre-show marker aborts an in-flight private asset load without a ready receipt',async()=>{
+ const h=fixture();delete h.bridge.latest.snapshot.vlampieV5;h.bridge.latest.snapshot.preShowMedia={version:1,gameId:h.bridge.targetGameId,intentId:crypto.randomUUID()};
+ const fetcher=h.module.fetcher;let assetSignal;
+ h.module.fetcher=(url,init)=>url.includes('/assets/')?new Promise((resolve,reject)=>{assetSignal=init.signal;assetSignal.addEventListener('abort',()=>reject(Object.assign(Error('Asset load cancelled'),{name:'AbortError'})),{once:true});}):fetcher(url,init);
+ await h.module.tick();await wait();assert.equal(assetSignal.aborted,false);
+ delete h.bridge.latest.snapshot.preShowMedia;await h.module.tick();await wait();assert.equal(assetSignal.aborted,true);assert.equal(h.module.prepared,null);assert.equal(h.connections.length,0);assert(!h.requests.some(request=>request.observed?.state==='ready'));h.module.dispose();
 });

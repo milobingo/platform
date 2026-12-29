@@ -119,6 +119,7 @@ export function obsOutputState(state,access){
  if(!state||state.producer?.gameId!==access.gameId||state.snapshot?.gameId!==access.gameId)return {...visible,producer:null,output:null,seq:0,publishedAt:null};
  if(state.cancelledAt&&state.cancelledGameId===access.gameId){visible.cancelledAt=state.cancelledAt;visible.cancelledGameId=access.gameId;}
  visible.snapshot=pick(state.snapshot,visualFields);if(state.snapshot.officialBall)visible.snapshot.officialBall=officialBallView(state.snapshot.officialBall);if(state.snapshot.pattern)visible.snapshot.pattern=patternView(state.snapshot.pattern);
+ const preShowMedia=state.snapshot.preShowMedia;if(preShowMedia?.version===1&&preShowMedia.gameId===access.gameId)visible.snapshot.preShowMedia={version:1,gameId:access.gameId,intentId:preShowMedia.intentId};
  const privateBroadcast=state.snapshot.vlampieV5?.privateBroadcast;if(privateBroadcast?.version===1&&privateBroadcast.gameId===access.gameId&&Number.isSafeInteger(privateBroadcast.expiresAt)&&privateBroadcast.expiresAt>Date.now())visible.snapshot.vlampieV5={version:1,profile:'duindorp-v22',media:true,privateBroadcast:{version:1,gameId:access.gameId,expiresAt:Math.min(privateBroadcast.expiresAt,access.expiresAt)}};
  if(state.snapshot.backgroundMusic!==undefined)visible.snapshot.backgroundMusic=state.snapshot.backgroundMusic===true;
  if(state.snapshot.gameStatus!==undefined)visible.snapshot.gameStatus=['draft','running','finished'].includes(state.snapshot.gameStatus)?state.snapshot.gameStatus:null;

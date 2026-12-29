@@ -6,6 +6,7 @@ import {decodeV5ChatBody} from './vlampie-v5-chat-body.js';
 import {expireLiveCall,isVlampieCall} from './live-call-model.js';
 import {lotteryActionError,plannedLottery,plannedPrizeId} from '../momenten/rundown.js';
 import {fresh,change,approvedChat,ledText,personId,screenName,rolling} from '../momenten/model.js';
+import {applyPreShow,assertPreShowAvailable,preShowDisplay,preShowState} from './preshow.js';
 
 const uuid=v=>typeof v==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(v);
 const key=v=>typeof v==='string'&&/^[\w-]{1,100}$/.test(v)&&!Object.hasOwn(Object.prototype,v);
@@ -21,7 +22,7 @@ const shapes={
  invite:['round'],arm:['round','nonce'],end:['round','nonce'],timeout:['round','nonce'],
  press:['round','nonce','sequence','clientId'],reveal:['round','nonce'],manual:['round','reason','confirm'],
  hold:['round'],skip:['round','confirm'],resume:['round'],configure:['round','data'],
- display:['value','save'],screen:['screen','title','line'],approve:['id','on'],art:['id','value']
+ display:['value','save'],screen:['screen','title','line'],approve:['id','on'],art:['id','value'],preshow:['command','expectedRevision']
 };
 function validate(body,admin){
  requireValue(fields(body,['action','requestId','regieId'])&&typeof body.requestId==='string'&&/^[\w-]{8,100}$/.test(body.requestId));
@@ -177,7 +178,9 @@ function apply(m,action,now){
  catch(error){throw new BingoError(error.message,409,'moment_state');}
 }
 async function mutateMoment(db,game,a,actor,now){
- const m=game.showMoments??=fresh(),cue=m.cues[a.round-1];
+ const m=game.showMoments??=fresh();
+ if(a.type==='preshow')return applyPreShow(game,a,actor.requestId,now);
+ const cue=m.cues[a.round-1];
  const blocked=lotteryActionError(game,m,a);
  available(!blocked,blocked);
  if(['invite','manual','reveal','hold','arm','press'].includes(a.type))activeRound(game,a.round);
@@ -252,7 +255,7 @@ async function mutateMoment(db,game,a,actor,now){
 }
 
 async function projection(db,game,actor,clientId,now){
- const m=game.showMoments??fresh(),d=m.display;
+ const m=game.showMoments??fresh(),d=preShowDisplay(game,now);
  const ids=actor.admin?null:d?.type==='chat'&&d.until>now?d.ids:[];
  const messages=(await messagesFor(db,game,now,ids)).map(({stored,...msg})=>msg);
  const approved=approvedChat(m,messages,{type:'chat',ids:m.approved},now);
@@ -261,8 +264,8 @@ async function projection(db,game,actor,clientId,now){
  const chosen=actor.admin?approved:visible;
  const chat={messages:actor.admin?messages:visible.map(msg=>({...msg,role:'player'})),approved:chosen.map(msg=>msg.id),
   reviewed:Object.fromEntries(chosen.map(({id,...text})=>[id,text]))};
- if(actor.admin)return {...m,display:shown,...chat};
- const view={...chat,display:shown,art:{},call:null};
+ if(actor.admin)return {...m,display:shown,preShow:preShowState(game,now),...chat};
+ const view={...chat,display:shown,preShow:preShowState(game,now),art:{},call:null};
  if(d?.type==='draw'){
   const {type,round,theme,ticket,winner,prize,prizeId,startedAt}=d;
   view.display={type,round,theme,ticket,winner,prize,prizeId,startedAt};
@@ -285,7 +288,7 @@ async function projection(db,game,actor,clientId,now){
 
 export async function showMoments({request,env,row,store,user,admin,id,action,body,scopedId,control,json,digest}){
  const db=store.db,url=new URL(request.url),clientId=url.searchParams.get('clientId');
- const actor={user,admin,regieId:body.regieId};
+ const actor={user,admin,regieId:body.regieId,requestId:body.requestId};
  const authorize=async game=>{
   requireValue(game.id===id&&game.ownerId===row.owner_id&&game.brandId==='vlampie'&&!isProgrammeTestFixture(game),'Show niet gevonden.',404,'not_found');
   if(admin&&game.ownerId!==user)forbidden();
@@ -308,7 +311,7 @@ export async function showMoments({request,env,row,store,user,admin,id,action,bo
  if(request.method==='POST'){
   requireValue(/^application\/json(?:;|$)/i.test(request.headers.get('content-type')||''),'Verstuur de gegevens als JSON.',415,'content_type');
   const a=validate(body,admin);
-  const options={authorize,requestId:scopedId,binding:await digest(JSON.stringify([body.regieId,a])),serializeLocal:true};
+  const options={authorize:async current=>{await authorize(current);if(a.type==='preshow')assertPreShowAvailable(current);},requestId:scopedId,binding:await digest(JSON.stringify([body.regieId,a])),serializeLocal:true};
   if(a.type==='art'&&a.value)await readPng(env,game,a.value.split('/').at(-1));
   if(a.type==='approve'&&a.on){
    const msg=(await messagesFor(db,game,Date.now())).find(m=>m.id===a.id);
@@ -345,7 +348,7 @@ function obsDisplay({game,access},now){
  if(game.id!==access.gameId||game.ownerId!==access.ownerId||game.brandId!=='vlampie'||game.cancelledAt||game.cancellation||
    isProgrammeTestFixture(game)||cancelledAt||snapshot?.cancelledAt||snapshot?.gameId!==game.id||
    snapshot.production&&snapshot.production!=='vlampie'||producer?.gameId!==game.id||!(producer.until>now))return null;
- const d=game.showMoments?.display;
+ const d=preShowDisplay(game,now);
  if(game.status==='running'||d?.type==='screen'&&(game.status==='draft'&&d.screen==='start'||game.status==='finished'&&d.screen==='einde'))return d;
  return null;
 }
@@ -366,8 +369,8 @@ export async function obsShowMoment(env,selection){
  if(!d)return null;
  const view={art:{},messages:[],approved:[],reviewed:{}};
  if(d.type==='screen'){
-  const {type,screen,title,line,end}=d;
-  view.display={type,screen,title,line,end};
+  const {type,screen,title,line,end,preShow}=d;
+  view.display={type,screen,title,line,end,...(preShow?{preShow}:{})};
  }else if(d.type==='chat'){
   if(!(d.until>now))return null;
   const messages=await messagesFor(env.DB,game,now,d.ids);

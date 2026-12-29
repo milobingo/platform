@@ -73,7 +73,7 @@ try{
  await expect(desk).toBeVisible()
  await expect(desk.locator('.rn-monitors canvas')).toHaveCount(2)
  await expect(desk).not.toContainText(/Simulatie|Milo|Sterrenplein/)
- await expect(desk.getByRole('button',{name:'Start show'})).toBeDisabled()
+ await expect(desk.locator('.rn-transport').getByRole('button',{name:'START BINGO',exact:true})).toBeDisabled()
  await expect(desk.getByRole('button',{name:'Start bingoronde'})).toBeDisabled()
  const program=desk.locator('.rn-monitors .rn-program .rn-monitorhead')
  await expect(program).toContainText('Totaal')

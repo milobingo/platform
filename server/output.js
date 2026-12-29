@@ -1,3 +1,4 @@
+import {projectPreShowMediaOutput} from './preshow-media-scope.js';
 import {platformIdentity} from './player-identity.js';
 import {officialBallBinding,officialBallKey,sameOfficialBall,officialVoiceMatches} from '../public/official-audio.js';
 import {bingoNumberText,bingoWindowText,SPEECH_POLICY_VERSION} from '../public/bingo-speech.js';
@@ -22,7 +23,7 @@ export async function currentOutputState(env,owner,state){
 }
 function outputStateForGame(env,owner,state,game){
  if(isPrivateVlampieV5Record(game)&&!canAccessVlampieV5Fixture(env,game,{user:owner,admin:true}))return {...state,producer:null,output:null,snapshot:null,show:null,voice:null,events:[],routing:false};
- return game?.cancelledAt?cancelledOutput(state,game):state;
+ return projectPreShowMediaOutput(game?.cancelledAt?cancelledOutput(state,game):state,game);
 }
 export async function cancelGameOutput(env,owner,gameId){
  for(let attempt=0;attempt<8;attempt++){
