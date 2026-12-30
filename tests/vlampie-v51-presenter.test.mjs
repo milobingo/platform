@@ -60,6 +60,23 @@ test('all ten canonical lines and the two second-speaker reactions have exact te
  const old=structuredClone(h.game);delete old.technicalFixture.broadcastReadyVersion;for(const item of showAudioScripts(old,{presenterIds:['vlampie','milo']}).filter(item=>item.kind==='live-call'))assert.equal(item.text,LEGACY_CALL_LINES[item.id]);
  assert.equal(showAudioScripts(h.game).filter(item=>item.kind==='live-call').length,10);assert.equal(Object.keys(LIVE_CALL_REACTIONS).length,2);
 });
+test('one view reads one owner settings snapshot; later views and playback still observe a changed voice',async t=>{
+ const h=await fixture(t);await h.prepare();await h.approve();
+ let reads=0;const execute=h.DB.execute;h.DB.execute=(sql,...args)=>{if(sql.includes('FROM show_character_settings'))reads++;return execute(sql,...args);};
+ const first=await v51CallSpeechView(h.env,h.game);assert.equal(reads,1);assert.equal(first.entries.length,24);assert.equal(first.entries.find(v=>v.characterId==='vlampie'&&v.callKey==='greeting').approved,true);
+ const expected=await Promise.all(first.entries.map(v=>callSpeechItem(h.env,h.game,v.characterId,v.callKey)));
+ for(let i=0;i<expected.length;i++)for(const key of Object.keys(expected[i]))assert.deepEqual(first.entries[i][key],expected[i][key]);
+ const store=new CharacterSettingsStore(h.DB),character=(await store.read(h.game.ownerId)).characters.find(c=>c.id==='vlampie');await store.save(h.game.ownerId,'vlampie',{...character,speed:1.1},0);
+ reads=0;const next=await v51CallSpeechView(h.env,h.game);assert.equal(reads,1);assert(next.entries.filter(v=>v.characterId==='vlampie').every(v=>v.speed===1.1&&v.characterRevision===1));
+ assert.equal(next.entries.find(v=>v.characterId==='vlampie'&&v.callKey==='greeting').approved,false);await assert.rejects(assertV51CallSpeech(h.env,h.game,'vlampie','greeting'));
+});
+
+test('a view finishing after its protected scope expires returns no readiness bank',async t=>{
+ const h=await fixture(t),scope=JSON.parse(h.env.VLAMPIE_V5_BROADCAST_REHEARSAL);let clock=Date.now(),reads=0;const original=h.SETTINGS.get;
+ t.mock.method(Date,'now',()=>clock);h.SETTINGS.get=async key=>{const value=await original(key);if(++reads===24)clock=scope.expiresAt+1;return value;};
+ assert.equal(await v51CallSpeechView(h.env,h.game),null);assert.equal(reads,24);
+});
+
 test('approved generated or imported WAV binds actual bytes, duration, current character and exact line; any mutation invalidates it',async t=>{
  const h=await fixture(t),item=await h.prepare();await assert.rejects(assertV51CallSpeech(h.env,h.game,'vlampie','greeting'));
  await h.approve();assert.equal((await assertV51CallSpeech(h.env,h.game,'vlampie','greeting')).durationMs,1000);

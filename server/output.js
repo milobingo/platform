@@ -67,12 +67,13 @@ export async function handleOutput(request,env){
    const row=await env.DB.prepare('SELECT * FROM studio_outputs WHERE owner_id = ?').bind(user).first(),s=JSON.parse(row.document),now=Date.now();let gameGuard=null,audioStart=null,rehearsalGame=null;
    assertScopedOutput(s,access,now);
    if(body.action==='output-heartbeat'&&guardedGameId!==null&&(s.producer?.gameId||s.snapshot?.gameId)!==guardedGameId)return json({error:'De gekozen uitzending is intussen gewijzigd.'},409);
-   // Only publish may share this read, after both actual rows are locked.
-   // Other actions, retargeting and unguarded adapters keep their fresh reads.
-   const sharedGameId=body.action==='publish'&&guardedGameId!==null&&(s.producer?.gameId||s.snapshot?.gameId)===guardedGameId?guardedGameId:null;
+   // Share only after both actual rows are locked. A heartbeat preserves its
+   // producer/snapshot binding; other actions and unguarded reads stay fresh.
+   const shareGame=body.action==='publish'||body.action==='output-heartbeat'&&s.producer?.gameId===guardedGameId&&s.snapshot?.gameId===guardedGameId;
+   const sharedGameId=shareGame&&guardedGameId!==null&&(s.producer?.gameId||s.snapshot?.gameId)===guardedGameId?guardedGameId:null;
    const sharedGameRow=sharedGameId?await env.DB.prepare('SELECT owner_id,revision,document FROM bingo_games WHERE id = ?').bind(sharedGameId).first():null;
    const sharedGame=sharedGameRow?.owner_id===user?JSON.parse(sharedGameRow.document):null;
-   const currentState=state=>sharedGameId&&(state?.producer?.gameId||state?.snapshot?.gameId)===sharedGameId?outputStateForGame(env,user,state,sharedGame):currentOutputState(env,user,state);
+   const currentState=state=>sharedGame&&sharedGameId&&(state?.producer?.gameId||state?.snapshot?.gameId)===sharedGameId?outputStateForGame(env,user,state,sharedGame):currentOutputState(env,user,state);
    const current=await currentState(s);
    if(current?.cancelledAt&&body.action==='output-heartbeat')return json({state:publicOutputState(current),serverTime:now});
    if(access&&(s.producer?.gameId!==access.gameId||s.snapshot?.gameId!==access.gameId||s.producer?.until<=now))return json({error:'De OBS-link wacht op het actuele uitzendbeeld van de gekozen show.'},409);

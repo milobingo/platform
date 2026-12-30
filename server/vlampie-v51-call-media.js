@@ -1,5 +1,5 @@
 import {V51_CALL_LINES,V51_CALL_REACTIONS,V51_CALL_SCRIPT_VERSION,CALL_LINE_LABELS,v51PreparedCallBudget} from '../public/vlampie-v51-call-script.js';
-import {savedCharacter} from './character-settings.js';
+import {savedCharacter,CharacterSettingsStore} from './character-settings.js';
 import {characterVoiceKey,voicePath,waveDurationMs} from './voice-cache.js';
 import {SPEECH_POLICY_VERSION} from '../public/bingo-speech.js';
 import {v51PresenterConfiguration} from './vlampie-v51-presenter-scope.js';
@@ -12,11 +12,18 @@ export async function v51ImportedClipKey(env,game,characterId,text,baseClip){
  if(!key||!draft?.assetId)return {clip:baseClip,imported:false};
  return {clip:await textHash(JSON.stringify(['vlampie-v51-import-v1',game.id,key,baseClip,draft.assetId])),imported:true};
 }
-export async function callSpeechItem(env,game,characterId,callKey){
+function callSpeechText(env,game,characterId,callKey){
  const config=v51PresenterConfiguration(env,game);if(!config||!config.presenters.includes(characterId))throw problem('Deze belspraak hoort niet bij deze besloten V5.1-show.','not_found',404);
  const text=V51_CALL_LINES[callKey]||V51_CALL_REACTIONS[callKey];if(!text)throw problem('Kies een vaste beltekst.');
- const character=await savedCharacter(env,game.ownerId,characterId),clip=await characterVoiceKey(game.ownerId,character,character.speed,text),hash=await textHash(text),resolved=await v51ImportedClipKey(env,game,characterId,text,clip);
+ return text;
+}
+async function itemForCharacter(env,game,characterId,callKey,character){
+ const text=callSpeechText(env,game,characterId,callKey),clip=await characterVoiceKey(game.ownerId,character,character.speed,text),hash=await textHash(text),resolved=await v51ImportedClipKey(env,game,characterId,text,clip);
  return {version:1,scriptVersion:V51_CALL_SCRIPT_VERSION,callKey,label:CALL_LINE_LABELS[callKey],text,textHash:hash,characterId,characterName:character.name,characterRevision:character.revision,speed:character.speed,clip:resolved.clip};
+}
+export async function callSpeechItem(env,game,characterId,callKey){
+ callSpeechText(env,game,characterId,callKey);
+ return itemForCharacter(env,game,characterId,callKey,await savedCharacter(env,game.ownerId,characterId));
 }
 export function callSpeechBinding(item,asset){return JSON.stringify([1,item.scriptVersion,item.callKey,item.textHash,item.characterId,item.characterRevision,item.speed,item.clip,asset.sha256,asset.durationMs,asset.size]);}
 async function readBytes(object){const bytes=object?.arrayBuffer?new Uint8Array(await object.arrayBuffer()):object?.body?new Uint8Array(await new Response(object.body).arrayBuffer()):null;if(!bytes||bytes.length<44||bytes.length>6*1024*1024)throw problem('Gebruik een volledig WAV-fragment van maximaal 6 MiB.');return bytes;}
@@ -33,13 +40,17 @@ async function inspectAudio(env,game,item,draft){
 }
 export async function v51CallSpeechView(env,game){
  const config=v51PresenterConfiguration(env,game);if(!config)return null;
+ // One consistent settings snapshot for this view only. Approval and playback
+ // continue to obtain their own fresh character and immutable WAV bindings.
+ const {characters}=await new CharacterSettingsStore(env.DB).read(game.ownerId);
  const entries=[];
  for(const characterId of config.presenters)for(const callKey of [...Object.keys(V51_CALL_LINES),...Object.keys(V51_CALL_REACTIONS)]){
-  const item=await callSpeechItem(env,game,characterId,callKey),draft=game.v5Presenter?.callDrafts?.find(row=>row.characterId===characterId&&row.callKey===callKey);let asset=null,error='';
+  const item=await itemForCharacter(env,game,characterId,callKey,characters.find(character=>character.id===characterId)),draft=game.v5Presenter?.callDrafts?.find(row=>row.characterId===characterId&&row.callKey===callKey);let asset=null,error='';
   try{asset=await inspectAudio(env,game,item,draft);}catch(cause){error=cause.message;}
   const approved=!!asset&&draft?.approval?.binding===await textHash(callSpeechBinding(item,asset));
   entries.push({...item,ready:!!asset,approved,status:error?'invalid':!asset?'missing':approved?'approved':'review',error,...(asset?{sha256:asset.sha256,durationMs:asset.durationMs,size:asset.size,quality:asset.quality,source:asset.source}:{}),assetId:draft?.assetId||null,url:draft?.assetId?`/api/vlampie-v5/media/assets/${draft.assetId}?game=${game.id}`:`/api/openai/clips/${item.clip}`});
  }
+ if(!v51PresenterConfiguration(env,game))return null;
  const budgets=config.presenters.map(characterId=>v51PreparedCallBudget(entries,{characterId,secondPresenterId:config.presenters.find(id=>id!==characterId),maxSeconds:45}));
  return {version:1,scriptVersion:V51_CALL_SCRIPT_VERSION,available:true,allowAI:config.allowAI,...(config.cacheOnly?{cacheOnly:true}:{}),presenters:[...config.presenters],fixedCount:Object.keys(V51_CALL_LINES).length,entries,budgets,ready:entries.filter(item=>item.ready).length,approved:entries.filter(item=>item.approved).length,expiresAt:config.expiresAt};
 }

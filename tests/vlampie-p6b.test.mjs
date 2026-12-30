@@ -20,10 +20,17 @@ import {showAudioScripts} from '../server/show-audio-manifest.js';
 import {isV51NativeBinding} from '../scripts/vlampie-v51/native-call-projection.mjs';
 import {atomicJson} from '../scripts/vlampie-v5/adapter.mjs';
 import {PreparedShowAudio} from '../frontend/prepared-show-audio.js';
+import {v51CallSpeechView} from '../server/vlampie-v51-call-media.js';
 const uuid=()=>crypto.randomUUID();
 const manifest={gameId:p.P6B_GAME,marker:p.P6B_MARKER,accounts:[p.P6B_OWNER,...p.P6B_ACCOUNTS].map((id,i)=>({id,role:i?'player':'regie',email:'synthetic-'+i+'@example.invalid'}))};
 const fresh=()=>makeP6BFixture(manifest).game;
 const environment=(game=fresh())=>({APP_URL:p.P6B_ORIGIN,MAIL_ENVIRONMENT:'staging',VLAMPIE_V5_BROADCAST_REHEARSAL:JSON.stringify({version:1,enabled:true,environment:p.P6B_ORIGIN,gameId:game.id,ownerId:game.ownerId,profile:'duindorp-v22',marker:p.P6B_MARKER,expiresAt:Date.now()+3600000})});
+test('P6B call readiness uses one fresh settings read for all twelve Vlampie-only entries',async t=>{
+ const game=fresh(),DB=createSqliteDatabase(':memory:');t.after(()=>DB.close());let reads=0;const execute=DB.execute;DB.execute=(sql,...args)=>{if(sql.includes('FROM show_character_settings'))reads++;return execute(sql,...args);};
+ const env={...environment(game),DB,SETTINGS:{get:async()=>null}},view=await v51CallSpeechView(env,game);
+ assert.equal(reads,1);assert.equal(view.entries.length,12);assert(view.entries.every(item=>item.characterId==='vlampie'));assert.equal(view.allowAI,false);assert.equal(view.cacheOnly,true);assert.equal(view.ready,0);
+ reads=0;assert.equal(await v51CallSpeechView({...env,MAIL_ENVIRONMENT:'production'},game),null);assert.equal(reads,0);
+});
 test('only the exact new draft has the canonical Oudejaar/native scope, separate from historic V51 and production',()=>{
  const g=fresh();assert(p.isP6BFixture(g));assert(isOudejaarsShow(g));assert(!isVlampieV51Fixture(g));assert(isNativePresentationBroadcast(environment(g),g));assert.equal(g.status,'draft');assert.equal(g.results.length,0);assert.equal(g.state.drawn.length,0);
  for(const mutate of [g=>g.id=uuid(),g=>g.ownerId=uuid(),g=>g.technicalFixture.marker=uuid(),g=>g.testOnly=false,g=>g.technicalFixture.hidden=false,g=>g.origin='https://milo.dgwebservices.nl',g=>g.rehearsalAccounts.reverse(),g=>g.technicalFixture.p6b.preparedAudioOnly=false,g=>g.technicalFixture.capabilities=['gpt-live'],g=>g.plan.blocks.reverse(),g=>g.plan.blocks.find(b=>b.id==='v31-loting-1').type='story',g=>g.plan.blocks.find(b=>b.type==='round').goals[0].patternId='patroon-vol',g=>g.plan.patterns[0].cells.pop()]){const changed=structuredClone(g);mutate(changed);assert(!p.isP6BFixture(changed));assert(!isNativePresentationBroadcast(environment(g),changed));}
