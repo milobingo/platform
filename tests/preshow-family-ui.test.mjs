@@ -12,6 +12,7 @@ import {handlePlayerAuth} from '../server/player-auth.js';
 import {createSqliteDatabase} from '../server/node-storage.js';
 import {publishGameRules} from '../server/game-rules.js';
 import {HARNESS_BROWSER_SIGNAL_OPTIONS} from '../scripts/load/browser-runtime.mjs';
+import qrcode from 'qrcode-generator';
 const origin='https://preshow-family.invalid',root=new URL('../',import.meta.url).pathname;
 let compiled;
 async function assets(){
@@ -47,6 +48,8 @@ for(const {width,showState} of scenarios)test(`family ${width}px ${showState} ke
   if(path==='/api/live-calls')return route.fulfill({json:{calls:[],call:null,serverTime:Date.now()}});
   if(!path.startsWith('/api/'))return route.fulfill({status:404});
   if(request.method()!=='GET')writes.push({path,method:request.method()});
+  // Keep the QR refresh in flight long enough to expose a receiver unmount.
+  if(width===390&&showState==='draft'&&path.endsWith('/live'))await new Promise(resolve=>setTimeout(resolve,150));
   const handler=path.startsWith('/api/player/')?handlePlayerAuth:path.endsWith('/live')?handleLiveFeed:handleBingo;
   const response=await handler(new Request(request.url(),{method:request.method(),headers:await request.allHeaders(),body:request.postDataBuffer()}),env);
   return route.fulfill({status:response.status,headers:Object.fromEntries(response.headers),body:Buffer.from(await response.arrayBuffer())});
@@ -69,6 +72,19 @@ for(const {width,showState} of scenarios)test(`family ${width}px ${showState} ke
 
  await page.getByRole('button',{name:'Boekje koppelen',exact:true}).click();const dialog=page.getByRole('dialog',{name:'Een eigen boekje voor iedere speler.',exact:true});await expect(dialog.getByRole('button',{name:'Koppel dit boekje',exact:true})).toBeEnabled();await dialog.getByRole('button',{name:'Sluiten',exact:true}).click();
  await page.getByRole('navigation',{name:'Familie-app'}).getByRole('button',{name:'Spelen',exact:true}).click();await expect(stream).toBeVisible();await expect(stream).toHaveCount(1);await expect(page.locator('.fam-program-video')).toHaveCount(0);
- assert.equal((await store.game(game.id)).data.status,'draft');assert.equal(iframes.length,1,'tab navigation keeps the same one programme receiver');assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+ if(width===390){
+  await page.getByRole('navigation',{name:'Familie-app'}).getByRole('button',{name:'Boekjes',exact:true}).click();
+  await qr.click();
+  const photo=qrcode(0,'M');photo.addData(origin+'/spelen?spel='+game.id+'&boek='+encodeURIComponent(game.books[0].token));photo.make();
+  await page.locator('input[type=file][accept="image/*"]').setInputFiles({name:'eigen-proefboekje.gif',mimeType:'image/gif',buffer:Buffer.from(photo.createDataURL(6,4).split(',')[1],'base64')});
+  const link=page.getByRole('dialog',{name:'Een eigen boekje voor iedere speler.',exact:true});
+  await expect(link.getByRole('button',{name:'Koppel dit boekje',exact:true})).toBeEnabled();
+  assert(await stream.evaluate((el,original)=>el===original,receiverElement),'same-show QR refresh must retain the programme receiver');
+  await link.getByRole('button',{name:'Koppel dit boekje',exact:true}).click();await expect(link).toBeHidden();
+  await page.getByRole('navigation',{name:'Familie-app'}).getByRole('button',{name:'Spelen',exact:true}).click();
+  assert(await stream.evaluate((el,original)=>el===original,receiverElement),'registration confirmation must retain the same receiver');
+  assert.deepEqual(writes,[{path:'/api/bingo/games/'+game.id+'/register',method:'POST'}]);
+ }else assert.deepEqual(writes,[]);
+ assert.equal((await store.game(game.id)).data.status,'draft');assert.equal(iframes.length,1,'book navigation and a same-show QR keep the one programme receiver');assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
  await page.close();
 });
