@@ -1,4 +1,4 @@
-import {isVlampieV51BroadcastShow} from './vlampie-v51-policy.js';
+import {isNativePresentationBroadcast} from './native-presentation-policy.js';
 import {studioProblem,validStudioUuid,studioEnvironment} from './studio-3d-model.js';
 export const V51_PREVIEW_MAX_JPEG_BYTES=250*1024;
 export const V51_PREVIEW_MAX_BODY_BYTES=350*1024;
@@ -7,7 +7,7 @@ const frames=new Map(),MAX_SCOPES=4;
 const exact=(value,keys)=>value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length===keys.length&&Object.keys(value).every(key=>keys.includes(key));
 function authority({env,game,state,show,grant,now}){
  const peer=show?.engine;
- if(!isVlampieV51BroadcastShow(env,game)||game.cancelledAt||game.status==='finished'||grant?.role!=='engine'||grant.environment!==studioEnvironment(env)||!validStudioUuid(grant.id)||grant.gameId!==game.id||!Number.isSafeInteger(grant.expiresAt)||grant.expiresAt<=now||grant.generation!==state.producer?.generation||state.producer.gameId!==game.id||!Number.isSafeInteger(state.producer.until)||state.producer.until<=now||!validStudioUuid(peer?.id)||!Number.isSafeInteger(peer.lastSeen)||peer.lastSeen>now+1000||peer.lastSeen<=now-10000||show.enabled!==true||game.status==='running'&&(game.state.control?.id!==state.producer.id||game.state.control.until<=now))throw studioProblem('De besloten preview heeft geen actuele V5.1-studiokoppeling.',403,'preview_scope');
+ if(!isNativePresentationBroadcast(env,game)||game.cancelledAt||game.status==='finished'||grant?.role!=='engine'||grant.environment!==studioEnvironment(env)||!validStudioUuid(grant.id)||grant.gameId!==game.id||!Number.isSafeInteger(grant.expiresAt)||grant.expiresAt<=now||grant.generation!==state.producer?.generation||state.producer.gameId!==game.id||!Number.isSafeInteger(state.producer.until)||state.producer.until<=now||!validStudioUuid(peer?.id)||!Number.isSafeInteger(peer.lastSeen)||peer.lastSeen>now+1000||peer.lastSeen<=now-10000||show.enabled!==true||game.status==='running'&&(game.state.control?.id!==state.producer.id||game.state.control.until<=now))throw studioProblem('De besloten preview heeft geen actuele V5.1-studiokoppeling.',403,'preview_scope');
  return `${game.id}:${grant.id}:${grant.generation}:${peer.id}`;
 }
 function prune(now){for(const [key,entry]of frames)if(entry.expiresAt<=now)frames.delete(key);}

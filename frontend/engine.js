@@ -1,3 +1,4 @@
+import {isP6BFixture} from '../server/vlampie-p6b-fixture.js';
 import {preview} from './studio-environment.js';
 import {preShowStartIndex} from './preshow-view.js';
 import {snapshot as liveMoment} from '../momenten/live.js';
@@ -126,9 +127,9 @@ export class StudioEngine{
   // Cue creation for an existing presenter, phase changes and closure do not
   // invalidate the bank or interrupt an already prepared show.
   const extraPresenters=this.production==='milo'?[...new Set((this.game.callCues||[]).map(cue=>cue.characterId).filter(id=>id!=='vlampie'&&CHARACTERS[id]&&!planned.has(id)))].sort():[];
-  return {enabled:!this.disposed&&!this.isOutput&&!this.demo&&(this.production==='milo'||this.vlampieV51Presenter)&&this.settingsReady&&(this.vlampieV51Presenter||!!this.apiStatus?.configured)&&!this.game.cancelledAt&&this.game.status!=='finished',gameId:this.game.id,identity:JSON.stringify([this.game.id,this.game.preparationRevision||0,this.game.plan,this.characterRevision,this.characters.map(c=>[c.id,c.revision,c.speed,c.voice,c.customVoiceId]),extraPresenters,...(this.vlampieV51Presenter?[v51WinnerSpeechBinding(this.game)]:[])])};
+  return {cacheOnly:isP6BFixture(this.game),enabled:!this.disposed&&!this.isOutput&&!this.demo&&(this.production==='milo'||this.vlampieV51Presenter)&&this.settingsReady&&(this.vlampieV51Presenter||!!this.apiStatus?.configured)&&!this.game.cancelledAt&&this.game.status!=='finished',gameId:this.game.id,identity:JSON.stringify([this.game.id,this.game.preparationRevision||0,this.game.plan,this.characterRevision,this.characters.map(c=>[c.id,c.revision,c.speed,c.voice,c.customVoiceId]),extraPresenters,...(this.vlampieV51Presenter?[v51WinnerSpeechBinding(this.game)]:[])])};
  }
- async prepareShowAudio(){const id=this.game.id;await this.flushPreparation();if(this.game.id!==id)throw Error('De gekozen show is gewijzigd. Open de voorbereiding van de juiste show.');const prepared=await this.preparedAudio?.prepare({retry:true});this.error='';this.emit();return prepared;}
+ async prepareShowAudio(){const id=this.game.id;await this.flushPreparation();if(this.game.id!==id)throw Error('De gekozen show is gewijzigd. Open de voorbereiding van de juiste show.');const prepared=await this.preparedAudio?.prepare({retry:true,...(this.v5PresenterState?.callSpeech?.cacheOnly===true?{cacheOnly:true}:{})});this.error='';this.emit();return prepared;}
  setBackgroundMusic(value){this.backgroundMusic=!!value;localStorage.setItem('mf-background-music',value?'on':'off');this.audio?.enableBackground?.(value&&this.game.status==='running'&&!this.game.cancelledAt);this.emit();this.bridge?.sendLocal();}
  updateBackgroundAudio(now){
   const stage=this.stage(),show=this.gameAudioClock.read(stage.show,now),outputReady=!this.isOutput||this.bridge?.active&&this.bridge?.audioReady&&!this.bridge?.liveCallActive&&!stage.outputWaiting;

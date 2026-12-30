@@ -1,8 +1,8 @@
-import {isVlampieV51Fixture} from './vlampie-v51-fixture.js';
+import {isNativePresentationFixture} from './native-presentation-fixture.js';
 const uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
 export function v51ActiveResultTimeline(game){
  const t=game?.v51ResultTimeline,s=game?.state,r=game?.results?.find(r=>r.id===s?.resultId);
- return isVlampieV51Fixture(game)&&t?.version===1&&t.gameId===game.id&&t.resultId===r?.id&&!r.acknowledged&&t.epoch===s.epoch&&t.roundIndex===s.roundIndex&&t.goalIndex===s.goalIndex&&uuid(t.clockId)&&uuid(t.presentationId)&&Number.isSafeInteger(t.startedClockMs)&&Number.isSafeInteger(t.durationMs)&&t.durationMs>=1000&&t.durationMs<=120000&&t.status==='playing'?t:null;
+ return isNativePresentationFixture(game)&&t?.version===1&&t.gameId===game.id&&t.resultId===r?.id&&!r.acknowledged&&t.epoch===s.epoch&&t.roundIndex===s.roundIndex&&t.goalIndex===s.goalIndex&&uuid(t.clockId)&&uuid(t.presentationId)&&Number.isSafeInteger(t.startedClockMs)&&Number.isSafeInteger(t.durationMs)&&t.durationMs>=1000&&t.durationMs<=120000&&t.status==='playing'?t:null;
 }
 export function v51ResultClockRunning(game){return !!v51ActiveResultTimeline(game)&&game.status==='running'&&!game.cancelledAt&&!game.state.paused&&!game.state.pending&&!game.state.callId&&!game.state.drawHold&&game.state.window?.status!=='open';}
 export function v51ResultTimelineView(game,clock,now=Date.now()){

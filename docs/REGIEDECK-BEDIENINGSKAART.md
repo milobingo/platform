@@ -1,6 +1,6 @@
 # Vlampie Studio Regiedeck — staging
 
-Versie `2026.12.29.1`. Open **https://milo-staging.dgwebservices.nl/regiedeck** en kies dezelfde fictieve staging-show als op Windows. Een rechtstreekse showlink heeft de vorm `/regiedeck?game=<bestaande-show-UUID>`; er staat nooit een koppelcode in de URL.
+Versie `2026.12.30.1`. Open **https://milo-staging.dgwebservices.nl/regiedeck** en kies dezelfde fictieve staging-show als op Windows. Een rechtstreekse showlink heeft de vorm `/regiedeck?game=<bestaande-show-UUID>`; er staat nooit een koppelcode in de URL.
 
 1. Open op **Windows** de bestaande staging-regie van die show. Verbind de regie en het bestaande uitzendvenster. Behoud de bestaande Windows-/V22-adapter, OBS-bron en één programmamix.
 2. Kies in de regie **Geef tablet bediening**. Meld op het **tablet** dezelfde bevoegde eigenaar aan, open **Techniek**, vul de eenmalige code in en kies **Koppel dit tablet**. De overdracht duurt maximaal twee uur. De Windows-regietab blijft open. De oorspronkelijke mobiele V5-bediening behoudt haar vijfminutenoverdracht.

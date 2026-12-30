@@ -1,4 +1,4 @@
-export const DECK_BUILD='2026.12.29.1';
+export const DECK_BUILD='2026.12.30.1';
 export const deckLabels={pause:'HOLD spel',resume:'Hervat spel',draw:'Volgende bal',start:'START BINGO',preshow:'Voorfase','cue.next':'Volgende cue','studio.command':'Studio-opdracht','source.take':'Bronwissel','media.prepare':'Media inladen','media.take':'TAKE media','media.pause':'Media pauzeren','media.abort':'Media stoppen',moment:'Showmoment',emergency:'Noodterugval'};
 export const deckStates={queued:'Wacht op regietafel',applying:'Uitvoering · wacht op bewijs',applied:'Bevestigd',failed:'Niet bevestigd',cancelled:'Ingetrokken'};
 export const deckHolds={call:'Belmoment · trekking geblokkeerd','bingo-window':'BINGO · kaartcontrole',result:'Uitslag · trekking geblokkeerd',minigame:'Beslisspel',pause:'Spel gepauzeerd',cancelled:'Geannuleerd',ended:'Show afgelopen'};

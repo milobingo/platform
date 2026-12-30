@@ -61,6 +61,7 @@ checks.unshift('tests/repetitie-bellen.test.mjs','tests/repetitie-kopie.test.mjs
 checks.unshift('tests/family-chat-follow.test.mjs','tests/family-entry.test.mjs','tests/showmomenten-development.test.mjs','tests/show-moments-server.test.mjs');
 checks.unshift('tests/check-staging-build-cleanup.mjs');
 checks.unshift('tests/preshow-public-modules.test.mjs','tests/preshow-server.test.mjs','tests/preshow-program-media.test.mjs','tests/show-critical-rundown.test.mjs');
+checks.unshift('tests/vlampie-p6b.test.mjs','tests/vlampie-p6b-adversarial.test.mjs');
 checks.unshift('tests/regiedeck.test.mjs','tests/regiedeck-execution.test.mjs');
 await mkdir('verification/local-testlogs',{recursive:true});
 const results=[];

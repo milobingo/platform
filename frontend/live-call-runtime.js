@@ -131,7 +131,32 @@ export class LiveCallRuntime{
  async refreshGame(){if(this.demo||this.engine.isOutput)return;const id=this.gameId,data=await this.engine.fetchLiveCallGame?.(id);if(data)this.acceptResponse(data);else{const {bingoApi}=await import('../public/bingo-api.js');this.acceptResponse(await bingoApi('/games/'+id));}}
  async connectLiveMonitor(){if(this.showCancelled)throw Error('Deze show is geannuleerd.');if(!this.matchesGame)throw Error('Open eerst de show die bij dit belmoment hoort.');if(this.connectingLive)return this.connectingLive;const generation=this.generation;this.connectingLive=(async()=>{await this.media?.disconnect();if(this.showCancelled||generation!==this.generation)return;await this.ensureMedia().connect('live');if(this.showCancelled||generation!==this.generation)await this.media?.disconnect();})().finally(()=>{this.connectingLive=null;});return this.connectingLive;}
  async startAudio(){if(!this.matchesGame)throw Error('Open eerst de show die bij dit belmoment hoort.');await this.ensureMedia().startAudio();}
- async publishReturnCue(){const cue=this.call?.returnState?.cue;if(!this.matchesGame||!cue||!['returning','returned'].includes(this.call?.phase)||!this.call.resourcesClosed)throw Error('Sluit eerst de gespreksaudio af.');if(this.demo)throw Error('Een simulatie levert geen publicatiebewijs.');await this.engine.speak(cue.text,this.engine.hostId);const voiceId=this.engine.bridge.command?.id;if(!voiceId)throw Error('Kies eerst de echte uitzendroute.');return this.action('return-cue-published',{cueId:cue.id,voiceId});}
+ async publishReturnCue(){
+  if(this.returnCuePublishing)return this.returnCuePublishing;
+  const operation=(async()=>{
+   const call=this.call,cue=call?.returnState?.cue;
+   if(!this.matchesGame||!cue||!['returning','returned'].includes(call?.phase)||!call.resourcesClosed)throw Error('Sluit eerst de gespreksaudio af.');
+   if(this.demo)throw Error('Een simulatie levert geen publicatiebewijs.');
+   const bridge=this.engine.bridge,previous=bridge.command?.id,generation=bridge.generation;
+   this.engine.speak(cue.text,this.engine.hostId,...(cue.requiresCurrentCue?['ai',false,{preparedOnly:true}]:[]));
+   if(cue.requiresCurrentCue){
+    const deadline=Date.now()+120000;let voiceId;
+    while(Date.now()<deadline){
+     if(!this.matchesGame||this.call?.id!==call.id||this.call.returnState?.cue?.id!==cue.id||!['returning','returned'].includes(this.call.phase)||bridge.generation!==generation)throw Error('De terugkeercue of regiekoppeling is gewijzigd. De trekking blijft vaststaan.');
+     const voice=bridge.command,ack=bridge.latest?.output?.voiceAck;
+     if(voice?.id!==previous&&voice?.text===cue.text)voiceId??=voice.id;
+     if(voiceId&&voice?.id!==voiceId)throw Error('De terugkeercue is onderbroken.');
+     if(voiceId&&ack?.id===voiceId&&ack.status==='ended')return this.action('return-cue-published',{cueId:cue.id,voiceId});
+     if(this.engine.failedSpeech?.text===cue.text||voiceId&&ack?.id===voiceId&&['error','stopped'].includes(ack.status))throw Error('De actuele terugkeercue is niet hoorbaar afgerond.');
+     await new Promise(resolve=>setTimeout(resolve,150));
+    }
+    throw Error('Het uitzendvenster bevestigt het einde van de terugkeercue niet. De trekking blijft vaststaan.');
+   }
+   const voiceId=bridge.command?.id;if(!voiceId)throw Error('Kies eerst de echte uitzendroute.');return this.action('return-cue-published',{cueId:cue.id,voiceId});
+  })();this.returnCuePublishing=operation;
+  try{return await operation;}finally{if(this.returnCuePublishing===operation)this.returnCuePublishing=null;}
+ }
+
  async connectPrivate({listenOnly=false}={}){if(!this.matchesGame)throw Error('Open eerst de show die bij dit belmoment hoort.');return this.perform(async()=>{if(this.demo){this.mediaState={phase:'simulated',target:'backstage',connected:true,micReady:true,simulated:true};if(this.call)this.call.media.host={connected:true,micReady:true,playerTrackReceived:true};this.emit();return;}await this.ensureMedia().connect('backstage');if(!listenOnly)await this.media.setPrivateMic(true);});}
  async privateMic(enabled){if(!this.matchesGame)throw Error('Open eerst de show die bij dit belmoment hoort.');if(this.demo){this.mediaState={...this.mediaState,micMuted:!enabled,simulated:true};this.emit();return;}await this.ensureMedia().setPrivateMic(enabled);this.emit();}
  async stop(){this.generation++;if(!this.active||['returning','returned'].includes(this.call.phase))return;void this.media?.disconnect();void this.output?.stop();if(this.demo){this.demoAction('cancel',{});return;}try{this.acceptResponse(await this.connection.action('cancel'));}catch(e){this.error=e.message;this.emit();throw e;}}

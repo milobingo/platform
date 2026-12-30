@@ -1,3 +1,4 @@
+import {isP6BFixture} from './vlampie-p6b-fixture.js';
 import {bookPhysicallyValid,bookValidForAccount,bookDigitallyEligible,assignedBookProfile,familyBookCapabilities} from './book-eligibility.js';
 import {activeV5Announcement} from './vlampie-v5-community-model.js';
 import {programMediaHoldsDraw} from './vlampie-v5-program-media.js';
@@ -259,6 +260,7 @@ export function settleWindow(game,now=Date.now()){
  const oudejaar=isOudejaarsShow(game),pool=oudejaar?[]:enabledMinigameIds(game,{entrantCount:entrants.length}),profile=vlampieV22Profile(game);
  const result={id:crypto.randomUUID(),type:'bingo',goalKey:goalIdentity(game),roundId:goal.round.id,goalId:goal.id,epoch:s.epoch,roundIndex:s.roundIndex,goalIndex:s.goalIndex,pattern:goal.pattern,prize:goal.prize,completeAt:first,winner:{...winner},entrants:entrants.map(c=>({...c})),minigame:entrants.length>1&&pool.length?pool[randomIndex(pool.length)]:null,...(profile?{presentationProfile:profile,...(entrants.length>1&&!pool.length?{presentationFallback:{mode:'announcement',reason:'capacity-or-selection'}}:{})}:{}),createdAt:now,acknowledged:false};
  if(oudejaar&&entrants.length>1)result.oudejaarsSpel=oudejaarsSpel(game,entrants.length);
+ if(isP6BFixture(game)&&result.oudejaarsSpel){result.minigame=result.oudejaarsSpel;delete result.presentationFallback;}
  // A consolation never joins the main draw or changes its saved winner. One
  // child can have several books, but receives at most one consolation here.
  result.consolations=[];
