@@ -65,6 +65,13 @@ test('native source TAKE binds the shot shown on the tablet and rejects missing 
  assert.deepEqual(validateRegiedeckCommand(h.game,output,'source.take',{source:'3d',camera:'wide'},false,now),{source:'3d',camera:'wide'});
  show.preview.camera='desk';assert.throws(()=>validateRegiedeckCommand(h.game,output,'source.take',{source:'3d',camera:'wide'},false,now),/preview/);
 });
+test('draft native fallback to 2D needs no live Unreal engine and never starts or pauses bingo',async t=>{
+ const h=await deckFixture(t,{draft:true}),now=Date.now(),show=initialStudioShow();h.game.technicalFixture={tag:'vlampie-v5-rehearsal-v1'};show.programme.source='3d';show.compositor={lastSeen:now};show.grants.compositor={generation:2,expiresAt:now+60000};
+ const output={producer:{generation:2},studio3d:{shows:{[h.game.id]:show}}},before=structuredClone(h.game);
+ assert.deepEqual(validateRegiedeckCommand(h.game,output,'source.take',{source:'2d'},false,now),{source:'2d',camera:null});assert.deepEqual(h.game,before);
+ assert.throws(()=>validateRegiedeckCommand(h.game,output,'source.take',{source:'3d',camera:'wide'},false,now),/Windows/);
+ show.compositor=null;assert.throws(()=>validateRegiedeckCommand(h.game,output,'source.take',{source:'2d'},false,now),/uitzendbrug/);
+});
 
 test('manual Windows pause stays independent of a waiting tablet command and expired tablet heartbeat',async t=>{
  const original=globalThis.fetch;t.after(()=>{globalThis.fetch=original;});
