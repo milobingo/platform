@@ -1,4 +1,4 @@
-# Tabletregiedeck-contract 2026.12.29.1
+# Tabletregiedeck-contract 2026.12.30.1
 
 Het regiedeck vult het [voorfasecontract 2026-12-29.2](vlampie-showkritisch-staging-contract.md) aan. Het prototype is alleen een visuele referentie. De pagina `/regiedeck` heeft geen eigen StudioEngine, nummerreeks, speler, audiocontext of hoofdregielease.
 

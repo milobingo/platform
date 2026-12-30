@@ -37,6 +37,7 @@ export class PreparedShowAudio{
  knows(text,speed,characterId){return this.entries.has(identityOf(text,speed,characterId));}
  async prepare({retry=false,cacheOnly=false}={}){
   this.track();
+  cacheOnly=cacheOnly||this.read()?.cacheOnly===true;
   if(!this.identity)return;
   if(this.pending)return this.pending;
   if(this.phase==='ready'&&!retry)return this.state;
@@ -76,7 +77,7 @@ export class PreparedShowAudio{
     }};
     const worker=async()=>{while(index<queue.length){current();const item=queue[index++];if(!this.cache.has(item.key))await load(item);}};
     await Promise.all([worker(),worker()]);current();
-    if(cacheOnly&&missing.length)throw Error(`${missing.length} van de ${this.total} vaste stemfragmenten ontbreken voor de huidige show en stemmen. Je spelstand blijft behouden. Open Voorbereiden en klik op ‘Resterende audio voorbereiden’.`);
+    if(cacheOnly&&missing.length)throw Error(`${missing.length} van de ${this.total} vaste stemfragmenten ontbreken voor de huidige show en stemmen. Je spelstand blijft behouden. ${this.read()?.cacheOnly?'Importeer en beoordeel eerst de ontbrekende testopnames.':'Open Voorbereiden en klik op ‘Resterende audio voorbereiden’.'}`);
     this.phase='ready';this.onChange();return this.state;
    }catch(error){stopped=true;if(this.epoch===epoch&&error.name!=='AbortError'){for(const controller of this.controllers)controller.abort();if(cacheOnly&&error.code==='speech_not_prepared')error.message='Een opgeslagen stemfragment is niet meer beschikbaar. Je spelstand blijft behouden. Open Voorbereiden en klik op ‘Resterende audio voorbereiden’.';this.phase='error';this.error=error.message||'De showaudio kon niet worden voorbereid. Opgeslagen fragmenten blijven behouden.';this.onChange();}throw error;}
    finally{if(this.epoch===epoch)this.pending=null;}

@@ -1,4 +1,5 @@
 import {brandId} from './show-brands.js';
+import {isP6BFixture} from './vlampie-p6b-fixture.js';
 import {isVlampieV51Fixture} from './vlampie-v51-fixture.js';
 
 // Set only by the protected fixture provisioner. makeGame, duplication and
@@ -42,7 +43,7 @@ export function vlampieV51PlannedMinigame(game){
 // capabilities. A presentation is chosen only after the winner is saved.
 export function isOudejaarsShow(game){
  const plan=game?.plan,blocks=plan?.blocks;
- return game?.brandId==='vlampie'&&!game.technicalFixture&&!game.vlampieV5&&plan?.leadId==='vlampie'&&Array.isArray(blocks)&&
+ return game?.brandId==='vlampie'&&(!game.technicalFixture&&!game.vlampieV5||isP6BFixture(game))&&plan?.leadId==='vlampie'&&Array.isArray(blocks)&&
    blocks.filter(b=>b.type==='round').length===4&&
    ['v31-intro','v31-loting-1','v31-loting-2','v31-loting-3','v31-outro'].every(id=>blocks.some(b=>b.id===id));
 }

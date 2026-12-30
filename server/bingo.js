@@ -1,7 +1,7 @@
 import {assertPreShowStartReady} from './preshow-media-scope.js';
 import {bookPhysicallyValid,bookDigitallyEligible,assignedBookProfile} from './book-eligibility.js';
 import {familyBooksWizardEnabled,assertFamilyBooksOpen,registerFamilyBook,assignFamilyBooks} from './family-books.js';
-import {isVlampieV51Fixture} from './vlampie-v51-fixture.js';
+import {isNativePresentationFixture} from './native-presentation-fixture.js';
 import {startV51NativeResult,assertV51ResultProducer} from './vlampie-v51-result.js';
 import {assertRemoteGameMutation} from './vlampie-v5-remote-model.js';
 import {normalizeUnpricedDraft,maySaveUnpricedDraft} from './draft-plan.js';
@@ -112,9 +112,9 @@ export async function handleBingo(request,env={}){
   if(match){
    const id=match[1],action=match[2]||'',row=await store.game(id);if(!row||isProgrammeTestFixture(row.data))throw new BingoError('Dit spel bestaat niet.',404);assertVlampieV5FixtureAccess(env,row.data,{user,admin});if(admin&&row.owner_id!==user)throw new BingoError('Dit spel hoort bij een andere host.',403);
    const scopedId=`${user}:${request.method}:${path}:${requestId}`,options={requestId:scopedId,authorize:assertShowNotCancelled},ownOptions={requestId:scopedId,accountId:user,email};
-   if(isVlampieV5BroadcastShow(env,row.data)&&(['reserve','commit','activate'].includes(action)||action==='pause'&&body.paused!==true||isVlampieV51Fixture(row.data)&&['native-result-start','finish-result'].includes(action))){options.lockedOutputState=true;options.outputGuard=async game=>{
+   if(isVlampieV5BroadcastShow(env,row.data)&&(['reserve','commit','activate'].includes(action)||action==='pause'&&body.paused!==true||isNativePresentationFixture(row.data)&&['native-result-start','finish-result'].includes(action))){options.lockedOutputState=true;options.outputGuard=async game=>{
     const output=await env.DB.prepare('SELECT revision,document FROM studio_outputs WHERE owner_id = ?').bind(game.ownerId).first(),state=output&&JSON.parse(output.document),show=state?.studio3d?.shows?.[game.id],at=Date.now();
-    if(isVlampieV51Fixture(game)&&['native-result-start','finish-result'].includes(action)&&(state?.producer?.id!==body.regieId||state.producer.instanceId!==body.instanceId||state.producer.generation!==body.generation||state.producer.until<=at))throw new BingoError('Deze resultaatpresentatie hoort bij een andere regiegeneratie.',409,'v51_result_producer');
+    if(isNativePresentationFixture(game)&&['native-result-start','finish-result'].includes(action)&&(state?.producer?.id!==body.regieId||state.producer.instanceId!==body.instanceId||state.producer.generation!==body.generation||state.producer.until<=at))throw new BingoError('Deze resultaatpresentatie hoort bij een andere regiegeneratie.',409,'v51_result_producer');
     if(show?.programme?.source==='3d'){
      const current=role=>studioOnline(show[role],at)&&show.grants?.[role]?.generation===state.producer?.generation&&show.grants[role].expiresAt>at,proof=show.compositor?.outputProof;
      if(!current('engine')||!current('compositor')||!proof||proof.at<=at-5000||proof.source!=='3d'||!proof.videoActive||proof.audioOwner!=='existing-output')throw new BingoError('Het 3D-programmabeeld of de uitzendmix is weggevallen. Pauzeer en herstel de verbinding, of schakel bevestigd terug naar 2D; hervat daarna bewust.',409,'studio_source_lost');

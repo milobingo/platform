@@ -1,5 +1,5 @@
 import {completeV51NativeResult} from './vlampie-v51-result.js';
-import {isVlampieV51BroadcastShow} from './vlampie-v51-policy.js';
+import {isNativePresentationBroadcast} from './native-presentation-policy.js';
 import {receiveV51Preview,readV51Preview} from './vlampie-v51-preview.js';
 import {platformIdentity} from './player-identity.js';
 import {brandId} from './show-brands.js';
@@ -299,7 +299,7 @@ export async function handleStudio3DEngine(request,env={}){
    if(['presentation','presentation-ack','presentation-complete'].includes(body.action)){
     if(game.studioProfile!==VLAMPIE_V5_PROFILE||grant.role!=='engine')throw studioProblem('Alleen de gekoppelde Duindorp-studio kan deze private voorbereiding ophalen.',403,'studio_profile');
     if(body.action==='presentation')privatePresentation=privateVlampieV5Presentation(game,show,body.resultId);
-    else if(body.action==='presentation-complete'){if(!isVlampieV51BroadcastShow(env,game))throw studioProblem('Deze eindmelding hoort alleen bij de nieuwe besloten V5.1-show.',403,'studio_profile');completeV51NativeResult(game,show,body,now);}
+    else if(body.action==='presentation-complete'){if(!isNativePresentationBroadcast(env,game))throw studioProblem('Deze eindmelding hoort alleen bij de nieuwe besloten V5.1-show.',403,'studio_profile');completeV51NativeResult(game,show,body,now);}
     else acknowledgeVlampieV5Presentation(game,show,body,now);
    }
    // A compositor poll cannot consume the native cue-entry baseline.

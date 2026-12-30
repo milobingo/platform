@@ -41,7 +41,7 @@ export async function v51CallSpeechView(env,game){
   entries.push({...item,ready:!!asset,approved,status:error?'invalid':!asset?'missing':approved?'approved':'review',error,...(asset?{sha256:asset.sha256,durationMs:asset.durationMs,size:asset.size,quality:asset.quality,source:asset.source}:{}),assetId:draft?.assetId||null,url:draft?.assetId?`/api/vlampie-v5/media/assets/${draft.assetId}?game=${game.id}`:`/api/openai/clips/${item.clip}`});
  }
  const budgets=config.presenters.map(characterId=>v51PreparedCallBudget(entries,{characterId,secondPresenterId:config.presenters.find(id=>id!==characterId),maxSeconds:45}));
- return {version:1,scriptVersion:V51_CALL_SCRIPT_VERSION,available:true,allowAI:config.allowAI,presenters:[...config.presenters],fixedCount:Object.keys(V51_CALL_LINES).length,entries,budgets,ready:entries.filter(item=>item.ready).length,approved:entries.filter(item=>item.approved).length,expiresAt:config.expiresAt};
+ return {version:1,scriptVersion:V51_CALL_SCRIPT_VERSION,available:true,allowAI:config.allowAI,...(config.cacheOnly?{cacheOnly:true}:{}),presenters:[...config.presenters],fixedCount:Object.keys(V51_CALL_LINES).length,entries,budgets,ready:entries.filter(item=>item.ready).length,approved:entries.filter(item=>item.approved).length,expiresAt:config.expiresAt};
 }
 export async function changeV51CallSpeech(env,game,body,now){
  if(game.state.drawHold||game.state.callId)throw problem('Rond eerst het actieve belmoment af voordat je belspraak wijzigt.');

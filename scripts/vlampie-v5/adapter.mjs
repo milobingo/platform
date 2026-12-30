@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 /** Duindorp V22 is a read-only renderer. Never call Studio22.prepare(ball) here. */
 import {randomUUID,createHash} from 'node:crypto';
-import {readFile,mkdir,open,rename,lstat,realpath} from 'node:fs/promises';
+import {readFile,mkdir,open,rename,lstat,realpath,unlink} from 'node:fs/promises';
 import {resolve,dirname} from 'node:path';
 import {pathToFileURL} from 'node:url';
+import {setTimeout as delay} from 'node:timers/promises';
+import {assertPrivateWindowsAcl} from '../studio-3d/private-file.mjs';
 import {readPrivateFile,readEngineErrorCode} from '../studio-3d/sidecar.mjs';
 import {NATIVE_CAMERAS,NATIVE_EXPRESSIONS,NATIVE_ACTIONS,NATIVE_LIGHTS,NATIVE_SCENES,NATIVE_EFFECTS,NATIVE_DECOR,NATIVE_MOVES,NATIVE_TYPES,validateNativeControl,validateNativeFraming,validateNativeMove,nativeRigSnapshot} from './native-controls.mjs';
 import {canonicalPrivateResult,resultFingerprint,verifiedResultSource,resultSourceCapabilities,loadResultArtifact,validateResultReceipt,privateResultPath} from './result-artifacts.mjs';
@@ -45,18 +47,33 @@ export function validateAdapterConfig(raw){
  if(raw.previewDirectory&&(!isV51NativeBinding(bound)||resolve(raw.previewDirectory)!==resolve(raw.nativeDirectory,'..','preview-jpeg')))fail('Only the independent V5.1 private Preview directory is accepted.');
  return {...bound,...(raw.previewDirectory?{previewDirectory:resolve(raw.previewDirectory),nativeBuildSha256:raw.nativeBuildSha256}:{}),allowPrivatePreparation:raw.allowPrivatePreparation===true,allowPrivateBroadcast:raw.allowPrivateBroadcast===true,allowDuplicateResultProbe:raw.allowDuplicateResultProbe===true,duplicateResultRequestFile:raw.allowDuplicateResultProbe===true?raw.duplicateResultRequestFile:null,resultArtifactDirectory:raw.resultArtifactDirectory?resolve(raw.resultArtifactDirectory):null,resultSourceDirectory:raw.resultSourceDirectory?resolve(raw.resultSourceDirectory):null,sidecarUrl:sidecar.href,localTokenFile:resolve(raw.localTokenFile),journalFile:resolve(raw.journalFile),nativeDirectory:resolve(raw.nativeDirectory),pollMs:Math.max(100,Math.min(1000,Number(raw.pollMs)||250)),nativeTimeoutMs:Math.max(500,Math.min(10000,Number(raw.nativeTimeoutMs)||8000))};
 }
-async function atomicJson(path,value){
- await mkdir(dirname(path),{recursive:true,mode:0o700});
- const temp=path+'.tmp-'+randomUUID(),file=await open(temp,'wx',0o600);
- try{await file.writeFile(JSON.stringify(value));await file.sync();}finally{await file.close();}
- await rename(temp,path);
+// Unreal's Windows file reader can temporarily deny replacement. Retry only
+// the same atomic rename, never the command, sequence number or game action.
+export async function atomicJson(path, value, {platform = process.platform, replace = rename} = {}) {
+  await mkdir(dirname(path), {recursive: true, mode: 0o700});
+  const temp = path + '.tmp-' + randomUUID();
+  const file = await open(temp, 'wx', 0o600);
+  try {
+    try {
+      await file.writeFile(JSON.stringify(value));
+      await file.sync();
+    } finally { await file.close(); }
+    for (let retry = 0; ; retry++) {
+      try { await replace(temp, path); return; }
+      catch (error) {
+        if (platform !== 'win32' || retry >= 5 || !['EPERM', 'EACCES', 'EBUSY'].includes(error.code)) throw error;
+        await delay(20);
+      }
+    }
+  } catch (error) {
+    await unlink(temp).catch(missing => { if (missing.code !== 'ENOENT') throw missing; });
+    throw error;
+  }
 }
 export async function assertPrivateDirectory(path){
  await mkdir(path,{recursive:true,mode:0o700});const st=await lstat(path);
  if(!st.isDirectory()||st.isSymbolicLink()||process.platform!=='win32'&&((st.mode&0o077)||process.getuid&&st.uid!==process.getuid()||await realpath(path)!==path))fail('Native directory must be an owned private directory (0700).');
- // Windows ACL validation reuses the established private-file check via a temporary owned file.
- const probe=resolve(path,'.acl-check-'+randomUUID()),handle=await open(probe,'wx',0o600);await handle.writeFile('private');await handle.close();
- try{await readPrivateFile(probe);}finally{const {unlink}=await import('node:fs/promises');await unlink(probe);}
+ await assertPrivateWindowsAcl(path);
 }
 export class DuindorpProjection {
  constructor(config,{journal=null,now=Date.now}={}){
@@ -155,6 +172,7 @@ export async function filePrivateResultReceiver(directory,{timeoutMs=5000,now=Da
 export async function createAdapter(raw,{fetchImpl=fetch,nativeApply,nativePrepareResult,now=Date.now}={}){
  const config=validateAdapterConfig(raw),token=await readPrivateFile(config.localTokenFile);
  if(!/^[!-~]{24,4096}$/.test(token))fail('Invalid private sidecar token.');
+ if(process.platform==='win32')await assertPrivateWindowsAcl(dirname(config.journalFile));
  let saved;try{saved=JSON.parse(await readPrivateFile(config.journalFile));}catch(e){if(e.code!=='ENOENT')throw e;}
  const projection=new DuindorpProjection(config,{journal:saved,now}),apply=nativeApply||await fileNativeReceiver(config.nativeDirectory,{timeoutMs:config.nativeTimeoutMs,now}),nativeInstance=randomUUID();
  let lastNativeReceipt=null;const readPreview=createNativePreviewReader(config,{now});

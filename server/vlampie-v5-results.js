@@ -1,10 +1,10 @@
 import {v51NativeGeometry,assertV51ResultEnd} from './vlampie-v51-result.js';
 import {v51ResultTimelineView} from './vlampie-v51-result-timeline.js';
 import {programMediaClock} from './vlampie-v5-program-media.js';
-import {isVlampieV51Fixture} from './vlampie-v51-fixture.js';
+import {isNativePresentationFixture} from './native-presentation-fixture.js';
 import {vlampieV22Profile,VLAMPIE_V22_GAMES} from './vlampie-v5-minigames.js';
 import {officialBallBinding} from '../public/official-audio.js';
-import {isVlampieV51BroadcastShow} from './vlampie-v51-policy.js';
+import {isNativePresentationBroadcast} from './native-presentation-policy.js';
 import {isVlampieV5BroadcastShow,vlampieV5Configuration} from './vlampie-v5-policy.js';
 
 export const V51_NATIVE_PREPARATION_RETRIES=2;
@@ -28,7 +28,7 @@ export function prepareVlampieV5Result(game,show,resultId,now=Date.now()){
  * This changes presentation readiness only; the original draw, mapping, seed
  * and official outcome stay byte-for-byte unchanged. No timeline is started. */
 export function recoverV51NativePresentation(game,show,body,{env,operator,generation},now=Date.now()){
- if(!isVlampieV51BroadcastShow(env,game)||game.status!=='running'||game.cancelledAt)fail('Dit herstel hoort alleen bij de actieve besloten V5.1-show.','v51_result_recovery_scope',403);
+ if(!isNativePresentationBroadcast(env,game)||game.status!=='running'||game.cancelledAt)fail('Dit herstel hoort alleen bij de actieve besloten V5.1-show.','v51_result_recovery_scope',403);
  const allowed=['action','requestId','clientId','instanceId','generation','resultId','presentationId','confirmed','reason'];
  if(body.confirmed!==true||typeof body.reason!=='string'||!body.reason.trim()||body.reason.length>200||/[\p{Cc}]/u.test(body.reason)||Object.keys(body).some(key=>!allowed.includes(key)))fail('Bevestig het herstel van dezelfde uitslag met een korte reden.','v51_result_recovery_confirmation',400);
  const result=current(game,body.resultId),prep=show.resultPresentations?.[result.id];
@@ -58,7 +58,7 @@ export function recoverV51NativePresentation(game,show,body,{env,operator,genera
 export function publicVlampieV5Presentation(game,show){
  if(!vlampieV22Profile(game))return null;
  const resultId=game.state.resultId||[...(game.results||[])].reverse().find(result=>result.acknowledged&&show.resultPresentations?.[result.id])?.id,preparation=show.resultPresentations?.[resultId];if(!preparation)return null;
- return {id:preparation.id,resultId:preparation.resultId,gameCode:preparation.gameCode,mode:preparation.mode,...(preparation.rehearsalOnly?{rehearsalOnly:true}:{}),fallbackReason:preparation.fallbackReason,entrantCount:preparation.entrants.length,nativeStatus:preparation.nativeStatus,preparedAt:preparation.preparedAt,receivedAt:preparation.receivedAt,appliedAt:preparation.appliedAt,error:preparation.error,...(isVlampieV51Fixture(game)?{preparationRetryCount:preparation.failedPreparations?.length||0,preparationRetryLimit:V51_NATIVE_PREPARATION_RETRIES,nativeGeometry:preparation.nativeGeometry||null,nativeComplete:preparation.nativeComplete||null,timeline:v51ResultTimelineView(game,programMediaClock(game))}:{}),released:game.results.some(result=>result.id===preparation.resultId&&result.acknowledged===true)};
+ return {id:preparation.id,resultId:preparation.resultId,gameCode:preparation.gameCode,mode:preparation.mode,...(preparation.rehearsalOnly?{rehearsalOnly:true}:{}),fallbackReason:preparation.fallbackReason,entrantCount:preparation.entrants.length,nativeStatus:preparation.nativeStatus,preparedAt:preparation.preparedAt,receivedAt:preparation.receivedAt,appliedAt:preparation.appliedAt,error:preparation.error,...(isNativePresentationFixture(game)?{preparationRetryCount:preparation.failedPreparations?.length||0,preparationRetryLimit:V51_NATIVE_PREPARATION_RETRIES,nativeGeometry:preparation.nativeGeometry||null,nativeComplete:preparation.nativeComplete||null,timeline:v51ResultTimelineView(game,programMediaClock(game))}:{}),released:game.results.some(result=>result.id===preparation.resultId&&result.acknowledged===true)};
 }
 export function privateVlampieV5Presentation(game,show,resultId){
  current(game,resultId);const prep=show.resultPresentations?.[resultId];if(!prep)fail('Bereid deze uitslag eerst bewust voor vanuit de regie.','v5_result_unprepared');
@@ -72,7 +72,7 @@ export function acknowledgeVlampieV5Presentation(game,show,body,now=Date.now()){
  if(prep.nativeStatus===body.status)return;
  if(['applied','failed'].includes(prep.nativeStatus))fail('Deze native presentatiestap heeft al een definitieve terugmelding.','v5_presentation_final');
  if(body.status==='applied'&&prep.nativeStatus!=='accepted')fail('Bevestig eerst de ontvangst, daarna de daadwerkelijke toepassing.','v5_presentation_order');
- if(body.status==='applied'&&isVlampieV51Fixture(game))prep.nativeGeometry=v51NativeGeometry(body.observed);
+ if(body.status==='applied'&&isNativePresentationFixture(game))prep.nativeGeometry=v51NativeGeometry(body.observed);
  prep.nativeStatus=body.status;if(body.status==='accepted')prep.receivedAt=now;if(body.status==='applied')prep.appliedAt=now;if(body.status==='failed')prep.error=body.error||'De studio kon deze presentatie niet toepassen.';
 }
 export function fallbackVlampieV5Presentation(game,show,resultId,presentationId){
@@ -85,7 +85,7 @@ export function assertVlampieV5ResultRelease(game,show,body){
  current(game,body.resultId);const prep=show.resultPresentations?.[body.resultId];
  if(!prep||prep.id!==body.v5PresentationId||body.revealConfirmed!==true)fail('Bereid de uitslag eerst voor en bevestig het officiële onthullingsmoment.','v5_result_unprepared');
  if(prep.mode==='native'&&prep.nativeStatus!=='applied')fail('De native presentatie is nog niet toegepast. Kies zo nodig de gewone 2D-bekendmaking.','v5_presentation_waiting');
- if(prep.mode==='native'&&isVlampieV51Fixture(game))assertV51ResultEnd(game,show,body);
+ if(prep.mode==='native'&&isNativePresentationFixture(game))assertV51ResultEnd(game,show,body);
  if(prep.mode==='announcement'&&body.fallbackConfirmed!==true)fail('Bevestig dat de gewone 2D-bekendmaking klaarstaat.','v5_fallback_confirmation');
 }
 
@@ -100,10 +100,10 @@ export function vlampieV5ProgramProjection(inputSnapshot,inputShow,game,env={}){
  // Keep only the matching public live marker across the output sanitizer. The
  // native mouth/effect gate needs it; guest names, context and tracks do not.
  const liveCall=inputSnapshot?.liveCall,heldCall=game.state.drawHold?.callId||game.state.callId;
- if(isVlampieV51BroadcastShow(env,game)&&liveCall?.phase==='live'&&liveCall.gameId===game.id&&liveCall.id===heldCall&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(heldCall||''))snapshot.liveCall={id:heldCall,gameId:game.id,phase:'live'};
+ if(isNativePresentationBroadcast(env,game)&&liveCall?.phase==='live'&&liveCall.gameId===game.id&&liveCall.id===heldCall&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(heldCall||''))snapshot.liveCall={id:heldCall,gameId:game.id,phase:'live'};
  const result=[...(game.results||[])].reverse().find(result=>result.acknowledged===true);
  if(!unreleased&&result&&inputShow?.gameStage?.result?.id===result.id){const entrant=entry=>({name:String(entry.name||'').slice(0,100),ticket:String(entry.ticket||'').slice(0,20)});show.gameStage={type:'winner',result:{id:result.id,minigame:result.minigame,winner:entrant(result.winner),entrants:result.entrants.map(entrant),prize:{title:String(result.prize?.title||'').slice(0,100)}}};show.winner=result.winner.name;}
- const timeline=isVlampieV51BroadcastShow(env,game)?v51ResultTimelineView(game,programMediaClock(game)):null;if(timeline)snapshot.vlampieV5.resultTimeline=timeline;
+ const timeline=isNativePresentationBroadcast(env,game)?v51ResultTimelineView(game,programMediaClock(game)):null;if(timeline)snapshot.vlampieV5.resultTimeline=timeline;
  if(unreleased){show.scene=timeline?'minigame':'checking';show.paused=timeline?!timeline.playing:show.paused;show.gameStage=null;show.winner='';snapshot.scene=timeline?'minigame':'checking';snapshot.paused=timeline?!timeline.playing:snapshot.paused;snapshot.caption='De officiële uitslag wordt voorbereid.';snapshot.speaking=false;snapshot.speechActive=false;snapshot.mouth=0;}
  else if(game.state.pending){snapshot.caption='De molen draait…';if(show.scene==='reveal')show.scene='draw';if(snapshot.scene==='reveal')snapshot.scene='draw';}
  snapshot.bingoNumber=show.number;snapshot.show=structuredClone(show);return {snapshot,show,unreleased};

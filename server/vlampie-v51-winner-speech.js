@@ -1,4 +1,4 @@
-import {isVlampieV51Fixture} from './vlampie-v51-fixture.js';
+import {isNativePresentationFixture} from './native-presentation-fixture.js';
 
 const name=value=>typeof value==='string'&&value.length<=60&&/^[\p{L}\p{M}][\p{L}\p{M} '\u2019-]*$/u.test(value.trim())?value.trim():null;
 const prize=value=>typeof value==='string'&&value.length<=140&&/^[\p{L}\p{M}\p{N}][\p{L}\p{M}\p{N} '\u2019€.,()!&-]*$/u.test(value.trim())?value.trim():null;
@@ -8,7 +8,7 @@ const text=(child,title)=>`Bingo bevestigd! Gefeliciteerd ${child}! Jij wint ${t
 // Only the explicitly provisioned fictitious children and canonical planned
 // prizes are predictable. Preparing these candidates does not select a winner.
 export function v51WinnerSpeechCandidates(game){
- if(!isVlampieV51Fixture(game)||game.brandId!=='vlampie'||!Array.isArray(game.books)||game.books.length>16||!Array.isArray(game.rehearsalAccounts)||game.rehearsalAccounts.length!==2)return [];
+ if(!isNativePresentationFixture(game)||game.brandId!=='vlampie'||!Array.isArray(game.books)||game.books.length>16||!Array.isArray(game.rehearsalAccounts)||game.rehearsalAccounts.length!==2)return [];
  const children=new Map();
  for(const book of game.books){if(!game.rehearsalAccounts.includes(book.accountId)||!book.profileId||!name(book.name))return [];const key=JSON.stringify([book.accountId,book.profileId]);if(children.has(key)&&children.get(key)!==name(book.name))return [];children.set(key,name(book.name));}
  const rounds=game.plan?.blocks?.filter(block=>block.type==='round')||[],goals=rounds.flatMap(round=>round.goals||[]),titles=new Map();if(!goals.length||goals.length>16||!children.size)return [];
