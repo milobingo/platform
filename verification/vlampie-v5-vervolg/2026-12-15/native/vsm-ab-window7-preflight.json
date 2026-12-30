@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "kind": "complete-offline-artifact-preflight",
+  "checkedAt": 1797377495416,
+  "validated": true,
+  "rendererStarted": false,
+  "api": false,
+  "audio": false,
+  "oldR3RightsUsed": false,
+  "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+  "indexSha256": "31c6b626749b2b2cfba114eac442af7df12157ab998bfb044280a485794063ed",
+  "geometrySha256": "ab98957d8983cc0d866dd58d9b8cdf7af0632b1f1eba7f33865cb06a34387875",
+  "manifestSha256": "ffcd9a2647f81fcb15a8e80aeca52eed7c43834966d518f9784866328e2b6ad8",
+  "geometryPreparationSha256": "55d500acb2742c01ab0bfaeefe2be6cc037a4e073502b9b0713fa86e604e6a1a",
+  "planSha256": "31f18a47359fb49229c43b669796fa080e49d85b2ab55888e34b3dab5d42bd9e",
+  "tools": [
+    {
+      "path": "Launch-baseline1.sh",
+      "sha256": "7c4c2b516ef4e412ac0332ee77d47509efb0631b4a886206492620064ef906b2",
+      "actualSha256": "7c4c2b516ef4e412ac0332ee77d47509efb0631b4a886206492620064ef906b2"
+    },
+    {
+      "path": "Launch-no-coarse.sh",
+      "sha256": "0e8898a0209aa6a4318fec39b014bc492f23686c435500ce6cd993818880650d",
+      "actualSha256": "0e8898a0209aa6a4318fec39b014bc492f23686c435500ce6cd993818880650d"
+    },
+    {
+      "path": "Launch-baseline2.sh",
+      "sha256": "7a06c7f26c16d4766dd54edabded30bb75f4be1b29b3a29e80e5a0367d2e4ca3",
+      "actualSha256": "7a06c7f26c16d4766dd54edabded30bb75f4be1b29b3a29e80e5a0367d2e4ca3"
+    },
+    {
+      "path": "seed-vsm-cache.py",
+      "sha256": "255a981c341f796ffcb2cd2076841965bc930d323558b9c9b4a0cf70b97fe8a5",
+      "actualSha256": "255a981c341f796ffcb2cd2076841965bc930d323558b9c9b4a0cf70b97fe8a5"
+    },
+    {
+      "path": "run-isolated-vsm-phase.py",
+      "sha256": "58975bf9cf67184fe379ca039f9a63c79d767b847735bf53c42a8c6eaff9793d",
+      "actualSha256": "58975bf9cf67184fe379ca039f9a63c79d767b847735bf53c42a8c6eaff9793d"
+    },
+    {
+      "path": "prepare-isolated-vsm-geometry.mjs",
+      "sha256": "9a2745edaed2226a25c9f268364e06770e47e50608ed94f77bc8187e27e3ce38",
+      "actualSha256": "9a2745edaed2226a25c9f268364e06770e47e50608ed94f77bc8187e27e3ce38"
+    },
+    {
+      "path": "native-protocol-rehearsal.py",
+      "sha256": "501285fc742341de7a8d60f9e948c75d5becb096746550c586044fd5955cd632",
+      "actualSha256": "501285fc742341de7a8d60f9e948c75d5becb096746550c586044fd5955cd632"
+    },
+    {
+      "path": "runtime-deps/dependency-manifest.json",
+      "sha256": "4f7acbc0ac0c979648028066be834301bae20b29e7470cd93246528d4475312a",
+      "actualSha256": "4f7acbc0ac0c979648028066be834301bae20b29e7470cd93246528d4475312a"
+    },
+    {
+      "path": "fixture-index.json",
+      "sha256": "31c6b626749b2b2cfba114eac442af7df12157ab998bfb044280a485794063ed",
+      "actualSha256": "31c6b626749b2b2cfba114eac442af7df12157ab998bfb044280a485794063ed"
+    }
+  ],
+  "driverSha256": "501285fc742341de7a8d60f9e948c75d5becb096746550c586044fd5955cd632",
+  "operatorSha256": "58975bf9cf67184fe379ca039f9a63c79d767b847735bf53c42a8c6eaff9793d",
+  "originalDDCSeedSha256": "c7cb1a9b82101f903705890d7f0a740f3fb1f215fb2f121b508f27e9d38a9546",
+  "runtimeDirectories": [
+    {
+      "path": "/tmp/vlampie-v5-vsm-ab-baseline1-20261215",
+      "exists": false
+    },
+    {
+      "path": "/tmp/vlampie-v5-vsm-ab-no-coarse-20261215",
+      "exists": false
+    },
+    {
+      "path": "/tmp/vlampie-v5-vsm-ab-baseline2-20261215",
+      "exists": false
+    }
+  ],
+  "ownProcesses": [],
+  "resources": {
+    "memAvailableKiB": 105811764,
+    "gpuIndex": 0,
+    "gpuFreeMiB": 23987,
+    "gpuUtilizationPercentBefore": 0,
+    "loadAverageBefore": [
+      22.89794921875,
+      25,
+      28.32666015625
+    ],
+    "otherProcessesModified": false
+  },
+  "noPriorPhaseProofUsed": true,
+  "newDeadlineCreated": false,
+  "previousRefusalRetained": true
+}

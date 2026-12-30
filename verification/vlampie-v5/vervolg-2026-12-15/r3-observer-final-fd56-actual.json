@@ -1,0 +1,454 @@
+{
+  "version": 1,
+  "at": 1797374672439,
+  "gameId": "02704d1c-297c-473c-8765-0315e8a56f3d",
+  "generation": 3,
+  "releaseSha": "fd56eb04b2b88e3694cbd4b8ec5036c8eebe8f75",
+  "releaseId": "49662940351-3",
+  "configVersion": "staging-vlampie-v5-broadcast-r3-2026-12-15",
+  "workflowAttempt": 3,
+  "allRetryJobsSuccess": true,
+  "publicHealthExactVerified": true,
+  "testOnly": true,
+  "realParticipants": 0,
+  "actualNormalApp": true,
+  "secondTab": true,
+  "readOnly": true,
+  "actualBrowserContextVerified": true,
+  "cookieCounts": {
+    "owner": 1,
+    "observer": 1
+  },
+  "blockedWrites": 0,
+  "blockedExternal": 0,
+  "blockedSockets": 0,
+  "authorityChanged": false,
+  "programmeChanged": false,
+  "audioOwnerChanged": false,
+  "ownerReload": false,
+  "onlyNewTabClosed": true,
+  "before": {
+    "clientId": "10beb9cc-0956-46c3-82b4-4768647c2262",
+    "instanceId": "a0baa787-dee5-48ee-aa00-decd84e60673",
+    "controller": "10beb9cc-0956-46c3-82b4-4768647c2262",
+    "producer": {
+      "id": "10beb9cc-0956-46c3-82b4-4768647c2262",
+      "instanceId": "a0baa787-dee5-48ee-aa00-decd84e60673",
+      "until": 1797374681952
+    },
+    "epoch": "8fdfe6d2-c8f9-432d-b3ee-498f251c9a4c",
+    "drawn": [
+      13,
+      17,
+      38,
+      52,
+      66,
+      8,
+      20,
+      37,
+      58,
+      72,
+      10,
+      22,
+      57,
+      70,
+      12,
+      21,
+      41,
+      60,
+      69,
+      2,
+      29,
+      33,
+      50,
+      62
+    ],
+    "lastNumber": 62,
+    "roundIndex": 0,
+    "goalIndex": 0,
+    "phase": "running",
+    "paused": true,
+    "goalWon": true,
+    "autoDraw": false,
+    "pending": false,
+    "hold": null,
+    "callId": null,
+    "resultId": null,
+    "windowOpen": false,
+    "audio": {
+      "id": "15d96b08-a50a-4173-86c8-fc668f8279fb",
+      "generation": 3,
+      "audioReady": true,
+      "routing": true,
+      "connected": true
+    }
+  },
+  "after": {
+    "clientId": "10beb9cc-0956-46c3-82b4-4768647c2262",
+    "instanceId": "a0baa787-dee5-48ee-aa00-decd84e60673",
+    "controller": "10beb9cc-0956-46c3-82b4-4768647c2262",
+    "producer": {
+      "id": "10beb9cc-0956-46c3-82b4-4768647c2262",
+      "instanceId": "a0baa787-dee5-48ee-aa00-decd84e60673",
+      "until": 1797374686487
+    },
+    "epoch": "8fdfe6d2-c8f9-432d-b3ee-498f251c9a4c",
+    "drawn": [
+      13,
+      17,
+      38,
+      52,
+      66,
+      8,
+      20,
+      37,
+      58,
+      72,
+      10,
+      22,
+      57,
+      70,
+      12,
+      21,
+      41,
+      60,
+      69,
+      2,
+      29,
+      33,
+      50,
+      62
+    ],
+    "lastNumber": 62,
+    "roundIndex": 0,
+    "goalIndex": 0,
+    "phase": "running",
+    "paused": true,
+    "goalWon": true,
+    "autoDraw": false,
+    "pending": false,
+    "hold": null,
+    "callId": null,
+    "resultId": null,
+    "windowOpen": false,
+    "audio": {
+      "id": "15d96b08-a50a-4173-86c8-fc668f8279fb",
+      "generation": 3,
+      "audioReady": true,
+      "routing": true,
+      "connected": true
+    }
+  },
+  "observer": {
+    "clientId": "1aaa9403-92e4-4bc9-b56c-dcd1fc88c919",
+    "instanceId": "2ee12a41-9aae-4276-a656-e2778b4ca887",
+    "control": "observer",
+    "releaseSha": "fd56eb04b2b88e3694cbd4b8ec5036c8eebe8f75",
+    "epoch": "8fdfe6d2-c8f9-432d-b3ee-498f251c9a4c",
+    "drawn": [
+      13,
+      17,
+      38,
+      52,
+      66,
+      8,
+      20,
+      37,
+      58,
+      72,
+      10,
+      22,
+      57,
+      70,
+      12,
+      21,
+      41,
+      60,
+      69,
+      2,
+      29,
+      33,
+      50,
+      62
+    ],
+    "lastNumber": 62,
+    "roundIndex": 0,
+    "goalIndex": 0,
+    "paused": true,
+    "goalWon": true,
+    "autoDraw": false
+  },
+  "programmeBefore": {
+    "source": "2d",
+    "camera": null,
+    "confirmedAt": 1797372999255,
+    "transition": {
+      "id": "89bfe56e-a0a9-4143-8d7b-b3c81987bcdd",
+      "targetSource": "2d",
+      "camera": null,
+      "status": "confirmed",
+      "nativeStatus": "not-required",
+      "outputStatus": "applied",
+      "createdAt": 1797372997677,
+      "expiresAt": 1797373017677,
+      "error": null,
+      "outputProof": {
+        "kind": "private-whip-rehearsal",
+        "scene": "Besloten programma \u00b7 2d",
+        "at": 1797372999255
+      }
+    },
+    "outputStatus": "verified"
+  },
+  "programmeAfter": {
+    "source": "2d",
+    "camera": null,
+    "confirmedAt": 1797372999255,
+    "transition": {
+      "id": "89bfe56e-a0a9-4143-8d7b-b3c81987bcdd",
+      "targetSource": "2d",
+      "camera": null,
+      "status": "confirmed",
+      "nativeStatus": "not-required",
+      "outputStatus": "applied",
+      "createdAt": 1797372997677,
+      "expiresAt": 1797373017677,
+      "error": null,
+      "outputProof": {
+        "kind": "private-whip-rehearsal",
+        "scene": "Besloten programma \u00b7 2d",
+        "at": 1797372999255
+      }
+    },
+    "outputStatus": "verified"
+  },
+  "idleProgrammeMonitorOnly": true,
+  "autoplayOrMediaConnectionStarted": false,
+  "actualErrorStateTested": false,
+  "errorStateScope": "Local actual Chromium tests verify error text; this read-only staging check did not initiate a media/token request.",
+  "screenshots": [
+    {
+      "viewport": {
+        "width": 320,
+        "height": 844
+      },
+      "sha256": "5edfd296a5c751852cb1d038f9501e1beb5b58fa002e5fb6d5d64c719cc9ccc7",
+      "monitorsSha256": "468350cfdb13d139264bebbb00f2504dc070c053a3655f2a2bbdef317549b0ba",
+      "ui": {
+        "width": 320,
+        "scrollWidth": 320,
+        "workspace": "observer",
+        "programme": "Vlampie \u00b7 2D",
+        "preview": "2D voorbereid",
+        "preparedSource": "2d",
+        "sourceDisabled": true,
+        "audioPlaying": false,
+        "monitorLayout": {
+          "phase": "idle",
+          "bounds": {
+            "left": 26,
+            "top": 1555.15625,
+            "right": 346,
+            "bottom": 1735.15625,
+            "width": 320,
+            "height": 180
+          },
+          "label": {
+            "left": 34,
+            "top": 1707.46875,
+            "right": 338,
+            "bottom": 1727.15625,
+            "width": 304,
+            "height": 19.6875
+          },
+          "content": [
+            {
+              "left": 78.625,
+              "top": 1614.5625,
+              "right": 293.359375,
+              "bottom": 1630.75,
+              "width": 214.734375,
+              "height": 16.1875
+            },
+            {
+              "left": 77.296875,
+              "top": 1638.75,
+              "right": 294.703125,
+              "bottom": 1680.75,
+              "width": 217.40625,
+              "height": 42
+            }
+          ],
+          "statusPosition": "relative",
+          "columns": 1
+        }
+      },
+      "file": "r3-observer-final-fd56-320.png",
+      "monitorsFile": "r3-observer-final-fd56-monitors-320.png"
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "0f6eeecc55314b5a0cb5e613d1ad783855dc5565a2b6b2a786c89f4bd8cadead",
+      "monitorsSha256": "ba2fde4184bc861a3d548584eaa2333477f261ddcb950d5831022ba7a5de1523",
+      "ui": {
+        "width": 390,
+        "scrollWidth": 390,
+        "workspace": "observer",
+        "programme": "Vlampie \u00b7 2D",
+        "preview": "2D voorbereid",
+        "preparedSource": "2d",
+        "sourceDisabled": true,
+        "audioPlaying": false,
+        "monitorLayout": {
+          "phase": "idle",
+          "bounds": {
+            "left": 26,
+            "top": 479.4375,
+            "right": 364,
+            "bottom": 669.5625,
+            "width": 338,
+            "height": 190.125
+          },
+          "label": {
+            "left": 34,
+            "top": 641.875,
+            "right": 356,
+            "bottom": 661.5625,
+            "width": 322,
+            "height": 19.6875
+          },
+          "content": [
+            {
+              "left": 87.625,
+              "top": 543.90625,
+              "right": 302.359375,
+              "bottom": 560.09375,
+              "width": 214.734375,
+              "height": 16.1875
+            },
+            {
+              "left": 86.296875,
+              "top": 568.09375,
+              "right": 303.703125,
+              "bottom": 610.09375,
+              "width": 217.40625,
+              "height": 42
+            }
+          ],
+          "statusPosition": "relative",
+          "columns": 1
+        }
+      },
+      "file": "r3-observer-final-fd56-390.png",
+      "monitorsFile": "r3-observer-final-fd56-monitors-390.png"
+    },
+    {
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "sha256": "6911128c21c03188e820d522a1b162ed709c436bed101d29315243005e10cbbd",
+      "monitorsSha256": "4fd3a4d9924c0ca8f46d8b59d5450d11d3155e61733dbf725a57f22e5197cc07",
+      "ui": {
+        "width": 1920,
+        "scrollWidth": 1920,
+        "workspace": "observer",
+        "programme": "Vlampie \u00b7 2D",
+        "preview": "2D voorbereid",
+        "preparedSource": "2d",
+        "sourceDisabled": true,
+        "audioPlaying": false,
+        "monitorLayout": {
+          "phase": "idle",
+          "bounds": {
+            "left": 796,
+            "top": 382.5,
+            "right": 1473,
+            "bottom": 763.3125,
+            "width": 677,
+            "height": 380.8125
+          },
+          "label": {
+            "left": 804,
+            "top": 732.3125,
+            "right": 1038.96875,
+            "bottom": 755.3125,
+            "width": 234.96875,
+            "height": 23
+          },
+          "content": [
+            {
+              "left": 1009.234375,
+              "top": 543.90625,
+              "right": 1259.75,
+              "bottom": 564.90625,
+              "width": 250.515625,
+              "height": 21
+            },
+            {
+              "left": 1022.796875,
+              "top": 576.90625,
+              "right": 1246.203125,
+              "bottom": 618.90625,
+              "width": 223.40625,
+              "height": 42
+            }
+          ],
+          "statusPosition": "relative",
+          "columns": 2
+        }
+      },
+      "file": "r3-observer-final-fd56-1920.png",
+      "monitorsFile": "r3-observer-final-fd56-monitors-1920.png"
+    }
+  ],
+  "priorGateRefusalsPreserved": [
+    "r3-final-observer-deploy-gate-refusal.json",
+    "r3-final-observer-deploy-retry2-gate-refusal.json"
+  ],
+  "privateReportSha256": "f894a70878e6bf98335060527b4da8e495e4b0b299c8f93f6092064280d02d50",
+  "physicalDevice": false,
+  "credentialsPrinted": false,
+  "availabilityGranted": false,
+  "layoutReview": {
+    "authorityAndReadOnlyChecksPassed": true,
+    "newCssRemovedPlaceholderOverlap": true,
+    "overallVisualAccepted": false,
+    "widths": [
+      {
+        "viewportWidth": 320,
+        "monitorsScreenshotWidth": 270,
+        "idleReceiverBoundingWidth": 320,
+        "receiverFitsMonitorRegion": false,
+        "titleButtonLabelOverlap": false,
+        "documentHorizontalOverflow": false,
+        "visualAccepted": false
+      },
+      {
+        "viewportWidth": 390,
+        "monitorsScreenshotWidth": 340,
+        "idleReceiverBoundingWidth": 338,
+        "receiverFitsMonitorRegion": true,
+        "titleButtonLabelOverlap": false,
+        "documentHorizontalOverflow": false,
+        "visualAccepted": true
+      },
+      {
+        "viewportWidth": 1920,
+        "monitorsScreenshotWidth": 1373,
+        "idleReceiverBoundingWidth": 677,
+        "receiverFitsMonitorRegion": true,
+        "titleButtonLabelOverlap": false,
+        "documentHorizontalOverflow": false,
+        "visualAccepted": true
+      }
+    ],
+    "limitation": "At320px the idle receiver remains320px wide inside an approximately270px monitor region because aspect-ratio plus min-height transfers a minimum size. The parent clips the right background/edge. Earlier automated assertions compared content to the oversized receiver and did not detect ancestor clipping. This is a real layout limit, not a fully accepted320px layout.",
+    "runtimeRetried": false,
+    "appEditedByThisReview": false,
+    "suggestedMinimalSourceChange": "Explicit min-width:0 and width:100% on .v5-programme-receiver; requires independent local test within realistic app insets."
+  }
+}

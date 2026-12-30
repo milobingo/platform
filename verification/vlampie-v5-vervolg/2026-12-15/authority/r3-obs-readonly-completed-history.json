@@ -1,0 +1,328 @@
+{
+  "version": 1,
+  "gameId": "02704d1c-297c-473c-8765-0315e8a56f3d",
+  "generation": 3,
+  "at": 1797372270166,
+  "purpose": "read-only-obs-document-auth-regression-after-completed-calls",
+  "sameExistingLimitedLink": true,
+  "newTokenCreated": false,
+  "accessRotated": false,
+  "authenticatedOwnerCookiesInProbe": false,
+  "providerVisits": 0,
+  "programmeRestarted": false,
+  "programmeRecoveryClaim": false,
+  "publisherAndAudioOwnerUnchanged": true,
+  "closedHistory": {
+    "a": "7ee36e32-9a1e-4656-87e2-2a800b465320",
+    "b": "92d12590-1c5e-41bc-9c8a-07e6b9751353"
+  },
+  "calls": [
+    {
+      "status": 200,
+      "clientId": "32b4dcc0-4411-49ec-83da-56ca2e5fb9a2",
+      "role": "output",
+      "gameId": "02704d1c-297c-473c-8765-0315e8a56f3d",
+      "callNull": true
+    },
+    {
+      "status": 200,
+      "clientId": "32b4dcc0-4411-49ec-83da-56ca2e5fb9a2",
+      "role": "output",
+      "gameId": "02704d1c-297c-473c-8765-0315e8a56f3d",
+      "callNull": true
+    },
+    {
+      "status": 200,
+      "clientId": "32b4dcc0-4411-49ec-83da-56ca2e5fb9a2",
+      "role": "output",
+      "gameId": "02704d1c-297c-473c-8765-0315e8a56f3d",
+      "callNull": true
+    },
+    {
+      "status": 200,
+      "clientId": "32b4dcc0-4411-49ec-83da-56ca2e5fb9a2",
+      "role": "output",
+      "gameId": "02704d1c-297c-473c-8765-0315e8a56f3d",
+      "callNull": true
+    },
+    {
+      "status": 200,
+      "clientId": "32b4dcc0-4411-49ec-83da-56ca2e5fb9a2",
+      "role": "output",
+      "gameId": "02704d1c-297c-473c-8765-0315e8a56f3d",
+      "callNull": true
+    }
+  ],
+  "session": {
+    "status": 200,
+    "authenticated": true,
+    "role": "output",
+    "gameId": "02704d1c-297c-473c-8765-0315e8a56f3d",
+    "expiresAt": 1797375271978
+  },
+  "http": [
+    {
+      "path": "/api/obs/session",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/obs/output",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/obs/output",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/obs/live-calls",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/obs/output",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/obs/output",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/obs/output",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/obs/live-calls",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/obs/output",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/obs/output",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/obs/live-calls",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/obs/output",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/obs/output",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/obs/live-calls",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/obs/output",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/obs/output",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/obs/output",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/obs/live-calls",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/obs/output",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "path": "/api/obs/session",
+      "status": 200,
+      "method": "GET"
+    }
+  ],
+  "stats": {
+    "allowedWrites": 0,
+    "blockedWrites": 0,
+    "blockedExternal": 0,
+    "blockedMedia": 0,
+    "blockedSockets": 0
+  },
+  "diag": {
+    "lost": 0,
+    "blockedAudio": 0,
+    "blockedPeers": 0
+  },
+  "ordinaryObsFetchFallback": false,
+  "credentialsPrinted": false,
+  "physicalOBS": false,
+  "capabilitySha256": "981463f5c8821cf49a60a885a0b4cbabe4834db3640ac2b04dddbf813631faf0",
+  "readOnlyProbeEndsBeforeOuterExpiry": true,
+  "preExistingIssuedScopeExpiresAt": 1797375271978,
+  "technicalAuthorityOuterStopAt": 1797375240000,
+  "scopeExpiryUnchanged": true,
+  "before": {
+    "epoch": "8fdfe6d2-c8f9-432d-b3ee-498f251c9a4c",
+    "drawn": [
+      13,
+      17,
+      38,
+      52,
+      66,
+      8,
+      20,
+      37,
+      58,
+      72,
+      10,
+      22,
+      57,
+      70,
+      12,
+      21,
+      41,
+      60,
+      69,
+      2,
+      29,
+      33,
+      50,
+      62
+    ],
+    "lastNumber": 62,
+    "paused": true,
+    "goalWon": true,
+    "autoDraw": false,
+    "hold": null,
+    "callId": null,
+    "resultId": null,
+    "audio": {
+      "id": "15d96b08-a50a-4173-86c8-fc668f8279fb",
+      "generation": 3,
+      "audioReady": true,
+      "routing": true,
+      "connected": true
+    },
+    "programme": {
+      "source": "2d",
+      "camera": null,
+      "confirmedAt": 1797371389845,
+      "transition": {
+        "id": "4690827c-42a7-4fcc-b42b-b4ebb3e90cc0",
+        "targetSource": "2d",
+        "camera": null,
+        "status": "confirmed",
+        "nativeStatus": "not-required",
+        "outputStatus": "applied",
+        "createdAt": 1797371388208,
+        "expiresAt": 1797371408208,
+        "error": null,
+        "outputProof": {
+          "kind": "private-whip-rehearsal",
+          "scene": "Besloten programma \u00b7 2d",
+          "at": 1797371389845
+        }
+      },
+      "outputStatus": "verified"
+    },
+    "controller": "10beb9cc-0956-46c3-82b4-4768647c2262",
+    "producer": {
+      "id": "10beb9cc-0956-46c3-82b4-4768647c2262",
+      "instanceId": "a0baa787-dee5-48ee-aa00-decd84e60673",
+      "until": 1797372274768
+    }
+  },
+  "after": {
+    "epoch": "8fdfe6d2-c8f9-432d-b3ee-498f251c9a4c",
+    "drawn": [
+      13,
+      17,
+      38,
+      52,
+      66,
+      8,
+      20,
+      37,
+      58,
+      72,
+      10,
+      22,
+      57,
+      70,
+      12,
+      21,
+      41,
+      60,
+      69,
+      2,
+      29,
+      33,
+      50,
+      62
+    ],
+    "lastNumber": 62,
+    "paused": true,
+    "goalWon": true,
+    "autoDraw": false,
+    "hold": null,
+    "callId": null,
+    "resultId": null,
+    "audio": {
+      "id": "15d96b08-a50a-4173-86c8-fc668f8279fb",
+      "generation": 3,
+      "audioReady": true,
+      "routing": true,
+      "connected": true
+    },
+    "programme": {
+      "source": "2d",
+      "camera": null,
+      "confirmedAt": 1797371389845,
+      "transition": {
+        "id": "4690827c-42a7-4fcc-b42b-b4ebb3e90cc0",
+        "targetSource": "2d",
+        "camera": null,
+        "status": "confirmed",
+        "nativeStatus": "not-required",
+        "outputStatus": "applied",
+        "createdAt": 1797371388208,
+        "expiresAt": 1797371408208,
+        "error": null,
+        "outputProof": {
+          "kind": "private-whip-rehearsal",
+          "scene": "Besloten programma \u00b7 2d",
+          "at": 1797371389845
+        }
+      },
+      "outputStatus": "verified"
+    },
+    "controller": "10beb9cc-0956-46c3-82b4-4768647c2262",
+    "producer": {
+      "id": "10beb9cc-0956-46c3-82b4-4768647c2262",
+      "instanceId": "a0baa787-dee5-48ee-aa00-decd84e60673",
+      "until": 1797372284947
+    }
+  },
+  "privateReportSha256": "6ceb4652b9bf0227a2aedde41abf1a7dce91824c7179f50c7bde5382cc1c55c4"
+}

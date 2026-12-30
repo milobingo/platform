@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "mode": "isolated-vsm-phase",
+  "phase": "baseline1",
+  "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+  "fixtureIndexSha256": "31c6b626749b2b2cfba114eac442af7df12157ab998bfb044280a485794063ed",
+  "gameId": "872ae65a-5e20-42f2-9ece-3dbe63e1101a",
+  "presentationId": "9a7616cd-0983-4f85-9105-639d1b986747",
+  "geometrySha256": "ab98957d8983cc0d866dd58d9b8cdf7af0632b1f1eba7f33865cb06a34387875",
+  "fullGeometrySeconds": 82,
+  "postEndWarningWindowMs": 10000,
+  "caseFirstObservedAt": 1797375774713,
+  "caseFirstEndAt": 1797375857132,
+  "cacheTreeSha256": "c7cb1a9b82101f903705890d7f0a740f3fb1f215fb2f121b508f27e9d38a9546",
+  "cacheCopySha256": "c7cb1a9b82101f903705890d7f0a740f3fb1f215fb2f121b508f27e9d38a9546",
+  "resourcePreflight": {
+    "memAvailableKiB": 97524956,
+    "gpuIndex": 0,
+    "gpuFreeMiB": 23069,
+    "gpuUtilizationPercentBefore": 0,
+    "loadAverageBefore": [
+      36.984375,
+      35.74755859375,
+      36.18701171875
+    ],
+    "otherProcessesModified": false
+  },
+  "invalidFreshnessPollsSkipped": 134,
+  "maximumCountedFrameAgeMs": 500,
+  "actualProcessCvarQueryEvents": [
+    "[2026.12.15-23.02.50:255][  0]r.Shadow.Virtual.NonNanite.IncludeInCoarsePages = \"1\"      LastSetBy: Constructor"
+  ],
+  "expectedProcessCvarValue": 1,
+  "caseWindowFromStartAckSeconds": 92.369,
+  "caseWindowFromStartAckFpsLowerBound": 29.923459169201788,
+  "warningLogCountIsNotRecurrenceCount": true,
+  "warningsSuppressed": false,
+  "api": false,
+  "whip": false,
+  "localAudio": false,
+  "officialServerResult": false,
+  "programmeReceived": false,
+  "candidateVerified": false,
+  "firstPerTypeWarningLogEvents": [
+    "[2026.12.15-23.02.48:038][  0]LogRenderer: Warning: [VSM] Non-Nanite Marking Job Queue overflow. Performance may be affected. This occurs when many non-nanite meshes cover a large area of the shadow map."
+  ],
+  "fullPrivateProofSha256": "991332039e7fd7fd6c0a9ae5052c46367f35065266c2a0dfee7b4cd254cba71b",
+  "capture": {
+    "measurementSeconds": 92.335,
+    "uniqueCompletedFramesObserved": 2764,
+    "observedCompletedFpsLowerBound": 29.923647587588675,
+    "enqueuedSequenceFpsDiagnosticOnly": 29.923647587588675,
+    "droppedFramesDelta": 0,
+    "intervalMs": {
+      "p50": 33,
+      "p95": 38,
+      "max": 141
+    },
+    "programmeReceived": false
+  },
+  "images": [
+    {
+      "path": "frame-4.jpg",
+      "sequence": 4,
+      "capturedAt": 1797375771026,
+      "metadataSha256": "eda8a764bc80ef6d4b390c62dc92d606f77d176e0b74f7ad0bf4c4636115a459",
+      "rawSha256": "fb5c0fa1c5c56f5abeba40f04fcc228e722f34d7cd5c2cc5c184dd81b2b91113",
+      "imageSha256": "24ee34db110b5d1ec9042b8590f7af4a868c4677acbefdbcd3305cf209bb071a",
+      "localDiagnosticOnly": true,
+      "programmeReceived": false
+    },
+    {
+      "path": "frame-1334.jpg",
+      "sequence": 1334,
+      "capturedAt": 1797375816366,
+      "metadataSha256": "87f0a13b5146e08efbc384de6ad9d8c35abdd3418f0ce534fc09be3b30126991",
+      "rawSha256": "160731b3b245ccd85e04c73ad6a3d512c2198d4d9b4546d855dea0358d55a744",
+      "imageSha256": "b46aa8241d6ffe8609dd901a533f8f222897f7953b99a86e4ad6a1a109f898a5",
+      "localDiagnosticOnly": true,
+      "programmeReceived": false
+    },
+    {
+      "path": "frame-2838.jpg",
+      "sequence": 2838,
+      "capturedAt": 1797375866514,
+      "metadataSha256": "303295f812a71ac191b0c67bd8472c5b838c00350e4b781def8c217beff8a8cd",
+      "rawSha256": "e02d7e30b42568d9893fd9b4fa581823a451dc61f6707c83eba2a7eea5447b23",
+      "imageSha256": "9ee8d3e6d1c47d0879cbbb0a3b4577ace1206fc9ece3ed28951c29ca62f80c2c",
+      "localDiagnosticOnly": true,
+      "programmeReceived": false
+    }
+  ],
+  "imageCount": 91,
+  "imageSnapshotRaceCount": 5
+}

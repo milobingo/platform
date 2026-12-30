@@ -1,0 +1,292 @@
+{
+  "version": 1,
+  "gameId": "02704d1c-297c-473c-8765-0315e8a56f3d",
+  "generation": 3,
+  "releaseSha": "b20c23a785c144cc70b06c87796078d62de621ab",
+  "epoch": "8fdfe6d2-c8f9-432d-b3ee-498f251c9a4c",
+  "drawn": [
+    13,
+    17,
+    38,
+    52,
+    66,
+    8,
+    20,
+    37,
+    58,
+    72,
+    10,
+    22,
+    57,
+    70,
+    12,
+    21,
+    41,
+    60,
+    69,
+    2,
+    29,
+    33,
+    50,
+    62
+  ],
+  "lastNumber": 62,
+  "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+  "realParticipants": 0,
+  "physicalDevices": false,
+  "approvalGranted": false,
+  "credentialsPrinted": false,
+  "scope": "actual native disconnect followed by one ordinary conscious 2D programme recovery and manual pause",
+  "passed": true,
+  "nativeRequiredFor2DFallback": false,
+  "nativeGuardChanged": false,
+  "fallbackCommandId": "b6f792f8-fd38-45a1-a371-0227a9f76f10",
+  "oneSourceUIAction": true,
+  "posts": 1,
+  "blockedWrites": 0,
+  "before": {
+    "gameId": "02704d1c-297c-473c-8765-0315e8a56f3d",
+    "generation": 3,
+    "epoch": "8fdfe6d2-c8f9-432d-b3ee-498f251c9a4c",
+    "drawn": [
+      13,
+      17,
+      38,
+      52,
+      66,
+      8,
+      20,
+      37,
+      58,
+      72,
+      10,
+      22,
+      57,
+      70,
+      12,
+      21,
+      41,
+      60,
+      69,
+      2,
+      29,
+      33,
+      50,
+      62
+    ],
+    "lastNumber": 62,
+    "roundIndex": 0,
+    "goalIndex": 0,
+    "phase": "running",
+    "paused": false,
+    "goalWon": true,
+    "autoDraw": false,
+    "pending": false,
+    "hold": null,
+    "callId": null,
+    "resultId": null,
+    "windowOpen": false,
+    "resultIds": [
+      {
+        "id": "5cc9b23e-41bb-4752-89c8-ea48ea570591",
+        "acknowledged": true
+      }
+    ],
+    "programme": {
+      "source": "3d",
+      "camera": "game",
+      "confirmedAt": 1797371145762,
+      "transition": {
+        "id": "e761f17f-d62b-4611-88fc-df595726f042",
+        "targetSource": "3d",
+        "camera": "game",
+        "status": "confirmed",
+        "nativeStatus": "applied",
+        "outputStatus": "applied",
+        "createdAt": 1797371143444,
+        "expiresAt": 1797371163444,
+        "error": null,
+        "outputProof": {
+          "kind": "private-whip-rehearsal",
+          "scene": "Besloten programma \u00b7 3d",
+          "at": 1797371145762
+        }
+      },
+      "outputStatus": "unknown"
+    },
+    "native": {
+      "connected": false,
+      "lastSeen": 1797371282491,
+      "appliedVersion": {
+        "game": 554,
+        "studio": 10
+      }
+    },
+    "audio": {
+      "id": "15d96b08-a50a-4173-86c8-fc668f8279fb",
+      "generation": 3,
+      "audioReady": true,
+      "routing": true,
+      "connected": true
+    }
+  },
+  "afterSourceTake": {
+    "gameId": "02704d1c-297c-473c-8765-0315e8a56f3d",
+    "generation": 3,
+    "epoch": "8fdfe6d2-c8f9-432d-b3ee-498f251c9a4c",
+    "drawn": [
+      13,
+      17,
+      38,
+      52,
+      66,
+      8,
+      20,
+      37,
+      58,
+      72,
+      10,
+      22,
+      57,
+      70,
+      12,
+      21,
+      41,
+      60,
+      69,
+      2,
+      29,
+      33,
+      50,
+      62
+    ],
+    "lastNumber": 62,
+    "roundIndex": 0,
+    "goalIndex": 0,
+    "phase": "running",
+    "paused": false,
+    "goalWon": true,
+    "autoDraw": false,
+    "pending": false,
+    "hold": null,
+    "callId": null,
+    "resultId": null,
+    "windowOpen": false,
+    "resultIds": [
+      {
+        "id": "5cc9b23e-41bb-4752-89c8-ea48ea570591",
+        "acknowledged": true
+      }
+    ],
+    "programme": {
+      "source": "2d",
+      "camera": null,
+      "confirmedAt": 1797371389845,
+      "transition": {
+        "id": "4690827c-42a7-4fcc-b42b-b4ebb3e90cc0",
+        "targetSource": "2d",
+        "camera": null,
+        "status": "confirmed",
+        "nativeStatus": "not-required",
+        "outputStatus": "applied",
+        "createdAt": 1797371388208,
+        "expiresAt": 1797371408208,
+        "error": null,
+        "outputProof": {
+          "kind": "private-whip-rehearsal",
+          "scene": "Besloten programma \u00b7 2d",
+          "at": 1797371389845
+        }
+      },
+      "outputStatus": "verified"
+    },
+    "native": {
+      "connected": false,
+      "lastSeen": 1797371282491,
+      "appliedVersion": {
+        "game": 554,
+        "studio": 10
+      }
+    },
+    "audio": {
+      "id": "15d96b08-a50a-4173-86c8-fc668f8279fb",
+      "generation": 3,
+      "audioReady": true,
+      "routing": true,
+      "connected": true
+    }
+  },
+  "afterManualPause": {
+    "gameId": "02704d1c-297c-473c-8765-0315e8a56f3d",
+    "generation": 3,
+    "epoch": "8fdfe6d2-c8f9-432d-b3ee-498f251c9a4c",
+    "drawn": [
+      13,
+      17,
+      38,
+      52,
+      66,
+      8,
+      20,
+      37,
+      58,
+      72,
+      10,
+      22,
+      57,
+      70,
+      12,
+      21,
+      41,
+      60,
+      69,
+      2,
+      29,
+      33,
+      50,
+      62
+    ],
+    "lastNumber": 62,
+    "roundIndex": 0,
+    "goalIndex": 0,
+    "phase": "running",
+    "paused": true,
+    "goalWon": true,
+    "autoDraw": false,
+    "pending": false,
+    "hold": false,
+    "callId": null,
+    "resultId": null,
+    "windowOpen": false,
+    "resultIds": null,
+    "programme": {
+      "source": "2d",
+      "camera": null,
+      "confirmedAt": 1797371389845,
+      "outputStatus": "verified",
+      "transition": {
+        "id": "4690827c-42a7-4fcc-b42b-b4ebb3e90cc0",
+        "status": "confirmed"
+      }
+    },
+    "native": {
+      "connected": false,
+      "build": "Duindorp-V22-platform-native-applied",
+      "lastSeen": 1797371282491,
+      "appliedVersion": {
+        "game": 554,
+        "studio": 10
+      }
+    },
+    "audio": null
+  },
+  "audioOwnerUnchanged": true,
+  "sameOfficialEpochAndDrawn": true,
+  "sourceVerified": true,
+  "manualPauseConfirmed": true,
+  "autoDrawOff": true,
+  "noDrawOrResultReplay": true,
+  "automaticRetry": false,
+  "at": 1797371419289,
+  "manualPauseObservationSource": "Normal ui-control.mjs pause response in tool transcript, followed by separate read-only official-state observation."
+}

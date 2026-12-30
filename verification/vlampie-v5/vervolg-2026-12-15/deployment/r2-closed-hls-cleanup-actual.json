@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "kind": "one-own-closed-R2-generated-HLS-generation-cleanup",
+  "result": {
+    "version": 1,
+    "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+    "generation": 2,
+    "distributionGeneration": "dfa584bad847a8b2b5ca4a360ec811fe",
+    "at": 1797380547565,
+    "path": "/srv/sites/milobingo-staging/shared/broadcast-hls/c71bcd73-bc2b-4e05-b98a-34fc8b844a40/dfa584bad847a8b2b5ca4a360ec811fe",
+    "removed": true,
+    "files": 6215,
+    "removedFileBytes": 992916442,
+    "removedAllocatedFileBytes": 1005703168,
+    "directoryBytes": 225280,
+    "inventorySha256": "ae0cf23a0dfbf099843f00bc7d7c664f4d64ff9cdce516809a7b07cf8b618ac7",
+    "availableBefore": 7273742336,
+    "availableAfter": 8279445504,
+    "availableDelta": 1005703168,
+    "availableDeltaMayIncludeConcurrentUnrelatedDiskWrites": true,
+    "descriptorBounded": true,
+    "noSymlinks": true,
+    "noHardlinks": true,
+    "sameInodeBeforeEachUnlink": true,
+    "hashInventoryFsyncedBeforeDeletion": true,
+    "closedProviderPrecheckAt": 1797380520137,
+    "globalRetentionPolicyChanged": false,
+    "recordingsProofsOriginalsChanged": false,
+    "credentialsIncluded": false
+  },
+  "readonlyClosedProviderPrecheck": {
+    "version": 1,
+    "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+    "ownerId": "23258f80-b4b4-490b-84a3-81cf5ae0416e",
+    "fixtureMarker": "3b70dfde-5f99-4001-a3eb-9bc5b91137d6",
+    "generation": 2,
+    "distributionGeneration": "dfa584bad847a8b2b5ca4a360ec811fe",
+    "at": 1797380520137,
+    "broadcastStopped": true,
+    "stoppedAt": 1797364989063,
+    "storedHistoricalEgress": true,
+    "historicalEgressIdentifierValid": true,
+    "activeEgressNone": true,
+    "whipDisabled": true,
+    "programmeRoomAbsent": true,
+    "stoppedGenerationMatchesExactDirectory": true,
+    "canonicalR2ScopeExpired": true,
+    "expiredR2ScopeExpiresAt": 1797375271978,
+    "programmeSource": "2d",
+    "paused": true,
+    "settingsMode": "manual",
+    "balls": 24,
+    "lastNumber": 72,
+    "holds": false,
+    "gameRevision": 1674,
+    "gameDocumentSha256": "7d6ca47935b9e3c8018398aa5f69a0b8f80c428b752be59e70553f16c8301c9f",
+    "providerReadOnlyCalls": [
+      "Ingress.ListIngress",
+      "Egress.ListEgress",
+      "RoomService.ListRooms"
+    ],
+    "providerIngressCount": 1,
+    "activeEgressCount": 0,
+    "programmeRoomCount": 0,
+    "gameWrites": 0,
+    "providerMutations": 0,
+    "credentialsIncluded": false
+  },
+  "rootAuthorisation": {
+    "independentActualPrecheckReviewedAtUTC": "2026-12-16 00:22:08 UTC",
+    "separateExplicitCleanupGo": true,
+    "precheckAgeAtCleanupFinishedMs": 27428
+  },
+  "reviewedTools": {
+    "installed": true,
+    "newImmutableToolPath": "/opt/milobingo-v5-r2-cleanup-e341ea9f",
+    "files": [
+      {
+        "name": "closed-distribution-check-r2-v2-bundled.mjs",
+        "sha256": "e341ea9f2c951b36e35c2b5e2f9b434a86ff578be39cf9e214302ff61e49df73",
+        "bytes": 1353595
+      },
+      {
+        "name": "remove-closed-own-hls-r2-v2.py",
+        "sha256": "17725c658802dbb2d1864dadef1f4dd9c00a1c079e687743965c01fc84f6e275",
+        "bytes": 8419
+      }
+    ],
+    "mode": "0700-directory/0600-files",
+    "oldToolsChanged": false,
+    "runtimeExecuted": false,
+    "providerMutations": false
+  },
+  "inventory": {
+    "privateFullRowsRetained": true,
+    "rows": 6215,
+    "bytes": 1374332,
+    "sha256": "ae0cf23a0dfbf099843f00bc7d7c664f4d64ff9cdce516809a7b07cf8b618ac7",
+    "fsyncedBeforeAnyDelete": true
+  },
+  "earlierRefusalPreserved": "r2-closed-hls-cleanup-precheck-refusal.json",
+  "canonicalHistoricalStateInterpretation": "Normal stopped broadcast retains its historical generation and egress identifier. Exact stoppedAt/expired protected R2 scope and actual disabled-ingress/no-active-egress/no-room were checked; historical game metadata was never changed.",
+  "otherGenerationsChanged": false,
+  "originalShowsChanged": false,
+  "publicRecordingsOrEvidenceDeleted": false,
+  "providerMutations": 0,
+  "databaseWrites": 0,
+  "noGlobalRetentionPolicyChange": true,
+  "privateCredentialsPublished": false
+}

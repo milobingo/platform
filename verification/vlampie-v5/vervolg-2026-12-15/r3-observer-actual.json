@@ -1,0 +1,339 @@
+{
+  "version": 1,
+  "gameId": "02704d1c-297c-473c-8765-0315e8a56f3d",
+  "generation": 3,
+  "at": 1797371073212,
+  "actualNormalApp": true,
+  "secondTab": true,
+  "readOnly": true,
+  "blockedWrites": 0,
+  "blockedExternal": 0,
+  "blockedSockets": 0,
+  "authorityChanged": false,
+  "programmeChanged": false,
+  "audioOwnerChanged": false,
+  "noAudioPlayback": true,
+  "actualBrowserContextVerified": true,
+  "ownerCookieCount": 1,
+  "newCookieCount": 1,
+  "physicalDevice": false,
+  "passed": true,
+  "scope": "ordinary observer authority, source separation and no-horizontal-overflow checks only",
+  "leaseClaims": 0,
+  "leaseRenewals": 0,
+  "cameraActions": 0,
+  "sourceActions": 0,
+  "onlyNewTabClosed": true,
+  "ownerDocumentPreserved": true,
+  "credentialsPrinted": false,
+  "syntheticParticipantsOnly": true,
+  "actualProgrammeMonitorConnected": false,
+  "visualLimitations": [
+    "At390px the unopened silent Programme-monitor placeholder text/button overlaps inside its fixed card; horizontal overflow and critical controls remain within viewport."
+  ],
+  "before": {
+    "gameId": "02704d1c-297c-473c-8765-0315e8a56f3d",
+    "ownerId": "23258f80-b4b4-490b-84a3-81cf5ae0416e",
+    "generation": 3,
+    "controller": "10beb9cc-0956-46c3-82b4-4768647c2262",
+    "producer": {
+      "id": "10beb9cc-0956-46c3-82b4-4768647c2262",
+      "instanceId": "a0baa787-dee5-48ee-aa00-decd84e60673",
+      "until": 1797371083484
+    },
+    "epoch": "8fdfe6d2-c8f9-432d-b3ee-498f251c9a4c",
+    "drawn": [
+      13,
+      17,
+      38,
+      52,
+      66,
+      8,
+      20,
+      37,
+      58,
+      72,
+      10,
+      22,
+      57,
+      70,
+      12,
+      21,
+      41,
+      60,
+      69,
+      2,
+      29,
+      33,
+      50,
+      62
+    ],
+    "lastNumber": 62,
+    "roundIndex": 0,
+    "goalIndex": 0,
+    "phase": "running",
+    "paused": true,
+    "goalWon": true,
+    "autoDraw": false,
+    "pending": false,
+    "hold": null,
+    "callId": null,
+    "resultId": null,
+    "windowOpen": false,
+    "resultIds": [
+      {
+        "id": "5cc9b23e-41bb-4752-89c8-ea48ea570591",
+        "acknowledged": true
+      }
+    ],
+    "programme": {
+      "source": "2d",
+      "camera": null,
+      "confirmedAt": 1797370329468,
+      "transition": {
+        "id": "88d2520a-b63e-4f0a-b18a-ac1ef1c78f8a",
+        "targetSource": "2d",
+        "camera": null,
+        "status": "confirmed",
+        "nativeStatus": "not-required",
+        "outputStatus": "applied",
+        "createdAt": 1797370327150,
+        "expiresAt": 1797370347150,
+        "error": null,
+        "outputProof": {
+          "kind": "private-whip-rehearsal",
+          "scene": "Besloten programma \u00b7 2d",
+          "at": 1797370329468
+        }
+      },
+      "outputStatus": "verified"
+    },
+    "resultPresentation": {
+      "id": "862d9df4-48f5-4ded-a55f-5ffeb61f2d58",
+      "resultId": "5cc9b23e-41bb-4752-89c8-ea48ea570591",
+      "gameCode": "plingo",
+      "mode": "native",
+      "nativeStatus": "applied",
+      "released": true
+    },
+    "control": "operator",
+    "clientId": "10beb9cc-0956-46c3-82b4-4768647c2262",
+    "instanceId": "a0baa787-dee5-48ee-aa00-decd84e60673"
+  },
+  "observer": {
+    "gameId": "02704d1c-297c-473c-8765-0315e8a56f3d",
+    "ownerId": "23258f80-b4b4-490b-84a3-81cf5ae0416e",
+    "generation": 3,
+    "controller": "10beb9cc-0956-46c3-82b4-4768647c2262",
+    "producer": {
+      "id": "10beb9cc-0956-46c3-82b4-4768647c2262",
+      "instanceId": "a0baa787-dee5-48ee-aa00-decd84e60673",
+      "until": 1797371086110
+    },
+    "epoch": "8fdfe6d2-c8f9-432d-b3ee-498f251c9a4c",
+    "drawn": [
+      13,
+      17,
+      38,
+      52,
+      66,
+      8,
+      20,
+      37,
+      58,
+      72,
+      10,
+      22,
+      57,
+      70,
+      12,
+      21,
+      41,
+      60,
+      69,
+      2,
+      29,
+      33,
+      50,
+      62
+    ],
+    "lastNumber": 62,
+    "roundIndex": 0,
+    "goalIndex": 0,
+    "phase": "running",
+    "paused": true,
+    "goalWon": true,
+    "autoDraw": false,
+    "pending": false,
+    "hold": null,
+    "callId": null,
+    "resultId": null,
+    "windowOpen": false,
+    "resultIds": [
+      {
+        "id": "5cc9b23e-41bb-4752-89c8-ea48ea570591",
+        "acknowledged": true
+      }
+    ],
+    "programme": {
+      "source": "2d",
+      "camera": null,
+      "confirmedAt": 1797370329468,
+      "transition": {
+        "id": "88d2520a-b63e-4f0a-b18a-ac1ef1c78f8a",
+        "targetSource": "2d",
+        "camera": null,
+        "status": "confirmed",
+        "nativeStatus": "not-required",
+        "outputStatus": "applied",
+        "createdAt": 1797370327150,
+        "expiresAt": 1797370347150,
+        "error": null,
+        "outputProof": {
+          "kind": "private-whip-rehearsal",
+          "scene": "Besloten programma \u00b7 2d",
+          "at": 1797370329468
+        }
+      },
+      "outputStatus": "verified"
+    },
+    "resultPresentation": {
+      "id": "862d9df4-48f5-4ded-a55f-5ffeb61f2d58",
+      "resultId": "5cc9b23e-41bb-4752-89c8-ea48ea570591",
+      "gameCode": "plingo",
+      "mode": "native",
+      "nativeStatus": "applied",
+      "released": true
+    },
+    "control": "observer",
+    "clientId": "3fdf1c7d-200a-4861-932c-8ca6a7031059",
+    "instanceId": "abb11300-7932-488c-a018-0bbac8c29b98"
+  },
+  "after": {
+    "gameId": "02704d1c-297c-473c-8765-0315e8a56f3d",
+    "ownerId": "23258f80-b4b4-490b-84a3-81cf5ae0416e",
+    "generation": 3,
+    "controller": "10beb9cc-0956-46c3-82b4-4768647c2262",
+    "producer": {
+      "id": "10beb9cc-0956-46c3-82b4-4768647c2262",
+      "instanceId": "a0baa787-dee5-48ee-aa00-decd84e60673",
+      "until": 1797371087783
+    },
+    "epoch": "8fdfe6d2-c8f9-432d-b3ee-498f251c9a4c",
+    "drawn": [
+      13,
+      17,
+      38,
+      52,
+      66,
+      8,
+      20,
+      37,
+      58,
+      72,
+      10,
+      22,
+      57,
+      70,
+      12,
+      21,
+      41,
+      60,
+      69,
+      2,
+      29,
+      33,
+      50,
+      62
+    ],
+    "lastNumber": 62,
+    "roundIndex": 0,
+    "goalIndex": 0,
+    "phase": "running",
+    "paused": true,
+    "goalWon": true,
+    "autoDraw": false,
+    "pending": false,
+    "hold": null,
+    "callId": null,
+    "resultId": null,
+    "windowOpen": false,
+    "resultIds": [
+      {
+        "id": "5cc9b23e-41bb-4752-89c8-ea48ea570591",
+        "acknowledged": true
+      }
+    ],
+    "programme": {
+      "source": "2d",
+      "camera": null,
+      "confirmedAt": 1797370329468,
+      "transition": {
+        "id": "88d2520a-b63e-4f0a-b18a-ac1ef1c78f8a",
+        "targetSource": "2d",
+        "camera": null,
+        "status": "confirmed",
+        "nativeStatus": "not-required",
+        "outputStatus": "applied",
+        "createdAt": 1797370327150,
+        "expiresAt": 1797370347150,
+        "error": null,
+        "outputProof": {
+          "kind": "private-whip-rehearsal",
+          "scene": "Besloten programma \u00b7 2d",
+          "at": 1797370329468
+        }
+      },
+      "outputStatus": "verified"
+    },
+    "resultPresentation": {
+      "id": "862d9df4-48f5-4ded-a55f-5ffeb61f2d58",
+      "resultId": "5cc9b23e-41bb-4752-89c8-ea48ea570591",
+      "gameCode": "plingo",
+      "mode": "native",
+      "nativeStatus": "applied",
+      "released": true
+    },
+    "control": "operator",
+    "clientId": "10beb9cc-0956-46c3-82b4-4768647c2262",
+    "instanceId": "a0baa787-dee5-48ee-aa00-decd84e60673"
+  },
+  "screenshots": [
+    {
+      "file": "r3-observer-1920.png",
+      "sha256": "48bed3dad547856aeb6bff98752fae58fcc378a91b427abd3349514c292d1e5a",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "ui": {
+        "width": 1920,
+        "scrollWidth": 1920,
+        "workspace": "observer",
+        "programme": "Vlampie \u00b7 2D",
+        "preview": "2D voorbereid",
+        "preparedSource": "2d",
+        "sourceDisabled": true,
+        "audioPlaying": false
+      }
+    },
+    {
+      "file": "r3-observer-390.png",
+      "sha256": "56d9ca4ec144dd0324c1422c5bd59392814b494f70c33f99ccdc864098ffaecd",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "ui": {
+        "width": 390,
+        "scrollWidth": 390,
+        "workspace": "observer",
+        "programme": "Vlampie \u00b7 2D",
+        "preview": "2D voorbereid",
+        "preparedSource": "2d",
+        "sourceDisabled": true,
+        "audioPlaying": false
+      }
+    }
+  ]
+}

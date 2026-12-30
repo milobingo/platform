@@ -1,0 +1,207 @@
+{
+  "version": 1,
+  "gameId": "02704d1c-297c-473c-8765-0315e8a56f3d",
+  "generation": 3,
+  "at": 1797371093833,
+  "actualServerRejection": true,
+  "secondNormalOwnerTab": true,
+  "proof": "A different client cannot renew the current lease using renewOnly:true.",
+  "notProven": [
+    "wrong-client pause rejection",
+    "lease takeover",
+    "expired-lease runtime case"
+  ],
+  "normalServerResponse": {
+    "status": 409,
+    "error": {
+      "code": "control_expired",
+      "message": "Deze gepauzeerde regiesessie is verlopen of gewijzigd. Neem bewust opnieuw de regie over."
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/bingo/games/02704d1c-297c-473c-8765-0315e8a56f3d/heartbeat",
+    "body": {
+      "renewOnly": true,
+      "regieId": "861f24a0-953a-4699-8dff-6a7c9c82baf7",
+      "requestId": "4b7da938-91bb-49d9-b408-c1611f5c7564"
+    },
+    "header": "X-Vlampie-Bingo:1"
+  },
+  "allowedWrites": 1,
+  "blockedWrites": 0,
+  "blockedSockets": 0,
+  "blockedExternal": 0,
+  "pauseRequests": 0,
+  "producerClaims": 0,
+  "takeovers": 0,
+  "gameAndAuthorityUnchanged": true,
+  "programmeAndAudioOwnerUnchanged": true,
+  "comparisonScope": "Authoritative game, control owner, producer identity/generation, programme and audio owner; expected background lease timestamps/revisions are excluded.",
+  "credentialsPrinted": false,
+  "physicalDevice": false,
+  "actualContextCookieCounts": {
+    "ownerCookieCount": 1,
+    "newCookieCount": 1
+  },
+  "before": {
+    "gameId": "02704d1c-297c-473c-8765-0315e8a56f3d",
+    "generation": 3,
+    "epoch": "8fdfe6d2-c8f9-432d-b3ee-498f251c9a4c",
+    "drawn": [
+      13,
+      17,
+      38,
+      52,
+      66,
+      8,
+      20,
+      37,
+      58,
+      72,
+      10,
+      22,
+      57,
+      70,
+      12,
+      21,
+      41,
+      60,
+      69,
+      2,
+      29,
+      33,
+      50,
+      62
+    ],
+    "lastNumber": 62,
+    "roundIndex": 0,
+    "goalIndex": 0,
+    "phase": "running",
+    "paused": true,
+    "goalWon": true,
+    "autoDraw": false,
+    "pending": false,
+    "hold": null,
+    "callId": null,
+    "resultId": null,
+    "windowOpen": false,
+    "controller": "10beb9cc-0956-46c3-82b4-4768647c2262",
+    "producer": {
+      "id": "10beb9cc-0956-46c3-82b4-4768647c2262",
+      "instanceId": "a0baa787-dee5-48ee-aa00-decd84e60673",
+      "until": 1797371103142
+    },
+    "audio": {
+      "id": "15d96b08-a50a-4173-86c8-fc668f8279fb",
+      "generation": 3,
+      "audioReady": true,
+      "routing": true,
+      "connected": true
+    },
+    "programme": {
+      "source": "2d",
+      "camera": null,
+      "confirmedAt": 1797370329468,
+      "transition": {
+        "id": "88d2520a-b63e-4f0a-b18a-ac1ef1c78f8a",
+        "targetSource": "2d",
+        "camera": null,
+        "status": "confirmed",
+        "nativeStatus": "not-required",
+        "outputStatus": "applied",
+        "createdAt": 1797370327150,
+        "expiresAt": 1797370347150,
+        "error": null,
+        "outputProof": {
+          "kind": "private-whip-rehearsal",
+          "scene": "Besloten programma \u00b7 2d",
+          "at": 1797370329468
+        }
+      },
+      "outputStatus": "verified"
+    }
+  },
+  "after": {
+    "gameId": "02704d1c-297c-473c-8765-0315e8a56f3d",
+    "generation": 3,
+    "epoch": "8fdfe6d2-c8f9-432d-b3ee-498f251c9a4c",
+    "drawn": [
+      13,
+      17,
+      38,
+      52,
+      66,
+      8,
+      20,
+      37,
+      58,
+      72,
+      10,
+      22,
+      57,
+      70,
+      12,
+      21,
+      41,
+      60,
+      69,
+      2,
+      29,
+      33,
+      50,
+      62
+    ],
+    "lastNumber": 62,
+    "roundIndex": 0,
+    "goalIndex": 0,
+    "phase": "running",
+    "paused": true,
+    "goalWon": true,
+    "autoDraw": false,
+    "pending": false,
+    "hold": null,
+    "callId": null,
+    "resultId": null,
+    "windowOpen": false,
+    "controller": "10beb9cc-0956-46c3-82b4-4768647c2262",
+    "producer": {
+      "id": "10beb9cc-0956-46c3-82b4-4768647c2262",
+      "instanceId": "a0baa787-dee5-48ee-aa00-decd84e60673",
+      "until": 1797371108413
+    },
+    "audio": {
+      "id": "15d96b08-a50a-4173-86c8-fc668f8279fb",
+      "generation": 3,
+      "audioReady": true,
+      "routing": true,
+      "connected": true
+    },
+    "programme": {
+      "source": "2d",
+      "camera": null,
+      "confirmedAt": 1797370329468,
+      "transition": {
+        "id": "88d2520a-b63e-4f0a-b18a-ac1ef1c78f8a",
+        "targetSource": "2d",
+        "camera": null,
+        "status": "confirmed",
+        "nativeStatus": "not-required",
+        "outputStatus": "applied",
+        "createdAt": 1797370327150,
+        "expiresAt": 1797370347150,
+        "error": null,
+        "outputProof": {
+          "kind": "private-whip-rehearsal",
+          "scene": "Besloten programma \u00b7 2d",
+          "at": 1797370329468
+        }
+      },
+      "outputStatus": "verified"
+    }
+  },
+  "ordinaryObserverControl": "observer",
+  "privateReportSha256": "24e707c6286351f8cb122cffa30d9309f7740e75244b75df68a2cc569c966953",
+  "closedOnlyNewObserverPage": true,
+  "localRealHandlerGuardTests": "7/7 passed, including live/expired/missing lease and byte-identical game/output on rejection"
+}

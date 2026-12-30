@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "verifiedAt": 1797375277093,
+  "purpose": "Retire closed expiring R3 profile through ordinary same-SHA deployment",
+  "targetRevision": "fd56eb04b2b88e3694cbd4b8ec5036c8eebe8f75",
+  "targetConfigId": "staging-2026-11-11-v2",
+  "run": {
+    "status": "completed",
+    "conclusion": "failure",
+    "url": "https://github.com/milobingo/platform/actions/runs/49667416987",
+    "headSha": "fd56eb04b2b88e3694cbd4b8ec5036c8eebe8f75",
+    "createdAt": "2026-12-15T22:50:15Z",
+    "updatedAt": "2026-12-15T22:53:36Z"
+  },
+  "jobs": [
+    {
+      "name": "release-gate",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-15T22:50:19Z",
+      "completedAt": "2026-12-15T22:50:44Z",
+      "url": "https://github.com/milobingo/platform/actions/runs/49667416987/job/152982121595"
+    },
+    {
+      "name": "deploy",
+      "status": "completed",
+      "conclusion": "failure",
+      "startedAt": "2026-12-15T22:50:47Z",
+      "completedAt": "2026-12-15T22:53:35Z",
+      "url": "https://github.com/milobingo/platform/actions/runs/49667416987/job/152982419363"
+    },
+    {
+      "name": "verify-public",
+      "status": "completed",
+      "conclusion": "skipped",
+      "startedAt": "2026-12-15T22:53:36Z",
+      "completedAt": "2026-12-15T22:53:35Z",
+      "url": "https://github.com/milobingo/platform/actions/runs/49667416987/job/152984239763"
+    }
+  ],
+  "buildPackagingSucceededAt": "2026-12-15T22:53:28.389Z",
+  "rootRefusalAt": "2026-12-15T22:53:32.658Z",
+  "exactRefusalCodeAvailable": false,
+  "activationObserved": false,
+  "capacityCheckpointAvailable": false,
+  "newReleaseHealthVerified": false,
+  "oldReleaseRetained": true,
+  "oldConfigOrRightsExtended": false,
+  "productionChanged": false
+}

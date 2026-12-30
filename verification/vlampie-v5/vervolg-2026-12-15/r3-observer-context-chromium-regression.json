@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "test": "local genuine Chromium/CDP two-context regression",
+  "synthetic": true,
+  "actualStagingRequests": 0,
+  "providerRequests": 0,
+  "reproducedCollapsedPlaywrightContext": true,
+  "selectedActualOwnerContext": true,
+  "otherContextPreserved": true,
+  "matchingOwnerCookieCount": 1,
+  "localStorageOwnerPreserved": true,
+  "preNavigationRouteGuard": true,
+  "writes": 0,
+  "browserVersion": "156.0.8078.4",
+  "pureTestsPassed": 5,
+  "stagingRuntimeObserverClaim": false
+}

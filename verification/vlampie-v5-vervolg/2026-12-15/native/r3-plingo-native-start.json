@@ -1,0 +1,181 @@
+{
+  "version": 1,
+  "scope": "actual R3 official-cue native start acknowledgement and frozen result state",
+  "gameId": "02704d1c-297c-473c-8765-0315e8a56f3d",
+  "engineId": "07d1c8eb-44eb-4073-9956-2ca79ad6bcee",
+  "generation": 3,
+  "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+  "originalPlay": {
+    "cue": {
+      "id": "862d9df4-48f5-4ded-a55f-5ffeb61f2d58",
+      "resultId": "5cc9b23e-41bb-4752-89c8-ea48ea570591",
+      "mode": "start"
+    },
+    "cueSha256": "3901881e69966bb0c301ab9cce6e023799ad5b0908d0bc1fdd3e8052f277f704",
+    "preparedBodySha256": "a4dec63d61e107c1e3f55fc309bc80e310745ed38aa506e1c52c0c7b1d472511",
+    "manifestSha256": "35be746a1c70a2a9d7261d7c41411644628437ce703576d9f3c0f7dc2a4ce7bf",
+    "artifactSha256": "0d68e2b3f18c4f8d7f54417600f04f7c7f84e8a0ba1cb643799c7cd8199f613e",
+    "frameCount": 2460,
+    "sessionId": "47f8d75b-495d-4525-a445-3eb0f270e901",
+    "captureId": "01a27b90-916f-7642-ba51-522d2849014f",
+    "createdAt": 1797369915511,
+    "acceptedAt": 1797369915612,
+    "receiptSha256": "6e5df528fc3ba261f8fd2c1b337b3f9b467d53baf3039addba652ecd15a52d98"
+  },
+  "matchingActualReceipt": {
+    "version": 1,
+    "profile": "duindorp-v22",
+    "gameId": "02704d1c-297c-473c-8765-0315e8a56f3d",
+    "environment": "https://milo-staging.dgwebservices.nl",
+    "engineId": "07d1c8eb-44eb-4073-9956-2ca79ad6bcee",
+    "sessionId": "47f8d75b-495d-4525-a445-3eb0f270e901",
+    "generation": 3,
+    "sequence": 777,
+    "status": "applied",
+    "appliedVersion": {
+      "game": 176,
+      "studio": 5
+    },
+    "drawn": [
+      13,
+      17,
+      38,
+      52,
+      66,
+      8,
+      20,
+      37,
+      58,
+      72,
+      10,
+      22,
+      57,
+      70,
+      12,
+      21,
+      41,
+      60,
+      69,
+      2,
+      29,
+      33,
+      50,
+      62
+    ],
+    "lastNumber": 62,
+    "audioOwner": "existing-output",
+    "captureId": "01a27b90-916f-7642-ba51-522d2849014f",
+    "programmeSource": "3d",
+    "localAudio": false,
+    "programmeConfirmed": false,
+    "commands": [],
+    "controlProtocolVersion": 3,
+    "resultProtocolVersion": 1,
+    "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+    "supportedMoves": [
+      {
+        "id": "grand-opening",
+        "durationMs": 30000
+      },
+      {
+        "id": "grand-intro",
+        "durationMs": 45000
+      },
+      {
+        "id": "grand-finale",
+        "durationMs": 20000
+      }
+    ],
+    "supportedResultGames": [
+      "plingo",
+      "race",
+      "stack",
+      "wheel",
+      "case",
+      "pusher",
+      "midnight"
+    ],
+    "cameraMove": {
+      "id": "",
+      "move": "",
+      "status": "cancelled",
+      "positionMs": 0,
+      "durationMs": 0,
+      "previewMove": "",
+      "previewMoveId": ""
+    },
+    "resultState": {
+      "loaded": true,
+      "visible": true,
+      "released": true,
+      "frame": 0,
+      "frameCount": 2460,
+      "gameCode": "plingo",
+      "presentationId": "862d9df4-48f5-4ded-a55f-5ffeb61f2d58",
+      "resultId": "5cc9b23e-41bb-4752-89c8-ea48ea570591",
+      "geometrySha256": "0d68e2b3f18c4f8d7f54417600f04f7c7f84e8a0ba1cb643799c7cd8199f613e",
+      "preparationHash": "85482acc7a88991eee9f360beac88d2fc0d752385a24fd198b11d96c154437df",
+      "localAudio": false,
+      "visibleMeshes": 0,
+      "objectCount": 343
+    },
+    "supportedFunctions": [
+      "camera.prepare",
+      "camera.framing",
+      "camera.take",
+      "camera.reset",
+      "camera.move.prepare",
+      "camera.move.take",
+      "camera.move.pause",
+      "camera.move.resume",
+      "camera.move.cancel",
+      "light.preset",
+      "light.intensity",
+      "light.pulse",
+      "light.mode",
+      "actor.action",
+      "actor.expression",
+      "actor.look",
+      "actor.caption",
+      "actor.stop",
+      "decor.visibility",
+      "effect.play",
+      "scene.cue"
+    ],
+    "cameraState": {
+      "camera": "game",
+      "fov": 57,
+      "position": {
+        "x": -1210,
+        "y": 0,
+        "z": 350
+      }
+    }
+  },
+  "matchingReceiptObservedAt": 1797369915681,
+  "originalStartAckValidated": true,
+  "fullObservedFreeze": {
+    "frame": 386,
+    "firstAt": 1797369929107,
+    "lastAt": 1797369985264,
+    "durationMs": 56157,
+    "events": 58,
+    "firstGpuCaptureSequence": 15690,
+    "lastGpuCaptureSequence": 17373,
+    "geometryHashes": [
+      "0d68e2b3f18c4f8d7f54417600f04f7c7f84e8a0ba1cb643799c7cd8199f613e"
+    ],
+    "preparationHashes": [
+      "85482acc7a88991eee9f360beac88d2fc0d752385a24fd198b11d96c154437df"
+    ],
+    "programmeSources": [
+      "3d",
+      "2d"
+    ],
+    "allSameResultAndNumbers": true
+  },
+  "localAudio": false,
+  "programmeReceived": false,
+  "officialWinnerValidated": false,
+  "approvalGranted": false
+}

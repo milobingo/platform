@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "at": 1797382504753,
+  "gameId": "cedb402c-8da7-4b0f-87ce-b3743ab0b266",
+  "generation": 4,
+  "revision": "8f0d8a3168d338036bc421ef290490c12381a6c7",
+  "releaseId": "49687049553-1",
+  "passed": true,
+  "allThreeWidthsPassed": true,
+  "rootViewed320": true,
+  "ownerReloaded": false,
+  "allSixLabelsVisibleAtAllWidths": true,
+  "allAncestorsChecked": true,
+  "mediaActions": 0,
+  "rawReportSha256": "5ead781564b2f99d9e4454667b72a093778e05efb32c482f8fea7a88946e6944",
+  "rootViewed320Sha256": "8bbddfc4eba59becdfba453c2a71cf1fa95088e5d8e1d7d5b99f738051b42982",
+  "visualObservation": "Preview and programme headers/source labels visible; monitor placeholder/button/label fit card; media intentionally stopped, no actual programme playback claimed.",
+  "rootViewedImage": "r4-post-update-ui-monitors-320.png",
+  "sanitizedObserverReport": "r4-post-update-ui-report.json",
+  "rawReportHashIsPrivateSourceCheckpoint": true,
+  "avReadinessTested": false
+}

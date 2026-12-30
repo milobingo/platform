@@ -1,0 +1,1844 @@
+{
+  "version": 1,
+  "testOnly": true,
+  "realParticipants": 0,
+  "origin": "https://milo-staging.dgwebservices.nl",
+  "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+  "actualDeployedRelease": "7b8d0ee7423c110f353c0fe479222ee0c76fae3e",
+  "opening": {
+    "status": "partially-passed",
+    "passed": [
+      "prepare",
+      "take",
+      "running-server-clock",
+      "running-native-clock",
+      "pause",
+      "paused-server-clock",
+      "paused-native-clock",
+      "resume",
+      "resumed-server-clock",
+      "resumed-native-clock"
+    ],
+    "open": [
+      "cancel-before-natural-completion"
+    ],
+    "proof": {
+      "gameId": "e3a59cb6-f6f5-4a92-aad8-24561316915c",
+      "generation": 1,
+      "releaseSha": "7b8d0ee7423c110f353c0fe479222ee0c76fae3e",
+      "baseline": {
+        "epoch": "47a79ad2-ea19-4b13-9a26-8477ebaba376",
+        "drawn": [
+          15,
+          21,
+          42,
+          58,
+          67,
+          13,
+          19,
+          33,
+          48,
+          65,
+          9,
+          25,
+          50,
+          70,
+          3,
+          22,
+          43,
+          54,
+          61,
+          4,
+          20,
+          36,
+          56,
+          66
+        ],
+        "paused": true,
+        "autoDraw": false,
+        "programme": {
+          "source": "2d",
+          "camera": null,
+          "confirmedAt": null,
+          "outputStatus": "verified",
+          "transition": null
+        }
+      },
+      "moves": {
+        "grand-opening": {
+          "moveId": "4ae27a32-1827-42ec-ae57-5e33ef061fc8",
+          "preparedAt": 1797352154390,
+          "durationMs": 30000,
+          "reviewIntentId": "2889d68b-2280-45f4-a140-a4092b2635bf",
+          "takeAt": 1797353154841,
+          "pauseAt": 1797353169320,
+          "resumeAt": 1797353205629
+        }
+      },
+      "pending": {
+        "id": "2ada3163-a7ae-4547-8a5f-0b5b167b99cc",
+        "action": "cancel",
+        "move": "grand-opening",
+        "at": 1797353213586
+      },
+      "events": [
+        {
+          "action": "inspect",
+          "at": 1797352146299,
+          "directNative": {
+            "passed": true,
+            "receiptSha256": "fd66a62e6abf052379914249fd548dbe3baa23f5570441b92b20e7976cd59184",
+            "capturedAt": 1797352145844,
+            "sourceModifiedAt": 1797352145571,
+            "engineId": "d07c08f7-d037-4308-83ca-f0c984cfface",
+            "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+            "sequence": 772,
+            "appliedVersion": {
+              "game": 187,
+              "studio": 3
+            },
+            "programmeSource": "2d",
+            "cameraMove": {
+              "id": "",
+              "move": "",
+              "status": "cancelled",
+              "positionMs": 0,
+              "durationMs": 0,
+              "previewMove": "",
+              "previewMoveId": ""
+            },
+            "cameraState": {
+              "camera": "wide",
+              "fov": 64,
+              "position": {
+                "x": -1510,
+                "y": 19.25920844078064,
+                "z": 365
+              }
+            },
+            "commandReceiptPresent": false,
+            "serverPauseReason": null,
+            "nativePauseReasonAvailable": false,
+            "programmeConfirmed": false
+          }
+        },
+        {
+          "action": "inspect",
+          "at": 1797352180172,
+          "directNative": {
+            "passed": true,
+            "receiptSha256": "598a5fd6814ed423c2fff5ac120074e7c213797d76e721d68fb6f4172df4fcd1",
+            "capturedAt": 1797352179697,
+            "sourceModifiedAt": 1797352179243,
+            "engineId": "d07c08f7-d037-4308-83ca-f0c984cfface",
+            "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+            "sequence": 821,
+            "appliedVersion": {
+              "game": 198,
+              "studio": 4
+            },
+            "programmeSource": "2d",
+            "cameraMove": {
+              "id": "",
+              "move": "",
+              "status": "cancelled",
+              "positionMs": 0,
+              "durationMs": 0,
+              "previewMove": "grand-opening",
+              "previewMoveId": "4ae27a32-1827-42ec-ae57-5e33ef061fc8"
+            },
+            "cameraState": {
+              "camera": "wide",
+              "fov": 64,
+              "position": {
+                "x": -1510,
+                "y": 37.777629137039185,
+                "z": 365
+              }
+            },
+            "commandReceiptPresent": false,
+            "serverPauseReason": null,
+            "nativePauseReasonAvailable": false,
+            "programmeConfirmed": false
+          }
+        },
+        {
+          "action": "review-prepare",
+          "at": 1797352510530,
+          "moveId": "4ae27a32-1827-42ec-ae57-5e33ef061fc8",
+          "commandId": "8ebb09c2-4bf3-4cbb-8587-a880d23c5691",
+          "serverVerdict": {
+            "passed": true,
+            "programmeUnchanged": true,
+            "nativeCameraUnchanged": true,
+            "firstNativeObservation": true,
+            "physicalPoseEqualityClaimed": false,
+            "clockUnchanged": true,
+            "officialGameUnchanged": true
+          },
+          "originalIntentId": "2889d68b-2280-45f4-a140-a4092b2635bf",
+          "uiActions": 0,
+          "retried": false,
+          "beforeMove": null,
+          "afterMove": null,
+          "beforeProgramme": {
+            "source": "2d",
+            "camera": null,
+            "confirmedAt": null,
+            "outputStatus": "verified",
+            "transition": null
+          },
+          "afterProgramme": {
+            "source": "2d",
+            "camera": null,
+            "confirmedAt": null,
+            "outputStatus": "disconnected",
+            "transition": null
+          },
+          "beforeDrawn": [
+            15,
+            21,
+            42,
+            58,
+            67,
+            13,
+            19,
+            33,
+            48,
+            65,
+            9,
+            25,
+            50,
+            70,
+            3,
+            22,
+            43,
+            54,
+            61,
+            4,
+            20,
+            36,
+            56,
+            66
+          ],
+          "afterDrawn": [
+            15,
+            21,
+            42,
+            58,
+            67,
+            13,
+            19,
+            33,
+            48,
+            65,
+            9,
+            25,
+            50,
+            70,
+            3,
+            22,
+            43,
+            54,
+            61,
+            4,
+            20,
+            36,
+            56,
+            66
+          ]
+        },
+        {
+          "action": "inspect",
+          "at": 1797352577294,
+          "directNative": {
+            "passed": true,
+            "receiptSha256": "cc86d4a8659fa1ec1e8e140954e019ff8dacc95a2e9bb94c5b8dc05e86eec9df",
+            "capturedAt": 1797352576808,
+            "sourceModifiedAt": 1797352576388,
+            "engineId": "d07c08f7-d037-4308-83ca-f0c984cfface",
+            "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+            "sequence": 1433,
+            "appliedVersion": {
+              "game": 514,
+              "studio": 4
+            },
+            "programmeSource": "2d",
+            "cameraMove": {
+              "id": "",
+              "move": "",
+              "status": "cancelled",
+              "positionMs": 0,
+              "durationMs": 0,
+              "previewMove": "grand-opening",
+              "previewMoveId": "4ae27a32-1827-42ec-ae57-5e33ef061fc8"
+            },
+            "cameraState": {
+              "camera": "wide",
+              "fov": 64,
+              "position": {
+                "x": -1510,
+                "y": 37.27950644493103,
+                "z": 365
+              }
+            },
+            "commandReceiptPresent": false,
+            "serverPauseReason": null,
+            "nativePauseReasonAvailable": false,
+            "programmeConfirmed": false
+          }
+        },
+        {
+          "action": "take",
+          "moveId": "4ae27a32-1827-42ec-ae57-5e33ef061fc8",
+          "commandId": "ae764d51-42c3-4d0a-8880-36877120e73a",
+          "serverVerdict": {
+            "passed": true,
+            "expectedStatus": "running",
+            "actualStatus": "running",
+            "sameMoveId": true,
+            "officialGameUnchanged": true,
+            "programmeUnchanged": true,
+            "positionPreserved": true
+          },
+          "nativeAck": {
+            "commandId": "ae764d51-42c3-4d0a-8880-36877120e73a",
+            "status": "applied",
+            "sequence": 2,
+            "appliedVersion": {
+              "game": 1424,
+              "studio": 5
+            }
+          },
+          "directNative": {
+            "passed": true,
+            "receiptSha256": "fab17e2848f1b68e81be906a645563f9f4f39913d1163613ba3385100755e058",
+            "capturedAt": 1797353154397,
+            "sourceModifiedAt": 1797353153886,
+            "engineId": "d07c08f7-d037-4308-83ca-f0c984cfface",
+            "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+            "sequence": 2365,
+            "appliedVersion": {
+              "game": 1424,
+              "studio": 5
+            },
+            "programmeSource": "2d",
+            "cameraMove": {
+              "id": "4ae27a32-1827-42ec-ae57-5e33ef061fc8",
+              "move": "grand-opening",
+              "status": "running",
+              "positionMs": 575,
+              "durationMs": 30000,
+              "previewMove": "",
+              "previewMoveId": ""
+            },
+            "cameraState": {
+              "camera": "wide",
+              "fov": 52,
+              "position": {
+                "x": -212,
+                "y": -310.3706328481885,
+                "z": 360
+              }
+            },
+            "commandReceiptPresent": false,
+            "serverPauseReason": null,
+            "nativePauseReasonAvailable": false,
+            "programmeConfirmed": false
+          },
+          "beforeMove": null,
+          "afterMove": {
+            "id": "4ae27a32-1827-42ec-ae57-5e33ef061fc8",
+            "move": "grand-opening",
+            "status": "running",
+            "positionMs": 145,
+            "durationMs": 30000
+          },
+          "beforeProgramme": {
+            "source": "2d",
+            "camera": null,
+            "confirmedAt": null,
+            "outputStatus": "verified",
+            "transition": null
+          },
+          "afterProgramme": {
+            "source": "2d",
+            "camera": null,
+            "confirmedAt": null,
+            "outputStatus": "verified",
+            "transition": null
+          },
+          "beforeDrawn": [
+            15,
+            21,
+            42,
+            58,
+            67,
+            13,
+            19,
+            33,
+            48,
+            65,
+            9,
+            25,
+            50,
+            70,
+            3,
+            22,
+            43,
+            54,
+            61,
+            4,
+            20,
+            36,
+            56,
+            66
+          ],
+          "afterDrawn": [
+            15,
+            21,
+            42,
+            58,
+            67,
+            13,
+            19,
+            33,
+            48,
+            65,
+            9,
+            25,
+            50,
+            70,
+            3,
+            22,
+            43,
+            54,
+            61,
+            4,
+            20,
+            36,
+            56,
+            66
+          ]
+        },
+        {
+          "action": "clock",
+          "at": 1797353165723,
+          "serverVerdict": {
+            "passed": true,
+            "positionDeltaMs": 4502,
+            "elapsedMs": 4502,
+            "paused": false
+          },
+          "directNative": {
+            "before": {
+              "passed": true,
+              "receiptSha256": "dd1b4565b8767ff3bb7ca4bdd1d3012df753963b11cdf2b9be03a8416fdf071c",
+              "capturedAt": 1797353161612,
+              "sourceModifiedAt": 1797353160658,
+              "engineId": "d07c08f7-d037-4308-83ca-f0c984cfface",
+              "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+              "sequence": 2373,
+              "appliedVersion": {
+                "game": 1427,
+                "studio": 5
+              },
+              "programmeSource": "2d",
+              "cameraMove": {
+                "id": "4ae27a32-1827-42ec-ae57-5e33ef061fc8",
+                "move": "grand-opening",
+                "status": "running",
+                "positionMs": 7347,
+                "durationMs": 30000,
+                "previewMove": "",
+                "previewMoveId": ""
+              },
+              "cameraState": {
+                "camera": "wide",
+                "fov": 46,
+                "position": {
+                  "x": -1288,
+                  "y": -52.69101667404175,
+                  "z": 434.49198722839355
+                }
+              },
+              "commandReceiptPresent": false,
+              "serverPauseReason": null,
+              "nativePauseReasonAvailable": false,
+              "programmeConfirmed": false
+            },
+            "after": {
+              "passed": true,
+              "receiptSha256": "c8c18f78efe20bb88d97e037b53fcb55932641f2677d01f3b067ecf7f0de7112",
+              "capturedAt": 1797353165356,
+              "sourceModifiedAt": 1797353164894,
+              "engineId": "d07c08f7-d037-4308-83ca-f0c984cfface",
+              "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+              "sequence": 2379,
+              "appliedVersion": {
+                "game": 1428,
+                "studio": 5
+              },
+              "programmeSource": "2d",
+              "cameraMove": {
+                "id": "4ae27a32-1827-42ec-ae57-5e33ef061fc8",
+                "move": "grand-opening",
+                "status": "running",
+                "positionMs": 11570,
+                "durationMs": 30000,
+                "previewMove": "",
+                "previewMoveId": ""
+              },
+              "cameraState": {
+                "camera": "wide",
+                "fov": 64,
+                "position": {
+                  "x": -1510,
+                  "y": -145.80001831054688,
+                  "z": 474.35001373291016
+                }
+              },
+              "commandReceiptPresent": false,
+              "serverPauseReason": null,
+              "nativePauseReasonAvailable": false,
+              "programmeConfirmed": false
+            }
+          },
+          "nativeClock": {
+            "passed": true,
+            "positionDeltaMs": 4223,
+            "elapsedMs": 4236,
+            "paused": false,
+            "method": "separate-native-receipt-source-times",
+            "serverPauseReason": null,
+            "nativePauseReasonAvailable": false
+          },
+          "beforeMove": {
+            "id": "4ae27a32-1827-42ec-ae57-5e33ef061fc8",
+            "move": "grand-opening",
+            "status": "running",
+            "positionMs": 5923,
+            "durationMs": 30000
+          },
+          "afterMove": {
+            "id": "4ae27a32-1827-42ec-ae57-5e33ef061fc8",
+            "move": "grand-opening",
+            "status": "running",
+            "positionMs": 10425,
+            "durationMs": 30000
+          },
+          "beforeProgramme": {
+            "source": "2d",
+            "camera": null,
+            "confirmedAt": null,
+            "outputStatus": "verified",
+            "transition": null
+          },
+          "afterProgramme": {
+            "source": "2d",
+            "camera": null,
+            "confirmedAt": null,
+            "outputStatus": "verified",
+            "transition": null
+          },
+          "beforeDrawn": [
+            15,
+            21,
+            42,
+            58,
+            67,
+            13,
+            19,
+            33,
+            48,
+            65,
+            9,
+            25,
+            50,
+            70,
+            3,
+            22,
+            43,
+            54,
+            61,
+            4,
+            20,
+            36,
+            56,
+            66
+          ],
+          "afterDrawn": [
+            15,
+            21,
+            42,
+            58,
+            67,
+            13,
+            19,
+            33,
+            48,
+            65,
+            9,
+            25,
+            50,
+            70,
+            3,
+            22,
+            43,
+            54,
+            61,
+            4,
+            20,
+            36,
+            56,
+            66
+          ]
+        },
+        {
+          "action": "pause",
+          "moveId": "4ae27a32-1827-42ec-ae57-5e33ef061fc8",
+          "commandId": "abce01d4-fbbe-4080-876c-e9f48d2f118f",
+          "serverVerdict": {
+            "passed": true,
+            "expectedStatus": "paused",
+            "actualStatus": "paused",
+            "sameMoveId": true,
+            "officialGameUnchanged": true,
+            "programmeUnchanged": true,
+            "positionPreserved": true
+          },
+          "nativeAck": {
+            "commandId": "abce01d4-fbbe-4080-876c-e9f48d2f118f",
+            "status": "applied",
+            "sequence": 3,
+            "appliedVersion": {
+              "game": 1429,
+              "studio": 6
+            }
+          },
+          "directNative": {
+            "passed": true,
+            "receiptSha256": "3ea906c72472822b26d2ac0ff7d1fc5d56507feed2cc485c37c4ce1db06c91a6",
+            "capturedAt": 1797353168862,
+            "sourceModifiedAt": 1797353168461,
+            "engineId": "d07c08f7-d037-4308-83ca-f0c984cfface",
+            "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+            "sequence": 2384,
+            "appliedVersion": {
+              "game": 1429,
+              "studio": 6
+            },
+            "programmeSource": "2d",
+            "cameraMove": {
+              "id": "4ae27a32-1827-42ec-ae57-5e33ef061fc8",
+              "move": "grand-opening",
+              "status": "paused",
+              "positionMs": 14921,
+              "durationMs": 30000,
+              "previewMove": "",
+              "previewMoveId": ""
+            },
+            "cameraState": {
+              "camera": "wide",
+              "fov": 65.11348724365234,
+              "position": {
+                "x": -487,
+                "y": 9.604997634887695,
+                "z": 634
+              }
+            },
+            "commandReceiptPresent": true,
+            "serverPauseReason": "operator",
+            "nativePauseReasonAvailable": false,
+            "programmeConfirmed": false
+          },
+          "beforeMove": {
+            "id": "4ae27a32-1827-42ec-ae57-5e33ef061fc8",
+            "move": "grand-opening",
+            "status": "running",
+            "positionMs": 13434,
+            "durationMs": 30000
+          },
+          "afterMove": {
+            "id": "4ae27a32-1827-42ec-ae57-5e33ef061fc8",
+            "move": "grand-opening",
+            "status": "paused",
+            "positionMs": 15471,
+            "durationMs": 30000,
+            "pauseReason": "operator"
+          },
+          "beforeProgramme": {
+            "source": "2d",
+            "camera": null,
+            "confirmedAt": null,
+            "outputStatus": "verified",
+            "transition": null
+          },
+          "afterProgramme": {
+            "source": "2d",
+            "camera": null,
+            "confirmedAt": null,
+            "outputStatus": "verified",
+            "transition": null
+          },
+          "beforeDrawn": [
+            15,
+            21,
+            42,
+            58,
+            67,
+            13,
+            19,
+            33,
+            48,
+            65,
+            9,
+            25,
+            50,
+            70,
+            3,
+            22,
+            43,
+            54,
+            61,
+            4,
+            20,
+            36,
+            56,
+            66
+          ],
+          "afterDrawn": [
+            15,
+            21,
+            42,
+            58,
+            67,
+            13,
+            19,
+            33,
+            48,
+            65,
+            9,
+            25,
+            50,
+            70,
+            3,
+            22,
+            43,
+            54,
+            61,
+            4,
+            20,
+            36,
+            56,
+            66
+          ]
+        },
+        {
+          "action": "paused-clock",
+          "at": 1797353201656,
+          "serverVerdict": {
+            "passed": true,
+            "positionDeltaMs": 0,
+            "elapsedMs": 1674,
+            "paused": true
+          },
+          "directNative": {
+            "before": {
+              "passed": true,
+              "receiptSha256": "b5c6d97330a15af396c8a1f9db2ddcfa40612d365d82bd15796c09688a1aa336",
+              "capturedAt": 1797353198013,
+              "sourceModifiedAt": 1797353197738,
+              "engineId": "d07c08f7-d037-4308-83ca-f0c984cfface",
+              "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+              "sequence": 2426,
+              "appliedVersion": {
+                "game": 1439,
+                "studio": 6
+              },
+              "programmeSource": "2d",
+              "cameraMove": {
+                "id": "4ae27a32-1827-42ec-ae57-5e33ef061fc8",
+                "move": "grand-opening",
+                "status": "paused",
+                "positionMs": 15471,
+                "durationMs": 30000,
+                "previewMove": "",
+                "previewMoveId": ""
+              },
+              "cameraState": {
+                "camera": "wide",
+                "fov": 63.99878692626953,
+                "position": {
+                  "x": -487,
+                  "y": 12.354998588562012,
+                  "z": 634
+                }
+              },
+              "commandReceiptPresent": false,
+              "serverPauseReason": "operator",
+              "nativePauseReasonAvailable": false,
+              "programmeConfirmed": false
+            },
+            "after": {
+              "passed": true,
+              "receiptSha256": "e60fa1d5e1f9de3c42005af80aa282557aece9bcb4fc81a9c832fbacacfee876",
+              "capturedAt": 1797353201245,
+              "sourceModifiedAt": 1797353201005,
+              "engineId": "d07c08f7-d037-4308-83ca-f0c984cfface",
+              "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+              "sequence": 2431,
+              "appliedVersion": {
+                "game": 1439,
+                "studio": 6
+              },
+              "programmeSource": "2d",
+              "cameraMove": {
+                "id": "4ae27a32-1827-42ec-ae57-5e33ef061fc8",
+                "move": "grand-opening",
+                "status": "paused",
+                "positionMs": 15471,
+                "durationMs": 30000,
+                "previewMove": "",
+                "previewMoveId": ""
+              },
+              "cameraState": {
+                "camera": "wide",
+                "fov": 63.99878692626953,
+                "position": {
+                  "x": -487,
+                  "y": 12.354998588562012,
+                  "z": 634
+                }
+              },
+              "commandReceiptPresent": false,
+              "serverPauseReason": "operator",
+              "nativePauseReasonAvailable": false,
+              "programmeConfirmed": false
+            }
+          },
+          "nativeClock": {
+            "passed": true,
+            "positionDeltaMs": 0,
+            "elapsedMs": 3267,
+            "paused": true,
+            "method": "separate-native-receipt-source-times",
+            "serverPauseReason": "operator",
+            "nativePauseReasonAvailable": false
+          },
+          "beforeMove": {
+            "id": "4ae27a32-1827-42ec-ae57-5e33ef061fc8",
+            "move": "grand-opening",
+            "status": "paused",
+            "positionMs": 15471,
+            "durationMs": 30000,
+            "pauseReason": "operator"
+          },
+          "afterMove": {
+            "id": "4ae27a32-1827-42ec-ae57-5e33ef061fc8",
+            "move": "grand-opening",
+            "status": "paused",
+            "positionMs": 15471,
+            "durationMs": 30000,
+            "pauseReason": "operator"
+          },
+          "beforeProgramme": {
+            "source": "2d",
+            "camera": null,
+            "confirmedAt": null,
+            "outputStatus": "verified",
+            "transition": null
+          },
+          "afterProgramme": {
+            "source": "2d",
+            "camera": null,
+            "confirmedAt": null,
+            "outputStatus": "verified",
+            "transition": null
+          },
+          "beforeDrawn": [
+            15,
+            21,
+            42,
+            58,
+            67,
+            13,
+            19,
+            33,
+            48,
+            65,
+            9,
+            25,
+            50,
+            70,
+            3,
+            22,
+            43,
+            54,
+            61,
+            4,
+            20,
+            36,
+            56,
+            66
+          ],
+          "afterDrawn": [
+            15,
+            21,
+            42,
+            58,
+            67,
+            13,
+            19,
+            33,
+            48,
+            65,
+            9,
+            25,
+            50,
+            70,
+            3,
+            22,
+            43,
+            54,
+            61,
+            4,
+            20,
+            36,
+            56,
+            66
+          ]
+        },
+        {
+          "action": "resume",
+          "moveId": "4ae27a32-1827-42ec-ae57-5e33ef061fc8",
+          "commandId": "b8ca4227-5a69-456e-a911-4d2f97c7cc6a",
+          "serverVerdict": {
+            "passed": true,
+            "expectedStatus": "running",
+            "actualStatus": "running",
+            "sameMoveId": true,
+            "officialGameUnchanged": true,
+            "programmeUnchanged": true,
+            "positionPreserved": true
+          },
+          "nativeAck": {
+            "commandId": "b8ca4227-5a69-456e-a911-4d2f97c7cc6a",
+            "status": "applied",
+            "sequence": 4,
+            "appliedVersion": {
+              "game": 1441,
+              "studio": 7
+            }
+          },
+          "directNative": {
+            "passed": true,
+            "receiptSha256": "cdc5bcfb618c2a608001a05b1faa8885d13c1570e012931f69769fd708593742",
+            "capturedAt": 1797353205172,
+            "sourceModifiedAt": 1797353204205,
+            "engineId": "d07c08f7-d037-4308-83ca-f0c984cfface",
+            "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+            "sequence": 2436,
+            "appliedVersion": {
+              "game": 1441,
+              "studio": 7
+            },
+            "programmeSource": "2d",
+            "cameraMove": {
+              "id": "4ae27a32-1827-42ec-ae57-5e33ef061fc8",
+              "move": "grand-opening",
+              "status": "running",
+              "positionMs": 15473,
+              "durationMs": 30000,
+              "previewMove": "",
+              "previewMoveId": ""
+            },
+            "cameraState": {
+              "camera": "wide",
+              "fov": 63.99428939819336,
+              "position": {
+                "x": -487,
+                "y": 12.364997863769531,
+                "z": 634
+              }
+            },
+            "commandReceiptPresent": true,
+            "serverPauseReason": null,
+            "nativePauseReasonAvailable": false,
+            "programmeConfirmed": false
+          },
+          "beforeMove": {
+            "id": "4ae27a32-1827-42ec-ae57-5e33ef061fc8",
+            "move": "grand-opening",
+            "status": "paused",
+            "positionMs": 15471,
+            "durationMs": 30000,
+            "pauseReason": "operator"
+          },
+          "afterMove": {
+            "id": "4ae27a32-1827-42ec-ae57-5e33ef061fc8",
+            "move": "grand-opening",
+            "status": "running",
+            "positionMs": 15758,
+            "durationMs": 30000
+          },
+          "beforeProgramme": {
+            "source": "2d",
+            "camera": null,
+            "confirmedAt": null,
+            "outputStatus": "verified",
+            "transition": null
+          },
+          "afterProgramme": {
+            "source": "2d",
+            "camera": null,
+            "confirmedAt": null,
+            "outputStatus": "verified",
+            "transition": null
+          },
+          "beforeDrawn": [
+            15,
+            21,
+            42,
+            58,
+            67,
+            13,
+            19,
+            33,
+            48,
+            65,
+            9,
+            25,
+            50,
+            70,
+            3,
+            22,
+            43,
+            54,
+            61,
+            4,
+            20,
+            36,
+            56,
+            66
+          ],
+          "afterDrawn": [
+            15,
+            21,
+            42,
+            58,
+            67,
+            13,
+            19,
+            33,
+            48,
+            65,
+            9,
+            25,
+            50,
+            70,
+            3,
+            22,
+            43,
+            54,
+            61,
+            4,
+            20,
+            36,
+            56,
+            66
+          ]
+        },
+        {
+          "action": "clock",
+          "at": 1797353212978,
+          "serverVerdict": {
+            "passed": true,
+            "positionDeltaMs": 4290,
+            "elapsedMs": 4290,
+            "paused": false
+          },
+          "directNative": {
+            "before": {
+              "passed": true,
+              "receiptSha256": "975eb2337ff6265543df984a3a6f376ce1811ed9d49803a4364459a26f583eeb",
+              "capturedAt": 1797353208757,
+              "sourceModifiedAt": 1797353208605,
+              "engineId": "d07c08f7-d037-4308-83ca-f0c984cfface",
+              "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+              "sequence": 2441,
+              "appliedVersion": {
+                "game": 1443,
+                "studio": 7
+              },
+              "programmeSource": "2d",
+              "cameraMove": {
+                "id": "4ae27a32-1827-42ec-ae57-5e33ef061fc8",
+                "move": "grand-opening",
+                "status": "running",
+                "positionMs": 19705,
+                "durationMs": 30000,
+                "previewMove": "",
+                "previewMoveId": ""
+              },
+              "cameraState": {
+                "camera": "wide",
+                "fov": 20,
+                "position": {
+                  "x": -732,
+                  "y": -49.010597172899686,
+                  "z": 223
+                }
+              },
+              "commandReceiptPresent": false,
+              "serverPauseReason": null,
+              "nativePauseReasonAvailable": false,
+              "programmeConfirmed": false
+            },
+            "after": {
+              "passed": true,
+              "receiptSha256": "882ac0abe799a7387dd12fe2b22dafc49dc5a352585b753aa5f3da7b94646e8a",
+              "capturedAt": 1797353212523,
+              "sourceModifiedAt": 1797353212475,
+              "engineId": "d07c08f7-d037-4308-83ca-f0c984cfface",
+              "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+              "sequence": 2448,
+              "appliedVersion": {
+                "game": 1443,
+                "studio": 7
+              },
+              "programmeSource": "2d",
+              "cameraMove": {
+                "id": "4ae27a32-1827-42ec-ae57-5e33ef061fc8",
+                "move": "grand-opening",
+                "status": "running",
+                "positionMs": 23568,
+                "durationMs": 30000,
+                "previewMove": "",
+                "previewMoveId": ""
+              },
+              "cameraState": {
+                "camera": "wide",
+                "fov": 20,
+                "position": {
+                  "x": -732,
+                  "y": -76.0654035646,
+                  "z": 223
+                }
+              },
+              "commandReceiptPresent": false,
+              "serverPauseReason": null,
+              "nativePauseReasonAvailable": false,
+              "programmeConfirmed": false
+            }
+          },
+          "nativeClock": {
+            "passed": true,
+            "positionDeltaMs": 3863,
+            "elapsedMs": 3870,
+            "paused": false,
+            "method": "separate-native-receipt-source-times",
+            "serverPauseReason": null,
+            "nativePauseReasonAvailable": false
+          },
+          "beforeMove": {
+            "id": "4ae27a32-1827-42ec-ae57-5e33ef061fc8",
+            "move": "grand-opening",
+            "status": "running",
+            "positionMs": 17612,
+            "durationMs": 30000
+          },
+          "afterMove": {
+            "id": "4ae27a32-1827-42ec-ae57-5e33ef061fc8",
+            "move": "grand-opening",
+            "status": "running",
+            "positionMs": 21902,
+            "durationMs": 30000
+          },
+          "beforeProgramme": {
+            "source": "2d",
+            "camera": null,
+            "confirmedAt": null,
+            "outputStatus": "verified",
+            "transition": null
+          },
+          "afterProgramme": {
+            "source": "2d",
+            "camera": null,
+            "confirmedAt": null,
+            "outputStatus": "verified",
+            "transition": null
+          },
+          "beforeDrawn": [
+            15,
+            21,
+            42,
+            58,
+            67,
+            13,
+            19,
+            33,
+            48,
+            65,
+            9,
+            25,
+            50,
+            70,
+            3,
+            22,
+            43,
+            54,
+            61,
+            4,
+            20,
+            36,
+            56,
+            66
+          ],
+          "afterDrawn": [
+            15,
+            21,
+            42,
+            58,
+            67,
+            13,
+            19,
+            33,
+            48,
+            65,
+            9,
+            25,
+            50,
+            70,
+            3,
+            22,
+            43,
+            54,
+            61,
+            4,
+            20,
+            36,
+            56,
+            66
+          ]
+        }
+      ]
+    }
+  },
+  "intro": {
+    "status": "partially-passed",
+    "passed": [
+      "prepare",
+      "server-native-acknowledged-take"
+    ],
+    "open": [
+      "independent-raw-take-receipt",
+      "clock",
+      "cancel-before-natural-completion"
+    ],
+    "observedTakeCommandId": "6c2be608-0e1a-491d-a937-affac4eef844",
+    "observedTakeServerStatus": "applied",
+    "observedNativeState": {
+      "id": "07d6ceb2-ce8e-4a78-9fba-663ebdce74c1",
+      "move": "grand-intro",
+      "status": "running",
+      "positionMs": 33318,
+      "durationMs": 45000
+    },
+    "proof": {
+      "gameId": "e3a59cb6-f6f5-4a92-aad8-24561316915c",
+      "generation": 1,
+      "releaseSha": "7b8d0ee7423c110f353c0fe479222ee0c76fae3e",
+      "baseline": {
+        "epoch": "47a79ad2-ea19-4b13-9a26-8477ebaba376",
+        "drawn": [
+          15,
+          21,
+          42,
+          58,
+          67,
+          13,
+          19,
+          33,
+          48,
+          65,
+          9,
+          25,
+          50,
+          70,
+          3,
+          22,
+          43,
+          54,
+          61,
+          4,
+          20,
+          36,
+          56,
+          66
+        ],
+        "paused": false,
+        "autoDraw": false,
+        "programme": {
+          "source": "2d",
+          "camera": null,
+          "confirmedAt": null,
+          "outputStatus": "verified",
+          "transition": null
+        }
+      },
+      "moves": {
+        "grand-intro": {
+          "moveId": "07d6ceb2-ce8e-4a78-9fba-663ebdce74c1",
+          "preparedAt": 1797353481796,
+          "durationMs": 45000
+        }
+      },
+      "pending": {
+        "id": "9ef6f9bd-29f3-4a45-a6af-44fd880c33de",
+        "action": "take",
+        "move": "grand-intro",
+        "at": 1797353482681
+      },
+      "events": [
+        {
+          "action": "prepare",
+          "moveId": "07d6ceb2-ce8e-4a78-9fba-663ebdce74c1",
+          "commandId": "f65ea9c1-bd1b-431c-8d7c-46dd59fb47e7",
+          "serverVerdict": {
+            "passed": true,
+            "programmeUnchanged": true,
+            "nativeCameraUnchanged": true,
+            "firstNativeObservation": false,
+            "physicalPoseEqualityClaimed": false,
+            "clockUnchanged": true,
+            "officialGameUnchanged": true
+          },
+          "nativeAck": {
+            "commandId": "f65ea9c1-bd1b-431c-8d7c-46dd59fb47e7",
+            "status": "applied",
+            "sequence": 5,
+            "appliedVersion": {
+              "game": 1532,
+              "studio": 8
+            }
+          },
+          "directNative": {
+            "passed": true,
+            "receiptSha256": "54f2f26a03aa8d71bb3c3136523a6ade4e1cd7dcef6286dde2b861b9a02a023a",
+            "capturedAt": 1797353481281,
+            "sourceModifiedAt": 1797353480773,
+            "engineId": "d07c08f7-d037-4308-83ca-f0c984cfface",
+            "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+            "sequence": 126,
+            "appliedVersion": {
+              "game": 1532,
+              "studio": 8
+            },
+            "programmeSource": "2d",
+            "cameraMove": {
+              "id": "4ae27a32-1827-42ec-ae57-5e33ef061fc8",
+              "move": "grand-opening",
+              "status": "finished",
+              "positionMs": 30000,
+              "durationMs": 30000,
+              "previewMove": "grand-intro",
+              "previewMoveId": "07d6ceb2-ce8e-4a78-9fba-663ebdce74c1"
+            },
+            "cameraState": {
+              "camera": "wide",
+              "fov": 57,
+              "position": {
+                "x": -1510,
+                "y": -110,
+                "z": 365
+              }
+            },
+            "commandReceiptPresent": false,
+            "serverPauseReason": null,
+            "nativePauseReasonAvailable": false,
+            "programmeConfirmed": false
+          },
+          "beforeMove": {
+            "id": "4ae27a32-1827-42ec-ae57-5e33ef061fc8",
+            "move": "grand-opening",
+            "status": "finished",
+            "positionMs": 30000,
+            "durationMs": 30000
+          },
+          "afterMove": {
+            "id": "4ae27a32-1827-42ec-ae57-5e33ef061fc8",
+            "move": "grand-opening",
+            "status": "finished",
+            "positionMs": 30000,
+            "durationMs": 30000
+          },
+          "beforeProgramme": {
+            "source": "2d",
+            "camera": null,
+            "confirmedAt": null,
+            "outputStatus": "verified",
+            "transition": null
+          },
+          "afterProgramme": {
+            "source": "2d",
+            "camera": null,
+            "confirmedAt": null,
+            "outputStatus": "verified",
+            "transition": null
+          },
+          "beforeDrawn": [
+            15,
+            21,
+            42,
+            58,
+            67,
+            13,
+            19,
+            33,
+            48,
+            65,
+            9,
+            25,
+            50,
+            70,
+            3,
+            22,
+            43,
+            54,
+            61,
+            4,
+            20,
+            36,
+            56,
+            66
+          ],
+          "afterDrawn": [
+            15,
+            21,
+            42,
+            58,
+            67,
+            13,
+            19,
+            33,
+            48,
+            65,
+            9,
+            25,
+            50,
+            70,
+            3,
+            22,
+            43,
+            54,
+            61,
+            4,
+            20,
+            36,
+            56,
+            66
+          ]
+        }
+      ]
+    }
+  },
+  "finale": {
+    "status": "server-commands-passed-native-observer-open",
+    "passed": [
+      "prepare",
+      "server-native-acknowledged-take",
+      "server-native-acknowledged-cancel",
+      "cancel-before-natural-completion"
+    ],
+    "open": [
+      "independent-native-observer-command-linkage"
+    ],
+    "takeToCancelAckMs": 3451,
+    "proof": {
+      "gameId": "e3a59cb6-f6f5-4a92-aad8-24561316915c",
+      "generation": 1,
+      "releaseSha": "7b8d0ee7423c110f353c0fe479222ee0c76fae3e",
+      "baseline": {
+        "epoch": "47a79ad2-ea19-4b13-9a26-8477ebaba376",
+        "drawn": [
+          15,
+          21,
+          42,
+          58,
+          67,
+          13,
+          19,
+          33,
+          48,
+          65,
+          9,
+          25,
+          50,
+          70,
+          3,
+          22,
+          43,
+          54,
+          61,
+          4,
+          20,
+          36,
+          56,
+          66
+        ],
+        "paused": false,
+        "autoDraw": false,
+        "programme": {
+          "source": "2d",
+          "camera": null,
+          "confirmedAt": null,
+          "outputStatus": "verified",
+          "transition": null
+        }
+      },
+      "moves": {
+        "grand-finale": {
+          "moveId": "b86f2fda-9900-495f-8130-ecf5845cd006",
+          "preparedAt": 1797353695612,
+          "durationMs": 20000,
+          "takeAt": 1797353699608,
+          "cancelAt": 1797353703059
+        }
+      },
+      "pending": null,
+      "events": [
+        {
+          "action": "prepare",
+          "at": 1797353695612,
+          "commandId": "c315f46b-f32f-46ea-9313-a0800316f002",
+          "serverVerdict": {
+            "passed": true,
+            "programmeUnchanged": true,
+            "nativeCameraUnchanged": true,
+            "firstNativeObservation": false,
+            "physicalPoseEqualityClaimed": false,
+            "clockUnchanged": true,
+            "officialGameUnchanged": true
+          },
+          "nativeAck": {
+            "status": "applied",
+            "sequence": 7
+          },
+          "beforeMove": {
+            "id": "07d6ceb2-ce8e-4a78-9fba-663ebdce74c1",
+            "move": "grand-intro",
+            "status": "finished",
+            "positionMs": 45000,
+            "durationMs": 45000
+          },
+          "afterMove": {
+            "id": "07d6ceb2-ce8e-4a78-9fba-663ebdce74c1",
+            "move": "grand-intro",
+            "status": "finished",
+            "positionMs": 45000,
+            "durationMs": 45000
+          },
+          "beforeProgramme": {
+            "source": "2d",
+            "camera": null,
+            "confirmedAt": null,
+            "outputStatus": "verified",
+            "transition": null
+          },
+          "afterProgramme": {
+            "source": "2d",
+            "camera": null,
+            "confirmedAt": null,
+            "outputStatus": "verified",
+            "transition": null
+          },
+          "beforeDrawn": [
+            15,
+            21,
+            42,
+            58,
+            67,
+            13,
+            19,
+            33,
+            48,
+            65,
+            9,
+            25,
+            50,
+            70,
+            3,
+            22,
+            43,
+            54,
+            61,
+            4,
+            20,
+            36,
+            56,
+            66
+          ],
+          "afterDrawn": [
+            15,
+            21,
+            42,
+            58,
+            67,
+            13,
+            19,
+            33,
+            48,
+            65,
+            9,
+            25,
+            50,
+            70,
+            3,
+            22,
+            43,
+            54,
+            61,
+            4,
+            20,
+            36,
+            56,
+            66
+          ]
+        },
+        {
+          "action": "take",
+          "at": 1797353699608,
+          "commandId": "ac8e5a89-ca3a-49ea-838b-adc2df0af5de",
+          "serverVerdict": {
+            "passed": true,
+            "expectedStatus": "running",
+            "actualStatus": "running",
+            "sameMoveId": true,
+            "officialGameUnchanged": true,
+            "programmeUnchanged": true,
+            "positionPreserved": true
+          },
+          "nativeAck": {
+            "status": "applied",
+            "sequence": 8
+          },
+          "beforeMove": {
+            "id": "07d6ceb2-ce8e-4a78-9fba-663ebdce74c1",
+            "move": "grand-intro",
+            "status": "finished",
+            "positionMs": 45000,
+            "durationMs": 45000
+          },
+          "afterMove": {
+            "id": "b86f2fda-9900-495f-8130-ecf5845cd006",
+            "move": "grand-finale",
+            "status": "running",
+            "positionMs": 288,
+            "durationMs": 20000
+          },
+          "beforeProgramme": {
+            "source": "2d",
+            "camera": null,
+            "confirmedAt": null,
+            "outputStatus": "verified",
+            "transition": null
+          },
+          "afterProgramme": {
+            "source": "2d",
+            "camera": null,
+            "confirmedAt": null,
+            "outputStatus": "verified",
+            "transition": null
+          },
+          "beforeDrawn": [
+            15,
+            21,
+            42,
+            58,
+            67,
+            13,
+            19,
+            33,
+            48,
+            65,
+            9,
+            25,
+            50,
+            70,
+            3,
+            22,
+            43,
+            54,
+            61,
+            4,
+            20,
+            36,
+            56,
+            66
+          ],
+          "afterDrawn": [
+            15,
+            21,
+            42,
+            58,
+            67,
+            13,
+            19,
+            33,
+            48,
+            65,
+            9,
+            25,
+            50,
+            70,
+            3,
+            22,
+            43,
+            54,
+            61,
+            4,
+            20,
+            36,
+            56,
+            66
+          ]
+        },
+        {
+          "action": "cancel",
+          "at": 1797353703059,
+          "commandId": "ff2c7d19-e887-4673-bb20-b52144507b36",
+          "serverVerdict": {
+            "passed": true,
+            "expectedStatus": "cancelled",
+            "actualStatus": "cancelled",
+            "sameMoveId": true,
+            "officialGameUnchanged": true,
+            "programmeUnchanged": true,
+            "positionPreserved": true
+          },
+          "nativeAck": {
+            "status": "applied",
+            "sequence": 9
+          },
+          "beforeMove": {
+            "id": "b86f2fda-9900-495f-8130-ecf5845cd006",
+            "move": "grand-finale",
+            "status": "running",
+            "positionMs": 288,
+            "durationMs": 20000
+          },
+          "afterMove": {
+            "id": "b86f2fda-9900-495f-8130-ecf5845cd006",
+            "move": "grand-finale",
+            "status": "cancelled",
+            "positionMs": 3466,
+            "durationMs": 20000
+          },
+          "beforeProgramme": {
+            "source": "2d",
+            "camera": null,
+            "confirmedAt": null,
+            "outputStatus": "verified",
+            "transition": null
+          },
+          "afterProgramme": {
+            "source": "2d",
+            "camera": null,
+            "confirmedAt": null,
+            "outputStatus": "verified",
+            "transition": null
+          },
+          "beforeDrawn": [
+            15,
+            21,
+            42,
+            58,
+            67,
+            13,
+            19,
+            33,
+            48,
+            65,
+            9,
+            25,
+            50,
+            70,
+            3,
+            22,
+            43,
+            54,
+            61,
+            4,
+            20,
+            36,
+            56,
+            66
+          ],
+          "afterDrawn": [
+            15,
+            21,
+            42,
+            58,
+            67,
+            13,
+            19,
+            33,
+            48,
+            65,
+            9,
+            25,
+            50,
+            70,
+            3,
+            22,
+            43,
+            54,
+            61,
+            4,
+            20,
+            36,
+            56,
+            66
+          ]
+        }
+      ]
+    }
+  },
+  "ending": {
+    "normalUIPaused": true,
+    "autoDraw": false,
+    "drawn": [
+      15,
+      21,
+      42,
+      58,
+      67,
+      13,
+      19,
+      33,
+      48,
+      65,
+      9,
+      25,
+      50,
+      70,
+      3,
+      22,
+      43,
+      54,
+      61,
+      4,
+      20,
+      36,
+      56,
+      66
+    ],
+    "programmeSource": "2d",
+    "programmeSourceChanges": 0,
+    "leaseClaims": 0
+  },
+  "physicalOBS": false,
+  "hardwareCastTested": false,
+  "oldUncertainIntentsRetained": true
+}

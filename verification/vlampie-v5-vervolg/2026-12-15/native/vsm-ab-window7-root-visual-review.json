@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "kind": "root-actual-offline-vsm-image-review",
+  "source": "Root confirmed actual view_image inspection after all three phases completed.",
+  "phaseSequence": [
+    "baseline1",
+    "no-coarse",
+    "baseline2"
+  ],
+  "reviewedTargetMs": 45000,
+  "images": [
+    {
+      "phase": "baseline1",
+      "targetMs": 15000,
+      "actualRelativeMs": 14624,
+      "path": "verification/vlampie-v5-vervolg/2026-12-15/native/vsm-ab-window7-baseline1-15s.jpg",
+      "imageSha256": "7f724b0edc335d42ab2a80b9a730757dfb3e89f3f0fea78216eea8f341ec4716",
+      "rawSha256": "c9a775a72304a5ced0e74063ba8b0b930e8321ea4a116f417cd2aa41093529e2",
+      "metadataSha256": "e1485a1711f41e7c8f9ba13ab62608af638c2814cffb61ccc687269ea532d2a6",
+      "rootActuallyViewed": false
+    },
+    {
+      "phase": "baseline1",
+      "targetMs": 45000,
+      "actualRelativeMs": 44703,
+      "path": "verification/vlampie-v5-vervolg/2026-12-15/native/vsm-ab-window7-baseline1-45s.jpg",
+      "imageSha256": "7171afaed822fa3afb96ad4776d17ae9252c9b0d4acec5c7dd5b28a6a0fe5262",
+      "rawSha256": "ba4d97870b5e7ef07258fa36f3d7ef7445d254a1ee7d762ec78dd75d01eef851",
+      "metadataSha256": "f1d5cc31de73e1a7309801c4c2992742d0685122878af50b6f5ea3037f5b038f",
+      "rootActuallyViewed": true
+    },
+    {
+      "phase": "baseline1",
+      "targetMs": 70000,
+      "actualRelativeMs": 69744,
+      "path": "verification/vlampie-v5-vervolg/2026-12-15/native/vsm-ab-window7-baseline1-70s.jpg",
+      "imageSha256": "9c68237e5a93aa083a111dfbbed9716665e996a652a49269a183e2db8592b5a2",
+      "rawSha256": "7106af071402694518076468742947cc8d5e0f8779d046d295ce8ca3f1e6b26c",
+      "metadataSha256": "b6b30584fa1c47c119fafa274b5449757b2a8668c6d2d5037d667c7436d8a02a",
+      "rootActuallyViewed": false
+    },
+    {
+      "phase": "no-coarse",
+      "targetMs": 15000,
+      "actualRelativeMs": 14726,
+      "path": "verification/vlampie-v5-vervolg/2026-12-15/native/vsm-ab-window7-no-coarse-15s.jpg",
+      "imageSha256": "036036acefad07386235580f08dfff83a0a90a9cbf059fb91b95f0564cb7c049",
+      "rawSha256": "090480aeb2b175650bd6f8063c45ed8c61a002c52759245a3627badf5c6e59af",
+      "metadataSha256": "4c3259cb48a0c9be3f93473cfbbc7c6facdb06b2b5386e3041f627c0d142d389",
+      "rootActuallyViewed": false
+    },
+    {
+      "phase": "no-coarse",
+      "targetMs": 45000,
+      "actualRelativeMs": 44773,
+      "path": "verification/vlampie-v5-vervolg/2026-12-15/native/vsm-ab-window7-no-coarse-45s.jpg",
+      "imageSha256": "7ce32f0f77d7ca909568f7e8fa5f7ebba4a05551084f9a7e695be57892b933fd",
+      "rawSha256": "e6c259d61543399b9cff7aa39b815a044f4121b828f4722457e40e0db73add32",
+      "metadataSha256": "6fd8d44b178a7c67ef731a48b6a09511bdd9d7373e9e9aac0c60c95e0994ca2e",
+      "rootActuallyViewed": true
+    },
+    {
+      "phase": "no-coarse",
+      "targetMs": 70000,
+      "actualRelativeMs": 69823,
+      "path": "verification/vlampie-v5-vervolg/2026-12-15/native/vsm-ab-window7-no-coarse-70s.jpg",
+      "imageSha256": "e60f06cc610d09c59e85b4c5ed37899c0a56a1d06248ec99e51901f640713712",
+      "rawSha256": "cfbd229cb0988fbb2da6366e8335d88e971ea9620f8a697b3014513a2369f31c",
+      "metadataSha256": "596353376427d8d86039759b5e9135ebb212a1b4a1667028a20bed46f1e92abf",
+      "rootActuallyViewed": false
+    },
+    {
+      "phase": "baseline2",
+      "targetMs": 15000,
+      "actualRelativeMs": 14695,
+      "path": "verification/vlampie-v5-vervolg/2026-12-15/native/vsm-ab-window7-baseline2-15s.jpg",
+      "imageSha256": "35cb9ce90d2ef67aedd9dcb51ed08ab6c36c7cde853a6eff57309c17cfe4f05e",
+      "rawSha256": "db06aafaba3a38e893cd54f173d4a8eb1b4e1181562cfaa2faf9d87d6dba3d9b",
+      "metadataSha256": "d6a0d2a8393d7b449ab0944326308054db9ebf49c4efa63964227c747a70bc64",
+      "rootActuallyViewed": false
+    },
+    {
+      "phase": "baseline2",
+      "targetMs": 45000,
+      "actualRelativeMs": 44782,
+      "path": "verification/vlampie-v5-vervolg/2026-12-15/native/vsm-ab-window7-baseline2-45s.jpg",
+      "imageSha256": "e59743b1999c118e8886999111a08d800c37814e2c1a76e9bf31f7ee1e6ff83f",
+      "rawSha256": "a35e2adaee509c196a1e8a637e00b8748abf980ba9e6affde9d6a71bc646657c",
+      "metadataSha256": "e8158ba1d34fb26f01dd1e599d5ab1fcf5f9fb8e1c9dd259bde1fb21848d46a0",
+      "rootActuallyViewed": true
+    },
+    {
+      "phase": "baseline2",
+      "targetMs": 70000,
+      "actualRelativeMs": 69813,
+      "path": "verification/vlampie-v5-vervolg/2026-12-15/native/vsm-ab-window7-baseline2-70s.jpg",
+      "imageSha256": "462cc54f19eca00443ec6a0de093c56782a1b980257b8641961b4cc1062e88c5",
+      "rawSha256": "6630c14aeb9aec4a880dd2b79f193009e9cec78b9717cbce7f713988f5d67dc7",
+      "metadataSha256": "b0b0333392e50f7572c85d7f2e6380104a35f163c97bda10b90fe50b221c06c7",
+      "rootActuallyViewed": false
+    }
+  ],
+  "nineImageHashesPreserved": true,
+  "imagesActuallyViewed": 3,
+  "allNineImagesVisuallyReviewed": false,
+  "middleImageFinding": {
+    "sameFrontalEightCaseCode075StudioFraming": true,
+    "grossShadowLossObserved": false,
+    "grossVolumetricChangeObserved": false,
+    "warningTextVisible": false,
+    "maximumSourceTimeDifferenceMs": 79
+  },
+  "warningLogPresentAllThreePhases": true,
+  "logEntriesAreIncidentCounts": false,
+  "candidateApproved": false,
+  "candidateAppliedToCurrent": false,
+  "programmeReceived": false,
+  "physicalReceiverTest": false,
+  "scope": "Conclusions apply only to the three actually viewed middle JPEGs; the other six are preserved evidence, not claimed visually assessed."
+}

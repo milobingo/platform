@@ -1,0 +1,503 @@
+{
+  "version": 1,
+  "scope": "actual-normal-UI-paused-Plingo-source-switch",
+  "gameId": "02704d1c-297c-473c-8765-0315e8a56f3d",
+  "generation": 3,
+  "releaseSha": "b20c23a785c144cc70b06c87796078d62de621ab",
+  "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+  "frozenBefore": {
+    "pausedFrame": 386,
+    "unchangedIntervalMs": 5436,
+    "beforeReceiptSha256": "120bc4980cf90cabf2919d2d68d0529b9b026a7ea49c39ade08a1e8418669abd",
+    "afterReceiptSha256": "2493a122b79771aad873dce47236111809d523e99fda671826ddb603c34e2ba7"
+  },
+  "events": [
+    {
+      "action": "return2d",
+      "target": "2d",
+      "intentId": "5cd239e3-f0ed-4ab2-9840-80595ac673ea",
+      "startedAt": 1797369960791,
+      "completedAt": 1797369966279,
+      "requestId": "234ce854-fc79-4672-a38d-d83efaccdec0",
+      "commandId": "e9054393-05dc-497e-85ca-4da318c34ea2",
+      "before": {
+        "epoch": "8fdfe6d2-c8f9-432d-b3ee-498f251c9a4c",
+        "drawn": [
+          13,
+          17,
+          38,
+          52,
+          66,
+          8,
+          20,
+          37,
+          58,
+          72,
+          10,
+          22,
+          57,
+          70,
+          12,
+          21,
+          41,
+          60,
+          69,
+          2,
+          29,
+          33,
+          50,
+          62
+        ],
+        "lastNumber": 62,
+        "roundIndex": 0,
+        "goalIndex": 0,
+        "phase": "running",
+        "paused": true,
+        "goalWon": true,
+        "autoDraw": false,
+        "pending": false,
+        "hold": null,
+        "callId": null,
+        "resultId": null,
+        "resultIds": [
+          {
+            "id": "5cc9b23e-41bb-4752-89c8-ea48ea570591",
+            "acknowledged": true
+          }
+        ],
+        "resultPresentation": {
+          "id": "862d9df4-48f5-4ded-a55f-5ffeb61f2d58",
+          "resultId": "5cc9b23e-41bb-4752-89c8-ea48ea570591",
+          "gameCode": "plingo",
+          "mode": "native",
+          "nativeStatus": "applied",
+          "released": true
+        },
+        "programme": {
+          "source": "3d",
+          "camera": "game",
+          "confirmedAt": 1797369896422,
+          "transition": {
+            "id": "b329d044-635d-4482-a008-5bcdb4b9475a",
+            "targetSource": "3d",
+            "camera": "game",
+            "status": "confirmed",
+            "nativeStatus": "applied",
+            "outputStatus": "applied",
+            "createdAt": 1797369893535,
+            "expiresAt": 1797369913535,
+            "error": null,
+            "outputProof": {
+              "kind": "private-whip-rehearsal",
+              "scene": "Besloten programma · 3d",
+              "at": 1797369896422
+            }
+          },
+          "outputStatus": "verified"
+        },
+        "audio": {
+          "id": "15d96b08-a50a-4173-86c8-fc668f8279fb",
+          "generation": 3,
+          "audioReady": true,
+          "routing": true,
+          "connected": true
+        }
+      },
+      "after": {
+        "epoch": "8fdfe6d2-c8f9-432d-b3ee-498f251c9a4c",
+        "drawn": [
+          13,
+          17,
+          38,
+          52,
+          66,
+          8,
+          20,
+          37,
+          58,
+          72,
+          10,
+          22,
+          57,
+          70,
+          12,
+          21,
+          41,
+          60,
+          69,
+          2,
+          29,
+          33,
+          50,
+          62
+        ],
+        "lastNumber": 62,
+        "roundIndex": 0,
+        "goalIndex": 0,
+        "phase": "running",
+        "paused": true,
+        "goalWon": true,
+        "autoDraw": false,
+        "pending": false,
+        "hold": null,
+        "callId": null,
+        "resultId": null,
+        "resultIds": [
+          {
+            "id": "5cc9b23e-41bb-4752-89c8-ea48ea570591",
+            "acknowledged": true
+          }
+        ],
+        "resultPresentation": {
+          "id": "862d9df4-48f5-4ded-a55f-5ffeb61f2d58",
+          "resultId": "5cc9b23e-41bb-4752-89c8-ea48ea570591",
+          "gameCode": "plingo",
+          "mode": "native",
+          "nativeStatus": "applied",
+          "released": true
+        },
+        "programme": {
+          "source": "2d",
+          "camera": null,
+          "confirmedAt": 1797369963019,
+          "transition": {
+            "id": "d6c6c631-a83f-4c91-aa1a-1c06cd634e20",
+            "targetSource": "2d",
+            "camera": null,
+            "status": "confirmed",
+            "nativeStatus": "not-required",
+            "outputStatus": "applied",
+            "createdAt": 1797369961444,
+            "expiresAt": 1797369981444,
+            "error": null,
+            "outputProof": {
+              "kind": "private-whip-rehearsal",
+              "scene": "Besloten programma · 2d",
+              "at": 1797369963019
+            }
+          },
+          "outputStatus": "verified"
+        },
+        "audio": {
+          "id": "15d96b08-a50a-4173-86c8-fc668f8279fb",
+          "generation": 3,
+          "audioReady": true,
+          "routing": true,
+          "connected": true
+        }
+      },
+      "nativeBefore": {
+        "receiptSha256": "e7faa43bb9c0e49c9bc4d9ab4c7e7891e502388e46af9b05018e2cb5b0c382cd",
+        "capturedAt": 1797369960438,
+        "sourceModifiedAt": 1797369959978,
+        "sequence": 839,
+        "captureId": "01a27b90-916f-7642-ba51-522d2849014f",
+        "sessionId": "47f8d75b-495d-4525-a445-3eb0f270e901",
+        "programmeSource": "3d",
+        "appliedVersion": {
+          "game": 188,
+          "studio": 5
+        },
+        "resultState": {
+          "loaded": true,
+          "visible": true,
+          "released": true,
+          "frame": 386,
+          "frameCount": 2460,
+          "gameCode": "plingo",
+          "presentationId": "862d9df4-48f5-4ded-a55f-5ffeb61f2d58",
+          "resultId": "5cc9b23e-41bb-4752-89c8-ea48ea570591",
+          "geometrySha256": "0d68e2b3f18c4f8d7f54417600f04f7c7f84e8a0ba1cb643799c7cd8199f613e",
+          "preparationHash": "85482acc7a88991eee9f360beac88d2fc0d752385a24fd198b11d96c154437df",
+          "localAudio": false,
+          "visibleMeshes": 117,
+          "objectCount": 343
+        },
+        "localAudio": false
+      },
+      "nativeAfter": {
+        "receiptSha256": "4c8edea5375fffc39c21a8868719897656a104d3f29810bc2d5f9dbe375c2105",
+        "capturedAt": 1797369965927,
+        "sourceModifiedAt": 1797369965283,
+        "sequence": 846,
+        "captureId": "01a27b90-916f-7642-ba51-522d2849014f",
+        "sessionId": "47f8d75b-495d-4525-a445-3eb0f270e901",
+        "programmeSource": "2d",
+        "appliedVersion": {
+          "game": 189,
+          "studio": 6
+        },
+        "resultState": {
+          "loaded": true,
+          "visible": true,
+          "released": true,
+          "frame": 386,
+          "frameCount": 2460,
+          "gameCode": "plingo",
+          "presentationId": "862d9df4-48f5-4ded-a55f-5ffeb61f2d58",
+          "resultId": "5cc9b23e-41bb-4752-89c8-ea48ea570591",
+          "geometrySha256": "0d68e2b3f18c4f8d7f54417600f04f7c7f84e8a0ba1cb643799c7cd8199f613e",
+          "preparationHash": "85482acc7a88991eee9f360beac88d2fc0d752385a24fd198b11d96c154437df",
+          "localAudio": false,
+          "visibleMeshes": 117,
+          "objectCount": 343
+        },
+        "localAudio": false
+      },
+      "actualNormalUI": true,
+      "officialStateUnchanged": true,
+      "sameNativeResultFrame": true,
+      "sameAudioOwner": true,
+      "programmeOutputVerified": true,
+      "nativeStudioAck": "not-required"
+    },
+    {
+      "action": "take3d",
+      "target": "3d",
+      "intentId": "2e7e422d-ebea-40b0-adf4-2ff06dda18b4",
+      "startedAt": 1797369970711,
+      "completedAt": 1797369975336,
+      "requestId": "3e38759d-cfb4-4ede-a493-00b4da75c132",
+      "commandId": "b8701e2b-06f4-40b6-bf62-f79f6bb63c46",
+      "before": {
+        "epoch": "8fdfe6d2-c8f9-432d-b3ee-498f251c9a4c",
+        "drawn": [
+          13,
+          17,
+          38,
+          52,
+          66,
+          8,
+          20,
+          37,
+          58,
+          72,
+          10,
+          22,
+          57,
+          70,
+          12,
+          21,
+          41,
+          60,
+          69,
+          2,
+          29,
+          33,
+          50,
+          62
+        ],
+        "lastNumber": 62,
+        "roundIndex": 0,
+        "goalIndex": 0,
+        "phase": "running",
+        "paused": true,
+        "goalWon": true,
+        "autoDraw": false,
+        "pending": false,
+        "hold": null,
+        "callId": null,
+        "resultId": null,
+        "resultIds": [
+          {
+            "id": "5cc9b23e-41bb-4752-89c8-ea48ea570591",
+            "acknowledged": true
+          }
+        ],
+        "resultPresentation": {
+          "id": "862d9df4-48f5-4ded-a55f-5ffeb61f2d58",
+          "resultId": "5cc9b23e-41bb-4752-89c8-ea48ea570591",
+          "gameCode": "plingo",
+          "mode": "native",
+          "nativeStatus": "applied",
+          "released": true
+        },
+        "programme": {
+          "source": "2d",
+          "camera": null,
+          "confirmedAt": 1797369963019,
+          "transition": {
+            "id": "d6c6c631-a83f-4c91-aa1a-1c06cd634e20",
+            "targetSource": "2d",
+            "camera": null,
+            "status": "confirmed",
+            "nativeStatus": "not-required",
+            "outputStatus": "applied",
+            "createdAt": 1797369961444,
+            "expiresAt": 1797369981444,
+            "error": null,
+            "outputProof": {
+              "kind": "private-whip-rehearsal",
+              "scene": "Besloten programma · 2d",
+              "at": 1797369963019
+            }
+          },
+          "outputStatus": "verified"
+        },
+        "audio": {
+          "id": "15d96b08-a50a-4173-86c8-fc668f8279fb",
+          "generation": 3,
+          "audioReady": true,
+          "routing": true,
+          "connected": true
+        }
+      },
+      "after": {
+        "epoch": "8fdfe6d2-c8f9-432d-b3ee-498f251c9a4c",
+        "drawn": [
+          13,
+          17,
+          38,
+          52,
+          66,
+          8,
+          20,
+          37,
+          58,
+          72,
+          10,
+          22,
+          57,
+          70,
+          12,
+          21,
+          41,
+          60,
+          69,
+          2,
+          29,
+          33,
+          50,
+          62
+        ],
+        "lastNumber": 62,
+        "roundIndex": 0,
+        "goalIndex": 0,
+        "phase": "running",
+        "paused": true,
+        "goalWon": true,
+        "autoDraw": false,
+        "pending": false,
+        "hold": null,
+        "callId": null,
+        "resultId": null,
+        "resultIds": [
+          {
+            "id": "5cc9b23e-41bb-4752-89c8-ea48ea570591",
+            "acknowledged": true
+          }
+        ],
+        "resultPresentation": {
+          "id": "862d9df4-48f5-4ded-a55f-5ffeb61f2d58",
+          "resultId": "5cc9b23e-41bb-4752-89c8-ea48ea570591",
+          "gameCode": "plingo",
+          "mode": "native",
+          "nativeStatus": "applied",
+          "released": true
+        },
+        "programme": {
+          "source": "3d",
+          "camera": "game",
+          "confirmedAt": 1797369973483,
+          "transition": {
+            "id": "3b546d05-65e8-465f-89ca-2fa2cdb86e3b",
+            "targetSource": "3d",
+            "camera": "game",
+            "status": "confirmed",
+            "nativeStatus": "applied",
+            "outputStatus": "applied",
+            "createdAt": 1797369970987,
+            "expiresAt": 1797369990987,
+            "error": null,
+            "outputProof": {
+              "kind": "private-whip-rehearsal",
+              "scene": "Besloten programma · 3d",
+              "at": 1797369973483
+            }
+          },
+          "outputStatus": "verified"
+        },
+        "audio": {
+          "id": "15d96b08-a50a-4173-86c8-fc668f8279fb",
+          "generation": 3,
+          "audioReady": true,
+          "routing": true,
+          "connected": true
+        }
+      },
+      "nativeBefore": {
+        "receiptSha256": "bcb280c93c564e076454b1917b787a2ee210c861d29ad92faf1866c5920129d9",
+        "capturedAt": 1797369970216,
+        "sourceModifiedAt": 1797369969751,
+        "sequence": 853,
+        "captureId": "01a27b90-916f-7642-ba51-522d2849014f",
+        "sessionId": "47f8d75b-495d-4525-a445-3eb0f270e901",
+        "programmeSource": "2d",
+        "appliedVersion": {
+          "game": 189,
+          "studio": 6
+        },
+        "resultState": {
+          "loaded": true,
+          "visible": true,
+          "released": true,
+          "frame": 386,
+          "frameCount": 2460,
+          "gameCode": "plingo",
+          "presentationId": "862d9df4-48f5-4ded-a55f-5ffeb61f2d58",
+          "resultId": "5cc9b23e-41bb-4752-89c8-ea48ea570591",
+          "geometrySha256": "0d68e2b3f18c4f8d7f54417600f04f7c7f84e8a0ba1cb643799c7cd8199f613e",
+          "preparationHash": "85482acc7a88991eee9f360beac88d2fc0d752385a24fd198b11d96c154437df",
+          "localAudio": false,
+          "visibleMeshes": 117,
+          "objectCount": 343
+        },
+        "localAudio": false
+      },
+      "nativeAfter": {
+        "receiptSha256": "dfd2908a72a02806aace620a5b17d5abc36af0c0fc0e55d3f62baf6a8f1c22fa",
+        "capturedAt": 1797369974974,
+        "sourceModifiedAt": 1797369974725,
+        "sequence": 859,
+        "captureId": "01a27b90-916f-7642-ba51-522d2849014f",
+        "sessionId": "47f8d75b-495d-4525-a445-3eb0f270e901",
+        "programmeSource": "3d",
+        "appliedVersion": {
+          "game": 190,
+          "studio": 7
+        },
+        "resultState": {
+          "loaded": true,
+          "visible": true,
+          "released": true,
+          "frame": 386,
+          "frameCount": 2460,
+          "gameCode": "plingo",
+          "presentationId": "862d9df4-48f5-4ded-a55f-5ffeb61f2d58",
+          "resultId": "5cc9b23e-41bb-4752-89c8-ea48ea570591",
+          "geometrySha256": "0d68e2b3f18c4f8d7f54417600f04f7c7f84e8a0ba1cb643799c7cd8199f613e",
+          "preparationHash": "85482acc7a88991eee9f360beac88d2fc0d752385a24fd198b11d96c154437df",
+          "localAudio": false,
+          "visibleMeshes": 117,
+          "objectCount": 343
+        },
+        "localAudio": false
+      },
+      "actualNormalUI": true,
+      "officialStateUnchanged": true,
+      "sameNativeResultFrame": true,
+      "sameAudioOwner": true,
+      "programmeOutputVerified": true,
+      "nativeStudioAck": "applied"
+    }
+  ],
+  "automaticResume": false,
+  "automaticRetry": false,
+  "producerClaims": 0,
+  "realParticipants": 0,
+  "physicalOBS": false,
+  "hardwareCast": false,
+  "recordedSourceSwitchClip": false,
+  "credentialsPrinted": false,
+  "approvalGranted": false
+}

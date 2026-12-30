@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "measuredAt": "2026-12-15T21:54:00Z",
+  "environment": "DEV, Node v24.22.1; isolated synthetic browser fixtures; no real viewers",
+  "results": [
+    {
+      "command": "node --test tests/vlampie-v5-owner-context.test.mjs tests/vlampie-v5-native-targets.test.mjs",
+      "passed": 12,
+      "failed": 0
+    },
+    {
+      "command": "python3 -B tests/test_vlampie_programme_origin.py",
+      "passed": 18,
+      "failed": 0
+    },
+    {
+      "command": "node --test tests/vlampie-v5-browser-attach.test.mjs",
+      "passed": 3,
+      "failed": 0
+    },
+    {
+      "command": "node --test tests/studio-3d-engine-error-diagnostics.test.mjs tests/studio-3d-sidecar.test.mjs tests/vlampie-v5-adapter.test.mjs",
+      "passed": 50,
+      "failed": 0
+    }
+  ],
+  "limits": [
+    "Gerichte lokale regressies; volledige release-CI wordt afzonderlijk uitgevoerd.",
+    "Synthetische browserfixtures bewijzen geen fysieke OBS/Cast/AirPlay."
+  ]
+}

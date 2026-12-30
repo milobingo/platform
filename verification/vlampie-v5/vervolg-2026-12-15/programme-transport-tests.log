@@ -1,0 +1,25 @@
+✔ extracted pure reader preserves the existing sidecar export and private-file guards (7.623726ms)
+✔ executed programme bundle runs only its own entry; no imported sidecar or result tool can start (237.592546ms)
+✔ capture requires the actual output audio lease and server-only private broadcast scope (1.852512ms)
+✔ withdrawal or producer takeover stops only capture tracks, without constructing another mix (0.669526ms)
+✔ a permission change during asynchronous audio preparation cannot leak a capture (0.703813ms)
+✔ private publisher refuses production, other rooms, insecure media and expired permission (1.038237ms)
+✔ raw GPU feed requires a complete current frame, bounded slot and no symlink (31.134406ms)
+✔ TAKE waits for the current epoch, applied command version and a native capture after command creation (0.48431ms)
+✔ compressed transport retains native binding, freshness and atomic ring-file checks (11.04744ms)
+✔ a late received frame with an old source timecode is not proof of the new TAKE (0.52096ms)
+✔ a publisher stop/restart invalidates all pending old native-loop work (0.265277ms)
+✔ poll survives bounded network/CAS/temporary HTTP failures with new persisted sequences and no repeated stale proof (39.181008ms)
+✔ poll retry stops within fifteen seconds; 503/504 are temporary but expiry, authentication and other conflicts never retry (5.205881ms)
+✔ an uncertain ACK is not retried on network, CAS or gateway failure (0.558223ms)
+✔ expiry/abort and failed or nonmonotonic sequence persistence stop before another request (0.628238ms)
+✔ successful malformed JSON is fatal and diagnostic output contains only fixed enums, never errors, URLs or secrets (0.593671ms)
+✔ publisher delegates only transport and keeps ACK binding, durable file sync and browser shutdown outside retries (5.076613ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 350.540954

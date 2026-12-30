@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "at": 1797380213427,
+  "mode": "prepared-only-no-execution",
+  "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+  "fixtureMarker": "3b70dfde-5f99-4001-a3eb-9bc5b91137d6",
+  "ownerId": "23258f80-b4b4-490b-84a3-81cf5ae0416e",
+  "distributionGeneration": "dfa584bad847a8b2b5ca4a360ec811fe",
+  "fixedPath": "/srv/sites/milobingo-staging/shared/broadcast-hls/c71bcd73-bc2b-4e05-b98a-34fc8b844a40/dfa584bad847a8b2b5ca4a360ec811fe",
+  "readOnlyMetadata": {
+    "version": 1,
+    "at": 1797380044689,
+    "path": "/srv/sites/milobingo-staging/shared/broadcast-hls/c71bcd73-bc2b-4e05-b98a-34fc8b844a40/dfa584bad847a8b2b5ca4a360ec811fe",
+    "readOnly": true,
+    "directory": {
+      "dev": 2049,
+      "inode": 593796,
+      "uid": 63001,
+      "gid": 987,
+      "bytes": 225280
+    },
+    "files": 6215,
+    "fileBytes": 992916442,
+    "fileMinBytes": 523,
+    "fileMaxBytes": 509603,
+    "oldestMtimeNs": 1797358687242716059,
+    "newestMtimeNs": 1797364989083270393,
+    "firstNames": [
+      "archive.m3u8",
+      "live.m3u8",
+      "segment_00000.ts",
+      "segment_00001.ts"
+    ],
+    "lastNames": [
+      "segment_06209.ts",
+      "segment_06210.ts",
+      "segment_06211.ts",
+      "segment_06212.ts"
+    ],
+    "availableBytes": 7278030848,
+    "allRegularSingleLinkUid63001Gid987": true,
+    "noSymlinkPathComponents": true,
+    "providerChecked": false,
+    "cleanupAuthorised": false,
+    "removed": false
+  },
+  "privateMetadataInventorySha256": "f7017ace324b3d06b229bc9abe311f813643be48a7e0972372af9068bfb59204",
+  "prefixIntegrity": {
+    "version": 1,
+    "cataloguePrefixBytes": 1346098,
+    "cataloguePrefixSha256": "c62b4cb4152363adfb79a35e3a110f7708f31885e2285c693d71b0dd34dded92",
+    "originalSourceSha256": "3f4312e4272adbf6a6cd6e0804d3e1d26ec46e9d01d5dcc6751a704cca3c17a5",
+    "replacementScope": "Only the single reviewed fixed executable tail; bundled fixture catalogue remains byte-identical",
+    "newBundleSha256": "71efc10ac5ca51519ace9efd6e30ccccd233d0f2acf006828af8e6de4b08f8fd",
+    "newBundleBytes": 1351878,
+    "runtimeExecuted": false,
+    "hostFilesWritten": false
+  },
+  "files": [
+    {
+      "name": "closed-distribution-check-r2-bundled.mjs",
+      "sha256": "71efc10ac5ca51519ace9efd6e30ccccd233d0f2acf006828af8e6de4b08f8fd",
+      "bytes": 1351878
+    },
+    {
+      "name": "remove-closed-own-hls-r2.py",
+      "sha256": "2804a9a243bd3fad967e73ab4b0cb3c67bfdcc33c0d532c0ab371ef095a01615",
+      "bytes": 7917
+    },
+    {
+      "name": "test-prepared-cleanup.py",
+      "sha256": "19e452db661e46a2072c5e417f9718ab1535519f678447776cc9675a63e782d8",
+      "bytes": 3629
+    }
+  ],
+  "checks": {
+    "pinnedNodeSyntax": true,
+    "pythonParse": true,
+    "pureLocalTestsPassed": 8,
+    "actualProviderPrecheckExecuted": false,
+    "cleanupExecuted": false,
+    "hostFilesWritten": false,
+    "hostPermissionsChanged": false
+  },
+  "executionOrderAfterSeparateRootReview": [
+    "Root installs exact reviewed source to a NEW immutable tool path; preserve earlier tools.",
+    "Root executes new fixed R2 read-only provider/game precheck; only its own new0600 precheck journal is written.",
+    "Root reviews actual closed states and immediately executes cleanup with fixed --apply-reviewed-r2-only flag while provider/game precheck remains younger than90seconds.",
+    "Preserve full SHA256/fsync inventory and free-space-before/after report. No other generation, recording or retention policy is modified."
+  ]
+}

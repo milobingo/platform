@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "at": 1797373766389,
+  "gameId": "02704d1c-297c-473c-8765-0315e8a56f3d",
+  "expectedReleaseSha": "fd56eb04b2b88e3694cbd4b8ec5036c8eebe8f75",
+  "workflowRunId": "49662940351",
+  "workflowConclusion": "failure",
+  "observerExecuted": false,
+  "navigationAttempted": false,
+  "ownerReload": false,
+  "gameOrProgrammeWrites": 0,
+  "launchIntentExists": false,
+  "retainedActiveReleaseSha": "b20c23a785c144cc70b06c87796078d62de621ab",
+  "reason": "Protected deploy failed before activation; required full-success gate refused. Exact host cause is assessed separately by root/native.",
+  "automaticRetry": false,
+  "publicHealthAfterFailure": {
+    "at": 1797373935875,
+    "status": "ok",
+    "revision": "b20c23a785c144cc70b06c87796078d62de621ab",
+    "releaseId": "49647614532-1",
+    "configVersion": "staging-vlampie-v5-broadcast-r3-2026-12-15"
+  }
+}

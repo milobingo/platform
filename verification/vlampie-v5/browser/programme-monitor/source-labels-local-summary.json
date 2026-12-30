@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "kind": "local-mobile-source-label-regression",
+  "actualWorkspace": true,
+  "syntheticServerResponses": true,
+  "actualStaging": false,
+  "actualMedia": false,
+  "testsPassed": 16,
+  "testsFailed": 0,
+  "eslintErrors": 0,
+  "appInsetsPx": 26,
+  "widths": [
+    320,
+    390
+  ],
+  "desktopExistingChecksWidth": 1920,
+  "sourceSelectionDoesNotPublishOrWrite": true,
+  "allReceiverAncestorBoundsChecked": true,
+  "headersAndMetadataVisibleContainedNonOverlapping": true,
+  "imagesActuallyViewed": [
+    320,
+    390
+  ],
+  "history": "An initial local run was interrupted at an overly specific section selector before these assertions; the actual workspace data attribute selector fixed the harness. Final targeted group16/16 passed.",
+  "sources": {
+    "frontend/vlampie-v5-workspace.css": "dff78a3b0d4444affd309e08ff205ff136048ba194e29d7dd71ca35d0cb36dd1",
+    "tests/browser/vlampie-v5-programme-monitor.spec.mjs": "e2677c748c7523cbbca0e75c2e1f1a7dc85a632982efa7ddc60d95666cb825df"
+  },
+  "proofs": [
+    {
+      "width": 320,
+      "browser": "156.0.8078.4",
+      "json": "verification/vlampie-v5/browser/programme-monitor/source-labels-app-insets26-320.json",
+      "jsonSha256": "bdc67759d228d4aef7e72242b563c8519de48d7783a24cfc13db35a382480608",
+      "image": "verification/vlampie-v5/browser/programme-monitor/source-labels-app-insets26-320.png",
+      "imageSha256": "92748da13152cbdac1ac4b12dbd5318d6398ac12a0669a3785ef1684a83c7c96",
+      "initialLabels": [
+        "2D voorbereid",
+        "Vlampie \u00b7 2D"
+      ],
+      "preparedLabels": [
+        "V22 voorbereiding",
+        "Vlampie \u00b7 2D"
+      ],
+      "receiverWidth": 264,
+      "errors": [],
+      "externalRequests": [],
+      "unexpectedRequests": []
+    },
+    {
+      "width": 390,
+      "browser": "156.0.8078.4",
+      "json": "verification/vlampie-v5/browser/programme-monitor/source-labels-app-insets26-390.json",
+      "jsonSha256": "adab5a58993aac9dddcb9406885435a7ac4b93176c8d36a751a9c3a726ecbca6",
+      "image": "verification/vlampie-v5/browser/programme-monitor/source-labels-app-insets26-390.png",
+      "imageSha256": "4b944c02f41ea378337ddbe86300ebd973da23d7f2fe13d400c9dd3646ae9e72",
+      "initialLabels": [
+        "2D voorbereid",
+        "Vlampie \u00b7 2D"
+      ],
+      "preparedLabels": [
+        "V22 voorbereiding",
+        "Vlampie \u00b7 2D"
+      ],
+      "receiverWidth": 334,
+      "errors": [],
+      "externalRequests": [],
+      "unexpectedRequests": []
+    }
+  ],
+  "actualOldR4SourceLabelFailureStillPreserved": true,
+  "actualNewStagingRetest": "open-until-exact-new-deploy"
+}

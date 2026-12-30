@@ -1,0 +1,21 @@
+{
+  "staging": {
+    "status": "ok",
+    "revision": "fd56eb04b2b88e3694cbd4b8ec5036c8eebe8f75",
+    "releaseId": "49662940351-3",
+    "configVersion": "staging-vlampie-v5-broadcast-r3-2026-12-15",
+    "checks": [
+      "http"
+    ]
+  },
+  "production": {
+    "status": "ok",
+    "revision": "d7d14958afe1b000d6da4f4310c0aab02c88da36",
+    "releaseId": "45229874387-1",
+    "configVersion": "production-2026-11-15-v1",
+    "checks": [
+      "http"
+    ]
+  },
+  "checkedAt": 1797375182892
+}

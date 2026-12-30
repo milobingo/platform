@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "at": 1797379278409,
+  "gameId": "cedb402c-8da7-4b0f-87ce-b3743ab0b266",
+  "generation": 4,
+  "safeStopped": true,
+  "ownedMediaProcesses": {
+    "receiver": {
+      "pid": 641457,
+      "normalSignal": "SIGTERM",
+      "processExistsAfterStop": false
+    },
+    "families": {
+      "pid": 612088,
+      "normalSignal": "SIGTERM",
+      "processExistsAfterStop": false
+    },
+    "publisher": {
+      "pid": 516760,
+      "normalSignal": "SIGTERM",
+      "processExistsAfterStop": false
+    }
+  },
+  "ownerBrowser": {
+    "pid": 464626,
+    "leftActiveForNormalAuthorisedHostClose": true,
+    "ownerContextClosedByThisAgent": false
+  },
+  "receiver": {
+    "startedAt": 1797379098352,
+    "finishedAt": 1797379189755,
+    "samples": 439,
+    "network": {
+      "blocked": 0,
+      "writes": 0,
+      "cookies": 0
+    },
+    "cleanup": {
+      "receiverDisconnected": true,
+      "cookiesAbsent": true,
+      "ownBrowserClosed": true
+    },
+    "lastPlayer": {
+      "phase": "live",
+      "roomConnected": true,
+      "audioPlaying": true,
+      "decodedFrames": 2498,
+      "lastDecodedFrameAt": 1797379189439
+    },
+    "stoppedBecause": "operator-stop",
+    "publisher": false,
+    "ownerSession": false,
+    "tokenRenewal": false,
+    "compositorAcks": false,
+    "physicalOBS": false,
+    "realParticipants": 0
+  },
+  "recordings": [
+    {
+      "keptPrivate": true,
+      "fileName": "received-programme-1797379098352.webm",
+      "bytes": 10087927,
+      "sha256": "b5424e6bd337f8b989d3ce50baff184a5bf2f2abd872d52aae4dec7d6b249704",
+      "mediaSource": "actual received LiveKit programme tracks; separately encoded received recording",
+      "physicalDevice": false,
+      "originalProviderTrackCapture": false
+    },
+    {
+      "keptPrivate": true,
+      "fileName": "received-programme-b11e91af-2d3b-4d3d-a03f-eba8e682af54.webm",
+      "bytes": 46788995,
+      "sha256": "6e1a85f5dc1bf51b07b589a7d9397f7dc47e31d3af974da4075125f7b905ad96",
+      "mediaSource": "actual received LiveKit programme tracks; separately encoded received recording",
+      "physicalDevice": false,
+      "originalProviderTrackCapture": false
+    }
+  ],
+  "flushedObservationLog": {
+    "bytes": 1052052,
+    "sha256": "d47933f18aae23d00681d70f081893ebb891d908169bd17d0fd19b285bd8e18e",
+    "privateRawDataRetained": true
+  },
+  "postStopGame": {
+    "at": 1797379227321,
+    "gameId": "cedb402c-8da7-4b0f-87ce-b3743ab0b266",
+    "generation": 4,
+    "controlled": true,
+    "status": "running",
+    "phase": "running",
+    "settingsMode": "manual",
+    "paused": true,
+    "goalWon": false,
+    "drawn": [],
+    "epoch": "7d5a03cc-a68d-4851-8c50-facb6b8a0467",
+    "autoDraw": false,
+    "pending": false,
+    "hold": false,
+    "callId": null,
+    "resultId": null,
+    "mediaHold": false,
+    "source": "2d",
+    "nativeEngine": null,
+    "nativeGrant": null
+  },
+  "showOrBroadcastScopesClosedByThisAgent": false,
+  "normalHostClosePendingRoot": true,
+  "credentialPublication": false
+}

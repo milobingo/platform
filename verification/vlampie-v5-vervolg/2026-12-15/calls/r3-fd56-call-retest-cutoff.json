@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "gameId": "02704d1c-297c-473c-8765-0315e8a56f3d",
+  "generation": 3,
+  "appSha": "fd56eb04b2b88e3694cbd4b8ec5036c8eebe8f75",
+  "releaseId": "49662940351-3",
+  "newOrdinaryDocuments": true,
+  "newWindow": {
+    "startedAt": 1797374686746,
+    "configuredExpiresAt": 1797375000000,
+    "callStartCutoffAt": 1797374760000,
+    "closedAt": 1797374865982
+  },
+  "normalClosure": true,
+  "descriptorsRemoved": true,
+  "actualNewSetupPreflightPerformed": false,
+  "actualNewNumberCuePerformed": false,
+  "actualNewCallStarted": false,
+  "postFixLiveAudioRetest": "open-not-executed",
+  "reason": "Final deployment/observer completed too near the fixed22:46 safety cutoff. Publisher restart and real receive readiness completed after cutoff; no call was started.",
+  "originalExpiryChanged": false,
+  "originalShowEngineOutputGrantsChanged": false,
+  "historicalAAndBCallsPreserved": true,
+  "credentialsIncluded": false
+}

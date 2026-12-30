@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "capturedAt": 1797377065380,
+  "method": "Read-only local existing supplied media catalog and byte/hash inventory; no service or audio-generation request",
+  "gameId": "cedb402c-8da7-4b0f-87ce-b3743ab0b266",
+  "runtimeStarted": false,
+  "source": {
+    "catalog": "server/vlampie-v5-bank-catalog.js",
+    "catalogSha256": "fe7fbd9ed6370c6397f5835e01bdfd335037a25f031b6e7279f403da801bb476",
+    "callScript": "public/live-call-script.js",
+    "callScriptSha256": "50843cb21381109f16b32f95bbd86ee42ab10ba34a8fc47a41bbb1c0410bedb6",
+    "originalMetadata": "Supplied V5 public/regie/v5-media.js and sound.js; labels/durations, no canonical LIVE_CALL_LINES bindings"
+  },
+  "bank": {
+    "items": 155,
+    "audio": 136,
+    "voice": 108,
+    "numberSamples": 75,
+    "verifiedAudioFiles": 136,
+    "entriesWithAnyPreparedCallIdentityField": 0,
+    "exactReusablePreparedCallBindings": []
+  },
+  "fixedLines": [
+    {
+      "key": "winnerGreeting",
+      "textSha256": "ef14962eec6b53315a31f1838ee8e9c048cf21b183c57bc810d2e85864e340f1",
+      "bankExactPreparedBinding": false,
+      "voiceNamesAndTranscriptsNotInferred": true
+    },
+    {
+      "key": "winnerQuestion",
+      "textSha256": "2ccb1efaaf0b30d8834eeb4b259eaca2eacf1e44d0914f1cf6a816f22574662c",
+      "bankExactPreparedBinding": false,
+      "voiceNamesAndTranscriptsNotInferred": true
+    },
+    {
+      "key": "winnerThank",
+      "textSha256": "eb5bb16d71ba70862ff6c764f8e978b3c37515700990bff410a14f6c23a457d3",
+      "bankExactPreparedBinding": false,
+      "voiceNamesAndTranscriptsNotInferred": true
+    },
+    {
+      "key": "greeting",
+      "textSha256": "b250463890af7b440eb3ad269572deb4fdba831e63fdfa8d480a71d9aa46ae89",
+      "bankExactPreparedBinding": false,
+      "voiceNamesAndTranscriptsNotInferred": true
+    },
+    {
+      "key": "choice",
+      "textSha256": "3d6eb0e8ec92c8ed773c7ea2805670be0e236581eade30c4d63dba5f48c18329",
+      "bankExactPreparedBinding": false,
+      "voiceNamesAndTranscriptsNotInferred": true
+    },
+    {
+      "key": "stars",
+      "textSha256": "3293835894459c4ec8f6642331a0b78ebee5d6d04c0c55489854eac2cb31eaa7",
+      "bankExactPreparedBinding": false,
+      "voiceNamesAndTranscriptsNotInferred": true
+    },
+    {
+      "key": "bubbles",
+      "textSha256": "2a0bbd9a702bbc8af49d5ac7091fb66bcf2a5c39ee925f9759b8200e8321a41f",
+      "bankExactPreparedBinding": false,
+      "voiceNamesAndTranscriptsNotInferred": true
+    },
+    {
+      "key": "countdown",
+      "textSha256": "6be75ff051ed71f0c30feb7dab9153ada5d265678fb6d98c1b4611a4d77c2d85",
+      "bankExactPreparedBinding": false,
+      "voiceNamesAndTranscriptsNotInferred": true
+    },
+    {
+      "key": "thank",
+      "textSha256": "883bf9f573e32629a65d76bb2a8bca2b871ac83b25c784ad56536b28aa72b725",
+      "bankExactPreparedBinding": false,
+      "voiceNamesAndTranscriptsNotInferred": true
+    },
+    {
+      "key": "fallback",
+      "textSha256": "8f39394cdafeac4f08951590dd0325ff65c501f238cea2e4f594f3fdc08f1b29",
+      "bankExactPreparedBinding": false,
+      "voiceNamesAndTranscriptsNotInferred": true
+    }
+  ],
+  "historicalObservedReadiness": {
+    "source": "calls/r2-fixed-call-speech-readiness.json",
+    "capturedAt": 1797359024179,
+    "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+    "total": 105,
+    "ready": 0,
+    "fixedCallReady": 0,
+    "missingCallLines": [
+      "winnerGreeting",
+      "winnerQuestion",
+      "winnerThank",
+      "greeting",
+      "choice",
+      "stars",
+      "bubbles",
+      "countdown",
+      "thank",
+      "fallback"
+    ],
+    "currentR4ServiceManifestQueried": false
+  },
+  "conclusion": {
+    "preparedSpeechAvailableFromValidatedExistingBank": false,
+    "preparedSpeech": "open",
+    "namePronunciation": "not-tested",
+    "reason": "The supplied standalone media bank has no canonical callKey/text/character/policy/scriptVerified bindings. Generic Hallo gast/Bedankt/Tot ziens are not aliases for the ten exact prepared call scripts. Historical normal scoped manifest had all ten missing. No cache or provider change was made."
+  },
+  "actions": {
+    "networkRequests": 0,
+    "providerRequests": 0,
+    "paidAI": 0,
+    "imports": 0,
+    "cacheWrites": 0,
+    "templateWrites": 0,
+    "aliases": 0,
+    "callInvitations": 0
+  },
+  "physicalOBS": false,
+  "physicalCast": false,
+  "credentialsPrinted": false
+}

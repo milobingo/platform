@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "kind": "documentation-only-closure-audit",
+  "checkedAt": "2026-12-15T23:19:46.241016+00:00",
+  "files": {
+    "docs/VLAMPIE-V5-BESLOTEN-UITZENDPROEF.md": "c4d452126248b08d1905c7ff78cbfabc917e7e4f47bc9eafdf05926a31000bb2",
+    "docs/VLAMPIE-V5-EXTERNE-DECODERPROEF.md": "b1f894462811a9569b5dfc927ecdf148973076c17f9822c87b6bfdc33419c935",
+    "docs/VLAMPIE-V5-ACCEPTATIE.md": "76ce71189eb6b78191357279cbe7ae7b5352fbe07e4e2c221d07a06d32f2ec93"
+  },
+  "localLinksChecked": 45,
+  "brokenLinks": [],
+  "newRuntimeTestsPerformed": false,
+  "hostWrites": 0,
+  "databaseReads": 0,
+  "sourceChanges": false,
+  "gitActions": 0,
+  "staleGenericReceiptsUsed": false,
+  "scope": [
+    "actual-f42-host-update",
+    "normal-r3-closure",
+    "490-36-26-file-preservation",
+    "22:52-database-preservation-before-r4",
+    "no-fd56-r3-live-audio-retest",
+    "r4-draft-and-sealed-config-only-pending-deploy-go"
+  ],
+  "excludedOwnershipFiles": [
+    "docs/VLAMPIE-V5-VERVOLG-RAPPORT-2026-12-15.md",
+    "unreal/DuindorpV22/V5-VSM-DIAGNOSE.md",
+    "unreal/DuindorpV22/V5-VERVOLG.md"
+  ]
+}

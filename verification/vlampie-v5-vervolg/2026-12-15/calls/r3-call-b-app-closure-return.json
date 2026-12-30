@@ -1,0 +1,473 @@
+{
+  "version": 1,
+  "gameId": "02704d1c-297c-473c-8765-0315e8a56f3d",
+  "generation": 3,
+  "callId": "92d12590-1c5e-41bc-9c8a-07e6b9751353",
+  "scope": "Actual fictitious B private call, real page closure, new passive document, measured programme return and explicitly reviewed host-manual closure. No network-loss or parent-returned API claim.",
+  "private": {
+    "at": 1797371825562,
+    "type": "private",
+    "report": {
+      "host": {
+        "passed": true,
+        "durationMs": 4983,
+        "measurements": 17,
+        "playable": true,
+        "videoProgress": false,
+        "amplitudes": {
+          "997": 1.1968292006598261e-06,
+          "1433": 8.109582473132997e-06,
+          "1877": 0.055700990357376204
+        },
+        "peakRms": 0.03275725492355241,
+        "criteria": {
+          "present": [
+            1877
+          ],
+          "absent": [
+            1433
+          ],
+          "requireVideo": false,
+          "requireEnergy": false,
+          "presentAmplitude": 0.003,
+          "absentAmplitude": 0.0015,
+          "minimumRms": 0.002
+        },
+        "method": "actual-received-tracks-windowed-DFT",
+        "simulatedEvents": false
+      },
+      "family": {
+        "passed": true,
+        "durationMs": 4981,
+        "measurements": 17,
+        "playable": true,
+        "videoProgress": true,
+        "amplitudes": {
+          "997": 0.08035824050628308,
+          "1433": 2.948095013890703e-05,
+          "1877": 1.0794791035537207e-05
+        },
+        "peakRms": 0.05350414661396957,
+        "criteria": {
+          "present": [
+            997
+          ],
+          "absent": [
+            1877,
+            1433
+          ],
+          "requireVideo": false,
+          "requireEnergy": false,
+          "presentAmplitude": 0.003,
+          "absentAmplitude": 0.0015,
+          "minimumRms": 0.002
+        },
+        "method": "actual-received-tracks-windowed-DFT",
+        "simulatedEvents": false
+      },
+      "programme": {
+        "passed": true,
+        "durationMs": 4965,
+        "measurements": 17,
+        "playable": true,
+        "videoProgress": true,
+        "amplitudes": {
+          "997": 0,
+          "1433": 0,
+          "1877": 0
+        },
+        "peakRms": 0,
+        "criteria": {
+          "present": [],
+          "absent": [
+            997,
+            1433,
+            1877
+          ],
+          "requireVideo": true,
+          "requireEnergy": false,
+          "presentAmplitude": 0.003,
+          "absentAmplitude": 0.0015,
+          "minimumRms": 0.002
+        },
+        "method": "actual-received-tracks-windowed-DFT",
+        "simulatedEvents": false
+      }
+    }
+  },
+  "localHarnessRefusals": [
+    "First answer invocation met the local pre-POST stale-phase guard; first actual answer occurred only after the same server/family ringing state. No new invite/ring.",
+    "First app-close guard read a nonexistent legacy engine.game.studio3d field and refused before navigation; corrected private helper reads and validates the real authenticated studio API.",
+    "First manual-confirm refused stale >30s measurements before server action; original evidence preserved and a new ordinary playback measurement was explicitly authorized."
+  ],
+  "events": [
+    {
+      "at": 1797371873453,
+      "action": "ordinary-page-navigation-about-blank"
+    },
+    {
+      "at": 1797371874628,
+      "action": "actual-server-returning-resources-closed-hold-retained"
+    },
+    {
+      "at": 1797371897075,
+      "action": "same-cookiecontext-exact-show-new-passive-document"
+    },
+    {
+      "at": 1797371911130,
+      "action": "actual-new-video-and-positive-pcm-await-explicit-review"
+    },
+    {
+      "at": 1797371962005,
+      "action": "explicit-new-return-measurement-stale-original-preserved"
+    },
+    {
+      "at": 1797371967987,
+      "action": "actual-new-video-and-positive-pcm-await-explicit-review"
+    },
+    {
+      "at": 1797371991025,
+      "action": "explicit-operator-reviewed-synthetic-parent-observation-no-player-api-claim"
+    }
+  ],
+  "appBlankObservedAt": 1797371873495,
+  "actualClosure": {
+    "endedAt": 1797371873774,
+    "reason": "De verbinding met de gesprekspartner is weggevallen. De trekking blijft geblokkeerd.",
+    "holdPreserved": true,
+    "resourcesClosed": true
+  },
+  "closureMechanism": "Normal pagehide/fail delivered promptly; not presented as a 20-second timeout.",
+  "newDocumentCanControl": false,
+  "return": {
+    "family": {
+      "passed": true,
+      "durationMs": 5217,
+      "measurements": 18,
+      "playable": true,
+      "videoProgress": true,
+      "amplitudes": {
+        "997": 6.566224643980547e-05,
+        "1433": 2.3375030922174562e-05,
+        "1877": 1.584170666654593e-05
+      },
+      "peakRms": 0.0988135783875323,
+      "criteria": {
+        "present": [],
+        "absent": [
+          997,
+          1433,
+          1877
+        ],
+        "requireVideo": true,
+        "requireEnergy": true,
+        "presentAmplitude": 0.003,
+        "absentAmplitude": 0.0015,
+        "minimumRms": 0.002
+      },
+      "method": "actual-received-tracks-windowed-DFT",
+      "simulatedEvents": false
+    },
+    "programme": {
+      "passed": true,
+      "durationMs": 5153,
+      "measurements": 18,
+      "playable": true,
+      "videoProgress": true,
+      "amplitudes": {
+        "997": 0.00047009729865829346,
+        "1433": 0.00018710830227834825,
+        "1877": 0.00012781733284430646
+      },
+      "peakRms": 0.09981010610771483,
+      "criteria": {
+        "present": [],
+        "absent": [
+          997,
+          1433,
+          1877
+        ],
+        "requireVideo": true,
+        "requireEnergy": true,
+        "presentAmplitude": 0.003,
+        "absentAmplitude": 0.0015,
+        "minimumRms": 0.002
+      },
+      "method": "actual-received-tracks-windowed-DFT",
+      "simulatedEvents": false
+    },
+    "programmeTest": {
+      "id": "98c84963-0a87-4c4e-afc2-2357d2c2a663",
+      "status": "played",
+      "at": 1797371965245
+    },
+    "firstSampleAt": 1797371962287,
+    "lastSampleAt": 1797371967504,
+    "familyProgramme": {
+      "source": "livekit",
+      "phase": "live",
+      "ready": true,
+      "playing": true,
+      "muted": false,
+      "volume": 100,
+      "currentTime": null,
+      "duration": null,
+      "framePresent": true,
+      "suspended": false,
+      "autoplayBlocked": false,
+      "error": "",
+      "castActive": false,
+      "castMayBeActive": false,
+      "castRestoring": false,
+      "castAvailable": null,
+      "castPhase": "idle",
+      "castError": "",
+      "airplayAvailable": false,
+      "airplayPrepared": false,
+      "airplayActive": false,
+      "airplayPhase": "idle",
+      "airplayError": "",
+      "simulated": false,
+      "observedAt": 1797371991023,
+      "roomConnected": true,
+      "decodedFrames": 1767,
+      "lastDecodedFrameAt": 1797371990994,
+      "audioPlaying": true
+    },
+    "parentObservation": {
+      "confirmed": true,
+      "kind": "synthetic-adult-reviewed-restored-programme",
+      "at": 1797371991024
+    },
+    "previousRealMeasurementCount": 1
+  },
+  "manualProof": {
+    "version": 1,
+    "gameId": "02704d1c-297c-473c-8765-0315e8a56f3d",
+    "generation": 3,
+    "callId": "92d12590-1c5e-41bc-9c8a-07e6b9751353",
+    "measuredAt": 1797371991025,
+    "method": "host-manual",
+    "note": "Appsluiting B, nieuw document blijft passief. Ouder en regie controleerden nieuw ontvangen beeld en PCM van de normale uitzending; onafhankelijke ontvanger bevestigd.",
+    "playerReturnedApiConfirmed": false,
+    "appClosure": true,
+    "networkLossClaim": false,
+    "familyVerdict": {
+      "passed": true,
+      "durationMs": 5217,
+      "measurements": 18,
+      "playable": true,
+      "videoProgress": true,
+      "amplitudes": {
+        "997": 6.566224643980547e-05,
+        "1433": 2.3375030922174562e-05,
+        "1877": 1.584170666654593e-05
+      },
+      "peakRms": 0.0988135783875323,
+      "criteria": {
+        "present": [],
+        "absent": [
+          997,
+          1433,
+          1877
+        ],
+        "requireVideo": true,
+        "requireEnergy": true,
+        "presentAmplitude": 0.003,
+        "absentAmplitude": 0.0015,
+        "minimumRms": 0.002
+      },
+      "method": "actual-received-tracks-windowed-DFT",
+      "simulatedEvents": false
+    },
+    "programmeVerdict": {
+      "passed": true,
+      "durationMs": 5153,
+      "measurements": 18,
+      "playable": true,
+      "videoProgress": true,
+      "amplitudes": {
+        "997": 0.00047009729865829346,
+        "1433": 0.00018710830227834825,
+        "1877": 0.00012781733284430646
+      },
+      "peakRms": 0.09981010610771483,
+      "criteria": {
+        "present": [],
+        "absent": [
+          997,
+          1433,
+          1877
+        ],
+        "requireVideo": true,
+        "requireEnergy": true,
+        "presentAmplitude": 0.003,
+        "absentAmplitude": 0.0015,
+        "minimumRms": 0.002
+      },
+      "method": "actual-received-tracks-windowed-DFT",
+      "simulatedEvents": false
+    },
+    "parentObservation": {
+      "confirmed": true,
+      "kind": "synthetic-adult-reviewed-restored-programme",
+      "at": 1797371991024
+    }
+  },
+  "manualConfirmedAt": 1797371991733,
+  "completedAt": 1797371992764,
+  "safeClosed": true,
+  "after": {
+    "role": "host",
+    "gameId": "02704d1c-297c-473c-8765-0315e8a56f3d",
+    "generation": 3,
+    "owner": "23258f80-b4b4-490b-84a3-81cf5ae0416e",
+    "paused": true,
+    "goalWon": true,
+    "drawn": [
+      13,
+      17,
+      38,
+      52,
+      66,
+      8,
+      20,
+      37,
+      58,
+      72,
+      10,
+      22,
+      57,
+      70,
+      12,
+      21,
+      41,
+      60,
+      69,
+      2,
+      29,
+      33,
+      50,
+      62
+    ],
+    "epoch": "8fdfe6d2-c8f9-432d-b3ee-498f251c9a4c",
+    "pending": false,
+    "windowOpen": false,
+    "resultOpen": false,
+    "holdId": null,
+    "programme": "2d",
+    "routing": true,
+    "outputConnected": true,
+    "busy": false,
+    "call": {
+      "id": "92d12590-1c5e-41bc-9c8a-07e6b9751353",
+      "phase": "completed",
+      "profileId": "15f2116c-6b6f-4bf0-ac61-028d775f01f9",
+      "callName": "Proefkind B",
+      "privateProgramme": true,
+      "mode": "prepared",
+      "callProfile": "vlampie-v5-prepared-v1",
+      "drawHeld": false,
+      "resourcesClosed": true,
+      "endedAt": 1797371873774,
+      "aiMuted": false,
+      "magicReadyAt": null,
+      "magic": null,
+      "liveAgreed": false,
+      "checks": {
+        "hostConnected": true,
+        "playerConnected": true,
+        "outputConnected": false,
+        "soundChecked": false,
+        "explanationGiven": false
+      },
+      "media": {
+        "host": {
+          "connected": true,
+          "micReady": true,
+          "audioReady": true
+        },
+        "player": {
+          "connected": true,
+          "micReady": true,
+          "audioReady": true
+        },
+        "output": {
+          "connected": false,
+          "audioReady": false
+        }
+      },
+      "returnState": {
+        "playerConfirmedAt": null,
+        "hostConfirmedAt": 1797371991438,
+        "method": "host-manual",
+        "note": "Appsluiting B, nieuw document blijft passief. Ouder en regie controleerden nieuw ontvangen beeld en PCM van de normale uitzending; onafhankelijke ontvanger bevestigd.",
+        "cue": {
+          "id": "e9920b00-10c5-43b8-87a0-981fa70ab96d",
+          "lastNumber": 62,
+          "text": "Terug bij de show, controlewoord E992. Het laatste offici\u00eble nummer is 62."
+        }
+      },
+      "canControl": true,
+      "reason": "De verbinding met de gesprekspartner is weggevallen. De trekking blijft geblokkeerd.",
+      "outcome": "failed"
+    },
+    "media": {
+      "phase": "disconnected",
+      "target": null,
+      "connected": false,
+      "micReady": false,
+      "micPublished": false,
+      "micMuted": true,
+      "remoteCount": 0,
+      "audioReady": false,
+      "error": "",
+      "simulated": false
+    },
+    "queue": [],
+    "error": ""
+  },
+  "playerReturnedApiConfirmed": false,
+  "networkLossClaim": false,
+  "privateReceiverRecording": {
+    "startedAt": 1797371753157,
+    "finishedAt": 1797371861852,
+    "failed": false,
+    "path": "/home/codex/repos/milobingo/.local/v5-vervolg-private-r3-20261215/calls-1797370515839/receiver-b-call/received-programme-1797371751646.webm",
+    "bytes": 8992357,
+    "sha256": "c4d21e39f31dddeedede4817de412a4972034d49dde141b82a0c6d67926bbc7c",
+    "format": "video/webm;codecs=vp8,opus",
+    "source": "Decoded received named programme tracks; separately encoded recording",
+    "physicalDevice": false
+  },
+  "privateReceiverCleanup": {
+    "receiverDisconnected": true,
+    "cookiesAbsent": true,
+    "ownBrowserClosed": true
+  },
+  "returnReceiverRecording": {
+    "startedAt": 1797371897787,
+    "finishedAt": 1797372006616,
+    "failed": false,
+    "path": "/home/codex/repos/milobingo/.local/v5-vervolg-private-r3-20261215/calls-1797370515839/receiver-a-return/received-programme-1797371896435.webm",
+    "bytes": 8872166,
+    "sha256": "93a74fdc9aae62774f73613f60023acd040f1922e509e952352d2426c244f2b4",
+    "format": "video/webm;codecs=vp8,opus",
+    "source": "Decoded received named programme tracks; separately encoded recording",
+    "physicalDevice": false
+  },
+  "returnReceiverCleanup": {
+    "receiverDisconnected": true,
+    "cookiesAbsent": true,
+    "ownBrowserClosed": true
+  },
+  "same24NumbersAndEpoch": true,
+  "manualPausePreserved": true,
+  "noHoldAfterClosure": true,
+  "physicalOBS": false,
+  "physicalCast": false,
+  "physicalAirPlay": false,
+  "noOpenAI": true,
+  "credentialsPrinted": false,
+  "privateProofSha256": "156b6eb5fab3ef50198717e8eeadd07736ff706f20be3db689b19041f49b4372"
+}

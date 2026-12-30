@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "at": "2026-12-15T22:53:23.078232+00:00",
+  "scope": "Local actual Chromium regression of the programme receiver; not a new staging or broadcast test.",
+  "files": [
+    "frontend/vlampie-v5-workspace.css",
+    "tests/browser/vlampie-v5-programme-monitor.spec.mjs"
+  ],
+  "sourceSha256": {
+    "frontend/vlampie-v5-workspace.css": "66b911a1b471388a42beea95d716e41afae84cd35fce5f746097f663244701cf",
+    "tests/browser/vlampie-v5-programme-monitor.spec.mjs": "2c3d649780843c906d5fbabc25f6642270d538adfee713650a4be46930aa87e1"
+  },
+  "command": "BROWSER_BASE_URL=http://127.0.0.1:4175 npx playwright test tests/browser/vlampie-v5-programme-monitor.spec.mjs --workers=1",
+  "actualBrowser": "156.0.8078.4",
+  "groupsPassed": 14,
+  "failed": 0,
+  "eslintErrors": 0,
+  "layoutWidths": [
+    320,
+    390,
+    1920
+  ],
+  "newInsetCase": {
+    "viewportWidth": 320,
+    "appInsetsPx": 26,
+    "idleReceiver": {
+      "left": 28,
+      "top": 383.5,
+      "right": 292,
+      "bottom": 563.5,
+      "width": 264,
+      "height": 180
+    },
+    "errorReceiver": {
+      "left": 28,
+      "top": 383.5,
+      "right": 292,
+      "bottom": 576.875,
+      "width": 264,
+      "height": 193.375
+    },
+    "monitorCard": {
+      "left": 27,
+      "top": 355,
+      "right": 293,
+      "bottom": 564.5,
+      "width": 266,
+      "height": 209.5
+    },
+    "ancestorTags": [
+      "ARTICLE",
+      "DIV",
+      "MAIN",
+      "DIV",
+      "BODY",
+      "HTML"
+    ],
+    "idleAndErrorAllAncestorsContainReceiverLabelAndText": true,
+    "screenshot": "contained-app-insets26-320.png",
+    "metadata": "contained-app-insets26-320.json",
+    "screenshotActuallyViewed": true
+  },
+  "liveAspectRatio16by9Verified": true,
+  "originalStagingFailureRetained": "verification/vlampie-v5/vervolg-2026-12-15/r3-observer-final-fd56-actual.json",
+  "oldStagingClippingOverwritten": false,
+  "stagingRuntimeRetried": false,
+  "authorityOrGameWrites": 0,
+  "actualLiveKit": false,
+  "actualUnreal": false,
+  "physicalOBS": false,
+  "realParticipants": 0,
+  "externalRequests": [],
+  "pageErrors": [],
+  "interpretation": "Local containment and natural error-height correction passed. The older real fd56 320px clipping remains historical evidence and is not retroactively called a pass."
+}

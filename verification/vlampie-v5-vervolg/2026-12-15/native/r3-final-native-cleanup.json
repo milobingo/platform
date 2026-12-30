@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "at": 1797375065753,
+  "finishedAt": 1797375067968,
+  "scope": "explicit normal R3 own-process closure after close-broadcast",
+  "processes": [
+    {
+      "pid": 171877,
+      "alreadyStopped": true
+    },
+    {
+      "pid": 146928,
+      "uid": 1000,
+      "comm": "MainThread",
+      "exe": "/tmp/vlampie-v5-tools-20261215/node-v24.18.0-linux-x64/bin/node",
+      "startTicks": 248228900,
+      "signal": "SIGTERM",
+      "sentAt": 1797375065757
+    },
+    {
+      "pid": 146930,
+      "uid": 1000,
+      "comm": "python3",
+      "exe": "/usr/bin/python3.12",
+      "startTicks": 248228900,
+      "signal": "SIGTERM",
+      "sentAt": 1797375065758
+    },
+    {
+      "pid": 146931,
+      "uid": 1000,
+      "comm": "python3",
+      "exe": "/usr/bin/python3.12",
+      "startTicks": 248228900,
+      "signal": "SIGTERM",
+      "sentAt": 1797375065758
+    },
+    {
+      "pid": 156094,
+      "uid": 1000,
+      "comm": "MainThread",
+      "exe": "/tmp/vlampie-v5-tools-20261215/node-v24.18.0-linux-x64/bin/node",
+      "startTicks": 248469579,
+      "signal": "SIGTERM",
+      "sentAt": 1797375065758
+    },
+    {
+      "pid": 152139,
+      "uid": 1000,
+      "comm": "UnrealEditor",
+      "exe": "/workspace/Vlampie/apps/UE_5.9.0-preview-2/Engine/Binaries/Linux/UnrealEditor",
+      "startTicks": 248363854,
+      "signal": "SIGTERM",
+      "sentAt": 1797375065759
+    }
+  ],
+  "remainingOwnProcesses": [],
+  "remainingOwnNativeChildren": [],
+  "otherUnrealBefore": [],
+  "otherUnrealAfter": [],
+  "SIGKILLUsed": false,
+  "originalProjectModified": false,
+  "runtimeFilesRemoved": false,
+  "privateReceipt": "/tmp/vlampie-v5-staging-broadcast-20261215-r3/private/final-cleanup-1797375065753.json"
+}

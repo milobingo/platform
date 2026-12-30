@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "tool": "canonical-locator-closure-tool",
+  "path": "/opt/milobingo-v5-r4-closure-efb0495a/fixture-r4.mjs",
+  "sha256": "efb0495acecd24b68849c7dc6590e96f78197e035df607f264b1ad099c83f7e6",
+  "bytes": 1360680,
+  "source": "4257b0fd863a124c8d942bfc33d1cf6899744e64",
+  "databaseWrites": 0,
+  "serviceRestarted": false,
+  "oldToolsChanged": false,
+  "checkedAt": 1797378840613,
+  "reason": "OBS locator uses server canonical 43-character base64url, not UUID",
+  "pullRequest": "https://github.com/milobingo/platform/pull/19",
+  "localTestsPassed": 11,
+  "eslintPassed": true,
+  "independentReview": "passed-same-other-closure-guards",
+  "closureExecuted": false
+}

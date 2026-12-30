@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "at": 1797373959193,
+  "locks": "existing-global-and-site-exclusive-nonblocking",
+  "metadataBefore": [
+    {
+      "path": "/home/run-mil-stg/_work/platform/platform/node_modules",
+      "uid": 1001,
+      "gid": 1002,
+      "mode": "0o755",
+      "inode": 1168623,
+      "device": 2049
+    },
+    {
+      "path": "/home/run-mil-stg/.local/share/pnpm",
+      "uid": 1001,
+      "gid": 1002,
+      "mode": "0o755",
+      "inode": 390496,
+      "device": 2049
+    },
+    {
+      "path": "/home/run-mil-stg/.cache/pnpm",
+      "uid": 1001,
+      "gid": 1002,
+      "mode": "0o755",
+      "inode": 390499,
+      "device": 2049
+    }
+  ],
+  "usageBefore": {
+    "activeRunnerBuildPids": [],
+    "references": []
+  },
+  "duBefore": "692592640\t/home/run-mil-stg/_work/platform/platform/node_modules\n35323904\t/home/run-mil-stg/.local/share/pnpm\n131612672\t/home/run-mil-stg/.cache/pnpm\n",
+  "hardlinkAwareBytes": 859529216,
+  "capacityBefore": {
+    "freeBytes": 6210957312,
+    "freeInodes": 6609336
+  },
+  "capacityAfter": {
+    "freeBytes": 7048904704,
+    "freeInodes": 6640617
+  },
+  "bytesReclaimed": 837947392,
+  "inodesReclaimed": 31281,
+  "currentUnchanged": "releases/b20c23a785c1-49647614532-1",
+  "removedOnly": [
+    "/home/run-mil-stg/_work/platform/platform/node_modules",
+    "/home/run-mil-stg/.local/share/pnpm",
+    "/home/run-mil-stg/.cache/pnpm"
+  ],
+  "gitChanged": false,
+  "releasesChanged": false,
+  "configurationChanged": false,
+  "helpersChanged": false,
+  "nativeChanged": false
+}

@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "reviewedAt": 1797373114514,
+  "gameId": "02704d1c-297c-473c-8765-0315e8a56f3d",
+  "releaseSha": "b20c23a785c144cc70b06c87796078d62de621ab",
+  "moveId": "fa2c5afa-3aef-4771-8ba6-a0b3d8f3d6d9",
+  "source": "Offline frames from the actual received WebRTC recording; not a new replay or camera action",
+  "recordingSha256": "138270be73acf82c7d8aed5b523562ecd20181d7a5bb0b1e8ab799ffc9000aa6",
+  "observations": {
+    "actualStudioFramingChangesBetweenFrames": true,
+    "samePlingoWinnerCaption": "Proefkind A",
+    "lastConfirmedBallVisible": 62,
+    "nativeVsmOverflowWarningVisibleIn33And40SecondFrames": true,
+    "warningNotMaskedOrFixed": true,
+    "testTimecodeBarsVisible": true,
+    "physicalOBS": false,
+    "thirtyUniqueMovingFramesPerSecondProven": false,
+    "availabilityApproval": false
+  },
+  "frames": [
+    {
+      "file": "r3-grand-received-33s.png",
+      "sha256": "1785724085710555fd533afa3c4d66a7473e0143db48a46fff9c0beac53cf838",
+      "bytes": 1224948,
+      "recordingSecond": 33,
+      "rootActuallyViewed": true
+    },
+    {
+      "file": "r3-grand-received-40s.png",
+      "sha256": "00c420eeafa4f140c32f781509d4196a5fa8e78375848548f342e3bf886e9015",
+      "bytes": 1285259,
+      "recordingSecond": 40,
+      "rootActuallyViewed": true
+    },
+    {
+      "file": "r3-grand-received-47s.png",
+      "sha256": "30fbc02aff81853c31896d50597521da5230c07a98de6fe9fb52b456ac2352ac",
+      "bytes": 1152012,
+      "recordingSecond": 47,
+      "rootActuallyViewed": true
+    }
+  ]
+}

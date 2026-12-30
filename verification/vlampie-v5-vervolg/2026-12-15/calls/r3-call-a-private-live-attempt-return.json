@@ -1,0 +1,539 @@
+{
+  "version": 1,
+  "gameId": "02704d1c-297c-473c-8765-0315e8a56f3d",
+  "generation": 3,
+  "callId": "7ee36e32-9a1e-4656-87e2-2a800b465320",
+  "scope": "One actual fictitious A call. Private and safe return passed; the single live-muted transport attempt failed selected-child programme audio.",
+  "private": {
+    "at": 1797371600833,
+    "type": "private",
+    "report": {
+      "host": {
+        "passed": true,
+        "durationMs": 4970,
+        "measurements": 17,
+        "playable": true,
+        "videoProgress": false,
+        "amplitudes": {
+          "997": 6.11585315740001e-06,
+          "1433": 0.09179574141313258,
+          "1877": 1.8551744732769667e-05
+        },
+        "peakRms": 0.05397314515042285,
+        "criteria": {
+          "present": [
+            1433
+          ],
+          "absent": [
+            1877
+          ],
+          "requireVideo": false,
+          "requireEnergy": false,
+          "presentAmplitude": 0.003,
+          "absentAmplitude": 0.0015,
+          "minimumRms": 0.002
+        },
+        "method": "actual-received-tracks-windowed-DFT",
+        "simulatedEvents": false
+      },
+      "family": {
+        "passed": true,
+        "durationMs": 4966,
+        "measurements": 17,
+        "playable": true,
+        "videoProgress": true,
+        "amplitudes": {
+          "997": 0.1633179435524354,
+          "1433": 0.0001520251122947885,
+          "1877": 2.7646301990781346e-05
+        },
+        "peakRms": 0.11340303986209145,
+        "criteria": {
+          "present": [
+            997
+          ],
+          "absent": [
+            1433,
+            1877
+          ],
+          "requireVideo": false,
+          "requireEnergy": false,
+          "presentAmplitude": 0.003,
+          "absentAmplitude": 0.0015,
+          "minimumRms": 0.002
+        },
+        "method": "actual-received-tracks-windowed-DFT",
+        "simulatedEvents": false
+      },
+      "programme": {
+        "passed": true,
+        "durationMs": 4764,
+        "measurements": 17,
+        "playable": true,
+        "videoProgress": true,
+        "amplitudes": {
+          "997": 0,
+          "1433": 0,
+          "1877": 0
+        },
+        "peakRms": 0,
+        "criteria": {
+          "present": [],
+          "absent": [
+            997,
+            1433,
+            1877
+          ],
+          "requireVideo": true,
+          "requireEnergy": false,
+          "presentAmplitude": 0.003,
+          "absentAmplitude": 0.0015,
+          "minimumRms": 0.002
+        },
+        "method": "actual-received-tracks-windowed-DFT",
+        "simulatedEvents": false
+      }
+    }
+  },
+  "normalActions": [
+    {
+      "at": 1797370564609,
+      "type": "setup"
+    },
+    {
+      "at": 1797371587863,
+      "type": "baseline"
+    },
+    {
+      "at": 1797371589585,
+      "type": "prepare-a"
+    },
+    {
+      "at": 1797371590525,
+      "type": "ring"
+    },
+    {
+      "at": 1797371593462,
+      "type": "answer"
+    },
+    {
+      "at": 1797371600833,
+      "type": "private"
+    },
+    {
+      "at": 1797371602054,
+      "type": "stage"
+    },
+    {
+      "at": 1797371602731,
+      "type": "agree"
+    },
+    {
+      "at": 1797371602997,
+      "type": "live-muted-attempt"
+    },
+    {
+      "at": 1797371619749,
+      "type": "finish"
+    },
+    {
+      "at": 1797371629070,
+      "type": "return"
+    },
+    {
+      "at": 1797371629722,
+      "type": "confirm-return"
+    },
+    {
+      "at": 1797371630882,
+      "type": "release-hold"
+    }
+  ],
+  "serverActions": [
+    {
+      "at": 1797371589441,
+      "status": 200,
+      "action": "prepare",
+      "code": null,
+      "error": "",
+      "call": {
+        "id": "7ee36e32-9a1e-4656-87e2-2a800b465320",
+        "phase": "preparing",
+        "outcome": null,
+        "reason": "",
+        "resourcesClosed": false
+      }
+    },
+    {
+      "at": 1797371590525,
+      "status": 200,
+      "action": "ring",
+      "code": null,
+      "error": "",
+      "call": {
+        "id": "7ee36e32-9a1e-4656-87e2-2a800b465320",
+        "phase": "ringing",
+        "outcome": null,
+        "reason": "",
+        "resourcesClosed": false
+      }
+    },
+    {
+      "at": 1797371601610,
+      "status": 200,
+      "action": "backstage-ready",
+      "code": null,
+      "error": "",
+      "call": {
+        "id": "7ee36e32-9a1e-4656-87e2-2a800b465320",
+        "phase": "backstage",
+        "outcome": null,
+        "reason": "",
+        "resourcesClosed": false
+      }
+    },
+    {
+      "at": 1797371602052,
+      "status": 200,
+      "action": "stage",
+      "code": null,
+      "error": "",
+      "call": {
+        "id": "7ee36e32-9a1e-4656-87e2-2a800b465320",
+        "phase": "staged",
+        "outcome": null,
+        "reason": "",
+        "resourcesClosed": false
+      }
+    },
+    {
+      "at": 1797371603836,
+      "status": 200,
+      "action": "go-live",
+      "code": null,
+      "error": "",
+      "call": {
+        "id": "7ee36e32-9a1e-4656-87e2-2a800b465320",
+        "phase": "live",
+        "outcome": null,
+        "reason": "",
+        "resourcesClosed": false
+      }
+    },
+    {
+      "at": 1797371605728,
+      "status": 200,
+      "action": "ai-mute",
+      "code": null,
+      "error": "",
+      "call": {
+        "id": "7ee36e32-9a1e-4656-87e2-2a800b465320",
+        "phase": "live",
+        "outcome": null,
+        "reason": "",
+        "resourcesClosed": false,
+        "aiMuted": true
+      }
+    },
+    {
+      "at": 1797371616854,
+      "status": 409,
+      "action": "fail",
+      "code": "livekit",
+      "error": "Deze belstap kan nu niet.",
+      "call": null
+    },
+    {
+      "at": 1797371619749,
+      "status": 200,
+      "action": "finish",
+      "code": null,
+      "error": "",
+      "call": {
+        "id": "7ee36e32-9a1e-4656-87e2-2a800b465320",
+        "phase": "returning",
+        "outcome": "ended",
+        "reason": "Het gesprek is afgerond. Controleer nu de terugkeer naar YouTube.",
+        "resourcesClosed": false,
+        "aiMuted": true
+      }
+    },
+    {
+      "at": 1797371629719,
+      "status": 200,
+      "action": "confirm-return",
+      "code": null,
+      "error": "",
+      "call": {
+        "id": "7ee36e32-9a1e-4656-87e2-2a800b465320",
+        "phase": "returned",
+        "outcome": "ended",
+        "reason": "Het gesprek is afgerond. Controleer nu de terugkeer naar YouTube.",
+        "resourcesClosed": true,
+        "aiMuted": true
+      }
+    },
+    {
+      "at": 1797371630722,
+      "status": 200,
+      "action": "resume-draw",
+      "code": null,
+      "error": "",
+      "call": {
+        "id": "7ee36e32-9a1e-4656-87e2-2a800b465320",
+        "phase": "completed",
+        "outcome": "ended",
+        "reason": "Het gesprek is afgerond. Controleer nu de terugkeer naar YouTube.",
+        "resourcesClosed": true,
+        "aiMuted": true
+      }
+    }
+  ],
+  "liveAttempt": {
+    "attempts": 1,
+    "passed": false,
+    "failure": {
+      "at": 1797371615859,
+      "code": "call_probe_live_track_isolation_failed",
+      "message": "call_probe_live_track_isolation_failed"
+    },
+    "actualServerLive": true,
+    "actualServerAiMuted": true,
+    "fullLiveMeasurementRetained": false,
+    "retentionLimitation": "The original tool asserted before persisting a failed live verdict/samples. Separate immutable programme recording independently proves missing child audio; no second attempt was made here.",
+    "chosenChildProgrammeToneHz": 1433,
+    "offlineProgrammeLiveMuted": {
+      "startSeconds": 29,
+      "endSeconds": 38,
+      "windows": 36,
+      "peakRms": 2.0345869483764748e-34,
+      "tones": {
+        "997": 2.5882212173480388e-42,
+        "1433": 3.447784890373864e-43,
+        "1877": 4.433496527188665e-43
+      }
+    },
+    "offlineProgrammePrivate": {
+      "startSeconds": 14,
+      "endSeconds": 24,
+      "windows": 40,
+      "peakRms": 2.0345869483764748e-34,
+      "tones": {
+        "997": 2.5882212173480388e-42,
+        "1433": 3.447784890373864e-43,
+        "1877": 4.433496527188665e-43
+      }
+    },
+    "offlineSourceSha256": "7c4ec7a2a62590660f9e48487b85cf7b8183668702e6291893c05b29bcd00a60",
+    "offlineDecodeNetworkRequests": 0,
+    "familyEchoVerdict": "open; live samples were not retained",
+    "preparedSpeech": "open-not-tested",
+    "magicChoice": "open-not-tested"
+  },
+  "return": {
+    "at": 1797371629070,
+    "type": "return",
+    "report": {
+      "family": {
+        "passed": true,
+        "durationMs": 4915,
+        "measurements": 17,
+        "playable": true,
+        "videoProgress": true,
+        "amplitudes": {
+          "997": 0.00015166223553640405,
+          "1433": 5.728870443814747e-05,
+          "1877": 4.023642491248605e-05
+        },
+        "peakRms": 0.10052860328573297,
+        "criteria": {
+          "present": [],
+          "absent": [
+            997,
+            1433,
+            1877
+          ],
+          "requireVideo": true,
+          "requireEnergy": true,
+          "presentAmplitude": 0.003,
+          "absentAmplitude": 0.0015,
+          "minimumRms": 0.002
+        },
+        "method": "actual-received-tracks-windowed-DFT",
+        "simulatedEvents": false
+      },
+      "programme": {
+        "passed": true,
+        "durationMs": 4951,
+        "measurements": 17,
+        "playable": true,
+        "videoProgress": true,
+        "amplitudes": {
+          "997": 4.4813362470034056e-05,
+          "1433": 1.0831209044807579e-05,
+          "1877": 7.86611829038347e-06
+        },
+        "peakRms": 0.09188719483039753,
+        "criteria": {
+          "present": [],
+          "absent": [
+            997,
+            1433,
+            1877
+          ],
+          "requireVideo": true,
+          "requireEnergy": true,
+          "presentAmplitude": 0.003,
+          "absentAmplitude": 0.0015,
+          "minimumRms": 0.002
+        },
+        "method": "actual-received-tracks-windowed-DFT",
+        "simulatedEvents": false
+      },
+      "neutralProgrammeTest": {
+        "id": "e08f5912-173b-422d-951b-d61845ffe527",
+        "status": "played",
+        "at": 1797371626434
+      },
+      "normalShowConfirmedBySyntheticFamily": true
+    }
+  },
+  "safeClosed": true,
+  "after": {
+    "role": "host",
+    "gameId": "02704d1c-297c-473c-8765-0315e8a56f3d",
+    "generation": 3,
+    "owner": "23258f80-b4b4-490b-84a3-81cf5ae0416e",
+    "paused": true,
+    "goalWon": true,
+    "drawn": [
+      13,
+      17,
+      38,
+      52,
+      66,
+      8,
+      20,
+      37,
+      58,
+      72,
+      10,
+      22,
+      57,
+      70,
+      12,
+      21,
+      41,
+      60,
+      69,
+      2,
+      29,
+      33,
+      50,
+      62
+    ],
+    "epoch": "8fdfe6d2-c8f9-432d-b3ee-498f251c9a4c",
+    "pending": false,
+    "windowOpen": false,
+    "resultOpen": false,
+    "holdId": null,
+    "programme": null,
+    "routing": true,
+    "outputConnected": true,
+    "busy": false,
+    "call": {
+      "id": "7ee36e32-9a1e-4656-87e2-2a800b465320",
+      "phase": "completed",
+      "profileId": "afc9210f-7a10-46e0-924f-ce5623eac9a0",
+      "callName": "Proefkind A",
+      "privateProgramme": true,
+      "mode": "prepared",
+      "callProfile": "vlampie-v5-prepared-v1",
+      "drawHeld": false,
+      "resourcesClosed": true,
+      "endedAt": 1797371616463,
+      "aiMuted": true,
+      "magicReadyAt": null,
+      "magic": null,
+      "liveAgreed": true,
+      "checks": {
+        "hostConnected": true,
+        "playerConnected": true,
+        "outputConnected": true,
+        "soundChecked": true,
+        "explanationGiven": true
+      },
+      "media": {
+        "host": {
+          "connected": true,
+          "micReady": true,
+          "audioReady": true
+        },
+        "player": {
+          "connected": true,
+          "micReady": true,
+          "audioReady": true
+        },
+        "output": {
+          "connected": true,
+          "micReady": true,
+          "audioReady": true
+        }
+      },
+      "returnState": {
+        "method": "private-livekit-playback-and-parent",
+        "playerConfirmedAt": 1797371629018,
+        "hostConfirmedAt": 1797371629663
+      }
+    },
+    "media": {
+      "phase": "disconnected",
+      "target": null,
+      "connected": false,
+      "micReady": false,
+      "micPublished": false,
+      "micMuted": true,
+      "remoteCount": 0,
+      "audioReady": false,
+      "error": "",
+      "simulated": false
+    },
+    "queue": [
+      {
+        "id": "d2e535b5-7dd7-44fc-8ca8-7efd15a446fd",
+        "profileId": "15f2116c-6b6f-4bf0-ac61-028d775f01f9",
+        "accountId": "882b84ae-7025-4f2f-b1ec-5bed94c551c6",
+        "name": "Proefkind B",
+        "headphones": true,
+        "micChecked": true,
+        "connectionChecked": true,
+        "callConsentEnabled": true,
+        "technicalReadyAt": 1797370562587,
+        "callPresenceAt": 1797371619155
+      }
+    ],
+    "error": ""
+  },
+  "receiverRecording": {
+    "startedAt": 1797371577322,
+    "finishedAt": 1797371636602,
+    "failed": false,
+    "path": "/home/codex/repos/milobingo/.local/v5-vervolg-private-r3-20261215/calls-1797370515839/receiver-a-call/received-programme-1797371575849.webm",
+    "bytes": 4817122,
+    "sha256": "7c4ec7a2a62590660f9e48487b85cf7b8183668702e6291893c05b29bcd00a60",
+    "format": "video/webm;codecs=vp8,opus",
+    "source": "Decoded received named programme tracks; separately encoded recording",
+    "physicalDevice": false
+  },
+  "receiverCleanup": {
+    "receiverDisconnected": true,
+    "cookiesAbsent": true,
+    "ownBrowserClosed": true
+  },
+  "physicalOBS": false,
+  "physicalCast": false,
+  "physicalAirPlay": false,
+  "noOpenAI": true,
+  "credentialsPrinted": false,
+  "privateReportSha256": "2a5d1e71deea5e9cd72eef213d3e027f4923cf0157504159c35afa226807eac8"
+}

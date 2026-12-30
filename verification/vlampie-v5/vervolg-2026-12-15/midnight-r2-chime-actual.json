@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "gameId": "c71bcd73-bc2b-4e05-b98a-34fc8b844a40",
+  "generation": 2,
+  "gameCode": "midnight",
+  "resultId": "fc4bee3c-40cb-435e-87aa-ea97400be417",
+  "ordinaryUi": true,
+  "retries": 0,
+  "releasedAt": 1797363589656,
+  "scheduledAt": 1797363619656,
+  "intentAt": 1797363619656,
+  "acknowledgedAt": 1797363624790,
+  "testRequestId": "6ded316e-bc33-42ef-98f9-d7af11fdfac4",
+  "testAck": {
+    "id": "6ded316e-bc33-42ef-98f9-d7af11fdfac4",
+    "status": "played",
+    "at": 1797363623150,
+    "error": ""
+  },
+  "obsHardwareTested": false,
+  "physicalListeningClaim": false,
+  "independentPcmEvidence": "verification/vlampie-v5-vervolg/2026-12-15/programme-receivers/r2-midnight.json",
+  "credentialsPrinted": false,
+  "approval": false
+}

@@ -1,0 +1,346 @@
+{
+  "external": [],
+  "errors": [],
+  "unexpected": [],
+  "syntheticLiveKitSDK": true,
+  "actualBrowserVideoDecode": false,
+  "actualLiveKit": false,
+  "actualUnreal": false,
+  "actualOBS": false,
+  "actualAudio": false,
+  "idleLayout": {
+    "viewport": 1920,
+    "scrollWidth": 1920,
+    "bounds": {
+      "left": 968.5,
+      "top": 118,
+      "right": 1459,
+      "bottom": 393.90625,
+      "width": 490.5,
+      "height": 275.90625
+    },
+    "content": [
+      {
+        "left": 1088.484375,
+        "top": 226.359375,
+        "right": 1339,
+        "bottom": 247.359375,
+        "width": 250.515625,
+        "height": 21
+      },
+      {
+        "left": 1125.046875,
+        "top": 259.359375,
+        "right": 1302.453125,
+        "bottom": 302.546875,
+        "width": 177.40625,
+        "height": 43.1875
+      }
+    ],
+    "label": {
+      "left": 976.5,
+      "top": 362.90625,
+      "right": 1211.46875,
+      "bottom": 385.90625,
+      "width": 234.96875,
+      "height": 23
+    },
+    "containment": {
+      "receiver": {
+        "left": 968.5,
+        "top": 118,
+        "right": 1459,
+        "bottom": 393.90625,
+        "width": 490.5,
+        "height": 275.90625
+      },
+      "ancestors": [
+        {
+          "tag": "ARTICLE",
+          "className": "v5-monitor program",
+          "bounds": {
+            "left": 967.5,
+            "top": 84,
+            "right": 1460,
+            "bottom": 394.90625,
+            "width": 492.5,
+            "height": 310.90625
+          }
+        },
+        {
+          "tag": "DIV",
+          "className": "v5-monitors",
+          "bounds": {
+            "left": 460,
+            "top": 84,
+            "right": 1460,
+            "bottom": 394.90625,
+            "width": 1000,
+            "height": 310.90625
+          }
+        },
+        {
+          "tag": "MAIN",
+          "className": "v5-workspace",
+          "bounds": {
+            "left": 439,
+            "top": 0,
+            "right": 1481,
+            "bottom": 415.90625,
+            "width": 1042,
+            "height": 415.90625
+          }
+        },
+        {
+          "tag": "DIV",
+          "className": "",
+          "bounds": {
+            "left": 0,
+            "top": 0,
+            "right": 1920,
+            "bottom": 415.90625,
+            "width": 1920,
+            "height": 415.90625
+          }
+        },
+        {
+          "tag": "BODY",
+          "className": "",
+          "bounds": {
+            "left": 0,
+            "top": 0,
+            "right": 1920,
+            "bottom": 415.90625,
+            "width": 1920,
+            "height": 415.90625
+          }
+        },
+        {
+          "tag": "HTML",
+          "className": "",
+          "bounds": {
+            "left": 0,
+            "top": 0,
+            "right": 1920,
+            "bottom": 415.90625,
+            "width": 1920,
+            "height": 415.90625
+          }
+        }
+      ],
+      "label": {
+        "left": 976.5,
+        "top": 362.90625,
+        "right": 1211.46875,
+        "bottom": 385.90625,
+        "width": 234.96875,
+        "height": 23
+      },
+      "content": [
+        {
+          "left": 1088.484375,
+          "top": 226.359375,
+          "right": 1339,
+          "bottom": 247.359375,
+          "width": 250.515625,
+          "height": 21
+        },
+        {
+          "left": 1125.046875,
+          "top": 259.359375,
+          "right": 1302.453125,
+          "bottom": 302.546875,
+          "width": 177.40625,
+          "height": 43.1875
+        }
+      ]
+    }
+  },
+  "errorLayout": {
+    "viewport": 1920,
+    "scrollWidth": 1920,
+    "bounds": {
+      "left": 968.5,
+      "top": 118,
+      "right": 1459,
+      "bottom": 393.90625,
+      "width": 490.5,
+      "height": 275.90625
+    },
+    "content": [
+      {
+        "left": 1096.671875,
+        "top": 212.109375,
+        "right": 1330.828125,
+        "bottom": 233.109375,
+        "width": 234.15625,
+        "height": 21
+      },
+      {
+        "left": 1154.046875,
+        "top": 245.109375,
+        "right": 1273.453125,
+        "bottom": 288.296875,
+        "width": 119.40625,
+        "height": 43.1875
+      },
+      {
+        "left": 1068.84375,
+        "top": 300.296875,
+        "right": 1358.65625,
+        "bottom": 316.796875,
+        "width": 289.8125,
+        "height": 16.5
+      }
+    ],
+    "label": {
+      "left": 976.5,
+      "top": 362.90625,
+      "right": 1211.46875,
+      "bottom": 385.90625,
+      "width": 234.96875,
+      "height": 23
+    },
+    "containment": {
+      "receiver": {
+        "left": 968.5,
+        "top": 118,
+        "right": 1459,
+        "bottom": 393.90625,
+        "width": 490.5,
+        "height": 275.90625
+      },
+      "ancestors": [
+        {
+          "tag": "ARTICLE",
+          "className": "v5-monitor program",
+          "bounds": {
+            "left": 967.5,
+            "top": 84,
+            "right": 1460,
+            "bottom": 394.90625,
+            "width": 492.5,
+            "height": 310.90625
+          }
+        },
+        {
+          "tag": "DIV",
+          "className": "v5-monitors",
+          "bounds": {
+            "left": 460,
+            "top": 84,
+            "right": 1460,
+            "bottom": 394.90625,
+            "width": 1000,
+            "height": 310.90625
+          }
+        },
+        {
+          "tag": "MAIN",
+          "className": "v5-workspace",
+          "bounds": {
+            "left": 439,
+            "top": 0,
+            "right": 1481,
+            "bottom": 415.90625,
+            "width": 1042,
+            "height": 415.90625
+          }
+        },
+        {
+          "tag": "DIV",
+          "className": "",
+          "bounds": {
+            "left": 0,
+            "top": 0,
+            "right": 1920,
+            "bottom": 415.90625,
+            "width": 1920,
+            "height": 415.90625
+          }
+        },
+        {
+          "tag": "BODY",
+          "className": "",
+          "bounds": {
+            "left": 0,
+            "top": 0,
+            "right": 1920,
+            "bottom": 415.90625,
+            "width": 1920,
+            "height": 415.90625
+          }
+        },
+        {
+          "tag": "HTML",
+          "className": "",
+          "bounds": {
+            "left": 0,
+            "top": 0,
+            "right": 1920,
+            "bottom": 415.90625,
+            "width": 1920,
+            "height": 415.90625
+          }
+        }
+      ],
+      "label": {
+        "left": 976.5,
+        "top": 362.90625,
+        "right": 1211.46875,
+        "bottom": 385.90625,
+        "width": 234.96875,
+        "height": 23
+      },
+      "content": [
+        {
+          "left": 1096.671875,
+          "top": 212.109375,
+          "right": 1330.828125,
+          "bottom": 233.109375,
+          "width": 234.15625,
+          "height": 21
+        },
+        {
+          "left": 1154.046875,
+          "top": 245.109375,
+          "right": 1273.453125,
+          "bottom": 288.296875,
+          "width": 119.40625,
+          "height": 43.1875
+        },
+        {
+          "left": 1068.84375,
+          "top": 300.296875,
+          "right": 1358.65625,
+          "bottom": 316.796875,
+          "width": 289.8125,
+          "height": 16.5
+        }
+      ]
+    }
+  },
+  "syntheticError": true,
+  "local": {
+    "requests": [
+      {
+        "gameId": "e3a59cb6-f6f5-4a92-aad8-24561316915c",
+        "action": "token",
+        "aborted": false
+      }
+    ],
+    "rooms": [],
+    "subscriptions": [],
+    "tracks": [],
+    "sdkLoads": 0,
+    "permissionRequests": 0,
+    "audioContexts": 0,
+    "framesPainted": 0,
+    "errors": []
+  },
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "browser": "156.0.8078.4"
+}

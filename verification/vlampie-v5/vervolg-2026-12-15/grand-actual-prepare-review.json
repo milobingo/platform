@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "testOnly": true,
+  "realParticipants": 0,
+  "origin": "https://milo-staging.dgwebservices.nl",
+  "gameId": "e3a59cb6-f6f5-4a92-aad8-24561316915c",
+  "generation": 1,
+  "releaseSha": "7b8d0ee7423c110f353c0fe479222ee0c76fae3e",
+  "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+  "reviewSha256": "b1224662025228336a243a588737f4b4afc27a868cc99625393b90e1833f72d7",
+  "reviewedIntentId": "2889d68b-2280-45f4-a140-a4092b2635bf",
+  "moveId": "4ae27a32-1827-42ec-ae57-5e33ef061fc8",
+  "commandId": "8ebb09c2-4bf3-4cbb-8587-a880d23c5691",
+  "originalPrepareApplied": true,
+  "retried": false,
+  "reviewUIActions": 0,
+  "prepareVerdict": {
+    "passed": true,
+    "programmeUnchanged": true,
+    "nativeCameraUnchanged": true,
+    "firstNativeObservation": true,
+    "physicalPoseEqualityClaimed": false,
+    "clockUnchanged": true,
+    "officialGameUnchanged": true
+  },
+  "directNative": {
+    "before": {
+      "passed": true,
+      "receiptSha256": "fd66a62e6abf052379914249fd548dbe3baa23f5570441b92b20e7976cd59184",
+      "capturedAt": 1797352145844,
+      "sourceModifiedAt": 1797352145571,
+      "engineId": "d07c08f7-d037-4308-83ca-f0c984cfface",
+      "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+      "sequence": 772,
+      "appliedVersion": {
+        "game": 187,
+        "studio": 3
+      },
+      "programmeSource": "2d",
+      "cameraMove": {
+        "id": "",
+        "move": "",
+        "status": "cancelled",
+        "positionMs": 0,
+        "durationMs": 0,
+        "previewMove": "",
+        "previewMoveId": ""
+      },
+      "cameraState": {
+        "camera": "wide",
+        "fov": 64,
+        "position": {
+          "x": -1510,
+          "y": 19.25920844078064,
+          "z": 365
+        }
+      },
+      "commandReceiptPresent": false,
+      "serverPauseReason": null,
+      "nativePauseReasonAvailable": false,
+      "programmeConfirmed": false
+    },
+    "after": {
+      "passed": true,
+      "receiptSha256": "5bebf650fd9fec86404dc6663d742b4b82073cc71dc7d5a2d387aeaba7437bbc",
+      "capturedAt": 1797352510009,
+      "sourceModifiedAt": 1797352509633,
+      "engineId": "d07c08f7-d037-4308-83ca-f0c984cfface",
+      "nativeBuildSha256": "a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0",
+      "sequence": 1318,
+      "appliedVersion": {
+        "game": 373,
+        "studio": 4
+      },
+      "programmeSource": "2d",
+      "cameraMove": {
+        "id": "",
+        "move": "",
+        "status": "cancelled",
+        "positionMs": 0,
+        "durationMs": 0,
+        "previewMove": "grand-opening",
+        "previewMoveId": "4ae27a32-1827-42ec-ae57-5e33ef061fc8"
+      },
+      "cameraState": {
+        "camera": "wide",
+        "fov": 64,
+        "position": {
+          "x": -1510,
+          "y": -27.086079359054565,
+          "z": 365
+        }
+      },
+      "commandReceiptPresent": false,
+      "serverPauseReason": null,
+      "nativePauseReasonAvailable": false,
+      "programmeConfirmed": false
+    }
+  },
+  "latestInspect": {
+    "at": 1797352577294,
+    "directNativePassed": true,
+    "paused": true,
+    "autoDraw": false,
+    "drawn": [
+      15,
+      21,
+      42,
+      58,
+      67,
+      13,
+      19,
+      33,
+      48,
+      65,
+      9,
+      25,
+      50,
+      70,
+      3,
+      22,
+      43,
+      54,
+      61,
+      4,
+      20,
+      36,
+      56,
+      66
+    ],
+    "epoch": "47a79ad2-ea19-4b13-9a26-8477ebaba376",
+    "programme": {
+      "source": "2d",
+      "camera": null,
+      "confirmedAt": null,
+      "outputStatus": "disconnected",
+      "transition": null
+    },
+    "cameraMove": null,
+    "previewMove": {
+      "id": "4ae27a32-1827-42ec-ae57-5e33ef061fc8",
+      "move": "grand-opening",
+      "positionMs": 0,
+      "durationMs": 30000
+    }
+  },
+  "normalResumeAttempt": {
+    "clicks": 1,
+    "observedPaused": true,
+    "outputConnected": false,
+    "audioActive": false,
+    "observedAlert": "Uitzendverbinding verloren. De show is gepauzeerd."
+  },
+  "take": {
+    "status": "open",
+    "reason": "Existing output connection and audio must recover before the normal show can resume."
+  },
+  "programmeSourceChanged": false,
+  "leaseClaims": 0,
+  "physicalOBS": false,
+  "hardwareCastTested": false
+}

@@ -1,0 +1,15 @@
+✔ preview inventories exactly the three owned orphan users and never deletes (2.809925ms)
+✔ lookalike metadata, dates, email, owner, logged-in accounts or a fourth candidate fail closed (0.640875ms)
+✔ only explicit apply with the same hash and a full recheck hard-deletes these exact three Auth IDs (1.466948ms)
+✔ changed references, incomplete permissions, wrong confirmation/hash or preview content prevent every deletion (3.666921ms)
+✔ blocked preview is saved for review and cannot be applied (0.584187ms)
+✔ Auth pagination is bounded and duplicate users cannot hide an extra target (0.561466ms)
+✔ reference inventory is read-only and scans every app table and nested JSON, including OBS, while unknown relations block eligibility (1.519401ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17.482814
