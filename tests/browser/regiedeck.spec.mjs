@@ -5,11 +5,11 @@ import {deckFixture} from '../helpers/regiedeck-fixture.mjs';
 import {handleVlampieV5Remote} from '../../server/vlampie-v5-remote.js';
 const origin='https://milo-staging.dgwebservices.nl';
 let bundle;
-async function mount(page,info,{draft=false,paired=true}={}){
+async function mount(page,info,{draft=false,paired=true,studio=null}={}){
  const cleanups=[];const h=await deckFixture({after:fn=>cleanups.push(fn)},{draft}),errors=[],writes=[],proof={realHandlers:true,realSqlite:true,syntheticAuthentication:true,physicalTablet:false,Windows:false,OBS:false,Unreal:false};
  if(!bundle)bundle=build({entryPoints:['tests/browser/fixtures/regiedeck.jsx'],bundle:true,write:false,outfile:'/tmp/regiedeck-browser.js',target:'es2022',logLevel:'silent'});
  const files=(await bundle).outputFiles,js=files.find(f=>f.path.endsWith('.js')).text,css=files.find(f=>f.path.endsWith('.css')).text;
- const status={offline:false,loseBefore:false,loseAfter:false,wrongShow:false};
+ const status={offline:false,loseBefore:false,loseAfter:false,wrongShow:false,studio};proof.syntheticStudioReadback=!!studio;
  page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/*',async route=>{
   const request=route.request(),url=new URL(request.url());
@@ -22,6 +22,7 @@ async function mount(page,info,{draft=false,paired=true}={}){
    if(body?.action==='command'){writes.push(body);if(status.loseBefore){status.loseBefore=false;return route.abort();}}
    const req=new Request(request.url(),{method:request.method(),headers:{Origin:origin,'Content-Type':'application/json','X-Vlampie-V5':'1'},...(body?{body:JSON.stringify(body)}:{})});
    const response=await handleVlampieV5Remote(req,h.env),json=await response.json();
+   if(status.studio&&!body&&json.deck)json.deck.studio=status.studio;
    if(status.wrongShow&&!body)json.gameId='10000000-0000-4000-8000-000000000001';
    if(body?.action==='command'&&status.loseAfter){status.loseAfter=false;return route.abort();}
    return route.fulfill({status:response.status,json});
@@ -58,4 +59,23 @@ test('manual preshow commands keep the official game draft and permit all direct
  const h=await mount(page,info,{draft:true});await expect(page.getByRole('button',{name:'START BINGO',exact:true})).toBeEnabled();await page.getByRole('button',{name:'AFTELLEN',exact:true}).click();await expect.poll(()=>h.writes.length).toBe(1);expect(h.writes[0]).toMatchObject({command:'preshow',payload:{command:'countdown-start',expectedRevision:0}});expect((await h.read()).status).toBe('draft');
  for(const name of ['CAMERA’S','AUDIO & JINGLES','MEDIA','BINGO / CLAIMS','PRIJZEN & LOTINGEN','BELMOMENTEN','LED & CHAT','TECHNIEK']){await page.getByRole('button',{name,exact:true}).click();await expect(page.locator('.deck-subhead')).toBeVisible();await page.getByRole('button',{name:'TERUG / HOME',exact:true}).click();}
  await h.finish('preshow-and-direct-navigation');
+});
+test('draft 3D fallback submits one 2D source intent without starting or pausing bingo',async({page},info)=>{
+ const h=await mount(page,info,{draft:true,studio:{engine:{connected:false},compositor:{connected:true},programme:{source:'3d',outputStatus:'disconnected'}}});
+ const fallback=page.getByRole('button',{name:'NOODTERUGVAL',exact:true});await expect(fallback).toBeEnabled();await expect(page.getByRole('button',{name:'HOLD SPEL',exact:true})).toBeDisabled();
+ await fallback.evaluate(n=>{n.click();n.click();});await expect.poll(()=>h.writes.length).toBe(1);
+ expect(h.writes[0]).toMatchObject({action:'command',command:'source.take',payload:{source:'2d'},confirmed:false});
+ // This ordinary fixture deliberately has no native grant. Its real handler
+ // refuses the source intent; the synthetic studio readback proves only UI routing.
+ await expect(page.locator('.deck-alerts')).toContainText('Windows-studio');
+ const game=await h.read();expect(game.status).toBe('draft');expect(game.state.drawn).toHaveLength(0);expect(game.state.paused).toBe(false);await h.finish('draft-3d-fallback-intent');
+});
+test('draft already on 2D keeps fallback disabled and never changes the game',async({page},info)=>{
+ const h=await mount(page,info,{draft:true,studio:{programme:{source:'2d'}}});const fallback=page.getByRole('button',{name:'NOODTERUGVAL',exact:true});await expect(fallback).toBeDisabled();await fallback.evaluate(n=>n.click());expect(h.writes).toHaveLength(0);await h.finish('draft-2d-no-fallback');
+});
+test('draft 3D fallback locks on disconnect and never replays automatically after reconnect',async({page},info)=>{
+ const h=await mount(page,info,{draft:true,studio:{programme:{source:'3d'}}});const fallback=page.getByRole('button',{name:'NOODTERUGVAL',exact:true});await expect(fallback).toBeEnabled();h.status.offline=true;await expect(page.locator('.regiedeck')).toHaveAttribute('data-connection','stale');await expect(fallback).toBeDisabled();h.status.offline=false;await expect(fallback).toBeEnabled();expect(h.writes).toHaveLength(0);await h.finish('draft-fallback-reconnect');
+});
+test('running emergency keeps the existing game-hold action',async({page},info)=>{
+ const h=await mount(page,info,{studio:{programme:{source:'3d'}}});await page.getByRole('button',{name:'NOODTERUGVAL',exact:true}).click();await expect.poll(()=>h.writes.length).toBe(1);expect(h.writes[0]).toMatchObject({command:'emergency',payload:{}});expect((await h.read()).status).toBe('running');await h.finish('running-emergency-stays-hold');
 });
