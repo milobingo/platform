@@ -11,6 +11,7 @@ import {brandId} from './show-brands.js';
 import {isVlampieV5Show,isVlampieV5BroadcastShow,vlampieV5Configuration} from './vlampie-v5-policy.js';
 import {vlampieV22Profile} from './vlampie-v5-minigames.js';
 import {isPrivateVlampieV5Record,isVlampieV5Fixture,assertVlampieV5FixtureAccess} from './vlampie-v5-fixture.js';
+import {isP6BFixture,P6B_ORIGIN} from './vlampie-p6b-fixture.js';
 
 // This distribution room never shares credentials, participants or tracks with
 // the private backstage/live-call rooms. Only the programme encoder publishes.
@@ -260,16 +261,25 @@ async function controlBroadcast(store,game,identity,settings,body,fetcher,env){
  const lease=await claimControl(store,game,identity.user,body.action,body.requestId,env,body),id=game.id,profile=programBroadcastProfile(lease.game,env),save=(update,options={})=>saveControl(store,lease.game,lease.id,update,{...options,env,body}),state=(saved,options={})=>status(settings,saved,fetcher,{...options,env});
  try{
   if(body.action==='prepare'){
+   // The shared SFU advertises its production hostname. The independently
+   // verified staging Caddy /whip/* route reaches that same ingress service.
+   // Only the exact private P6B lease can use this staging endpoint; never
+   // change the shared SFU or ask a client to rewrite a production URL.
+   const p6b=isP6BFixture(lease.game);
+   if(p6b&&(env.APP_URL!==P6B_ORIGIN||settings.url!==P6B_ORIGIN.replace(/^https:/,'wss:')))throw problem('De besloten uitzendbron hoort niet bij deze stagingserver.',503,'broadcast_configuration');
    await programService(settings,'RoomService','CreateRoom',{name:roomName(id),empty_timeout:600,departure_timeout:30,max_participants:260},fetcher);
-   const ingresses=list(await programService(settings,'Ingress','ListIngress',{room_name:roomName(id)},fetcher)).filter(item=>field(item,'participant_identity','participantIdentity')===publisherIdentity(id)&&item.name===sourceName(id,profile));
+   const listed=list(await programService(settings,'Ingress','ListIngress',{room_name:roomName(id)},fetcher)),bound=item=>field(item,'participant_identity','participantIdentity')===publisherIdentity(id)&&item.name===sourceName(id,profile)&&field(item,'room_name','roomName')===roomName(id)&&typeof field(item,'ingress_id','ingressId')==='string'&&field(item,'ingress_id','ingressId').length>0;
+   if(p6b&&(listed.length>1||listed.some(item=>!bound(item))))throw problem('De besloten uitzendbron is niet eenduidig aan deze proefshow gekoppeld.',409,'broadcast_source_conflict');
+   const ingresses=listed.filter(item=>field(item,'participant_identity','participantIdentity')===publisherIdentity(id)&&item.name===sourceName(id,profile));
    if(ingresses.length>1)throw problem('Er bestaan meerdere uitzendbronnen. Laat de beheerder deze eerst controleren.',409,'broadcast_source_conflict');
    const ingress=ingresses[0]||await programService(settings,'Ingress','CreateIngress',{input_type:'WHIP_INPUT',name:sourceName(id,profile),room_name:roomName(id),participant_identity:publisherIdentity(id),participant_name:profile==='duindorp-v22'?'Vlampie programma':'Milo programma',enable_transcoding:false,audio:{name:PROGRAM_TRACK_NAMES.audio,source:'MICROPHONE'},video:{name:PROGRAM_TRACK_NAMES.video,source:'CAMERA'}},fetcher);
    const ingressId=field(ingress,'ingress_id','ingressId'),whipBase=ingress.url,streamKey=field(ingress,'stream_key','streamKey');let endpoint;try{endpoint=new URL(whipBase);}catch{}
    if(typeof ingressId!=='string'||!endpoint||endpoint.protocol!=='https:'||endpoint.username||endpoint.password||endpoint.hash||endpoint.search||typeof streamKey!=='string'||!streamKey||streamKey.length>1024)throw problem('De uitzendbron gaf geen volledige WHIP-gegevens.',502,'broadcast_upstream');
+   if(p6b&&(!bound(ingress)||![P6B_ORIGIN,'https://milo.dgwebservices.nl'].includes(endpoint.origin)||endpoint.pathname!=='/whip'||!/^[A-Za-z0-9_-]+$/.test(streamKey)))throw problem('De besloten uitzendbron gaf geen geldige stagingkoppeling.',502,'broadcast_upstream');
    // Ingress returns the base URL and key separately, but a WHIP encoder POSTs
    // to the complete /whip/<key> endpoint. A Bearer header at /whip alone does
    // not select the ingress. Treat the resulting entire URL as a secret.
-   const whipUrl=endpoint.origin+endpoint.pathname.replace(/\/$/,'')+'/'+encodeURIComponent(streamKey);
+   const whipUrl=(p6b?P6B_ORIGIN:endpoint.origin)+endpoint.pathname.replace(/\/$/,'')+'/'+encodeURIComponent(streamKey);
    if(ingresses.length&&stateOf(lease.game).status==='stopped')await programService(settings,'Ingress','UpdateIngress',{ingress_id:ingressId,enabled:true},fetcher);
    const saved=await save({enabled:true,status:'prepared',ingressId,...(stateOf(lease.game).status==='stopped'?{generation:randomBytes(16).toString('hex'),egressId:null,egressStartedAt:null}:{})});
    return {status:await state(saved.game,{queryProvider:false}),whip:{url:whipUrl,bearerToken:streamKey},encoder:{...PROGRAM_PROFILE,videoCodec:'H264',audioCodec:'opus',keyframeSeconds:2},note:'OBS blijft uitzenden wanneer de regietab sluit. Houd OBS en het uitzendvenster met programmabeeld en -geluid geopend.'};

@@ -15,22 +15,25 @@ import {assertVlampieV5ExternalRequest} from '../server/vlampie-v5.js';
 import {handleProgramBroadcast,handleProgramHls,PROGRAM_TRACK_NAMES,programHlsCapability,validateBroadcastConfiguration} from '../server/program-broadcast.js';
 import {handleObsAccess,verifyObsAccess,handleObsRequest} from '../server/node-obs-access.js';
 import {privateRehearsalLivekitConfiguration,livekitConfigured} from '../server/livekit.js';
+import {makeP6BFixture} from '../scripts/vlampie-p6b/fixture.mjs';
+import {P6B_GAME,P6B_OWNER,P6B_MARKER,P6B_ACCOUNTS} from '../server/vlampie-p6b-fixture.js';
 const origin='https://milo-staging.dgwebservices.nl';
-async function fixture(t){
+async function fixture(t,{p6b=false,ingressChange={}}={}){
  const DB=createSqliteDatabase(':memory:');t.after(()=>DB.close());const root=await mkdtemp(join(tmpdir(),'v5-private-broadcast-'));t.after(()=>rm(root,{recursive:true,force:true}));
- const accounts=['regie','player','player'].map((role,index)=>({id:crypto.randomUUID(),role,email:'private-tv-'+index+'@example.invalid'})),owner=accounts[0].id,family=accounts[1].id,manifest={mode:'private-broadcast',gameId:crypto.randomUUID(),marker:crypto.randomUUID(),accounts},made=makeV5BroadcastFixture(manifest),game=made.game,store=new BingoStore(DB);await store.create(game);
+ const accounts=['regie','player','player'].map((role,index)=>({id:p6b?[P6B_OWNER,...P6B_ACCOUNTS][index]:crypto.randomUUID(),role,email:'private-tv-'+index+'@example.invalid'})),owner=accounts[0].id,family=accounts[1].id,manifest={mode:'private-broadcast',gameId:p6b?P6B_GAME:crypto.randomUUID(),marker:p6b?P6B_MARKER:crypto.randomUUID(),accounts},made=p6b?makeP6BFixture(manifest):makeV5BroadcastFixture(manifest),game=made.game,store=new BingoStore(DB);await store.create(game);
  for(const account of accounts)await DB.prepare('INSERT INTO app_user_roles (user_id,role) VALUES (?,?)').bind(account.id,account.role).run();
  for(const entry of made.families)await DB.prepare('INSERT INTO bingo_families (account_id,revision,document) VALUES (?,1,?)').bind(entry.accountId,JSON.stringify(entry.family)).run();
  const old=makeV5Fixture({gameId:crypto.randomUUID(),marker:crypto.randomUUID(),accounts}).game;await store.create(old);
  const config={version:1,enabled:true,environment:origin,ownerId:owner,gameId:game.id,profile:'duindorp-v22',marker:manifest.marker,expiresAt:Date.now()+3600000},env={DB,APP_URL:origin,MAIL_ENVIRONMENT:'staging',VLAMPIE_V5_REHEARSAL:JSON.stringify({version:1,enabled:true,environment:origin,ownerId:owner,gameId:old.id,profile:'duindorp-v22'}),VLAMPIE_V5_BROADCAST_REHEARSAL:JSON.stringify(config),PROGRAM_BROADCAST_CONFIGURATION:{version:1,enabled:true,url:'wss://isolated-tv.example.invalid',apiKey:'PRIVATE_TEST_KEY',apiSecret:'PRIVATE_TEST_SECRET_NOT_REAL_1234567890',hls:{root,egressRoot:'/out',signingSecret:'04'.repeat(32),tokenSeconds:14400}}};
  const clientId=crypto.randomUUID(),instanceId=crypto.randomUUID(),binding={clientId,instanceId,generation:1};await DB.prepare('INSERT INTO studio_outputs (owner_id,revision,document) VALUES (?,1,?)').bind(owner,JSON.stringify({producer:{id:clientId,instanceId,generation:1,gameId:game.id,until:Date.now()+3600000}})).run();
+ if(p6b)env.PROGRAM_BROADCAST_CONFIGURATION.url=origin.replace(/^https:/,'wss:');
  const upstream=[],ingresses=[],egresses=[];let delay=async()=>{};
- const fetcher=async(url,options)=>{const method=url.split('/').at(-1),body=JSON.parse(options.body);upstream.push({method,body});await delay(method);let value={};if(method==='ListIngress')value={items:ingresses};if(method==='CreateIngress'){value={...body,ingress_id:'IN_private',url:'https://isolated-tv.example.invalid/whip',stream_key:'synthetic-private-key'};ingresses.push(value);}if(method==='ListEgress')value={items:egresses};if(method==='StartEgress'){value={egress_id:'EG_private',status:'EGRESS_ACTIVE',room_name:body.room_name,egress:body};egresses.push(value);}if(method==='ListParticipants')value={participants:[{identity:'programme-'+game.id,tracks:[{sid:'TR_private_video',type:'VIDEO',name:PROGRAM_TRACK_NAMES.video},{sid:'TR_private_audio',type:'AUDIO',name:PROGRAM_TRACK_NAMES.audio}]}]};return Response.json(value);};
+ const fetcher=async(url,options)=>{const method=url.split('/').at(-1),body=JSON.parse(options.body);upstream.push({url,method,body});if(p6b){const u=new URL(url);assert.equal(u.origin,origin);assert.match(u.pathname,/^\/twirp\/livekit\.(?:RoomService|Ingress|Egress)\/[A-Za-z]+$/);}await delay(method);let value={};if(method==='ListIngress')value={items:ingresses};if(method==='CreateIngress'){value={...body,ingress_id:'IN_private',url:'https://isolated-tv.example.invalid/whip',stream_key:'synthetic-private-key',...ingressChange};ingresses.push(value);}if(method==='ListEgress')value={items:egresses};if(method==='StartEgress'){value={egress_id:'EG_private',status:'EGRESS_ACTIVE',room_name:body.room_name,egress:body};egresses.push(value);}if(method==='ListParticipants')value={participants:[{identity:'programme-'+game.id,tracks:[{sid:'TR_private_video',type:'VIDEO',name:PROGRAM_TRACK_NAMES.video},{sid:'TR_private_audio',type:'AUDIO',name:PROGRAM_TRACK_NAMES.audio}]}]};return Response.json(value);};
  const req=(kind,body={},id=game.id)=>new Request(origin+'/api/broadcast/'+id+'/'+kind,{method:kind==='status'?'GET':'POST',headers:{Origin:origin,'X-Milo-Broadcast':'1','Content-Type':'application/json'},...(kind==='status'?{}:{body:JSON.stringify(body)})});
  const invoke=async(kind,body={},identity={user:owner,admin:true},environment=env,id=game.id)=>{const response=await handleProgramBroadcast(req(kind,body,id),{...environment,AUTH_IDENTITY:identity},fetcher);return {status:response.status,data:await response.json()};};
  const control=(action,body={})=>invoke('control',{requestId:crypto.randomUUID(),...binding,action,...body}),read=async()=>(await store.game(game.id)).data;
  const media=async()=>{const current=await read(),directory=join(root,game.id,current.programBroadcast.generation);await mkdir(directory,{recursive:true});await writeFile(join(directory,'live.m3u8'),'#EXTM3U\n#EXT-X-TARGETDURATION:2\n#EXT-X-MEDIA-SEQUENCE:1\n#EXTINF:2.0,\nsegment_1.ts\n');await writeFile(join(directory,'segment_1.ts'),'synthetic media; no encoded-video claim');};
- return {DB,store,env,config,old,game,owner,family,binding,upstream,invoke,control,read,req,media,setDelay:value=>delay=value};
+ return {DB,store,env,config,old,game,owner,family,binding,upstream,ingresses,invoke,control,read,req,media,setDelay:value=>delay=value};
 }
 test('separate broadcast binding never upgrades the original fixture, a copied marker, production or an expired config',async t=>{
  const h=await fixture(t);assert(isVlampieV5BroadcastShow(h.env,h.game));assert(!isVlampieV5BroadcastShow(h.env,h.old));assert(!isVlampieV5BroadcastShow(h.env,{...h.game,technicalFixture:{...h.game.technicalFixture,marker:crypto.randomUUID()}}));assert.equal(vlampieV5Configuration(h.env,h.old.id).mode,undefined);
@@ -76,4 +79,26 @@ test('the actual bundled broadcast helper has exactly one guarded entrypoint and
 });
 test('a serialized or browser-forged self-hosted call setting cannot activate the private in-process transport exception',()=>{
  const trusted=privateRehearsalLivekitConfiguration({url:'wss://isolated-self-hosted.example.invalid',apiKey:'ONLY_TEST_KEY',apiSecret:'ONLY_TEST_NOT_REAL_SECRET_123456789012345'});assert(livekitConfigured(trusted));assert(!livekitConfigured(JSON.parse(JSON.stringify(trusted))));assert(!livekitConfigured({...trusted,privateRehearsal:true}));
+});
+
+// Provider responses are synthetic. These prove server routing and binding,
+// never actual WHIP publication or programme reception.
+test('P6B server returns the verified staging WHIP route with the original provider key, including ingress reuse',async t=>{
+ const h=await fixture(t,{p6b:true,ingressChange:{url:'https://milo.dgwebservices.nl/whip'}}),before=await h.read();
+ for(let i=0;i<2;i++){const r=await h.control('prepare');assert.equal(r.status,200);assert.equal(r.data.whip.url,origin+'/whip/synthetic-private-key');assert.equal(r.data.whip.bearerToken,'synthetic-private-key');}
+ assert.equal(h.ingresses.length,1);assert(h.upstream.every(x=>new URL(x.url).origin===origin&&new URL(x.url).pathname.startsWith('/twirp/livekit.')));
+ const after=await h.read();for(const key of ['state','books','results','plan','settings','orders'])assert.deepEqual(after[key],before[key]);
+ assert(!JSON.stringify(after).includes('synthetic-private-key'));
+});
+test('P6B refuses a wrong configured distribution origin before provider work',async t=>{
+ const h=await fixture(t,{p6b:true});h.env.PROGRAM_BROADCAST_CONFIGURATION.url='wss://milo.dgwebservices.nl';
+ const r=await h.control('prepare');assert.equal(r.status,503);assert.equal(r.data.error.code,'broadcast_configuration');assert.equal(h.upstream.length,0);
+});
+for(const [name,change]of Object.entries({foreignOrigin:{url:'https://foreign.example.invalid/whip'},wrongPath:{url:origin+'/other'},query:{url:origin+'/whip?token=forbidden'},fragment:{url:origin+'/whip#forbidden'},credentials:{url:'https://user:pass@milo.dgwebservices.nl/whip'},insecure:{url:'http://milo.dgwebservices.nl/whip'},encodedKey:{stream_key:'key/escape'},wrongRoom:{room_name:'programme-foreign'},wrongPublisher:{participant_identity:'foreign-publisher'},wrongName:{name:'foreign-source'},emptyId:{ingress_id:''}}))test('P6B refuses mismatched ingress '+name,async t=>{
+ const h=await fixture(t,{p6b:true,ingressChange:{url:origin+'/whip',...change}}),r=await h.control('prepare');assert.equal(r.status,502);assert.equal(r.data.error.code,'broadcast_upstream');assert(!r.data.whip);assert(!JSON.stringify(r.data).includes('synthetic-private-key'));
+});
+test('P6B refuses a reused foreign or ambiguous ingress without creating another',async t=>{
+ const h=await fixture(t,{p6b:true,ingressChange:{url:origin+'/whip'}});assert.equal((await h.control('prepare')).status,200);
+ h.ingresses[0].room_name='programme-foreign';let r=await h.control('prepare');assert.equal(r.status,409);assert.equal(r.data.error.code,'broadcast_source_conflict');assert.equal(h.ingresses.length,1);
+ h.ingresses[0].room_name='programme-'+h.game.id;h.ingresses.push({...h.ingresses[0],ingress_id:'IN_second'});r=await h.control('prepare');assert.equal(r.status,409);assert.equal(h.ingresses.length,2);
 });
