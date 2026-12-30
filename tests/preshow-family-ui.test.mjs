@@ -19,7 +19,7 @@ async function assets(){
  const result=await build({stdin:{resolveDir:root,loader:'jsx',contents:`import React from 'react';import {createRoot} from 'react-dom/client';import Family from './components/FamilyEntry.jsx';createRoot(document.getElementById('root')).render(<Family/>);`},bundle:true,minify:true,write:false,external:['/assets/*'],outdir:'out',format:'esm',target:'es2022',logLevel:'silent',define:{'process.env.NODE_ENV':'"production"'}});
  return compiled=result.outputFiles;
 }
-const scenarios=[{width:390,showState:'draft'},{width:1366,showState:'draft'},{width:390,showState:'archived'},{width:390,showState:'finished'},{width:390,showState:'cancelled'},{width:390,showState:'webrtc'},{width:390,showState:'other-brand-draft'}];
+const scenarios=[{width:360,showState:'draft'},{width:650,showState:'draft'},{width:651,showState:'draft'},{width:390,showState:'draft'},{width:1366,showState:'draft'},{width:390,showState:'archived'},{width:390,showState:'finished'},{width:390,showState:'cancelled'},{width:390,showState:'webrtc'},{width:390,showState:'other-brand-draft'}];
 for(const {width,showState} of scenarios)test(`family ${width}px ${showState} keeps the correct single receiver and original book history`,async t=>{
  const bundle=await assets(),browser=await chromium.launch({headless:true,...HARNESS_BROWSER_SIGNAL_OPTIONS});t.after(()=>browser.close());
  const page=await browser.newPage({viewport:{width,height:900},serviceWorkers:'block'}),DB=createSqliteDatabase(':memory:'),store=new BingoStore(DB),accountId=crypto.randomUUID(),profileId=crypto.randomUUID();
@@ -59,10 +59,14 @@ for(const {width,showState} of scenarios)test(`family ${width}px ${showState} ke
   await page.getByRole('navigation',{name:'Familie-app'}).getByRole('button',{name:'Boekjes',exact:true}).click();await expect(page.getByRole('heading',{name:'Mijn boekjes',exact:true})).toBeVisible();await expect(page.locator('.fam-book')).toHaveCount(1);
   await expect(stream).toHaveCount(0);assert.equal(iframes.length,0);assert.deepEqual((await store.game(game.id)).data.books,game.books);assert.deepEqual(errors,[]);assert.deepEqual(external,[]);assert(writes.every(write=>showState==='webrtc'&&write.path==='/api/broadcast/'+game.id+'/token'));await page.close();return;
  }
- await expect(stream).toHaveCount(1);await expect(stream).toBeVisible();
+ await expect(stream).toHaveCount(1);await expect(stream).toBeVisible();const receiverElement=await stream.elementHandle();
  assert.equal((await store.game(game.id)).data.status,'draft');assert.equal((await store.game(game.id)).data.startedAt,undefined);
  await page.getByRole('navigation',{name:'Familie-app'}).getByRole('button',{name:'Boekjes',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Mijn boekjes',exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'Boekje koppelen',exact:true})).toBeEnabled();await expect(stream).toHaveCount(1);
+ await expect(stream).toBeVisible();assert(await stream.evaluate((el,original)=>el===original,receiverElement),'book navigation retains the actual receiver element');
+ const qr=page.getByRole('button',{name:'Open QR-scanner',exact:true});await qr.scrollIntoViewIfNeeded();
+ assert(await qr.evaluate(el=>{const r=el.getBoundingClientRect();return [[r.x+r.width/2,r.y+r.height/2],[r.x+r.width/2,r.y+4],[r.right-4,r.y+r.height/2],[r.x+r.width/2,r.bottom-4],[r.x+4,r.y+r.height/2]].every(([x,y])=>{const hit=document.elementFromPoint(x,y);return hit===el||el.contains(hit);});}),'QR centre and edges must reach the control rather than the receiver');
+
  await page.getByRole('button',{name:'Boekje koppelen',exact:true}).click();const dialog=page.getByRole('dialog',{name:'Een eigen boekje voor iedere speler.',exact:true});await expect(dialog.getByRole('button',{name:'Koppel dit boekje',exact:true})).toBeEnabled();await dialog.getByRole('button',{name:'Sluiten',exact:true}).click();
  await page.getByRole('navigation',{name:'Familie-app'}).getByRole('button',{name:'Spelen',exact:true}).click();await expect(stream).toBeVisible();await expect(stream).toHaveCount(1);await expect(page.locator('.fam-program-video')).toHaveCount(0);
  assert.equal((await store.game(game.id)).data.status,'draft');assert.equal(iframes.length,1,'tab navigation keeps the same one programme receiver');assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
