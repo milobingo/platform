@@ -98,7 +98,7 @@ jobs:
       - name: Browser acceptance
         run: |
           node --test tests/family-otp-same-tab.test.mjs
-          node --test tests/preshow-ui.test.mjs tests/preshow-family-ui.test.mjs
+          node --test tests/preshow-ui.test.mjs tests/preshow-family-ui.test.mjs tests/vlampie-v51-audio-cache-ui.test.mjs
           node --test tests/vlampie-spreekkaarten-ui.test.mjs
           node --test tests/vlampie-v5-browser-attach.test.mjs tests/livekit-native-timers.test.mjs tests/vlampie-v5-native-prefetch-browser.test.mjs tests/vlampie-v5-webrtc-audio-pull.test.mjs tests/vlampie-v5-call-only-publisher-browser.test.mjs
           node --test tests/vlampie-v51-programme-pacing-browser.test.mjs tests/vlampie-v51-receiver-browser.test.mjs
