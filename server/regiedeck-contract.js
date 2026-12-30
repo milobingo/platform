@@ -3,7 +3,7 @@ import {preShowState,PRESHOW_COMMANDS} from './preshow.js';
 import {assertPreShowStartReady} from './preshow-media-scope.js';
 import {studioShow,studioStatus,validateStudioCommand} from './studio-3d-model.js';
 
-export const REGIEDECK_VERSION='2026.12.30.1';
+export const REGIEDECK_VERSION='2026.12.30.2';
 export const REGIEDECK_ACTIONS=Object.freeze(['pause','resume','draw','preshow','start','cue.next','camera.prepare','camera.take','studio.command','source.take','media.queue','media.prepare','media.take','media.pause','media.abort','moment','emergency']);
 const fail=(message,code='deck_action',status=409)=>{throw Object.assign(Error(message),{status,code});};
 export function assertRegiedeckAccess(env,game,identity){
