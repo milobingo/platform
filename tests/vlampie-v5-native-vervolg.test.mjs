@@ -25,3 +25,10 @@ test('V22 move preparation and recovery cannot start standalone game/audio autho
 test('private video capture is asynchronous, bounded and separate from any network or audio publisher',async()=>{
  const capture=await readFile(join(root,'VlampiePlatformCaptureV5.h'),'utf8');assert.match(capture,/FSlot Slots\[3\]/);assert.match(capture,/IsReady\(\)/);assert.match(capture,/Busy.exchange\(true\)/);assert.match(capture,/Async\(EAsyncExecution::ThreadPool/);assert.match(capture,/0700/);assert.match(capture,/int32 Width=1280,Height=720/);assert.match(capture,/Pixels.SetNumUninitialized\(Width\*this->Height\*4\)/);assert.match(capture,/Desc.Extent.X!=Width\|\|Desc.Extent.Y!=this->Height/);assert.match(capture,/Dropped/);assert.match(capture,/BindAppliedState/);assert.match(capture,/ERHIAccess::Unknown,ERHIAccess::CopySrc/);assert.match(capture,/ERHIAccess::CopySrc,Role==TEXT\("programme"\)\?ERHIAccess::Present:ERHIAccess::SRVMask/);assert.match(capture,/Binding.ExpiresAt<=UnixNow/);assert.match(capture,/BGRA8/);assert.match(capture,/TEXT\("appliedVersion"\)/);assert.doesNotMatch(capture.slice(capture.indexOf("    void OnFrame(")),/FScreenshotRequest|ReadPixels\(|https?:|WebSocket|PlayAudio|Socket|Wait\(/); // stop only waits for own pending file writer, never during capture
 });
+
+test('the native receipt identifies the running binary in modular and monolithic builds', async () => {
+  const bridge = await readFile(join(root, 'VlampiePlatformV5.inl'), 'utf8');
+  assert.match(bridge, /#if IS_MONOLITHIC[\s\S]*?RuntimeBinary = FPlatformProcess::ExecutablePath\(\);[\s\S]*?#else[\s\S]*?RuntimeBinary = FModuleManager::Get\(\)\.GetModuleFilename\(TEXT\("DuindorpLive"\)\);[\s\S]*?#endif/);
+  assert.match(bridge, /LoadFileToArray\(RuntimeBytes, \*RuntimeBinary\)/);
+  assert.match(bridge, /PlatformNativeBuildHash = PlatformSHA256\(RuntimeBytes\)/);
+});

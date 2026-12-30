@@ -13,6 +13,7 @@
 #include "VLicht.h"
 #include "V22Partituur.h"
 #include "Components/RectLightComponent.h"
+#include "VlampieDecor.h"
 
 // A permanent physical sign, independent of the lifetime of a game cue.
 // Only the eight bulb materials change during playback.
@@ -26,26 +27,35 @@ class FV14Sign
     V14Bulbs::Mode Mode=V14Bulbs::Mode::Auto;
     float SwitchTime=-10.f;
     float SwitchPower[8]={};
+    TOptional<FLinearColor> SignColor;
 
-    bool Build(UProceduralMeshComponent* Mesh,UMaterialInterface* Material)
+    bool BuildDlb(UProceduralMeshComponent* Mesh,UMaterialInterface* Material,const FString& File,
+        bool bSign,VlampieDecor::FMeshBudget& Budget)
     {
         TArray<uint8> Bytes;
-        const FString File=FPaths::ProjectContentDir()/TEXT("V14/Sign.dlb");
-        if (!FFileHelper::LoadFileToArray(Bytes,*File) || Bytes.Num()<8 || FMemory::Memcmp(Bytes.GetData(),"DLB2",4)!=0) return false;
+        if (!Budget.Read(File,Bytes) || FMemory::Memcmp(Bytes.GetData(),"DLB2",4)!=0) return false;
         FMemoryReader In(Bytes);
         In.Seek(4);
         int32 Parts=0;In<<Parts;
-        if (Parts!=20) return false;
+        if (bSign ? Parts!=20 : (Parts<1 || Parts>32)) return false;
+        const double Units=bSign?245.:100.;
         int32 Triangles=0;
         for(int32 Part=0;Part<Parts;++Part)
         {
             if (In.Tell()+44>Bytes.Num()) return false;
             int32 Zone=-1,Verts=0,Count=0;
             In<<Zone<<Verts<<Count;
-            if (Zone < -1 || Zone>7 || Verts<3 || Verts>65535 || Count<3 || Count%3 || Count>500000 ||
-                In.Tell()+32+18LL*Verts+2LL*Count>Bytes.Num()) return false;
+            if(bSign && Part>=12)
+            {
+                if(Zone<0 || Zone>7 || Bulbs[Zone].IsValid()) return false;
+            }
+            else if(Zone!=-1) return false;
+            if (Verts<3 || Verts>65535 || Count<3 || Count%3 || Count>500000 ||
+                Count/3>Budget.TrianglesLeft || In.Tell()+32+18LL*Verts+2LL*Count>Bytes.Num()) return false;
+            Budget.TrianglesLeft-=Count/3;
             float C[8];In.Serialize(C,sizeof(C));
-            for(float Component:C) if(!FMath::IsFinite(Component)) return false;
+            for(int32 K=0;K<8;++K)
+                if(!FMath::IsFinite(C[K]) || C[K]<0.f || C[K]>(K>=3 && K<6 ? 16.f : 1.f)) return false;
             TArray<FVector> P,N;
             TArray<int32> I;
             P.Reserve(Verts);N.Reserve(Verts);I.Reserve(Count);
@@ -53,17 +63,24 @@ class FV14Sign
             {
                 float V[3];In.Serialize(V,sizeof(V));
                 for (float Axis:V) if(!FMath::IsFinite(Axis)||FMath::Abs(Axis)>3.f) return false;
-                P.Emplace(V[0]*245.,V[1]*245.,V[2]*245.);
+                P.Emplace(V[0]*Units,V[1]*Units,V[2]*Units);
             }
             for (int32 J=0;J<Verts;++J)
             {
                 int16 V[3];In.Serialize(V,sizeof(V));
-                N.Emplace(V[0]/32767.,V[1]/32767.,V[2]/32767.);
+                const FVector Normal(V[0]/32767.,V[1]/32767.,V[2]/32767.);
+                if(Normal.SizeSquared()<.81 || Normal.SizeSquared()>1.21) return false;
+                N.Add(Normal);
             }
             for (int32 J=0;J<Count;++J)
             {
                 uint16 Index=0;In<<Index;
                 if (Index>=Verts) return false;
+                if (J%3==2)
+                {
+                    const FVector A=P[I[J-2]]-P[Index],B=P[I[J-1]]-P[Index];
+                    if(FVector::CrossProduct(A,B).SizeSquared()<=0.) return false;
+                }
                 I.Add(Index);
             }
             if (In.IsError()) return false;
@@ -75,19 +92,21 @@ class FV14Sign
             MI->SetScalarParameterValue(TEXT("Metaal"),C[6]);
             MI->SetScalarParameterValue(TEXT("Ruw"),C[7]);
             Mesh->SetMaterial(Part,MI);
-            if(Part<12) Metal[Part]=MI;
+            if(bSign && Part<12) Metal[Part]=MI;
             if (Zone>=0)
             {
-                if(Bulbs[Zone].IsValid()) return false;
                 Bulbs[Zone]=MI;
                 MI->SetVectorParameterValue(TEXT("Lamp"),FLinearColor(2.40f*C[3],1.32f*C[3],.45f*C[3]));
                 Last[Zone]=C[3];
             }
             Triangles+=Count/3;
         }
-        for(const auto& B:Bulbs) if (!B.IsValid()) return false;
         if (In.Tell()!=Bytes.Num() || In.IsError()) return false;
-        UE_LOG(LogTemp,Display,TEXT("V14 SIGN DATA | %d sections | %d triangles"),Parts,Triangles);
+        if(bSign)
+        {
+            for(const auto& B:Bulbs) if (!B.IsValid()) return false;
+            UE_LOG(LogTemp,Display,TEXT("V14 SIGN DATA | %d sections | %d triangles"),Parts,Triangles);
+        }
         return true;
     }
 
@@ -121,6 +140,66 @@ class FV14Sign
             if(!Light->IsRegistered())return false;
             Panels[I]=Light;
         }
+        return true;
+    }
+
+    static UProceduralMeshComponent* NewMesh(AActor* Owner)
+    {
+        auto* Mesh=NewObject<UProceduralMeshComponent>(Owner);
+        if(!Mesh) return nullptr;
+        Mesh->SetMobility(EComponentMobility::Movable);
+        Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Mesh->SetGenerateOverlapEvents(false);
+        Mesh->SetCanEverAffectNavigation(false);
+        Mesh->SetCastShadow(false);
+        return Mesh;
+    }
+
+    // Validate the entire decor before registering any geometry. Every component
+    // shares one owner so the existing sign visibility control and cleanup apply.
+    bool MountDecor(UWorld* World,UMaterialInterface* Material,const VlampieDecor::FDecor& Decor)
+    {
+        AActor* Owner=World->SpawnActor<AActor>();
+        if(!Owner) return false;
+        Mount=Owner;
+        auto* Mesh=NewMesh(Owner);
+        if(!Mesh || !Owner->SetRootComponent(Mesh)) return false;
+        Mesh->SetWorldLocation(FVector(867.,0.,698.)+Decor.Offset);
+        Mesh->SetWorldScale3D(FVector(Decor.Scale));
+
+        TArray<UProceduralMeshComponent*> Props;
+        VlampieDecor::FMeshBudget PropBudget;
+        for(const auto& Spec:Decor.Props)
+        {
+            auto* Prop=NewMesh(Owner);
+            if(!Prop) return false;
+            Prop->SetupAttachment(Mesh);
+            // Props use absolute studio coordinates even if the sign is moved or resized.
+            Prop->SetAbsolute(true,true,true);
+            Prop->SetRelativeLocationAndRotation(Spec.Position,Spec.Rotation);
+            Prop->SetRelativeScale3D(FVector(Spec.Scale));
+            if(Spec.Slot)
+            {
+                const FString Filename=FString::Printf(TEXT("Prop%d.dlb"),Spec.Slot);
+                if(!BuildDlb(Prop,Material,VlampieCustom::Path(*Filename),false,PropBudget)) return false;
+            }
+            else if(!VlampieDecor::BuildShape(Prop,Material,Spec)) return false;
+            Props.Add(Prop);
+        }
+        const FString File=Decor.bCustomSign ? VlampieCustom::Path(TEXT("Sign.dlb")) :
+            FPaths::ProjectContentDir()/TEXT("V14/Sign.dlb");
+        VlampieDecor::FMeshBudget SignBudget;
+        if(!BuildDlb(Mesh,Material,File,true,SignBudget)) return false;
+        Mesh->RegisterComponent();
+        if(!Mesh->IsRegistered()) return false;
+        for(auto* Prop:Props)
+        {
+            Prop->RegisterComponent();
+            if(!Prop->IsRegistered()) return false;
+        }
+        if(!CreatePanels(Owner,Mesh)) return false;
+        SignColor=Decor.Color;
+        Tune();
         return true;
     }
 public:
@@ -161,7 +240,7 @@ public:
         {
             if(!Metal[K].IsValid())return;
             auto* M=Metal[K].Get();
-            FLinearColor Hue(1.f,G,B);
+            const FLinearColor Hue=SignColor.IsSet()?SignColor.GetValue():FLinearColor(1.f,G,B);
             M->SetVectorParameterValue(TEXT("Tint"),Hue*Edge);
             M->SetVectorParameterValue(TEXT("Lamp"),Hue*(Gain*Fill*Amount));
             M->SetScalarParameterValue(TEXT("Metaal"),K==9 ? Metallic*.965f : Metallic);
@@ -188,25 +267,34 @@ public:
             if(C && C->GetStaticMesh() && C->GetStaticMesh()->GetName()==TEXT("SM_Studio_03_00")) {Old=C;break;}
         }
         if(!Old) return false;
-        AActor* Owner=World->SpawnActor<AActor>();
-        if(!Owner) return false;
-        Mount=Owner;
-        auto* Mesh=NewObject<UProceduralMeshComponent>(Owner);
-        Mesh->SetMobility(EComponentMobility::Movable);
-        Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-        Mesh->SetCanEverAffectNavigation(false);
-        Mesh->SetCastShadow(false);
-        Owner->SetRootComponent(Mesh);
-        if (!Build(Mesh,Material)) { Restore();return false; }
-        Mesh->SetWorldLocation(FVector(867.,0.,698.));
-        Mesh->RegisterComponent();
-        if (!Mesh->IsRegistered()) { Restore();return false; }
-        if (!CreatePanels(Owner,Mesh)) { Restore();return false; }
-        Tune();
+        const auto Settings=VlampieCustom::ReadJson(TEXT("Decor.json"),16384);
+        VlampieDecor::FDecor Decor;
+        const bool bCustom=Settings.IsValid() && VlampieDecor::Parse(*Settings,Decor) &&
+            MountDecor(World,Material,Decor);
+        if(!bCustom)
+        {
+            if(Settings.IsValid())
+            {
+                UE_LOG(LogTemp,Warning,TEXT("VLAMPIE DECOR | invalid local decor, restoring packaged sign"));
+                Restore();
+            }
+            if(!MountDecor(World,Material,VlampieDecor::FDecor{})) { Restore();return false; }
+        }
+        else
+        {
+            UE_LOG(LogTemp,Display,TEXT("VLAMPIE DECOR | custom sign %d | %d props"),int32(Decor.bCustomSign),Decor.Props.Num());
+        }
         Prior=Old;
         bPriorVisible=Old->IsVisible();
         Old->SetVisibility(false);
-        UE_LOG(LogTemp,Display,TEXT("V14 SIGN ONLINE | 96 bulbs | 8 circuits | SM_Studio_03_00 replaced"));
+        if(bCustom && Decor.bCustomSign)
+        {
+            UE_LOG(LogTemp,Display,TEXT("V14 SIGN ONLINE | custom sign | 8 circuits | SM_Studio_03_00 replaced"));
+        }
+        else
+        {
+            UE_LOG(LogTemp,Display,TEXT("V14 SIGN ONLINE | 96 bulbs | 8 circuits | SM_Studio_03_00 replaced"));
+        }
         return true;
     }
     void PlatformVisible(bool Visible){if(Mount.IsValid())Mount->SetActorHiddenInGame(!Visible);}
@@ -261,6 +349,7 @@ public:
         Prior.Reset();
         if (Mount.IsValid()) Mount->Destroy();
         Mount.Reset();
+        SignColor.Reset();
         for (auto& Panel:Panels) Panel.Reset();
         for (auto& M:Metal) M.Reset();
         for (auto& B:Bulbs) B.Reset();

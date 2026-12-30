@@ -1,8 +1,21 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {validateNativeCallMagic,isV51NativeBinding} from '../scripts/vlampie-v51/native-call-projection.mjs';
-import {BROADCAST_READY_FULL_GAME,ORIGINAL_PRIVATE_FIXTURE_GAME,PRIVATE_FIXTURE_ORIGIN} from '../scripts/vlampie-v5/private-fixture-targets.mjs';
+import {validateNativeCallMagic,isV51NativeBinding,validateNativeResultTimeline,validateNativeResultObservation} from '../scripts/vlampie-v51/native-call-projection.mjs';
+import {BROADCAST_READY_FULL_GAME,BROADCAST_READY_FULL_R5_GAME,ORIGINAL_PRIVATE_FIXTURE_GAME,PRIVATE_FIXTURE_ORIGIN} from '../scripts/vlampie-v5/private-fixture-targets.mjs';
+import {V51_REHEARSAL_TARGETS} from '../server/vlampie-v51-fixture.js';
 const now=1000000,binding={environment:PRIVATE_FIXTURE_ORIGIN,gameId:BROADCAST_READY_FULL_GAME};
+test('R5 uses the registered staging timeline and call schema without matching ordinary shows or other origins',()=>{
+ const r5={...binding,gameId:BROADCAST_READY_FULL_R5_GAME};
+ assert.equal(V51_REHEARSAL_TARGETS[r5.gameId],'9fe7da6c-adfd-48bc-81f7-ff1064065631');
+ const timeline={version:1,presentationId:v.callId,resultId:v.magicId,epoch:'10000000-0000-4000-8000-000000000033',
+  clockId:'10000000-0000-4000-8000-000000000044',positionMs:42000,durationMs:82000,playing:true,sampledAt:now};
+ assert.deepEqual(validateNativeResultTimeline(timeline,{binding:r5,now}),timeline);
+ assert.deepEqual(validateNativeCallMagic(v,{binding:r5,hold:'call',now}),v);
+ for(const other of [{...r5,environment:'https://example.invalid'},{...r5,gameId:ORIGINAL_PRIVATE_FIXTURE_GAME}]){
+  assert.throws(()=>validateNativeResultTimeline(timeline,{binding:other,now}));
+  assert.throws(()=>validateNativeCallMagic(v,{binding:other,hold:'call',now}));
+ }
+});
 const v={version:1,callId:'10000000-0000-4000-8000-000000000001',magicId:'10000000-0000-4000-8000-000000000002',choice:'stars',startedAt:now-1000,durationMs:9000,elapsedMs:1000,boundToLiveCall:true};
 test('public visual envelope forwards only the exact live-call data and no private fields',()=>{assert.deepEqual(validateNativeCallMagic(v,{binding,hold:'call',now}),v);assert.equal(validateNativeCallMagic(null,{binding,hold:null,now}),null);assert.throws(()=>validateNativeCallMagic({...v,childName:'not allowed'},{binding,hold:'call',now}));});
 test('wrong show, environment or hold refuses public magic before native delivery',()=>{for(const options of [{binding:{...binding,gameId:ORIGINAL_PRIVATE_FIXTURE_GAME},hold:'call',now},{binding:{...binding,environment:'https://milo.dgwebservices.nl'},hold:'call',now},{binding,hold:null,now},{binding,hold:'pause',now}])assert.throws(()=>validateNativeCallMagic(v,options));assert.equal(isV51NativeBinding(binding),true);});
@@ -17,7 +30,6 @@ test('actual sidecar projection then adapter preserves public visual and call li
  const old={...b,gameId:ORIGINAL_PRIVATE_FIXTURE_GAME},legacy=structuredClone(value);legacy.gameId=legacy.snapshot.gameId=old.gameId;delete legacy.snapshot.callMagic;
  assert.deepEqual(new DuindorpProjection(old,{now:()=>now}).translate(nativePacket(legacy,old)).snapshot.audio,{owner:'existing-output',speaking:false,mouth:0});
 });
-import {validateNativeResultTimeline,validateNativeResultObservation} from '../scripts/vlampie-v51/native-call-projection.mjs';
 import {nativeRequest} from '../scripts/studio-3d/sidecar.mjs';
 const timeline={version:1,presentationId:v.callId,resultId:v.magicId,epoch:'10000000-0000-4000-8000-000000000004',clockId:'10000000-0000-4000-8000-000000000006',positionMs:82000,durationMs:82000,playing:false,sampledAt:now};
 test('external result clock is confined to the new fixtures and rejects malformed position, identity and hidden data',()=>{

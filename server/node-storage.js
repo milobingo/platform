@@ -366,8 +366,11 @@ export async function createLocalObjectStore(directory) {
           try { writeFileSync(handle, JSON.stringify(next)); fsyncSync(handle); }
           finally { closeSync(handle); }
           renameSync(temporary, path);
-          const directoryHandle = openSync(root, 'r');
-          try { fsyncSync(directoryHandle); } finally { closeSync(directoryHandle); }
+          // Windows can flush the file and atomically replace it, but Node cannot flush a directory handle there.
+          if (process.platform !== 'win32') {
+            const directoryHandle = openSync(root, 'r');
+            try { fsyncSync(directoryHandle); } finally { closeSync(directoryHandle); }
+          }
         } finally { removeSync(temporary); }
         return objectView(next, false);
       });

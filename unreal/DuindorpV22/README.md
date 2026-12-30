@@ -5,6 +5,45 @@ platformmodus. Dit pakket bevat **geen volledig Unreal-contentproject**. Het
 originele bronmanifest staat in `Original-Source-SHA256.json`; de oorspronkelijke
 bestanden worden niet aangepast om controlefouten te verbergen.
 
+## Lokaal decor en aanvullende spellen op Windows
+
+De Win64-speler leest bij het openen optionele UTF-8-bestanden uit
+`%LOCALAPPDATA%\VlampieStudio\StudioCustom\v1`. Wijzig bestanden tussen
+repetities. Zonder deze map blijven het meegeleverde bord, de schermtitel
+en de zeven oorspronkelijke spellen beschikbaar.
+
+- `Title.json` bevat bijvoorbeeld `{"version":1,"title":"Vlampie’s Oudejaarsbingo"}`
+  voor de titels in beeld. De letters op het fysieke bord zijn onderdeel van de geometrie.
+- `Decor.json` bepaalt de opstelling. De maten zijn in centimeters, de rotaties
+  in graden. Het bord heeft een relatieve verschuiving en schaal. Geef voor
+  maximaal acht losse objecten de positie van het middelpunt op. De opties
+  voor `shape` zijn `box`, `sphere` en `cylinder`.
+
+```json
+{
+  "version": 1,
+  "sign": {"offset": [0,0,0], "scale": 0.86, "color": "#80d6fc"},
+  "props": [
+    {"shape":"cylinder","position":[150,-320,60],"rotation":[0,0,0],"size":[72,72,120],"color":"#d99e3d"}
+  ]
+}
+```
+
+Voor een eigen bord zet je `custom` in `sign` op `true` en plaats je
+`Sign.dlb` in dezelfde map. Voor een eigen voorwerp vervang je de hele
+vermelding door bijvoorbeeld `{"slot":1,"position":[150,-320,60],"scale":1}`
+en lever je `Prop1.dlb` aan. De speler accepteert DLB2 met acht
+lampgroepen voor een bord en uitsluitend statische secties voor voorwerpen.
+Ongeldige decorinstellingen leiden tot het standaarddecor.
+
+Bij koppeling kan `Games.json` maximaal 32 extra codes voor de bestaande
+V22-speler registreren. Een voorbeeld van de indeling is
+`{"version":1,"games":[{"id":"sneeuwrace","min":2,"max":6,"minSeconds":30,"maxSeconds":90}]}`.
+Het bestand registreert alleen capaciteit en tijdsgrenzen. Geometrie, spelregels,
+officiële uitslag en vrijgave blijven afhankelijk van de exporteur, server,
+regie en afzonderlijke repetitie per spel. Houd de oorspronkelijke bronset
+intact. Nieuwe spelinhoud vereist een eigen versie en controles.
+
 ## Versie en installatie
 
 V22 gebruikt Unreal **5.9.0 Preview 2, CL60738873, ++UE5+Release-5.9**.
@@ -19,9 +58,34 @@ bash unreal/DuindorpV22/Build-PlatformStudio.sh \
 ```
 
 De voorbereiding weigert een bestaande doelmap, een andere enginebuild en
-ontbrekende V22-content. De bronreceipt zegt nadrukkelijk `compiled:false` totdat
-een echte build is uitgevoerd. Bouw op Windows dezelfde `DuindorpLiveEditor`
-Development-target via de `Build.bat` van deze gecontroleerde engine.
+ontbrekende V22-content. De bronreceipt registreert voorbereiding met
+`compiled:false`. Het Windows-bouwscript gebruikt dezelfde verifieerbare
+bronvoorbereiding en verpakt het Win64 Game-target met DirectX 12 en Shader
+Model 6. Geef een originele V22-projectmap en een nieuwe uitvoermap op.
+
+```powershell
+& .\unreal\DuindorpV22\Build-PlatformStudio.ps1 `
+  -SourceProjectRoot 'D:\V22-origineel\project' `
+  -EngineRoot 'D:\UE_5.9.0-preview-2' `
+  -OutputDirectory 'D:\Vlampie-builds\V22-Development' `
+  -ScratchRoot 'D:\Vlampie-cache\UE5' `
+  -Configuration Development
+```
+
+Development en Shipping houden elk een eigen projectkopie, logboek en pakket.
+Voor beide gebruikt Unreal dezelfde lokale cache voor afgeleide gegevens
+wanneer de werkmappen onder de `.cache` van de werkruimte staan. Bij een
+externe werkmap staat `v22-ue-60738873` onder `-ScratchRoot`. Bewaar die map
+voor volgende builds. Unreal bepaalt zelf welke gegevens het kan hergebruiken.
+De C++-compilatie en de controle van de pakketbestanden blijven afzonderlijke stappen.
+
+Start het verpakte `DuindorpLive.exe` uit de uitvoermap. Gebruik
+`-Configuration Shipping` voor het releaseprofiel. De pakket-receipt bevat de
+SHA-256 van elk verpakt bestand, inclusief losse DLL's en assets, met
+uitzondering van de receipt zelf. `Assert-PlatformStudioPackage` in
+`Package-Inventory.ps1` controleert de volledige uitvoermap. De geïntegreerde
+studiereceipt gebruikt de hash van de werkelijk draaiende gamebinary, of de
+hash van de module-DLL wanneer die los geladen wordt in de editor.
 
 ## Aansluiten zonder nieuwe spelstaat of tweede geluid
 
@@ -238,3 +302,22 @@ blijft beschikbaar onder
 `/workspace/Vlampie/Codex-V5-Rehearsal-20261215/full-v22-773d0d76`, met verwijzing
 naar originele Content en zonder credentials. De pod en andere projecten zijn
 niet gestopt of gewijzigd.
+
+## Win64-speler na het verpakken controleren
+
+Voer vanuit de repository in PowerShell de offline proef uit met een nieuwe
+bewijsmap buiten het pakket. Geef bij Shipping de door electron-builder
+verpakte kopie in `win-unpacked\resources\StudioRuntime` op.
+
+```powershell
+& .\unreal\DuindorpV22\Test-PlatformStudioBoot.ps1 -Configuration Shipping `
+    -PackageRoot $shippingRoot -EvidenceDirectory $newEvidenceDirectory
+```
+
+De proef verifieert de pakketbestanden, start de interne gamebinary zonder
+showkoppeling en vraagt via de V22-inspectie twee verschillende beelden op.
+Beide PNG's moeten 1280 × 720 zijn. Alleen na een normale afsluiting slaagt
+de proef. Development vereist bovendien de logregels voor de engineversie,
+het level, D3D12/SM6, de studio en de twee camerawissels. Shipping kan zonder
+UE-log werken. In dat geval beschrijft het rapport het aangevraagde level
+en renderer. De vastgelegde beelden bevestigen dan alleen de camera-uitvoer.

@@ -1,7 +1,8 @@
 /** Private V22 geometry contract. This module never draws a winner, runs TTS or executes a generator. */
 import {createHash} from 'node:crypto';
 import {readFile,lstat,realpath} from 'node:fs/promises';
-import {resolve,sep} from 'node:path';
+import {basename,dirname,resolve,sep} from 'node:path';
+import {assertPrivateWindowsAcl} from '../studio-3d/private-file.mjs';
 const UUID=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const fail=message=>{throw Object.assign(Error(message),{safeForLog:true});};
 export const V22_RESULT_GAMES=Object.freeze([
@@ -28,15 +29,32 @@ export function inspectV22Geometry(bytes){
  for(let frame=0;frame<frameCount;frame++){floats(6);const seen=new Set();for(let j=0;j<=objectCount;j++){const k=i32();if(k===-1)break;if(k<0||k>=objectCount||seen.has(k)||j===objectCount)fail('Invalid duplicate V22 frame object.');seen.add(k);const shown=i32();if(shown!==0&&shown!==1)fail('Invalid V22 visibility.');if(shown)floats(10);}}
  if(at!==bytes.length)fail('V22 geometry has trailing or missing frames.');return {frameCount,objectCount,fps:30,bytes:bytes.length,crc32:crc32(bytes),sha256:createHash('sha256').update(bytes).digest('hex')};
 }
-export async function privateResultPath(base,file){const path=resolve(base,file);if(!path.startsWith(base+sep))fail('Private V22 artifact path escaped its directory.');const st=await lstat(path);if(!st.isFile()||st.isSymbolicLink()||st.nlink!==1||process.platform!=='win32'&&((st.mode&0o077)||process.getuid&&st.uid!==process.getuid())||await realpath(path)!==path)fail('V22 artifacts must be owned private regular files.');return path;}
+async function regularResultPath(base,file){
+ const path=resolve(base,file);
+ if(!path.startsWith(base+sep))fail('Private V22 artifact path escaped its directory.');
+ const st=await lstat(path);
+ if(!st.isFile()||st.isSymbolicLink()||st.nlink!==1||process.platform!=='win32'&&((st.mode&0o077)||process.getuid&&st.uid!==process.getuid())||await realpath(path)!==path)fail('V22 artifacts must be owned private regular files.');
+ return path;
+}
+export async function privateResultPath(base,file){
+ const path=await regularResultPath(base,file);
+ await assertPrivateWindowsAcl(dirname(path),[basename(path)]);
+ return path;
+}
 const privatePath=privateResultPath;
 /** A source manifest is explicit: absent full V22 source means no advertised native games. */
 export async function verifiedResultSource(directory){
  if(!directory)return [];
  const base=resolve(directory),path=await privatePath(base,'source-v22.json'),m=JSON.parse(await readFile(path,'utf8'));
  if(m.version!==1||m.profile!=='duindorp-v22'||m.sourceVersion!==22||m.geometryOnly!==true||m.localWinnerSelection!==false||m.localAudio!==false||!Array.isArray(m.files)||m.files.length<6||m.files.length>64||!['regie.py','media22.py','control22.py','podium.js','machines.js','duels.js'].every(name=>m.files.some(x=>x.path==='show/'+name)))fail('A complete explicit V22 geometry-only source manifest is required.');
- for(const f of m.files){if(typeof f.path!=='string'||!/^[-a-zA-Z0-9_./]+$/.test(f.path)||!/^\w[\w/.-]*$/.test(f.path)||! /^[a-f0-9]{64}$/.test(f.sha256||''))fail('Invalid V22 source manifest.');const raw=await readFile(await privatePath(base,f.path));if(createHash('sha256').update(raw).digest('hex')!==f.sha256)fail('V22 generator source hash differs from its manifest.');}
- if(m.exporter){if(m.exporter.version!=='v5-end-exclusive-1'||m.exporter.path!=='show/export-v5.cjs'||! /^[a-f0-9]{64}$/.test(m.exporter.sha256||'')||createHash('sha256').update(await readFile(await privatePath(base,m.exporter.path))).digest('hex')!==m.exporter.sha256)fail('The V5 exporter differs from its pinned source.');}
+ for(const f of m.files)if(typeof f.path!=='string'||!/^[-a-zA-Z0-9_./]+$/.test(f.path)||!/^\w[\w/.-]*$/.test(f.path)||! /^[a-f0-9]{64}$/.test(f.sha256||''))fail('Invalid V22 source manifest.');
+ if(m.exporter&&(m.exporter.version!=='v5-end-exclusive-1'||m.exporter.path!=='show/export-v5.cjs'||! /^[a-f0-9]{64}$/.test(m.exporter.sha256||'')))fail('The V5 exporter differs from its pinned source.');
+ await assertPrivateWindowsAcl(base,[...m.files.map(f=>f.path),...(m.exporter?[m.exporter.path]:[])]);
+ for(const f of m.files){
+  const raw=await readFile(await regularResultPath(base,f.path));
+  if(createHash('sha256').update(raw).digest('hex')!==f.sha256)fail('V22 generator source hash differs from its manifest.');
+ }
+ if(m.exporter&&createHash('sha256').update(await readFile(await regularResultPath(base,m.exporter.path))).digest('hex')!==m.exporter.sha256)fail('The V5 exporter differs from its pinned source.');
  if(!Array.isArray(m.games)||m.games.some(id=>!V22_RESULT_GAMES.some(g=>g.id===id))||new Set(m.games).size!==m.games.length)fail('Invalid V22 source game catalog.');return {...m,sourceFingerprint:createHash('sha256').update(JSON.stringify(m.files)).digest('hex')};
 }
 /** Source integrity is not a native rehearsal. Only explicit, source/build-bound approvals advertise games. */
@@ -57,9 +75,12 @@ export async function resultSourceCapabilities(directory){
 }
 export async function loadResultArtifact(directory,p){
  if(!directory)fail('No complete V22 result artifact directory is configured.');
- const base=resolve(directory),path=await privatePath(base,p.id+'/manifest.json');if((await lstat(path)).size>262144)fail('The native result manifest exceeds its private bound.');const m=JSON.parse(await readFile(path,'utf8')),fingerprint=resultFingerprint(p),spec=V22_RESULT_GAMES.find(g=>g.id===p.gameCode);
+ const base=resolve(directory),manifest=p.id+'/manifest.json',binary=p.id+'/geometry.bin',path=await regularResultPath(base,manifest);
+ await assertPrivateWindowsAcl(base,[manifest,binary]);
+ if((await lstat(path)).size>262144)fail('The native result manifest exceeds its private bound.');
+ const m=JSON.parse(await readFile(path,'utf8')),fingerprint=resultFingerprint(p),spec=V22_RESULT_GAMES.find(g=>g.id===p.gameCode);
  if(!spec||m.version!==1||m.profile!=='duindorp-v22'||m.sourceVersion!==22||m.preparationHash!==fingerprint||m.gameCode!==p.gameCode||m.resultId!==p.resultId||m.winnerId!==p.winnerId||m.seed!==p.seed||m.winnerIndex!==p.entrants.findIndex(e=>e.id===p.winnerId)||m.entrantOrderHash!==resultEntrantOrderHash(p)||m.localAudio!==false||m.localWinnerSelection!==false||m.durationSeconds!==p.durationSeconds||!Number.isInteger(m.durationSeconds)||m.durationSeconds<spec.minSeconds||m.durationSeconds>spec.maxSeconds||m.totalSeconds!==m.durationSeconds+22||typeof m.title!=='string'||m.title.length>100||typeof m.rule!=='string'||m.rule.length>300||/[\p{Cc}]/u.test(m.title+m.rule))fail('The native artifact is not bound to this exact official result.');
- const file=await privatePath(base,p.id+'/geometry.bin');if((await lstat(file)).size>256*1024*1024)fail('V22 geometry exceeds its private size limit.');const bytes=await readFile(file),geometry=inspectV22Geometry(bytes);
+ const file=await regularResultPath(base,binary);if((await lstat(file)).size>256*1024*1024)fail('V22 geometry exceeds its private size limit.');const bytes=await readFile(file),geometry=inspectV22Geometry(bytes);
  if(geometry.sha256!==m.sha256||geometry.frameCount!==m.totalSeconds*30||geometry.objectCount!==m.objectCount)fail('Native V22 artifact hash or frame count differs.');
  return {version:1,profile:'duindorp-v22',preparationHash:fingerprint,path:file,...geometry,winnerId:p.winnerId,seed:p.seed,winnerIndex:m.winnerIndex,entrantOrderHash:m.entrantOrderHash,durationSeconds:m.durationSeconds,totalSeconds:m.totalSeconds,title:m.title,rule:m.rule,...(m.sourceFingerprint?{sourceFingerprint:m.sourceFingerprint,exporterVersion:m.exporterVersion,exporterSha256:m.exporterSha256}:{})};
 }

@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
-import {mkdtemp,mkdir,writeFile,readFile,rm,chmod} from 'node:fs/promises';
-import {tmpdir} from 'node:os';
+import {mkdir,writeFile,readFile,rm,mkdtemp,readdir,rename} from 'node:fs/promises';
 import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {createServer} from 'node:http';
-import {DuindorpProjection,createAdapter,fileNativeReceiver,filePrivateResultReceiver,validateNativeReceipt,nativeCapabilities,DUINDORP_CAPABILITIES} from '../scripts/vlampie-v5/adapter.mjs';
+import {tmpdir} from 'node:os';
+import {atomicJson,DuindorpProjection,createAdapter,fileNativeReceiver,filePrivateResultReceiver,validateNativeReceipt,nativeCapabilities,DUINDORP_CAPABILITIES} from '../scripts/vlampie-v5/adapter.mjs';
 import {FakeDuindorpNative,startFakeNative,fakeHttpApply} from '../scripts/vlampie-v5/fake-native.mjs';
 import {startSidecar,nativePacket} from '../scripts/studio-3d/sidecar.mjs';
 import {V22_RESULT_GAMES,canonicalPrivateResult,resultFingerprint,resultEntrantOrderHash,inspectV22Geometry,loadResultArtifact,resultSourceCapabilities} from '../scripts/vlampie-v5/result-artifacts.mjs';
@@ -14,8 +15,43 @@ import {createHash} from 'node:crypto';
 import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import {duplicateDigest} from '../scripts/vlampie-v5/duplicate-result-probe.mjs';
+import {grantFixtureEveryoneRead,makeStudioPrivateFixture} from './helpers/studio-private-fixture.mjs';
+
+test('Windows native IPC retries a sharing collision with the same staged bytes and sequence', async t => {
+ const folder=await mkdtemp(join(tmpdir(),'vlampie-native-json-'));
+ t.after(()=>rm(folder,{recursive:true,force:true}));
+ const target=join(folder,'platform-v5.json'), staged=new Set();
+ await atomicJson(target,{sequence:1});
+ const failures=['EPERM','EACCES','EBUSY'];
+ await atomicJson(target,{sequence:2},{platform:'win32',replace:async(src,dst)=>{
+  staged.add(src);
+  assert.equal(await readFile(dst,'utf8'),'{"sequence":1}');
+  assert.equal(await readFile(src,'utf8'),'{"sequence":2}');
+  if(failures.length)throw Object.assign(Error('reader active'),{code:failures.shift()});
+  await rename(src,dst);
+ }});
+ assert.equal(staged.size,1);
+ assert.equal(await readFile(target,'utf8'),'{"sequence":2}');
+ assert.deepEqual(await readdir(folder),['platform-v5.json']);
+});
+
+test('permanent native IPC failures keep the last packet, bound retries and leave no partial files', async t => {
+ const folder=await mkdtemp(join(tmpdir(),'vlampie-native-json-'));
+ t.after(()=>rm(folder,{recursive:true,force:true}));
+ const target=join(folder,'binding-v5.json');
+ await atomicJson(target,{sequence:10});
+ for(const [platform,code,expected] of [['win32','EPERM',6],['win32','ENOSPC',1],['linux','EBUSY',1]]){
+  let attempts=0;
+  await assert.rejects(atomicJson(target,{sequence:11},{platform,replace:async()=>{
+   attempts++;throw Object.assign(Error('sharing failure'),{code});
+  }}),{code});
+  assert.equal(attempts,expected);
+  assert.equal(await readFile(target,'utf8'),'{"sequence":10}');
+  assert.deepEqual(await readdir(folder),['binding-v5.json']);
+ }
+});
 const B={gameId:'10000000-0000-4000-8000-000000000001',engineId:'10000000-0000-4000-8000-000000000002',generation:3,environment:'https://staging.example.test'};
-function packet(b=B){const now=Date.now();return {version:1,gameId:b.gameId,environment:b.environment,generation:b.generation,serverTime:now,grant:{role:'engine',expiresAt:now+3600000},snapshot:{schemaVersion:1,profile:'duindorp-v22',brandId:'vlampie',gameId:b.gameId,environment:b.environment,generation:b.generation,version:{game:1,studio:1},roundIndex:0,goalIndex:0,epoch:randomUUID(),drawn:[],lastNumber:null,commitId:null,phase:'playing',hold:null,scene:'drawing',programme:{source:'2d',camera:'wide'},preview:{camera:null},audio:{owner:'existing-output',speaking:false,mouth:0},replayEffects:false},commands:[]};}
+function packet(b=B,now=Date.now()){return {version:1,gameId:b.gameId,environment:b.environment,generation:b.generation,serverTime:now,grant:{role:'engine',expiresAt:now+3600000},snapshot:{schemaVersion:1,profile:'duindorp-v22',brandId:'vlampie',gameId:b.gameId,environment:b.environment,generation:b.generation,version:{game:1,studio:1},roundIndex:0,goalIndex:0,epoch:randomUUID(),drawn:[],lastNumber:null,commitId:null,phase:'playing',hold:null,scene:'drawing',programme:{source:'2d',camera:'wide'},preview:{camera:null},audio:{owner:'existing-output',speaking:false,mouth:0},replayEffects:false},commands:[]};}
 function commit(p,n){p.snapshot.drawn.push(n);p.snapshot.lastNumber=n;p.snapshot.commitId=randomUUID();p.snapshot.version.game++;p.serverTime=Date.now();return p;}
 
 test('canonical indices have one explicit boundary; goal change preserves the round register',()=>{
@@ -40,18 +76,31 @@ test('pause, reconnect and restart restore without reveal or audio replay',()=>{
  let clock=Date.now();const p=packet(),map=new DuindorpProjection(B,{now:()=>clock});map.translate(p);commit(p,16);p.snapshot.hold='pause';assert.equal(map.translate(p).reveal,null);p.snapshot.hold=null;p.snapshot.version.game++;assert.equal(map.translate(p).reveal,null);
  clock+=3000;commit(p,31);assert.equal(map.translate(p).reveal,null);const restarted=new DuindorpProjection(B,{journal:structuredClone(map.journal),now:()=>clock});const q=restarted.translate(p);assert.equal(q.reveal,null);assert.equal(q.recovery,true);assert.equal(q.replayAudio,false);assert.deepEqual(q.snapshot.drawn,[16,31]);
 });
-async function fixture(t){
- const dir=await mkdtemp(join(tmpdir(),'vlampie-v5-adapter-'));let p;const received=[];let privatePresentation=null,sidecarClock=0;
- const server=createServer(async(req,res)=>{const a=[];for await(const c of req)a.push(c);const body=JSON.parse(Buffer.concat(a).toString());received.push({body,headers:req.headers});assert.equal(req.url,'/api/studio-3d/engine');assert.equal(req.headers.cookie,undefined);res.writeHead(200,{'Content-Type':'application/json'});p.serverTime=Date.now();res.end(JSON.stringify(body.action==='presentation'?{...p,privatePresentation}:p));});
- await new Promise(ok=>server.listen(0,'127.0.0.1',ok));const b={...B,environment:'http://127.0.0.1:'+server.address().port};p=packet(b);
- const localTokenFile=join(dir,'native-token'),sidecar=await startSidecar({origin:b.environment,environment:b.environment,gameId:b.gameId,engineId:b.engineId,generation:b.generation,allowLocalHttp:true,port:0,grantTokenFile:join(dir,'grant'),localTokenFile,sequenceFile:join(dir,'sidecar-seq')},{grantToken:'isolated-fake-grant-token-1234567890',localToken:'isolated-private-loopback-token-123456',now:()=>Date.now()+sidecarClock});
- const fake=await startFakeNative(b);const config={...b,sidecarUrl:'http://127.0.0.1:'+sidecar.port+'/bridge',localTokenFile,journalFile:join(dir,'adapter-journal'),nativeDirectory:join(dir,'native')};
- t.after(async()=>{await fake.close();await sidecar.close();server.closeAllConnections();await new Promise(ok=>server.close(ok));await rm(dir,{recursive:true,force:true});});
- return {p,b,dir,received,fake,config,expireNativeLease:()=>{sidecarClock+=11000;},setPrivateResult:value=>{privatePresentation=value;},adapter:await createAdapter(config,{nativeApply:fakeHttpApply(fake)})};
+async function fixture(t,{now=()=>Date.now()}={}){
+ const dir=await makeStudioPrivateFixture('vlampie-v5-adapter-');let p,sidecar,fake;const received=[];let privatePresentation=null,sidecarClock=0;
+ const server=createServer(async(req,res)=>{const a=[];for await(const c of req)a.push(c);const body=JSON.parse(Buffer.concat(a).toString());received.push({body,headers:req.headers});assert.equal(req.url,'/api/studio-3d/engine');assert.equal(req.headers.cookie,undefined);res.writeHead(200,{'Content-Type':'application/json'});p.serverTime=now();res.end(JSON.stringify(body.action==='presentation'?{...p,privatePresentation}:p));});
+ t.after(async()=>{await fake?.close();await sidecar?.close();server.closeAllConnections();if(server.listening)await new Promise(ok=>server.close(ok));await rm(dir,{recursive:true,force:true});});
+ await new Promise(ok=>server.listen(0,'127.0.0.1',ok));const b={...B,environment:'http://127.0.0.1:'+server.address().port};p=packet(b,now());
+ const localTokenFile=join(dir,'native-token');sidecar=await startSidecar({origin:b.environment,environment:b.environment,gameId:b.gameId,engineId:b.engineId,generation:b.generation,allowLocalHttp:true,port:0,grantTokenFile:join(dir,'grant'),localTokenFile,sequenceFile:join(dir,'sidecar-seq')},{grantToken:'isolated-fake-grant-token-1234567890',localToken:'isolated-private-loopback-token-123456',now:()=>now()+sidecarClock});
+ fake=await startFakeNative(b,{now});const config={...b,sidecarUrl:'http://127.0.0.1:'+sidecar.port+'/bridge',localTokenFile,journalFile:join(dir,'adapter-journal'),nativeDirectory:join(dir,'native')};
+ return {p,b,dir,received,fake,config,expireNativeLease:()=>{sidecarClock+=11000;},setPrivateResult:value=>{privatePresentation=value;},adapter:await createAdapter(config,{now,nativeApply:fakeHttpApply(fake)})};
 }
 test('real loopback sidecar → adapter → simulated native: 1,15,16,31 exactly once, N31 last',async t=>{
- const f=await fixture(t);await f.adapter.step();let officialAnnouncements=0;
- for(const n of [1,15,16,31]){f.p.snapshot.scene='spin';f.p.snapshot.pending={number:n,token:'not-for-native'};let x=await f.adapter.step();assert.equal(x.presentation.reveal,null);assert.equal(x.presentation.snapshot.lastNumber,f.p.snapshot.drawn.at(-1)??null);delete f.p.snapshot.pending;f.p.snapshot.scene='drawing';commit(f.p,n);officialAnnouncements++;await f.adapter.step();await f.adapter.step();}
+ let clock=Date.now();
+ const f=await fixture(t,{now:()=>clock});
+ await f.adapter.step();
+ let officialAnnouncements=0;
+ for(const n of [1,15,16,31]){
+  clock+=100;
+  f.p.snapshot.scene='spin';f.p.snapshot.pending={number:n,token:'not-for-native'};
+  const spinning=await f.adapter.step();
+  assert.equal(spinning.presentation.reveal,null);
+  assert.equal(spinning.presentation.snapshot.lastNumber,f.p.snapshot.drawn.at(-1)??null);
+  clock+=100;
+  delete f.p.snapshot.pending;f.p.snapshot.scene='drawing';commit(f.p,n);
+  officialAnnouncements++;
+  await f.adapter.step();await f.adapter.step();
+ }
  assert.deepEqual(f.fake.native.state.drawn,[1,15,16,31]);assert.equal(f.fake.native.state.lastNumber,31);assert.equal(f.fake.native.state.letter,'N');assert.equal(f.fake.native.state.reveals.length,4);assert.equal(new Set(f.fake.native.state.reveals).size,4);assert.equal(f.fake.native.state.playedAudio,0);assert.equal(officialAnnouncements,4);assert.equal(f.adapter.status.applied,true);assert.equal(f.adapter.status.programme,'2d-not-verified');assert.equal(f.fake.native.state.cells.filter(c=>c.drawn).length,4);
  assert.deepEqual(f.received[0].body.capabilities.functions,[]);assert.ok(f.received.some(x=>x.body.build==='Duindorp-V22-SIMULATED-receiver'));
  const sequences=f.received.map(x=>x.body.sequence);assert.equal(new Set(sequences).size,sequences.length);assert.equal(f.received.every(x=>!Object.hasOwn(x.body,'proof')),true);
@@ -90,9 +139,31 @@ test('wrong native number stops further presentation; no new platform request on
  const adapter=await createAdapter({...f.config,journalFile:join(f.dir,'mismatch-journal')},{nativeApply:async p=>({...f.fake.native.apply(p),lastNumber:31})});await assert.rejects(adapter.step(),/differs/);const count=f.received.length;await assert.rejects(adapter.step(),/stopped/);assert.equal(f.received.length,count);assert.equal(adapter.status.applied,false);
 });
 test('file receiver uses the exact production IPC shape and waits for application evidence',async t=>{
- const dir=await mkdtemp(join(tmpdir(),'vlampie-v5-files-'));t.after(()=>rm(dir,{recursive:true,force:true}));const receive=await fileNativeReceiver(dir,{timeoutMs:1000}),p=new DuindorpProjection(B).translate(packet()),fake=new FakeDuindorpNative(B);
- const pending=receive(p);let input;for(let i=0;i<30;i++){try{input=JSON.parse(await readFile(join(dir,'platform-v5.json'),'utf8'));break;}catch{}await new Promise(ok=>setTimeout(ok,10));}
- assert.deepEqual(JSON.parse(await readFile(join(dir,'binding-v5.json'),'utf8')).gameId,B.gameId);assert.ok(input);await writeFile(join(dir,'response-v5.json'),JSON.stringify(fake.apply(input)),{mode:0o600});const result=await pending;assert.equal(result.status,'applied');assert.equal(result.programmeConfirmed,false);
+ const dir=await makeStudioPrivateFixture('vlampie-v5-files-');
+ t.after(()=>rm(dir,{recursive:true,force:true}));
+ let expired=false;
+ const receive=await fileNativeReceiver(dir,{timeoutMs:1000,now:()=>expired?Date.now():0});
+ const p=new DuindorpProjection(B).translate(packet());
+ const fake=new FakeDuindorpNative(B);
+ let applied=false;
+ const pending=receive(p).then(result=>{applied=true;return result;});
+ pending.catch(()=>{});
+ const watchdog=setTimeout(()=>{expired=true;},20000);
+ try{
+  let input;
+  while(!expired&&!input){
+   try{input=JSON.parse(await readFile(join(dir,'platform-v5.json'),'utf8'));}
+   catch(error){if(error.code!=='ENOENT')throw error;await new Promise(ok=>setTimeout(ok,25));}
+  }
+  assert.ok(input,'The native projection must reach the private IPC directory.');
+  assert.equal(JSON.parse(await readFile(join(dir,'binding-v5.json'),'utf8')).gameId,B.gameId);
+  assert.equal(applied,false);
+  await writeFile(join(dir,'response-v5.json'),JSON.stringify(fake.apply(input)),{mode:0o600});
+  const result=await pending;
+  assert.equal(result.status,'applied');assert.equal(result.programmeConfirmed,false);
+ }finally{
+  expired=true;clearTimeout(watchdog);await pending.catch(()=>{});
+ }
 });
 test('fake receiver binds loopback and rejects browser/cookie or missing authentication',async t=>{
  const f=await startFakeNative(B);t.after(()=>f.close());for(const headers of [{},{Authorization:'Bearer '+f.token,Origin:'https://foreign.example'},{Authorization:'Bearer '+f.token,Cookie:'session=private'}]){const r=await fetch('http://127.0.0.1:'+f.port+'/platform',{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:'{}'});assert.equal(r.status,401);}
@@ -138,7 +209,7 @@ async function artifactFixture(directory,p){
 function privateFixture(f,gameCode='plingo',count=2){const entrants=Array.from({length:count},(_,i)=>({id:randomUUID(),label:'Fictief kind '+i,ticket:'TEST-'+i}));return {version:1,id:randomUUID(),profile:'duindorp-v22',gameId:f.b.gameId,resultId:randomUUID(),roundIndex:0,goalIndex:0,epoch:f.p.snapshot.epoch,gameCode,mode:'native',entrants,winnerId:entrants.at(-1).id,seed:123,durationSeconds:V22_RESULT_GAMES.find(g=>g.id===gameCode).seconds,preparedAt:Date.now()};}
 
 test('seven V22 artifact routes preserve the official winner and enforce every capacity',async t=>{
- const dir=await mkdtemp(join(tmpdir(),'v22-private-artifacts-'));t.after(()=>rm(dir,{recursive:true,force:true}));
+ const dir=await makeStudioPrivateFixture('v22-private-artifacts-');t.after(()=>rm(dir,{recursive:true,force:true}));
  for(const game of V22_RESULT_GAMES){const f={b:B,p:packet()},raw=privateFixture(f,game.id,game.max),p=canonicalPrivateResult(raw,B,{roundIndex:0,goalIndex:0,epoch:raw.epoch});
   await artifactFixture(dir,p);const artifact=await loadResultArtifact(dir,p);assert.equal(artifact.frameCount,(game.seconds+22)*30);assert.equal(raw.winnerId,p.winnerId);
   for(const count of [1,game.max+1])assert.throws(()=>canonicalPrivateResult(privateFixture(f,game.id,count),B,{roundIndex:0,goalIndex:0,epoch:f.p.snapshot.epoch}),/capacity/);
@@ -147,13 +218,13 @@ test('seven V22 artifact routes preserve the official winner and enforce every c
  const bad=geometryFixture(1);bad.writeFloatLE(NaN,24);assert.throws(()=>inspectV22Geometry(bad),/Nonfinite/);assert.throws(()=>inspectV22Geometry(Buffer.concat([geometryFixture(1),Buffer.from('extra')])),/trailing/);
 });
 test('missing or altered complete V22 source never advertises native games',async t=>{
- const dir=await mkdtemp(join(tmpdir(),'v22-source-'));t.after(()=>rm(dir,{recursive:true,force:true}));assert.deepEqual(await resultSourceCapabilities(null),[]);await sourceFixture(dir);assert.equal((await resultSourceCapabilities(dir)).length,0,'Source hashes do not approve an integrated native rehearsal.');
+ const dir=await makeStudioPrivateFixture('v22-source-');t.after(()=>rm(dir,{recursive:true,force:true}));assert.deepEqual(await resultSourceCapabilities(null),[]);await sourceFixture(dir);assert.equal((await resultSourceCapabilities(dir)).length,0,'Source hashes do not approve an integrated native rehearsal.');
  await writeFile(join(dir,'show','media22.py'),'changed',{mode:0o600});await assert.rejects(resultSourceCapabilities(dir),/hash differs/);
 });
 test('private geometry ACK precedes release; public reveal is once and restart restores an end still',async t=>{
- const f=await fixture(t),source=join(f.dir,'source');await sourceFixture(source);const config={...f.config,allowPrivatePreparation:true,resultSourceDirectory:source,resultArtifactDirectory:join(f.config.nativeDirectory,'results')};
+ const clock=Date.now(),now=()=>clock,f=await fixture(t,{now}),source=join(f.dir,'source');await sourceFixture(source);const config={...f.config,allowPrivatePreparation:true,resultSourceDirectory:source,resultArtifactDirectory:join(f.config.nativeDirectory,'results')};
  const receive=async p=>{await mkdir(f.config.nativeDirectory,{recursive:true,mode:0o700});await writeFile(join(f.config.nativeDirectory,'private-result-v5.json'),JSON.stringify(p),{mode:0o600});return f.fake.native.prepareResult(p);};
- const options={nativeApply:fakeHttpApply(f.fake),nativePrepareResult:receive};const adapter=await createAdapter(config,options);await adapter.step();
+ const options={now,nativeApply:fakeHttpApply(f.fake),nativePrepareResult:receive};const adapter=await createAdapter(config,options);await adapter.step();
  const raw=privateFixture(f),p=canonicalPrivateResult(raw,f.b,{roundIndex:0,goalIndex:0,epoch:raw.epoch});f.setPrivateResult(raw);await artifactFixture(config.resultArtifactDirectory,p);
  const prepared=await adapter.prepareResult(p.resultId);assert.equal(prepared.status,'loaded');assert.equal(prepared.visible,false);assert.equal(prepared.simulated,true);assert.equal(f.fake.native.state.result.visible,false);assert.equal(f.fake.native.state.playedAudio,0);
  const a=f.received.filter(x=>x.body.action==='presentation-ack').map(x=>x.body.status);assert.deepEqual(a,['accepted','applied']);
@@ -261,10 +332,10 @@ test('a source-only rehearsal catalog never changes approved game availability',
 
 /** No sockets or UDP: explicit protocol simulation, never an actual native claim. */
 async function recoveryFixture(t){
- const dir=await mkdtemp(join(tmpdir(),'v5-native-recovery-'));t.after(()=>rm(dir,{recursive:true,force:true}));let clock=Date.now(),offline=false,native=new FakeDuindorpNative(B),captureId=randomUUID(),privatePresentation=null,totalAnimations=0;const received=[],deliveries=[],privateDeliveries=[];
+ const dir=await makeStudioPrivateFixture('v5-native-recovery-');t.after(()=>rm(dir,{recursive:true,force:true}));let clock=Date.now(),offline=false,native=new FakeDuindorpNative(B,{now:()=>clock}),captureId=randomUUID(),privatePresentation=null,totalAnimations=0;const received=[],deliveries=[],privateDeliveries=[];
  const source=join(dir,'source'),nativeDirectory=join(dir,'native');await sourceFixture(source);await mkdir(nativeDirectory,{mode:0o700});const localTokenFile=join(dir,'token');await writeFile(localTokenFile,'simulation-only-private-native-token-1234567890',{mode:0o600});const p=packet(),grantExpiry=clock+3600000,config={...B,localTokenFile,nativeDirectory,journalFile:join(dir,'journal'),allowPrivatePreparation:true,resultSourceDirectory:source,resultArtifactDirectory:join(nativeDirectory,'results')};
  const options={now:()=>clock,fetchImpl:async(_url,request)=>{const body=JSON.parse(request.body);received.push(body);p.serverTime=clock;p.grant.expiresAt=grantExpiry;return new Response(JSON.stringify(body.action==='presentation'?{...p,privatePresentation}:p));},nativeApply:async q=>{deliveries.push(structuredClone(q));if(offline)throw Object.assign(Error('SIMULATED native startup wait'),{retryableNative:true});const previous=native.state.resultAnimations||0,r=native.apply(q);totalAnimations+=(native.state.resultAnimations||0)-previous;return {...r,captureId,resultState:{loaded:!!native.prepared,presentationId:native.prepared?.privateResult.id||''}};},nativePrepareResult:async q=>{privateDeliveries.push(structuredClone(q));await writeFile(join(nativeDirectory,'private-result-v5.json'),JSON.stringify(q),{mode:0o600});if(offline)throw Object.assign(Error('SIMULATED private native startup wait'),{retryableNative:true});return native.prepareResult(q);}};
- const adapter=await createAdapter(config,options);return {p,config,dir,adapter,received,deliveries,privateDeliveries,get native(){return native;},get animations(){return totalAnimations;},get clock(){return clock;},advance(ms){clock+=ms;},offline(value){offline=value;},restart(){captureId=randomUUID();native=new FakeDuindorpNative(B);},setPrivate(value){privatePresentation=value;}};
+ const adapter=await createAdapter(config,options);return {p,config,dir,adapter,received,deliveries,privateDeliveries,get native(){return native;},get animations(){return totalAnimations;},get clock(){return clock;},advance(ms){clock+=ms;},offline(value){offline=value;},restart(){captureId=randomUUID();native=new FakeDuindorpNative(B,{now:()=>clock});},setPrivate(value){privatePresentation=value;}};
 }
 test('native six-minute cold start uses bounded backoff until the same grant expires, without replay or lease claims',async t=>{
  const f=await recoveryFixture(t);await f.adapter.step();const commandId=randomUUID();f.p.commands=[{id:commandId,sequence:1,type:'effect.play',payload:{effect:'sparks'},gameId:B.gameId,generation:B.generation,version:{...f.p.snapshot.version},createdAt:f.clock,expiresAt:f.clock+600000}];f.offline(true);
@@ -285,26 +356,32 @@ test('hidden preparation survives a process restart only after the server reconf
  f.setPrivate({...raw,seed:raw.seed+1});f.restart();const count=f.privateDeliveries.length;await assert.rejects(f.adapter.step(),/same hidden preparation/);assert.equal(f.privateDeliveries.length,count);assert.equal(f.native.state.privateLoaded,undefined);assert.equal(f.native.state.playedAudio,0);assert.equal(f.adapter.status.applied,false);
 });
 test('explicit duplicate hook uses the original start cue once through the normal writer and preserves the synthetic end frame',async t=>{
- const b={gameId:'e3a59cb6-f6f5-4a92-aad8-24561316915c',environment:'https://milo-staging.dgwebservices.nl',engineId:randomUUID(),generation:1},dir=await mkdtemp(join(tmpdir(),'v5-duplicate-protocol-SIMULATED-'));t.after(()=>rm(dir,{recursive:true,force:true}));
- const nativeDirectory=join(dir,'native'),source=join(dir,'source'),tokenFile=join(dir,'token');await mkdir(nativeDirectory,{mode:0o700});await sourceFixture(source);await writeFile(tokenFile,'SIMULATED-private-adapter-token-1234567890',{mode:0o600});const p=packet(b),native=new FakeDuindorpNative(b),captureId=randomUUID(),deliveries=[];let privatePresentation,atEnd=false;
+ const b={gameId:'e3a59cb6-f6f5-4a92-aad8-24561316915c',environment:'https://milo-staging.dgwebservices.nl',engineId:randomUUID(),generation:1},dir=await makeStudioPrivateFixture('v5-duplicate-protocol-SIMULATED-');t.after(()=>rm(dir,{recursive:true,force:true}));
+ const nativeDirectory=join(dir,'native'),source=join(dir,'source'),tokenFile=join(dir,'token');await mkdir(nativeDirectory,{mode:0o700});await sourceFixture(source);await writeFile(tokenFile,'SIMULATED-private-adapter-token-1234567890',{mode:0o600});const clock=Date.now(),now=()=>clock,p=packet(b,clock),native=new FakeDuindorpNative(b,{now}),captureId=randomUUID(),deliveries=[];let privatePresentation,atEnd=false;
  const config={...b,localTokenFile:tokenFile,nativeDirectory,journalFile:join(dir,'journal'),allowPrivatePreparation:true,allowPrivateBroadcast:true,allowDuplicateResultProbe:true,duplicateResultRequestFile:join(nativeDirectory,'duplicate-result-request-v5.json'),resultSourceDirectory:source,resultArtifactDirectory:join(nativeDirectory,'results')};
- const adapter=await createAdapter(config,{fetchImpl:async(_url,request)=>{const body=JSON.parse(request.body);p.serverTime=Date.now();return Response.json(body.action==='presentation'?{...p,privatePresentation}:p);},nativeApply:async q=>{deliveries.push(structuredClone(q));const r=native.apply(q),prepared=native.prepared;return {...r,simulated:false,controlProtocolVersion:3,captureId,nativeBuildSha256:'a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0',programmeSource:'2d',resultState:prepared?{loaded:true,released:!!native.state.result.visible,presentationId:prepared.privateResult.id,resultId:prepared.privateResult.resultId,preparationHash:prepared.artifact.preparationHash,geometrySha256:prepared.artifact.sha256,frameCount:prepared.artifact.frameCount,frame:atEnd?prepared.artifact.frameCount-1:0,visible:!!native.state.result.visible,visibleMeshes:atEnd?0:1}:{loaded:false}};},nativePrepareResult:async q=>{await writeFile(join(nativeDirectory,'private-result-v5.json'),JSON.stringify(q),{mode:0o600});return native.prepareResult(q);}});
+ const adapter=await createAdapter(config,{now,fetchImpl:async(_url,request)=>{const body=JSON.parse(request.body);p.serverTime=clock;return Response.json(body.action==='presentation'?{...p,privatePresentation}:p);},nativeApply:async q=>{deliveries.push(structuredClone(q));const r=native.apply(q),prepared=native.prepared;return {...r,simulated:false,controlProtocolVersion:3,captureId,nativeBuildSha256:'a6dc5105276b4ecc7cafbd07dda0ea223ab16b9cdbe41b3318336fcd28de5ed0',programmeSource:'2d',resultState:prepared?{loaded:true,released:!!native.state.result.visible,presentationId:prepared.privateResult.id,resultId:prepared.privateResult.resultId,preparationHash:prepared.artifact.preparationHash,geometrySha256:prepared.artifact.sha256,frameCount:prepared.artifact.frameCount,frame:atEnd?prepared.artifact.frameCount-1:0,visible:!!native.state.result.visible,visibleMeshes:atEnd?0:1}:{loaded:false}};},nativePrepareResult:async q=>{await writeFile(join(nativeDirectory,'private-result-v5.json'),JSON.stringify(q),{mode:0o600});return native.prepareResult(q);}});
  await adapter.step();privatePresentation=privateFixture({b,p},'midnight');const canonical=canonicalPrivateResult(privatePresentation,b,{roundIndex:0,goalIndex:0,epoch:p.snapshot.epoch});await artifactFixture(config.resultArtifactDirectory,canonical);await adapter.prepareResult(canonical.resultId);const winner=canonical.entrants.at(-1);p.snapshot.result={id:canonical.resultId,roundIndex:0,goalIndex:0,minigame:'midnight',acknowledged:true,presenting:true,winner:{name:winner.label,ticket:winner.ticket},entrants:canonical.entrants.map(e=>({name:e.label,ticket:e.ticket}))};p.snapshot.version.game++;
  await adapter.step();let journal=JSON.parse(await readFile(config.journalFile));const original=journal.results[canonical.id].originalPlay;assert.equal(original.cue.mode,'start');assert.ok(original.acceptedAt);assert.equal(native.state.resultAnimations,1);
- atEnd=true;p.snapshot.hold='pause';p.snapshot.version.game++;await adapter.step();const latest=deliveries.at(-1),request={version:1,id:randomUUID(),gameId:b.gameId,engineId:b.engineId,generation:1,epoch:p.snapshot.epoch,sessionId:latest.sessionId,captureId,presentationId:canonical.id,resultId:canonical.resultId,preparationHash:resultFingerprint(canonical),manifestSha256:original.manifestSha256,originalCueSha256:original.cueSha256,preparedBodySha256:original.preparedBodySha256,expiresAt:Date.now()+5000};await writeFile(config.duplicateResultRequestFile,JSON.stringify(request),{mode:0o600});
+ atEnd=true;p.snapshot.hold='pause';p.snapshot.version.game++;await adapter.step();const latest=deliveries.at(-1),request={version:1,id:randomUUID(),gameId:b.gameId,engineId:b.engineId,generation:1,epoch:p.snapshot.epoch,sessionId:latest.sessionId,captureId,presentationId:canonical.id,resultId:canonical.resultId,preparationHash:resultFingerprint(canonical),manifestSha256:original.manifestSha256,originalCueSha256:original.cueSha256,preparedBodySha256:original.preparedBodySha256,expiresAt:clock+5000};await writeFile(config.duplicateResultRequestFile,JSON.stringify(request),{mode:0o600});
  const count=deliveries.length;await adapter.step();assert.equal(deliveries.length,count+2,'normal projection plus exactly one requested duplicate');const duplicate=deliveries.at(-1);assert.deepEqual(duplicate.resultPresentation,original.cue);assert.equal(duplicateDigest(duplicate.resultPresentation),original.cueSha256);assert.ok(duplicate.sequence>deliveries.at(-2).sequence);assert.equal(duplicate.programmeSource,'2d');assert.equal(duplicate.snapshot.hold,'pause');assert.equal(duplicate.reveal,null);assert.deepEqual(duplicate.commands,[]);assert.equal(native.state.resultAnimations,1);
  journal=JSON.parse(await readFile(config.journalFile));const proof=journal.results[canonical.id].duplicateProbe;assert.equal(proof.status,'applied');assert.equal(proof.mode,'start');assert.equal(proof.before.frame,proof.after.frame);assert.equal(proof.after.visibleMeshes,0);assert.equal(proof.originalCueReused,true);const beforeRepeat=deliveries.length;await adapter.step();assert.equal(deliveries.length,beforeRepeat+1,'same request cannot trigger a second duplicate');assert.equal(native.state.resultAnimations,1);
  // This unit fixture forges only the receipt shape inside a local simulation; no actual native/GPU proof is claimed.
 });
 test('file IPC timeout is recoverable waiting; explicit native rejection remains fatal',async t=>{
- const dir=await mkdtemp(join(tmpdir(),'v5-native-wait-'));t.after(()=>rm(dir,{recursive:true,force:true}));const receive=await fileNativeReceiver(dir,{timeoutMs:20}),privateReceive=await filePrivateResultReceiver(dir,{timeoutMs:20}),p=new DuindorpProjection(B).translate(packet());await assert.rejects(receive(p),error=>error.retryableNative===true);await assert.rejects(privateReceive({sessionId:p.sessionId,sequence:100}),error=>error.retryableNative===true);await writeFile(join(dir,'response-v5.json'),JSON.stringify({sessionId:p.sessionId,sequence:p.sequence,status:'failed'}),{mode:0o600});await assert.rejects(receive(p),error=>!error.retryableNative);
+ const dir=await makeStudioPrivateFixture('v5-native-wait-');t.after(()=>rm(dir,{recursive:true,force:true}));const receive=await fileNativeReceiver(dir,{timeoutMs:20}),privateReceive=await filePrivateResultReceiver(dir,{timeoutMs:20}),p=new DuindorpProjection(B).translate(packet());await assert.rejects(receive(p),error=>error.retryableNative===true);await assert.rejects(privateReceive({sessionId:p.sessionId,sequence:100}),error=>error.retryableNative===true);await writeFile(join(dir,'response-v5.json'),JSON.stringify({sessionId:p.sessionId,sequence:p.sequence,status:'failed'}),{mode:0o600});await assert.rejects(receive(p),error=>!error.retryableNative);
+});
+test('Windows native IPC rejects an existing broad directory even when files would not inherit its ACE', {skip: process.platform!=='win32'}, async t=>{
+ const dir=await makeStudioPrivateFixture('v5-native-broad-');t.after(()=>rm(dir,{recursive:true,force:true}));
+ await grantFixtureEveryoneRead(dir);
+ await assert.rejects(fileNativeReceiver(dir),/broad or untrusted Windows ACL/);
+ await assert.rejects(filePrivateResultReceiver(dir),/broad or untrusted Windows ACL/);
 });
 test('a private-load timeout preserves the accepted canonical preparation and retries only the identical hidden artifact',async t=>{
  const f=await recoveryFixture(t);await f.adapter.step();const raw=privateFixture({b:B,p:f.p},'midnight'),p=canonicalPrivateResult(raw,B,{roundIndex:0,goalIndex:0,epoch:raw.epoch});f.setPrivate(raw);await artifactFixture(f.config.resultArtifactDirectory,p);f.offline(true);const waiting=await f.adapter.prepareResult(p.resultId);assert.equal(waiting.status,'waiting-native');assert.equal(f.adapter.status.applied,false);assert.equal(f.adapter.status.waitingNative,true);assert.deepEqual(f.received.filter(b=>b.action==='presentation-ack').map(b=>b.status),['accepted']);f.offline(false);f.advance(4000);await f.adapter.step();assert.equal(f.privateDeliveries.length,2);assert.equal(f.privateDeliveries[1].artifact.preparationHash,f.privateDeliveries[0].artifact.preparationHash);assert.equal(f.native.state.result.visible,false);assert.equal(f.animations,0);assert.deepEqual(f.received.filter(b=>b.action==='presentation-ack').map(b=>b.status),['accepted','applied']);
 });
 test('the actual adapter CLI stays alive through missing IPC and resumes only snapshot delivery when a simulated receiver appears',async t=>{
- const f=await fixture(t);await mkdir(f.config.nativeDirectory,{recursive:true,mode:0o700});const path=join(f.dir,'cli-config.json');await writeFile(path,JSON.stringify({...f.config,nativeTimeoutMs:500,pollMs:100}),{mode:0o600});const child=spawn(process.execPath,[new URL('../scripts/vlampie-v5/adapter.mjs',import.meta.url).pathname,path],{stdio:['ignore','pipe','pipe']}),exit=once(child,'exit');let stderr='',writer,writing=false,lastSequence=0;child.stderr.on('data',chunk=>{stderr+=chunk;});t.after(async()=>{clearInterval(writer);if(child.exitCode===null&&child.signalCode===null)child.kill('SIGTERM');await exit;});
- const until=Date.now()+5000;let journal;while(Date.now()<until){try{journal=JSON.parse(await readFile(f.config.journalFile,'utf8'));if(journal.runtime?.waitingNative)break;}catch{}await new Promise(r=>setTimeout(r,25));}assert.equal(journal?.runtime?.waitingNative,true);assert.equal(child.exitCode,null,'missing native IPC did not terminate the CLI');
+ const f=await fixture(t);await mkdir(f.config.nativeDirectory,{recursive:true,mode:0o700});const path=join(f.dir,'cli-config.json');await writeFile(path,JSON.stringify({...f.config,nativeTimeoutMs:500,pollMs:100}),{mode:0o600});const child=spawn(process.execPath,[fileURLToPath(new URL('../scripts/vlampie-v5/adapter.mjs',import.meta.url)),path],{stdio:['ignore','pipe','pipe'],windowsHide:true}),closed=new Promise(resolve=>child.once('close',resolve));let stderr='',writer,writing=false,lastSequence=0;child.stderr.on('data',chunk=>{stderr+=chunk;});t.after(async()=>{clearInterval(writer);if(child.exitCode===null&&child.signalCode===null)child.kill('SIGTERM');await closed;});await once(child,'spawn');
+ const until=Date.now()+10000;let journal;while(Date.now()<until&&child.exitCode===null){try{journal=JSON.parse(await readFile(f.config.journalFile,'utf8'));if(journal.runtime?.waitingNative)break;}catch(error){if(error.code!=='ENOENT')throw error;}await new Promise(r=>setTimeout(r,25));}assert.equal(journal?.runtime?.waitingNative,true,stderr);assert.equal(child.exitCode,null,'missing native IPC did not terminate the CLI');
  writer=setInterval(async()=>{if(writing)return;writing=true;try{const p=JSON.parse(await readFile(join(f.config.nativeDirectory,'platform-v5.json'),'utf8'));if(p.sequence>lastSequence){lastSequence=p.sequence;await writeFile(join(f.config.nativeDirectory,'response-v5.json'),JSON.stringify(f.fake.native.apply(p)),{mode:0o600});}}catch{}finally{writing=false;}},25);
  const recoverUntil=Date.now()+5000;while(Date.now()<recoverUntil){journal=JSON.parse(await readFile(f.config.journalFile,'utf8'));if(journal.runtime?.waitingNative===false)break;await new Promise(r=>setTimeout(r,25));}assert.equal(journal.runtime.waitingNative,false);assert.equal(journal.runtime.recoveryRequired,true);assert.equal(f.fake.native.state.playedAudio,0);assert.equal(f.fake.native.state.reveals.length,0);assert.equal(stderr,'');
 });

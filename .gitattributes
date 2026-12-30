@@ -1,0 +1,2 @@
+# The V22 source and exporter are verified against byte-exact SHA-256 pins.
+scripts/vlampie-v5/vendor/duindorp-v22-20261215/** -text

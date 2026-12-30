@@ -1,8 +1,10 @@
 /** Public visual envelope only. No caller name, track, prompt or game authority. */
-import {BROADCAST_READY_PLINGO_GAME,BROADCAST_READY_FULL_GAME,PRIVATE_FIXTURE_ORIGIN} from '../vlampie-v5/private-fixture-targets.mjs';
+import {BROADCAST_READY_PLINGO_GAME,BROADCAST_READY_FULL_GAME,BROADCAST_READY_FULL_R5_GAME,PRIVATE_FIXTURE_ORIGIN} from '../vlampie-v5/private-fixture-targets.mjs';
 const UUID=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const KEYS=['version','callId','magicId','choice','startedAt','durationMs','elapsedMs','boundToLiveCall'];
-export function isV51NativeBinding(binding){return binding?.environment===PRIVATE_FIXTURE_ORIGIN&&[BROADCAST_READY_PLINGO_GAME,BROADCAST_READY_FULL_GAME].includes(binding.gameId);}
+// This only selects the V5.1 packet schema. The platform checks the fixture
+// owner, marker, active permissions and expiry separately.
+export function isV51NativeBinding(binding){return binding?.environment===PRIVATE_FIXTURE_ORIGIN&&[BROADCAST_READY_PLINGO_GAME,BROADCAST_READY_FULL_GAME,BROADCAST_READY_FULL_R5_GAME].includes(binding.gameId);}
 export function validateNativeCallMagic(value,{binding,hold,now=Date.now()}={}){
  if(value===undefined||value===null)return null;
  const fail=()=>{throw Error('The public V5.1 call visual is unbound or stale.');};

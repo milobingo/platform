@@ -1,0 +1,53 @@
+{
+  "name": "vlampie-studio-windows",
+  "version": "6.1.0-preview.1",
+  "description": "Windows-productieregie voor de besloten Vlampie-stagingstudio",
+  "author": "Vlampie Studio",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "bridge": "node build-bridge.mjs",
+    "start": "npm run bridge && electron .",
+    "test": "node --test --test-isolation=none control.test.cjs obs.test.cjs native-monitor.test.cjs",
+    "package": "powershell.exe -NoProfile -File Build-Desktop.ps1"
+  },
+  "dependencies": {
+    "obs-websocket-js": "5.0.8",
+    "ws": "8.22.1"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "esbuild": "0.28.2"
+  },
+  "build": {
+    "appId": "nl.milobingo.vlampie.studio.v61",
+    "productName": "Vlampie Studio 6.1",
+    "artifactName": "VlampieStudio-${version}-Setup.${ext}",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "*.cjs",
+      "!*.test.cjs",
+      "!build-after-pack.cjs",
+      "ui/**",
+      "dist-bridge/**"
+    ],
+    "afterPack": "./build-after-pack.cjs",
+    "win": {
+      "target": "nsis",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Vlampie Studio 6.1",
+      "runAfterFinish": false
+    }
+  }
+}

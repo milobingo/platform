@@ -1,12 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp,mkdir,readFile,writeFile,rm,chmod,lstat,readdir} from 'node:fs/promises';
+import {mkdtemp,mkdir,readFile,writeFile,rm,chmod,lstat,readdir,link,unlink} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {randomUUID,createHash} from 'node:crypto';
 import {installGeometrySource,verifyGeometrySource,canonicalGeometryRequest,prepareGeometryRequest,createGeometryWorker,runGeometryExporter} from '../scripts/vlampie-v5/geometry-worker.mjs';
 import {canonicalPrivateResult,resultFingerprint,resultEntrantOrderHash,loadResultArtifact,resultSourceCapabilities,V22_RESULT_GAMES} from '../scripts/vlampie-v5/result-artifacts.mjs';
 import {approveNativeGame} from '../scripts/vlampie-v5/approve-native-game.mjs';
+import {ensureProtectedDirectory} from '../scripts/studio-3d/private-file.mjs';
 import {nativeCapabilities} from '../scripts/vlampie-v5/adapter.mjs';
 
 const sha=raw=>createHash('sha256').update(raw).digest('hex');
@@ -14,7 +15,16 @@ function fixture(gameCode='plingo',count=2,durationSeconds){
  const raw={version:1,profile:'duindorp-v22',mode:'native',gameId:randomUUID(),id:randomUUID(),resultId:randomUUID(),roundIndex:0,goalIndex:0,epoch:randomUUID(),gameCode,entrants:Array.from({length:count},(_,i)=>({id:randomUUID(),label:'Fictief proefkind '+(i+1),ticket:'TEST-'+(i+1)})),seed:1234,...(durationSeconds===undefined?{}:{durationSeconds}),preparedAt:1797300000000};raw.winnerId=raw.entrants.at(-1).id;
  const canonical=canonicalPrivateResult(raw,raw,raw);return {version:1,profile:'duindorp-v22',canonical,preparationHash:resultFingerprint(canonical),geometryOnly:true,localAudio:false,localWinnerSelection:false,...(durationSeconds===undefined?{}:{durationSeconds})};
 }
-async function setup(t){const base=await mkdtemp(join(tmpdir(),'v5-geometry-worker-test-'));t.after(()=>rm(base,{recursive:true,force:true}));const sourceDirectory=join(base,'source'),nativeDirectory=join(base,'native');await mkdir(nativeDirectory,{mode:0o700});await installGeometrySource(sourceDirectory);return {base,sourceDirectory,nativeDirectory};}
+async function setup(t){
+ const temp=await mkdtemp(join(tmpdir(),'v5-geometry-worker-test-'));
+ t.after(()=>rm(temp,{recursive:true,force:true}));
+ const base=join(temp,'private');
+ await ensureProtectedDirectory(base);
+ const sourceDirectory=join(base,'source'),nativeDirectory=join(base,'native');
+ await mkdir(nativeDirectory,{mode:0o700});
+ await installGeometrySource(sourceDirectory);
+ return {base,sourceDirectory,nativeDirectory};
+}
 
 test('all 14 original files stay byte-identical; only the separate exporter removes the end sample',async t=>{
  const f=await setup(t),source=await verifyGeometrySource(f.sourceDirectory),original=await readFile(join(f.sourceDirectory,'show/export.cjs'),'utf8'),variant=await readFile(join(f.sourceDirectory,'show/export-v5.cjs'),'utf8');
@@ -58,7 +68,13 @@ test('seccomp blocks actual network syscalls while Node denies files, child proc
 });
 
 test('only explicit full integrated proof approves one game for the exact native build',async t=>{
- const f=await setup(t),source=await verifyGeometrySource(f.sourceDirectory),proofFile=join(f.base,'synthetic-contract-proof.json'),nativeBuildSha256='a'.repeat(64);
+ const f=await setup(t),source=await verifyGeometrySource(f.sourceDirectory),proofDir=join(f.base,'incoming'),nativeBuildSha256='a'.repeat(64);
+ await ensureProtectedDirectory(proofDir);
+ const proofFile=join(proofDir,'synthetic-contract-proof.json'),alias=join(proofDir,'alias.json');
+ await writeFile(proofFile,'{}',{mode:0o600});
+ await link(proofFile,alias);
+ await assert.rejects(approveNativeGame({sourceDirectory:f.sourceDirectory,proofFile,approve:true}),/private regular files/);
+ await unlink(alias);
  // This unit fixture exercises record validation; it is not saved as a runtime proof.
  const proof={version:1,profile:'duindorp-v22',gameCode:'plingo',status:'passed',simulated:false,syntheticUnitContract:true,nativeBuildSha256,sourceFingerprint:source.sourceFingerprint,exporterSha256:source.exporter.sha256,localAudio:false,checks:Object.fromEntries(['privateHidden','officialServerResult','officialWinner','lastFrame','paused','duplicateNoReplay','restartNoReplay','gpuFrames'].map(k=>[k,true]))};
  await writeFile(proofFile,JSON.stringify({...proof,checks:{...proof.checks,officialServerResult:false}}),{mode:0o600});await assert.rejects(approveNativeGame({sourceDirectory:f.sourceDirectory,proofFile,approve:true}),/before every/);assert.deepEqual(await resultSourceCapabilities(f.sourceDirectory),[]);

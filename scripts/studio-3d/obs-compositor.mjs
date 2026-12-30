@@ -10,12 +10,13 @@ const fail=message=>{throw Error(message);};
 const hash=value=>createHash('sha256').update(value).digest('base64');
 const sleep=ms=>new Promise(done=>setTimeout(done,ms));
 const uuid=value=>typeof value==='string'&&/^[a-f0-9-]{36}$/.test(value);
-export function validateObsConfig(value){
+export function validateObsConfig(value,{credentialFiles=true}={}){
  const origin=new URL(value.origin),obs=new URL(value.obsUrl);
  if(origin.protocol!=='https:'||origin.pathname!=='/'||origin.search||origin.hash||origin.username||origin.password)fail('Use the exact HTTPS platform origin.');
  if(obs.protocol!=='ws:'||!['127.0.0.1','[::1]'].includes(obs.hostname)||obs.pathname!=='/'||obs.search||obs.hash||obs.username||obs.password)fail('OBS WebSocket must remain on loopback.');
  if(!uuid(value.gameId)||!uuid(value.engineId)||!Number.isSafeInteger(value.generation)||value.generation<1)fail('Bind the compositor to one show, machine and producer generation.');
- for(const field of ['grantTokenFile','obsPasswordFile','obsLinkFile','journalFile'])if(typeof value[field]!=='string'||!value[field])fail('Use private credential and journal files.');
+ const privatePaths=credentialFiles?['grantTokenFile','obsPasswordFile','obsLinkFile','journalFile']:['journalFile'];
+ for(const field of privatePaths)if(typeof value[field]!=='string'||!value[field])fail('Use private credential and journal files.');
  const scenes={};for(const source of ['2d','3d']){
   const entry=value.scenes?.[source];
   if(!entry||!['scene','videoInput'].every(key=>typeof entry[key]==='string'&&entry[key].length>0&&entry[key].length<=100))fail('Configure both prepared OBS scenes and video inputs.');
@@ -86,7 +87,7 @@ export async function applySourceTake(obs,config,command,{now=Date.now,delay=sle
  const {source,transition,durationMs}=command.payload,target=config.scenes[source];
  const browserSettings=(await obs.request('GetInputSettings',{inputName:config.audioInput})).inputSettings;
  await verifyLink(config,browserSettings?.url);
- const old=(await obs.request('GetCurrentProgramScene')).currentProgramSceneName;
+ const old=(await obs.request('GetSceneList')).currentProgramSceneName;
  if(expectedPreviousScene!==undefined&&old!==expectedPreviousScene)fail('OBS programme changed after the accepted reservation. Check OBS and issue a new TAKE.');
  if(!Object.values(config.scenes).some(scene=>scene.scene===old))fail('The current OBS programme is outside the configured Milo scenes.');
  if(old===target.scene)return verifyObsScene(obs,config,source);
@@ -104,13 +105,16 @@ export async function applySourceTake(obs,config,command,{now=Date.now,delay=sle
   if(!chosen?.transitionName)fail('OBS has no matching prepared cut/fade transition.');
   await obs.request('SetCurrentSceneTransition',{transitionName:chosen.transitionName});
   if(blend)await obs.request('SetCurrentSceneTransitionDuration',{transitionDuration:effectiveDuration});
+  const ready=await obs.request('GetSceneList');
+  if(ready.currentPreviewSceneName!==target.scene)fail('OBS preview changed before the reserved TAKE.');
+  if(ready.currentProgramSceneName!==old)fail('OBS programme changed before the reserved TAKE.');
   const started=now();switched=true;await obs.request('TriggerStudioModeTransition');
   const until=Math.min(command.expiresAt,now()+effectiveDuration+3000);
-  while(now()<until){const current=(await obs.request('GetCurrentProgramScene')).currentProgramSceneName,cursor=(await obs.request('GetCurrentSceneTransitionCursor')).transitionCursor;if(current===target.scene&&cursor>=.999&&now()-started>=effectiveDuration)return await verifyObsScene(obs,config,source);await delay(80);}
+  while(now()<until){const current=(await obs.request('GetSceneList')).currentProgramSceneName,cursor=(await obs.request('GetCurrentSceneTransitionCursor')).transitionCursor;if(current===target.scene&&cursor>=.999&&now()-started>=effectiveDuration)return await verifyObsScene(obs,config,source);await delay(80);}
   fail('OBS did not confirm the requested programme scene.');
  }catch(error){
   // Never claim a successful rollback without reading the actual scene back.
-  if(switched){await obs.request('SetCurrentProgramScene',{sceneName:old});if((await obs.request('GetCurrentProgramScene')).currentProgramSceneName!==old)fail('OBS transition and rollback are unconfirmed. Pause and select the 2D scene in OBS.');}
+  if(switched){await obs.request('SetCurrentProgramScene',{sceneName:old});if((await obs.request('GetSceneList')).currentProgramSceneName!==old)fail('OBS transition and rollback are unconfirmed. Pause and select the 2D scene in OBS.');}
   throw error;
  }
 }
@@ -154,10 +158,13 @@ function validateJournal(journal,config){
  return journal;
 }
 
-export async function runCompositor(raw,{signal,fetcher=fetch,connect=connectObs,now=Date.now,delay=sleep}={}){
- const config=validateObsConfig(raw),lock=await acquireCompositorLock(resolve(config.journalFile));config.journalFile=lock.journalFile;let obs;
+export async function runCompositor(raw,{signal,fetcher=fetch,connect=connectObs,now=Date.now,delay=sleep,credentials,onPoll}={}){
+ const config=validateObsConfig(raw,{credentialFiles:!credentials}),lock=await acquireCompositorLock(resolve(config.journalFile));config.journalFile=lock.journalFile;let obs;
  try{
-  const token=await readPrivateFile(resolve(config.grantTokenFile)),password=await readPrivateFile(resolve(config.obsPasswordFile)),link=await readPrivateFile(resolve(config.obsLinkFile));await verifyObsLink(config,link,fetcher);
+  const {token,password,link}=credentials??{
+   token:await readPrivateFile(resolve(config.grantTokenFile)),password:await readPrivateFile(resolve(config.obsPasswordFile)),link:await readPrivateFile(resolve(config.obsLinkFile)),
+  };
+  await verifyObsLink(config,link,fetcher);
   let journal;try{journal=validateJournal(JSON.parse(await readPrivateFile(config.journalFile)),config);}catch(error){if(error.code!=='ENOENT')throw error;journal={version:2,gameId:config.gameId,engineId:config.engineId,generation:config.generation,sequence:0,commands:[]};await saveJournal(config.journalFile,journal);}
   obs=await connect(config.obsUrl,password);
   const send=async fields=>{
@@ -179,7 +186,7 @@ export async function runCompositor(raw,{signal,fetcher=fetch,connect=connectObs
   const recover=async entry=>{
    // An accepting/applying journal is evidence that execution may have begun.
    // Recovery therefore only observes; it never replays TAKE or rolls back.
-   const target=config.scenes[entry.command.payload.source],current=(await obs.request('GetCurrentProgramScene')).currentProgramSceneName;
+   const target=config.scenes[entry.command.payload.source],current=(await obs.request('GetSceneList')).currentProgramSceneName;
    let proof;
    if(entry.phase!=='failed'&&current===target.scene&&(await obs.request('GetCurrentSceneTransitionCursor')).transitionCursor>=.999){
     try{const settings=(await obs.request('GetInputSettings',{inputName:config.audioInput})).inputSettings;if(settings?.url!==link)fail('The OBS link changed.');await verifyObsLink(config,link,fetcher);proof=await verifyObsScene(obs,config,entry.command.payload.source);}catch{proof=null;}
@@ -200,15 +207,20 @@ export async function runCompositor(raw,{signal,fetcher=fetch,connect=connectObs
    // first accepted claimId. Nothing in OBS is changed before its exact ACK.
    await send({action:'ack',commandId:command.id,claimId:entry.claimId,status:'accepted'});entry.phase='accepted';await saveJournal(config.journalFile,journal);
    if(signal?.aborted)return;
-   entry.previousScene=(await obs.request('GetCurrentProgramScene')).currentProgramSceneName;entry.phase='applying';await saveJournal(config.journalFile,journal);
+   entry.previousScene=(await obs.request('GetSceneList')).currentProgramSceneName;entry.phase='applying';await saveJournal(config.journalFile,journal);
    let proof;try{proof=await applySourceTake(obs,config,command,{now,delay,expectedPreviousScene:entry.previousScene,verifyLink:(settings,value)=>{if(value!==link)fail('OBS browser settings changed.');return verifyObsLink(settings,value,fetcher);}});entry.phase='applied';entry.proof=proof;entry.error=null;}
    catch{entry.phase='failed';entry.proof=null;entry.error='OBS bevestigde beeld en de enkele uitzendmix niet. Controleer Studio Mode, geluid en het werkelijk zichtbare programmabeeld voordat je verdergaat.';}
    await saveJournal(config.journalFile,journal);await complete(entry,proof);
   };
   while(!signal?.aborted){
-   const currentScene=(await obs.request('GetCurrentProgramScene')).currentProgramSceneName,observed=Object.entries(config.scenes).find(([,scene])=>scene.scene===currentScene);let outputProof;
-   if(observed){try{outputProof=await verifyObsScene(obs,config,observed[0]);}catch{outputProof={kind:'obs-websocket',source:observed[0],scene:currentScene,videoActive:false,audioOwner:'invalid'};}}
+   const currentScene=(await obs.request('GetSceneList')).currentProgramSceneName,observed=Object.entries(config.scenes).find(([,scene])=>scene.scene===currentScene);let outputProof;
+   if(observed){try{
+    const settings=(await obs.request('GetInputSettings',{inputName:config.audioInput})).inputSettings;
+    if(settings?.url!==link)fail('OBS browser settings changed.');
+    outputProof=await verifyObsScene(obs,config,observed[0]);
+   }catch{outputProof={kind:'obs-websocket',source:observed[0],scene:currentScene,videoActive:false,audioOwner:'invalid'};}}
    const packet=await send({action:'poll',...(outputProof?{outputProof}:{})});
+   onPoll?.(outputProof);
    for(const entry of journal.commands.filter(value=>!value.acknowledged))await recover(entry);
    for(const command of packet.commands||[]){if(signal?.aborted)break;await execute(command);}
    if(!signal?.aborted)await delay(500);
