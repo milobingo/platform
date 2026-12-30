@@ -16,8 +16,9 @@ import {presenterBinding} from '../server/vlampie-v5-presenter.js';
 import {digest} from '../server/player-identity.js';
 const origin='https://milo-staging.dgwebservices.nl',png=new Uint8Array([137,80,78,71,13,10,26,10,0,0,0,0,0,0,0,0]);
 async function fixture(t,{postgres=false}={}){
+ let connectionUrl=null;
  const directory=await mkdtemp(join(tmpdir(),'vlampie-v5-program-')),storage=await createStorageEnvironment({SQLITE_PATH:join(directory,'db.sqlite'),OBJECT_STORAGE_PATH:join(directory,'objects')});t.after(async()=>{await storage.close();await rm(directory,{recursive:true,force:true});});
- if(postgres){const source=new URL(process.env.MILO_TEST_DATABASE_URL);assert(['localhost','127.0.0.1','[::1]'].includes(source.hostname)&&/test/i.test(source.pathname));const pool=new Pool({connectionString:source.toString()}),schema='vlampie_media_'+crypto.randomUUID().replaceAll('-','');await pool.query('CREATE SCHEMA '+schema);const client=await pool.connect();try{await client.query('SET search_path TO '+schema);for(const name of (await readdir(new URL('../supabase/migrations/',import.meta.url))).filter(name=>name.endsWith('.sql')).sort())await client.query((await readFile(new URL('../supabase/migrations/'+name,import.meta.url),'utf8')).replaceAll('public.',schema+'.').replaceAll('SCHEMA public','SCHEMA '+schema));}finally{client.release();}source.searchParams.set('options','-c search_path='+schema);const DB=await createPostgresDatabase(source.toString(),{allowLoopback:true});storage.DB=DB;t.after(async()=>{await DB.close();await pool.query('DROP SCHEMA '+schema+' CASCADE');await pool.end();});}
+ if(postgres){const source=new URL(process.env.MILO_TEST_DATABASE_URL);assert(['localhost','127.0.0.1','[::1]'].includes(source.hostname)&&/test/i.test(source.pathname));const pool=new Pool({connectionString:source.toString()}),schema='vlampie_media_'+crypto.randomUUID().replaceAll('-','');await pool.query('CREATE SCHEMA '+schema);const client=await pool.connect();try{await client.query('SET search_path TO '+schema);for(const name of (await readdir(new URL('../supabase/migrations/',import.meta.url))).filter(name=>name.endsWith('.sql')).sort())await client.query((await readFile(new URL('../supabase/migrations/'+name,import.meta.url),'utf8')).replaceAll('public.',schema+'.').replaceAll('SCHEMA public','SCHEMA '+schema));}finally{client.release();}source.searchParams.set('options','-c search_path='+schema);connectionUrl=source.toString();const DB=await createPostgresDatabase(connectionUrl,{allowLoopback:true});storage.DB=DB;t.after(async()=>{await DB.close();await pool.query('DROP SCHEMA '+schema+' CASCADE');await pool.end();});}
  const accounts=['regie','player','player'].map(role=>({id:crypto.randomUUID(),role,email:'media@example.invalid'})),{game}=makeV5Fixture({gameId:crypto.randomUUID(),marker:crypto.randomUUID(),accounts}),owner=accounts[0].id,store=new BingoStore(storage.DB),ids={clientId:crypto.randomUUID(),instanceId:crypto.randomUUID(),generation:1},outputId=crypto.randomUUID();game.status='running';game.state.phase='running';game.state.control={id:ids.clientId,until:Date.now()+900000};await store.create(game);
  const env={...storage,APP_URL:origin,MAIL_ENVIRONMENT:'staging',AUTH_IDENTITY:{user:owner,admin:true},VLAMPIE_V5_REHEARSAL:JSON.stringify({version:1,enabled:true,environment:origin,gameId:game.id,ownerId:owner,profile:'duindorp-v22'})};
  const output={generation:1,producer:{id:ids.clientId,instanceId:ids.instanceId,generation:1,gameId:game.id,until:Date.now()+900000},output:{id:outputId,generation:1,seq:1,audioReady:true,until:Date.now()+900000},routing:true,snapshot:{gameId:game.id}};await storage.DB.prepare('INSERT INTO studio_outputs(owner_id,revision,document) VALUES(?,0,?)').bind(owner,JSON.stringify(output)).run();
@@ -26,7 +27,7 @@ async function fixture(t,{postgres=false}={}){
  const asset=(await invoke('/assets',png,env,true)).data.assets[0];await post({action:'queue',cueId:'program-opening',assetId:asset.id,target:'program'});
  const prepare=async()=>{const result=await post({action:'prepare',cueId:'program-opening'});assert.equal(result.status,200,JSON.stringify(result));return result.data.queue[0].preparation.id;};
  const ready=async()=>{const preparationId=await prepare(),audio=(await read()).vlampieV5Media.queue[0].kind==='audio',result=await program({action:'program-ack',cueId:'program-opening',preparationId,observed:audio?{state:'ready',decoded:true,duration:1}:{state:'ready',width:1280,height:720}});assert.equal(result.status,200,JSON.stringify(result));return preparationId;};
- return {env,storage,store,game,owner,ids,outputId,output,asset,invoke,post,program,read,prepare,ready};
+ return {env,storage,store,game,owner,ids,outputId,output,asset,invoke,post,program,read,prepare,ready,connectionUrl};
 }
 
 test('program prepare/ready/TAKE uses the current output only and blocks every draw until actual end or deliberate stop',async t=>{
@@ -104,5 +105,44 @@ test('PostgreSQL programme ACK uses the actual output/game CAS and keeps stable 
  // Commit the competing output replacement before transaction admission.
  // Writing inside batch() would share/roll back with the new transaction and
  // would no longer represent an independently committed output replacement.
- const original=h.storage.DB.withGameOutputGuard.bind(h.storage.DB);let once=true;h.storage.DB.withGameOutputGuard=async(id,operation)=>{if(once){once=false;h.output.output.id=crypto.randomUUID();await h.storage.DB.prepare('UPDATE studio_outputs SET revision=revision+1,document=? WHERE owner_id=?').bind(JSON.stringify(h.output),h.owner).run();}return original(id,operation);};assert.equal((await h.program({action:'program-ack',cueId:'program-opening',preparationId,observed:{state:'ready',width:1280,height:720}})).status,409);assert.equal(once,false);assert.equal((await h.store.game(h.game.id)).document,before);
+ const original=h.storage.DB.withGameOutputGuard.bind(h.storage.DB);let once=true;h.storage.DB.withGameOutputGuard=async(id,operation,options)=>{assert.equal(options.lockedState,true);if(once){once=false;h.output.output.id=crypto.randomUUID();await h.storage.DB.prepare('UPDATE studio_outputs SET revision=revision+1,document=? WHERE owner_id=?').bind(JSON.stringify(h.output),h.owner).run();}return original(id,operation,options);};assert.equal((await h.program({action:'program-ack',cueId:'program-opening',preparationId,observed:{state:'ready',width:1280,height:720}})).status,409);assert.equal(once,false);assert.equal((await h.store.game(h.game.id)).document,before);
+});
+
+
+test('PostgreSQL media upload, queue, prepare, TAKE and real output ACK admit once after a concurrent output heartbeat',{
+ skip:!process.env.MILO_TEST_DATABASE_URL,timeout:15000,
+},async t=>{
+ const h=await fixture(t,{postgres:true}),pool=new Pool({connectionString:h.connectionUrl});
+ t.after(()=>pool.end());
+ const db=h.storage.DB,original=db.withGameOutputGuard.bind(db);let admissions=0;
+ db.withGameOutputGuard=async(id,operation,options)=>{
+  assert.equal(id,h.game.id);assert.deepEqual(options,{lockedState:true});admissions++;
+  const client=await pool.connect();await client.query('BEGIN');
+  await client.query('UPDATE studio_outputs SET revision=revision+1 WHERE owner_id=$1',[h.owner]);
+  const pending=original(id,operation,options).then(value=>({value}),error=>({error}));
+  try{
+   let waiting=false;
+   for(let n=0;n<200;n++){
+    const result=await pool.query("SELECT 1 FROM pg_stat_activity WHERE datname=current_database() AND wait_event_type='Lock' AND query='SELECT owner_id FROM studio_outputs WHERE owner_id = $1 FOR UPDATE' AND $1 = ANY(pg_blocking_pids(pid))",[client.processID]);
+    if(result.rows.length){waiting=true;break;}
+    await new Promise(resolve=>setTimeout(resolve,5));
+   }
+   assert(waiting,'the actual media mutation waits for the real output row');
+  }finally{await client.query('COMMIT');client.release();}
+  const result=await pending;if(result.error)throw result.error;return result.value;
+ };
+ t.after(()=>{db.withGameOutputGuard=original;});
+ const before=(await h.store.game(h.game.id)).data;
+ const ok=async operation=>{const previous=admissions,result=await operation();assert.equal(result.status,200,JSON.stringify(result));assert.equal(admissions,previous+1,'no stale-snapshot retry');return result;};
+ const uploaded=await h.invoke('/assets',png,h.env,true);assert.equal(uploaded.status,201);assert.equal(admissions,1);
+ await ok(()=>h.post({action:'queue',cueId:'program-concurrent',assetId:h.asset.id,target:'program'}));
+ const prepared=await ok(()=>h.post({action:'prepare',cueId:'program-concurrent'})),preparationId=prepared.data.result.preparationId;
+ await ok(()=>h.program({action:'program-ack',cueId:'program-concurrent',preparationId,observed:{state:'ready',width:1280,height:720}}));
+ const taken=await ok(()=>h.post({action:'take',cueId:'program-concurrent',preparationId})),playbackId=taken.data.result.playbackId;
+ await ok(()=>h.program({action:'program-ack',cueId:'program-concurrent',playbackId,observed:{state:'playing',currentTime:0,duration:1,painted:true,width:1280,height:720}}));
+ await ok(()=>h.program({action:'program-ack',cueId:'program-concurrent',playbackId,observed:{state:'ended',currentTime:1,duration:1}}));
+ const after=await h.read();assert.deepEqual(after.books,before.books);assert.deepEqual(after.state,before.state);assert.deepEqual(after.orders,before.orders);
+ assert.equal(after.vlampieV5Media.queue.find(c=>c.cueId==='program-concurrent').status,'ended');
+ const document=(await h.store.game(h.game.id)).document;await h.program();await h.program();assert.equal((await h.store.game(h.game.id)).document,document);
+ assert.equal(admissions,7,'stable polls never acquire the write guard');
 });

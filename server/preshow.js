@@ -78,7 +78,7 @@ export function applyPreShow(game,action,requestId,now=Date.now()){
  m.preShow=state;
  const texts=m.screens?.start||{title:'Welkom bij de bingo!',line:'Pak je boekje en stift. We beginnen zo.'};
  m.display={type:'screen',screen:'start',title:command==='intro'?'Introfilm':command.startsWith('countdown-')?'We beginnen over':texts.title,
-  line:command==='intro'?'De intro staat klaar voor de bestaande uitzendbron.':texts.line,end:countdown.status==='running'&&state.mode==='countdown'?countdown.endsAt:null,preShow:{version:1}};
+  line:command==='intro'?'Intro aangevraagd. Laden en afspelen wachten op bevestiging.':texts.line,end:countdown.status==='running'&&state.mode==='countdown'?countdown.endsAt:null,preShow:{version:1}};
  return preShowState(game,now);
 }
 

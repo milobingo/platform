@@ -41,11 +41,32 @@ test('authorization, cancellation and producer bindings are read after each admi
  }
 });
 
-test('producer claims and output heartbeats do not opt into the publish-only shared read',async t=>{
+test('producer claims stay fresh and a matching locked output heartbeat shares one game read',async t=>{
  const h=await setup(t);h.guarded();for(const action of ['producer-claim','output-heartbeat']){
   await h.reset();h.queries.length=0;const response=await h.invoke({...h.body,action,expectedGeneration:6,audioReady:true});
-  assert.equal(response.status,200,JSON.stringify(response.data));assert.equal(h.gameReads().length,action==='producer-claim'?3:2);
+  assert.equal(response.status,200,JSON.stringify(response.data));assert.equal(h.gameReads().length,action==='producer-claim'?3:1);
  }
+});
+
+test('locked heartbeat preserves the complete response, and mismatched snapshots cannot use its shared read',async t=>{
+ const h=await setup(t),body={...h.body,action:'output-heartbeat',audioReady:true};h.queries.length=0;
+ const normal=await h.invoke(body);assert.equal(normal.status,200);assert.equal(h.gameReads().length,2);
+ await h.reset();h.guarded();h.queries.length=0;const guarded=await h.invoke(body);
+ assert.deepEqual(guarded,normal);assert.equal(h.gameReads().length,1);assert(h.gameReads().every(q=>q.inside));
+ h.state.snapshot.gameId=crypto.randomUUID();await h.reset();h.queries.length=0;
+ assert.equal((await h.invoke(body)).status,200);assert.equal(h.gameReads().length,2,'a foreign snapshot keeps both ordinary fresh reads');
+});
+
+test('heartbeat observes cancellation or producer retargeting committed before row-lock admission',async t=>{
+ for(const change of ['cancelled','retargeted'])await t.test(change,async t=>{
+  const h=await setup(t);h.guarded();h.before(async()=>{
+   if(change==='cancelled')await h.store.mutate(h.game.id,{},game=>{game.cancelledAt=Date.now();});
+   else{const state=structuredClone(h.state);state.producer.gameId=crypto.randomUUID();await h.db.prepare('UPDATE studio_outputs SET document=? WHERE owner_id=?').bind(JSON.stringify(state),h.game.ownerId).run();}
+  });
+  const response=await h.invoke({...h.body,action:'output-heartbeat',audioReady:true});
+  if(change==='cancelled'){assert.equal(response.status,200);assert.equal(response.data.state.cancelledAt,Date.now());assert.equal(response.data.state.routing,false);assert.equal(response.data.state.output,null);}
+  else assert.equal(response.status,409);
+ });
 });
 
 test('ordinary reads remain fresh outside the transaction and observe cancellation committed between reads',async t=>{
