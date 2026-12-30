@@ -63,6 +63,7 @@ checks.unshift('tests/check-staging-build-cleanup.mjs');
 checks.unshift('tests/preshow-public-modules.test.mjs','tests/preshow-server.test.mjs','tests/preshow-program-media.test.mjs','tests/show-critical-rundown.test.mjs');
 checks.unshift('tests/vlampie-p6b.test.mjs','tests/vlampie-p6b-adversarial.test.mjs');
 checks.unshift('tests/regiedeck.test.mjs','tests/regiedeck-execution.test.mjs');
+checks.unshift('tests/output-test-tone.test.mjs');
 await mkdir('verification/local-testlogs',{recursive:true});
 const results=[];
 for(const path of checks){
