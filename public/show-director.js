@@ -1,6 +1,6 @@
 import {showBrand} from './show-brands.js?v=36';
 import {bt} from './brand-ui.js?v=37';
-import {bingoNumberText,roundSpeech,prizeSpeech,FIXED_SHOW_SPEECH,bingoWindowText} from './bingo-speech.js';
+import {bingoNumberText,roundSpeech,prizeSpeech,FIXED_SHOW_SPEECH,bingoWindowText,fixedSpeechText} from './bingo-speech.js';
 export const SCENES=Object.freeze([
  {id:'still',name:'Still met showlogo',short:'Still',camera:'wide',hint:'Tussenbeeld zonder presentator',key:'S'},
  {id:'rules',name:'Spelregels',short:'Spelregels',camera:'wide',hint:'Geselecteerde spelregels',key:'R'},
@@ -62,7 +62,7 @@ export class ShowDirector{
   ]);
   else if(scene==='round')this.run('round',[{scene:'round',duration:5,camera:'wide',motion:'welcome',sound:'round',speech:roundSpeech(this.config.round,this.config.pattern),waitVoice:true},{scene:'host',duration:1,camera:'desk',motion:'idle'}]);
   else if(scene==='prize')this.run('prize',[{scene:'prize',duration:6,camera:'wide',motion:'welcome',sound:'prize',speech:this.config.prizeSpeech||prizeSpeech(this.config.prize),waitVoice:true}]);
-  else if(scene==='finale')this.run('finale',[{scene:'finale',duration:7,camera:'wide',motion:'cheer',sound:'finale',speech:FIXED_SHOW_SPEECH.thanks,waitVoice:true},{scene:'finale',duration:4,camera:'front',motion:'bow'}]);
+  else if(scene==='finale')this.run('finale',[{scene:'finale',duration:7,camera:'wide',motion:'cheer',sound:'finale',speech:fixedSpeechText('thanks',this.brandId||this.config.brandId,this.config),waitVoice:true},{scene:'finale',duration:4,camera:'front',motion:'bow'}]);
   else {const target=SCENES.find(s=>s.id===scene);this.lookAt='camera';this.setScene(scene,target.camera,true);this.event('motion',{motion:scene==='host'?'idle':scene==='audience'?'welcome':'idle',lookAt:'camera'});if(scene==='audience'&&this.config.audience)this.event('sound',{cue:'applause'});}
   return true;
  }

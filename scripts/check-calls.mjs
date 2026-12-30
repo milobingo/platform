@@ -84,6 +84,19 @@ test('a call freezes the selected saved character, shares the global key, and ne
  assert.match(config.instructions,/als Stella Sterrenstof/);assert.match(config.instructions,/PRIVATE_STELLA_BOOK/);assert.doesNotMatch(config.instructions,/NEW_STELLA_BOOK/);assert.match(config.instructions,/Spreek uitsluitend natuurlijk Nederlands/);assert.match(config.instructions,/Verzin geen bingogetallen/);assert.deepEqual(config.tools,[]);
  for(const role of ['host','output','player'])assert(!JSON.stringify(await h.call(role)).includes('PRIVATE_STELLA_BOOK'));
 });
+test('De werkelijke oude belroute bewaart eigenaarveiligheid en het private showprofiel in de sessie',async t=>{
+ const h=await fixture(t),profiles=new CharacterSettingsStore(h.env.DB);
+ await profiles.save('host','vlampie',{voice:'ballad',speed:1.04,childRules:'PRIVATE_OWNER_CHILD_RULE: respecteer een stopverzoek.',voiceDescription:'PRIVATE_OWNER_VOICE: gekozen volwassen stem.'},0);
+ const fields={persona:'PRIVATE_SHOW_PERSONA: jongvolwassen gastheer.',knowledge:'PRIVATE_SHOW_KNOWLEDGE: alleen bevestigde historie.',conversationStyle:'PRIVATE_SHOW_TURN: één vraag en wachten.',examples:'PRIVATE_SHOW_EXAMPLE: dit is een stijlvoorbeeld.'};
+ await h.bingo.mutate(h.game.id,{},g=>{g.brandId='vlampie';g.plan.leadId='vlampie';g.plan.presenterProfile={version:1,characterId:'vlampie',source:'Fictieve testgids',fields};});
+ await h.call('host',{action:'prepare',entryId:h.entryId,characterId:'vlampie'});
+ const frozen=(await h.calls.get('host')).data.presenter;assert.match(frozen.childRules,/PRIVATE_OWNER_CHILD_RULE/);
+ await h.step('player','connect');await h.step('output','heartbeat',{connected:true,micLevel:.2});await h.step('player','heard');await h.step('host','ready');await h.step('host','ring');await h.step('output','realtime',{sdp:'v=0\r\no=vlampie'});
+ const config=JSON.parse(h.upstream.find(x=>x.url==='https://api.openai.com/v1/realtime/calls').options.body.get('session'));
+ for(const value of [...Object.values(fields),'PRIVATE_OWNER_CHILD_RULE','PRIVATE_OWNER_VOICE'])assert(config.instructions.includes(value));
+ assert.equal(config.audio.output.voice,'ballad');assert.equal(config.audio.output.speed,1.04);assert.deepEqual(config.tools,[]);
+ for(const role of ['host','output','player']){const payload=JSON.stringify(await h.call(role));assert(!payload.includes('PRIVATE_SHOW_'));assert(!payload.includes('PRIVATE_OWNER_'));}
+});
 test('Realtime compatibility is explicit and all character choices resolve to a supported voice',()=>{
  for(const id of CHARACTER_IDS)assert(REALTIME_VOICES.includes(realtimeCharacterVoice(CHARACTERS[id].voice)),id);
  assert.equal(realtimeCharacterVoice('marin'),'marin');assert.equal(realtimeCharacterVoice('ballad'),'ballad');

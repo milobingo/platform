@@ -2,7 +2,9 @@ import {brandId} from './show-brands.js';
 import {isOudejaarsShow} from './vlampie-v5-minigames.js';
 import {automaticRules,isStandardMiloGame,STANDARD_DRAW_INTERVAL_MS,patternRequirement} from './standard-show.js';
 
-const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+// PostgreSQL JSONB may reorder object fields. Array order and values remain binding.
+const canonical=value=>Array.isArray(value)?value.map(canonical):value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().map(key=>[key,canonical(value[key])])):value;
+const same=(a,b)=>JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
 const rounds=plan=>plan.blocks.filter(b=>b.type==='round');
 export const prizeSlots=plan=>rounds(plan).flatMap(r=>r.goals.map(g=>[r.id,g.id,g.prizeId]));
 function gameStructure(plan){
@@ -62,7 +64,7 @@ export function bindingRules(contract){
   {id:'core-objection',title:'Vragen en bezwaar',text:'Meld een probleem bij de organisatie via de familieplek of het bij de show vermelde organisatieadres. Vermeld show, ronde, prijsstap en boekjesnummer. Een gewone regieactie verandert geen definitieve winnaar of eerder uitgereikte prijs; een eventuele correctie vraagt een afzonderlijk vastgelegde beslissing.'},
  ];
 }
-export function rulesCurrent(game){return !!game.rulesPublication&&JSON.stringify(game.rulesPublication.contract)===JSON.stringify(rulesContract(game));}
+export function rulesCurrent(game){return !!game.rulesPublication&&same(game.rulesPublication.contract,rulesContract(game));}
 export function assertRulesCurrent(game){if(!rulesCurrent(game))fail('De organisatie moet eerst de actuele bindende spelregels publiceren. Deelname en starten wachten daarop.');return game.rulesPublication;}
 export function prepareAutomaticRules(game,now=Date.now()){
  if(automaticRules(game)){

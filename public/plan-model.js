@@ -4,6 +4,7 @@ import {showBrand} from './show-brands.js';
 import {getShowCue} from './show-cues.js';
 import {getMagicCue} from './magic-cues.js';
 import {MANUAL_CUE_CONDITIONS} from './manual-cues.js';
+import {normalizePresenterProfile} from './show-character-profile.js';
 import {MAX_SPEECH_CHARACTERS,speechCharacterCount,splitSpeechText} from './speech-text.js';
 export const MAX_PLAN_SPEECH_CHUNKS=2200;
 export const BLOCK_TYPES=Object.freeze({
@@ -154,6 +155,7 @@ export function normalizePlan(input,{studioProfile=null}={}){
  if(out.cohostId!==null&&!ALL_CHARACTER_IDS.includes(out.cohostId))throw new Error('Kies een bestaande copresentator.');
  if(out.cohostId&&out.cohostId===out.leadId)throw new Error('Kies twee verschillende presentatoren.');
  if(input.studioId!==undefined){if(!['sterrenplein','showtime','sinterklaas','royale','magico'].includes(input.studioId))throw new Error('Kies een bestaande studio.');out.studioId=input.studioId;}
+ if(input.presenterProfile!==undefined){if(out.leadId!=='vlampie')throw new Error('Dit showgebonden personage hoort bij Vlampie.');out.presenterProfile=normalizePresenterProfile(input.presenterProfile);}
  return out;
 }
 function speechText(value,label){if(typeof value!=='string'||speechCharacterCount(value)>MAX_SPEECH_CHARACTERS)throw new Error(`${label}: gebruik maximaal 10.000 tekens.`);return value.trim();}
