@@ -22,9 +22,10 @@ async function assets(){
 }
 const scenarios=[{width:360,showState:'draft'},{width:650,showState:'draft'},{width:651,showState:'draft'},{width:390,showState:'draft'},{width:1366,showState:'draft'},{width:390,showState:'running'},{width:390,showState:'archived'},{width:390,showState:'finished'},{width:390,showState:'cancelled'},{width:390,showState:'webrtc'},{width:390,showState:'other-brand-draft'}];
 for(const {width,showState} of scenarios)test(`family ${width}px ${showState} keeps the correct single receiver and original book history`,async t=>{
- const bundle=await assets(),browser=await chromium.launch({headless:true,...HARNESS_BROWSER_SIGNAL_OPTIONS});t.after(()=>browser.close());
+ const bundle=await assets(),browser=await chromium.launch({headless:true,...HARNESS_BROWSER_SIGNAL_OPTIONS});
  const page=await browser.newPage({viewport:{width,height:900},serviceWorkers:'block'}),DB=createSqliteDatabase(':memory:'),store=new BingoStore(DB),accountId=crypto.randomUUID(),profileId=crypto.randomUUID();
- t.after(()=>DB.close());const env={DB,AUTH_IDENTITY:{user:accountId,email:'fictieve-ouder@example.invalid',method:'supabase'}};
+ t.after(async()=>{try{await page.unrouteAll({behavior:'wait'});}finally{try{await browser.close();}finally{DB.close();}}});
+ const env={DB,AUTH_IDENTITY:{user:accountId,email:'fictieve-ouder@example.invalid',method:'supabase'}};
  await store.editFamily(accountId,'fictieve-ouder@example.invalid',family=>Object.assign(family,{ownerName:'Testouder',onboardingComplete:true,accountProfileId:profileId,profiles:[{id:profileId,name:'Testouder',age:38}]}));
  const game=makeGame({title:'Fictieve voorfase',brandId:showState==='webrtc'?'milo':showState==='other-brand-draft'?'milo':'vlampie',date:'2029-12-31T11:00',timeZone:'Europe/Amsterdam'},crypto.randomUUID(),origin);
  game.settings.youtubeId='QA012345678';publishGameRules(game);generateBooks(game,2,crypto.randomUUID());Object.assign(game.books[0],{accountId,profileId,name:'Testouder',age:38});
@@ -75,7 +76,7 @@ for(const {width,showState} of scenarios)test(`family ${width}px ${showState} ke
   await expect(page.getByRole('navigation',{name:'Familie-app'})).toBeVisible();
   if(showState==='webrtc'){const receiver=page.getByLabel('Rechtstreekse showuitzending');await expect(receiver).toBeVisible();await expect(receiver).toContainText('Fictieve WebRTC is onderbroken');await expect(page.locator('.fam-program-video')).toHaveCount(1);}
   await page.getByRole('navigation',{name:'Familie-app'}).getByRole('button',{name:'Boekjes',exact:true}).click();await expect(page.getByRole('heading',{name:'Mijn boekjes',exact:true})).toBeVisible();await expect(page.locator('.fam-book')).toHaveCount(1);
-  await expect(stream).toHaveCount(0);assert.equal(iframes.length,0);assert.deepEqual((await store.game(game.id)).data.books,game.books);assert.deepEqual(errors,[]);assert.deepEqual(external,[]);assert(writes.every(write=>showState==='webrtc'&&write.path==='/api/broadcast/'+game.id+'/token'));await page.close();return;
+  await expect(stream).toHaveCount(0);assert.equal(iframes.length,0);assert.deepEqual((await store.game(game.id)).data.books,game.books);assert.deepEqual(errors,[]);assert.deepEqual(external,[]);assert(writes.every(write=>showState==='webrtc'&&write.path==='/api/broadcast/'+game.id+'/token'));return;
  }
  await expect(stream).toHaveCount(1);await expect(stream).toBeVisible();const receiverElement=await stream.elementHandle();
  assert.equal((await store.game(game.id)).data.status,'draft');assert.equal((await store.game(game.id)).data.startedAt,undefined);
@@ -101,5 +102,4 @@ for(const {width,showState} of scenarios)test(`family ${width}px ${showState} ke
   assert.deepEqual(writes,[{path:'/api/bingo/games/'+game.id+'/register',method:'POST'}]);
  }else assert.deepEqual(writes,[]);
  assert.equal((await store.game(game.id)).data.status,'draft');assert.equal(iframes.length,1,'book navigation and a same-show QR keep the one programme receiver');assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
- await page.close();
 });

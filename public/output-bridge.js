@@ -112,24 +112,46 @@ export class OutputBridge{
    timer=setTimeout(()=>finish(Error('De uitzendbron heeft de audioactivatie niet op tijd bevestigd.')),1500);try{source.start();}catch(error){finish(error);}
   });
  }
- async playProgramTest({id=crypto.randomUUID()}={}){
+ async playProgramTest({id=crypto.randomUUID(),manual=false}={}){
   if(this.isCancelled())throw Error('Deze show is geannuleerd.');
   if(this.context?.state!=='running'||!this.gain||!this.analyser)throw Error('Geluid is nog geblokkeerd. Kies Beeld & geluid activeren.');
   if(this.liveCallActive||this.source)throw Error('Wacht tot de uitspraak of het livegesprek klaar is om het testgeluid af te spelen.');
   if((this.mixer?.voice??100)<=0)throw Error('Het presentatorvolume staat uit. Verhoog het volume en speel het testgeluid opnieuw.');
-  this.activationProbe?.abort();this.testPlayback?.abort();const epoch=this.accessEpoch||0,context=this.context,duration=.64,buffer=context.createBuffer(1,Math.ceil(context.sampleRate*duration),context.sampleRate),samples=buffer.getChannelData(0);
+  // Technical tone only. The quiet 110 Hz lead is audible in principle.
+  // Never apply it to activation, voice, music, calls, films or public output.
+  const rehearsal='17234863-d8fd-4b38-95d4-2604c33ee600';
+  const lead=manual&&this.isOutput&&this.obs&&globalThis.location?.origin==='https://milo-staging.dgwebservices.nl'&&this.latest?.snapshot?.gameId===rehearsal;
+  const generation=this.latest?.producer?.generation;
+  const current=()=>!lead||(!this.disposed&&!this.activating&&!this.publicationHold&&!this.liveCallActive&&!this.source&&
+   this.active&&this.audioReady&&this.latest?.routing&&this.latest?.snapshot?.gameId===rehearsal&&
+   generation===this.latest?.producer?.generation&&(this.mixer?.voice??100)>0&&this.pendingHeartbeatCurrent());
+  if(!current())throw Error('Geen actuele autorisatie voor de besloten geluidsproef.');
+  this.activationProbe?.abort();this.testPlayback?.abort();const epoch=this.accessEpoch||0,context=this.context,duration=.64;
+  const rate=lead?48000:context.sampleRate,pad=lead?24000:0;
+  const buffer=context.createBuffer(1,pad+Math.ceil(rate*duration),rate),pcm=buffer.getChannelData(0),samples=pcm.subarray(pad);
+  for(let i=0;i<pad;i++)pcm[i]=.001*Math.sin(2*Math.PI*110*i/rate)*Math.min(1,i/480,(pad-i)/480);
   // This source shares the presenter's programme gain, analyser and destination.
   // No microphone or backstage track is read or connected during preparation.
-  for(let i=0;i<samples.length;i++){const t=i/context.sampleRate,segment=Math.floor(t/.21),local=t% .21,fade=Math.min(1,local/.015,Math.max(0,(.18-local)/.035));samples[i]=Math.sin(2*Math.PI*[523.25,659.25,783.99][Math.min(2,segment)]*t)*.16*Math.max(0,fade);}
+  for(let i=0;i<samples.length;i++){const t=i/rate,segment=Math.floor(t/.21),local=t% .21,fade=Math.min(1,local/.015,Math.max(0,(.18-local)/.035));samples[i]=Math.sin(2*Math.PI*[523.25,659.25,783.99][Math.min(2,segment)]*t)*.16*Math.max(0,fade);}
   const source=context.createBufferSource();source.buffer=buffer;source.connect(this.gain);this.gain.gain.value=(this.mixer?.voice??100)/100;
+  // Exclude every analyser window that can still contain the lead. Use
+  // unquantised samples: small negative values can round to byte 127.
+  const detected=[false,false,false],wave=lead?new Float32Array(this.analyser.fftSize):null;
   const started=context.currentTime;let peak=0,poll,timer,settled=false;
   return new Promise((resolve,reject)=>{
    const finish=error=>{if(settled)return;settled=true;clearInterval(poll);clearTimeout(timer);source.onended=null;try{source.stop();}catch{}source.disconnect();if(this.testPlayback?.source===source)this.testPlayback=null;if(this.gain)this.gain.gain.value=this.latest?.routing?(this.mixer?.voice??100)/100:0;
     if(error){this.testAck={id,status:'error',at:Date.now(),error:error.message};reject(error);}else{this.audioPlayedAt=Date.now();this.testAck={id,status:'played',at:this.audioPlayedAt,error:''};resolve(this.testAck);}};
    this.testPlayback={source,abort:()=>finish(Error('Het testgeluid is onderbroken. Speel het opnieuw.'))};
-   poll=setInterval(()=>{if(epoch!==(this.accessEpoch||0)||context.state!=='running'){finish(Error('De audioverbinding is onderbroken. Kies Opnieuw verbinden.'));return;}peak=Math.max(peak,this.meter());},20);
+   poll=setInterval(()=>{if(!current()||epoch!==(this.accessEpoch||0)||context.state!=='running'){finish(Error('De audioverbinding is onderbroken. Kies Opnieuw verbinden.'));return;}
+    if(!lead){peak=Math.max(peak,this.meter());return;}
+    const t=context.currentTime-started-pad/rate,index=Math.floor(t/.21),within=t-index*.21;
+    if(index<0||index>=3||within<.030+wave.length/context.sampleRate||within>.165||detected[index])return;
+    if(typeof this.analyser.getFloatTimeDomainData!=='function'){finish(Error('De testtoon kan niet worden gemeten.'));return;}
+    this.analyser.getFloatTimeDomainData(wave);
+    detected[index]=wave.some(value=>Number.isFinite(value)&&Math.abs(value)>.002);
+   },20);
    timer=setTimeout(()=>finish(Error('Geen afgespeeld testgeluid bevestigd. Activeer geluid en probeer opnieuw.')),2500);
-   source.onended=()=>{if(epoch!==(this.accessEpoch||0)||context.state!=='running'||context.currentTime-started<duration*.75||peak<.003)finish(Error('Geen hoorbaar testsignaal bevestigd in de uitzendmix. Activeer geluid en probeer opnieuw.'));else finish();};
+   source.onended=()=>{if(!current()||epoch!==(this.accessEpoch||0)||context.state!=='running'||context.currentTime-started<pad/rate+duration*(lead ? .98 : .75)||(lead?!detected.every(Boolean):peak<.003))finish(Error('Geen hoorbaar testsignaal bevestigd in de uitzendmix. Activeer geluid en probeer opnieuw.'));else finish();};
    try{source.start();}catch(error){finish(error);}
   });
  }
@@ -218,7 +240,7 @@ export class OutputBridge{
  loseOutput(message,{recoverable=false}={}){this.publicationHold=null;this.programMedia?.stop(message,true);if(this.isCancelled()){this.stopForCancellation(this.latest);return;}const newOutage=this.active||this.audioReady||!this.reconnectNeeded||!recoverable&&this.outageRecoverable;if(newOutage){this.outageRecoverable=recoverable;if(recoverable){this.reuseAudioProof=!!this.audioReady&&this.audioPlayedAt>0&&this.context?.state==='running';this.preloadAbort?.abort();this.preloadToken=Symbol();this.preloadPending=null;this.preloadRetryAt=0;}else{this.cancelPreparedAudio();this.reuseAudioProof=false;this.accessEpoch=(this.accessEpoch||0)+1;}this.activating=null;this.nextAutomaticAt=Date.now()+500;}this.activationProbe?.abort();this.testPlayback?.abort();this.reconnectNeeded=true;this.connectionError=message;this.active=false;this.audioReady=false;this.showAudio.setMuted(true);this.showAudio.stop();this.onCallStop?.();this.lastKey=null;this.waitForProducer(message,{retainFrame:recoverable});this.receive({kind:'stop',payload:{},sentAt:Date.now()});if(this.panel){this.panel.hidden=false;this.panel.querySelector('small').textContent=message;const button=this.panel.querySelector('[data-output-reconnect]');if(button)button.hidden=!!this.obs;}}
  consume(s){if(!s)return;if(this.keepPublicationTransport(s))return;if(this.publicationHold&&!this.finishPublicationHold(s)){this.loseOutput('De oorspronkelijke uitzendmachtiging is verlopen. Verbind bewust opnieuw.');return;}const bound=s.cancelledGameId||s.snapshot?.gameId||s.producer?.gameId;if(s.cancelledAt&&(!this.targetGameId||bound===this.targetGameId)){this.stopForCancellation(s);return;}if(this.cancelledGames?.has(bound))return;if(this.active&&s.output&&s.output.id!==this.id){this.loseOutput('Een ander venster verzorgt nu het uitzendgeluid.');return;}const gameId=s.snapshot?.gameId||s.producer?.gameId;if(this.targetGameId&&gameId&&gameId!==this.targetGameId){this.loseOutput('Dit venster hoort bij een andere show. Open het juiste uitzendvenster vanuit Uitzending testen.');return;}if(gameId)this.targetGameId??=gameId;const generation=s.producer?.generation;if(!Number.isSafeInteger(generation)||!s.snapshot||!s.publishedAt){this.waitForProducer('Uitzending wacht op bevestigd beeld van de regie.');return;}if(this.receivedGeneration!==undefined&&generation<this.receivedGeneration)return;const key=`${s.producer?.id}:${generation}:${s.seq}`;if(this.lastKey===key){this.scheduleAutomaticActivation(s);this.preloadOutputAudio(s);return;}if(this.producer===s.producer?.id&&generation===this.receivedGeneration&&s.seq<(this.receivedSeq||0))return;this.producer=s.producer?.id;this.receivedGeneration=generation;this.receivedSeq=s.seq;this.lastKey=key;this.scheduleAutomaticActivation(s);this.mixer=s.mixer||this.mixer;this.showAudio.setLevels(this.mixer);this.showAudio.setMuted(!s.routing||!this.audioReady||this.liveCallActive);if(this.gain&&!this.testPlayback)this.gain.gain.value=s.routing?this.mixer.voice/100:0;
   this.lastSnapshot=s.snapshot;if(this.voicePreparedCommand&&!this.preparedVoiceAvailable(this.voicePreparedCommand))this.cancelOutputVoice('De vaste showaudio is gewijzigd en wordt opnieuw ingeladen.');this.preloadOutputAudio(s);const sentAt=s.publishedAt||Date.now();if(s.snapshot)this.receive({kind:'snapshot',payload:{...s.snapshot,outputVersion:{generation,seq:s.seq}},sentAt});if(s.show)this.receive({kind:'show',payload:s.show,sentAt});
-  for(const e of s.events||[]){if(this.seen.has(e.id))continue;this.seen.add(e.id);if(this.seen.size>200)this.seen.delete(this.seen.values().next().value);if(e.kind==='call-stop')this.onCallStop?.();if(e.kind==='test-sound'&&this.audioReady&&Date.now()+this.offset-e.at<=10000){void this.playProgramTest({id:e.id}).then(()=>this.heartbeat()).catch(error=>{this.error=error.message;void this.heartbeat().catch(()=>{});});continue;}if(!s.routing||!this.audioReady||Date.now()+this.offset-e.at>1500)continue;if(e.kind==='cue')this.showAudio.cue(e.cue);if(e.kind==='pause'){this.activationProbe?.abort();this.testPlayback?.abort();this.showAudio.pause();}if(e.kind==='resume')this.showAudio.resume();if(e.kind==='stop'){this.activationProbe?.abort();this.testPlayback?.abort();this.showAudio.stop();}}
+  for(const e of s.events||[]){if(this.seen.has(e.id))continue;this.seen.add(e.id);if(this.seen.size>200)this.seen.delete(this.seen.values().next().value);if(e.kind==='call-stop')this.onCallStop?.();if(e.kind==='test-sound'&&this.audioReady&&Date.now()+this.offset-e.at<=10000){void this.playProgramTest({id:e.id,manual:true}).then(()=>this.heartbeat()).catch(error=>{this.error=error.message;void this.heartbeat().catch(()=>{});});continue;}if(!s.routing||!this.audioReady||Date.now()+this.offset-e.at>1500)continue;if(e.kind==='cue')this.showAudio.cue(e.cue);if(e.kind==='pause'){this.activationProbe?.abort();this.testPlayback?.abort();this.showAudio.pause();}if(e.kind==='resume')this.showAudio.resume();if(e.kind==='stop'){this.activationProbe?.abort();this.testPlayback?.abort();this.showAudio.stop();}}
   if(s.routing&&this.audioReady&&!this.liveCallActive)this.applyVoice(s.voice);else this.cancelOutputVoice();
  }
  waitForProducer(message,{retainFrame=false}={}){if(this.isCancelled())return;if(this.waitMessage===message)return;this.waitMessage=message;this.cancelOutputVoice();this.showAudio?.enableBackground?.(false);this.showAudio?.setMuted?.(true);const retained=!this.obs||retainFrame?this.lastSnapshot||{}:{};this.receive({kind:'snapshot',payload:{...retained,paused:true,speaking:false,speechActive:false,mouth:0,...(retainFrame?{liveCall:null}:{}),caption:retainFrame&&retained.caption?retained.caption:message,outputWaiting:true,...(retained.show?{show:{...retained.show,paused:true,externalHold:true,drawBlocked:true}}:{})},sentAt:Date.now()});}
