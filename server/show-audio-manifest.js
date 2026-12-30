@@ -8,7 +8,7 @@ import {BingoStore} from './bingo-store.js';
 import {CharacterSettingsStore} from './character-settings.js';
 import {characterVoiceKey,voicePath,fixedSpeechFor} from './voice-cache.js';
 import {splitSpeechText} from '../public/speech-text.js';
-import {SPEECH_POLICY_VERSION,roundSpeech,prizeSpeech,MILO_BANTER,NUMBER_NINE_AUDIENCE} from '../public/bingo-speech.js';
+import {SPEECH_POLICY_VERSION,showSpeechOptions,roundSpeech,prizeSpeech,MILO_BANTER,NUMBER_NINE_AUDIENCE} from '../public/bingo-speech.js';
 import {showBrand} from './show-brands.js';
 import {MAGIC_CUES} from './magic-cues.js';
 import {CHARACTER_IDS} from './characters.js';
@@ -46,7 +46,7 @@ export function showAudioScripts(game,{presenterIds=[]}={}){
   if(block.type==='guest')for(const [index,turn] of (block.dialogue||[]).entries())add(turn.text,turn.speakerId||speaker,'dialogue',block.id+'-'+index);
  }
  for(const cue of plan.manualCues||[])add(cue.text,cue.speakerId||lead,'manual',cue.id);
- for(const speaker of roundSpeakers){for(const item of fixedSpeechFor(brand))add(item.text,speaker,item.id.startsWith('ball-')?'number':'fixed',item.id);if(brand==='milo'){for(const cue of MILO_BANTER)add(cue.text,speaker,'banter',cue.id);add(NUMBER_NINE_AUDIENCE.text,speaker,'banter',NUMBER_NINE_AUDIENCE.id);}}
+ for(const speaker of roundSpeakers){for(const item of fixedSpeechFor(brand,showSpeechOptions(game)))add(item.text,speaker,item.id.startsWith('ball-')?'number':'fixed',item.id);if(brand==='milo'){for(const cue of MILO_BANTER)add(cue.text,speaker,'banter',cue.id);add(NUMBER_NINE_AUDIENCE.text,speaker,'banter',NUMBER_NINE_AUDIENCE.id);}}
  if(brand==='milo')for(const cue of MAGIC_CUES)add(cue.intro,'milo','magic',cue.id);
  // Prepare only this show's chosen cast, including a deliberately scheduled
   // manual presenter. Other profiles remain available for an explicit change.

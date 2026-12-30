@@ -3,7 +3,7 @@ import {showBrand,brandText} from './show-brands.js';
 import {MAX_SPEECH_REQUEST_CHARACTERS,speechCharacterCount} from '../public/speech-text.js';
 import {fixedSpeechFor,voiceKey,voicePath,characterCacheStyle,waveDurationMs} from './voice-cache.js';
 import {buildShowAudioManifest} from './show-audio-manifest.js';
-import {SPEECH_POLICY_VERSION} from '../public/bingo-speech.js';
+import {SPEECH_POLICY_VERSION,showSpeechOptions} from '../public/bingo-speech.js';
 import {readSecret,saveSecret,saveNativeSecret,settingsReady,secretFingerprint,assertProviderSettingsLease} from './secrets.js';
 import {withProviderSettingsLock,assertProviderRotationAllowed,reserveNativePreview,bindNativePreview,closeNativePreview,ownedNativePreview,cancelNativePreview} from './node-provider-settings.js';
 import {PRESENTATION_CORE,presentationCore,speechStyle} from './presentation-model.js';
@@ -99,7 +99,7 @@ export async function handleOpenAI(request,env={},fetcher=fetch){
     if(preparedCharacter)cacheStyle=characterCacheStyle(preparedCharacter);
     const voice=preparedCharacter?JSON.stringify(liveVoice(preparedCharacter)):VOICE;
     const model=preparedCharacter?.speechEngine==='gpt-live'?LIVE_MODEL:env.OPENAI_SPEECH_MODEL||'gpt-4o-mini-tts';
-    if(route==='library'){const items=[];for(const item of fixedSpeechFor(preparedContext?.game?.brandId||preparedBody.brandId||preparedCharacter?.brandId)){const key=await voiceKey(user,model,voice,cacheStyle,speed,item.text),file=await speechCache(env,'head',voicePath(user,key));items.push({...item,key,ready:!!file});}return json({items,ready:items.filter(i=>i.ready).length,total:items.length,policyVersion:SPEECH_POLICY_VERSION,...(preparedCharacter?{characterId:preparedCharacter.id,voice,characterRevision:preparedCharacter.revision}:{})});}
+    if(route==='library'){const items=[];for(const item of fixedSpeechFor(preparedContext?.game?.brandId||preparedBody.brandId||preparedCharacter?.brandId,showSpeechOptions(preparedContext?.game))){const key=await voiceKey(user,model,voice,cacheStyle,speed,item.text),file=await speechCache(env,'head',voicePath(user,key));items.push({...item,key,ready:!!file});}return json({items,ready:items.filter(i=>i.ready).length,total:items.length,policyVersion:SPEECH_POLICY_VERSION,...(preparedCharacter?{characterId:preparedCharacter.id,voice,characterRevision:preparedCharacter.revision}:{})});}
     if(preparedBody.cacheOnly!==undefined&&typeof preparedBody.cacheOnly!=='boolean')return fail(400,'invalid_cache_mode','Kies een geldige stemvoorbereiding.');
     if(preparedBody.expectedKey!==undefined&&!/^[a-f0-9]{64}$/.test(preparedBody.expectedKey))return fail(400,'invalid_clip_key','Het gekozen stemfragment is ongeldig.');
     cacheKey=await voiceKey(user,model,voice,cacheStyle,speed,preparedBody.text);if(preparedContext?.game&&preparedCharacter){const resolved=await v51ImportedClipKey(env,preparedContext.game,preparedCharacter.id,preparedBody.text,cacheKey);cacheKey=resolved.clip;importedSpeech=resolved.imported;}

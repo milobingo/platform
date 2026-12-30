@@ -1,3 +1,4 @@
+import {showSpeechOptions} from '../public/bingo-speech.js';
 import {isP6BFixture} from '../server/vlampie-p6b-fixture.js';
 import {preview} from './studio-environment.js';
 import {preShowStartIndex} from './preshow-view.js';
@@ -357,7 +358,7 @@ export class StudioEngine{
   })();this.cancelRequest=operation;
   operation.finally(()=>{if(this.cancelRequest===operation){this.cancelRequest=null;this.cancelling=false;this.emit();}}).catch(()=>{});return operation;
  }
- syncGame(){if(!this.director)return;const mediaHeld=this.syncProgramMediaHold();void this.announceServerWindow();this.director.callCueHold=!!this.showCallCues?.held;this.director.drawBlocked=mediaHeld||!!this.game.cancelledAt||!!this.game.state.drawHold||!!this.liveCalls?.drawHeld||this.director.callCueHold;if(globalThis.document?.body)document.body.dataset.brand=this.production;const presentation=showPresentation(this.game);this.director.configure({drawCadence:isStandardMiloGame(this.game)?'official':undefined,rules:presentation.rules,transition:presentation.profile.transition,transitionMs:presentation.profile.transitionMs});this.cohostId=this.game.plan.cohostId||null;this.director.brandId=this.production;this.director.theme=this.production==='vlampie'?this.theme:'magico';this.director.drawn=[...this.game.state.drawn];this.director.number=this.game.state.lastCommit?.number??null;this.director.configure({title:this.game.title,brandId:this.production,speakerId:this.speakerId});}
+ syncGame(){if(!this.director)return;const mediaHeld=this.syncProgramMediaHold();void this.announceServerWindow();this.director.callCueHold=!!this.showCallCues?.held;this.director.drawBlocked=mediaHeld||!!this.game.cancelledAt||!!this.game.state.drawHold||!!this.liveCalls?.drawHeld||this.director.callCueHold;if(globalThis.document?.body)document.body.dataset.brand=this.production;const presentation=showPresentation(this.game);this.director.configure({drawCadence:isStandardMiloGame(this.game)?'official':undefined,rules:presentation.rules,transition:presentation.profile.transition,transitionMs:presentation.profile.transitionMs});this.cohostId=this.game.plan.cohostId||null;this.director.brandId=this.production;this.director.theme=this.production==='vlampie'?this.theme:'magico';this.director.drawn=[...this.game.state.drawn];this.director.number=this.game.state.lastCommit?.number??null;this.director.configure({title:this.game.title,brandId:this.production,speakerId:this.speakerId,...showSpeechOptions(this.game)});}
  async post(action,body={}){
   if(preview&&this.demo&&this.game?.id&&!this.dirty)preview.localSnapshot(this.game);
   const id=this.game.id,v5=this.vlampieV5Active&&this.production==='vlampie'&&['reserve','commit'].includes(action);

@@ -10,7 +10,8 @@ import {BingoStore} from './bingo-store.js';
 import {readSecret,readPrivateSetting,writePrivateSetting,settingsReady,secretFingerprint} from './secrets.js';
 import {PRESENTATION_CORE,presentationCore,showPresentation} from './presentation-model.js';
 import {callActive,callError,transitionCall,expireCall,publicCall,CALL_ON_AIR} from './calls-model.js';
-import {ALL_CHARACTER_IDS} from './characters.js';
+import {ALL_CHARACTER_IDS,characterLiveInstructions} from './characters.js';
+import {presenterForShow} from './show-character-profile.js';
 import {savedCharacter} from './character-settings.js';
 const json=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
 const uuid=v=>typeof v==='string'&&/^[a-f0-9-]{36}$/.test(v);
@@ -59,6 +60,8 @@ async function outputState(env,owner){const r=await env.DB.prepare('SELECT docum
 export const REALTIME_VOICES=Object.freeze(['alloy','ash','ballad','coral','echo','sage','shimmer','verse','marin','cedar']);
 export function realtimeCharacterVoice(voice){return REALTIME_VOICES.includes(voice)?voice:({nova:'coral',onyx:'cedar',fable:'verse'}[voice]||'marin');}
 export function callInstructions(game,name,presenter=null){
+ const scoped=presenterForShow(presenter,game);
+ if(scoped!==presenter)presenter={...scoped,persona:characterLiveInstructions(scoped)};
  const profile=showPresentation(game).profile;
  const identity=presenter
   ? `${PRESENTATION_CORE}\nJe voert nu een kort live spraakgesprek als ${presenter.name}, het digitale personage van ${showBrand(game).title}. Je personagenaam is ${presenter.name}; de naam van de show verandert die identiteit niet.\nPersonageboek: ${presenter.persona}\nStemregie: ${presenter.style}\nUitspraak: ${presenter.pronunciation}\nSpreek uitsluitend natuurlijk Nederlands in de eigen stijl van dit personage.`
@@ -144,7 +147,7 @@ export async function handleCalls(request,env,fetcher=fetch){
    const selected=body.characterId??(brandId(g)==='milo'?g.plan?.leadId||'milo':null);
    if(selected!==null){
     if(!ALL_CHARACTER_IDS.includes(selected)||brandId(g)==='vlampie'&&selected!=='vlampie'||brandId(g)==='milo'&&selected==='vlampie'||brandId(g)==='rocco')throw callError('Kies een presentator uit deze productie.',400);
-    try{const profile=await savedCharacter(env,owner,selected);presenter=Object.fromEntries(['id','name','voice','speed','style','persona','pronunciation','revision'].map(k=>[k,profile[k]]));}catch{throw callError('De personage-instellingen kunnen niet worden geladen. Er is geen oproep gestart.',503);}
+    try{const profile=await savedCharacter(env,owner,selected);presenter=structuredClone(profile);}catch{throw callError('De personage-instellingen kunnen niet worden geladen. Er is geen oproep gestart.',503);}
    }
    const character=presenter?{presenter,characterId:presenter.id,characterName:presenter.name,characterRevision:presenter.revision,realtimeVoice:realtimeCharacterVoice(presenter.voice)}:{};
    c=await store.create(owner,g.id,{id:crypto.randomUUID(),gameId:g.id,brandId:brandId(g),...character,entryId:e.id,accountId:e.accountId,profileId:e.profileId,name:e.name,hostId:clientId,outputId:output.output.id,phase:'checking',createdAt:now,updatedAt:now,maxSeconds,muted:false,stopVoice:0,ops:[]},{requireConfirmedCleanup:!!env.NATIVE_PROVIDER_SETTINGS});await bingo.mutate(g.id,{},async game=>{if(terminalCallGame(game))throw callError('Deze show is beëindigd.');const entry=game.participation?.find(x=>x.id===e.id);if(!entry||!await currentCallBook(env.DB,game,entry)||['withdrawn','declined'].includes(entry.callStatus))throw callError('De speler heeft zich afgemeld.');entry.callId=c.id;});await assertCallGameActive(env.DB,owner,g.id);return json({call:publicCall(c,role),serverTime:now});

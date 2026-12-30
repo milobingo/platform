@@ -19,9 +19,9 @@ function state({live=false,paused=false}={}){return {
   {id:'reserve-gelijkspel',title:'Gelijkspel',text:'Een fictief gelijkspel is bevestigd.',speakerId:'vlampie',condition:'confirmed-tie',notes:''},
  ]},state:{paused,roundIndex:0,goalIndex:0},results:[]},
 };}
-async function fixture(t,{width=390,live=false,paused=false}={}){
+async function fixture(t,{width=390,height=960,live=false,paused=false}={}){
  const data=await assets(),browser=await chromium.launch({headless:true,...HARNESS_BROWSER_SIGNAL_OPTIONS});t.after(()=>browser.close());
- const context=await browser.newContext({serviceWorkers:'block',viewport:{width,height:960}}),page=await context.newPage(),errors=[],external=[],writes=[];
+ const context=await browser.newContext({serviceWorkers:'block',viewport:{width,height}}),page=await context.newPage(),errors=[],external=[],writes=[];
  page.on('pageerror',error=>errors.push(error.message));
  await context.route('**/*',async route=>{
   const request=route.request(),url=new URL(request.url());
@@ -55,6 +55,15 @@ for(const width of [320,390,1440])test('Vlampies spreekkaarten zijn bewerkbaar e
  assert.deepEqual(h.errors,[]);assert.deepEqual(h.external,[]);assert.deepEqual(h.writes,[]);
 });
 
+test('De tablet toont het showpersonage als stille regie-informatie zonder een cue te starten',async t=>{
+ const h=await fixture(t,{width:1024,height:768}),{page}=h;
+ await page.evaluate(()=>window.__setFixture(previous=>({...previous,game:{...previous.game,plan:{...previous.game.plan,presenterProfile:{version:1,characterId:'vlampie',source:'Fictieve gids',fields:{persona:'Fictief jongvolwassen personage voor uitsluitend deze show.',conversationStyle:'Stel één vraag, wacht op het antwoord. Tweede zwaai in stilte.'}}}}})));
+ const card=page.getByText('Personage voor deze show',{exact:true});await expect(card).toBeVisible();
+ await expect(page.getByText('Fictief jongvolwassen personage voor uitsluitend deze show.',{exact:true})).not.toBeVisible();await card.click();
+ await expect(page.getByText('Fictief jongvolwassen personage voor uitsluitend deze show.',{exact:true})).toBeVisible();await expect(page.getByText('Stel één vraag, wacht op het antwoord. Tweede zwaai in stilte.',{exact:true})).toBeVisible();
+ assert.deepEqual(await page.evaluate(()=>window.__played),[]);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0);
+ assert.deepEqual(h.errors,[]);assert.deepEqual(h.external,[]);assert.deepEqual(h.writes,[]);
+});
 test('Een live Vlampie-reserve wordt alleen bewust afgespeeld bij een pauze en geldige voorwaarde',async t=>{
  const h=await fixture(t,{live:true}),{page}=h;
  await page.locator('summary').click();

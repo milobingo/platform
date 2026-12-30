@@ -27,6 +27,12 @@ export const FIXED_SHOW_SPEECH=Object.freeze({
  thanks:'Wat een fantastische bingoavond! Bedankt voor het meespelen. Een groot applaus voor jullie allemaal!',
 });
 export const bingoWindowText=(brand='milo')=>brand==='vlampie'?'Bingo! Wat spannend! We pauzeren even, zodat de regie de kaart kan controleren.':FIXED_SHOW_SPEECH.bingo;
+export function showSpeechOptions(game){
+ if(game?.brandId!=='vlampie'||!game.plan?.blocks?.some(block=>block.id==='v31-outro'))return {morning:false};
+ const hour=Number(new Intl.DateTimeFormat('en-GB',{timeZone:game.timeZone||'Europe/Amsterdam',hour:'2-digit',hourCycle:'h23'}).format(new Date(game.date)));
+ return {morning:hour>=5&&hour<12};
+}
+export const fixedSpeechText=(id,brand='milo',{morning=false}={})=>id==='bingo'?bingoWindowText(brand):id==='thanks'&&brand==='vlampie'&&morning?FIXED_SHOW_SPEECH.thanks.replace('bingoavond','bingo-ochtend'):FIXED_SHOW_SPEECH[id];
 export const NUMBER_NINE_AUDIENCE=Object.freeze({id:'number-nine-audience',text:'Ben jij ook negen jaar? Dan is deze vrolijke zwaai voor jou!'});
 export const MILO_BANTER=Object.freeze([
  {id:'hat-bananas',text:'Mijn hoed zit weer vol bananen. Typisch!'},
