@@ -17,6 +17,7 @@ import {handleShowDesign} from './show-design.js';
 import {handleBingo} from './bingo.js';
 import {handleChat} from './chat.js';
 import {handlePresentation} from './presentation.js';
+import {handleOfficialShowRead} from './official-show-read.js';
 import {handleCharacterSettings} from './character-settings.js';
 import {nodeProviderFetch} from './node-provider-fetch.js';
 import {createOrderMailDelivery} from './node-mail-gateway.js';
@@ -145,6 +146,7 @@ export async function dispatchNodeRequest(request,{env,authClientFactory,provide
   else if(path.startsWith('/api/mail/'))response=await handleMail(cleanRequest,verifiedEnv,providerFetch);
   else if(path.startsWith('/api/player/'))response=await handlePlayerAuth(cleanRequest,verifiedEnv);
   else if(path==='/api/output')response=await handleOutput(cleanRequest,verifiedEnv);
+  else if(path==='/api/studio-presentation'||path.startsWith('/api/studio-presentation/'))response=await handleOfficialShowRead(cleanRequest,verifiedEnv);
   else if(path==='/api/studio-3d')response=await handleStudio3D(cleanRequest,verifiedEnv);
   else if(path==='/api/vlampie-v5')response=await handleVlampieV5(cleanRequest,verifiedEnv);
   else if(path==='/api/vlampie-v5/community')response=await handleVlampieV5Community(cleanRequest,verifiedEnv);
