@@ -68,5 +68,5 @@ test('laatkomer ziet tijdens de show een werkende QR-koppeling met behoud van ka
 
 test('een nog niet afgesloten belverbinding blijft na de opgeslagen Nee als waarschuwing zichtbaar',async({page},testInfo)=>{
  const h=await fixture(page,testInfo);
- try{await page.goto('/spelen?spel='+h.game.id);h.state.cleanupPending=true;await choice(dialog(page),'Nee').click();await expect(dialog(page)).toHaveCount(0);await expect(page.getByRole('alert')).toContainText('trekking blijft geblokkeerd');expect((await h.read()).participation.every(e=>e.callConsentChoice==='no')).toBe(true);expect(h.proof.errors).toEqual([]);}finally{await page.close();await h.close();}
+ try{await page.goto('/spelen?spel='+h.game.id);h.state.cleanupPending=true;await choice(dialog(page),'Nee').click();await expect(dialog(page)).toHaveCount(0);await expect(page.getByRole('alert').filter({hasText:'De beltoestemming is ingetrokken.'})).toContainText('trekking blijft geblokkeerd');expect((await h.read()).participation.every(e=>e.callConsentChoice==='no')).toBe(true);expect(h.proof.errors).toEqual([]);}finally{await page.close();await h.close();}
 });
