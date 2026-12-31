@@ -1,3 +1,4 @@
+import {bookLinkingOpen} from '../server/book-eligibility.js';
 import React,{useId,useRef,useState} from 'react';
 import {ArrowRight,Check,Pencil,Plus,ShieldCheck,Sparkles,Ticket,Trash2,Users} from 'lucide-react';
 import {vlampieArt} from './family-brand.js';
@@ -128,7 +129,7 @@ export function FamilyPlayers({profiles,game,manage,link}){
      <span aria-hidden="true" className={'fam-avatar tone-'+i%4}>{Array.from(p.name||'•')[0]}</span>
      <div className="fam-profile-main"><h2>{p.name}</h2><p>{Number.isInteger(p.age)?p.age+' jaar':'Leeftijd nog invullen'}</p></div>
      <div className={'fam-profile-books '+(books.length?'has-books':'')}><Ticket size={17}/><span>{books.length?books.map(b=>'#'+b.ticket).join(' · '):'Nog geen boekje gekoppeld'}</span></div>
-     <button className="fam-button secondary" disabled={game?.status!=='draft'} onClick={()=>link(p.id)}>{books.length?'Nog een boekje koppelen':'Boekje koppelen'}<ArrowRight size={16}/></button>
+     <button className="fam-button secondary" disabled={!bookLinkingOpen(game)} onClick={()=>link(p.id)}>{books.length?'Nog een boekje koppelen':'Boekje koppelen'}<ArrowRight size={16}/></button>
      <div className="vg-actions">
       <button className="vg-icon" title="Speler bewerken" aria-label={'Bewerk '+p.name} onClick={()=>manage('update',p)}><Pencil size={18}/></button>
       <button className="vg-icon vg-trash" title="Speler verwijderen" aria-label={'Verwijder '+p.name} onClick={()=>manage('delete',p)}><Trash2 size={18}/></button>

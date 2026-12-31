@@ -73,9 +73,9 @@ test('foreign, missing, blocked and deleted profiles cannot receive books, and n
  for(const flag of [{blocked:true},{deletedAt:Date.now()},{active:false}]){await h.store.editFamily(h.user,'',f=>{f.profiles[1]={...h.child,...flag};});await h.assign([book.id],h.child.id,{}, {expected:403});}
  assert.equal((await h.read()).books[0].profileId,null);
 });
-test('registration and allocation close on official start including a stale draft marker, and flags remain independent',async t=>{
+test('registration and allocation close on finish and a stale draft marker, and flags remain independent',async t=>{
  const h=await fixture(t);await h.scan(0);const snapshot=await h.read();
- for(const patch of [{status:'running'},{status:'finished'},{status:'draft',startedAt:1}]){await h.store.mutate(h.game.id,{},g=>Object.assign(g,patch));await h.scan(1,{}, {expected:409});await h.assign([snapshot.books[0].id],h.profile.id,{}, {expected:409});}
+ for(const patch of [{status:'finished'},{status:'draft',startedAt:1}]){await h.store.mutate(h.game.id,{},g=>Object.assign(g,patch));await h.scan(1,{}, {expected:409});await h.assign([snapshot.books[0].id],h.profile.id,{}, {expected:409});}
  await h.store.mutate(h.game.id,{},g=>{g.status='draft';delete g.startedAt;g.familyBookSettings.wizardEnabled=false;});await h.scan(1,{}, {expected:409});
  const view=await h.call();assert.equal(view.game.books.length,1);assert.equal(view.game.books[0].pendingAssignment,true);assert.equal(view.game.books[0].digitalEligible,false);assert.equal(view.game.familyBooks.wizardEnabled,false);
 });
@@ -124,4 +124,21 @@ test('an active call cannot silently move to a different player while finished h
 
 test('a booklet switch never transfers previously confirmed winning facts to the new player',async t=>{
  const h=await fixture(t);await h.scan(0);await h.assign([h.game.books[0].id],h.child.id);const before=await h.read(),result={id:uuid(),type:'bingo',acknowledged:true,winner:{accountId:h.user,profileId:h.child.id,bookId:before.books[0].id},prize:{title:'Fictieve prijs',description:'',image:''},createdAt:1};result.entrants=[structuredClone(result.winner)];await h.store.mutate(h.game.id,{},g=>{g.results=[result];});await h.assign([before.books[0].id],h.profile.id,{confirmReassignment:true});const g=await h.read();assert.equal(confirmedCallFacts(g,{accountId:h.user,profileId:h.profile.id}).length,0);assert.equal(confirmedCallFacts(g,{accountId:h.user,profileId:h.child.id}).length,1);assert.deepEqual(g.results,[result]);
+});
+
+
+test('late QR, handcode and first allocation work during a running show without reopening a result or changing paper identities',async t=>{
+ const h=await fixture(t,4);await h.scan(0);await h.assign([h.game.books[0].id],h.profile.id);
+ const result={id:uuid(),acknowledged:true,winner:{accountId:h.user,profileId:h.profile.id,bookId:h.game.books[0].id},prize:{title:'Fictieve prijs'}};result.entrants=[structuredClone(result.winner)];
+ await h.store.mutate(h.game.id,{},g=>{g.status='running';g.startedAt=Date.now();g.results=[result];g.state.drawn=[1,7,21];});
+ const before=await h.read(),requestId=uuid();const scan=await h.scan(1,{requestId});assert.equal(scan.added,true);assert.equal(scan.game.familyBooks.canRegister,true);assert.equal(scan.game.familyBooks.canAssign,true);assert.equal(scan.game.familyBooks.canReassign,false);
+ assert.equal((await h.scan(1,{requestId})).replayed,true);await h.assign([before.books[1].id],h.child.id);
+ await h.call('register',{code:before.books[2].code,profileId:h.child.id});await h.call('register',{token:before.books[2].token,profileId:h.child.id});
+ const saved=await h.read();assert.deepEqual(immutable(saved.books),immutable(before.books));assert.deepEqual(saved.results,before.results);assert.deepEqual(saved.state,before.state);assert.deepEqual(saved.rulesPublication,before.rulesPublication);assert.deepEqual(saved.plan,before.plan);assert.equal(bookDigitallyEligible(saved,saved.books[1],await h.family()),true);assert.equal(bookDigitallyEligible(saved,saved.books[2],await h.family()),true);
+ const refused=await h.assign([before.books[0].id],h.child.id,{confirmReassignment:true},{expected:409});assert.equal(refused.error.code,'book_assignment_closed');assert.equal((await h.read()).books[0].profileId,h.profile.id);
+});
+test('a previously issued paid-ready booklet can first be assigned after start; finished and cancelled shows remain closed',async t=>{
+ const h=await fixture(t,2),orderId=uuid();await h.store.mutate(h.game.id,{},g=>{const book=g.books[0];Object.assign(book,{accountId:h.user,profileId:null,orderId,issueStatus:'paid-ready',admitted:false});g.orders=[{id:orderId,accountId:h.user,status:'fulfilled',payment:{state:'verified'},quantity:1,bookIds:[book.id],show:{id:g.id,brandId:g.brandId}}];g.status='running';g.startedAt=Date.now();});
+ await h.scan(0);await h.assign([h.game.books[0].id],h.child.id);const saved=await h.read();assert.equal(saved.books[0].issueStatus,'assigned');assert.equal(saved.books[0].admitted,true);assert.equal(bookDigitallyEligible(saved,saved.books[0],await h.family()),true);
+ await h.store.mutate(h.game.id,{},g=>{g.cancelledAt=Date.now();});await h.scan(1,{}, {expected:409});assert.deepEqual((await h.read()).books,saved.books);
 });

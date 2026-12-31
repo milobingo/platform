@@ -1,5 +1,6 @@
 // Treat the show ID and QR token as one credential across sign-in and redirects.
 // A different explicit show may never inherit the previous scan.
+import {bookLinkingOpen} from '../server/book-eligibility.js';
 const validId = value => typeof value === 'string' && /^[a-zA-Z0-9_-]{1,180}$/.test(value);
 const validToken = value => typeof value === 'string' && /^[a-zA-Z0-9_-]{32,180}$/.test(value);
 
@@ -20,7 +21,7 @@ export function familyEntry(params, stored) {
 
 export function familyRegistration({game,selected,profileId,profiles,token,code}) {
  if (!selected || game?.id !== selected) throw Error('Wacht tot de juiste show is geladen.');
- if (game.status !== 'draft') throw Error('Je kunt voor deze show geen boekjes meer koppelen.');
+ if (!bookLinkingOpen(game)) throw Error('Je kunt voor deze show geen boekjes meer koppelen.');
  if (!profileId || !profiles.some(p=>p.id === profileId)) throw Error('Kies een speler uit je gezin.');
  if (token) {
   if (!validToken(token)) throw Error('Scan de QR-code opnieuw.');

@@ -65,12 +65,13 @@ for(const {width,showState} of scenarios)test(`family ${width}px ${showState} ke
   const photo=qrcode(0,'M');photo.addData(origin+'/spelen?spel='+game.id+'&boek='+encodeURIComponent(game.books[0].token));photo.make();
   await page.locator('input[type=file][accept="image/*"]').setInputFiles({name:'eigen-proefboekje.gif',mimeType:'image/gif',buffer:Buffer.from(photo.createDataURL(6,4).split(',')[1],'base64')});
   const dialog=page.getByRole('dialog',{name:'Een eigen boekje voor iedere speler.',exact:true});
-  await expect(dialog).toContainText('Deze show is al begonnen.');await expect(dialog.getByRole('button',{name:'Koppel dit boekje',exact:true})).toHaveCount(0);
-  await dialog.getByRole('button',{name:'Terug naar de show',exact:true}).click();await expect(dialog).toBeHidden();
+  await expect(dialog.getByRole('button',{name:'Koppel dit boekje',exact:true})).toBeEnabled();
+  await dialog.getByRole('button',{name:'Koppel dit boekje',exact:true}).click();await expect(dialog).toBeHidden();
   assert(await stream.evaluate((el,original)=>el===original,receiverElement),'a running-show rescan returns through the existing receiver');
   assert.equal(await page.evaluate(()=>sessionStorage.getItem('vlampie-pending-book')),null);
+  await page.getByRole('navigation',{name:'Familie-app'}).getByRole('button',{name:'Spelen',exact:true}).click();
   await expect(page.getByRole('region',{name:'Jouw speelkaart',exact:true})).toBeVisible();
-  assert.deepEqual((await store.game(game.id)).data.books,game.books);assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);assert.deepEqual(external,[]);return;
+  const saved=(await store.game(game.id)).data;assert.deepEqual(saved.books,game.books);assert.deepEqual(saved.state,game.state);assert.equal(saved.status,'running');assert.equal(saved.startedAt,game.startedAt);assert.deepEqual(writes,[{path:'/api/bingo/games/'+game.id+'/register',method:'POST'}]);assert.deepEqual(errors,[]);assert.deepEqual(external,[]);return;
  }
  if(showState!=='draft'){
   await expect(page.getByRole('navigation',{name:'Familie-app'})).toBeVisible();
@@ -79,6 +80,7 @@ for(const {width,showState} of scenarios)test(`family ${width}px ${showState} ke
   await expect(stream).toHaveCount(0);assert.equal(iframes.length,0);assert.deepEqual((await store.game(game.id)).data.books,game.books);assert.deepEqual(errors,[]);assert.deepEqual(external,[]);assert(writes.every(write=>showState==='webrtc'&&write.path==='/api/broadcast/'+game.id+'/token'));return;
  }
  await expect(stream).toHaveCount(1);await expect(stream).toBeVisible();const receiverElement=await stream.elementHandle();
+ assert(Date.parse(game.date)>Date.now(),'the player is available before the future scheduled show time');
  assert.equal((await store.game(game.id)).data.status,'draft');assert.equal((await store.game(game.id)).data.startedAt,undefined);
  await page.getByRole('navigation',{name:'Familie-app'}).getByRole('button',{name:'Boekjes',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Mijn boekjes',exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'Boekje koppelen',exact:true})).toBeEnabled();await expect(stream).toHaveCount(1);
