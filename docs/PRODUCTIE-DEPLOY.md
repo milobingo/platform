@@ -345,8 +345,13 @@ gemeten livefeed-metadataqueryfix, neemt PR89/88 terug en behoudt PR87. Lokale
 Windows-wijzigingen aan authenticatie, chat en conflictafhandeling vallen erbuiten.
 
 De vijf praktijkobservaties blijven `unconfirmed`. De afzonderlijke beheer-PR
-wordt beoordeeld en normaal samengevoegd; daarna wordt haar gewone main-CI
-afgewacht. Een optionele PR-CI vormt geen extra wachtvoorwaarde. Vervolgens blijven de echte
+wordt beoordeeld en normaal samengevoegd. Op uitdrukkelijk verzoek van de
+opdrachtgever mag de productierun bij de persoonlijke goedkeuring worden
+klaargezet terwijl de beheer-CI loopt. De bestaande gate vereist de reeds
+geslaagde exacte app-CI; een optionele PR-CI vormt geen extra wachtvoorwaarde.
+De 25 bestaande gerichte gatetests, lint en onafhankelijke bron-/bundelreview
+zijn voor de beheerwijziging geslaagd. Er wijzigen geen vereiste GitHub-checks,
+workflowregels of gatecontroles. Vervolgens blijven de echte
 persoonlijke GitHub-goedkeuring, één gebonden productierun met poging 1 en de
 ongewijzigde productieconfiguratie verplicht. Het besluit vervalt exact op
 31 december 2026 om 13:57:50.842 UTC. Het tijdstip `approvedAt` legt het
