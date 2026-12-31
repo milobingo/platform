@@ -27,7 +27,7 @@ export async function productionAction({action,request,body,url,row,store,id,use
    // Fresh permission after a withdrawal must use the current profile, even
    // when an older attendance record exists for this show.
    if(body.enabled&&['greeting','call'].includes(body.kind))Object.assign(entry,{child,name:profile.name});
-   if(body.kind==='call'&&body.enabled===true){const revision=g.callConsentRevisions?.[user]||0;if((revision>0||body.expectedConsentRevision!==undefined||entry.callStatus==='withdrawn')&&body.expectedConsentRevision!==revision)throw new BingoError('De beltoestemming is op een ander apparaat gewijzigd. Bekijk de actuele keuze en bevestig opnieuw.',409,'call_consent_conflict');}
+   if(body.kind==='call'&&body.enabled){const revision=g.callConsentRevisions?.[user]||0;if((revision>0||body.expectedConsentRevision!==undefined||entry.callStatus==='withdrawn')&&body.expectedConsentRevision!==revision)throw new BingoError('De beltoestemming is op een ander apparaat gewijzigd. Bekijk de actuele keuze en bevestig opnieuw.',409,'call_consent_conflict');}
    if(body.kind==='presence'&&usesPreparedCalls(g)){entry.callPresenceAt=body.visible===true?now:null;entry.callPresenceContext=typeof body.technicalContext==='string'&&/^[a-f0-9-]{36}$/.test(body.technicalContext)?body.technicalContext:null;}
    else if(body.kind==='greeting'){if(body.enabled&&body.consent!==true)throw new BingoError('Bevestig dat deze voornaam in de uitzending mag.');if(entry.greeting===!!body.enabled)return;entry.greeting=!!body.enabled;entry.greetingApproved=false;entry.greetingConsentAt=body.enabled?now:null;}
    else if(body.kind==='call'){

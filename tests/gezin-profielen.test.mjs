@@ -178,7 +178,7 @@ test('bellen gebruikt na afmelden de actuele leeftijd en bestaande toestemming w
  const path='bingo/games/'+game.id+'/participation';
  const update={operation:'update',profileId,name:'Pim',age:12};
  await edit(update);
- const consent={kind:'call',profileId,enabled:true,consent:true,parentConsent:false};
+ const consent={kind:'call',profileId,enabled:true,consent:true,parentConsent:false,expectedConsentRevision:0};
  assert.match((await call(path,consent,400)).error.message,/ouder/);
  assert.match((await call(path,{...consent,enabled:1},400)).error.message,/ouder/);
  await call(path,{...consent,parentConsent:true});

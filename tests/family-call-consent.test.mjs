@@ -67,7 +67,7 @@ test('withdrawal through the real live-call route invalidates an older family-mo
 
 test('an old technical-check tab cannot re-enable consent after a newer No choice',async t=>{
  const h=await fixture(t);await h.call(h.choice());await h.call(h.choice('none',{expectedRevision:1}));
- for(const body of [{},{expectedConsentRevision:1}])await h.call({profileId:h.people[0].id,kind:'call',enabled:true,consent:true,parentConsent:true,micChecked:true,headphones:true,connectionChecked:true,...body},{action:'participation',expected:409});
+ for(const body of [{},{expectedConsentRevision:1},{enabled:1}])await h.call({profileId:h.people[0].id,kind:'call',enabled:true,consent:true,parentConsent:true,micChecked:true,headphones:true,connectionChecked:true,...body},{action:'participation',expected:409});
  assert((await h.read()).participation.every(e=>callConsentDecision(e)==='no'));await h.call({profileId:h.people[0].id,kind:'call',enabled:true,consent:true,parentConsent:false,expectedConsentRevision:2},{action:'participation'});assert.equal(callConsentDecision((await h.read()).participation[0]),'yes');
 });
 test('bulk No immediately closes a modern prepared call even without legacy state.callId',async t=>{
