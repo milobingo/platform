@@ -1,0 +1,25 @@
+{
+  "decisionId": "vlampie-show-719f5a9-2026-12-31",
+  "type": "one-production-dispatch",
+  "siteId": "milobingo-production",
+  "releaseSha": "719f5a9e5d67b4d0148c1eaa49985a573207021b",
+  "ciRunId": 52873853193,
+  "ciAttempt": 1,
+  "stagingRunId": 52879595961,
+  "stagingReleaseId": "52879595961-1",
+  "stagingConfig": "staging-vlampie-v5-2026-12-15",
+  "productionConfig": "production-2026-11-15-v1",
+  "environmentId": 26371862322,
+  "reviewerId": 212954104,
+  "approvedAt": "2026-12-31T03:07:11Z",
+  "expiresAt": "2026-12-31T09:00:00Z",
+  "authorization": "De opdrachtgever accepteert de praktijkrisico's expliciet en draagt de productie-uitrol op. Dit besluit geldt uitsluitend voor de reeds op staging geteste applicatie 719f5a9, inclusief late boekjes, beltoestemming en uitzending voor de officiële spelstart. Alle ontbrekende praktijkacceptaties blijven onbevestigd. Exacte CI, stagingidentiteit en persoonlijke GitHub-goedkeuring voor één gebonden productierun blijven vereist. De oorspronkelijke geïnstalleerde gate en policy worden na de poging hersteld.",
+  "risk": "Gezinslogin, regierechten, bestellen met PDF, mailontvangst en volledige showaudio met live bellen zijn niet alle voor deze exacte release in de praktijk bewezen. Bestaande fictieve HTTP- en browsertests en lokale Windows-opnames vervangen geen volledige integrale uitzending of fysieke tablet-/telefoonproef. Deze uitzondering start geen officiële show, benadert geen deelnemers en is geen generale-PASS. Lokale Windows-audio en de hoorbare WebRTC-terugkeer worden afzonderlijk gecontroleerd.",
+  "observations": {
+    "familyAuth": "unconfirmed",
+    "regieAuthorization": "unconfirmed",
+    "ordersAndPdf": "unconfirmed",
+    "mailGateway": "unconfirmed",
+    "showAudioAndLiveCall": "unconfirmed"
+  }
+}
