@@ -1,8 +1,10 @@
 // Additional read-only checks on the already authenticated output poll.
 // Neither signal is a credential, a game action or permission to go live.
 const staging='https://milo-staging.dgwebservices.nl';
+const production='https://milo.dgwebservices.nl';
 export function windowsCallChecks({env,origin,role,clientId,game,call:c,entry:e,validBook,output,now}){
- if(origin!==staging||![staging,staging+'/'].includes(env?.APP_URL)||env.MAIL_ENVIRONMENT==='production'||
+ if(![staging,production].includes(origin)||![origin,origin+'/'].includes(env?.APP_URL)||
+    (origin===production?env?.MAIL_ENVIRONMENT!=='production':env?.MAIL_ENVIRONMENT==='production')||
     role!=='output'||!clientId||!c||!e||!validBook||game?.brandId!=='vlampie'||game.id!==c.gameId||
     game.status!=='running'||game.cancelledAt||game.production?.calls?.enabled!==true||
     output?.snapshot?.gameId!==c.gameId||output.producer?.id!==c.hostId||output.output?.id!==clientId||
