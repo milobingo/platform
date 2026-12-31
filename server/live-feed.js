@@ -19,7 +19,14 @@ export async function handleLiveFeed(request,env){
   if(!identity.user)return json({error:{code:'sign_in',message:'Log eerst in.'}},401);
   const scope=await digest(JSON.stringify(['family-feed-v1',identity.user,match[1]]));
   const id=match[1],store=new BingoStore(env.DB);let cache=caches.get(env.DB);if(!cache){cache=new Map();caches.set(env.DB,cache);}
-  const readMeta=()=>env.DB.prepare("SELECT revision,json_extract(document,'$.brandId') AS brand_id,json_extract(document,'$.technicalFixture.tag') AS fixture_tag,json_extract(document,'$.state.window.status') AS window_status,json_extract(document,'$.state.window.endsAt') AS window_ends_at FROM bingo_games WHERE id = ?").bind(id).first();
+  // Keep the row fresh, but parse its stored text once on PostgreSQL instead
+  // of repeating that work for every metadata field on every family poll.
+  const readMeta=()=>env.DB.prepare(`WITH game_meta AS MATERIALIZED (
+   SELECT revision,json(document) AS parsed_document FROM bingo_games WHERE id = ?
+  ) SELECT revision,json_extract(parsed_document,'$.brandId') AS brand_id,
+   json_extract(parsed_document,'$.technicalFixture.tag') AS fixture_tag,
+   json_extract(parsed_document,'$.state.window.status') AS window_status,
+   json_extract(parsed_document,'$.state.window.endsAt') AS window_ends_at FROM game_meta`).bind(id).first();
   let meta=await readMeta();
   if(!meta)return json({error:{code:'not_found',message:'Deze show bestaat niet.'}},404);
   // Authorize before a cache hit, unchanged response or automatic settlement.

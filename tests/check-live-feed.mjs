@@ -44,3 +44,40 @@ test('the feed closes an expired window before answering unchanged',async()=>{
  assert.equal((await f.store.game(f.game.id)).data.state.window.status,'closed');assert.equal((await f.store.game(f.game.id)).data.state.phase,'running');
  await f.DB.close();
 });
+
+test('fresh metadata still rejects brand and private-fixture changes before an unchanged response',async t=>{
+ const f=await fixture();t.after(()=>f.DB.close());
+ const first=await (await f.read('family-a','snapshot=1')).json();
+ const query=new URLSearchParams({scope:first.scope,since:first.game.revision,familySince:first.familyRevision,booksVersion:first.booksVersion,configVersion:first.configVersion});
+ assert.equal((await (await f.read('family-a',query)).json()).unchanged,true);
+ const row=await f.store.game(f.game.id);
+ // Keep the numeric revision deliberately unchanged: neither the response
+ // cache nor the client's versions may bypass current authorization metadata.
+ const replace=game=>f.DB.prepare('UPDATE bingo_games SET document=? WHERE id=?').bind(JSON.stringify(game),f.game.id).run();
+ await replace({...row.data,brandId:'vlampie'});
+ const wrongBrand=await f.read('family-a',query);assert.equal(wrongBrand.status,403);
+ assert.equal((await wrongBrand.json()).error.code,'brand');
+ await replace({...row.data,technicalFixture:{tag:'vlampie-v5-rehearsal-v1'}});
+ const privateFixture=await f.read('family-a',query);assert.equal(privateFixture.status,404);
+ const denied=await privateFixture.json();assert.equal(denied.error.message,'Deze show bestaat niet.');assert.equal(denied.game,undefined);
+});
+
+test('large stored shows retain optional metadata, family isolation and prompt revision updates',async t=>{
+ const f=await fixture();t.after(()=>f.DB.close());
+ const row=await f.store.game(f.game.id),large={...row.data,fixturePadding:'Fictieve showinhoud. '.repeat(50000)};
+ delete large.technicalFixture;delete large.state.window;
+ assert(Buffer.byteLength(JSON.stringify(large))>990000);
+ await f.DB.prepare('UPDATE bingo_games SET document=? WHERE id=?').bind(JSON.stringify(large),f.game.id).run();
+ const first=await (await f.read('family-a','snapshot=1')).json();
+ assert(first.game.books.every(book=>book.accountId==='family-a'));
+ const query=new URLSearchParams({scope:first.scope,since:first.game.revision,familySince:first.familyRevision,booksVersion:first.booksVersion,configVersion:first.configVersion});
+ assert.equal((await (await f.read('family-a',query)).json()).unchanged,true);
+ const next={...large,state:{...large.state,drawn:[2,19,64]}};
+ await f.DB.prepare('UPDATE bingo_games SET revision=revision+1,document=? WHERE id=?').bind(JSON.stringify(next),f.game.id).run();
+ const changed=await (await f.read('family-a',query)).json();
+ assert.equal(changed.unchanged,undefined);assert.deepEqual(changed.game.state.drawn,[2,19,64]);
+ assert(!JSON.stringify(changed).includes('fixturePadding'));
+ const other=await (await f.read('family-b','snapshot=1')).json();
+ assert(other.game.books.every(book=>book.accountId==='family-b'));
+ assert(!JSON.stringify(other).includes(first.game.books[0].id));
+});
