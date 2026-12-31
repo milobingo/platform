@@ -14,7 +14,7 @@ export class LiveCallAudio {
    this.programDestination=c.createMediaStreamDestination();this.programBus.connect(this.programDestination);
    this.monitorBus=c.createGain();if(this.monitor)this.monitorBus.connect(c.destination);
    this.aiInputDestination=c.createMediaStreamDestination();this.presenterDestination=c.createMediaStreamDestination();
-   this.guestGain=c.createGain();this.guestInputGain=c.createGain();this.presenterGain=c.createGain();this.presenterReturnGain=c.createGain();this.preparedGain=c.createGain();this.windowsSpeechGain=c.createGain();this.preparedReturnGain=c.createGain();
+   this.guestGain=c.createGain();this.guestInputGain=c.createGain();this.presenterGain=c.createGain();this.presenterReturnGain=c.createGain();this.preparedGain=c.createGain();this.preparedReturnGain=c.createGain();
    this.guestGain.connect(this.programBus);this.guestGain.connect(this.monitorBus);
    this.guestInputGain.connect(this.aiInputDestination);
    this.presenterGain.connect(this.programBus);this.presenterGain.connect(this.monitorBus);this.presenterReturnGain.connect(this.presenterDestination);
@@ -42,7 +42,6 @@ export class LiveCallAudio {
   if(this.presenterGain)this.presenterGain.gain.value=on&&!this.aiMuted?(this.voice??1):0;
   if(this.presenterReturnGain)this.presenterReturnGain.gain.value=on&&!this.aiMuted?1:0;
   if(this.preparedGain)this.preparedGain.gain.value=on&&!this.aiMuted?(this.voice??1):0;
-  if(this.windowsSpeechGain)this.windowsSpeechGain.gain.value=on&&this.prepared&&!this.aiMuted?(this.voice??1):0;
   if(this.preparedReturnGain)this.preparedReturnGain.gain.value=on&&!this.aiMuted?1:0;
  }
  attachGuest(track,{identity,target='live',removed=false}={}){
@@ -74,11 +73,11 @@ export class LiveCallAudio {
   const data=bytes instanceof ArrayBuffer?bytes.slice(0):bytes?.buffer?.slice(bytes.byteOffset||0,(bytes.byteOffset||0)+bytes.byteLength);
   if(!data)throw Error('Het voorbereide stemfragment ontbreekt.');
   const buffer=await this.context.decodeAudioData(data);if(!this.enabled||this.callId!==id||!isCurrent())throw Error('Het belmoment is inmiddels gesloten.');
-  return this.playPreparedBuffer(buffer,{isCurrent,onStart,speech:true});
+  return this.playPreparedBuffer(buffer,{isCurrent,onStart});
  }
- playPreparedBuffer(buffer,{isCurrent=()=>true,onStart=()=>{},speech=false}={}){
+ playPreparedBuffer(buffer,{isCurrent=()=>true,onStart=()=>{}}={}){
   if(!this.enabled||!this.prepared||this.context?.state!=='running'||!isCurrent())return Promise.reject(Error('Het voorbereide belgeluid kan nu niet afspelen.'));
-  this.stopPrepared();return new Promise((resolve,reject)=>{this.preparedTask={buffer,offset:0,resolve,reject,isCurrent,onStart,speech,started:false,source:null};this.resumePrepared();});
+  this.stopPrepared();return new Promise((resolve,reject)=>{this.preparedTask={buffer,offset:0,resolve,reject,isCurrent,onStart,started:false,source:null};this.resumePrepared();});
  }
  playMagicEffect(choice,{isCurrent=()=>true,onStart=()=>{}}={}){
   if(!['stars','bubbles'].includes(choice))return Promise.reject(Error('Kies sterren of bubbels.'));
@@ -89,7 +88,7 @@ export class LiveCallAudio {
   return this.playPreparedBuffer(buffer,{isCurrent,onStart});
  }
  pausePrepared(){const task=this.preparedTask,source=task?.source;if(!source)return;task.offset+=Math.max(0,this.context.currentTime-task.startedAt);task.source=null;this.preparedSource=null;source.onended=null;try{source.stop();source.disconnect();}catch{}}
- resumePrepared(){const task=this.preparedTask;if(!task||task.source||this.aiMuted||!this.enabled)return;if(!task.isCurrent()){this.stopPrepared();return;}if(task.offset>=task.buffer.duration){this.preparedTask=null;task.resolve();return;}const source=this.context.createBufferSource();source.buffer=task.buffer;source.connect(this.preparedGain);if(task.speech===true)source.connect(this.windowsSpeechGain);source.connect(this.preparedReturnGain);source.connect(this.presenterAnalyser);task.source=source;task.startedAt=this.context.currentTime;this.preparedSource=source;source.onended=()=>{if(this.preparedTask!==task||task.source!==source)return;this.preparedSource=null;this.preparedTask=null;try{source.disconnect();}catch{}task.resolve();};try{source.start(0,task.offset);if(!task.started){task.started=true;task.onStart();}}catch(e){this.preparedTask=null;this.preparedSource=null;try{source.disconnect();}catch{}task.reject(e);}}
+ resumePrepared(){const task=this.preparedTask;if(!task||task.source||this.aiMuted||!this.enabled)return;if(!task.isCurrent()){this.stopPrepared();return;}if(task.offset>=task.buffer.duration){this.preparedTask=null;task.resolve();return;}const source=this.context.createBufferSource();source.buffer=task.buffer;source.connect(this.preparedGain);source.connect(this.preparedReturnGain);source.connect(this.presenterAnalyser);task.source=source;task.startedAt=this.context.currentTime;this.preparedSource=source;source.onended=()=>{if(this.preparedTask!==task||task.source!==source)return;this.preparedSource=null;this.preparedTask=null;try{source.disconnect();}catch{}task.resolve();};try{source.start(0,task.offset);if(!task.started){task.started=true;task.onStart();}}catch(e){this.preparedTask=null;this.preparedSource=null;try{source.disconnect();}catch{}task.reject(e);}}
  stopPrepared(){const task=this.preparedTask,source=this.preparedSource;this.preparedTask=null;this.preparedSource=null;if(source){source.onended=null;try{source.stop();source.disconnect();}catch{}}task?.reject(Object.assign(Error('Het belgeluid is gestopt.'),{code:'call_audio_stopped'}));}
  stopSession(){this.enabled=false;this.listening=false;this.gate();this.stopPrepared();this.clearGuest();this.clearPresenter();this.callId=null;this.phase=null;this.expectedGuest=null;}
  meter(kind='presenter'){
@@ -109,7 +108,7 @@ export class LiveCallAudio {
  async dispose(){
   if(this.disposed)return;this.stopSession();this.disposed=true;
   for(const {source} of this.showSources.values())try{source.disconnect();}catch{}this.showSources.clear();
-  for(const key of ['guestGain','guestInputGain','presenterGain','presenterReturnGain','preparedGain','windowsSpeechGain','preparedReturnGain','programBus','monitorBus','presenterAnalyser','guestAnalyser'])try{this[key]?.disconnect();}catch{}
+  for(const key of ['guestGain','guestInputGain','presenterGain','presenterReturnGain','preparedGain','preparedReturnGain','programBus','monitorBus','presenterAnalyser','guestAnalyser'])try{this[key]?.disconnect();}catch{}
   for(const bus of [this.programDestination,this.presenterDestination,this.aiInputDestination])for(const track of bus?.stream?.getTracks?.()||[])track.stop();
   if(this.ownsContext)await this.context?.close?.();
  }
