@@ -319,6 +319,19 @@ van formaat 2 mag voor deze ene uitrol de praktijkacceptatie vervangen.
   volgende poging geldt de normale procedure. Een nieuwe productierun of een
   herhaling krijgt geen toestemming uit dit record.
 
+### Eenmalige showvrijgave op 31 december 2026
+
+De opdrachtgever heeft de ontbrekende praktijkacceptaties expliciet als risico
+aanvaard en uitrol van appcommit `719f5a9e5d67b4d0148c1eaa49985a573207021b`
+opgedragen. Het [begrensde besluit](../infra/production/decisions/vlampie-show-719f5a9-2026-12-31.json)
+bindt CI `52873853193`, stagingrelease `52879595961-1`, de bestaande
+productieconfiguratie en de persoonlijke GitHub-goedkeuring aan één nieuwe run,
+poging 1, vóór 09:00 UTC. Alle vijf praktijkobservaties blijven `unconfirmed`.
+Een privé-runbinding bevat geen gefingeerde testuitslagen. Alleen de beoordeelde
+gate en haar policyhash worden tijdelijk onder beide locks vervangen; daarna
+worden de oorspronkelijke bytes en hashes teruggezet. Dit start geen show en
+vervangt geen hoorbare belterugkeer of fysieke generale.
+
 ## Een normale productierelease na volledige inrichting
 
 Commit de beoordeelde openbare profiel-/workflowbron en wacht op haar geslaagde
