@@ -1,11 +1,11 @@
 import {BingoError,assertShowNotCancelled,assertBookAccountLimit,assertBookAssignmentCallSafe,checkAccount} from './bingo-model.js';
 import {assertOrderBookIntegrity,assignOrderBook} from './bingo-order-model.js';
 import {birthAge} from './player-identity.js';
-import {assignedBookProfile,bookPhysicallyValid,bookValidForAccount,familyBookRevision} from './book-eligibility.js';
+import {assignedBookProfile,bookPhysicallyValid,bookValidForAccount,familyBookRevision,bookLinkingOpen} from './book-eligibility.js';
 export const familyBooksWizardEnabled=(env,game)=>typeof game?.familyBookSettings?.wizardEnabled==='boolean'?game.familyBookSettings.wizardEnabled:env?.FAMILY_BOOKS_WIZARD_ENABLED===true||env?.FAMILY_BOOKS_WIZARD_ENABLED==='1'||env?.FAMILY_BOOKS_WIZARD_ENABLED==='true';
 export function assertFamilyBooksOpen(game){
  assertShowNotCancelled(game);
- if(game.status!=='draft'||game.startedAt||game.cancelledAt)throw new BingoError('Deze show is gestart of afgelopen. Boekjes toevoegen of van speler veranderen is gesloten. Vraag de organisatie om hulp.',409,'book_registration_closed');
+ if(!bookLinkingOpen(game))throw new BingoError('Boekjes koppelen is voor deze show gesloten. Vraag de organisatie om hulp.',409,'book_registration_closed');
 }
 function codeBook(game,body){
  if(body.token!==undefined&&body.code!==undefined)throw new BingoError('Gebruik één QR-code of handcode.',400,'book_code');
@@ -49,6 +49,7 @@ export function assignFamilyBooks(game,family,accountId,body,now=Date.now()){
   assertOrderBookIntegrity(game,book,{accountId});
  }
  const changed=books.filter(book=>book.profileId!==profile.id),switched=changed.filter(book=>book.profileId).length;
+ if(switched&&game.status!=='draft')throw new BingoError('Een gekoppeld boekje blijft tijdens de show bij dezelfde speler. Nieuwe boekjes kun je nog wel koppelen.',409,'book_assignment_closed');
  if(switched&&body.confirmReassignment!==true)throw new BingoError('Bevestig eerst dat deze boekjes naar een andere speler gaan. Bestaande beltoestemming blijft bij de oorspronkelijke speler.',409,'book_reassignment_confirmation');
  for(const book of changed)assertBookAssignmentCallSafe(game,book,accountId,profile.id);
  const age=profile.dateOfBirth?birthAge(profile.dateOfBirth):profile.age;

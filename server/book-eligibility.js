@@ -25,7 +25,8 @@ export function bookDigitallyEligible(game,book,family,accountId=book?.accountId
   !family.blockedGames?.[game.id]&&!game.blockedAccounts?.includes(accountId)&&!book.blocked&&!book.blockedForShow;
 }
 export function familyBookRevision(game,accountId){return game.bookAssignmentRevisions?.[accountId]||0;}
+export const bookLinkingOpen=game=>!!game&&!game.cancellation&&!game.cancelledAt&&(game.status==='running'||game.status==='draft'&&!game.startedAt);
 export function familyBookCapabilities(game,accountId,{enabled=false}={}){
- const open=game.status==='draft'&&!game.startedAt&&!game.cancellation&&!game.cancelledAt;
- return {version:1,wizardEnabled:enabled,canRegister:enabled&&open,canAssign:enabled&&open,maxBooks:150,assignmentRevision:familyBookRevision(game,accountId)};
+ const open=bookLinkingOpen(game);
+ return {version:1,wizardEnabled:enabled,canRegister:enabled&&open,canAssign:enabled&&open,canReassign:enabled&&open&&game.status==='draft',maxBooks:150,assignmentRevision:familyBookRevision(game,accountId)};
 }

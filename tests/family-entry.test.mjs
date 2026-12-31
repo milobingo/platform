@@ -34,6 +34,10 @@ test('Registratie stuurt uitsluitend een QR-token of de handcode naast de speler
 });
 
 test('Toewijzing stopt bij een verouderde show, afgesloten registratie of onbekende speler',()=>{
- for(const stale of [{game:null},{selected:'show-b'},{game:{id:'show-a',status:'running'}},{profiles:[]},{profileId:'p2'}])
+ for(const stale of [{game:null},{selected:'show-b'},{game:{id:'show-a',status:'finished'}},{profiles:[]},{profileId:'p2'}])
   assert.throws(()=>familyRegistration({...data,token:stored.token,...stale}));
+});
+
+test('een laatkomer kan dezelfde show koppelen terwijl die loopt',()=>{
+ assert.deepEqual(familyRegistration({...data,game:{...data.game,status:'running',startedAt:1},token:stored.token}),{profileId:'p1',token:stored.token});
 });

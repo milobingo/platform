@@ -1,3 +1,4 @@
+import {recordCallConsentChoice} from './family-call-consent.js';
 import {bookDigitallyEligible} from './book-eligibility.js';
 import {v51PresenterConfiguration,v51CallAllowed,assertV51CallStartWindow,VLAMPIE_V51_CALL_PROFILE} from './vlampie-v51-presenter-scope.js';
 import {assertV51CallSpeech,assertV51PreparedCallBudget} from './vlampie-v51-call-media.js';
@@ -350,7 +351,7 @@ export async function handleLiveCalls(request,env,fetcher=fetch){
    await bingo.mutate(c.gameId,{},game=>{if(!v51PresenterConfiguration(env,game)||!matchingHold(game,c)||c.phase!=='live'||!c.magic?.effectClaim||!c.magic.playedAt)throw livekitError('Het bevestigde magie-effect hoort niet meer bij dit livegesprek.');if(game.v51CallPresentation?.magicId===c.magic.id)return;game.v51CallPresentation={version:1,callId:c.id,magicId:c.magic.id,choice:c.magic.choice,effectId:c.magic.effectId,startedAt:c.magic.playedAt,durationMs:V51_CALL_MAGIC_VISUAL_MS[c.magic.choice]};});
   }else if(action==='withdraw-consent'){
    if(role!=='player')throw livekitError('Alleen het geselecteerde gezin kan deze toestemming intrekken.',403);
-   await bingo.mutate(c.gameId,{},game=>{const entry=game.participation?.find(e=>e.id===c.entryId&&e.accountId===identity.user);if(entry){entry.callStatus='withdrawn';entry.callConsentEnabled=false;entry.callPresenceAt=null;entry.callConsentAt=null;entry.parentConsent=false;}game.events.push({type:'call-consent-withdrawn',callId:c.id,at:Date.now()});});
+   await bingo.mutate(c.gameId,{},game=>{const entry=game.participation?.find(e=>e.id===c.entryId&&e.accountId===identity.user);if(entry){recordCallConsentChoice(game,entry,false,Date.now());entry.callStatus='withdrawn';entry.callConsentEnabled=false;entry.callPresenceAt=null;entry.callConsentAt=null;entry.parentConsent=false;}game.events.push({type:'call-consent-withdrawn',callId:c.id,at:Date.now()});});
    await change(current=>{current.muted=true;if(!['returning','returned','completed'].includes(current.phase))returnLiveCall(current,'cancelled','De ouder heeft de beltoestemming ingetrokken. De trekking blijft geblokkeerd.');});
   }else if(action==='reconcile'){
    if(role!=='host'||!['returning','returned'].includes(c.phase)||c.realtimeStatus!=='uncertain'||!c.realtimeId||body.sessionId&&body.sessionId!==c.realtimeId)throw livekitError('De verloren start heeft geen duurzaam bekende sessie-ID. Laat de provider de correlation-ID onderzoeken; de blokkade blijft staan.');

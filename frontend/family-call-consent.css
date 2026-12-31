@@ -1,0 +1,15 @@
+.vcc-prompt{display:grid;gap:20px;color:var(--fam-navy,#142f59)}
+.vcc-symbol{display:grid;place-items:center;width:64px;height:64px;border-radius:22px;background:#fff2c9;color:#ae7115}
+.vcc-question{margin:0;font-size:clamp(19px,4.7vw,23px);line-height:1.55;font-weight:650}
+.vcc-choices,.vcc-selection{display:grid;gap:12px}
+.vcc-choices .fam-button,.vcc-selection>.fam-button{min-height:56px;width:100%;justify-content:center;text-align:center;white-space:normal}
+.vcc-selection h3{margin:0;font-size:19px}
+.vcc-players{list-style:none;padding:0;margin:0;display:grid;gap:8px;max-height:34vh;overflow:auto}
+.vcc-players li{border:1px solid #dfe5f2;background:#f6f8ff;border-radius:14px}
+.vcc-players label,.vcc-players li>span{display:flex;align-items:center;gap:12px;min-height:52px;padding:12px 15px;overflow-wrap:anywhere}
+.vcc-players input,.vcc-parent input{width:22px;height:22px;accent-color:#2454bb;flex:0 0 22px}
+.vcc-parent{display:flex;align-items:flex-start;gap:12px;padding:14px;background:#fff7e2;border-radius:14px;font-size:15px;line-height:1.5}
+.vcc-parent input{margin-top:2px}
+.vcc-assurance{display:flex;gap:10px;align-items:flex-start;margin:0;color:#586980;font-size:14px;line-height:1.55}
+.vcc-assurance svg{flex:0 0 19px;margin-top:2px}
+.vcc-error{margin:0;padding:14px;border:1px solid #e8bbb0;background:#fff0eb;border-radius:14px;color:#8b3e31;line-height:1.5}
