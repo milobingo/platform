@@ -183,6 +183,7 @@ test('silence when a source identity aliases the guest and no fallback to guest 
  assert.deepEqual(h.frames[0].weights,rest);close();
 });
 const staging='https://milo-staging.dgwebservices.nl';
+const production='https://milo.dgwebservices.nl';
 function ordinaryContext(){
  const c={id:callId,gameId,brandId:'vlampie',characterId:'vlampie',source:'manual',resumeTarget:'draw',
   speechEngine:'gpt-live',transport:'livekit',mode:'ai',playerClientId:'player',outputId:'output',hostId:'producer',
@@ -196,9 +197,17 @@ function ordinaryContext(){
  const output={snapshot:{gameId},producer:{id:c.hostId,until:now+1000},output:{id:'output',until:now+1000,audioReady:true},routing:true};
  return {env:{APP_URL:staging},origin:staging,role:'output',clientId:'output',game,call:c,entry,validBook:true,output,now};
 }
-test('ordinary poll authorises only staging, actual draw hold, approved output, book and active family consent',()=>{
+test('ordinary poll requires matching approved site, actual draw hold, approved output, book and active family consent',()=>{
  const full={windowsCallChecked:true,windowsNameChecked:true};
  assert.deepEqual(windowsCallChecks(ordinaryContext()),full);
+ const prod=ordinaryContext();prod.origin=production;prod.env={APP_URL:production,MAIL_ENVIRONMENT:'production'};
+ assert.deepEqual(windowsCallChecks(prod),full);
+ for(const change of [h=>delete h.env.MAIL_ENVIRONMENT,h=>h.env.MAIL_ENVIRONMENT='staging',h=>h.env.APP_URL=staging,
+  h=>h.origin=staging,h=>{h.origin='https://other.invalid';h.env.APP_URL=h.origin;},h=>h.entry.callConsentChoice='no',
+  h=>h.call.callProfile='vlampie-v51-presenter-v1']){
+  const h=ordinaryContext();h.origin=production;h.env={APP_URL:production,MAIL_ENVIRONMENT:'production'};
+  change(h);assert.deepEqual(windowsCallChecks(h),{},String(change));
+ }
  for(const change of [
   h=>h.origin='https://milo.dgwebservices.nl',h=>h.env.MAIL_ENVIRONMENT='production',h=>h.env.APP_URL='http://localhost',
   h=>h.role='player',h=>h.role='host',h=>h.game.status='finished',h=>h.game.state.drawHold=null,
@@ -231,6 +240,16 @@ async function regular(){
  api.requester=async()=>({call:c,serverTime:api.clock(),...windowsCallChecks(ordinaryContext())});
  await api.poll();return h;
 }
+test('ordinary production speech uses the same checked sources and rejects unknown sites',async()=>{
+ try{
+  for(const origin of [staging,production]){
+   globalThis.location={origin};const h=await regular(),end=h.bind();
+   assert.notDeepEqual(h.frames.at(-1).weights,rest);end();
+  }
+  globalThis.location={origin:'https://other.invalid'};
+  const h=await regular();assert.throws(()=>h.bind());
+ }finally{delete globalThis.location;}
+});
 test('ordinary speech requires a live GPT-Live peer, actual public guest track and current checked GET',async()=>{
  globalThis.location={origin:staging};
  try{
@@ -324,3 +343,40 @@ test('closing a pending offer cancels immediately and retires a late acknowledge
   delete globalThis.window;delete globalThis.location;delete globalThis.RTCPeerConnection
  }
 })
+
+test('cold output installs once during demo, opens after activation and rechecks every operator gesture',async()=>{
+ const {installeerBelkoppeling,mountBelkoppeling}=await import('../frontend/windows-gesprek.mjs');
+ const keys=['window','location','document','fetch'],originals=keys.map(key=>[key,Object.getOwnPropertyDescriptor(globalThis,key)]);
+ let requests=0;
+ const element=(doc,tag)=>({ownerDocument:doc,tag,children:[],style:{},append(...nodes){this.children.push(...nodes);},
+  prepend(...nodes){this.children.unshift(...nodes);},setAttribute(){},replaceChildren(...nodes){this.children=nodes;},
+  querySelectorAll(){return this.children.filter(node=>node.tag==='button'||node.tag==='input'&&node.type==='password');}});
+ const documentFixture=()=>{const doc={createElement:tag=>element(doc,tag)};doc.body=element(doc,'body');return doc;};
+ try{
+  globalThis.fetch=async()=>{requests++;throw Error('Network forbidden');};
+  for(const origin of [staging,production]){
+   const events=new Map(),popups=[],program=documentFixture(),runtime={engine:{isOutput:true,demo:true}};
+   const host={location:{origin},addEventListener:(type,fn)=>events.set(type,fn),removeEventListener:(type,fn)=>{if(events.get(type)===fn)events.delete(type);},
+    open(){const popup={document:documentFixture(),closed:false,focus(){this.focused=true;},close(){this.closed=true;},addEventListener(){}};popups.push(popup);return popup;}};
+   host.self=host.top=host;globalThis.window=host;globalThis.location=host.location;globalThis.document=program;
+   const key=extra=>events.get('keydown')?.({isTrusted:true,ctrlKey:true,altKey:true,shiftKey:false,repeat:false,code:'KeyV',preventDefault(){},...extra});
+   const dispose=installeerBelkoppeling(runtime);
+   assert.equal(typeof events.get('keydown'),'function','demo at construction must not permanently suppress installation');
+   key();assert.equal(popups.length,0,'demo must remain unable to open the control');
+   assert.throws(()=>mountBelkoppeling(element(documentFixture(),'main'),runtime));
+   runtime.engine.demo=false;
+   for(const extra of [{isTrusted:false},{ctrlKey:false},{altKey:false},{shiftKey:true},{repeat:true},{code:'KeyB'}])key(extra);
+   assert.equal(popups.length,0);
+   key();assert.equal(popups.length,1);assert.equal(popups[0].document.title,'Gesprek naar Vlampie Studio');
+   assert.equal(popups[0].document.body.children[0].children.find(node=>node.tag==='button').textContent,'Koppel uitvoer');
+   key();assert.equal(popups.length,1);assert.equal(popups[0].focused,true);
+   popups[0].close();
+   for(const [object,field,value] of [[runtime.engine,'demo',true],[runtime.engine,'isOutput',false],[runtime,'disposed',true],[host.location,'origin','https://foreign.invalid']]){
+    const before=object[field];object[field]=value;key();assert.equal(popups.length,1);object[field]=before;
+   }
+   key();assert.equal(popups.length,2);
+   dispose();assert.equal(events.has('keydown'),false);assert.equal(popups[1].closed,true);key();assert.equal(popups.length,2);
+  }
+  assert.equal(requests,0,'installing or opening controls must not start a call or contact a receiver');
+ }finally{for(const [key,descriptor] of originals){if(descriptor)Object.defineProperty(globalThis,key,descriptor);else delete globalThis[key];}}
+});

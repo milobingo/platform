@@ -9,7 +9,7 @@ export function gewoneOproep(c){
 }
 export function gewoneToestemming(api,c,now,{naam=false,live=false}={}){
  const t=api?.windowsCheck;
- return globalThis.location?.origin==='https://milo-staging.dgwebservices.nl'&&gewoneOproep(c)&&
+ return ['https://milo-staging.dgwebservices.nl','https://milo.dgwebservices.nl'].includes(globalThis.location?.origin)&&gewoneOproep(c)&&
    api?.role==='output'&&!api.disposed&&api.call===c&&api.gameId===c.gameId&&!!t&&api.clientId===t.clientId&&
    t.epoch===api.epoch&&t.id===c.id&&t.gameId===c.gameId&&t.entryId===c.entryId&&t.profileId===c.profileId&&
    t.heard===c.heardCheckpointAt&&t.server>=t.heard&&now>=t.at&&now-t.at<=3000&&
