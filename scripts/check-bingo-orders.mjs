@@ -392,8 +392,8 @@ test('paid partial stored batches resume with existing numbers and legacy paid d
  }finally{h.db.close();}
 });
 
-test('paid sheets can only be assigned to their owner’s children, including via existing QR registration',async()=>{
- const h=setup(),f=await fixture(h,3);try{
+test('paid sheets stay private and support late first assignment without changing an existing player',async()=>{
+ const h=setup(),f=await fixture(h,4);try{
   await link(h,f);const approved=await h.call(`${f.route}/orders/${f.order.id}/approve`,post({paymentVerified:true})),ids=approved.order.bookIds;
   const other=(await h.call('/profiles',post({name:'Bram',age:8},'stranger'),201)).result;
   await h.call(`${f.route}/orders/${f.order.id}/assign`,post({bookId:ids[1],profileId:other.id},'family'),403);
@@ -406,9 +406,16 @@ test('paid sheets can only be assigned to their owner’s children, including vi
   const pending=(await h.call(f.route+'/orders',post({quantity:1,fulfillmentChoice:'print'},'family'),201)).order;
   await link(h,{...f,order:pending});
   await h.call(f.route+'/start',post({}));
+  const active=(await h.store.game(f.game.id)).data;
   await h.call(`${f.route}/orders/${pending.id}/approve`,post({paymentVerified:true}),409);
-  await h.call(`${f.route}/orders/${f.order.id}/assign`,post({bookId:ids[0],profileId:f.profile.id},'family'),409);
+  await h.call(`${f.route}/orders/${f.order.id}/assign`,post({bookId:ids[0],profileId:f.profile.id},'family'));
+  await h.call(`${f.route}/orders/${f.order.id}/assign`,post({bookId:ids[3],profileId:other.id},'stranger'),403);
+  const late=await h.call(`${f.route}/orders/${f.order.id}/assign`,post({bookId:ids[3],profileId:f.second.id},'family'));assert(late.order.books.find(b=>b.id===ids[3]).admitted);
+  const denied=await h.call(`${f.route}/orders/${f.order.id}/assign`,post({bookId:ids[0],profileId:f.second.id,confirmReassignment:true,expectedRevision:(await h.store.game(f.game.id)).data.bookAssignmentRevisions.family},'family'),409);assert.equal(denied.error.code,'book_assignment_closed');
   await h.call(f.route+'/orders',post({quantity:1,fulfillmentChoice:'print'},'family'),409);
+  const saved=(await h.store.game(f.game.id)).data,printed=books=>books.map(({id,code,token,cards,ticket})=>({id,code,token,cards,ticket}));assert.deepEqual(printed(saved.books),printed(active.books));assert.equal(saved.books.find(b=>b.id===ids[0]).profileId,f.profile.id);assert.equal(saved.books.find(b=>b.id===ids[3]).issueStatus,'assigned');
+  for(const key of ['state','results','plan','rulesPublication','batches'])assert.deepEqual(saved[key],active[key]);assert.deepEqual(saved.orders.find(o=>o.id===f.order.id).payment,active.orders.find(o=>o.id===f.order.id).payment);
+  await h.store.mutate(f.game.id,{},g=>{g.status='finished';});await h.call(`${f.route}/orders/${f.order.id}/assign`,post({bookId:ids[3],profileId:f.second.id},'family'),409);
  }finally{h.db.close();}
 });
 
