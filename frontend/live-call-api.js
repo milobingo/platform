@@ -22,13 +22,26 @@ export class LiveCallConnection{
  subscribe=listener=>{this.listeners.add(listener);return()=>this.listeners.delete(listener);};
  getSnapshot=()=>this.call;
  emit(){if(this.disposed)return;this.onChange(this.call);for(const listener of this.listeners)listener(this.call);}
- accept(data){
+ accept(data,polled=false){
   if(this.disposed)return data;this.lastOK=this.clock();this.offset=(data.serverTime||this.lastOK)-this.lastOK;
   if(Array.isArray(data.cues))this.cues=data.cues;
   if(data.call!==undefined){
    const next=data.call,current=this.call;
    if(current&&next&&current.id===next.id&&(next.version||0)<(current.version||0))return data;
    if(current&&next&&current.id!==next.id&&(next.createdAt||0)<(current.createdAt||0))return data;
+   // A heartbeat without a call or an older response must not extend the
+   // Windows animation lease. No extra poll or outbound request is made.
+   if(this.role==='output'){
+    this.callReceivedAt=this.lastOK;
+    this.callServerTime=data.serverTime;
+    // Never mint or extend the ordinary-family consent check on a write.
+    // A held draw, a local action or a heartbeat is not a family permission.
+    if(polled||!next)this.windowsCheck=next&&polled&&data.windowsCallChecked===true?{
+     epoch:this.epoch,clientId:this.clientId,id:next.id,gameId:next.gameId,profileId:next.profileId,
+     entryId:next.entryId,heard:next.heardCheckpointAt,liveAt:next.liveAt,
+     at:this.lastOK,server:data.serverTime,name:data.windowsNameChecked===true?next.context?.callName:undefined
+    }:null;
+   }
    this.call=next;this.emit();
   }
   return data;
@@ -38,7 +51,7 @@ export class LiveCallConnection{
  async poll(){
   if(this.disposed||!this.gameId)return null;if(this.inFlightPoll)return this.inFlightPoll;
   const epoch=this.epoch,command=this.commands,gameId=this.gameId,query=new URLSearchParams({role:this.role,clientId:this.clientId,gameId});
-  const task=this.requester('/api/live-calls?'+query).then(data=>epoch===this.epoch&&command===this.commands&&gameId===this.gameId?this.accept(data):data).catch(error=>{if(epoch===this.epoch)this.onError(error);throw error;});
+  const task=this.requester('/api/live-calls?'+query).then(data=>epoch===this.epoch&&command===this.commands&&gameId===this.gameId?this.accept(data,true):data).catch(error=>{if(epoch===this.epoch){this.windowsCheck=null;this.onError(error);}throw error;});
   this.inFlightPoll=task;try{return await task;}finally{if(this.inFlightPoll===task)this.inFlightPoll=null;}
  }
  async action(action,extra={}){

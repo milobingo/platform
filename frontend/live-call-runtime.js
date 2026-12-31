@@ -2,6 +2,8 @@ import {preview} from './studio-environment.js';
 import {LiveCallConnection,requestLiveCall,liveCallActive} from './live-call-api.js';
 import {LiveKitMedia} from './livekit-media.js';
 import {LiveCallOutput} from './live-call-output.js';
+import {WindowsPresenterMouth} from './windows-presenter-mouth.js';
+import {installeerBelkoppeling} from './windows-gesprek.mjs';
 import {makeLiveCall,transitionLiveCall,returnLiveCall,callContext} from '../server/live-call-model.js';
 import {CHARACTERS} from '../server/characters.js';
 import {isOudejaarsShow} from '../server/vlampie-v5-minigames.js';
@@ -189,8 +191,24 @@ export class LiveCallRuntime{
   this.emit();
   return settings;
  }
- mountOutput(root){if(!this.engine.isOutput)return noop;this.outputRoot=root;if(!this.output)this.output=new this.Output({engine:this.engine,media:this.ensureMedia(),api:this.connection,onChange:()=>this.emit()});this.output.mount(root);void this.output.sync(this.call);return()=>{};}
+ bindWindowsPresenter(options){
+  if(this.disposed||!this.engine.isOutput||!this.onAir||!this.output||this.output.windowsMouth)
+   throw Error('Kies één actief livegesprek in het uitzendvenster.');
+  const mouth=new WindowsPresenterMouth(this.output,options);
+  this.output.windowsMouth=mouth;
+  mouth.start();
+  return ()=>mouth.close();
+ }
+ mountOutput(root){
+  if(!this.engine.isOutput)return noop;
+  this.outputRoot=root;
+  if(!this.output)this.output=new this.Output({engine:this.engine,media:this.ensureMedia(),api:this.connection,onChange:()=>this.emit()});
+  this.output.mount(root);
+  this.detachWindows??=installeerBelkoppeling(this);
+  void this.output.sync(this.call);
+  return ()=>{this.detachWindows?.();this.detachWindows=null;};
+ }
  stagePatch(base){if(!this.onAir)return base;const liveBase={...base,showCue:null,movement:null,magic:null};if(this.output)return this.output.stagePatch(liveBase);const c=this.call,level=this.demo?0:Math.max(0,Math.min(1,Number(c.voiceLevel)||0)),speaking=level>.035;return {...liveBase,hostId:c.characterId,speakerId:c.characterId,camera:'host',speaking,mouth:Math.min(.95,level*1.25),motion:speaking?'speak':'listen',paused:false,caption:this.demo?'SIMULATIE · Hoi '+c.context.callName+'!':'',liveCall:{id:c.id,gameId:c.gameId,name:c.context.callName,phase:c.phase,mode:c.mode,characterId:c.characterId,simulated:this.demo},show:{...base.show,scene:'call',liveCall:true,paused:false}};}
- dispose(){if(this.disposed)return;this.disposed=true;clearInterval(this.timer);globalThis.window?.removeEventListener?.('pagehide',this.pagehide);this.connection.dispose();this.media?.dispose();this.output?.dispose();this.listeners.clear();}
+ dispose(){if(this.disposed)return;this.disposed=true;this.detachWindows?.();this.detachWindows=null;clearInterval(this.timer);globalThis.window?.removeEventListener?.('pagehide',this.pagehide);this.connection.dispose();this.media?.dispose();this.output?.dispose();this.listeners.clear();}
 }
 export const createLiveCallRuntime=(engine,options)=>new LiveCallRuntime(engine,options);
