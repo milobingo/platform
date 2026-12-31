@@ -126,7 +126,7 @@ test('the Vlampie B proposal is not production acceptance, even for its exact he
 });
 // The decision and profile are public. All provider responses, the clock and
 // both protected file reads are local fixtures, including after the expiry date.
-const decision=JSON.parse(readFileSync(new URL('../infra/production/decisions/vlampie-show-719f5a9-2026-12-31.json',import.meta.url)));
+const decision=JSON.parse(readFileSync(new URL('../infra/production/decisions/vlampie-metadata-975e59b-2026-12-31.json',import.meta.url)));
 const deploymentReview={state:'approved',user:{id:decision.reviewerId},environments:[{id:decision.environmentId,name:'production'}]};
 const productionProfile=JSON.parse(readFileSync(new URL('../infra/production/profile.json',import.meta.url)));
 const approved=Date.parse(decision.approvedAt);
@@ -224,7 +224,7 @@ test('the consumed booklet upgrade decision remains unchanged',()=>{
 });
 
 test('the current release decision is restricted to the approved application and does not attest to any field tests',async()=>{
- const expected={"releaseSha":"719f5a9e5d67b4d0148c1eaa49985a573207021b","ciRunId":52873853193,"ciAttempt":1,"stagingRunId":52879595961,"stagingReleaseId":"52879595961-1","stagingConfig":"staging-vlampie-v5-2026-12-15","productionConfig":"production-2026-11-15-v1","siteId":"milobingo-production","reviewerId":212954104,"environmentId":26371862322,"expiresAt":"2026-12-31T09:00:00Z"};
+ const expected={"releaseSha":"975e59bca92e5e3e48802e97f0f21fc560e91332","ciRunId":52956952598,"ciAttempt":1,"stagingRunId":52959709435,"stagingReleaseId":"52959709435-1","stagingConfig":"staging-vlampie-v5-2026-12-15","productionConfig":"production-2026-11-15-v1","siteId":"milobingo-production","reviewerId":212954104,"environmentId":26371862322,"expiresAt":"2026-12-31T13:57:50.842Z"};
  for(const [key,value] of Object.entries(expected))assert.equal(decision[key],value);
  assert.equal(decision.type,'one-production-dispatch');
  assert.deepEqual(decision.observations,Object.fromEntries(PROTECTED_PRODUCTION_ACCEPTANCE_CHECKS.map(key=>[key,'unconfirmed'])));

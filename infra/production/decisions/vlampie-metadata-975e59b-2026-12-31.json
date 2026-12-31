@@ -1,0 +1,25 @@
+{
+  "decisionId": "vlampie-metadata-975e59b-2026-12-31",
+  "type": "one-production-dispatch",
+  "siteId": "milobingo-production",
+  "releaseSha": "975e59bca92e5e3e48802e97f0f21fc560e91332",
+  "ciRunId": 52956952598,
+  "ciAttempt": 1,
+  "stagingRunId": 52959709435,
+  "stagingReleaseId": "52959709435-1",
+  "stagingConfig": "staging-vlampie-v5-2026-12-15",
+  "productionConfig": "production-2026-11-15-v1",
+  "environmentId": 26371862322,
+  "reviewerId": 212954104,
+  "approvedAt": "2026-12-31T11:57:50.842Z",
+  "expiresAt": "2026-12-31T13:57:50.842Z",
+  "authorization": "De gebruiker heeft specifiek bevestigd: Ja, uitsluitend die eenmalige, beoordeelde vrijgave voor 975e59b. Dit betreft uitsluitend de gemeten metadataqueryfix op productiebron 719f5a9, met tijdelijk terugnemen van PR89/88 en behoud van PR87. Exacte CI, stagingidentiteit, afzonderlijke beoordeelde beheerwijziging en echte persoonlijke GitHub-goedkeuring voor één gebonden productierun blijven verplicht. Na één poging moeten de oorspronkelijke geïnstalleerde gate en policy exact hersteld zijn. Geen tweede poging of permanente wijziging.",
+  "risk": "De vijf praktijkcontroles zijn niet voor deze exacte release uitgevoerd en blijven onbevestigd. De lokale geïsoleerde benchmark, softwarecontroles en eerdere opnamen bewijzen geen algemene productiecapaciteit of complete AV-/belketen. Dit besluit start geen officiële show, benadert geen deelnemers en is geen generale-PASS. Productieactivering moet met Windows worden afgestemd om de lopende uitzending en regiesessie niet te onderbreken.",
+  "observations": {
+    "familyAuth": "unconfirmed",
+    "regieAuthorization": "unconfirmed",
+    "ordersAndPdf": "unconfirmed",
+    "mailGateway": "unconfirmed",
+    "showAudioAndLiveCall": "unconfirmed"
+  }
+}

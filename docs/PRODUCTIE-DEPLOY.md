@@ -332,6 +332,35 @@ gate en haar policyhash worden tijdelijk onder beide locks vervangen; daarna
 worden de oorspronkelijke bytes en hashes teruggezet. Dit start geen show en
 vervangt geen hoorbare belterugkeer of fysieke generale.
 
+### Eenmalige metadatafix op 31 december 2026
+
+De opdrachtgever heeft afzonderlijk bevestigd: “Ja, uitsluitend die eenmalige,
+beoordeelde vrijgave voor 975e59b”. Het
+[nieuwe besluit](../infra/production/decisions/vlampie-metadata-975e59b-2026-12-31.json)
+bindt uitsluitend appcommit `975e59bca92e5e3e48802e97f0f21fc560e91332` aan
+geslaagde main-CI `52956952598` en stagingrelease `52959709435-1` met configuratie
+`staging-vlampie-v5-2026-12-15`. Alle drie stagingjobs en de werkelijke publieke
+health-identiteit zijn op 11:57:50 UTC gecontroleerd. De applicatie bevat de
+gemeten livefeed-metadataqueryfix, neemt PR89/88 terug en behoudt PR87. Lokale
+Windows-wijzigingen aan authenticatie, chat en conflictafhandeling vallen erbuiten.
+
+De vijf praktijkobservaties blijven `unconfirmed`. De afzonderlijke beheer-PR
+wordt beoordeeld en normaal samengevoegd; daarna wordt haar gewone main-CI
+afgewacht. Een optionele PR-CI vormt geen extra wachtvoorwaarde. Vervolgens blijven de echte
+persoonlijke GitHub-goedkeuring, één gebonden productierun met poging 1 en de
+ongewijzigde productieconfiguratie verplicht. Het besluit vervalt exact op
+31 december 2026 om 13:57:50.842 UTC. Het tijdstip `approvedAt` legt het
+vaststellen van deze concrete CI-/stagingbinding vast en vervangt geen
+persoonlijke GitHub-goedkeuring.
+
+Het eerdere 719-besluit blijft intact. Beheer vervangt tijdelijk uitsluitend de
+beoordeelde gate en haar hash in de bestaande policy, met privéback-ups en beide
+locks vast. Een herstelactie wordt vooraf ingesteld. Na deze ene poging, ook
+bij een fout, worden de oorspronkelijke gate en policy byte voor byte hersteld
+en de privé-runbinding gearchiveerd. Er volgt geen tweede poging uit dit besluit.
+Productieactivering wordt vooraf met de Windows-regie afgestemd; dit besluit
+start geen officiële show en onderbreekt geen lopende uitzending.
+
 ## Een normale productierelease na volledige inrichting
 
 Commit de beoordeelde openbare profiel-/workflowbron en wacht op haar geslaagde
