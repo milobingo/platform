@@ -17,7 +17,6 @@ import {createLivePeer,liveSession,hangupLive} from './gpt-live.js';
 import {characterLiveInstructions,ALL_CHARACTER_IDS} from './characters.js';
 import {presenterForShow} from './show-character-profile.js';
 import {readSecret} from './secrets.js';
-import {windowsCallChecks} from './windows-gesprek.js';
 import {showCallTransport,livekitSettings,livekitCredentialFingerprint,livekitConfigured,livekitError,roomService,callRoomToken,callRooms,callIdentities,closeLivekitRoom,privateRehearsalLivekitConfiguration} from './livekit.js';
 import {broadcastConfiguration} from './program-broadcast.js';
 import {VLAMPIE_V5_CALL_PROFILE,isPreparedVlampieCall,isVlampieCall,isV51VlampieCall,makeLiveCall,liveCallActive,transitionLiveCall,expireLiveCall,publicLiveCall,callContext,returnLiveCall} from './live-call-model.js';
@@ -167,16 +166,9 @@ export async function handleLiveCalls(request,env,fetcher=fetch){
   if(c?.realtimeStatus==='starting'&&!c.realtimeId&&now>=(c.realtimeStart?.expiresAt||c.updatedAt+START_RESERVATION_MS)){
    c=await store.mutate(owner,current=>{if(current.id===c.id&&current.realtimeStatus==='starting'&&!current.realtimeId){current.realtimeStatus='uncertain';returnLiveCall(current,'failed','De AI-start is niet bevestigd. Sluit de verbinding handmatig met de correlation-ID; de trekking blijft geblokkeerd.');}return current;});
   }
-  let windowsChecks;
   if(c&&liveCallActive(c)){
    const currentGame=c.gameId===gameId?row:await bingo.game(c.gameId),entry=currentGame?.data.participation?.find(e=>e.id===c.entryId),validBook=currentGame&&await currentCallBook(env.DB,currentGame.data,entry);
    const expired=structuredClone(c),changed=expireLiveCall(expired,now);
-   if(!write&&!changed&&!modern&&role==='output'&&currentGame===row&&!isVlampieV5Fixture(row.data)){
-    try{
-     needsOutput(output,clientId,role,now);
-     windowsChecks=windowsCallChecks({env,origin:url.origin,role,clientId,game:row.data,call:c,entry,validBook,output,now});
-    }catch{windowsChecks=undefined;}
-   }
    if(changed||!validBook||!entry||(currentGame?.data.brandId==='milo'||isVlampieCall(c)?entry.callConsentEnabled!==true: ['withdrawn','declined'].includes(entry.callStatus))||currentGame?.data.status==='finished')c=await store.mutate(owner,current=>{if(current.id===c.id){if(!validBook||!entry||(currentGame?.data.brandId==='milo'||isVlampieCall(c)?entry.callConsentEnabled!==true:['withdrawn','declined'].includes(entry.callStatus))||currentGame?.data.status==='finished'){if(!['returning','returned'].includes(current.phase))returnLiveCall(current,'cancelled','De deelnemer is afgemeld of de show is afgelopen.',now);}else expireLiveCall(current,now);}return current;});
   }
   if(c&&['returning','returned'].includes(c.phase)&&!(write&&action==='emergency-recover'))c=await cleanup(env,store,owner,c,fetcher);
@@ -186,7 +178,7 @@ export async function handleLiveCalls(request,env,fetcher=fetch){
     source:'show-self-hosted',configured:livekitConfigured(env.SHOW_LIVEKIT),
     connectionTest:env.SHOW_LIVEKIT.connectionTest
    }:null;
-   let privateConfiguration;if(role==='host'&&isVlampieV5BroadcastShow(env,row.data)){const settings=(await livekitSettings(env)).value;privateConfiguration={...(v51?{presenter:{available:true,presenters:[...v51.presenters],allowAI:v51.allowAI}}:{}),gameId,scope:'private-broadcast-rehearsal',source:'private-rehearsal-self-hosted',configured:livekitConfigured(settings),connectionTest:{tested:settings.connectionTest?.tested===true,testedAt:settings.connectionTest?.testedAt||null}};}return json({call:c&&!(role==='player'&&c.holdConfirmed===false)?safe(c,role,clientId):null,...windowsChecks,...(role==='host'?{cues:row.data.callCues||[],...(privateConfiguration?{privateConfiguration}:{}),...(callConfiguration?{callConfiguration}:{})} :{}),serverTime:Date.now()});}
+   let privateConfiguration;if(role==='host'&&isVlampieV5BroadcastShow(env,row.data)){const settings=(await livekitSettings(env)).value;privateConfiguration={...(v51?{presenter:{available:true,presenters:[...v51.presenters],allowAI:v51.allowAI}}:{}),gameId,scope:'private-broadcast-rehearsal',source:'private-rehearsal-self-hosted',configured:livekitConfigured(settings),connectionTest:{tested:settings.connectionTest?.tested===true,testedAt:settings.connectionTest?.testedAt||null}};}return json({call:c&&!(role==='player'&&c.holdConfirmed===false)?safe(c,role,clientId):null,...(role==='host'?{cues:row.data.callCues||[],...(privateConfiguration?{privateConfiguration}:{}),...(callConfiguration?{callConfiguration}:{})} :{}),serverTime:Date.now()});}
   const recoveryAction=url.pathname==='/api/live-calls/realtime-stop'||url.pathname==='/api/live-calls'&&['cancel','fail','finish','decline','withdraw-consent','reconcile','heartbeat','confirm-return','player-returned','return-cue-published','emergency-recover'].includes(action);
   const activeGame=()=>assertCallGameActive(env.DB,owner,gameId);
   const activeFetch=async(...args)=>{await activeGame();return fetcher(...args);};

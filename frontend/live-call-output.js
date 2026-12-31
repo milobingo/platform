@@ -48,7 +48,6 @@ export class LiveCallOutput {
  sync(call){
   if(this.disposed)return Promise.resolve();
   this.call=call||null;
-  this.windowsMouth?.verify();
   if(!live(call)||this.engine.demo){
    if(this.sessionCall||this.starting)void this.stop({block:false});
    this.status=call?.simulated?'demonstration':'inactive';this.render();this.emit();return Promise.resolve();
@@ -228,7 +227,6 @@ export class LiveCallOutput {
   try{if(this.api.action)await this.api.action('fail',{reason:this.error,gameId:call.gameId,callId:call.id});else await this.request('/api/live-calls',{action:'fail',reason:this.error},call);}catch{}finally{this.failing=false;}
  }
  async stop({block=true}={}){
-  this.windowsMouth?.close();
   const call=this.sessionCall;this.epoch++;if(block&&call)this.blockedId=call.id;
   clearTimeout(this.guestWaitTimer);const wait=this.guestWait;this.guestWait=null;wait?.resolve();
   const hadRealtime=!!this.realtimeId||!!this.peer;
