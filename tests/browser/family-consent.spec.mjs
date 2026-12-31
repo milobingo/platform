@@ -20,6 +20,7 @@ async function fixture(page,testInfo,{running=false,owned=1,lost=0}={}){
   if(path.endsWith('/call-consent')&&state.failure)return route.fulfill({status:503,json:{error:{message:'Fictieve verbindingsstoring'}}});
   const handler=path.startsWith('/api/player/')?handlePlayerAuth:path.endsWith('/live')?handleLiveFeed:handleBingo,response=await handler(new Request(url,{method:request.method(),headers:await request.allHeaders(),body:request.postDataBuffer()}),env);
   if(path.endsWith('/call-consent')&&response.ok&&state.lost-->0)return route.abort('connectionreset');
+  if(path.endsWith('/call-consent')&&response.ok&&state.cleanupPending){const value=await response.json();value.callCleanup={pending:true,message:'De beltoestemming is ingetrokken. De regie controleert de afsluiting; de trekking blijft geblokkeerd.'};return route.fulfill({json:value});}
   return route.fulfill({status:response.status,headers:Object.fromEntries(response.headers),body:Buffer.from(await response.arrayBuffer())});
  });
  return {game,people,user,store,proof,state,read:async()=>(await store.game(game.id)).data,close:async()=>{if(!page.isClosed())await page.unrouteAll({behavior:'wait'});DB.close();}};
@@ -63,4 +64,9 @@ test('laatkomer ziet tijdens de show een werkende QR-koppeling met behoud van ka
   const book=h.game.books[1],before=await h.read();await page.goto('/spelen?spel='+h.game.id+'&boek='+book.token);await choice(page,'Koppelen').click();const link=page.getByRole('dialog',{name:'Een eigen boekje voor iedere speler.',exact:true});await expect(link).toBeVisible();await choice(link,'Koppel dit boekje').click();await expect(link).toHaveCount(0);const modal=dialog(page);await expect(modal).toBeVisible();await choice(modal,'Nee').click();
   const saved=await h.read(),after=saved.books.find(b=>b.id===book.id);expect(after.accountId).toBe(h.user);expect(after.profileId).toBe(h.people[0].id);expect(after.cards).toEqual(book.cards);expect(after.token).toBe(book.token);expect(after.code).toBe(book.code);expect(saved.state).toEqual(before.state);expect(saved.results).toEqual(before.results);await page.reload();await expect(page.getByRole('button',{name:'Boekje koppelen',exact:true})).toBeEnabled();expect(h.proof.errors).toEqual([]);
  }finally{await page.close();await h.close();}
+});
+
+test('een nog niet afgesloten belverbinding blijft na de opgeslagen Nee als waarschuwing zichtbaar',async({page},testInfo)=>{
+ const h=await fixture(page,testInfo);
+ try{await page.goto('/spelen?spel='+h.game.id);h.state.cleanupPending=true;await choice(dialog(page),'Nee').click();await expect(dialog(page)).toHaveCount(0);await expect(page.getByRole('alert')).toContainText('trekking blijft geblokkeerd');expect((await h.read()).participation.every(e=>e.callConsentChoice==='no')).toBe(true);expect(h.proof.errors).toEqual([]);}finally{await page.close();await h.close();}
 });

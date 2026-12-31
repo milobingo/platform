@@ -6,7 +6,7 @@ import {playerApi} from './player-api.js';
 import './family-call-consent.css';
 
 const isChild=profile=>{const age=profile.dateOfBirth?birthAge(profile.dateOfBirth):profile.age;return !Number.isInteger(age)||age<18||age>120;};
-export default function FamilyCallConsent({Dialog,game,profiles,accountId,blocked,onApply,onRefresh,onNotice}){
+export default function FamilyCallConsent({Dialog,game,profiles,accountId,blocked,onApply,onRefresh,onNotice,onWarning}){
  const people=profiles.filter(activeConsentProfile),entries=game.production?.participation||[];
  const pending=people.filter(profile=>callConsentDecision(entries.find(entry=>entry.profileId===profile.id))===null);
  const scope=accountId+':'+game.id+':'+pending.map(profile=>profile.id).sort().join('|');
@@ -27,7 +27,7 @@ export default function FamilyCallConsent({Dialog,game,profiles,accountId,blocke
    if(!active.current||controller.current.signal.aborted)return;
    if(response.game?.production?.callConsentRevision!==body.expectedRevision+1)throw Object.assign(Error('De beltoestemming is op een ander apparaat gewijzigd. Bekijk de actuele keuze en bevestig opnieuw.'),{status:409});
    if(response.game?.id!==game.id||response.consent?.revision!==body.expectedRevision+1||response.consent?.choice!==choice||JSON.stringify(response.consent.selectedProfileIds)!==JSON.stringify(body.selectedProfileIds))throw Error('De server heeft deze keuze nog niet bevestigd. Probeer dezelfde keuze opnieuw.');
-   onApply(response);onNotice(choice==='none'?'Jullie keuze is opgeslagen: geen beltoestemming.':'Beltoestemming opgeslagen voor '+chosen.length+' '+(chosen.length===1?'speler.':'spelers.'));
+   onApply(response);if(response.callCleanup?.pending)onWarning(response.callCleanup.message||'De beltoestemming is ingetrokken. De regie controleert de afsluiting; de trekking blijft geblokkeerd.');else onNotice(choice==='none'?'Jullie keuze is opgeslagen: geen beltoestemming.':'Beltoestemming opgeslagen voor '+chosen.length+' '+(chosen.length===1?'speler.':'spelers.'));
    setDismissed(scope);
   }catch(error){if(active.current&&error.name!=='AbortError'){setError(error.message||'Je keuze is nog niet bevestigd. Probeer opnieuw.');if(error.status===409)await onRefresh().catch(()=>{});}}
   finally{operation.current=false;if(active.current)setBusy(false);}

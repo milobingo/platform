@@ -255,12 +255,12 @@ export async function handleBingo(request,env={}){
     if(typeof body.requestId!=='string'||!/^[a-zA-Z0-9_-]{8,100}$/.test(body.requestId))throw new BingoError('Een unieke aanvraagcode is verplicht.',400,'request_id');
     const choice=normalizeCallConsent(body),binding=await operationDigest(JSON.stringify(choice));
     const saved=await store.mutate(id,{...ownOptions,binding,serializeLocal:true},(g,f,at)=>saveFamilyCallConsent(g,f,user,choice,at));
-    let game=saved.game;
+    let game=saved.game;let callCleanup={pending:false};
     if(saved.result?.withdrawn?.length){
      const latest=(await store.game(id)).data;
-     game=latest;if(latest.callConsentRevisions?.[user]===saved.result.revision){for(const profileId of saved.result.withdrawn)await withdrawLiveCallConsent(env,id,user,profileId);game=(await store.game(id)).data;}
+     game=latest;if(latest.callConsentRevisions?.[user]===saved.result.revision){for(const profileId of saved.result.withdrawn){const outcome=await withdrawLiveCallConsent(env,id,user,profileId);if(outcome?.pending)callCleanup={pending:true,callId:outcome.callId,message:'De beltoestemming is ingetrokken. De geluidsverbinding is nog niet volledig afgesloten; de regie controleert de terugkeer en de trekking blijft geblokkeerd.'};}game=(await store.game(id)).data;}
     }
-    return json({consent:saved.result,replayed:!!saved.replayed,game:playerGame(game,user,saved.family,{familyBooksEnabled:familyBooksWizardEnabled(env,game)})});
+    return json({consent:saved.result,callCleanup,replayed:!!saved.replayed,game:playerGame(game,user,saved.family,{familyBooksEnabled:familyBooksWizardEnabled(env,game)})});
    }
    const productionResponse=await productionAction({action,request,body,url,row,store,id,user,email,admin,env,options,ownOptions,now,control,hostGame,playerGame:(g,a,f)=>playerGame(g,a,f,{familyBooksEnabled:familyBooksWizardEnabled(env,g)}),json});if(productionResponse)return productionResponse;
    if(['begin','claim'].includes(action)&&request.method==='POST'){
