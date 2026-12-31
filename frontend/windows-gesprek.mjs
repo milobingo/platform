@@ -1,17 +1,16 @@
-// Operator opt-in. The official LiveCallRuntime is the sole LiveKit owner.
+// Staging opt-in. The official LiveCallRuntime is the sole LiveKit owner.
 // The extra local peer can only send already approved programme audio. Never
 // open a microphone or a second call here, and never inspect browser storage.
 import {gewoneOproep,gewoneToestemming,gewoneBron} from './windows-gewone-oproep.mjs'
 const target='http://127.0.0.1:31731/bel31/zend'
-const staging='https://milo-staging.dgwebservices.nl'
-const allowed=[staging,'https://milo.dgwebservices.nl']
+const allowed='https://milo-staging.dgwebservices.nl'
 const uuid=s=>typeof s==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(s)
 const paired=new WeakSet()
 const delay=t=>new Promise(r=>setTimeout(r,t))
-const fail=()=>{throw Error('Controleer de actieve uitvoer, de belkaart en de tijdelijke Windows-code.')}
+const fail=()=>{throw Error('Controleer de actieve staging-uitvoer, de belkaart en de tijdelijke Windows-code.')}
 function check(runtime,gameId,id){
   const c=runtime?.call,api=runtime?.connection,output=runtime?.output,now=Date.now()
-  if(!allowed.includes(location.origin)||runtime?.disposed||!runtime?.engine?.isOutput||runtime.engine.demo||
+  if(location.origin!==allowed||runtime?.disposed||!runtime?.engine?.isOutput||runtime.engine.demo||
     runtime.showCancelled||runtime.gameId!==gameId||!uuid(gameId)||!uuid(id)||
     !output||output.disposed||output.engine!==runtime.engine||!output.outputReady()||
     api?.role!=='output'||api.disposed||api.call!==c||api.gameId!==gameId||
@@ -20,8 +19,8 @@ function check(runtime,gameId,id){
     !c||c.id!==id||c.gameId!==gameId||c.brandId!=='vlampie'||c.characterId!=='vlampie'||c.secondPresenterId||
     c.transport!=='livekit'||c.simulated!==false||c.drawHeld!==true||c.holdConfirmed!==true||
     !['preparing','ringing','backstage','staged','live'].includes(c.phase)||
-    !((location.origin===staging&&['vlampie-v5-prepared-v1','vlampie-v51-presenter-v1'].includes(c.callProfile))||
-    gewoneToestemming(api,c,now)))fail()
+    !['vlampie-v5-prepared-v1','vlampie-v51-presenter-v1'].includes(c.callProfile)&&
+    !gewoneToestemming(api,c,now))fail()
   return c
 }
 export async function koppelUitzending({runtime,code,naamToegestaan=false,onState=()=>{},signal}){
@@ -154,7 +153,7 @@ export async function koppelUitzending({runtime,code,naamToegestaan=false,onStat
 // Place this control in a separate operator surface, never in the captured
 // programme document. No code, name, or call ID is put into a URL or storage.
 export function mountBelkoppeling(element,runtime){
-  if(!allowed.includes(location.origin)||!runtime?.engine?.isOutput||runtime.engine.demo||
+  if(location.origin!==allowed||!runtime?.engine?.isOutput||runtime.engine.demo||
     !element||element.ownerDocument===document)fail()
   const doc=element.ownerDocument
   const create=(tag,text='')=>{
@@ -204,12 +203,11 @@ export function mountBelkoppeling(element,runtime){
 // The user presses Ctrl+Alt+V in the existing output window. The popup is a
 // blank child of the same trusted origin. It contains no stream or login UI.
 export function installeerBelkoppeling(runtime){
-  if(typeof window==='undefined'||window.self!==window.top||!allowed.includes(window.location?.origin)||
-    !runtime?.engine?.isOutput)return ()=>{}
+  if(typeof window==='undefined'||window.self!==window.top||window.location?.origin!==allowed||
+    !runtime?.engine?.isOutput||runtime.engine.demo)return ()=>{}
   let win,release
   function open(e){
     if(!e.isTrusted||!e.ctrlKey||!e.altKey||e.shiftKey||e.repeat||e.code!=='KeyV')return
-    if(runtime.disposed||runtime.engine.demo||!runtime.engine.isOutput||!allowed.includes(window.location?.origin))return
     e.preventDefault()
     if(win&&!win.closed){win.focus();return}
     win=window.open('about:blank','_blank','popup,width=450,height=360')

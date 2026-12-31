@@ -6,7 +6,6 @@ import {fixture} from './live-calls-fixture.mjs';
 import {handleLiveCalls} from '../server/live-calls.js';
 import {verifiedTestEnvironment} from './verified-test-identity.mjs';
 const origin='https://milo-staging.dgwebservices.nl';
-const production='https://milo.dgwebservices.nl';
 async function setup(t){
  const h=await fixture(t);h.env.APP_URL=origin;
  await h.bingo.mutate(h.game.id,{},g=>{
@@ -45,21 +44,6 @@ test('ordinary handler poll supplies separate current consent flags only to its 
  for(const options of [{site:'https://milo.dgwebservices.nl'},{env:{MAIL_ENVIRONMENT:'production'}}]){
   const r=await h.poll(options);assert.equal(r.status,200);assert(!r.data.windowsCallChecked&&!r.data.windowsNameChecked);
  }
-});
-test('ordinary production handler requires the matching production origin and environment',async t=>{
- const h=await setup(t),env={APP_URL:production,MAIL_ENVIRONMENT:'production'};
- const result=await h.poll({site:production,env});
- assert.equal(result.status,200);assert.equal(result.data.windowsCallChecked,true);assert.equal(result.data.windowsNameChecked,true);
- for(const options of [
-  {site:production,env:{APP_URL:production}},
-  {site:production,env:{APP_URL:production,MAIL_ENVIRONMENT:'staging'}},
-  {site:origin,env},
-  {site:'https://example.invalid',env:{APP_URL:'https://example.invalid',MAIL_ENVIRONMENT:'production'}},
- ]){
-  const r=await h.poll(options);assert.equal(r.status,200);assert(!r.data.windowsCallChecked&&!r.data.windowsNameChecked);
- }
- await h.bingo.mutate(h.game.id,{},g=>{g.participation[0].callConsentChoice='no';});
- const revoked=await h.poll({site:production,env});assert(!revoked.data.windowsCallChecked&&!revoked.data.windowsNameChecked);
 });
 test('current handler removes name flag without removing consent when only name approval is withdrawn',async t=>{
  const h=await setup(t);await h.bingo.mutate(h.game.id,{},g=>{g.participation[0].greetingApproved=false;});

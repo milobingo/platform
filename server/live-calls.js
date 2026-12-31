@@ -1,4 +1,3 @@
-import {declineCallAvailability,finishCallAvailability} from './call-availability.js';
 import {recordCallConsentChoice} from './family-call-consent.js';
 import {bookDigitallyEligible} from './book-eligibility.js';
 import {v51PresenterConfiguration,v51CallAllowed,assertV51CallStartWindow,VLAMPIE_V51_CALL_PROFILE} from './vlampie-v51-presenter-scope.js';
@@ -66,38 +65,6 @@ class LiveCallStore extends CallStore{
     this.db.prepare('UPDATE studio_calls SET game_id = ?,revision = ?,document = ? WHERE owner_id = ? AND revision = ? AND EXISTS (SELECT 1 FROM bingo_games WHERE id = ? AND owner_id = ? AND revision = ?) RETURNING revision').bind(gameId,row.revision+1,JSON.stringify(call),owner,row.revision,gameId,owner,game.revision),
    ]);if(result[0]?.results?.length&&result[1]?.results?.length)return call;
   }throw livekitError('De toestemming of het gesprek is intussen gewijzigd.');
- }
- async declineOrdinary(owner,gameId,bingo,body,role,clientId,accountId){
-  if(role!=='player')throw livekitError('Alleen de uitgenodigde speler kan deze oproep weigeren.',403);
-  for(let retry=0;retry<8;retry++){
-   const row=await this.get(owner),call=row?.data;
-   if(!call||call.id!==body.callId||call.gameId!==gameId||call.accountId!==accountId||
-      call.brandId!=='vlampie'||call.transport!=='livekit'||call.callProfile||call.source!=='manual'||
-      call.playerClientId&&call.playerClientId!==clientId)throw livekitError('Deze oproep is vervangen.');
-   if(body.requestId&&call.ops?.includes(body.requestId))return call;
-   const original=await assertCallGameActive(this.db,owner,gameId),game=structuredClone(original.data);
-   const entry=game.participation?.find(e=>e.id===call.entryId&&e.accountId===accountId&&e.profileId===call.profileId);
-   if(game.brandId!=='vlampie'||!matchingHold(game,call)||entry?.callId!==call.id)
-    throw livekitError('Deze oproep hoort niet meer bij de huidige aanmelding.');
-   const at=Date.now(),marker=crypto.randomUUID();
-   transitionLiveCall(call,'decline',role,{...body,clientId},at);
-   declineCallAvailability(game,entry,at);
-   call.availabilityDeclined=true;
-   call.version=(call.version||0)+1;
-   if(body.requestId)call.ops=[...(call.ops||[]),body.requestId].slice(-60);
-   game.revision=original.revision+1;game.lastOp=marker;game.ops=[...(game.ops||[]),marker].slice(-250);
-   assertGameMutationCapacity(original.data,game);
-   // Lock game before call, then commit both revisions in one transaction.
-   // Never allow a stale device update to slip between refusal and invalidation.
-   const result=await this.db.batch([
-    this.db.prepare('UPDATE bingo_games SET revision = revision WHERE id = ? AND owner_id = ? AND revision = ? RETURNING revision').bind(gameId,owner,original.revision),
-    this.db.prepare('UPDATE studio_calls SET revision = revision WHERE owner_id = ? AND revision = ? RETURNING revision').bind(owner,row.revision),
-    this.db.prepare('UPDATE bingo_games SET revision = ?,document = ?,updated_at = ? WHERE id = ? AND revision = ? AND EXISTS (SELECT 1 FROM studio_calls WHERE owner_id = ? AND revision = ?) RETURNING revision').bind(game.revision,bingo.serialize(game),at,gameId,original.revision,owner,row.revision),
-    this.db.prepare("UPDATE studio_calls SET game_id = ?,revision = ?,document = ? WHERE owner_id = ? AND revision = ? AND EXISTS (SELECT 1 FROM bingo_games WHERE id = ? AND revision = ? AND json_extract(document,'$.lastOp') = ?) RETURNING revision").bind(gameId,row.revision+1,JSON.stringify(call),owner,row.revision,gameId,game.revision,marker),
-   ]);
-   if(result[2]?.results?.length&&result[3]?.results?.length)return call;
-  }
-  throw livekitError('De aanmelding of oproep is intussen gewijzigd. Controleer de huidige status.');
  }
  async prepare(owner,gameId,bingo,build,{cueId,requestId,binding}={}){
   const initial=await assertCallGameActive(this.db,owner,gameId);
@@ -291,9 +258,7 @@ export async function handleLiveCalls(request,env,fetcher=fetch){
     const families=await callFamilies(env.DB),entry=game.participation?.find(x=>x.id===e.id);if(!await currentCallBook(env.DB,game,entry))throw livekitError('Deze speler heeft geen actueel geldig toegewezen boekje.');if(modern&&!callEntryAvailability(game,entry,Date.now(),{families}).available)throw livekitError(callEntryAvailability(game,entry,Date.now(),{families}).reason);
     if(game.status==='finished'||game.brandId!==next.brandId||!game.production?.calls?.enabled||!entry||entry.accountId!==next.accountId||entry.profileId!==next.profileId||!modern&&!['accepted','checked','released','available'].includes(entry.callStatus)||!entry.callConsentAt||entry.child&&!entry.parentConsent||entry.micChecked!==true||entry.headphones!==true||entry.connectionChecked!==true)throw livekitError('De aanmelding, toestemming of verbindingscontrole is gewijzigd.');
     if(game.state.drawHold||game.state.callId||game.state.pending||game.state.window?.status==='open'||game.state.phase==='result'||game.state.resultId)throw livekitError('Rond eerst de trekking, het meldvenster of de uitslag af.');
-    const call=structuredClone(next);
-    if(!modern&&game.brandId==='vlampie')call.previousInvitationId=entry.callId??null;
-    call.checkpoint={id:call.checkpoint.id,...(modern?{paused:game.state.paused===true}:{}),epoch:game.state.epoch,drawnCount:game.state.drawn.length,lastNumber:game.state.drawn.at(-1)??null,drawn:[...game.state.drawn]};
+    const call=structuredClone(next);call.checkpoint={id:call.checkpoint.id,...(modern?{paused:game.state.paused===true}:{}),epoch:game.state.epoch,drawnCount:game.state.drawn.length,lastNumber:game.state.drawn.at(-1)??null,drawn:[...game.state.drawn]};
     game.state.drawHold={id:call.id,callId:call.id,reason:'Belmoment: '+call.context.callName,checkpoint:structuredClone(call.checkpoint),createdAt:Date.now()};entry.callId=call.id;game.events.push({type:'call-prepared',name:call.context.callName,profileId:e.profileId,at:Date.now()});if(modern)(game.callHistory??=[]).push({callId:call.id,source:'manual',accountId:entry.accountId,profileId:entry.profileId,invitedAt:Date.now()});return call;
    },v5Prepared?{requestId:next.prepareRequestId,binding:next.prepareBinding}:{});
    await activeGame();return json({call:safe(c,role,clientId),serverTime:Date.now()});
@@ -423,11 +388,9 @@ export async function handleLiveCalls(request,env,fetcher=fetch){
    if(body.muted===true)await change(current=>{current.muted=true;});
    try{await roomService(await boundLivekitSettings(env,c),'UpdateParticipant',{room:callRooms(c).live,identity:callIdentities(c).participantIdentity,permission:{canPublish:body.muted!==true,canSubscribe:true,canPublishData:false,canPublishSources:body.muted===true?[]:[2]}},activeFetch);await change(current=>{if(current.phase==='live'){current.muted=body.muted===true;current.muteEnforcedAt=Date.now();}});}
    catch(error){await change(current=>{if(current.phase==='live')returnLiveCall(current,'failed','Het geluid kon niet veilig worden gedempt. Het gesprek is gestopt.');});await cleanup(env,store,owner,c,fetcher,{force:true});throw error;}
-  }else if(action==='decline'&&!modern&&c.brandId==='vlampie'&&!c.callProfile&&c.source==='manual'){
-   c=await store.declineOrdinary(owner,gameId,bingo,body,role,clientId,identity.user);
   }else if(action==='resume-draw'){
    if(role!=='host'||c.phase!=='returned'||!c.returnState.hostConfirmedAt||!c.resourcesClosed)throw livekitError('Bevestig eerst de terugkeer en sluit alle gespreksverbindingen af.');
-   await bingo.mutate(c.gameId,{},game=>{if(terminalCallGame(game))throw livekitError('Deze show is beëindigd; de trekking blijft gestopt.');if(game.state.drawHold?!matchingHold(game,c):game.state.lastCallRelease?.callId!==c.id)throw livekitError('De trekkingblokkade hoort bij een ander belmoment.');if(game.state.pending||game.state.window?.status==='open'||game.state.phase==='result'||game.state.resultId)throw livekitError('Rond eerst de bingocontrole af.');if(!game.state.drawHold)return;game.state.drawHold=null;completeCallCue(game,c,Date.now());resetDrawClock(game,Date.now());game.state.lastCallRelease={callId:c.id,at:Date.now()};const entry=game.participation?.find(e=>e.id===c.entryId);finishCallAvailability(game,c,entry,modern);game.events.push({type:'call-draw-resumed',name:c.context.callName,at:Date.now()});});
+   await bingo.mutate(c.gameId,{},game=>{if(terminalCallGame(game))throw livekitError('Deze show is beëindigd; de trekking blijft gestopt.');if(game.state.drawHold?!matchingHold(game,c):game.state.lastCallRelease?.callId!==c.id)throw livekitError('De trekkingblokkade hoort bij een ander belmoment.');if(game.state.pending||game.state.window?.status==='open'||game.state.phase==='result'||game.state.resultId)throw livekitError('Rond eerst de bingocontrole af.');if(!game.state.drawHold)return;game.state.drawHold=null;completeCallCue(game,c,Date.now());resetDrawClock(game,Date.now());game.state.lastCallRelease={callId:c.id,at:Date.now()};const entry=game.participation?.find(e=>e.id===c.entryId);if(entry&&entry.callStatus!=='withdrawn')entry.callStatus='done';game.events.push({type:'call-draw-resumed',name:c.context.callName,at:Date.now()});});
    await change(current=>transitionLiveCall(current,action,role,body));
   }else{
    if(body.requestId&&c.ops?.includes(body.requestId))return json({call:safe(c,role,clientId),serverTime:Date.now()});
